@@ -740,3 +740,12 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-sbc-tab button.tl-sbc-usada{opacity:.15;box-shadow:none}
 .tl-sbc-tab button.tl-sbc-relleno{opacity:.4}
 .tl-sbc-tab button.tl-sbc-sel{background:#F5B301}
+/* Ronda final del 100 Rioplatenses en la tele (29/11/2026, igual que el celular). */
+.tl-cf{display:flex;flex-direction:column;gap:.8vh;margin-top:1.5vh;background:#0C0616D9;border:.3vh solid #F5B30188;border-radius:1.6vh;padding:1.6vh 1.4vw}
+.tl-cf-fila{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:1vw;align-items:center;font:800 2.1vh/1.25 Outfit,system-ui;color:#F6EFE2;padding:.8vh .8vw;border-radius:1vh;background:#ffffff0D}
+.tl-cf-th{background:none;color:#F5B301;font-size:1.8vh;letter-spacing:.06em}
+.tl-cf-actual{outline:.3vh solid #37D6C0;background:#37D6C022}
+.tl-cf-giro,.tl-cf-vos{font-weight:900}
+.tl-cf-fila em{font-style:normal;background:#F5B301;color:#160B24;border-radius:.6vh;padding:0 .5vw;margin-left:.4vw}
+.tl-cf-tot{display:flex;justify-content:space-around;font:900 2.6vh Outfit,system-ui;color:#F5B301;margin-top:.6vh}
+.tl-cf-msg{font-size:2.4vh!important}

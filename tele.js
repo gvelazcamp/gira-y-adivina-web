@@ -1943,11 +1943,40 @@
     function nueva(){preg=elegir(ya);ya.push(preg.id);abiertas=new Set();errores=0;fase="jugando";recien=-1;pose="tarjetas";actualizar();
       setTimeout(()=>{if(!muerto&&fase==="jugando")hablar(`Ronda ${ronda+1}${MULT[ronda]>1?", vale por "+MULT[ronda]:""}. ${preg.pregunta}`);},600);}
     function cerrar(){fase="entre";pose=abiertas.size===preg.respuestas.length?"festejando":"sorprendido";recien=-1;preg.respuestas.forEach((_,i)=>abiertas.add(i));actualizar();clearTimeout(timer);
-      timer=setTimeout(()=>{ronda++;if(ronda>=MULT.length){fase="fin";try{const r=JSON.parse(localStorage.getItem("gya_tele_records")||"{}");if(puntos>(r.cien||0)){r.cien=puntos;localStorage.setItem("gya_tele_records",JSON.stringify(r));}}catch(e){}
+      timer=setTimeout(()=>{ronda++;if(ronda>=MULT.length&&!finHecha){iniciarFinal();return;}if(ronda>=MULT.length){fase="fin";try{const r=JSON.parse(localStorage.getItem("gya_tele_records")||"{}");if(puntos>(r.cien||0)){r.cien=puntos;localStorage.setItem("gya_tele_records",JSON.stringify(r));}}catch(e){}
         podioTele({juego:"100 RIOPLATENSES",titulo:"¡LO LOGRARON!",sub:"Lo que dijo la gente, en "+MULT.length+" rondas",equipo:true,filas:[{n:"Todo el grupo",pts:puntos+" puntos"}]});
         actualizar();}else{SND.turno();nueva();}},4500);}
+    /* Ronda final como en el celular (29/11/2026, Vale; cien-rioplatenses.js, 06/11/2026): después de la ronda 3,
+       Giro contesta 5 preguntas rápidas (sus respuestas quedan tapadas) y después el grupo tiene 25 s para las
+       mismas 5 sin repetir lo que dijo Giro. Si entre los dos llegan a 150, premio de 200 puntos. */
+    const FINAL={preguntas:5,segundos:25,meta:150,premio:200,pesosGiro:[.15,.2,.2,.17,.13,.08]};
+    let fin=null,finHecha=false,finT=null;
+    const buscar=(p,v)=>p.respuestas.findIndex(r=>[r.texto,...(r.alias||[])].some(a=>{const an=norm(a);return an&&(an===v||misma(an,v));}));
+    function iniciarFinal(){finHecha=true;const preguntas=[];for(let k=0;k<FINAL.preguntas;k++){const p=elegir(ya);if(!p)break;ya.push(p.id);preguntas.push(p);}
+      if(preguntas.length<FINAL.preguntas){finHecha=true;cerrarFinalPodio();return;}
+      const giro=preguntas.map(p=>{let r=Math.random(),i=-1;for(let k=0;k<FINAL.pesosGiro.length;k++){r-=FINAL.pesosGiro[k];if(r<0){i=k;break;}}if(i>=p.respuestas.length)i=-1;
+        return i<0?{texto:"…",i:-1,puntos:0}:{texto:p.respuestas[i].texto,i,puntos:p.respuestas[i].puntos};});
+      fin={preguntas,giro,vos:[],actual:0,resto:FINAL.segundos*1000,giroVisto:0,revelado:-1,giroTotal:0,total:0,logro:false};fase="final-giro";pose="tarjetas";SND.turno();
+      hablar("¡Ronda final! Primero contesto yo. Después tienen veinticinco segundos.");actualizar();
+      clearInterval(finT);finT=setInterval(()=>{if(muerto||!fin){clearInterval(finT);return;}fin.giroTotal+=fin.giro[fin.giroVisto].puntos;fin.giroVisto++;SND.tic();
+        if(fin.giroVisto>=FINAL.preguntas){clearInterval(finT);fase="final-espera";}actualizar();},900);}
+    function responderFinal(r){if(!fin||fase!=="final-vos")return;fin.vos.push(r);fin.actual++;SND.tic();if(fin.actual>=FINAL.preguntas)cerrarFinal();else actualizar();}
+    function cerrarFinal(){if(!fin||fase!=="final-vos")return;fase="final-revela";while(fin.vos.length<FINAL.preguntas)fin.vos.push({texto:"⏱",i:-1,puntos:0});
+      fin.total=fin.giroTotal;actualizar();clearInterval(finT);
+      finT=setInterval(()=>{if(muerto||!fin){clearInterval(finT);return;}fin.revelado++;const v=fin.vos[fin.revelado];if(v){fin.total+=v.puntos;if(v.puntos)SND.ok();else SND.mal();}
+        if(fin.revelado>=FINAL.preguntas-1){clearInterval(finT);fin.logro=fin.total>=FINAL.meta;if(fin.logro){puntos+=FINAL.premio;sfx("aplausos");pose="festejando";}else{sfx("abucheo");pose="sorprendido";}
+          actualizar();clearTimeout(timer);timer=setTimeout(()=>{if(!muerto)cerrarFinalPodio();},5000);return;}actualizar();},1100);}
+    function cerrarFinalPodio(){fase="fin";try{const r=JSON.parse(localStorage.getItem("gya_tele_records")||"{}");if(puntos>(r.cien||0)){r.cien=puntos;localStorage.setItem("gya_tele_records",JSON.stringify(r));}}catch(e){}
+      podioTele({juego:"100 RIOPLATENSES",titulo:fin&&fin.logro?"¡LLEGARON A LA META!":"¡LO LOGRARON!",sub:"3 rondas y la ronda final con Giro"+(fin?" · final: "+fin.total+"/"+FINAL.meta:""),equipo:true,filas:[{n:"Todo el grupo",pts:puntos+" puntos"}]});actualizar();}
+    function tic(dt){if(fase!=="final-vos"||!fin)return;const a=fin.resto;fin.resto=Math.max(0,fin.resto-dt);ticFinal(a,fin.resto);if(fin.resto<=0){SND.tiempo();cerrarFinal();return;}
+      const sg=Math.ceil(fin.resto/1000);if(sg!==fin.sg){fin.sg=sg;actualizar();}}
     function accion(m){
       if(fase==="fin"){if(m.a==="otra")T.otra();return;}
+      if(fase==="final-espera"&&m.a==="cf_empezar"){fase="final-vos";fin.resto=FINAL.segundos*1000;SND.arranca();actualizar();return;}
+      if(fase==="final-vos"&&m.a==="cf_paso"){responderFinal({texto:"—",i:-1,puntos:0});return;}
+      if(fase==="final-vos"&&m.a==="responder"){const crudo=limpio(m.txt,24),v=norm(crudo);if(!v)return;const p=fin.preguntas[fin.actual],i=buscar(p,v),g=fin.giro[fin.actual];
+        if(i>=0&&i===g.i){ultimo={tipo:"repe",txt:"¡Repetida! Giro ya dijo eso: digan otra"};cambio=Date.now();SND.mal();actualizar();return;}
+        responderFinal({texto:crudo,i,puntos:i>=0?p.respuestas[i].puntos:0});return;}
       if(m.a!=="responder"||fase!=="jugando"||(dos&&m.pid!==turnoActual()))return;const v=norm(limpio(m.txt,40));if(!v)return;
       if(dos)turnoDos=(turnoDos+1)%2;
       const i=preg.respuestas.findIndex(r=>[r.texto,...r.alias].some(a=>{const an=norm(a);return an&&(an===v||misma(an,v));}));
@@ -1960,6 +1989,21 @@
       actualizar();
     }
     function pintar(raiz,quien){
+      if(fin&&/^final/.test(fase)){
+        const filas=fin.preguntas.map((p,i)=>{const g=fin.giro[i],v=fin.vos[i],verG=fase==="final-revela"&&i<=fin.revelado,verV=fase==="final-revela"&&i<=fin.revelado;
+          return`<div class="tl-cf-fila${fase==="final-vos"&&i===fin.actual?" tl-cf-actual":""}"><span class="tl-cf-preg">${esc(p.pregunta)}</span>
+            <span class="tl-cf-giro">${i<fin.giroVisto?(verG?`${esc(g.texto)} <em>${g.puntos}</em>`:"🔒 tapada"):"…"}</span>
+            <span class="tl-cf-vos">${v?(verV?`${esc(v.texto)} <em>${v.puntos}</em>`:"✔ respondida"):fase==="final-vos"&&i===fin.actual?"✍️ …":""}</span></div>`;}).join("");
+        const msg=fase==="final-giro"?"🤖 Primero contesta Giro…":fase==="final-espera"?`🤖 Giro sumó ${fin.giroTotal}. Les faltan ${Math.max(0,FINAL.meta-fin.giroTotal)} · 📱 ${esc(quien||"el del control")} toca «¡Empezar!»`
+          :fase==="final-vos"?`⏱ ${Math.ceil(fin.resto/1000)} s · ${fin.actual+1}/${FINAL.preguntas}: ${esc(fin.preguntas[fin.actual].pregunta)}`
+          :fin.revelado>=FINAL.preguntas-1?(fin.logro?`🎉 ¡${fin.total} puntos! Llegaron a la meta: +${FINAL.premio}`:`😮 ${fin.total} de ${FINAL.meta}: no llegaron`):"👀 Veamos qué dijo la gente…";
+        const flash=ultimo&&ultimo.tipo==="repe"&&Date.now()-cambio<1800?`<div class="tl-flash tl-paso">${esc(ultimo.txt)}</div>`:"";
+        raiz.innerHTML=`<div class="tl-cien tl-cien-estudio">
+          <div class="tl-cien-giro"><img class="tl-cien-pose" src="${GB}Giro_${pose}.png" alt="Giro"><img class="tl-cien-atril" src="${GB}elementos/Giro_atril_oficial_chico.webp" alt=""></div>
+          <div class="tl-cien-centro"><div class="tl-cien-top"><span>🔥 RONDA FINAL</span><span>META ENTRE LOS DOS: ${FINAL.meta}</span><span class="tl-cien-pts">⭐ ${puntos}</span></div>
+          <div class="tl-cf"><div class="tl-cf-fila tl-cf-th"><span>Pregunta</span><span>🤖 Giro</span><span>🙋 Ustedes</span></div>${filas}
+          <div class="tl-cf-tot"><span>Giro <b>${fin.giroTotal}</b></span><span>Total <b>${fase==="final-revela"?fin.total:fin.giroTotal}</b>/${FINAL.meta}</span></div></div>
+          <p class="tl-ayuda tl-cf-msg">${msg}</p></div>${flash}</div>`;return;}
       if(fase==="fin"){let r={};try{r=JSON.parse(localStorage.getItem("gya_tele_records")||"{}");}catch(e){}
         raiz.innerHTML=`<div class="tl-centro tl-fin"><h1>¡${puntos} puntos! 🎉</h1><p class="tl-ayuda">Récord del grupo en esta tele: ${r.cien||puntos} puntos</p><p class="tl-ayuda">${quien?esc(quien)+": desde el celular podés jugar otra vez o volver al menú.":""}</p></div>`;return;}
       const quienResponde=dos?nombreDe(T,turnoActual()):quien;
@@ -1974,7 +2018,10 @@
         <p class="tl-ayuda">🎮 ${esc(quienResponde||"…")} responde ahora${dos?" · después juega el otro":""}</p></div>${flash}</div>`;
     }
     nueva();
-    return{accion,pintar,fin(){muerto=true;clearTimeout(timer);try{speechSynthesis.cancel();}catch(e){}try{if(audioGiro)audioGiro.pause();}catch(e){}},cel(){return fase==="fin"?{pantalla:"fin",juego:"cien",resumen:puntos+" puntos"}:{pantalla:"cien",puede:fase==="jugando",turno:dos?turnoActual():null,nombreTurno:dos?nombreDe(T,turnoActual()):"",pregunta:preg.pregunta};}};
+    return{accion,pintar,tic,fin(){muerto=true;clearTimeout(timer);clearInterval(finT);try{speechSynthesis.cancel();}catch(e){}try{if(audioGiro)audioGiro.pause();}catch(e){}},cel(){
+      if(fin&&/^final/.test(fase))return{pantalla:"cien_final",fase,actual:fin.actual,total:FINAL.preguntas,pregunta:fase==="final-vos"?fin.preguntas[fin.actual].pregunta:"",seg:Math.ceil(fin.resto/1000),giroTotal:fin.giroTotal,meta:FINAL.meta,
+        repe:ultimo&&ultimo.tipo==="repe"&&Date.now()-cambio<1800?cambio:0,resultado:fase==="final-revela"&&fin.revelado>=FINAL.preguntas-1?(fin.logro?"🎉 ¡Llegaron a la meta! +"+FINAL.premio:"😮 No llegaron: "+fin.total+"/"+FINAL.meta):""};
+      return fase==="fin"?{pantalla:"fin",juego:"cien",resumen:puntos+" puntos"}:{pantalla:"cien",puede:fase==="jugando",turno:dos?turnoActual():null,nombreTurno:dos?nombreDe(T,turnoActual()):"",pregunta:preg.pregunta};}};
   }
 
   /* =====================================================================
@@ -2563,6 +2610,20 @@
           <button type="button" class="tl-boton tl-oro" id="tlSeguirP">▶ Seguir</button></div>`;
         raiz.querySelector("#tlSeguirP").onclick=()=>accion("rs_reanudar");
         const b=raiz.querySelector("#tlApVivo");if(b)b.onclick=()=>{if(confirm("¿Apelar? Los demás votan si vale."))accion("rs_apelar",{k:Number(b.dataset.k),i:Number(b.dataset.i)});};return;}
+      /* Ronda final del 100 Rioplatenses (29/11/2026): el del control arranca y pasa; responden todos. */
+      if(c.pantalla==="cien_final"){
+        if(c.fase!=="final-vos"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🔥 Ronda final</h2><p>${c.fase==="final-giro"?"🤖 Giro está contestando… mirá la tele 📺":c.fase==="final-espera"?"🤖 Giro sumó <b>"+c.giroTotal+"</b>. Les faltan <b>"+Math.max(0,c.meta-c.giroTotal)+"</b> para llegar a "+c.meta+". Tienen 25 s para 5 preguntas.":c.resultado?esc(c.resultado):"👀 Mirá la tele: se dan vuelta las respuestas"}</p>
+          ${c.fase==="final-espera"&&soyMando?'<button type="button" class="tl-boton tl-oro" id="tlCfEmpezar">¡Empezar! ⏱</button>':c.fase==="final-espera"?"<p>El del control arranca el reloj.</p>":""}</div>`;
+          raiz.querySelector("#tlCfEmpezar")?.addEventListener("click",()=>accion("cf_empezar"));return;}
+        const escrito=document.activeElement&&document.activeElement.id==="tlTexto"?document.activeElement.value:"";
+        raiz.innerHTML=cab+`<div class="tl-cel-caja"><div class="tl-sp-cel-cab"><b>🔥 ${c.actual+1}/${c.total}</b><span>⏱ ${c.seg} s</span></div><p class="tl-cel-preg">${esc(c.pregunta)}</p>
+          ${c.repe?'<p class="tl-sp-aviso">❌ ¡Repetida! Giro ya dijo eso: digan otra</p>':""}
+          <input id="tlTexto" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Lo que dice el grupo">
+          <button type="button" class="tl-boton tl-oro" id="tlEnviar">Enviar</button>${soyMando?'<button type="button" class="tl-boton" id="tlCfPaso">Paso ⏭</button>':""}</div>`;
+        const t=raiz.querySelector("#tlTexto");t.value=escrito;t.focus();
+        const enviar=()=>{const v=t.value.trim();if(!v)return;accion("responder",{txt:v});t.value="";t.focus();};
+        raiz.querySelector("#tlEnviar").onclick=enviar;t.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();enviar();}};
+        raiz.querySelector("#tlCfPaso")?.addEventListener("click",()=>accion("cf_paso"));return;}
       if(!soyMando&&!(c.pantalla==="cien"&&c.turno)&&!(c.pantalla==="rosco"&&c.dos)&&!(c.pantalla==="fin"&&c.rosco&&c.rosco.dos)){
         const mando=(m.jug.find(j=>j.pid===m.mando)||{}).n||"otro";
         raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>Mirá la tele 📺</h2><p>El control lo tiene <b>${esc(mando)}</b>. Ayudalo con las respuestas 😉</p><button type="button" class="tl-boton" id="tlTomar">Tomar el control</button></div>`;
