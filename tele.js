@@ -1277,9 +1277,6 @@
   }
 
   /* ---------- 100 Rioplatenses: un celular, juega el grupo ---------- */
-  /* Silabario y Frases en Giro en la tele (30/10/2026): la tele muestra la pista y las piezas mezcladas
-     (sílabas o palabras, con alguna trampa de más); cada uno arma la respuesta tocando las piezas en su celular.
-     El primero que la arma suma 10, después 8, 6, 5, 4 y 3. Al final de las rondas, podio. */
   /* ---------- Sopa Fugaz (31/10/2026, reemplaza al Puzzle en el menú de la tele) ----------
      La sopa se ve en la tele y cada uno marca desde su celular tocando la primera y la última letra.
      Gana el que encuentra más palabras (100 c/u). Como en el celular se elige Clásica (letras quietas)
@@ -1290,13 +1287,22 @@
        (corazón, mate, sol, mapa, pelota, estrella) y palabras con dibujo (se ve el dibujo, hay que buscar la palabra). */
     /* 50 niveles (01/11/2026, Gonzalo: "más de 50 niveles"). Cada 10 hay un nivel 🔥 EXPERTO. El nivel al que
        llegaron queda guardado en la tele (gya_sopa_tele_nivel) y la próxima vez se puede seguir desde ahí. */
-    const RONDAS=50,PTS=100,GB="presentacion-y-locucion-extensiones/Giro/",CLAVE_NIV="gya_sopa_tele_nivel";
-    const nivelCfg=k=>{const experto=k%10===0,forma=experto||(k>=5&&k%3===2),dib=experto||(k>=6&&k%4===2);
+    /* 29/11/2026 (Vale: «los juegos de la tele tienen que ser iguales a los del celular»): los niveles salen de
+       SopaFugaz.configNivel (sopa-fugaz.js): tablero de 14, las 8 direcciones desde el nivel 1, 12 a 16 palabras,
+       tablero con forma cada 3 niveles, dibujos (algunos desde el 2, todos cada 4), tiempo = 6 s + 1,3 por letra
+       de cada palabra × margen del nivel, y en la giratoria las letras se mudan cada vez más rápido. Como en el
+       celular: completarla sube de nivel y 5 puntos por segundo que sobra; si se acaba el tiempo, vuelven al
+       nivel 1. Sin tope de 50. (Las palabras en escalerita del celular no están en la tele.) */
+    const RONDAS=9999,PTS=100,GB="presentacion-y-locucion-extensiones/Giro/",CLAVE_NIV="gya_sopa_tele_nivel";
+    const nivelCfgCel=k=>{let c=null;try{c=SopaFugaz.configNivel(k,giratoria?"giratoria":"clasica");}catch(e){}
+      if(!c)return null;return{n:14,p:c.palabras,d:8,m:c.mudanza||14,t:c.margen,forma:!!c.forma,formaObj:c.forma||null,dib:c.dibujos||null,experto:false};};
+    const nivelCfgViejo=k=>{const experto=k%10===0,forma=experto||(k>=5&&k%3===2),dib=experto||(k>=6&&k%4===2);
       return{n:forma?14:Math.min(14,10+Math.floor((k-1)/6)),p:Math.min(12,6+Math.floor((k-1)/4)),d:k<=2?2:k<=4?4:8,
         m:Math.max(4,14-Math.floor((k-1)/4)-(experto?2:0)),t:Math.max(.72,1.2-k*.009-(experto?.05:0)),forma,dib,experto};};
-    const NIV=Array.from({length:RONDAS},(_,i)=>nivelCfg(i+1));
-    const nivelGuardado=()=>{try{return Math.min(RONDAS,Math.max(1,parseInt(localStorage.getItem(CLAVE_NIV),10)||1));}catch(e){return 1;}};
-    const guardarNivel=k=>{try{if(k>nivelGuardado())localStorage.setItem(CLAVE_NIV,String(Math.min(RONDAS,k)));}catch(e){}};
+    const nivelCfg=k=>nivelCfgCel(k)||nivelCfgViejo(k);
+    const nivelGuardado=()=>{try{return Math.max(1,parseInt(localStorage.getItem(CLAVE_NIV),10)||1);}catch(e){return 1;}};
+    const guardarNivel=k=>{try{localStorage.setItem(CLAVE_NIV,String(Math.max(1,k)));}catch(e){}};
+    let prox=1,conDib=new Set();
     let N=10,PAL=6,MUDA=14000,mask=null,forma=null,dibujos=false,DIRS=[[0,1],[1,0]];
     const TODAS_DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
     const DIB=typeof SOPA_DIBUJOS==="object"?SOPA_DIBUJOS:{},FORMAS=typeof SOPA_FORMAS!=="undefined"?SOPA_FORMAS:[];
@@ -1338,10 +1344,11 @@
       return null;
     }
     function nueva(){
-      ronda++;const L=NIV[ronda-1];if(!L){terminar();return;}guardarNivel(ronda);jugados++;
+      ronda++;const L=nivelCfg(ronda);guardarNivel(ronda);jugados++;
       N=L.n;PAL=L.p;MUDA=L.m*1000;DIRS=L.d===2?TODAS_DIRS.slice(0,2):L.d===4?TODAS_DIRS.slice(0,4):TODAS_DIRS;dibujos=!!L.dib;
       forma=null;mask=null;
-      if(L.forma&&FORMAS.length){if(formasUsadas.size>=FORMAS.length)formasUsadas.clear();const fs=FORMAS.filter(f=>!formasUsadas.has(f.id));forma=(fs.length?fs:FORMAS)[Math.floor(Math.random()*(fs.length||FORMAS.length))];formasUsadas.add(forma.id);
+      if(L.formaObj){forma=L.formaObj;mask=forma.mascara.slice(0,14).map(r=>r.padEnd(14,".").slice(0,14));N=14;}
+      else if(L.forma&&FORMAS.length){if(formasUsadas.size>=FORMAS.length)formasUsadas.clear();const fs=FORMAS.filter(f=>!formasUsadas.has(f.id));forma=(fs.length?fs:FORMAS)[Math.floor(Math.random()*(fs.length||FORMAS.length))];formasUsadas.add(forma.id);
         mask=forma.mascara.slice(0,14).map(r=>r.padEnd(14,".").slice(0,14));N=14;}
       tema=elegirTema(L);if(!tema){terminar();return;}
       const cabe=w=>w.length<=(mask?11:N);
@@ -1352,8 +1359,9 @@
       halladas={};ult={};prev=null;let g=armarGrilla();
       while(!g&&objetivos.length>4){objetivos=objetivos.slice(0,objetivos.length-1);g=armarGrilla();}
       try{Vistas.marcar("sopa_tele",objetivos);}catch(e){}
+      {const con=objetivos.filter(w=>DIB[w]);conDib=new Set(L.dib==="todo"||L.dib===true?con:L.dib==="mezcla"?mezclar(con).slice(0,3):[]);}
       grid=g||Array(N*N).fill(0).map((_,k)=>libre(k)?"A":".");gen++;cambioGen=Date.now();mudo=false;
-      restante=Math.round(objetivos.reduce((s,w)=>s+7+1.3*w.length,0)*(giratoria?1:.87)*L.t*(L.dib?1.15:1)*1000)+20000; /* +20 s por nivel (Gonzalo, 01/11/2026) */durRonda=restante;proxMuda=MUDA;fase="jugando";
+      restante=L.formaObj!==undefined&&nivelCfgCel(ronda)?Math.round(objetivos.reduce((s,w)=>s+6+1.3*w.length,0)*L.t*1000):Math.round(objetivos.reduce((s,w)=>s+7+1.3*w.length,0)*(giratoria?1:.87)*L.t*(L.dib?1.15:1)*1000)+20000;durRonda=restante;proxMuda=MUDA;fase="jugando";
       if(ronda>1)SND.turno();actualizar();
     }
     function mudar(){
@@ -1361,12 +1369,15 @@
       prev={g:grid,gen};grid=g;gen++;cambioGen=Date.now();mudo=true;
       Object.values(halladas).forEach(h=>h.cel=null);SND.turno();actualizar();
     }
-    function revelar(){if(fase!=="jugando")return;fase="revela";actualizar();clearTimeout(timer);
-      timer=setTimeout(()=>{if(muerto)return;if(ronda>=RONDAS)terminar();else nueva();},5500);}
+    function revelar(saltar){if(fase!=="jugando")return;const completa=objetivos.every(x=>halladas[x]);
+      if(completa){const bonus=Math.ceil(restante/1000)*5,ultimo=Object.values(halladas).sort((a,b)=>(b.t||0)-(a.t||0))[0];if(bonus&&ultimo&&ultimo.pid in puntos)puntos[ultimo.pid]+=bonus;}
+      prox=completa?ronda+1:saltar?ronda:1;guardarNivel(prox);
+      fase="revela";actualizar();clearTimeout(timer);
+      timer=setTimeout(()=>{if(muerto)return;ronda=prox-1;nueva();},5500);}
     function terminar(){fase="fin";clearTimeout(timer);
       const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
       podioTele({juego:"SOPA FUGAZ",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
-        sub:"Llegaron al nivel "+ronda+" de "+RONDAS+" · 100 puntos por palabra",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});
+        sub:"Llegaron al nivel "+ronda+" · 100 puntos por palabra",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});
       actualizar();}
     function marcar(m){
       if(fase!=="jugando")return;const pid=m.pid;
@@ -1381,7 +1392,7 @@
       const w=objetivos.find(x=>!halladas[x]&&(x===s||x===rev));
       if(!w){const ya=objetivos.find(x=>halladas[x]&&(x===s||x===rev));
         ult[pid]={ok:false,t:Date.now(),txt:ya?"«"+ya+"» ya la encontró "+nombreDe(T,halladas[ya].pid):"«"+s+"» no está en la lista"};SND.mal();actualizar();return;}
-      halladas[w]={pid,cel:g===grid?cel:null};puntos[pid]+=PTS;ult[pid]={ok:true,t:Date.now(),txt:"¡"+w+"! +"+PTS};SND.ok();
+      halladas[w]={pid,cel:g===grid?cel:null,t:Date.now()};puntos[pid]+=PTS;ult[pid]={ok:true,t:Date.now(),txt:"¡"+w+"! +"+PTS};SND.ok();
       if(objetivos.every(x=>halladas[x]))revelar();else actualizar();
     }
     function accion(m){
@@ -1391,7 +1402,7 @@
         const desde=Number(m.desde);ronda=desde>=1&&desde<=nivelGuardado()?desde-1:0;nueva();return;}
       if(m.a==="sp_terminar"&&m.pid===T.mando&&(fase==="jugando"||fase==="revela")){clearTimeout(timer);terminar();return;}
       if(m.a==="sp_marca"){marcar(m);return;}
-      if(m.a==="sp_saltar"&&m.pid===T.mando&&fase==="jugando"){revelar();return;}
+      if(m.a==="sp_saltar"&&m.pid===T.mando&&fase==="jugando"){revelar(true);return;}
     }
     function tic(dt){if(fase!=="jugando")return;const a=restante;restante=Math.max(0,restante-dt);ticFinal(a,restante);
       if(restante<=0){SND.tiempo();revelar();return;}
@@ -1400,7 +1411,7 @@
       const b=document.querySelector("#tlSpMuda");if(b)b.style.width=(100*proxMuda/MUDA).toFixed(1)+"%";}
     function pintar(raiz){
       if(fase==="config"){raiz.innerHTML=`<div class="tl-sp"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-sp-modos"><h1>🔎 Sopa Fugaz</h1><p>${esc(nombreDe(T,T.mando))} elige el modo desde su celular · ${RONDAS} niveles${nivelGuardado()>1?" · llegaron al nivel "+nivelGuardado():""}</p>
+        <div class="tl-sp-modos"><h1>🔎 Sopa Fugaz</h1><p>${esc(nombreDe(T,T.mando))} elige el modo desde su celular · niveles como en el celular${nivelGuardado()>1?" · llegaron al nivel "+nivelGuardado():""}</p>
           <div><div class="tl-sp-modo"><b>🧩 Clásica</b><span>Las letras quedan quietas</span></div><div class="tl-sp-modo"><b>🌀 Giratoria</b><span>La sopa gira y las letras se mudan, cada vez más rápido</span></div></div></div></div>`;return;}
       if(!tema){raiz.innerHTML=`<div class="tl-centro"><h1>Preparando…</h1></div>`;return;}
       const rev=fase==="revela",marca={};
@@ -1409,26 +1420,26 @@
       /* Si se repinta durante el giro, sigue desde donde iba (no vuelve a empezar). */
       const giro=Date.now()-cambioGen,gira=mudo&&giro<1100;
       const celdas=grid.map((l,k)=>{if(l===".")return`<span class="tl-sp-vacia"></span>`;const c=marca[k];return`<span class="${c==="falta"?"tl-sp-falta":c?"tl-sp-h":""}"${c&&c!=="falta"?` style="--c:${c}"`:""}>${esc(l)}</span>`;}).join("");
-      const L=NIV[ronda-1]||NIV[0],sig=NIV[ronda];
-      const verPal=w=>dibujos&&DIB[w]?`<i class="tl-sp-dib">${DIB[w]}</i>`:esc(w);
+      const L=nivelCfg(ronda||1),sig=nivelCfg(prox||1);
+      const verPal=w=>conDib.has(w)&&DIB[w]?`<i class="tl-sp-dib">${DIB[w]}</i>`:esc(w);
       const extras=[L.experto?"🔥 EXPERTO":"",forma?"🧩 Forma: "+esc(forma.nombre):"",dibujos?"🖼️ Con dibujos":"",L.d===2?"➡️⬇️ Derecho y para abajo":L.d===4?"↘️ También en diagonal":"↔️ 8 direcciones"].filter(Boolean).join(" · ");
       const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
       raiz.innerHTML=`<div class="tl-sp"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>🔎 SOPA FUGAZ${giratoria?" 🌀":""}${cooperativo?" · 🤝 DE A DOS":""}</span><span>${L.experto?"🔥 NIVEL "+ronda+" · EXPERTO":"NIVEL "+ronda+"/"+RONDAS}</span><span class="tl-or-reloj" id="tlSpReloj">${Math.ceil(restante/1000)}</span></div>
+        <div class="tl-or-top"><span>🔎 SOPA FUGAZ${giratoria?" 🌀":""}${cooperativo?" · 🤝 DE A DOS":""}</span><span>NIVEL ${ronda}</span><span class="tl-or-reloj" id="tlSpReloj">${Math.ceil(restante/1000)}</span></div>
         <div class="tl-sp-cuerpo">
           <div class="tl-sp-tablero${gira?" tl-sp-gira":""}${mask?" tl-sp-forma":""}" style="--n:${N}${gira?";animation-delay:-"+giro+"ms":""}">${celdas}</div>
           <aside class="tl-sp-panel"><small>TEMA</small><div class="tl-sp-tema">${esc(tema.nombre)}</div><div class="tl-sp-extra">${extras}</div>
             ${rev?`<div class="tl-sp-fin">${objetivos.every(w=>halladas[w])?"🎉 ¡Encontraron todas!":"⏱ ¡Tiempo! En rojo, las que faltaron"}</div>`:!giratoria?"":`<div class="tl-sp-muda"><i id="tlSpMuda" style="width:${(100*proxMuda/MUDA).toFixed(1)}%"></i><em>🌀 Las letras se mudan</em></div>`}
             <div class="tl-sp-lista">${objetivos.map(w=>{const h=halladas[w];return h?`<span class="tl-sp-ok" style="--c:${color[h.pid]}">${esc(w)}<small>${esc(nombreDe(T,h.pid))}</small></span>`:`<span class="${rev?"tl-sp-falto":""}">${rev?esc(w):verPal(w)}</span>`;}).join("")}</div>
             <div class="tl-sp-rank">${ranking}</div></aside></div>
-        <p class="tl-or-ayuda">${rev?(sig?`⏳ Ya viene el nivel ${ronda+1}/${RONDAS}${sig.experto?" 🔥 EXPERTO":""}: ${sig.p} palabras${sig.forma?" · tablero con forma":""}${sig.dib?" · con dibujos":""}${giratoria?" · se mudan cada "+sig.m+" s":""}`:"🏁 ¡Último nivel!"):"📱 En tu celular: deslizá el dedo sobre la palabra"+(dibujos?" · 🖼️ el dibujo es la pista":"")}</p></div>`;
+        <p class="tl-or-ayuda">${rev?`${objetivos.every(x=>halladas[x])?"🎉 ¡Completa! ":prox===1&&ronda>1?"⏱ ¡Tiempo! Vuelven al nivel 1 · ":""}⏳ Ya viene el nivel ${prox}: ${sig.p} palabras${sig.forma?" · tablero con forma":""}${sig.dib?" · con dibujos":""}${giratoria?" · se mudan cada "+sig.m+" s":""}`:"📱 En tu celular: deslizá el dedo sobre la palabra"+(dibujos?" · 🖼️ el dibujo es la pista":"")}</p></div>`;
       if(gira){const t=raiz.querySelector(".tl-sp-tablero");setTimeout(()=>{if(t)t.classList.remove("tl-sp-gira");},Math.max(0,1150-giro));}
     }
     function cel(){
       if(fase==="fin")return{pantalla:"fin",juego:"sopa",resumen:"Mirá el podio en la tele 🏆"};
-      if(fase==="config")return{pantalla:"sopa",fase,quien:nombreDe(T,T.mando),guardado:nivelGuardado(),rondas:RONDAS};
+      if(fase==="config")return{pantalla:"sopa",fase,quien:nombreDe(T,T.mando),guardado:nivelGuardado(),rondas:0};
       const hc=Object.values(halladas).filter(x=>x.cel).map(x=>({c:x.cel,col:color[x.pid]}));
-      return{pantalla:"sopa",fase,ronda,rondas:RONDAS,cooperativo,experto:!!(NIV[ronda-1]||{}).experto,forma:forma?forma.nombre:"",giratoria,tema:tema?tema.nombre:"",n:N,g:gen,grid:grid.join(""),hc,pal:objetivos.map(w=>[w,halladas[w]?nombreDe(T,halladas[w].pid):"",dibujos&&DIB[w]?DIB[w]:""]),pts:puntos,ult,
+      return{pantalla:"sopa",fase,ronda,rondas:0,cooperativo,experto:false,forma:forma?forma.nombre:"",giratoria,tema:tema?tema.nombre:"",n:N,g:gen,grid:grid.join(""),hc,pal:objetivos.map(w=>[w,halladas[w]?nombreDe(T,halladas[w].pid):"",conDib.has(w)&&DIB[w]?DIB[w]:""]),pts:puntos,ult,
         rest:Math.round(restante),dur:durRonda,muda:giratoria&&fase==="jugando"?Math.round(proxMuda):null,MUDA};
     }
     return{accion,tic,pintar,cel,fin(){muerto=true;clearTimeout(timer);}};
@@ -2360,12 +2371,12 @@
       if(c.g!==spGen){spGen=c.g;spSel=null;}
       const u=(c.ult||{})[yo];if(u&&u.t!==spUltT){spUltT=u.t;spUltVisto=Date.now();}
       const aviso=u&&Date.now()-spUltVisto<3500?`<p class="tl-sp-aviso${u.ok?" tl-sp-bien":""}">${u.ok?"✅ ":"❌ "}${esc(u.txt)}</p>`:"";
-      const enlazar=()=>{raiz.querySelector("#tlSpSaltar")?.addEventListener("click",()=>{if(confirm("¿Saltar este nivel?"))accion("sp_saltar");});
+      const enlazar=()=>{raiz.querySelector("#tlSpSaltar")?.addEventListener("click",()=>{if(confirm("¿Saltar esta sopa? Juegan otra del mismo nivel."))accion("sp_saltar");});
         raiz.querySelector("#tlSpFin")?.addEventListener("click",()=>{if(confirm("¿Terminar la partida y ver el podio? El nivel queda guardado para la próxima."))accion("sp_terminar");});const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
       if(c.fase==="config"){
         if(!soyMando){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🔎 Sopa Fugaz</h2><p>${esc(c.quien||"El que tiene el control")} está eligiendo el modo.</p></div>`;return;}
         const gd=c.guardado||1;if(spDesde==null||spDesde>gd)spDesde=gd;
-        raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🔎 Sopa Fugaz</h2><p>${c.rondas||50} niveles · ¿Desde dónde arrancan?</p>
+        raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🔎 Sopa Fugaz</h2><p>Niveles como en el celular · ¿Desde dónde arrancan?</p>
           ${gd>1?`<div class="tl-sp-desde"><button type="button" class="tl-boton${spDesde===gd?" tl-oro":""}" data-desde="${gd}">▶ Seguir en el nivel ${gd}</button><button type="button" class="tl-boton${spDesde===1?" tl-oro":""}" data-desde="1">⟲ Desde el nivel 1</button></div>`:""}
           <p>¿Cómo la juegan?</p>
           <button type="button" class="tl-boton tl-oro" data-modo="clasica">🔎 Sopa clásica<br><small>Las letras quedan quietas</small></button>
@@ -2377,7 +2388,7 @@
       if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏱ ¡Terminó el nivel!</h2><p>Mirá la tele 📺 · ya viene la siguiente.</p><p>Tus puntos: <b>${mios}</b> · vas ${puesto}º</p>${menu}</div>`;enlazar();return;}
       const n=c.n,hechas=(c.pal||[]).filter(x=>x[1]).length;
       raiz.innerHTML=cab+`<div class="sf-game tl-sp-real${c.giratoria?" giratoria":""}">
-        <div class="sf-cabeza"><img src="logo-sopa-fugaz.svg" alt=""><div><small>${c.cooperativo?"🤝 Cooperativo de a dos · ":""}${c.giratoria?"Sopa giratoria 🌀":"Sopa clásica"} · ${c.experto?"🔥 Experto":"Nivel "+c.ronda+"/"+(c.rondas||10)}${c.forma?" · "+esc(c.forma):""}</small><b>${esc(c.tema)}</b></div><span class="sf-cuenta">${hechas}/${(c.pal||[]).length}</span></div>
+        <div class="sf-cabeza"><img src="logo-sopa-fugaz.svg" alt=""><div><small>${c.cooperativo?"🤝 Cooperativo de a dos · ":""}${c.giratoria?"Sopa giratoria 🌀":"Sopa clásica"} · ${c.experto?"🔥 Experto":"Nivel "+c.ronda+(c.rondas?"/"+c.rondas:"")}${c.forma?" · "+esc(c.forma):""}</small><b>${esc(c.tema)}</b></div><span class="sf-cuenta">${hechas}/${(c.pal||[]).length}</span></div>
         <div class="sf-hud"><div><small>Nivel</small><b>${c.ronda}</b></div><div><small>Puntos</small><b>${mios}</b></div><div><small>Puesto</small><b>${puesto}º</b></div><div><small>Tiempo</small><b id="tlSpCelT">–</b></div></div>
         <div class="sf-bar"><i id="tlSpCelBar"></i></div>
         <div class="sf-grid-caja"><div class="sf-tablero"><div class="sf-grid" id="tlSpGrid" style="--sf-n:${n}">${[...c.grid].map((l,i)=>l==="."?`<div class="sf-celda tl-sf-vacia"></div>`:`<div class="sf-celda${spSel===i?" sel":""}" data-k="${i}">${esc(l)}</div>`).join("")}
