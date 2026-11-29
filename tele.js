@@ -80,7 +80,7 @@
     {id:"puzzle",nombre:"Puzzle",icono:"assets/puzzle-arte/icono.webp",desc:"Armalo en tu celular y se ve en la tele",ok:true},
     /* El Puzzle no andaba bien en la tele (31/10/2026): se cambió por Sopa Fugaz. Su código (juegoPuzzle) queda por si vuelve. */
     {id:"palabra",nombre:"Palabra Secreta",icono:"logo-palabra-secreta.svg",desc:"Por niveles, como en el celular: adivinen entre todos",ok:true},
-    {id:"memoria",nombre:"Memoria en Giro",icono:"logo-memoria-en-giro.svg",desc:"Encontrá los pares por turnos",ok:true},
+    {id:"memoria",nombre:"Memoria en Giro",icono:"logo-memoria-en-giro.svg",desc:"Por niveles, como en el celular: encontrá los pares",ok:true},
     {id:"rueda",nombre:"Rueda de Letras",icono:"logo-rueda-de-letras.svg",desc:"Armá palabras con la rueda",ok:true},
     {id:"duelo",nombre:"Duelo de Conocimiento",icono:"logo-duelo-conocimiento.webp",desc:"Respondé hablando al celular",ok:true},
     {id:"quien",nombre:"¿Quién soy?",icono:"assets/quien-soy/icono.webp",desc:"La tele muestra quién sos: adiviná de espaldas",ok:true},
@@ -1562,86 +1562,90 @@
      Por turnos: el que juega da vuelta 2 cartas desde su celular (que muestra el mismo tablero que la tele).
      Si es par, suma y sigue; si no, le toca al siguiente. Cada 3 fallos el tablero GIRA: las pendientes
      se muestran 2 s y se mezclan. Al empezar se ven todas unos segundos para memorizar. */
-  /* Memoria en Giro por niveles (31/10/2026). Gonzalo: "que vaya aumentando el tablero y la dificultad".
-     4 niveles: más cartas, menos tiempo para memorizar, gira más seguido, desde el 3 cartas parecidas
-     (corazones de colores, frutas, animales) y en el 4 hay 12 s por turno. Los pares se suman entre niveles. */
+  /* Memoria en Giro en la tele = reglas del celular (29/11/2026, Vale): niveles de memoria-en-giro.js (3, 4, 6 y 8
+     pares; desde el 5 menos tiempo y giros más seguidos), reloj por nivel, cada fallo resta 3 s, el tablero gira
+     solo cada tantos segundos (3 giros con pista: después de girar se ven otra vez las pendientes), par = 60 + 15
+     por racha y el tiempo que sobra suma ×4. Si se acaba el tiempo se repite el nivel. Nivel guardado en la tele.
+     Criterio de la tele: de a 1 o 2 tocan todos; de a 3 o más, por turnos (el turno pasa al fallar).
+     (Antes la tele tenía su propio juego con bombas y cartas parecidas: se cambió para que sea igual al celular.) */
   function juegoMemoria(T,actualizar){
     const SIM=typeof MEMORIA_GIRO_SIMBOLOS!=="undefined"?MEMORIA_GIRO_SIMBOLOS:["🌟","🦋","🍓","🐚","🌈","🎈","🍋","🐝","🌻","🐬"];
-    const PAREC=["❤️","💛","💚","💙","💜","🍎","🍏","🍅","🐶","🐺","🦊","🐱","🐯","🦁","🌕","🌝","⭐","🌟","🐸","🐢"];
-    /* ver = cuánto quedan a la vista las dos cartas de un fallo; ap = la 1ª carta que destapás "se apaga"
-       (se vuelve a tapar) a los ap ms, y la 2ª la tenés que elegir de memoria. Nivel 5 = EXPERTO. */
-    const NIV=[{n:8,c:4,v:5000,g:3,ver:1500},{n:9,c:5,v:4500,g:3,b:2,ver:1300},{n:11,c:6,v:4000,g:2,parec:true,b:2,ver:1100,ap:2000},{n:14,c:6,v:3500,g:2,parec:true,t:12000,b:2,ver:900,ap:1500},
-      {n:17,c:6,v:3000,g:1,parec:true,t:10000,b:2,ver:700,ap:1000,experto:true}];
-    const orden=T.jug.map(j=>j.pid);
-    /* De a dos, ambos celulares pueden tocar el tablero compartido al mismo tiempo. */
-    const cooperativo=orden.length===2;
+    const NIVS=typeof MEMORIA_GIRO_NIVELES!=="undefined"?MEMORIA_GIRO_NIVELES:{1:{pares:3,columnas:3,segundos:45,vista:3.5,vistaGiro:2.5,giro:18},2:{pares:4,columnas:4,segundos:50,vista:3.8,vistaGiro:2.8,giro:16},3:{pares:6,columnas:4,segundos:65,vista:4.5,vistaGiro:3,giro:15},4:{pares:8,columnas:4,segundos:80,vista:5,vistaGiro:3.2,giro:14}};
+    const GIROS=typeof MEMORIA_GIRO_GIROS!=="undefined"?MEMORIA_GIRO_GIROS:3,CLAVE="gya_tele_memoria";
+    const cfgNivel=n=>NIVS[n]||{pares:8,columnas:4,segundos:Math.max(55,80-(n-4)*3),vista:Math.max(3.5,5-(n-4)*.2),vistaGiro:3.2,giro:Math.max(9,14-(n-4))};
+    const orden=T.jug.map(j=>j.pid),cooperativo=orden.length<=2;
     const COL=["#F5B301","#9B6BFF","#3DA5FF","#FF8A3D","#2ED18A","#E5197C","#37D6C0","#FFFFFF"],color={};orden.forEach((p,i)=>color[p]=COL[i%COL.length]);
-    const pares={};orden.forEach(p=>pares[p]=0);
-    let nivel=0,L=NIV[0],N=8,COLS=4,GIRO_CADA=3,cartas=[];
-    let fase="vista",turno=0,abiertas=[],fallos=0,timer=null,muerto=false,giro=0,aviso=null,limite=0,ultSeg=0,boom=0,apagada=false,apT=null;
-    function armarNivel(){L=NIV[nivel];N=L.n;COLS=L.c;GIRO_CADA=L.g;fallos=0;abiertas=[];
-      let pool;if(L.parec){const p=mezclar(PAREC.slice()),otros=mezclar(SIM.filter(x=>!PAREC.includes(x)));pool=p.slice(0,Math.min(N,p.length)).concat(otros).slice(0,N);}
-      else pool=mezclar(SIM.slice()).slice(0,N);
-      /* Carta bomba (31/10/2026): desde el nivel 2 hay bombas sueltas; el que da vuelta una pierde un par
-         (vuelve tapado al tablero) y pasa el turno. */
-      const bombas=Array.from({length:L.b||0},()=>({s:"💣",par:-1,de:null,bomba:true}));
-      cartas=mezclar(pool.flatMap((s,i)=>[{s,par:i,de:null},{s,par:i,de:null}]).concat(bombas));}
-    function reloj(){limite=L.t&&fase==="juego"?Date.now()+L.t:0;ultSeg=0;}
-    function arrancarVista(ms){fase="vista";limite=0;clearTimeout(timer);actualizar();timer=setTimeout(()=>{if(muerto)return;fase="juego";reloj();SND.turno();actualizar();},ms);}
-    function pasarNivel(){nivel++;if(nivel>=NIV.length){terminar();return;}
-      armarNivel();fase="nivel";limite=0;aviso=null;sfx("aplausos");actualizar();clearTimeout(timer);
-      timer=setTimeout(()=>{if(!muerto)arrancarVista(L.v);},3800);}
-    function siguiente(){if(cooperativo){aviso={txt:"🔄 ¡Sigan buscando entre los dos!",t:Date.now()};return;}turno=(turno+1)%orden.length;aviso={txt:"🔄 Le toca a "+nombreDe(T,orden[turno]),t:Date.now()};}
-    function girar(){fase="giro";limite=0;giro++;aviso={txt:"🌀 ¡EL TABLERO GIRA!",t:Date.now()};SND.turno();actualizar();clearTimeout(timer);
-      timer=setTimeout(()=>{if(muerto)return;const pend=cartas.map((c,i)=>c.de||c.exp?null:i).filter(i=>i!=null),mez=mezclar(pend.map(i=>cartas[i]));pend.forEach((i,k)=>cartas[i]=mez[k]);
-        fase="juego";reloj();actualizar();},2400);}
-    function fallar(){abiertas=[];apagada=false;clearTimeout(apT);fallos++;siguiente();
-      if(fallos%GIRO_CADA===0&&cartas.filter(c=>!c.de&&!c.exp).length>=4){girar();return;}fase="juego";reloj();actualizar();}
-    function explotar(i){const pid=orden[turno];cartas[i].exp=true;limite=0;fase="bomba";boom=Date.now();SND.boom();
-      const mios=[...new Set(cartas.filter(c=>c.de===pid).map(c=>c.par))];let txt="💣 ¡BOMBA! "+nombreDe(T,pid)+" no tenía pares para perder";
-      if(mios.length){const par=mios[Math.floor(Math.random()*mios.length)];cartas.forEach(c=>{if(c.par===par)c.de=null;});pares[pid]=Math.max(0,pares[pid]-1);txt="💣 ¡BOMBA! "+nombreDe(T,pid)+" pierde un par";}
-      aviso={txt,t:Date.now()+1600};actualizar();clearTimeout(timer);timer=setTimeout(()=>{if(!muerto)fallar();},2600);}
+    const pares={},puntos={};orden.forEach(p=>{pares[p]=0;puntos[p]=0;});
+    let nivel=1;try{nivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1);}catch(e){}
+    let C=cfgNivel(nivel),cartas=[],fase="vista",turno=0,abiertas=[],racha=0,girosRest=GIROS,muerto=false,aviso=null,encontrados=0,superados=0;
+    let vistaMs=0,tiempoMs=0,giroMs=0,falloMs=0,animMs=0,recuerdoMs=0,bannerMs=0,ultSeg=-1;
+    const pendientes=()=>cartas.filter(c=>!c.de).length;
+    const puedeGirar=()=>girosRest>0&&pendientes()>=4;
+    function armarNivel(){C=cfgNivel(nivel);const el=mezclar(SIM.slice()).slice(0,C.pares);
+      cartas=mezclar(el.flatMap((s,i)=>[{s,par:i,id:i*2,de:null},{s,par:i,id:i*2+1,de:null}]));
+      abiertas=[];racha=0;girosRest=GIROS;encontrados=0;vistaMs=C.vista*1000;tiempoMs=C.segundos*1000;giroMs=C.giro*1000;fase="vista";aviso=null;actualizar();}
+    function avisar(txt){aviso={txt,t:Date.now()};}
+    function siguiente(){if(cooperativo)return;turno=(turno+1)%orden.length;avisar("🔄 Le toca a "+nombreDe(T,orden[turno]));}
+    function ganar(pid){const bonus=Math.ceil(tiempoMs/1000)*4;puntos[pid]+=bonus;superados++;nivel++;try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(e){}
+      avisar("🎉 ¡Todos los pares! +"+bonus+" por el tiempo que sobró");fase="nivel";bannerMs=3800;sfx("aplausos");actualizar();}
+    function perder(){fase="perdido";bannerMs=3800;abiertas=[];racha=0;SND.tiempo();actualizar();}
     function elegirCarta(m){
-      if(fase!=="juego"||(cooperativo?!orden.includes(m.pid):m.pid!==orden[turno]))return;const i=Number(m.i);if(!(i>=0&&i<cartas.length)||cartas[i].de||abiertas.includes(i)||abiertas.length>=2)return;
-      if(cooperativo)turno=orden.indexOf(m.pid);
-      abiertas.push(i);SND.tic();clearTimeout(apT);apagada=false;
-      if(cartas[i].bomba){explotar(i);return;}
-      if(abiertas.length<2){if(L.ap)apT=setTimeout(()=>{if(muerto||fase!=="juego"||abiertas.length!==1)return;apagada=true;sonar(300,.12,"sine",.04);actualizar();},L.ap);actualizar();return;}
+      if(fase!=="juego"||(cooperativo?!orden.includes(m.pid):m.pid!==orden[turno]))return;const i=Number(m.i);
+      if(!(i>=0&&i<cartas.length)||cartas[i].de||abiertas.includes(i)||abiertas.length>=2)return;
+      if(cooperativo)turno=orden.indexOf(m.pid);const pid=orden[turno];
+      abiertas.push(i);if(abiertas.length<2){SND.tic();actualizar();return;}
       const[a,b]=abiertas;
-      if(cartas[a].par===cartas[b].par){cartas[a].de=cartas[b].de=orden[turno];pares[orden[turno]]++;abiertas=[];SND.ok();aviso={txt:"✨ ¡Par para "+nombreDe(T,orden[turno])+"! Sigue jugando",t:Date.now()};
-        if(cartas.every(c=>c.de||c.bomba)){limite=0;actualizar();clearTimeout(timer);timer=setTimeout(()=>{if(!muerto)pasarNivel();},1400);return;}reloj();actualizar();return;}
-      fase="fallo";limite=0;SND.mal();actualizar();clearTimeout(timer);
-      timer=setTimeout(()=>{if(!muerto)fallar();},L.ver||1400);
+      if(cartas[a].par===cartas[b].par){cartas[a].de=cartas[b].de=pid;pares[pid]++;encontrados++;racha++;const premio=60+racha*15;puntos[pid]+=premio;abiertas=[];SND.ok();
+        avisar("✨ ¡Par para "+nombreDe(T,pid)+"! +"+premio+(racha>1?" · racha de "+racha:""));
+        if(encontrados===C.pares){ganar(pid);return;}actualizar();return;}
+      fase="fallo";racha=0;falloMs=850;tiempoMs=Math.max(0,tiempoMs-3000);SND.mal();avisar("No son iguales · −3 s");actualizar();
     }
-    function tic(){if(!limite||fase!=="juego")return;const r=limite-Date.now(),sg=Math.max(0,Math.ceil(r/1000));
-      if(sg!==ultSeg){ultSeg=sg;if(sg<=3&&sg>0)SND.tic();const el=document.querySelector("#tlMgReloj");if(el)el.textContent="⏱ "+sg+" s";}
-      if(r<=0){limite=0;aviso={txt:cooperativo?"⏰ ¡Tiempo! Sigan buscando entre los dos":"⏰ ¡Se le acabó el tiempo a "+nombreDe(T,orden[turno])+"!",t:Date.now()};SND.mal();fase="fallo";actualizar();clearTimeout(timer);timer=setTimeout(()=>{if(!muerto)fallar();},1200);}}
-    function terminar(){fase="fin";limite=0;clearTimeout(timer);
-      const f=orden.map(p=>({n:nombreDe(T,p),av:avDe(T,p),v:pares[p]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
-      podioTele({juego:"MEMORIA EN GIRO",titulo:f.length<2?"¡SUPERASTE LOS "+NIV.length+" NIVELES!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",sub:"Gana el que encontró más pares en los "+NIV.length+" niveles",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pares"}))});actualizar();}
+    function terminar(){fase="fin";
+      const f=orden.map(p=>({n:nombreDe(T,p),av:avDe(T,p),v:puntos[p]||0,pr:pares[p]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
+      podioTele({juego:"MEMORIA EN GIRO",titulo:f.length<2?"¡"+superados+" NIVEL"+(superados===1?"":"ES")+" SUPERADO"+(superados===1?"":"S")+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
+        sub:"Llegaron al nivel "+nivel+" · 60 por par, más racha y tiempo que sobra",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts · "+x.pr+" pares"}))});actualizar();}
+    function tic(dt){
+      if(fase==="fin"||muerto)return;
+      if(fase==="nivel"||fase==="perdido"){bannerMs-=dt;if(bannerMs<=0)armarNivel();return;}
+      if(fase==="vista"){vistaMs-=dt;if(vistaMs<=0){fase="juego";SND.turno();avisar(cooperativo?"🎮 ¡Busquen los pares!":"🎮 Juega "+nombreDe(T,orden[turno]));actualizar();}else segundo(vistaMs);return;}
+      if(fase==="giro"){animMs-=dt;if(animMs<=0){const idx=cartas.map((c,i)=>c.de?-1:i).filter(i=>i>=0),ant=idx.map(i=>cartas[i]);let nu=mezclar(ant);
+          if(nu.length>1&&nu.every((c,k)=>c.id===ant[k].id))nu.push(nu.shift());idx.forEach((i,k)=>cartas[i]=nu[k]);
+          fase="recuerdo";recuerdoMs=C.vistaGiro*1000;giroMs=C.giro*1000;avisar("👀 ¡Miren dónde quedaron! Quedan "+girosRest+" giros");actualizar();}return;}
+      if(fase==="recuerdo"){recuerdoMs-=dt;if(recuerdoMs<=0){fase="juego";actualizar();}else segundo(recuerdoMs);return;}
+      if(fase==="juego"||fase==="fallo"){
+        const antes=tiempoMs;tiempoMs=Math.max(0,tiempoMs-dt);ticFinal(antes,tiempoMs);if(puedeGirar())giroMs-=dt;
+        if(fase==="fallo"){falloMs-=dt;if(falloMs<=0){abiertas=[];fase="juego";siguiente();actualizar();}}
+        if(tiempoMs<=0){perder();return;}
+        if(fase==="juego"&&puedeGirar()&&giroMs<=0){girosRest--;abiertas=[];fase="giro";animMs=850;avisar("🌀 ¡EL TABLERO GIRA!");SND.turno();actualizar();return;}
+        segundo(tiempoMs);}
+    }
+    function segundo(ms){const sg=Math.ceil(ms/1000);if(sg!==ultSeg){ultSeg=sg;actualizar();}}
     function accion(m){
       if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
       if(m.a==="mg_carta"){elegirCarta(m);return;}
+      if(m.a==="mg_terminar"&&m.pid===T.mando&&fase!=="fin"){terminar();return;}
     }
-    const visible=(c,i)=>fase==="vista"||fase==="giro"||!!c.de||!!c.exp||(abiertas.includes(i)&&!(apagada&&fase==="juego"&&abiertas.length===1));
-    const extras=()=>[L.ap?"💡 la 1ª carta se apaga en "+L.ap/1000+" s":"",L.b?"💣 "+L.b+" bombas: si das vuelta una, perdés un par":"",L.parec?"👀 cartas parecidas":"",L.t?"⏱ "+L.t/1000+(cooperativo?" s para encontrar un par":" s por turno"):""].filter(Boolean);
+    const visible=(c,i)=>fase==="vista"||fase==="recuerdo"||fase==="perdido"||!!c.de||abiertas.includes(i);
     function pintar(raiz){
-      const ranking=orden.map((p,k)=>`<span class="${!cooperativo&&k===turno&&fase!=="fin"?"tl-mg-ahora":""}" style="--c:${color[p]}"><i></i>${!cooperativo&&k===turno&&fase!=="fin"?"🎮 ":""}${esc(nombreDe(T,p))} <b>${pares[p]}</b></span>`).join("");
-      const msg=fase==="bomba"&&aviso?aviso.txt:fase==="vista"?"👀 ¡Memorizá dónde está cada una!":fase==="giro"?"🌀 ¡El tablero gira! Mirá bien…":aviso&&Date.now()-aviso.t<2600?aviso.txt:cooperativo?"🎮 ¡Los dos pueden encontrar pares!":"🎮 Juega "+nombreDe(T,orden[turno]);
-      const filas=Math.ceil(cartas.length/COLS),tam=Math.min(15,(70-(filas-1)*1.4)/filas,(58-(COLS-1)*1.4)/COLS*1.778);
-      const cartel=fase==="nivel"?`<div class="tl-mg-nivel"><b>${L.experto?"🔥 NIVEL EXPERTO":"🔼 NIVEL "+(nivel+1)+" de "+NIV.length}</b><span>${N} pares · ${L.v/1000} s para memorizar · ${GIRO_CADA>1?"gira cada "+GIRO_CADA+" fallos":"gira con cada fallo"}</span>${extras().map(x=>`<em>${x}</em>`).join("")}</div>`:"";
+      const ranking=orden.map((p,k)=>`<span class="${!cooperativo&&k===turno&&fase!=="fin"?"tl-mg-ahora":""}" style="--c:${color[p]}"><i></i>${!cooperativo&&k===turno&&fase!=="fin"?"🎮 ":""}${esc(nombreDe(T,p))} <b>${puntos[p]}</b></span>`).join("");
+      const msg=fase==="vista"?"👀 ¡Memoricen! Se tapan en "+Math.max(1,Math.ceil(vistaMs/1000))+" s":fase==="giro"?"🌀 ¡Giran solo las pendientes!":fase==="recuerdo"?"👀 Miren de nuevo: "+Math.max(1,Math.ceil(recuerdoMs/1000))+" s":aviso&&Date.now()-aviso.t<2600?aviso.txt:cooperativo?"🎮 ¡Busquen los pares!":"🎮 Juega "+nombreDe(T,orden[turno]);
+      const COLS=C.columnas,filas=Math.ceil(cartas.length/COLS),tam=Math.min(17,(70-(filas-1)*1.4)/filas,(58-(COLS-1)*1.4)/COLS*1.778);
+      const tot=C.segundos*1000,barra=fase==="vista"?100:Math.max(0,tiempoMs/tot*100);
+      const cartel=fase==="nivel"?`<div class="tl-mg-nivel"><b>🎉 ¡NIVEL ${nivel-1} SUPERADO!</b><span>Ahora: nivel ${nivel} · ${cfgNivel(nivel).pares} pares · ${cfgNivel(nivel).segundos} s</span>${aviso?`<em>${esc(aviso.txt)}</em>`:""}</div>`
+        :fase==="perdido"?`<div class="tl-mg-nivel"><b>⏰ ¡SE TERMINÓ EL TIEMPO!</b><span>Encontraron ${encontrados} de ${C.pares} pares · otra ronda del nivel ${nivel}</span></div>`:"";
       raiz.innerHTML=`<div class="tl-mg"><img class="tl-or-fondo" src="presentacion-y-locucion-extensiones/Giro/estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>🃏 MEMORIA EN GIRO</span><span>🔼 Nivel ${nivel+1}/${NIV.length} · ${cartas.filter(c=>c.de).length/2}/${N} pares</span><span>🌀 ${GIRO_CADA>1?"gira cada "+GIRO_CADA+" fallos":"gira con cada fallo"}${L.b?" · 💣 "+L.b:""}</span></div>
-        <div class="tl-mg-cuerpo"><div class="tl-mg-tablero${fase==="giro"?" tl-mg-girando":""}${fase==="bomba"?" tl-mg-temblor":""}" style="--cols:${COLS};--tam:${tam.toFixed(2)}vh">${cartas.map((c,i)=>`<div class="tl-mg-carta${visible(c,i)?" tl-mg-abierta":""}${c.de?" tl-mg-par":""}${fase==="fallo"&&abiertas.includes(i)?" tl-mg-mal":""}${c.exp?" tl-mg-boom":""}${apagada&&fase==="juego"&&abiertas[0]===i?" tl-mg-sel":""}${c.exp&&fase==="bomba"&&abiertas.includes(i)?" tl-mg-boom-ya":""}" style="${c.de?"--c:"+color[c.de]:""}"><span class="tl-mg-dorso">?</span><span class="tl-mg-cara">${c.s}</span></div>`).join("")}</div>
-          <aside class="tl-mg-panel"><div class="tl-mg-msg">${esc(msg)}</div>${limite?`<div class="tl-mg-reloj" id="tlMgReloj">⏱ ${Math.max(0,Math.ceil((limite-Date.now())/1000))} s</div>`:""}<div class="tl-sp-rank tl-mg-rank">${ranking}</div></aside></div>
-        <p class="tl-or-ayuda">${cooperativo?"📱 Los dos pueden tocar cartas a la vez · los pares suman a quien completa la pareja":"📱 El que juega toca dos cartas en su celular · par = sigue jugando"}${L.b?" · 💣 bomba = perdés un par":""}</p>${cartel}${fase==="bomba"?`<div class="tl-mg-explota"><b>💥</b><span>¡BOMBA!</span></div>`:""}</div>`;
+        <div class="tl-or-top"><span>🃏 MEMORIA EN GIRO</span><span>🔼 Nivel ${nivel-(fase==="nivel"?1:0)} · ${encontrados}/${C.pares} pares</span><span>🌀 ${puedeGirar()&&(fase==="juego"||fase==="fallo")?"gira en "+Math.max(0,Math.ceil(giroMs/1000))+" s":girosRest?"ya no gira":"sin más giros"} · ${girosRest} con pista</span></div>
+        <div class="tl-mg-cuerpo"><div class="tl-mg-tablero${fase==="giro"?" tl-mg-girando":""}" style="--cols:${COLS};--tam:${tam.toFixed(2)}vh">${cartas.map((c,i)=>`<div class="tl-mg-carta${visible(c,i)?" tl-mg-abierta":""}${c.de?" tl-mg-par":""}${fase==="fallo"&&abiertas.includes(i)?" tl-mg-mal":""}" style="${c.de?"--c:"+color[c.de]:""}"><span class="tl-mg-dorso">?</span><span class="tl-mg-cara">${c.s}</span></div>`).join("")}</div>
+          <aside class="tl-mg-panel"><div class="tl-mg-msg">${esc(msg)}</div><div class="tl-mg-reloj" id="tlMgReloj">⏱ ${Math.ceil((fase==="vista"?tot:tiempoMs)/1000)} s</div><div class="tl-mg-barra"><i style="width:${barra}%"></i></div><div class="tl-sp-rank tl-mg-rank">${ranking}</div></aside></div>
+        <p class="tl-or-ayuda">${cooperativo?"📱 Tocan cartas desde el celular · cada fallo resta 3 s":"📱 El que juega toca dos cartas en su celular · par = sigue · fallo = −3 s y pasa el turno"}</p>${cartel}</div>`;
     }
     function cel(){
       if(fase==="fin")return{pantalla:"fin",juego:"memoria",resumen:"Mirá el podio en la tele 🏆"};
-      return{pantalla:"memoria",fase,nivel:nivel+1,niveles:NIV.length,cols:COLS,cooperativo,turno:orden[turno],nombreTurno:nombreDe(T,orden[turno]),seg:L.t?L.t/1000:0,cartas:cartas.map((c,i)=>visible(c,i)?{s:c.s,de:c.de?color[c.de]:c.exp?"#FF4D6D":"",ab:abiertas.includes(i)}:null),pares,giro,bombas:L.b||0,sel:apagada&&fase==="juego"?abiertas[0]:-1,aviso:fase==="bomba"&&aviso?aviso.txt:""};
+      return{pantalla:"memoria",fase:fase==="recuerdo"?"vista":fase==="perdido"?"nivel":fase,nivel:nivel-(fase==="nivel"?1:0),cols:C.columnas,cooperativo,turno:orden[turno],nombreTurno:nombreDe(T,orden[turno]),seg:Math.ceil(tiempoMs/1000),
+        cartas:cartas.map((c,i)=>visible(c,i)?{s:c.s,de:c.de?color[c.de]:"",ab:abiertas.includes(i)}:null),pares,puntos,giro:GIROS-girosRest,sel:-1,aviso:""};
     }
-    armarNivel();arrancarVista(L.v);
-    return{accion,tic,pintar,cel,fin(){muerto=true;clearTimeout(timer);clearTimeout(apT);}};
+    armarNivel();
+    return{accion,pintar,cel,tic,fin(){muerto=true;}};
   }
 
   /* ---------- Rueda de Letras en la tele (31/10/2026) ----------
@@ -2242,11 +2246,13 @@
     }
     function pintarMemoria(c,cab,soyMando){
       const mio=c.turno===yo,puedo=(c.cooperativo||mio)&&c.fase==="juego";
-      const tit=c.fase==="bomba"?esc(c.aviso||"💣 ¡BOMBA!"):c.fase==="nivel"?"🔼 ¡Nivel "+c.nivel+"! Mirá la tele":c.fase==="vista"?"👀 ¡Memorizá!":c.fase==="giro"?"🌀 ¡El tablero gira!":c.cooperativo?"🤝 ¡Los dos pueden tocar cartas!":mio?"🎮 ¡Te toca! Tocá dos cartas"+(c.seg?" ("+c.seg+" s)":""):"⏳ Le toca a "+esc(c.nombreTurno||"");
-      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-mgc"><h2 class="${mio&&c.fase==="juego"?"tl-mgc-mio":""}">${tit}</h2>
-        <div class="tl-mgc-tab" style="grid-template-columns:repeat(${c.cols},1fr)">${(c.cartas||[]).map((x,i)=>x?`<button type="button" class="tl-mgc-c tl-mgc-ab" style="${x.de?"border-color:"+x.de+";background:"+x.de+"33":""}" disabled>${x.s}</button>`:`<button type="button" class="tl-mgc-c${c.sel===i?" tl-mgc-sel":""}" data-i="${i}" ${puedo&&c.sel!==i?"":"disabled"}>${c.sel===i?"💡":"?"}</button>`).join("")}</div>
-        <p class="tl-mgc-pares">Nivel <b>${c.nivel||1}/${c.niveles||1}</b> · Tus pares: <b>${(c.pares||{})[yo]||0}</b>${c.bombas?` · 💣 ${c.bombas} bombas`:""}</p>${menuX(soyMando,false)}</div>`;
+      const tit=c.fase==="nivel"?"🔼 Mirá la tele":c.fase==="vista"?"👀 ¡Memorizá!":c.fase==="giro"?"🌀 ¡El tablero gira!":c.fase==="fallo"?"❌ No son iguales · −3 s":c.cooperativo?"🤝 ¡Busquen los pares!":mio?"🎮 ¡Te toca! Tocá dos cartas":"⏳ Le toca a "+esc(c.nombreTurno||"");
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-mgc"><h2 class="${mio&&c.fase==="juego"?"tl-mgc-mio":""}">${tit}</h2><p class="tl-mgc-pares">⏱ <b>${c.seg||0} s</b></p>
+        <div class="tl-mgc-tab" style="grid-template-columns:repeat(${c.cols},1fr)">${(c.cartas||[]).map((x,i)=>x?`<button type="button" class="tl-mgc-c tl-mgc-ab" style="${x.de?"border-color:"+x.de+";background:"+x.de+"33":""}" disabled>${x.s}</button>`:`<button type="button" class="tl-mgc-c" data-i="${i}" ${puedo?"":"disabled"}>?</button>`).join("")}</div>
+        <p class="tl-mgc-pares">Nivel <b>${c.nivel||1}</b> · Tus pares: <b>${(c.pares||{})[yo]||0}</b> · ⭐ <b>${(c.puntos||{})[yo]||0}</b></p>
+        ${soyMando?`<div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlMgFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:""}</div>`;
       raiz.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{b.disabled=true;b.classList.add("tl-mgc-toc");accion("mg_carta",{i:Number(b.dataset.i)});});
+      raiz.querySelector("#tlMgFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("mg_terminar");});
       enlazarX();
     }
     let rlSel=[],rlClave="",rlOrden=null;

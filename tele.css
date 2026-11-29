@@ -715,3 +715,6 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-psc-l6 span{width:36px!important;height:36px!important;font-size:1.1rem!important}
 .tl-psc-l7 span{width:31px!important;height:31px!important;font-size:1rem!important}
 .tl-psc-l6 em,.tl-psc-l7 em{width:48px!important}
+/* Memoria en Giro con las reglas del celular (29/11/2026): barra del reloj del nivel. */
+.tl-mg-barra{height:1.6vh;border-radius:1vh;background:#ffffff1F;overflow:hidden}
+.tl-mg-barra i{display:block;height:100%;background:#2ED18A;transition:width .2s linear}
