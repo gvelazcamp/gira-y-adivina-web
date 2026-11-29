@@ -420,6 +420,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 29/11/2026 — Juegos en la tele: sacar jugadores con el control (✕)
+- Qué: pedido de Gonzalo. En el menú de la tele cada jugador tiene una ✕: OK la marca («¿Sacar? OK») y OK otra vez (en 4 s) lo saca. El celular sacado ve «Te sacaron de la sala» con «↩ Volver a entrar» o «🚪 Salir»; no vuelve a entrar solo (la tele lo ignora hasta que toque «Volver a entrar»). Si era el del control, el control pasa al siguiente. Repetidos: si entra alguien con el mismo nombre y el anterior no da señales hace más de 12 s, el viejo se saca solo.
+- Archivos: tele.js v94, tele.css v50, sw.js v815.
+
 ### 29/11/2026 — Juegos en la tele: correcciones de la prueba de Vale (TV aprobada)
 - Qué: (1) el control remoto ahora maneja el show de Giro («Siguiente», «Saltar», «¡A jugar!») y el podio: la app de la tele manda todas las teclas a gyaTVRemote, que antes solo veía los botones del juego; las flechas van al botón más cercano en esa dirección. (2) Botón «⟵ Menú de juegos» fijo abajo a la derecha en la tele durante cualquier juego (OK una vez lo arma, OK otra vez vuelve), y en la Ruleta abierta desde la sala de la tele (la tele vuelve a su menú con el mismo código y los celulares vuelven solos). (3) Puzzle espejo: la imagen de referencia, la guía y el zoom/encuadre del celular se replican en la tele. (4) Si la tele se cierra o deja de contestar (20 s), el celular muestra «Volver a conectar» y «Salir de la sala» en vez de quedar trabado. (5) «🚪 Salir» en la cabecera del celular: avisa a la tele y, si no queda nadie, la tele deja el juego y vuelve al menú.
 - Archivos: tele.js v90, tele.css v47, sala-tv.js v2, sala-tv.css v2, puzzle.html (v=54 desde la tele), index.html, sw.js v811.

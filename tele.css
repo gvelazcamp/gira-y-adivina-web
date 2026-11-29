@@ -749,3 +749,7 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-cf-fila em{font-style:normal;background:#F5B301;color:#160B24;border-radius:.6vh;padding:0 .5vw;margin-left:.4vw}
 .tl-cf-tot{display:flex;justify-content:space-around;font:900 2.6vh Outfit,system-ui;color:#F5B301;margin-top:.6vh}
 .tl-cf-msg{font-size:2.4vh!important}
+/* ✕ para sacar jugadores desde la tele con el control (29/11/2026). */
+.tl-jugadores li{display:inline-flex;align-items:center;gap:.5vw}
+.tl-sacar{border:0;border-radius:99vw;background:#ffffff26;color:#fff;font:900 1vw Outfit,system-ui;min-width:1.9vw;height:1.9vw;padding:0 .5vw;cursor:pointer}
+.tl-sacar:focus,.tl-sacar.tl-sacar-armado{background:#E5197C;outline:.25vw solid #37D6C0;outline-offset:.1vw}
