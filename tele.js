@@ -873,7 +873,15 @@
     return Promise.race([Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(ok=>{i.addEventListener("load",ok,{once:true});i.addEventListener("error",ok,{once:true});}))),new Promise(ok=>setTimeout(ok,6000))]);
   }
   function juegoRosco(T,actualizar){
-    const CANT=20,SEGUNDOS=160,LETRAS="ABCDEFGHIJLMNOPQRSTUVYZ";
+    /* Niveles como el Rosco del celular (29/11/2026, Vale): nivel 1 = 12 letras, 2 = 16, 3 = 20, 4 = 24 y desde ahí
+       24 con menos tiempo (6 s por letra × margen 1,6 / 1,4 / 1,2 / 1, después baja 5 % por nivel hasta 0,75).
+       Se sube de nivel acertando el 70 % (en el de varios, alcanza con que lo logre uno). Nivel guardado en la tele. */
+    const RNIV={1:{letras:12,margen:1.6},2:{letras:16,margen:1.4},3:{letras:20,margen:1.2},4:{letras:24,margen:1}};
+    let rnivel=1;try{rnivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem("gya_tele_rosco")||"{}").nivel,10)||1);}catch(e){}
+    const rcfg=RNIV[rnivel]||{letras:24,margen:Math.max(.75,1-(rnivel-4)*.05)};
+    const CANT=rcfg.letras,SEGUNDOS=Math.round(rcfg.letras*6*rcfg.margen),LETRAS="ABCDEFGHIJLMNOPQRSTUVYZ";
+    let nivelSubido=false;
+    const subirNivel=lista=>{if(nivelSubido)return;nivelSubido=true;if(lista.some(e=>e.filter(s=>s==="ok").length>=Math.ceil(e.length*.7))){try{localStorage.setItem("gya_tele_rosco",JSON.stringify({nivel:rnivel+1}));}catch(e){}}};
     const norm=s=>sinTilde(s).replace(/\s+/g,"");
     /* Singular o plural cuenta igual (31/10/2026, Gonzalo: "uñas" por UÑA, "departamentos" por DEPARTAMENTO):
        +S, +ES y Z→CES (lápiz/lápices), en las dos direcciones. */
@@ -1066,6 +1074,7 @@
       podioTele({juego:"EL ROSCO DE A "+NOMBRE_N,titulo:emp?"¡EMPATE!":"¡GANÓ "+String(res[0].n).toUpperCase()+"!",sub:sub||"Más aciertos (y si empatan, menos errores)",
         filas:res.map(x=>({n:x.n,av:x.av,pts:x.ok+" ✓ · "+x.mal+" ✘"}))});}
     function terminar(){if(fase==="fin"||fase==="cierre")return;guardarJ();
+      subirNivel(DOS?P.map(x=>x.est):[est]);
       if(DOS){fase="fin";resDos.ultimo=resDos()[0].n+"|"+empDos(resDos());podioDos();actualizar();return;}
       const ok=est.filter(s=>s==="ok").length,mal=est.filter(s=>s==="mal").length;
       try{const r=JSON.parse(localStorage.getItem("gya_tele_records")||"{}");if(ok>(r.rosco||0)){r.rosco=ok;localStorage.setItem("gya_tele_records",JSON.stringify(r));}}catch(e){}
