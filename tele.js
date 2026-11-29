@@ -363,7 +363,7 @@
       /* La Ruleta es el juego principal (Sala TV): la tele la abre y, cuando tiene el código, se lo pasa a los
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
       if(id==="ruleta"){T.fase="ruleta";T.juego="ruleta";pintar();difundir();setTimeout(()=>{location.href="index.html?tvhost=1&jug="+T.jug.length+"&avisar="+cod+(P.get("telered")==="local"?"&telered=local":"");},400);return;}
-      T.fase="juego";T.juego=id;T.g=(id==="silabario"||id==="frases"?(T,a)=>juegoOrdenar(T,a,id):id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoMemoria:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      T.fase="juego";T.juego=id;T.g=(id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoMemoria:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -1749,107 +1749,159 @@
     function cel(){return{pantalla:"pz_espejo",dueno,nombre:nombreDe(T,dueno)};}
     return{accion,pintar,cel,fin(){muerto=true;removeEventListener("message",mensaje);}};
   }
-  function juegoOrdenar(T,actualizar,id){
-    const SIL=id==="silabario";
-    const CFG=SIL?{nombre:"SILABARIO",icono:"🔤",rondas:8,seg:40,unir:"",niveles:[3,3,2],etiqueta:"ARMÁ LA PALABRA"}
-                 :{nombre:"FRASES EN GIRO",icono:"💬",rondas:6,seg:60,unir:" ",niveles:[2,2,2],etiqueta:"ORDENÁ LA FRASE"};
-    const PTS=[10,8,6,5,4,3,3,3];
-    let ronda=0,item=null,fichas=[],restante=0,fase="jugando",timer=null,muerto=false;
-    let resueltos={},lugar=0,fallos={},puntos={},items=[],armado={};
-    const jugadores=T.jug.map(j=>({pid:j.pid,n:j.n}));jugadores.forEach(j=>puntos[j.pid]=0);
-    /* En Silabario de a dos: una palabra cada uno, alternando hasta completar 8 por jugador. */
-    const alterno=SIL&&jugadores.length===2;let partida=0,itemsPorJugador=null;
-    const activo=()=>alterno?jugadores[partida].pid:null;
-    function base(){
-      if(SIL){const d=typeof SILABARIO_DATOS!=="undefined"?SILABARIO_DATOS:[];
-        return d.map(x=>Array.isArray(x)?{pista:x[0],piezas:x[1],nivel:x[3]||1}:{pista:x.pista,piezas:x.silabas||[],nivel:x.nivel||1}).filter(x=>x.piezas.length);}
-      const d=typeof FRASES_EN_GIRO_DATOS!=="undefined"?FRASES_EN_GIRO_DATOS:[];
-      return d.map(x=>({pista:x.pista,piezas:String(x.texto).split(/\s+/),trampas:x.trampas||[],nivel:x.nivel||1}));
-    }
-    function armar(excluir=[]){
-      const todos=base();const clave=x=>x.piezas.join(" "),usadasPorOtro=new Set(excluir.map(clave));
-      let libres=todos;try{libres=Vistas.filtrar(SIL?"silabario_tele":"frases_tele",todos,clave);}catch(e){}
-      if(usadasPorOtro.size)libres=libres.filter(x=>!usadasPorOtro.has(clave(x)));
-      const out=[];CFG.niveles.forEach((k,i)=>{let nv=mezclar(libres.filter(x=>x.nivel===i+1));if(nv.length<k)nv=nv.concat(mezclar(todos.filter(x=>x.nivel===i+1&&!nv.includes(x)&&!usadasPorOtro.has(clave(x)))));out.push(...nv.slice(0,k));});
-      return out.length?out:mezclar(todos.filter(x=>!usadasPorOtro.has(clave(x)))).slice(0,CFG.rondas);
-    }
-    function trampas(it){
-      if(!SIL)return (it.trampas||[]).slice(0,2);
-      const todas=[...new Set(base().flatMap(x=>x.piezas))].filter(x=>!it.piezas.includes(x));
-      /* En la tele el tablero es compartido: sumamos opciones cada dos rondas.
-         Las pistas también pasan de nivel 1 a 3 durante la partida. */
-      /* Como en el celular: tablero lleno de 6×5 sílabas (las de la palabra + de relleno). */
-      return mezclar(todas).slice(0,Math.max(0,30-it.piezas.length));
-    }
-    function nueva(){
-      ronda++;item=items[ronda-1];if(!item){terminar();return;}
-      fichas=mezclar([...item.piezas,...trampas(item)]);resueltos={};lugar=0;fallos={};armado={};restante=CFG.seg*1000;fase="jugando";
-      try{Vistas.marcar(SIL?"silabario_tele":"frases_tele",item.piezas.join(" "));}catch(e){}
-      if(ronda>1)SND.turno();actualizar();
-    }
-    function revelar(){if(fase!=="jugando")return;fase="revela";actualizar();clearTimeout(timer);
-      timer=setTimeout(()=>{
-        if(muerto)return;
-        if(!alterno){if(ronda>=items.length)terminar();else nueva();return;}
-        if(partida===0){
-          /* Termina una palabra de A: B responde su palabra del mismo número. */
-          partida=1;items=itemsPorJugador[1];ronda--;nueva();
-        }else if(ronda>=itemsPorJugador[0].length){
-          /* A y B respondieron ocho palabras cada uno. */
-          terminar();
-        }else{
-          /* Termina la palabra de B: continúa A con la siguiente. */
-          partida=0;items=itemsPorJugador[0];nueva();
-        }
-      },4200);}
-    function terminar(){fase="fin";clearTimeout(timer);
-      const f=jugadores.map(j=>({n:j.n,av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
-      podioTele({juego:CFG.nombre,titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
-        sub:alterno?"Una palabra cada uno por turno · 8 palabras por jugador":"El más rápido en armar"+(SIL?" las palabras":" las frases"),equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});
+  /* Silabario en la tele = reglas del celular (29/11/2026, Vale): un tablero cuadrado con TODAS las sílabas de las
+     palabras del nivel (5×5, 6×6, 7×7 y sigue creciendo), una pista por vez, 100 por palabra, reloj de 16 s por
+     palabra × margen del nivel, cada 14 s sin respuesta el tablero se mezcla y las sílabas de un acierto se reponen
+     con otras. Se pasa de nivel respondiendo todas y acertando el 70 %. Nivel guardado en la tele.
+     Criterio de la tele: todos responden la misma pista a la vez; el primero que la arma suma. Si erra, ese no
+     puede volver a probar esa pista; si erran todos, la palabra queda como error. */
+  function juegoSilabario(T,actualizar){
+    const CFGS={1:{fichas:25,columnas:5,margen:1.6},2:{fichas:36,columnas:6,margen:1.4},3:{fichas:49,columnas:7,margen:1.2}};
+    const cfgNivel=n=>CFGS[n]?{...CFGS[n]}:{fichas:(n+4)*(n+4),columnas:n+4,margen:Math.max(.75,1-(n-3)*.05)};
+    const DATOS=(typeof SILABARIO_DATOS!=="undefined"?SILABARIO_DATOS:[]).map(d=>Array.isArray(d)?{pista:d[0],silabas:d[1],respuesta:d[1].join(""),nivel:d[3]||1}:d).filter(d=>d&&d.silabas&&d.silabas.length);
+    const CLAVE="gya_tele_silabario",COL=["#F5B301","#9B6BFF","#3DA5FF","#FF8A3D","#2ED18A","#E5197C","#37D6C0","#FFFFFF"];
+    const jugadores=T.jug.map(j=>({pid:j.pid,n:j.n})),puntos={},color={};jugadores.forEach((j,i)=>{puntos[j.pid]=0;color[j.pid]=COL[i%COL.length];});
+    let nivel=1;try{nivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1);}catch(e){}
+    let C=cfgNivel(nivel),items=[],estados=[],fichas=[],orden=[],actual=-1,tiempo=0,tiempoTotal=0,quieto=0,espera=0,fase="jugando",fallos={},ganador=null,ult={},tableros=0,superados=0,muerto=false,ultSeg=-1,nivelTablero=nivel,mezclado=0,resultado="";
+    function cuadrado(pool,n){for(let k=0;k<80;k++){const c=mezclar(pool),out=[];let s=0;for(const p of c){const l=p.silabas.length;if(s+l<=n){out.push(p);s+=l;}if(s===n)return out;}}return null;}
+    function armar(){C=cfgNivel(nivel);nivelTablero=nivel;const prefiere=d=>nivel<3?d.nivel<=2:d.nivel>=2;
+      let libres=DATOS;try{libres=Vistas.filtrar("silabario_tele",DATOS,d=>d.respuesta);}catch(e){}if(libres.length<6)libres=DATOS;
+      items=cuadrado(libres.filter(prefiere),C.fichas)||cuadrado(libres,C.fichas)||cuadrado(DATOS,C.fichas)||(()=>{const out=[];let s=0;for(const p of mezclar(DATOS)){if(s+p.silabas.length<=C.fichas){out.push(p);s+=p.silabas.length;}}return out;})();
+      items.forEach(d=>{try{Vistas.marcar("silabario_tele",d.respuesta);}catch(e){}});
+      let id=0;fichas=[];items.forEach((it,pi)=>it.silabas.forEach(t=>fichas.push({id:id++,t,p:pi,u:false,r:false})));
+      while(fichas.length<C.fichas)fichas.push({id:id++,t:fichas[Math.floor(Math.random()*fichas.length)].t,p:-1,u:false,r:true});
+      orden=mezclar(fichas.map(f=>f.id));estados=items.map(()=>"pendiente");tiempoTotal=Math.round(items.length*16*C.margen)*1000;tiempo=tiempoTotal;actual=-1;tableros++;resultado="";siguiente();}
+    const pend=()=>estados.map((x,i)=>x==="pendiente"?i:-1).filter(i=>i>=0);
+    /* Las sílabas de un acierto se reponen con otras (como en el celular): el tablero nunca se vacía. */
+    function reponer(){const pres=new Set(fichas.map(f=>f.t)),nuevas=mezclar([...new Set(DATOS.flatMap(d=>d.silabas))]).filter(t=>!pres.has(t));
+      fichas.forEach(f=>{if(f.rep){const t=nuevas.pop();if(!t)return;f.t=t;f.p=-1;f.u=false;f.rep=false;f.r=false;}});}
+    function siguiente(){const p=pend();if(!p.length){cerrar();return;}reponer();const op=p.length>1?p.filter(i=>i!==actual):p;actual=op[Math.floor(Math.random()*op.length)];
+      fallos={};ganador=null;quieto=0;orden=mezclar(orden);fase="jugando";SND.turno();actualizar();}
+    function responder(m){
+      if(fase!=="jugando"||actual<0)return;const pid=m.pid;if(!(pid in puntos)){puntos[pid]=0;color[pid]=COL[Object.keys(color).length%COL.length];jugadores.push({pid,n:nombreDe(T,pid)});}
+      if(fallos[pid]||String(m.k)!==tableros+"-"+actual)return;const it=items[actual],ids=(Array.isArray(m.orden)?m.orden.map(Number):[]);
+      if(ids.length!==it.silabas.length||new Set(ids).size!==ids.length||ids.some(i=>!fichas[i]||fichas[i].u||fichas[i].r))return;
+      const texto=ids.map(i=>fichas[i].t).join("");
+      if(texto===it.respuesta){estados[actual]="acierto";puntos[pid]+=100;ganador=pid;fichas.forEach(f=>{if(f.p===actual){f.u=true;f.rep=true;}});
+        ult[pid]={ok:true,t:Date.now(),txt:"¡Bien! +100 · "+it.respuesta};SND.ok();fase="respuesta";espera=1800;actualizar();return;}
+      fallos[pid]=true;ult[pid]={ok:false,t:Date.now(),txt:"No era «"+texto+"»"};SND.mal();
+      if(jugadores.every(j=>fallos[j.pid])){estados[actual]="error";fichas.forEach(f=>{if(f.p===actual)f.u=true;});fase="respuesta";espera=2200;}
       actualizar();}
+    function cerrar(){if(fase==="revela"||fase==="fin")return;const aciertos=estados.filter(x=>x==="acierto").length,faltan=pend().length;
+      const bonus=faltan===0?Math.max(0,Math.ceil(tiempo/1000))*2:0;if(bonus&&ganador)puntos[ganador]+=bonus;
+      const avanza=faltan===0&&aciertos>=Math.ceil(items.length*.7);if(avanza){nivel++;superados++;try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(e){}}
+      resultado=(faltan?"⏱ ¡Se terminó el tiempo!":"🏁 ¡Tablero terminado!")+" "+aciertos+" de "+items.length+(avanza?" · ¡Pasan al nivel "+nivel+"!":" · Acierten el 70 % y respondan todas para subir");
+      fase="revela";espera=5500;sfx(avanza?"aplausos":"abucheo");actualizar();}
+    function terminar(){fase="fin";
+      const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
+      podioTele({juego:"SILABARIO",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
+        sub:"100 por palabra · llegaron al nivel "+nivel,equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});actualizar();}
+    function tic(dt){
+      if(fase==="fin"||muerto)return;
+      if(fase==="revela"){espera-=dt;if(espera<=0)armar();return;}
+      const a=tiempo;tiempo=Math.max(0,tiempo-dt);ticFinal(a,tiempo);if(tiempo<=0){SND.tiempo();cerrar();return;}
+      if(fase==="respuesta"){espera-=dt;if(espera<=0)siguiente();return;}
+      quieto+=dt;if(quieto>=14000){quieto=0;orden=mezclar(orden);mezclado=Date.now();actualizar();return;}
+      const sg=Math.ceil(tiempo/1000);if(sg!==ultSeg){ultSeg=sg;actualizar();}}
     function accion(m){
       if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
-      if(m.a==="or_saltar"&&fase==="jugando"&&m.pid===T.mando){revelar();return;}
-      /* Lo que cada uno va tocando en el celular aparece en la tele al instante (31/10/2026). */
-      if(m.a==="or_arma"){if(fase!=="jugando"||Number(m.r)!==ronda||resueltos[m.pid]||!(m.pid in puntos)||(alterno&&m.pid!==activo()))return;
-        const o=(Array.isArray(m.orden)?m.orden.map(Number):[]).slice(0,item.piezas.length);
-        if(new Set(o).size!==o.length||o.some(i=>!(i>=0&&i<fichas.length)))return;armado[m.pid]=o;actualizar();return;}
-      if(m.a!=="or_resp"||fase!=="jugando"||Number(m.r)!==ronda||resueltos[m.pid]||!(m.pid in puntos)||(alterno&&m.pid!==activo()))return;
-      const o=Array.isArray(m.orden)?m.orden.map(Number):[];
-      if(o.length!==item.piezas.length||new Set(o).size!==o.length||o.some(i=>!(i>=0&&i<fichas.length)))return;
-      const bien=o.every((i,k)=>sinTilde(fichas[i])===sinTilde(item.piezas[k]));
-      if(bien){resueltos[m.pid]=++lugar;puntos[m.pid]+=PTS[Math.min(lugar-1,PTS.length-1)];SND.ok();
-        if(alterno?!!resueltos[activo()]:jugadores.every(j=>resueltos[j.pid])){actualizar();setTimeout(revelar,900);return;}}
-      else{fallos[m.pid]=(fallos[m.pid]||0)+1;armado[m.pid]=[];SND.mal();}
-      actualizar();
+      if(m.a==="or_resp"){responder(m);return;}
+      if((m.a==="or_pasar"||m.a==="or_saltar")&&m.pid===T.mando&&fase==="jugando"){siguiente();return;}
+      if(m.a==="or_terminar"&&m.pid===T.mando&&fase!=="fin"){terminar();return;}
     }
-    function tic(dt){if(fase!=="jugando")return;const a=restante;restante=Math.max(0,restante-dt);ticFinal(a,restante);
-      const el=document.querySelector("#tlOrReloj");if(el){el.textContent=Math.ceil(restante/1000);el.classList.toggle("tl-urgente",restante<=10000);}
-      if(restante<=0){SND.tiempo();revelar();}}
     function pintar(raiz){
-      const GB="presentacion-y-locucion-extensiones/Giro/";
-      if(!item){raiz.innerHTML=`<div class="tl-centro"><h1>Preparando…</h1></div>`;return;}
-      const rev=fase!=="jugando";
-      /* Uno solo: lo que toca se arma en los casilleros grandes. Varios: cada uno ve su armado debajo de su nombre. */
-      const solo=jugadores.length===1||alterno,mio=solo?(armado[alterno?activo():jugadores[0].pid]||[]):[],usadas=new Set(mio);
-      const jug=jugadores.map(j=>{const a=armado[j.pid]||[];
-        return`<span class="${resueltos[j.pid]?"tl-or-ok":""}">${alterno&&j.pid===activo()?"🎮 ":""}${resueltos[j.pid]?resueltos[j.pid]+"º ✓ ":""}${esc(j.n)} · <b>${puntos[j.pid]}</b>${!solo&&!rev&&!resueltos[j.pid]&&a.length?`<em class="tl-or-mini">${a.map(i=>esc(fichas[i])).join(SIL?"·":" ")}</em>`:""}</span>`;}).join("");
-      raiz.innerHTML=`<div class="tl-or${SIL?" tl-or-sil":" tl-or-fra"}"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>${CFG.icono} ${CFG.nombre}</span><span>${alterno?"PALABRA "+ronda+"/"+items.length+" · "+esc(nombreDe(T,activo())):"RONDA "+ronda+"/"+items.length}</span><span class="tl-or-reloj" id="tlOrReloj">${Math.ceil(restante/1000)}</span></div>
-        <div class="tl-or-card"><small>${CFG.etiqueta}</small><p class="tl-or-pista">${esc(item.pista)}</p>
-          <div class="tl-or-slots">${item.piezas.map((x,k)=>rev?`<span class="tl-or-vista">${esc(x)}</span>`:mio[k]!=null?`<span class="tl-or-puesta">${esc(fichas[mio[k]])}</span>`:`<span></span>`).join("")}</div>
-          ${rev?"":`<div class="tl-or-fichas">${fichas.map((x,i)=>`<span class="${usadas.has(i)?"tl-or-usada":""}">${esc(x)}</span>`).join("")}</div>`}</div>
-        <div class="tl-or-jug">${jug}</div>
-        <p class="tl-or-ayuda">${rev?"⏳ Ya viene la siguiente…":alterno?"🎮 Juega "+esc(nombreDe(T,activo()))+" · el otro espera su turno":"📱 Armalo tocando las piezas en tu celular · ¡ojo que hay de más!"}</p></div>`;
+      const GB="presentacion-y-locucion-extensiones/Giro/",it=items[actual]||{silabas:[],pista:""},rev=fase==="revela",resp=fase==="respuesta";
+      const aciertos=estados.filter(x=>x==="acierto").length,errores=estados.filter(x=>x==="error").length;
+      const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}" class="${ganador===j.pid&&resp?"tl-or-ok":""}${fallos[j.pid]&&!resp?" tl-sb-fallo":""}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
+      raiz.innerHTML=`<div class="tl-or tl-or-sil tl-sb"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
+        <div class="tl-or-top"><span>🔤 SILABARIO</span><span>NIVEL ${nivelTablero} · ✓ ${aciertos}/${items.length}${errores?" · ✘ "+errores:""}</span><span class="tl-or-reloj${tiempo<=10000?" tl-urgente":""}" id="tlOrReloj">${Math.ceil(tiempo/1000)}</span></div>
+        <div class="tl-sb-cuerpo"><div class="tl-sb-tablero${Date.now()-mezclado<900?" tl-sb-mezcla":""}" style="--cols:${C.columnas}">${orden.map(id=>{const f=fichas[id];return`<span class="${f.u?"tl-sb-usada":""}${f.r?" tl-sb-relleno":""}${resp&&f.p===actual?" tl-sb-marca":""}">${esc(f.t)}</span>`;}).join("")}</div>
+          <aside class="tl-sb-panel">${rev?`<div class="tl-sp-fin">${esc(resultado)}</div>`:`<small>ARMÁ LA PALABRA</small><p class="tl-or-pista">${esc(it.pista)}</p>
+            <div class="tl-or-slots">${it.silabas.map(x=>resp?`<span class="tl-or-vista">${esc(x)}</span>`:"<span></span>").join("")}</div>
+            ${resp?`<p class="tl-sb-res">${ganador?"✅ ¡La armó "+esc(nombreDe(T,ganador))+"!":"❌ Era "+esc(it.respuesta)}</p>`:`<p class="tl-sb-res">(${it.silabas.length} sílaba${it.silabas.length===1?"":"s"})</p>`}`}
+            <div class="tl-sp-rank">${ranking}</div></aside></div>
+        <p class="tl-or-ayuda">${rev?"⏳ Ya viene el próximo tablero…":Date.now()-mezclado<2500?"🌀 ¡El tablero se mezcló!":"📱 Tocá las sílabas en orden en tu celular · el primero que la arma suma 100"}</p></div>`;
     }
     function cel(){
-      if(fase==="fin")return{pantalla:"fin",juego:id,resumen:"Mirá el podio en la tele 🏆"};
-      return{pantalla:"ordenar",juego:id,fase,ronda,pista:item?item.pista:"",fichas,n:item?item.piezas.length:0,unir:CFG.unir,
-        resueltos:Object.keys(resueltos),mal:fallos,alterno,turno:activo(),nombreTurno:alterno?nombreDe(T,activo()):"",partida:partida+1,pts:puntos,respuesta:fase==="revela"&&item?item.piezas.join(CFG.unir):""};
+      if(fase==="fin")return{pantalla:"fin",juego:"silabario",resumen:"Mirá el podio en la tele 🏆"};
+      const it=items[actual]||{silabas:[],pista:"",respuesta:""};
+      return{pantalla:"silabario",fase,k:tableros+"-"+actual,nivel:nivelTablero,pista:it.pista,n:it.silabas.length,cols:C.columnas,seg:Math.ceil(tiempo/1000),
+        fichas:orden.map(id=>{const f=fichas[id];return[id,f.t,f.u?1:0,f.r?1:0];}),fallos:Object.keys(fallos),ganador:ganador?nombreDe(T,ganador):"",
+        respuesta:fase==="respuesta"?it.respuesta:"",resultado:fase==="revela"?resultado:"",aciertos:estados.filter(x=>x==="acierto").length,total:items.length,pts:puntos,ult};
     }
-    items=armar().slice(0,CFG.rondas);if(alterno)itemsPorJugador=[items,armar(items).slice(0,CFG.rondas)];setTimeout(()=>{if(!muerto)nueva();},50);
-    return{accion,tic,pintar,cel,fin(){muerto=true;clearTimeout(timer);}};
+    setTimeout(()=>{if(!muerto)armar();},50);
+    return{accion,tic,pintar,cel,fin(){muerto=true;}};
   }
+  /* Frases en Giro en la tele = reglas del celular (29/11/2026, Vale): una frase por nivel, con el tiempo, los giros
+     del banco de palabras (cada tantos segundos se mezclan) y las palabras trampa del nivel (frases-en-giro.js);
+     3 intentos, cada error resta 10 s; puntos = 100 + 3 por segundo que sobra + 20 por racha. Si alguien la arma
+     se sube de nivel; si no, otra frase del mismo nivel. Nivel guardado en la tele.
+     Criterio de la tele: todos arman la misma frase a la vez desde su celular; cada uno tiene sus 3 intentos. */
+  function juegoFrases(T,actualizar){
+    const NIV={1:{grupo:1,segundos:65,giro:18,senuelos:0},2:{grupo:1,segundos:60,giro:15,senuelos:1},3:{grupo:2,segundos:70,giro:14,senuelos:1},4:{grupo:2,segundos:65,giro:12,senuelos:2},5:{grupo:3,segundos:75,giro:11,senuelos:2}};
+    const cfgNivel=n=>NIV[n]||{grupo:3,segundos:Math.max(60,75-(n-5)*2),giro:Math.max(8,11-(n-5)*.5),senuelos:Math.min(3,2+Math.floor((n-5)/2))};
+    const DATOS=(typeof FRASES_EN_GIRO_DATOS!=="undefined"?FRASES_EN_GIRO_DATOS:[]).map((d,id)=>({...d,id,trampas:d.trampas||[],nivel:d.nivel||1}));
+    const CLAVE="gya_tele_frases",INTENTOS=3;
+    const jugadores=T.jug.map(j=>({pid:j.pid,n:j.n})),puntos={};jugadores.forEach(j=>puntos[j.pid]=0);
+    let nivel=1;try{nivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1);}catch(e){}
+    let C=cfgNivel(nivel),frase=null,palabras=[],fichas=[],ord=[],ronda=0,tiempo=0,giroMs=0,girado=0,fase="jugando",errores={},resueltos={},armado={},lugar=0,racha=0,espera=0,muerto=false,ultSeg=-1,ult={},nivelFrase=nivel,gano=false;
+    function elegir(){const g=C.grupo;let libres=DATOS;try{libres=Vistas.filtrar("frases_tele",DATOS,d=>d.texto);}catch(e){}if(!libres.length)libres=DATOS;
+      const cerca=Math.min(...libres.map(d=>Math.abs(d.nivel-g))),pos=libres.filter(d=>Math.abs(d.nivel-g)===cerca),e=pos[Math.floor(Math.random()*pos.length)];
+      try{Vistas.marcar("frases_tele",e.texto);}catch(x){}return e;}
+    function nueva(){C=cfgNivel(nivel);nivelFrase=nivel;frase=elegir();if(!frase){terminar();return;}palabras=String(frase.texto).split(/\s+/);
+      fichas=[...palabras,...frase.trampas.slice(0,C.senuelos)];ord=mezclar(fichas.map((_,i)=>i));if(ord.length>1&&ord.every((x,i)=>x===i))ord.push(ord.shift());
+      ronda++;tiempo=C.segundos*1000;giroMs=C.giro*1000;errores={};resueltos={};armado={};lugar=0;gano=false;fase="jugando";if(ronda>1)SND.turno();actualizar();}
+    const fuera=pid=>(errores[pid]||0)>=INTENTOS;
+    const listos=()=>jugadores.every(j=>resueltos[j.pid]||fuera(j.pid));
+    function cerrar(){if(fase!=="jugando")return;gano=lugar>0;if(gano){nivel++;racha++;try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(e){}}else racha=0;
+      fase="revela";espera=4800;sfx(gano?"aplausos":"abucheo");actualizar();}
+    function terminar(){fase="fin";
+      const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
+      podioTele({juego:"FRASES EN GIRO",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
+        sub:"100 + 3 por segundo que sobra + racha · llegaron al nivel "+nivel,equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});actualizar();}
+    function accion(m){
+      if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
+      if(m.a==="or_saltar"&&fase==="jugando"&&m.pid===T.mando){cerrar();return;}
+      if(m.a==="or_terminar"&&m.pid===T.mando&&fase!=="fin"){terminar();return;}
+      if(!(m.pid in puntos)){puntos[m.pid]=0;jugadores.push({pid:m.pid,n:nombreDe(T,m.pid)});}
+      if(fase!=="jugando"||Number(m.r)!==ronda||resueltos[m.pid]||fuera(m.pid))return;
+      const o=(Array.isArray(m.orden)?m.orden.map(Number):[]);if(new Set(o).size!==o.length||o.some(i=>!(i>=0&&i<fichas.length)))return;
+      if(m.a==="or_arma"){armado[m.pid]=o.slice(0,palabras.length);actualizar();return;}
+      if(m.a!=="or_resp"||o.length!==palabras.length)return;
+      if(o.every((i,k)=>sinTilde(fichas[i])===sinTilde(palabras[k]))){const pts=100+Math.ceil(tiempo/1000)*3+racha*20;resueltos[m.pid]=++lugar;puntos[m.pid]+=pts;ult[m.pid]={ok:true,t:Date.now(),txt:"¡La armaste! +"+pts};SND.ok();
+        if(listos()){actualizar();setTimeout(cerrar,900);return;}actualizar();return;}
+      const enLugar=o.filter((i,k)=>sinTilde(fichas[i])===sinTilde(palabras[k])).length;errores[m.pid]=(errores[m.pid]||0)+1;armado[m.pid]=[];tiempo=Math.max(0,tiempo-10000);ord=mezclar(ord);SND.mal();
+      ult[m.pid]={ok:false,t:Date.now(),txt:enLugar+" de "+palabras.length+" en su lugar · −10 s · "+(INTENTOS-errores[m.pid]?"te quedan "+(INTENTOS-errores[m.pid])+" intentos":"sin intentos")};
+      if(tiempo<=0||listos()){cerrar();return;}actualizar();}
+    function tic(dt){
+      if(fase==="fin"||muerto)return;
+      if(fase==="revela"){espera-=dt;if(espera<=0)nueva();return;}
+      const a=tiempo;tiempo=Math.max(0,tiempo-dt);ticFinal(a,tiempo);if(tiempo<=0){SND.tiempo();cerrar();return;}
+      giroMs-=dt;if(giroMs<=0){giroMs=C.giro*1000;ord=mezclar(ord);girado=Date.now();SND.turno();actualizar();return;}
+      const sg=Math.ceil(tiempo/1000);if(sg!==ultSeg){ultSeg=sg;actualizar();}}
+    function pintar(raiz){
+      const GB="presentacion-y-locucion-extensiones/Giro/";
+      if(!frase){raiz.innerHTML=`<div class="tl-centro"><h1>Preparando…</h1></div>`;return;}
+      const rev=fase!=="jugando",solo=jugadores.length===1,mio=solo?(armado[jugadores[0].pid]||[]):[],usadas=new Set(mio);
+      const jug=jugadores.map(j=>{const a=armado[j.pid]||[];
+        return`<span class="${resueltos[j.pid]?"tl-or-ok":""}${fuera(j.pid)?" tl-sb-fallo":""}">${resueltos[j.pid]?resueltos[j.pid]+"º ✓ ":fuera(j.pid)?"✘ ":""}${esc(j.n)} · <b>${puntos[j.pid]}</b>${!solo&&!rev&&!resueltos[j.pid]&&a.length?`<em class="tl-or-mini">${a.map(i=>esc(fichas[i])).join(" ")}</em>`:""}</span>`;}).join("");
+      raiz.innerHTML=`<div class="tl-or tl-or-fra"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
+        <div class="tl-or-top"><span>💬 FRASES EN GIRO</span><span>NIVEL ${nivelFrase}${C.senuelos?" · "+C.senuelos+" trampa"+(C.senuelos>1?"s":""):""} · 🌀 gira en ${Math.max(0,Math.ceil(giroMs/1000))} s</span><span class="tl-or-reloj${tiempo<=10000?" tl-urgente":""}" id="tlOrReloj">${Math.ceil(tiempo/1000)}</span></div>
+        <div class="tl-or-card"><small>ORDENÁ LA FRASE</small><p class="tl-or-pista">${esc(frase.pista||"")}</p>
+          <div class="tl-or-slots">${palabras.map((x,k)=>rev?`<span class="tl-or-vista">${esc(x)}</span>`:mio[k]!=null?`<span class="tl-or-puesta">${esc(fichas[mio[k]])}</span>`:`<span></span>`).join("")}</div>
+          ${rev?`<p class="tl-sb-res">${gano?"🎉 ¡La armaron! Pasan al nivel "+nivel:"😮 Nadie la armó · otra frase del mismo nivel"}</p>`:`<div class="tl-or-fichas${Date.now()-girado<900?" tl-sb-mezcla":""}">${ord.map(i=>`<span class="${usadas.has(i)?"tl-or-usada":""}">${esc(fichas[i])}</span>`).join("")}</div>`}</div>
+        <div class="tl-or-jug">${jug}</div>
+        <p class="tl-or-ayuda">${rev?"⏳ Ya viene la siguiente…":"📱 Armala en tu celular · 3 intentos · cada error resta 10 s"+(C.senuelos?" · ¡hay palabras de más!":"")}</p></div>`;
+    }
+    function cel(){
+      if(fase==="fin")return{pantalla:"fin",juego:"frases",resumen:"Mirá el podio en la tele 🏆"};
+      return{pantalla:"ordenar",juego:"frases",fase,ronda,pista:frase?frase.pista:"",fichas,ord,n:palabras.length,unir:" ",nivel:nivelFrase,seg:Math.ceil(tiempo/1000),
+        resueltos:Object.keys(resueltos),mal:errores,fuera:jugadores.filter(j=>fuera(j.pid)).map(j=>j.pid),intentos:INTENTOS,pts:puntos,ult,respuesta:fase==="revela"&&frase?frase.texto:""};
+    }
+    setTimeout(()=>{if(!muerto)nueva();},50);
+    return{accion,tic,pintar,cel,fin(){muerto=true;}};
+  }
+
   function juegoCien(T,actualizar){
     const MULT=[1,2,3],ERRORES=3;
     /* Con dos celulares, alternan una respuesta cada uno sobre el mismo tablero. */
@@ -2352,24 +2404,47 @@
       enlazar();
     }
     function pintarOrdenar(c,cab,soyMando){
-      const k=c.juego+"-"+c.ronda+(c.alterno?"-p"+c.partida:"");if(k!==orClave){orClave=k;orSel=[];orMalVisto=(c.mal||{})[yo]||0;orAviso="";}
-      const malAhora=(c.mal||{})[yo]||0;if(malAhora>orMalVisto){orMalVisto=malAhora;orSel=[];orAviso="❌ No era así, probá de nuevo";}
-      const menu=soyMando?`<button type="button" class="tl-boton tl-chico" id="tlOrSaltar">⏭ Saltar esta</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button>`:"";
-      const enlazar=()=>{raiz.querySelector("#tlOrSaltar")?.addEventListener("click",()=>accion("or_saltar"));const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
-      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>${(c.resueltos||[]).includes(yo)?"✅ ¡Bien!":"⏱ ¡Tiempo!"}</h2><p>Era:</p><p class="tl-or-cel-resp">${esc(c.respuesta)}</p>${menu}</div>`;enlazar();return;}
-      if(c.alterno&&c.turno!==yo){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏳ Esperá tu turno</h2><p>Ahora responde <b>${esc(c.nombreTurno||"el otro jugador")}</b> · palabra ${c.ronda}/8.</p><p>Se turnan una palabra cada uno. Al final se comparan los puntos.</p>${menu}</div>`;enlazar();return;}
-      if((c.resueltos||[]).includes(yo)){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>✅ ¡Lo armaste!</h2><p>Mirá la tele 📺 mientras los demás terminan.</p>${menu}</div>`;enlazar();return;}
-      const armado=orSel.map(i=>c.fichas[i]).join(c.unir);
-      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-or-cel${c.juego==="silabario"?" tl-or-cel-sil":""}"><p class="tl-or-cel-pista">${esc(c.pista)}</p>
-        <div class="tl-or-cel-armado">${armado?esc(armado):"<span>Tocá las piezas en orden</span>"}</div>
-        ${orAviso?`<p class="tl-or-cel-aviso">${orAviso}</p>`:""}
-        <div class="tl-or-cel-fichas">${c.fichas.map((f,i)=>`<button type="button" data-f="${i}" ${orSel.includes(i)?"disabled":""}>${esc(f)}</button>`).join("")}</div>
+      const k=c.juego+"-"+c.ronda;if(k!==orClave){orClave=k;orSel=[];orMalVisto=(c.mal||{})[yo]||0;orAviso="";}
+      const malAhora=(c.mal||{})[yo]||0;if(malAhora>orMalVisto){orMalVisto=malAhora;orSel=[];orAviso="";}
+      const menu=soyMando?`<div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlOrSaltar">⏭ Saltar esta</button><button type="button" class="tl-boton tl-chico" id="tlOrFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:"";
+      const enlazar=()=>{raiz.querySelector("#tlOrSaltar")?.addEventListener("click",()=>{if(confirm("¿Saltar esta frase? Cuenta como no armada."))accion("or_saltar");});
+        raiz.querySelector("#tlOrFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("or_terminar");});
+        const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
+      const cabJ=`<div class="tl-sp-cel-cab"><b>💬 Nivel ${c.nivel||1}</b><span>⏱ ${c.seg||0} s</span><span>⭐ ${(c.pts||{})[yo]||0}</span></div>`;
+      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${(c.resueltos||[]).includes(yo)?"✅ ¡Bien!":"⏱ ¡Terminó!"}</h2><p>Era:</p><p class="tl-or-cel-resp">${esc(c.respuesta)}</p>${menu}</div>`;enlazar();return;}
+      if((c.resueltos||[]).includes(yo)){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>✅ ¡La armaste!</h2>${avisoX(c,"or")}<p>Mirá la tele 📺 mientras los demás terminan.</p>${menu}</div>`;enlazar();return;}
+      if((c.fuera||[]).includes(yo)){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>❌ Sin intentos</h2><p>Usaste los ${c.intentos||3} intentos. Mirá la tele 📺</p>${menu}</div>`;enlazar();return;}
+      const armado=orSel.map(i=>c.fichas[i]).join(c.unir),orden=Array.isArray(c.ord)?c.ord:c.fichas.map((_,i)=>i),quedan=(c.intentos||3)-((c.mal||{})[yo]||0);
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-or-cel">${cabJ}<p class="tl-or-cel-pista">${esc(c.pista)}</p>
+        <div class="tl-or-cel-armado">${armado?esc(armado):"<span>Tocá las palabras en orden</span>"}</div>
+        ${avisoX(c,"or")}<p class="tl-psc-reto">Intentos: ${"❤️".repeat(Math.max(0,quedan))}</p>
+        <div class="tl-or-cel-fichas">${orden.map(i=>`<button type="button" data-f="${i}" ${orSel.includes(i)?"disabled":""}>${esc(c.fichas[i])}</button>`).join("")}</div>
         <button type="button" class="tl-boton tl-chico" id="tlOrBorrar" ${orSel.length?"":"disabled"}>⌫ Borrar</button>${menu}</div>`;
-      raiz.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.f);if(orSel.includes(i))return;orSel.push(i);orAviso="";
+      raiz.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.f);if(orSel.includes(i))return;orSel.push(i);
         try{if(typeof vibrar==="function")vibrar(15);}catch(e){}
-        if(orSel.length>=c.n){accion("or_resp",{r:c.ronda,orden:orSel.slice()});orAviso="⏳ Revisando…";}else accion("or_arma",{r:c.ronda,orden:orSel.slice()});
+        if(orSel.length>=c.n){accion("or_resp",{r:c.ronda,orden:orSel.slice()});}else accion("or_arma",{r:c.ronda,orden:orSel.slice()});
         pintarOrdenar(c,cab,soyMando);});
-      raiz.querySelector("#tlOrBorrar").onclick=()=>{orSel.pop();orAviso="";accion("or_arma",{r:c.ronda,orden:orSel.slice()});pintarOrdenar(c,cab,soyMando);};
+      raiz.querySelector("#tlOrBorrar").onclick=()=>{orSel.pop();accion("or_arma",{r:c.ronda,orden:orSel.slice()});pintarOrdenar(c,cab,soyMando);};
+      enlazar();
+    }
+    /* Silabario en el celular (29/11/2026): el mismo tablero de sílabas que la tele; se tocan en orden. */
+    let sbClave="",sbSel=[];
+    function pintarSilabario(c,cab,soyMando){
+      if(c.k!==sbClave){sbClave=c.k;sbSel=[];}
+      const menu=soyMando?`<div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlSbPasar">⏭ Pasar</button><button type="button" class="tl-boton tl-chico" id="tlSbFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:"";
+      const enlazar=()=>{raiz.querySelector("#tlSbPasar")?.addEventListener("click",()=>accion("or_pasar"));raiz.querySelector("#tlSbFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("or_terminar");});
+        const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
+      const cabJ=`<div class="tl-sp-cel-cab"><b>🔤 Nivel ${c.nivel||1} · ✓ ${c.aciertos||0}/${c.total||0}</b><span>⏱ ${c.seg||0} s</span><span>⭐ ${(c.pts||{})[yo]||0}</span></div>`;
+      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${esc(c.resultado||"")}</h2><p>Mirá la tele 📺</p>${menu}</div>`;enlazar();return;}
+      if(c.fase==="respuesta"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${c.ganador?"✅ ¡La armó "+esc(c.ganador)+"!":"❌ Nadie la sacó"}</h2><p>Era <b>${esc(c.respuesta)}</b></p>${avisoX(c,"sb")}${menu}</div>`;enlazar();return;}
+      const yaFalle=(c.fallos||[]).includes(yo),texto=c.fichas.filter(f=>sbSel.includes(f[0])).length?sbSel.map(id=>(c.fichas.find(f=>f[0]===id)||[])[1]||"").join(""):"";
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-or-cel tl-or-cel-sil">${cabJ}<p class="tl-or-cel-pista">${esc(c.pista)} <small>(${c.n} sílaba${c.n===1?"":"s"})</small></p>
+        <div class="tl-or-cel-armado">${yaFalle?"<span>❌ Erraste esta: esperá la próxima</span>":texto?esc(texto):"<span>Tocá las sílabas en orden</span>"}</div>${avisoX(c,"sb")}
+        <div class="tl-sbc-tab" style="grid-template-columns:repeat(${c.cols},1fr)">${c.fichas.map(f=>`<button type="button" data-s="${f[0]}" class="${f[2]?"tl-sbc-usada":""}${f[3]?" tl-sbc-relleno":""}${sbSel.includes(f[0])?" tl-sbc-sel":""}" ${f[2]||f[3]||yaFalle||sbSel.includes(f[0])?"disabled":""}>${esc(f[1])}</button>`).join("")}</div>
+        <button type="button" class="tl-boton tl-chico" id="tlSbBorrar" ${sbSel.length?"":"disabled"}>⌫ Borrar</button>${menu}</div>`;
+      raiz.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.s);if(sbSel.includes(id))return;sbSel.push(id);try{if(typeof vibrar==="function")vibrar(15);}catch(e){}
+        if(sbSel.length>=c.n){accion("or_resp",{k:c.k,orden:sbSel.slice()});sbSel=[];}pintarSilabario(c,cab,soyMando);});
+      raiz.querySelector("#tlSbBorrar").onclick=()=>{sbSel.pop();pintarSilabario(c,cab,soyMando);};
       enlazar();
     }
     function pintarMimica(c,cab,soyMando){
@@ -2444,6 +2519,7 @@
       if(c.pantalla==="quien"){pintarQuien(c,cab,soyMando);return;}
       if(c.pantalla==="mimica"){pintarMimica(c,cab,soyMando);return;}
       if(c.pantalla==="ordenar"){pintarOrdenar(c,cab,soyMando);return;}
+      if(c.pantalla==="silabario"){pintarSilabario(c,cab,soyMando);return;}
       if(c.pantalla==="sopa"){pintarSopa(c,cab,soyMando);return;}
       if(c.pantalla==="pz_espejo"){pintarPzEspejo(c,cab,soyMando);return;}
       if(c.pantalla==="palabra"){pintarPalabra(c,cab,soyMando);return;}

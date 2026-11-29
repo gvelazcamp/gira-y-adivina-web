@@ -722,3 +722,21 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-rl-rueda b.tl-rl-centro{background:#E5197C!important;color:#fff!important;box-shadow:0 0 2vh #E5197C}
 .tl-rl-centro-txt{color:#E5197C;font-size:1.3em}
 .tl-rlc-rueda button.tl-rl-centro{background:#E5197C!important;color:#fff!important}
+/* Silabario con el tablero del celular (29/11/2026). */
+.tl-sb-cuerpo{position:absolute;top:11vh;bottom:8vh;left:3vw;right:3vw;display:flex;gap:2.5vw;align-items:center;justify-content:center}
+.tl-sb-tablero{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:.9vh;background:#0C0616E6;border:.5vh solid #F5B301;border-radius:2vh;padding:1.6vh;height:min(78vh,52vw);aspect-ratio:1;box-shadow:0 0 6vh #F5B30144}
+.tl-sb-tablero span{display:grid;place-items:center;border-radius:1vh;background:#F6EFE2;color:#160B24;font:900 clamp(12px,2.6vh,40px) 'Archivo Black',sans-serif;box-shadow:0 .5vh 0 #b9a98a;transition:opacity .3s}
+.tl-sb-tablero span.tl-sb-usada{opacity:.18;box-shadow:none}
+.tl-sb-tablero span.tl-sb-relleno{opacity:.45}
+.tl-sb-tablero span.tl-sb-marca{background:#2ED18A;opacity:1}
+.tl-sb-mezcla{animation:tlSbMezcla .8s ease}
+@keyframes tlSbMezcla{0%,100%{transform:none}40%{transform:rotate(-2deg) scale(.97)}70%{transform:rotate(2deg) scale(.99)}}
+.tl-sb-panel{flex:0 1 38vw;display:flex;flex-direction:column;gap:2vh;background:#0C0616E0;border:.3vh solid #F5B30188;border-radius:2vh;padding:3vh 2vw;color:#fff}
+.tl-sb-panel small{font:800 1.8vh Outfit,system-ui;color:#F5B301;letter-spacing:.1em}
+.tl-sb-res{margin:0;font:900 2.6vh Outfit,system-ui;color:#F6EFE2;text-align:center}
+.tl-sb-fallo{opacity:.55;text-decoration:line-through}
+.tl-sbc-tab{display:grid;gap:4px;margin:8px 0}
+.tl-sbc-tab button{border:0;border-radius:8px;background:#F6EFE2;color:#160B24;font:900 .82rem 'Archivo Black',system-ui,sans-serif;padding:9px 2px;box-shadow:0 3px 0 #b9a98a;min-width:0}
+.tl-sbc-tab button.tl-sbc-usada{opacity:.15;box-shadow:none}
+.tl-sbc-tab button.tl-sbc-relleno{opacity:.4}
+.tl-sbc-tab button.tl-sbc-sel{background:#F5B301}
