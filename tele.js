@@ -206,7 +206,7 @@
   /* Celular: entrar a la Ruleta (Sala TV) con el código que mandó la tele, con su nombre, sin tocar nada. */
   let yendoRuleta=false,ruletaDesde=0,ruletaT=null;
   function irRuleta(sala,nombre){if(yendoRuleta)return;yendoRuleta=true;
-    const u=new URL("index.html",location.href);u.searchParams.set("tv",sala);u.searchParams.set("tvname",nombre||"");u.searchParams.set("tvauto","1");location.href=u.href;}
+    const u=new URL("index.html",location.href);u.searchParams.set("tv",sala);u.searchParams.set("tvname",nombre||"");u.searchParams.set("tvauto","1");if(codCel)u.searchParams.set("telesala",codCel);if(P.get("telered")==="local")u.searchParams.set("telered","local");location.href=u.href;}
   /* Tele en la Ruleta (index.html?tvhost=1&avisar=<código de Juegos en la tele>): apenas la Sala TV tiene
      código, se lo avisa a los celulares que estaban en la sala de la tele (durante 90 s). */
   function avisarRuleta(codTele){
@@ -253,6 +253,13 @@
     if(!cod){cod=Array.from({length:5},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");try{localStorage.setItem("gya_tele_codigo",cod);}catch(e){}}
     const T={cod,fase:"menu",jug:[],mando:null,juego:null,g:null,sel:0};
     const raiz=document.createElement("div");raiz.id="teleTV";raiz.className="tl-tv";document.body.appendChild(raiz);
+    /* «⟵ Menú» siempre a mano en la tele, también con el control (29/11/2026, prueba de Vale): OK una vez lo
+       arma y OK otra vez (en 4 s) vuelve al menú de juegos, para no salir de un juego por error. */
+    const volverTV=document.createElement("button");volverTV.type="button";volverTV.className="tl-volver-tv";volverTV.hidden=true;document.body.appendChild(volverTV);
+    let volverArmado=0,volverT=null;
+    const volverTexto=()=>{volverArmado=0;clearTimeout(volverT);volverTV.textContent="⟵ Menú de juegos";volverTV.classList.remove("tl-volver-armado");};volverTexto();
+    volverTV.onclick=()=>{if(volverArmado&&Date.now()-volverArmado<4000){volverTexto();volverMenu();return;}
+      volverArmado=Date.now();volverTV.textContent="OK otra vez para volver al menú";volverTV.classList.add("tl-volver-armado");clearTimeout(volverT);volverT=setTimeout(volverTexto,4000);};
     let timerJuego=null,ultimoTic=0;
     const mandar=m=>{if(red)red.mandar(m);};
     /* Música de juego en la tele (01/11/2026, Gonzalo: "que los demás tengan su música de juego, sin ser el Rosco").
@@ -299,7 +306,9 @@
         if(cambio){pintar();difundir();}return;
       }
       const j=T.jug.find(x=>x.pid===m.pid);if(!j)return;j.visto=Date.now();
-      if(m.t==="chau"){T.jug=T.jug.filter(x=>x.pid!==m.pid);if(T.mando===m.pid)T.mando=T.jug[0]?T.jug[0].pid:null;pintar();difundir();return;}
+      if(m.t==="chau"){T.jug=T.jug.filter(x=>x.pid!==m.pid);if(T.mando===m.pid)T.mando=T.jug[0]?T.jug[0].pid:null;
+        /* «🚪 Salir de la sala» en el celular (29/11/2026, Vale): si se fueron todos, la tele deja el juego y vuelve al menú con el código. */
+        if(m.salir&&!T.jug.length&&T.fase!=="menu"){volverMenu();return;}pintar();difundir();return;}
       if(m.t==="tomar"){if(T.juego==="tutti"&&T.g&&!T.g.participa(m.pid))return;T.mando=m.pid;pintar();difundir();return;}
       if(m.t!=="accion")return;
       /* Micrófono de un celular prendido/apagado: la música de la tele se pausa mientras alguien habla. */
@@ -365,6 +374,7 @@
     T.volverMenu=volverMenu;T.otra=()=>elegir(T.juego,true);
     function nombreMando(){const j=T.jug.find(x=>x.pid===T.mando);return j?j.n:"";}
     function pintar(){
+      volverTV.hidden=T.fase==="menu"||T.fase==="ruleta";if(volverTV.hidden)volverTexto();
       if(T.fase==="juego"&&T.g){raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());return;}
       raiz.className="tl-tv";
       if(T.fase==="rosco_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/rosco/logo.webp" alt="" onerror="this.src='assets/logo.webp'"><h1>¿Rosco solo o de a dos?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
@@ -384,12 +394,30 @@
       const prim=raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim&&!raiz.contains(document.activeElement))prim.focus({preventScroll:true});
     }
     function avisoTele(t){let a=raiz.querySelector(".tl-aviso");if(!a){a=document.createElement("div");a.className="tl-aviso";raiz.appendChild(a);}a.textContent=t;a.classList.add("tl-ver");clearTimeout(avisoTele.t);avisoTele.t=setTimeout(()=>a.classList.remove("tl-ver"),2600);}
+    /* Control remoto (29/11/2026, prueba de Vale: «el comando siguiente solo funciona desde el celular»): la app de
+       la tele manda TODAS las teclas del control a gyaTVRemote (no llegan al navegador), así que acá se maneja
+       también el show de Giro («Siguiente», «Saltar», «¡A jugar!»), el podio y el botón «⟵ Menú de juegos».
+       Las flechas van al botón más cercano en esa dirección. */
+    const visibleTV=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden";};
+    function botonesTV(){
+      const giro=[...document.querySelectorAll(".grp-apertura,.grp-overlay")].filter(visibleTV).pop();
+      if(giro)return{giro:true,bs:[...giro.querySelectorAll("button:not([disabled])")].filter(visibleTV)};
+      return{giro:false,bs:[...raiz.querySelectorAll("button:not([disabled])"),...(volverTV.hidden?[]:[volverTV])].filter(visibleTV)};
+    }
     window.gyaTVRemote=direction=>{
-      const bs=[...raiz.querySelectorAll("button:not([disabled])")];if(!bs.length)return;
-      const i=bs.indexOf(document.activeElement);
-      if(direction==="select"){bs[i>=0?i:0].click();return;}
-      const paso=direction==="right"||direction==="down"?1:direction==="left"||direction==="up"?-1:0;
-      if(paso)bs[(i<0?0:i+paso+bs.length)%bs.length].focus();
+      if(podio){if(direction==="select")cerrarPodio();return;}
+      const{giro,bs}=botonesTV();
+      if(!bs.length){if(giro&&direction==="select"){try{window.GiroRoscoPiloto.avanzar();}catch(e){}}return;}
+      const act=document.activeElement;
+      if(!bs.includes(act)){const pref=(giro&&(bs.find(b=>b.classList.contains("grp-accion"))||bs.find(b=>b.classList.contains("grp-ap-saltar"))))||bs[0];
+        pref.focus({preventScroll:true});if(direction==="select")pref.click();return;}
+      if(direction==="select"){act.click();return;}
+      const r=act.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      const cand=bs.filter(e=>e!==act).map(e=>{const t=e.getBoundingClientRect(),dx=t.left+t.width/2-x,dy=t.top+t.height/2-y;
+        const pri=direction==="down"?dy:direction==="up"?-dy:direction==="right"?dx:-dx,sec=direction==="down"||direction==="up"?Math.abs(dx):Math.abs(dy);return{e,pri,score:pri+sec*2};})
+        .filter(t=>t.pri>2).sort((a,b)=>a.score-b.score);
+      if(cand.length){cand[0].e.focus({preventScroll:true});return;}
+      const paso=direction==="right"||direction==="down"?1:-1,i=bs.indexOf(act);bs[(i+paso+bs.length)%bs.length].focus({preventScroll:true});
     };
     const showGiro=()=>!!document.querySelector(".grp-apertura,.grp-overlay");
     window.gyaTVBack=()=>{if(showGiro()){try{window.GiroRoscoPiloto.avanzar();}catch(e){}return true;}if(T.fase!=="juego")return false;volverMenu();return true;};
@@ -399,6 +427,8 @@
       const direction={ArrowRight:"right",ArrowDown:"down",ArrowLeft:"left",ArrowUp:"up"}[e.key];
       if(direction){e.preventDefault();window.gyaTVRemote(direction);}
     });
+    /* Si la tele se cierra (app o navegador), los celulares se enteran enseguida (29/11/2026). */
+    window.addEventListener("pagehide",()=>{if(T.fase!=="ruleta")try{mandar({t:"cerrada",cod});}catch(e){}});
     pintar();
     setTimeout(()=>{precargarGiro();precargarAhorcado();},1500);
     /* El navegador no deja sonar música hasta el primer toque: al tocar, se saca el aviso. */
@@ -1620,7 +1650,7 @@
     }
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=`<div class="tl-pze"><iframe id="tlPzeFrame" src="puzzle.html?tvpuzzle=1&amp;ver=1&amp;v=53" title="Puzzle"></iframe><div class="tl-pze-cartel" id="tlPzeCartel"></div></div>`;
+        raiz.innerHTML=`<div class="tl-pze"><iframe id="tlPzeFrame" src="puzzle.html?tvpuzzle=1&amp;ver=1&amp;v=54" title="Puzzle"></iframe><div class="tl-pze-cartel" id="tlPzeCartel"></div></div>`;
         iframe=raiz.querySelector("#tlPzeFrame");}
       const c=raiz.querySelector("#tlPzeCartel");if(c){c.hidden=hay;c.innerHTML=`<img src="assets/puzzle-arte/icono.webp" alt=""><h1>🧩 Puzzle</h1><p>📱 <b>${esc(nombreDe(T,dueno))}</b> elige y arma el puzzle en su celular…</p><p class="tl-ayuda">Todo lo que arma se ve acá en la tele, en vivo.</p>`;}
     }
@@ -1815,8 +1845,25 @@
         ()=>{raiz.innerHTML=`<div class="tl-cel-caja"><h2>Sin conexión</h2><p>No se pudo conectar (${esc(window.gyaFalloConexion||"sin respuesta")}). Probá con datos del celular.</p><button type="button" class="tl-boton" onclick="location.reload()">Reintentar</button></div>`;},
         m=>{if(m.t==="ruleta_sala"&&m.cod===codCel&&/^[0-9A-Z]{4,6}$/.test(String(m.sala||""))){irRuleta(String(m.sala),nombre);return;}
           if(m.t==="vistas"&&m.cod===codCel&&m.para===yo&&m.j==="rosco"&&Array.isArray(m.l)){try{Vistas.marcar("rosco",m.l.slice(0,40).map(String));}catch(e){}return;}
+          if(m.t==="cerrada"&&m.cod===codCel){if(ultimo&&(ultimo.cel||{}).pantalla==="ruleta")return;teleCaida("cerrada");return;}
           if(m.t==="estado"&&m.cod===codCel){ultimo=m;visto=Date.now();try{localStorage.setItem("gya_tele_vinculada",codCel);}catch(e){}pintar();}});
       window.addEventListener("pagehide",()=>{try{mandar({t:"chau"});}catch(e){}});
+    }
+    /* La tele se cerró o no contesta (29/11/2026, Vale): ya no queda trabado; se puede reintentar o salir de la sala.
+       Si la tele vuelve, la pantalla del juego aparece sola. */
+    let caidaPintada="";
+    function teleCaida(tipo){
+      if(caidaPintada===tipo&&raiz.querySelector(".tl-caida"))return;caidaPintada=tipo;pantallaPintada="";
+      if(tipo!=="cerrada"&&pzeMarco){pzeMarco.remove();pzeMarco=null;}
+      raiz.innerHTML=`<div class="tl-cel-caja tl-caida">${tipo==="cerrada"?`<h2>La tele cerró la sala 📺</h2><p>Si la vuelven a abrir con el mismo código, este celular vuelve a entrar solo.</p>`:`<h2>La tele no responde 📺</h2><p>Revisá que la tele siga abierta y con internet.</p>`}
+        <button type="button" class="tl-boton tl-oro" id="tlReconectar">🔄 Volver a conectar</button><button type="button" class="tl-boton" id="tlSalirSala">🚪 Salir de la sala</button></div>`;
+      raiz.querySelector("#tlReconectar").onclick=()=>location.reload();raiz.querySelector("#tlSalirSala").onclick=()=>salirSala(false);
+    }
+    /* Salir de la sala desde el celular: avisa a la tele (si no queda nadie, vuelve a su menú) y va al inicio del juego. */
+    function salirSala(preguntar){
+      if(preguntar&&!confirm("¿Salir de la sala de la tele?"))return;
+      clearInterval(hola);dcVoz(false);for(let k=0;k<3;k++)setTimeout(()=>{try{mandar({t:"chau",salir:true});}catch(e){}},k*150);
+      setTimeout(()=>{try{red&&red.cerrar();}catch(e){}location.href="index.html";},600);
     }
     const accion=(a,extra={})=>{mandar({...extra,t:"accion",a});try{if(typeof vibrar==="function")vibrar(25);}catch(e){}};
     function pintarPuzzle(c,cab,soyMando){
@@ -2073,7 +2120,7 @@
       if(c.dueno!==yo){if(pzeMarco){pzeMarco.remove();pzeMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🧩 Puzzle</h2><p><b>${esc(c.nombre||"")}</b> está armando el puzzle en su celular. ¡Mirá la tele 📺 y ayudá!</p></div>`;return;}
       if(pzeMarco&&document.body.contains(pzeMarco))return;
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🧩 Armando el puzzle…</h2><p>Se ve en la tele 📺</p></div>`;
-      pzeMarco=document.createElement("iframe");pzeMarco.src="puzzle.html?espejo=1&v=53";pzeMarco.className="tl-pze-cel";pzeMarco.title="Puzzle";
+      pzeMarco=document.createElement("iframe");pzeMarco.src="puzzle.html?espejo=1&v=54";pzeMarco.className="tl-pze-cel";pzeMarco.title="Puzzle";
       pzeMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#160B24";
       document.body.appendChild(pzeMarco);
       if(!pzeOyendo){pzeOyendo=true;addEventListener("message",e=>{if(!pzeMarco||e.source!==pzeMarco.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-pz-espejo")return;
@@ -2275,7 +2322,7 @@
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa"&&clave===pantallaPintada)return;
       const escribiendo=document.activeElement&&document.activeElement.id==="tlTexto"?document.activeElement.value:"";
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa")pantallaPintada=clave;
-      const cab=`<div class="tl-cel-cab">📺 Sala ${esc(m.cod)} · ${esc(nombre)}${soyMando?" · 🎮":""}</div>`;
+      const cab=`<div class="tl-cel-cab">📺 Sala ${esc(m.cod)} · ${esc(nombre)}${soyMando?" · 🎮":""}<button type="button" class="tl-cel-salir" onclick="window.gyaTeleSalir&&window.gyaTeleSalir()">🚪 Salir</button></div>`;
       if(c.pantalla!=="numero-voz")numeroVozCel?.parar();
       if(!m.jug.some(j=>j.pid===yo)){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>Entrando…</h2></div>`;return;}
       if(c.pantalla==="ruleta_nativa"){pintarRuletaNativa(c,cab,soyMando,yo);return;}
@@ -2401,7 +2448,8 @@
     }
     /* Si la tele deja de contestar, avisar. */
     setInterval(()=>{const el=raiz.querySelector("#tlTfReloj");if(el){const ms=Math.max(0,tfSegundos-(Date.now()-tfInicioReloj));el.textContent=Math.ceil(ms/1000)+" s";el.classList.toggle("tl-urgente",ms<=10000);}},250);
-    setInterval(()=>{if(conectado&&ultimo&&Date.now()-visto>12000){pantallaPintada="";raiz.innerHTML=`<div class="tl-cel-caja"><h2>La tele no responde 📺</h2><p>Revisá que la tele siga abierta y con internet.</p></div>`;}},4000);
+    window.gyaTeleSalir=()=>salirSala(true);
+    setInterval(()=>{if(conectado&&ultimo&&Date.now()-visto>20000)teleCaida("noresponde");},4000);
     if(nombreDirecto){nombre=limpio(nombreDirecto,14);try{localStorage.setItem("gya_tele_nombre",nombre);}catch(e){}entrar();}
     else if(nombre&&P.get("n"))entrar();else pedirNombre();
   }

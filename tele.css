@@ -1,6 +1,6 @@
 /* Juegos en la tele (tele.js). Tele: todo en grande para ver desde el sillón. */
 @property --a{syntax:"<angle>";inherits:true;initial-value:0deg}
-html.tele-modo body>*:not(#teleTV):not(#teleCel):not(#splash):not(.grp-apertura):not(.grp-overlay):not(.tl-podio):not(.tl-rd-presenta):not(.tl-pze-cel){display:none!important}
+html.tele-modo body>*:not(#teleTV):not(#teleCel):not(#splash):not(.grp-apertura):not(.grp-overlay):not(.tl-podio):not(.tl-rd-presenta):not(.tl-pze-cel):not(.tl-volver-tv){display:none!important}
 html.tele-modo body{background:#160B24}
 .tl-tv,.tl-cel{position:fixed;inset:0;z-index:2147482000;color:#F6EFE2;font-family:Outfit,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#3a1a5c 0%,#160B24 62%)}
 .tl-tv{overflow:hidden;font-size:1.6vw}
@@ -690,3 +690,13 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-rd-rank.tl-rd-muchos{gap:.4vw;padding:.7vw 1vw}
 .tl-rd-muchos .tl-rd-fila{padding:.3vw .8vw;font-size:1.25vw;grid-template-columns:2.6vw 2.8vw 1fr auto auto auto 4.6vw}
 .tl-rd-muchos .tl-rd-fila img{width:2.8vw;height:2.8vw}.tl-rd-muchos .tl-rd-fila b{font-size:1.4vw}.tl-rd-muchos .tl-rd-fila small{font-size:.95vw}
+/* Botón «⟵ Menú de juegos» de la tele (29/11/2026): fijo arriba a la derecha, se maneja con el control. */
+.tl-volver-tv{position:fixed;right:1.2vw;top:1.6vh;z-index:2147482990;border:2px solid #f5b30199;border-radius:1vw;background:#160B24D9;color:#F6EFE2;font:800 clamp(13px,1.3vw,26px) Outfit,system-ui,sans-serif;padding:.7vw 1.4vw;opacity:.75;cursor:pointer}
+.tl-volver-tv:focus,.tl-volver-tv:focus-visible,.tl-volver-tv:hover{opacity:1;outline:.3vw solid #37D6C0;outline-offset:.2vw}
+.tl-volver-tv.tl-volver-armado{opacity:1;background:#E5197C;border-color:#fff;color:#fff}
+.tl-volver-tv[hidden]{display:none!important}
+/* Foco del control remoto bien visible en la tele (menú, juegos y show de Giro). */
+.tl-tv button:focus,html.tele-modo .grp-apertura button:focus,html.tele-modo .grp-overlay button:focus{outline:.35vw solid #37D6C0!important;outline-offset:.25vw}
+/* Celular: «🚪 Salir» de la sala en la cabecera. */
+.tl-cel-salir{margin-left:8px;border:1px solid #D7C8E566;border-radius:99px;background:#3A2650;color:#F6EFE2;font:800 11px Outfit,system-ui,sans-serif;padding:3px 9px;vertical-align:middle;cursor:pointer}
+.tl-caida .tl-boton{margin-top:10px}

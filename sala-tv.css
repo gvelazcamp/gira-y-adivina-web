@@ -12,3 +12,7 @@
 #tvTestExit{position:fixed;bottom:12px;right:16px;z-index:40;background:#241239;color:#f6efe2;border:1px solid #f5b301;border-radius:10px;padding:10px 18px}
 .tv-screen .bvtv-btn,.tv-screen .rtv-cartelito-btn{background:#f5b301!important;color:#160b24;font-weight:bold;border-radius:12px;border:2px solid white;font-size:clamp(14px,1.6vw,24px)}
 .tv-phone #tvControl{padding-bottom:70px}
+/* «⟵ Menú de juegos» cuando la Ruleta se abrió desde Juegos en la tele (29/11/2026). */
+#tvVolverTele{position:fixed;bottom:12px;left:16px;z-index:40;background:#241239;color:#f6efe2;border:1px solid #f5b301;border-radius:10px;padding:10px 18px;font-weight:800}
+.tv-screen #tvVolverTele{font-size:clamp(14px,1.5vw,24px)}
+.tv-screen #tvVolverTele:focus{outline:5px solid #37d6c0!important;outline-offset:5px}

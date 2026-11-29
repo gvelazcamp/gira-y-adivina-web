@@ -420,6 +420,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 29/11/2026 — Juegos en la tele: correcciones de la prueba de Vale (TV aprobada)
+- Qué: (1) el control remoto ahora maneja el show de Giro («Siguiente», «Saltar», «¡A jugar!») y el podio: la app de la tele manda todas las teclas a gyaTVRemote, que antes solo veía los botones del juego; las flechas van al botón más cercano en esa dirección. (2) Botón «⟵ Menú de juegos» fijo arriba a la derecha en la tele durante cualquier juego (OK una vez lo arma, OK otra vez vuelve), y en la Ruleta abierta desde la sala de la tele (la tele vuelve a su menú con el mismo código y los celulares vuelven solos). (3) Puzzle espejo: la imagen de referencia, la guía y el zoom/encuadre del celular se replican en la tele. (4) Si la tele se cierra o deja de contestar (20 s), el celular muestra «Volver a conectar» y «Salir de la sala» en vez de quedar trabado. (5) «🚪 Salir» en la cabecera del celular: avisa a la tele y, si no queda nadie, la tele deja el juego y vuelve al menú.
+- Archivos: tele.js v90, tele.css v47, sala-tv.js v2, sala-tv.css v2, puzzle.html (v=54 desde la tele), index.html, sw.js v811.
+- Pendiente: probar en la tele real (mando físico) y aclarar con Vale «todos los juegos del celular iguales a los de la tele».
+
 ### 13/11/2026 — Regla: escenarios variados con los mismos robots
 - Qué: Gonzalo permite variar escenarios y elementos de los videos manteniendo los 4 robots como protagonistas.
 
