@@ -211,9 +211,13 @@
      código, se lo avisa a los celulares que estaban en la sala de la tele (durante 90 s). */
   function avisarRuleta(codTele){
     if(!/^[A-Z0-9]{5}$/.test(codTele))return;let n=0;
-    const t=setInterval(()=>{let s="",ok=false;try{s=typeof sala==="string"?sala:"";ok=typeof modo!=="undefined"&&modo==="tvhost";}catch(e){}
-      if(++n>200){clearInterval(t);return;}if(!ok||!/^[0-9A-Z]{4,6}$/.test(s))return;clearInterval(t);
-      conectar(codTele,()=>{let k=0;const env=()=>{red&&red.mandar({t:"ruleta_sala",cod:codTele,sala:s});if(++k>=45){clearInterval(rep);setTimeout(()=>{try{red.cerrar();}catch(e){}},500);}};const rep=setInterval(env,2000);env();},()=>{},()=>{});
+    /* 29/11/2026 (Vale: la Ruleta quedó con 0 jugadores): antes se mandaba el primer código que aparecía, que es uno
+       provisorio de 4 letras; el de verdad (6, el primero es el número del servidor) llega cuando la tele se conecta.
+       Ahora se espera ese y en cada aviso se manda el código vigente. */
+    const salaActual=()=>{try{return typeof sala==="string"&&/^[0-9][0-9A-Z]{5}$/.test(sala)&&typeof mq!=="undefined"&&mq&&mq.connected?sala:"";}catch(e){return "";}};
+    const t=setInterval(()=>{let s="",ok=false;try{s=salaActual();ok=typeof modo!=="undefined"&&modo==="tvhost";}catch(e){}
+      if(++n>400){clearInterval(t);return;}if(!ok||!s)return;clearInterval(t);
+      conectar(codTele,()=>{let k=0;const env=()=>{const sv=salaActual()||s;red&&red.mandar({t:"ruleta_sala",cod:codTele,sala:sv});if(++k>=45){clearInterval(rep);setTimeout(()=>{try{red.cerrar();}catch(e){}},500);}};const rep=setInterval(env,2000);env();},()=>{},()=>{});
     },300);
   }
   function prepararBotonCast(){
