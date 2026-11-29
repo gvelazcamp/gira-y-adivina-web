@@ -420,6 +420,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 29/11/2026 — Rosco de la tele: siempre completo, como el programa
+- Qué: Gonzalo: «que sean todas las letras ya de arranque, la tele sea como el programa». Se sacan los niveles del Rosco de la tele (que se habían puesto hoy, 12/16/20/24): siempre 24 letras (A a Z con K, sin Ñ/W/X) y 180 s por jugador, solo o de a 2 a 6 por turnos con colores, como antes. Los niveles siguen solo en el Rosco del celular.
+- Archivos: tele.js v95, sw.js v816.
+
 ### 29/11/2026 — Juegos en la tele: sacar jugadores con el control (✕)
 - Qué: pedido de Gonzalo. En el menú de la tele cada jugador tiene una ✕: OK la marca («¿Sacar? OK») y OK otra vez (en 4 s) lo saca. El celular sacado ve «Te sacaron de la sala» con «↩ Volver a entrar» o «🚪 Salir»; no vuelve a entrar solo (la tele lo ignora hasta que toque «Volver a entrar»). Si era el del control, el control pasa al siguiente. Repetidos: si entra alguien con el mismo nombre y el anterior no da señales hace más de 12 s, el viejo se saca solo.
 - Archivos: tele.js v94, tele.css v50, sw.js v815.
