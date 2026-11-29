@@ -718,3 +718,7 @@ html.tele-modo .grp-acciones{margin:0}
 /* Memoria en Giro con las reglas del celular (29/11/2026): barra del reloj del nivel. */
 .tl-mg-barra{height:1.6vh;border-radius:1vh;background:#ffffff1F;overflow:hidden}
 .tl-mg-barra i{display:block;height:100%;background:#2ED18A;transition:width .2s linear}
+/* Rueda de Letras con los niveles del celular: letra del medio obligatoria (niveles pares). */
+.tl-rl-rueda b.tl-rl-centro{background:#E5197C!important;color:#fff!important;box-shadow:0 0 2vh #E5197C}
+.tl-rl-centro-txt{color:#E5197C;font-size:1.3em}
+.tl-rlc-rueda button.tl-rl-centro{background:#E5197C!important;color:#fff!important}
