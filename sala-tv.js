@@ -44,9 +44,25 @@
     if (d.a === 'reaccion' && !['👏','😱','🤣','🔥'].includes(d.e)) return;
     oldHost(d);
   };
+  // Ruleta abierta desde «Juegos en la tele» (29/11/2026, Vale): la tele puede volver a su menú de juegos
+  // con el control y los celulares vuelven solos a la sala de la tele.
+  const teleCod = String(params.get(host ? 'avisar' : 'telesala') || '').toUpperCase();
+  const desdeTele = /^[A-Z0-9]{5}$/.test(teleCod);
+  const urlTele = extra => { const u = new URL('index.html', location.href); Object.entries(extra).forEach(([k,v]) => u.searchParams.set(k, v)); if (params.get('telered') === 'local') u.searchParams.set('telered','local'); return u.href; };
+  let volviendo = false;
+  function volverMenuTele() {
+    if (volviendo) return; volviendo = true;
+    for (let k = 0; k < 4; k++) setTimeout(() => { try { enviar({tipo:'tv_volver_tele', tele:teleCod}); } catch (e) {} }, k * 250);
+    setTimeout(() => { location.href = urlTele({tele:'1', cod:teleCod}); }, 1100);
+  }
+  if (host && desdeTele) window.gyaTVBack = () => { volverMenuTele(); return true; };
   const oldGuest = recibirTVGuest;
   recibirTVGuest = function (d) {
     if (!d || typeof d !== 'object') return;
+    if (d.tipo === 'tv_volver_tele') {
+      if (guest && desdeTele && d.tele === teleCod && !volviendo) { volviendo = true; location.href = urlTele({telecel:teleCod, n:cleanText(params.get('tvname') || $('miNombre').value, 14)}); }
+      return;
+    }
     if (d.tipo === 'tv_rechazo' && d.pid === tvId) {
       rejected = true;
       clearInterval(holaTimer); holaTimer = null;
@@ -131,6 +147,20 @@
       else location.replace(new URL('tv.html?codigo='+encodeURIComponent(params.get('tv')),location.href).href);
     }
     // Leave query parameters intact on phone reload for recovery with the same session ID.
+    if (host && desdeTele) {
+      const menu=document.createElement('button'); menu.id='tvVolverTele'; menu.type='button';
+      menu.textContent='⟵ Menú de juegos';
+      menu.onclick=()=>{ if (menu.dataset.armado && Date.now()-Number(menu.dataset.armado) < 4000) { menu.textContent='Volviendo al menú…'; volverMenuTele(); return; }
+        menu.dataset.armado=String(Date.now()); menu.textContent='OK otra vez para volver al menú';
+        setTimeout(()=>{ if (!volviendo && Date.now()-Number(menu.dataset.armado) >= 3900) { delete menu.dataset.armado; menu.textContent='⟵ Menú de juegos'; } }, 4000); };
+      document.body.appendChild(menu);
+    }
+    if (guest && desdeTele) {
+      const back=document.createElement('button'); back.id='tvVolverTele'; back.type='button';
+      back.textContent='⟵ Juegos de la tele';
+      back.onclick=()=>{ if(confirm('¿Volver a los juegos de la tele? Salís de la Ruleta.')) location.href=urlTele({telecel:teleCod, n:cleanText(params.get('tvname') || $('miNombre').value, 14)}); };
+      document.body.appendChild(back);
+    }
     const exit=document.createElement('button'); exit.id='tvTestExit';
     exit.textContent=host?'Nueva sala':'Salir de Sala TV';
     exit.onclick=()=>{if(confirm(host?'¿Cerrar la partida y crear una sala nueva?':'¿Salir de esta sala?'))location.href=host?'?tvhost=1':'tv.html';};

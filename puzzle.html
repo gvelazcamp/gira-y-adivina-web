@@ -198,7 +198,7 @@ button:disabled,select:disabled{opacity:.4;cursor:default}
 /* La tele usa el mismo motor de piezas, sin menús ni botones táctiles encima. */
 body.tv-puzzle>header,body.tv-puzzle .zoom,body.tv-puzzle #hint,body.tv-puzzle #tuto,body.tv-puzzle #pareja,body.tv-puzzle #invitar,body.tv-puzzle #elegir,body.tv-puzzle #seguir,body.tv-puzzle #chatBtn,body.tv-puzzle #chat,body.tv-puzzle #chatBurbuja,body.tv-puzzle #gente,body.tv-puzzle #winShare,body.tv-puzzle #again{display:none!important}
 body.pz-espejo #bTutoPareja,body.pz-espejo #modo,body.pz-espejo #gente,body.pz-espejo #chatBtn,body.pz-espejo #pareja,body.pz-espejo #invitar{display:none!important}
-body.tv-ver canvas{pointer-events:none!important}body.tv-ver #tvPuzzleCursor{display:none!important}
+body.tv-ver canvas{pointer-events:none!important}body.tv-ver #prev span{display:none}body.tv-puzzle #prev canvas{max-width:80vw;max-height:84vh}body.tv-ver #tvPuzzleCursor{display:none!important}
 body.tv-puzzle .stats{font-size:clamp(18px,1.5vw,30px);padding:.5vw 1vw;top:1vw!important;left:1vw;background:#160B24DD}
 body.tv-puzzle #mini{width:clamp(105px,8vw,160px)}
 /* Final sin scroll (01/11/2026, Gonzalo: "el resultado final no se ve bien, que sea una pantalla sin scroll").
@@ -1131,12 +1131,18 @@ let tMvE=0,espF='',espT=0;
 function espejo(m){if(ES_ESPEJO&&parent!==window)try{parent.postMessage(Object.assign({t:'gya-pz-espejo'},m),location.origin)}catch(_){}}
 /* Cada vez que cambia el puzzle (o cada 6 s) va el estado completo, por si se perdió algún movimiento. */
 if(ES_ESPEJO)setInterval(()=>{if(!pieces.length)return;const f=(fuente.archivo||fuente.ciudad||'')+'|'+pieces.length,n=Date.now();if(f!==espF||n-espT>6000){espF=f;espT=n;espejo({k:'todo',d:estadoCompleto(),gano:won?1:0})}},800);
+/* Lo que se ve en el celular también se ve en la tele (29/11/2026, Vale: «aumentar la imagen de referencia»):
+   imagen de referencia abierta/cerrada, guía y zoom/encuadre. Va cuando cambia (o cada 3 s). */
+let uiF='',uiT=0;
+if(ES_ESPEJO)setInterval(()=>{if(!pieces.length||!zFit)return;const c=toWorld(VW/2,VH/2),u={k:'ui',pv:$('#prev').classList.contains('hide')?0:1,gu:ghost?1:0,cx:Math.round(c.x),cy:Math.round(c.y),z:Math.round(cam.z/zFit*100)/100},f=JSON.stringify(u),n=Date.now();if(f!==uiF||n-uiT>3000){uiF=f;uiT=n;espejo(u)}},300);
 function tvEntrada(m){if(!ES_TV_PUZZLE||!m||m.t!=='gya-tv-puzzle')return;
   if(m.a==='espejo'&&ES_VER){const x=m.m||{};
     if(x.k==='todo'&&x.d&&x.d.p){const d=x.d,mismo=pieces.length&&d.p.length===pieces.length&&(d.archivo||null)===(fuente.archivo||null)&&(d.ciudad||null)===(fuente.ciudad||null);
       if(mismo){if(!won)aplicarTodo(d)}else{won=false;$('#win').classList.add('hide');busy=false;seguir(d,true).then(()=>{try{fit()}catch(_){}tvEstado()}).catch(()=>{})}}
     else if(x.k==='gr'&&pieces.length)aplicarGrupo(x);
     else if(x.k==='mv'&&pieces.length&&Array.isArray(x.p))moverRemoto(x.p,0);
+    else if(x.k==='ui'&&pieces.length){$('#prev').classList.toggle('hide',!x.pv);if(!!x.gu!==ghost)toggleGuide();
+      const z=Number(x.z),cx=Number(x.cx),cy=Number(x.cy);if(z>0&&isFinite(cx)&&isFinite(cy)&&zFit){cam.z=clampZ(zFit*z);cam.x=VW/2-cx*cam.z;cam.y=VH/2-cy*cam.z;dirty=true}}
     return;}
   if(m.a==='iniciar'){
     const cat=String(m.cat||''),slug=String(m.slug||''),n=Number(m.n),lista=tvCatalogo[cat];

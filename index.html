@@ -167,7 +167,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
  box-shadow:0 0 14px #F5B301AA}
 html{background:#160B24}
 </style>
-<link rel="preload" as="style" href="sala-tv.css?v=1" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="sala-tv.css?v=1"></noscript>
+<link rel="preload" as="style" href="sala-tv.css?v=2" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="sala-tv.css?v=2"></noscript>
 </head>
 <body>
 <div id="splash">
@@ -1274,6 +1274,11 @@ body.tv-lobby-bg{background-image:linear-gradient(#0C0616CC,#0C0616F2),url('asse
 #tvAutoCapa span{width:38px;height:38px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#F5B301;animation:tvAutoGira .8s linear infinite}
 @keyframes tvAutoGira{to{transform:rotate(360deg)}}
 body.tv-desde-tele #tvCodigo{font-size:1.1rem;opacity:.35;padding:6px}
+/* La Ruleta desde Juegos en la tele (29/11/2026, Gonzalo: «es un juego normal: entrás y jugás»): sin código nuevo,
+   sin «Comenzar partida» ni «Crear otra sala»; los celulares de la sala entran solos y arranca sola. Si a los 25 s
+   no entró nadie, aparecen el código y el botón como respaldo (tv-tele-manual). */
+body.tv-desde-tele:not(.tv-tele-manual) #tvCodigo,body.tv-desde-tele:not(.tv-tele-manual) #tvJoinAddress,body.tv-desde-tele:not(.tv-tele-manual) #bTVComenzar,body.tv-desde-tele #bTVSalir,body.tv-desde-tele #tvTestExit{display:none!important}
+body.tv-desde-tele:not(.tv-tele-manual) #tvLobby .tv-ayuda{font-size:clamp(20px,3vw,40px);font-weight:900;color:#F5B301}
 body.tvhost #juego{max-width:1240px}
 body.tvhost #juego .marcador,body.tv-prueba-bots #juego .marcador{
  display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;
@@ -8749,11 +8754,11 @@ const tvMinimo=()=>TV_DESDE_TELE?1:2;
 let tvAutoT=null,tvAutoTodos=false;
 function tvAutoArrancar(){
   if(!TV_DESDE_TELE||tvPartidaIniciada||!familiaJugadores.length)return;
-  /* Llegaron todos: arranca en 2 s. Si falta alguno, espera hasta 20 s y arranca con los que están.
+  /* Llegaron todos: arranca en 2 s. Si falta alguno, espera hasta 8 s y arranca con los que están.
      Los "hola" se repiten cada 4 s: no se reinicia la espera por eso. */
   const todos=familiaJugadores.length>=TV_ESPERADOS;
   if(tvAutoT&&(tvAutoTodos||!todos))return;
-  clearTimeout(tvAutoT);tvAutoTodos=todos;tvAutoT=setTimeout(tvArrancarYa,todos?1200:20000);
+  clearTimeout(tvAutoT);tvAutoTodos=todos;tvAutoT=setTimeout(tvArrancarYa,todos?1200:8000);
 }
 function tvArrancarYa(){
   if(tvPartidaIniciada||!familiaJugadores.length)return;clearTimeout(tvAutoT);
@@ -8776,7 +8781,8 @@ function crearSalaTV(){
   sala=Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
   $("setup").style.display="none";
   if(TV_DESDE_TELE){$("tvLobby").style.display="block";document.body.classList.add("tv-lobby-bg");document.body.classList.add("tv-desde-tele");
-    const a=document.querySelector("#tvLobby .tv-ayuda");if(a)a.textContent="🎡 La Ruleta: los celulares de la sala entran solos y la partida arranca sola.";}
+    const a=document.querySelector("#tvLobby .tv-ayuda");if(a)a.textContent="🎡 Entrando a La Ruleta… los celulares de la sala entran solos";
+    setTimeout(()=>{if(!familiaJugadores.length&&!tvPartidaIniciada){document.body.classList.add("tv-tele-manual");if(a)a.textContent="¿No entraron los celulares? Escriban este código en tv.html";}},25000);}
   else $("capaBienvenidaTV").classList.add("ver");
   conectar(()=>{
     // The first digit pins all phones to the broker chosen by this TV.
@@ -12435,12 +12441,12 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="gira-encaja-preguntas.js?v=1"></script>
 <script src="gira-encaja.js?v=13"></script>
 <script src="extensiones.js?v=145"></script>
-<script src="sala-tv.js?v=1"></script>
-<link rel="stylesheet" href="tele.css?v=46">
+<script src="sala-tv.js?v=2"></script>
+<link rel="stylesheet" href="tele.css?v=49">
 <link rel="stylesheet" href="numero-voz.css?v=3">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=4"></script>
-<script src="tele.js?v=89"></script>
+<script src="tele.js?v=93"></script>
 </body>
 </html>
 
