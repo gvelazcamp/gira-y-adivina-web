@@ -79,7 +79,7 @@
     {id:"sopa",nombre:"Sopa Fugaz",icono:"logo-sopa-fugaz.svg",desc:"Encontrá las palabras antes que los demás",ok:true},
     {id:"puzzle",nombre:"Puzzle",icono:"assets/puzzle-arte/icono.webp",desc:"Armalo en tu celular y se ve en la tele",ok:true},
     /* El Puzzle no andaba bien en la tele (31/10/2026): se cambió por Sopa Fugaz. Su código (juegoPuzzle) queda por si vuelve. */
-    {id:"palabra",nombre:"Palabra Secreta",icono:"logo-palabra-secreta.svg",desc:"Adiviná la palabra de 5 letras entre todos",ok:true},
+    {id:"palabra",nombre:"Palabra Secreta",icono:"logo-palabra-secreta.svg",desc:"Por niveles, como en el celular: adivinen entre todos",ok:true},
     {id:"memoria",nombre:"Memoria en Giro",icono:"logo-memoria-en-giro.svg",desc:"Encontrá los pares por turnos",ok:true},
     {id:"rueda",nombre:"Rueda de Letras",icono:"logo-rueda-de-letras.svg",desc:"Armá palabras con la rueda",ok:true},
     {id:"duelo",nombre:"Duelo de Conocimiento",icono:"logo-duelo-conocimiento.webp",desc:"Respondé hablando al celular",ok:true},
@@ -1428,59 +1428,125 @@
      Tablero compartido: todos adivinan la MISMA palabra de 5 letras desde su celular (escribiendo o hablando).
      Cada intento aparece en la tele con su color y el nombre de quien lo dijo. Hay 6 intentos entre todos;
      el que la descubre suma (7 − fila) × 10 puntos. 3 palabras. */
+  /* Palabra Secreta en la tele = mismas reglas que en el celular (29/11/2026, Vale: «la de la tele tiene 3 rondas y
+     el cel no es así»). Niveles como palabra-secreta.js: intentos según el nivel (6, 5, 4 y desde el 4 solo 3; +1 con
+     palabra larga), tableros de 6 y 7 letras desde el nivel 7, niveles de «repetí la primera palabra» (múltiplos de 3),
+     ⏱ contrarreloj desde el 16 (1.ª letra de regalo y tiempo por intento), raya violeta «hay otra más» y 💡 pista
+     (una gratis por palabra). Sacarla sube de nivel; si no, se juega otra palabra del mismo nivel. El nivel de la
+     tele se guarda en la tele (gya_tele_palabra). Criterio de la tele: todos los celulares mandan palabras y el
+     que la descubre suma puntos; el del control termina cuando quiere y sale el podio. */
   function juegoPalabra(T,actualizar){
-    const RONDAS=3,MAX=6,COL=["#F5B301","#9B6BFF","#3DA5FF","#FF8A3D","#2ED18A","#E5197C","#37D6C0","#FFFFFF"];
+    const COL=["#F5B301","#9B6BFF","#3DA5FF","#FF8A3D","#2ED18A","#E5197C","#37D6C0","#FFFFFF"];
     const jugadores=T.jug.map(j=>({pid:j.pid,n:j.n})),puntos={},color={};jugadores.forEach((j,i)=>{puntos[j.pid]=0;color[j.pid]=COL[i%COL.length];});
-    const banco=typeof PALABRA_SECRETAS!=="undefined"?PALABRA_SECRETAS:["MATES"],validas=typeof PALABRA_VALIDAS!=="undefined"?PALABRA_VALIDAS:new Set();
-    const evaluar=(a,b)=>{try{return PalabraSecreta.evaluar(a,b);}catch(e){const r=Array(5).fill("ausente"),s={};for(let i=0;i<5;i++){if(a[i]===b[i])r[i]="exacta";else s[b[i]]=(s[b[i]]||0)+1;}for(let i=0;i<5;i++)if(r[i]!=="exacta"&&s[a[i]]){r[i]="presente";s[a[i]]--;}return r;}};
-    let ronda=0,objetivo="",intentos=[],fase="jugando",timer=null,muerto=false,ult={},ganador=null;
-    function nueva(){ronda++;if(ronda>RONDAS){terminar();return;}
-      let libres=banco;try{libres=Vistas.filtrar("palabra_tele",banco,x=>x);}catch(e){}
-      objetivo=libres[Math.floor(Math.random()*libres.length)];try{Vistas.marcar("palabra_tele",objetivo);}catch(e){}
-      intentos=[];ult={};ganador=null;fase="jugando";if(ronda>1)SND.turno();actualizar();}
+    const B5=typeof PALABRA_SECRETAS!=="undefined"?PALABRA_SECRETAS:["MATES"],B6=typeof PALABRA_SECRETAS_6!=="undefined"?PALABRA_SECRETAS_6:[],B7=typeof PALABRA_SECRETAS_7!=="undefined"?PALABRA_SECRETAS_7:[];
+    const validas=typeof PALABRA_VALIDAS!=="undefined"?PALABRA_VALIDAS:new Set();
+    const MAX=6,CLAVE="gya_tele_palabra";
+    const intentosPermitidos=n=>Math.max(3,7-Math.min(n,4));
+    const repeticionesDelNivel=n=>n>0&&n%3===0?(n%6===3?3:4):0;
+    const relojDelNivel=n=>n>=16&&n%2===0&&n%3!==0;
+    const largoDelNivel=n=>{if(n<6||n%3===0)return 5;if(n%3===1)return B6.length?6:5;return n%6===2&&B7.length?7:5;};
+    const bancoDe=l=>l===6?B6:l===7?B7:B5;
+    const esSecreta=w=>B5.includes(w)||B6.includes(w)||B7.includes(w);
+    const NORM=t=>String(t||"").trim().toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\u0001/g,"Ñ");
+    const dics={};
+    const diccionario=l=>{l=l.toLowerCase();if(!dics[l])dics[l]=fetch("assets/diccionario/es-"+l+".txt").then(r=>r.ok?r.text():null).then(t=>t==null?null:new Set(t.split("\n").map(NORM))).catch(()=>null);return dics[l];};
+    const valeLarga=async w=>{if(esSecreta(w))return true;const d=await diccionario(w[0]);if(!d)return true;return d.has(w)||(w.endsWith("S")&&d.has(w.slice(0,-1)))||(w.endsWith("ES")&&d.has(w.slice(0,-2)));};
+    const evaluar=(a,b)=>{const n=b.length,r=Array(n).fill("ausente"),s={};for(let i=0;i<n;i++){if(a[i]===b[i])r[i]="exacta";else s[b[i]]=(s[b[i]]||0)+1;}for(let i=0;i<n;i++)if(r[i]!=="exacta"&&s[a[i]]>0){r[i]="presente";s[a[i]]--;}return r;};
+    const cuentas=t=>{const c={};for(const l of t||"")c[l]=(c[l]||0)+1;return c;};
+    /* Raya violeta = «hay otra más» (igual que el celular). */
+    function rayasFila(x){const r=new Set();if(!x||!x.w)return r;const obj=cuentas(objetivo),fila={};
+      for(let i=0;i<x.w.length;i++)if(x.c[i]!=="ausente"){const l=x.w[i];fila[l]=(fila[l]||0)+1;}
+      for(let i=0;i<x.w.length;i++){const l=x.w[i];if(x.c[i]!=="ausente"&&(obj[l]||0)>fila[l])r.add(i);}return r;}
+    function letrasRepetidas(){const obj=cuentas(objetivo),max={},rep=new Set();
+      for(const j of intentos){if(!j.w)continue;const f={};for(let i=0;i<j.w.length;i++)if(j.c[i]!=="ausente"){const l=j.w[i];f[l]=(f[l]||0)+1;max[l]=Math.max(max[l]||0,f[l]);}}
+      for(const l in max)if((obj[l]||0)>max[l])rep.add(l);return rep;}
+    let nivel=1;try{nivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1);}catch(e){}
+    const guardarNivel=()=>{try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(e){}};
+    let objetivo="",max=MAX,reps=0,reloj=false,pistas=[],pistaUsada=false,intentos=[],fase="jugando",timer=null,muerto=false,ult={},ganador=null,validando=false;
+    let relojResto=0,relojFila=-1,palabrasJugadas=0,sacadas=0,nivelInicial=nivel;
+    const L=()=>objetivo.length||5;
+    const segReloj=()=>L()===5?20:L()===6?25:30;
+    /* Letras fijas en cada fila: la 1.ª en contrarreloj y las de la 💡 pista. */
+    const fijas=()=>{const f=new Set(pistas);if(reloj)f.add(0);return[...f].sort((a,b)=>a-b);};
+    function nueva(){
+      const l=largoDelNivel(nivel),banco=bancoDe(l);let libres=banco;try{libres=Vistas.filtrar("palabra_tele",banco,x=>x);}catch(e){}
+      objetivo=libres[Math.floor(Math.random()*libres.length)]||banco[0];try{Vistas.marcar("palabra_tele",objetivo);}catch(e){}
+      reps=repeticionesDelNivel(nivel);reloj=!reps&&relojDelNivel(nivel);
+      max=reps?MAX:reloj?5+(objetivo.length>5?1:0):intentosPermitidos(nivel)+(objetivo.length>5?1:0);
+      intentos=[];ult={};ganador=null;pistas=[];pistaUsada=false;relojFila=-1;fase="jugando";palabrasJugadas++;
+      if(palabrasJugadas>1)SND.turno();actualizar();}
     function cerrar(){fase="revela";actualizar();clearTimeout(timer);timer=setTimeout(()=>{if(!muerto)nueva();},5200);}
     function terminar(){fase="fin";clearTimeout(timer);
       const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
       podioTele({juego:"PALABRA SECRETA",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
-        sub:"El que descubre la palabra suma más si la saca en menos intentos",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});actualizar();}
-    function intento(m){
-      if(fase!=="jugando")return;const pid=m.pid;
+        sub:"Sacaron "+sacadas+" palabra"+(sacadas===1?"":"s")+" · llegaron al nivel "+nivel,equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});actualizar();}
+    function aviso(pid,ok,txt){ult[pid]={ok,t:Date.now(),txt};}
+    async function intento(m){
+      if(fase!=="jugando"||validando)return;const pid=m.pid;
       if(!(pid in puntos)){puntos[pid]=0;color[pid]=COL[Object.keys(color).length%COL.length];jugadores.push({pid,n:nombreDe(T,pid)});}
-      const w=String(m.txt||"").toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u0001/g,"Ñ").replace(/[^A-ZÑ]/g,"");
-      if(w.length!==5){ult[pid]={ok:false,t:Date.now(),txt:"Tiene que tener 5 letras"};actualizar();return;}
-      if(!validas.has(w)&&!banco.includes(w)){ult[pid]={ok:false,t:Date.now(),txt:"«"+w+"» no está en el diccionario"};SND.mal();actualizar();return;}
-      if(intentos.some(x=>x.w===w)){ult[pid]={ok:false,t:Date.now(),txt:"«"+w+"» ya la probaron"};actualizar();return;}
-      const c=evaluar(w,objetivo);intentos.push({w,c,pid,t:Date.now()});ult[pid]={ok:true,t:Date.now(),txt:"¡Mandaste "+w+"!"};
-      if(w===objetivo){ganador=pid;const pts=(7-intentos.length)*10;puntos[pid]+=pts;ult[pid]={ok:true,t:Date.now(),txt:"¡La descubriste! +"+pts};SND.ok();setTimeout(()=>sfx("aplausos"),600);cerrar();return;}
-      SND.turno();if(intentos.length>=MAX){SND.mal();cerrar();return;}actualizar();}
+      let w=NORM(m.txt).replace(/[^A-ZÑ]/g,"");const n=L();
+      /* Las letras fijas (contrarreloj / pista) se completan solas si el celular no las puso. */
+      const fx=fijas();if(fx.length&&w.length===n-fx.length){const a=[...w];fx.forEach(i=>a.splice(i,0,objetivo[i]));w=a.join("");}
+      if(w.length!==n){aviso(pid,false,"Tiene que tener "+n+" letras");actualizar();return;}
+      const mal=fx.find(i=>w[i]!==objetivo[i]);if(mal!=null){aviso(pid,false,"En el lugar "+(mal+1)+" va la "+objetivo[mal]);actualizar();return;}
+      if(reps&&intentos.length>0&&intentos.length<reps&&w!==intentos[0].w){aviso(pid,false,"Reto: tienen que repetir "+intentos[0].w);SND.mal();actualizar();return;}
+      if(!(reps&&intentos.length<reps)&&intentos.some(x=>x.w===w)){aviso(pid,false,"«"+w+"» ya la probaron");actualizar();return;}
+      if(n===5){if(!validas.has(w)&&!B5.includes(w)){aviso(pid,false,"«"+w+"» no está en el diccionario");SND.mal();actualizar();return;}}
+      else{validando=true;const ok=await valeLarga(w);validando=false;if(muerto||fase!=="jugando")return;if(!ok){aviso(pid,false,"«"+w+"» no está en el diccionario");SND.mal();actualizar();return;}}
+      const c=evaluar(w,objetivo);intentos.push({w,c,pid,t:Date.now()});aviso(pid,true,"¡Mandaste "+w+"!");
+      if(w===objetivo){ganador=pid;const pts=(max+1-intentos.length)*10;puntos[pid]+=pts;sacadas++;nivel++;guardarNivel();
+        aviso(pid,true,"¡La descubriste! +"+pts);SND.ok();setTimeout(()=>sfx("aplausos"),600);cerrar();return;}
+      SND.turno();if(intentos.length>=max){SND.mal();cerrar();return;}actualizar();}
+    function usarPista(){
+      if(fase!=="jugando"||pistaUsada)return;
+      const verdes=new Set(fijas());intentos.forEach(x=>x.c.forEach((v,i)=>{if(v==="exacta")verdes.add(i);}));
+      const libres=[...Array(L()).keys()].filter(i=>!verdes.has(i));if(!libres.length)return;
+      pistas.push(libres[Math.floor(Math.random()*libres.length)]);pistaUsada=true;SND.arranca();actualizar();}
     function accion(m){
       if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
       if(m.a==="ps_intento"){intento(m);return;}
+      if(m.a==="ps_pista"&&m.pid===T.mando){usarPista();return;}
       if(m.a==="ps_saltar"&&m.pid===T.mando&&fase==="jugando"){cerrar();return;}
+      if(m.a==="ps_terminar"&&m.pid===T.mando&&fase!=="fin"){terminar();return;}
+    }
+    let ultSeg=-1;
+    function tic(dt){
+      if(fase!=="jugando"||!reloj||validando)return;
+      const tot=segReloj()*1000;if(relojFila!==intentos.length){relojFila=intentos.length;relojResto=tot;}
+      const antes=relojResto;relojResto-=dt;ticFinal(antes,relojResto);
+      if(relojResto<=0){intentos.push({w:"",c:Array(L()).fill("ausente"),pid:null,tiempo:true,t:Date.now()});SND.tiempo();
+        if(intentos.length>=max){cerrar();return;}relojFila=intentos.length;relojResto=tot;actualizar();return;}
+      const sg=Math.ceil(relojResto/1000);if(sg!==ultSeg){ultSeg=sg;actualizar();}
     }
     const teclas=()=>{const e={};intentos.forEach(x=>[...x.w].forEach((l,i)=>{const v=x.c[i],o=e[l];if(!o||({ausente:0,presente:1,exacta:2})[v]>({ausente:0,presente:1,exacta:2})[o])e[l]=v;}));return e;};
+    const reto=()=>reps?(intentos.length<reps?(intentos.length?`🔁 Reto: repetir <b>${esc(intentos[0].w)}</b> ${reps-intentos.length} ${reps-intentos.length===1?"vez":"veces"} más`:`🔁 Reto: la primera palabra se repite ${reps} veces`):"🔁 Reto cumplido: ¡a adivinar!"):reloj?`⏱ Contrarreloj: ${segReloj()} s por intento · la 1.ª letra va de regalo`:"";
     function pintar(raiz){
       if(!objetivo){raiz.innerHTML=`<div class="tl-centro"><h1>Preparando…</h1></div>`;return;}
-      const rev=fase==="revela",te=teclas(),nuevo=intentos.length&&Date.now()-intentos[intentos.length-1].t<900;
-      const filas=Array.from({length:MAX},(_,f)=>{const x=intentos[f];
-        if(x)return`<div class="tl-ps-fila${nuevo&&f===intentos.length-1?" tl-ps-nueva":""}">${[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}" style="--d:${i*.12}s">${l}</span>`).join("")}<em style="--c:${color[x.pid]||"#fff"}">${esc(nombreDe(T,x.pid))}</em></div>`;
-        return`<div class="tl-ps-fila">${"<span></span>".repeat(5)}<em></em></div>`;}).join("");
+      const rev=fase==="revela"||fase==="fin",te=teclas(),rep=letrasRepetidas(),n=L(),fx=fijas(),nuevo=intentos.length&&Date.now()-intentos[intentos.length-1].t<900;
+      const filas=Array.from({length:max},(_,f)=>{const x=intentos[f];
+        if(x){const ry=rayasFila(x);return`<div class="tl-ps-fila${nuevo&&f===intentos.length-1?" tl-ps-nueva":""}">${x.tiempo?Array.from({length:n},()=>`<span class="tl-ps-ausente">⏱</span>`).join(""):[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}${ry.has(i)?" tl-ps-raya":""}" style="--d:${i*.12}s">${l}</span>`).join("")}<em style="--c:${color[x.pid]||"#fff"}">${x.tiempo?"⏱ tiempo":esc(nombreDe(T,x.pid))}</em></div>`;}
+        const actual=f===intentos.length&&fase==="jugando";
+        return`<div class="tl-ps-fila">${Array.from({length:n},(_,i)=>actual&&fx.includes(i)?`<span class="tl-ps-exacta">${objetivo[i]}</span>`:"<span></span>").join("")}<em></em></div>`;}).join("");
       const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
-      raiz.innerHTML=`<div class="tl-ps"><img class="tl-or-fondo" src="presentacion-y-locucion-extensiones/Giro/estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>🟩 PALABRA SECRETA</span><span>PALABRA ${ronda}/${RONDAS}</span><span>${MAX-intentos.length} intentos</span></div>
-        <div class="tl-ps-cuerpo"><div class="tl-ps-tablero">${filas}</div>
-          <aside class="tl-ps-panel">${rev?`<div class="tl-ps-fin">${ganador?`🎉 ¡La descubrió <b>${esc(nombreDe(T,ganador))}</b>!`:"😮 ¡Nadie la sacó!"}<div class="tl-ps-sol">${objetivo.split("").map(l=>`<span>${l}</span>`).join("")}</div></div>`
-            :`<p class="tl-ps-ayuda">📱 Escribí o decí una palabra de <b>5 letras</b> en tu celular</p>`}
-            <div class="tl-ps-teclado">${["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"].map(f=>`<div>${[...f].map(l=>`<span class="tl-ps-t-${te[l]||"nada"}">${l}</span>`).join("")}</div>`).join("")}</div>
+      const tot=segReloj()*1000,rr=relojFila===intentos.length?Math.max(0,relojResto):tot;
+      raiz.innerHTML=`<div class="tl-ps tl-ps-l${n}"><img class="tl-or-fondo" src="presentacion-y-locucion-extensiones/Giro/estudios/Giro_estudio_principal_16x9.webp" alt="">
+        <div class="tl-or-top"><span>🟩 PALABRA SECRETA</span><span>NIVEL ${nivel-(ganador?1:0)}${n>5?" · "+n+" LETRAS":""}</span><span>${Math.max(0,max-intentos.length)} intento${max-intentos.length===1?"":"s"}</span></div>
+        <div class="tl-ps-cuerpo"><div class="tl-ps-tablero">${reloj&&fase==="jugando"?`<div class="tl-ps-reloj${rr<=5000?" tl-ps-apurado":""}"><i style="width:${rr/tot*100}%"></i><b>⏱ ${Math.ceil(rr/1000)} s</b></div>`:""}${filas}</div>
+          <aside class="tl-ps-panel">${rev?`<div class="tl-ps-fin">${ganador?`🎉 ¡La descubrió <b>${esc(nombreDe(T,ganador))}</b>!<br><small>¡Pasan al nivel ${nivel}!</small>`:"😮 ¡Nadie la sacó!<br><small>Otra palabra del mismo nivel</small>"}<div class="tl-ps-sol">${objetivo.split("").map(l=>`<span>${l}</span>`).join("")}</div></div>`
+            :`<p class="tl-ps-ayuda">📱 Escribí o decí una palabra de <b>${n} letras</b> en tu celular</p>${reto()?`<p class="tl-ps-reto">${reto()}</p>`:""}${pistas.length?`<p class="tl-ps-reto">💡 Pista: ${fx.length?Array.from({length:n},(_,i)=>fx.includes(i)?objetivo[i]:"_").join(" "):""}</p>`:""}`}
+            <div class="tl-ps-teclado">${["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"].map(f=>`<div>${[...f].map(l=>`<span class="tl-ps-t-${te[l]||"nada"}${rep.has(l)?" tl-ps-raya":""}">${l}</span>`).join("")}</div>`).join("")}</div>
             <div class="tl-sp-rank">${ranking}</div></aside></div>
-        <p class="tl-or-ayuda">🟩 en su lugar · 🟨 está pero en otro lugar · ⬛ no está</p></div>`;
+        <p class="tl-or-ayuda">🟩 en su lugar · 🟨 está pero en otro lugar · ⬛ no está · <span class="tl-ps-raya-ley">raya violeta</span>: hay otra más</p></div>`;
     }
     function cel(){
       if(fase==="fin")return{pantalla:"fin",juego:"palabra",resumen:"Mirá el podio en la tele 🏆"};
-      return{pantalla:"palabra",fase,ronda,max:MAX,intentos:intentos.map(x=>({w:x.w,c:x.c,n:nombreDe(T,x.pid)})),pts:puntos,ult,sol:fase==="revela"?objetivo:"",ganador:ganador?nombreDe(T,ganador):""};
+      const fx=fijas(),tot=segReloj()*1000,rr=relojFila===intentos.length?Math.max(0,relojResto):tot;
+      return{pantalla:"palabra",fase,nivel:nivel-(ganador?1:0),largo:L(),max,reto:reto().replace(/<[^>]+>/g,""),reloj:reloj&&fase==="jugando"?Math.ceil(rr/1000):0,
+        fijas:fx.length?Array.from({length:L()},(_,i)=>fx.includes(i)?objetivo[i]:"_").join(""):"",pista:!pistaUsada&&fase==="jugando",
+        intentos:intentos.map(x=>({w:x.w,c:x.c,n:x.tiempo?"⏱":nombreDe(T,x.pid),r:[...rayasFila(x)]})),pts:puntos,ult,sol:fase==="revela"?objetivo:"",ganador:ganador?nombreDe(T,ganador):""};
     }
     nueva();
-    return{accion,pintar,cel,fin(){muerto=true;clearTimeout(timer);}};
+    return{accion,pintar,cel,tic,fin(){muerto=true;clearTimeout(timer);}};
   }
 
   /* ---------- Memoria en Giro en la tele (31/10/2026) ----------
@@ -2141,22 +2207,29 @@
       r.onresult=e=>{listo=true;micOff();cb([...e.results[0]].map(x=>x.transcript));};r.onerror=()=>{micOff();if(!listo){listo=true;cb([]);}};r.onend=()=>{micOff();if(!listo){listo=true;cb([]);}};
       try{r.start();}catch(e){micOff();cb([]);}}
     function pintarPalabra(c,cab,soyMando){
-      const mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"ps");
-      const filas=Array.from({length:c.max},(_,f)=>{const x=(c.intentos||[])[f];return`<div class="tl-psc-fila">${x?[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}">${l}</span>`).join("")+`<em>${esc(x.n)}</em>`:"<span></span>".repeat(5)+"<em></em>"}</div>`;}).join("");
-      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>${c.ganador?"🎉 ¡La descubrió "+esc(c.ganador)+"!":"😮 Nadie la sacó"}</h2><p>Era <b class="tl-psc-sol">${esc(c.sol)}</b></p><div class="tl-psc-tab">${filas}</div><p>Tus puntos: <b>${mios}</b></p>${menuX(soyMando,false)}</div>`;enlazarX();return;}
+      const mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"ps"),n=c.largo||5;
+      const filas=Array.from({length:c.max},(_,f)=>{const x=(c.intentos||[])[f],r=new Set(x&&x.r||[]);return`<div class="tl-psc-fila tl-psc-l${n}">${x&&x.w?[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}${r.has(i)?" tl-ps-raya":""}">${l}</span>`).join("")+`<em>${esc(x.n)}</em>`:x?Array.from({length:n},()=>`<span class="tl-ps-ausente">⏱</span>`).join("")+"<em>⏱</em>":"<span></span>".repeat(n)+"<em></em>"}</div>`;}).join("");
+      const botonesMando=soyMando?`<div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlPsSaltar">⏭ Saltar palabra</button><button type="button" class="tl-boton tl-chico" id="tlPsFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:"";
+      const enlazar=()=>{raiz.querySelector("#tlPsSaltar")?.addEventListener("click",()=>{if(confirm("¿Saltar esta palabra? Cuenta como no sacada."))accion("ps_saltar");});
+        raiz.querySelector("#tlPsFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("ps_terminar");});
+        const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
+      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>${c.ganador?"🎉 ¡La descubrió "+esc(c.ganador)+"!":"😮 Nadie la sacó"}</h2><p>Era <b class="tl-psc-sol">${esc(c.sol)}</b></p><div class="tl-psc-tab">${filas}</div><p>Tus puntos: <b>${mios}</b></p>${botonesMando}</div>`;enlazar();return;}
       const prevT=raiz.querySelector("#tlTexto"),prevV=prevT?prevT.value:"",prevF=document.activeElement===prevT;
-      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-psc"><div class="tl-sp-cel-cab"><b>🟩 Palabra ${c.ronda}/3</b><span>⭐ ${mios}</span></div>
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-psc"><div class="tl-sp-cel-cab"><b>🟩 Nivel ${c.nivel||1}${n>5?" · "+n+" letras":""}</b>${c.reloj?`<span class="tl-psc-reloj">⏱ ${c.reloj} s</span>`:""}<span>⭐ ${mios}</span></div>
+        ${c.reto?`<p class="tl-psc-reto">${esc(c.reto)}</p>`:""}${c.fijas?`<p class="tl-psc-reto">Letras fijas: <b>${esc(c.fijas.split("").join(" "))}</b></p>`:""}
         <div class="tl-psc-tab">${filas}</div>
-        <input id="tlTexto" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 letras">
-        <div class="tl-psc-bot"><button type="button" class="tl-boton" id="tlPsMic">🎙️ Decila</button><button type="button" class="tl-boton tl-oro" id="tlPsEnviar">Enviar</button></div>
-        ${aviso}${menuX(soyMando,true)}</div>`;
+        <input id="tlTexto" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${n} letras">
+        <div class="tl-psc-bot"><button type="button" class="tl-boton" id="tlPsMic">🎙️ Decila</button><button type="button" class="tl-boton tl-oro" id="tlPsEnviar">Enviar</button>${soyMando&&c.pista?`<button type="button" class="tl-boton" id="tlPsPista">💡 Pista</button>`:""}</div>
+        ${aviso}${botonesMando}</div>`;
       const t=raiz.querySelector("#tlTexto");t.value=prevV;if(prevF)t.focus();
-      const enviar=v=>{v=mayus(v).replace(/[^A-ZÑ]/g,"");if(v.length!==5){t.value=v;t.focus();return;}accion("ps_intento",{txt:v});t.value="";};
+      const huecos=(c.fijas||"").split("").filter(x=>x!=="_").length;
+      const enviar=v=>{v=mayus(v).replace(/[^A-ZÑ]/g,"");if(v.length!==n&&v.length!==n-huecos){t.value=v;t.focus();return;}accion("ps_intento",{txt:v});t.value="";};
       raiz.querySelector("#tlPsEnviar").onclick=()=>enviar(t.value);t.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();enviar(t.value);}};
+      raiz.querySelector("#tlPsPista")?.addEventListener("click",()=>accion("ps_pista"));
       raiz.querySelector("#tlPsMic").onclick=e=>{const b=e.currentTarget;b.textContent="🎙️ Escuchando…";b.disabled=true;
-        escucharUnaVez(alts=>{b.textContent="🎙️ Decila";b.disabled=false;const w=alts.map(a=>mayus(a).replace(/[^A-ZÑ]/g,"")).find(a=>a.length===5)||mayus(alts[0]||"").replace(/[^A-ZÑ]/g,"");
-          if(!w){alert("No te escuché. Probá de nuevo o escribila.");return;}if(w.length===5)enviar(w);else{t.value=w;alert("Escuché «"+w+"». Tiene que tener 5 letras.");}});};
-      enlazarX("ps_saltar");
+        escucharUnaVez(alts=>{b.textContent="🎙️ Decila";b.disabled=false;const w=alts.map(a=>mayus(a).replace(/[^A-ZÑ]/g,"")).find(a=>a.length===n)||mayus(alts[0]||"").replace(/[^A-ZÑ]/g,"");
+          if(!w){alert("No te escuché. Probá de nuevo o escribila.");return;}if(w.length===n)enviar(w);else{t.value=w;alert("Escuché «"+w+"». Tiene que tener "+n+" letras.");}});};
+      enlazar();
     }
     function pintarMemoria(c,cab,soyMando){
       const mio=c.turno===yo,puedo=(c.cooperativo||mio)&&c.fase==="juego";
