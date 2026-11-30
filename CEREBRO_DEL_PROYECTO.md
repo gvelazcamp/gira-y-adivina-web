@@ -420,6 +420,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 30/11/2026 — Página de términos y condiciones (terminos.html)
+- Qué: pedido de Gonzalo, para declararse comerciante en Google Play (Google pide un link a los términos de cada app). Página nueva `terminos.html`, con el mismo estilo que `privacidad.html`: quién ofrece el juego, uso, compras dentro del juego con Google Play (las monedas no son dinero ni se transfieren, reembolsos por Google Play), cuenta y partida, contenido, disponibilidad, responsabilidad, menores, ley de Uruguay y contacto. Es un borrador de Claude: Gonzalo conviene que lo revise un contador o abogado. No cambia el juego, los pagos ni la app de Android.
+- Archivos: terminos.html (nuevo). Link para Play: https://girayadivina.com/terminos.html.
+
 ### 29/11/2026 — Juegos en la tele: sacar jugadores con el control (✕)
 - Qué: pedido de Gonzalo. En el menú de la tele cada jugador tiene una ✕: OK la marca («¿Sacar? OK») y OK otra vez (en 4 s) lo saca. El celular sacado ve «Te sacaron de la sala» con «↩ Volver a entrar» o «🚪 Salir»; no vuelve a entrar solo (la tele lo ignora hasta que toque «Volver a entrar»). Si era el del control, el control pasa al siguiente. Repetidos: si entra alguien con el mismo nombre y el anterior no da señales hace más de 12 s, el viejo se saca solo.
 - Archivos: tele.js v94, tele.css v50, sw.js v815.
