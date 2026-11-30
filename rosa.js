@@ -96,10 +96,10 @@
       if(!sb){if((subir.n=(subir.n||0)+1)<=20)setTimeout(()=>subir(pasos()),3000);return;}
       await sb.from("gya_ranking").upsert({grupo:GRUPO,apodo:visitante()+(CAPITULO.id>1?"_c"+CAPITULO.id:""),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:p,actualizado_en:new Date().toISOString()},{onConflict:"grupo,apodo"});}catch(e){}
   }
-  /* Resumen para Gonzalo (👥 Usuarios). Cap. 2 actual; Cap. 1 sigue disponible como historial.
+  /* Resumen para Gonzalo (👥 Usuarios). Cap. 3 actual; Cap. 1 y 2 siguen disponibles como historial.
      Cada consulta filtra el capítulo en Supabase y pagina de a 1000: la API
      puede limitar una consulta a 1000 filas aunque se pida limit(5000). */
-  async function resumen(capitulo=2){
+  async function resumen(capitulo=3){
     const sb=typeof obtenerSupa==="function"?obtenerSupa():null;if(!sb)return null;
     try{
       const filas=[];

@@ -420,6 +420,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 30/11/2026 — Estadísticas del anuncio de Doña Rosa: ahora muestran el capítulo 3
+- Qué: pedido de Gonzalo («quedó en el 2 en avance de jugadores, ahora poné el 3»). El resumen del anuncio (👥 Usuarios, Pruebas y 📣 Anuncio Doña Rosa) muestra el capítulo 3 como actual; los capítulos 1 y 2 quedan como historial con un botón cada uno.
+- Archivos: rosa.js (resumen() por defecto cap. 3), index.html (textos y botones de verAnuncioRosa).
+
 ### 30/11/2026 — Página de términos y condiciones (terminos.html)
 - Qué: pedido de Gonzalo, para declararse comerciante en Google Play (Google pide un link a los términos de cada app). Página nueva `terminos.html`, con el mismo estilo que `privacidad.html`: quién ofrece el juego, uso, compras dentro del juego con Google Play (las monedas no son dinero ni se transfieren, reembolsos por Google Play), cuenta y partida, contenido, disponibilidad, responsabilidad, menores, ley de Uruguay y contacto. Es un borrador de Claude: Gonzalo conviene que lo revise un contador o abogado. No cambia el juego, los pagos ni la app de Android.
 - Archivos: terminos.html (nuevo). Link para Play: https://girayadivina.com/terminos.html.
