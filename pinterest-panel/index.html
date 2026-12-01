@@ -1,0 +1,57 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Gostoreuy Puente IA · Panel privado</title>
+<style>
+:root{--rojo:#e60023;--fondo:#f6f4f1;--txt:#211922}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--txt)}
+header{background:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e5e0da}header b{font-size:20px}header small{color:#767676}
+main{max-width:980px;margin:0 auto;padding:20px}
+.caja{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 1px 4px #0001}
+button{font:700 16px system-ui;border:0;border-radius:24px;padding:12px 22px;cursor:pointer;background:var(--rojo);color:#fff}button.sec{background:#efefef;color:var(--txt)}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.t{background:#f7f7f7;border-radius:12px;overflow:hidden;cursor:pointer;border:3px solid transparent}.t.sel{border-color:var(--rojo)}.t img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#ddd}.t p{margin:8px;font-size:14px}
+label{display:block;margin:8px 0 4px;font-weight:700}input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #ccc;font:15px system-ui}
+.ok{color:#0a7a2f;font-weight:700}.mal{color:#b00020;font-weight:700}.prueba{background:#fff4d6;border:2px dashed #e6a700;border-radius:12px;padding:10px;font-weight:700}
+.prev{display:flex;gap:14px;align-items:flex-start}.prev img{width:180px;border-radius:14px}
+footer{text-align:center;color:#767676;font-size:13px;padding:30px}
+</style></head><body>
+<header><b>Gostoreuy Puente IA</b><small>Panel privado de administración · gestionar diseños propios de la tienda en Pinterest</small></header>
+<main>
+<section class="caja" id="inicio"><h2>Conectar Pinterest</h2><p>Este panel usa la API oficial de Pinterest (v5) con autorización OAuth. Pedimos solo: ver tu cuenta, tus tableros y tus pines<span id="esc"></span>. No guardamos tu contraseña ni la vemos nunca.</p><button id="conectar">Conectar Pinterest</button> <span id="estado"></span></section>
+<section class="caja" id="cuenta" hidden><h2>Cuenta conectada</h2><div id="datosCuenta"></div><p><button class="sec" id="desconectar">Desconectar</button></p></section>
+<section class="caja" id="tablerosC" hidden><h2>Tus tableros públicos</h2><div class="grid" id="tableros"></div></section>
+<section class="caja" id="pinesC" hidden><h2>Pines <span id="deTablero"></span></h2><div class="grid" id="pines"></div></section>
+<section class="caja" id="crearC" hidden><h2>Nuevo pin desde un diseño propio</h2>
+ <div class="prueba">🧪 PRUEBA (cuenta Trial): el pin creado es visible solo para quien lo crea.</div>
+ <label>Imagen del diseño (URL pública)</label><input id="img" placeholder="https://…/diseno.png">
+ <label>Título</label><input id="tit" maxlength="100">
+ <label>Descripción</label><textarea id="desc" rows="3" maxlength="500"></textarea>
+ <label>Enlace a la tienda</label><input id="link" placeholder="https://…">
+ <label>Tablero de prueba</label><select id="tab"></select>
+ <h3>Vista previa</h3><div class="prev"><img id="pimg" alt=""><div><b id="ptit"></b><p id="pdesc"></p><small id="plink"></small></div></div>
+ <p><label><input type="checkbox" id="conf" style="width:auto"> Revisé el pin y autorizo crearlo como prueba</label></p>
+ <button id="crear" disabled>Crear pin de prueba</button> <span id="res"></span></section>
+</main><footer>Gostoreuy Puente IA · usa la API de Pinterest · <a href="https://policy.pinterest.com/es/privacy-policy">Privacidad de Pinterest</a></footer>
+<script>
+const FUNCION='https://qfeubudlnoogwzozywph.supabase.co/functions/v1/pinterest-oauth';const $=id=>document.getElementById(id);
+let sesion=sessionStorage.getItem('pt_sesion')||'';
+// vuelta de Pinterest: la sesión cifrada llega en el fragmento; se valida el nonce de un solo uso y se borra de la URL
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('error')){$('estado').innerHTML='<span class="mal">No se conectó: '+h.get('error').replace(/[<>]/g,'')+'</span>';}
+  if(h.get('sesion')){const n=sessionStorage.getItem('pt_nonce');if(n&&n===h.get('n')){sesion=h.get('sesion');sessionStorage.setItem('pt_sesion',sesion);}else{$('estado').innerHTML='<span class="mal">Sesión rechazada (nonce)</span>';}sessionStorage.removeItem('pt_nonce');}
+  if(location.hash)history.replaceState(null,'',location.pathname);})();
+$('conectar').onclick=()=>{const n=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>('0'+b.toString(16)).slice(-2)).join('');sessionStorage.setItem('pt_nonce',n);location.href=FUNCION+'/start?n='+n;};
+async function api(a,datos={}){const r=await fetch(FUNCION+'/api/'+a,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...datos,sesion})});const d=await r.json();if(d.sesion){sesion=d.sesion;sessionStorage.setItem('pt_sesion',sesion);}return d;}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function cargar(){if(!sesion)return;$('estado').textContent='Conectando…';
+  const c=await api('cuenta');if(!c.ok){$('estado').innerHTML='<span class="mal">No se pudo leer la cuenta ('+c.estado+')</span>';return;}
+  $('inicio').hidden=true;$('cuenta').hidden=false;$('datosCuenta').innerHTML=`<p class="ok">✅ Conectado con OAuth</p><p>${c.cuenta.foto?`<img src="${esc(c.cuenta.foto)}" style="width:56px;border-radius:50%;vertical-align:middle"> `:''}<b>@${esc(c.cuenta.usuario)}</b> · ${esc(c.cuenta.tipo)} · ${c.cuenta.pines??'?'} pines · ${c.cuenta.tableros??'?'} tableros</p><p><small>Permisos concedidos: ${esc(c.alcance)}</small></p>`;
+  const t=await api('tableros');$('tablerosC').hidden=false;$('tableros').innerHTML=t.tableros.map(b=>`<div class="t" data-id="${esc(b.id)}"><img src="${esc(b.imagen||'')}" alt=""><p><b>${esc(b.nombre)}</b><br>${b.pines} pines</p></div>`).join('')||'<p>No hay tableros públicos.</p>';
+  $('tab').innerHTML=t.tableros.map(b=>`<option value="${esc(b.id)}">${esc(b.nombre)}</option>`).join('');
+  document.querySelectorAll('#tableros .t').forEach(e=>e.onclick=()=>{document.querySelectorAll('#tableros .t').forEach(x=>x.classList.toggle('sel',x===e));verPines(e.dataset.id,e.querySelector('b').textContent);});
+  verPines('','recientes');$('crearC').hidden=!String(c.alcance).includes('pins:write');$('estado').textContent='';}
+async function verPines(id,nom){$('pinesC').hidden=false;$('deTablero').textContent='· '+nom;const p=await api('pines',{tablero:id});$('pines').innerHTML=p.pines.map(x=>`<div class="t"><img src="${esc(x.imagen||'')}" alt=""><p>${esc(x.titulo||'(sin título)')}</p></div>`).join('')||'<p>Sin pines.</p>';}
+['img','tit','desc','link'].forEach(k=>$(k).oninput=()=>{$('pimg').src=$('img').value;$('ptit').textContent=$('tit').value;$('pdesc').textContent=$('desc').value;$('plink').textContent=$('link').value;});
+$('conf').onchange=()=>$('crear').disabled=!$('conf').checked;
+$('crear').onclick=async()=>{$('crear').disabled=true;$('res').textContent='Creando…';const d=await api('crear-pin-prueba',{confirmado:true,pin:{imagen:$('img').value,titulo:$('tit').value,descripcion:$('desc').value,enlace:$('link').value,tablero:$('tab').value}});
+  $('res').innerHTML=d.ok?`<span class="ok">✅ Pin de prueba creado · ID ${esc(d.pin.id)}</span> · <a href="${esc(d.pin.enlace)}" target="_blank">ver</a>`:`<span class="mal">❌ ${esc(d.error||d.estado)}</span>`;};
+$('desconectar').onclick=()=>{sessionStorage.clear();sesion='';location.reload();};
+cargar();
+</script></body></html>
