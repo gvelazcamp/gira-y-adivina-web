@@ -80,7 +80,7 @@
     {id:"puzzle",nombre:"Puzzle",icono:"assets/puzzle-arte/icono.webp",desc:"Armalo en tu celular y se ve en la tele",ok:true},
     /* El Puzzle no andaba bien en la tele (31/10/2026): se cambió por Sopa Fugaz. Su código (juegoPuzzle) queda por si vuelve. */
     {id:"palabra",nombre:"Palabra Secreta",icono:"logo-palabra-secreta.svg",desc:"Por niveles, como en el celular: adivinen entre todos",ok:true},
-    {id:"memoria",nombre:"Memoria en Giro",icono:"logo-memoria-en-giro.svg",desc:"Por niveles, como en el celular: encontrá los pares",ok:true},
+    {id:"memoria",nombre:"Memoria del Guardián",icono:"assets/memoria-guardian/logo.webp",desc:"De a 1 por niveles o en 2 equipos: encontrá lo que pide el guardián",ok:true},
     {id:"rueda",nombre:"Rueda de Letras",icono:"logo-rueda-de-letras.svg",desc:"Por niveles, como en el celular: armá palabras",ok:true},
     {id:"duelo",nombre:"Duelo de Conocimiento",icono:"logo-duelo-conocimiento.webp",desc:"Respondé hablando al celular",ok:true},
     {id:"quien",nombre:"¿Quién soy?",icono:"assets/quien-soy/icono.webp",desc:"La tele muestra quién sos: adiviná de espaldas",ok:true},
@@ -328,7 +328,7 @@
       /* Micrófono de un celular prendido/apagado: la música de la tele se pausa mientras alguien habla. */
       if(m.a==="mic"){if(m.on)micTele[m.pid]=Date.now()+20000;else delete micTele[m.pid];return;}
       const numeroVozAccion=T.fase==="juego"&&T.juego==="numero"&&T.g?.cel?.().pantalla==="numero-voz"&&/^nv_/.test(m.a||"");
-      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&m.a==="mg_carta")||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
+      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
       if(m.a==="elegir"&&T.fase==="menu"){elegir(String(m.juego||""));return;}
       if(m.a==="rosco_modo"&&T.fase==="rosco_modo"){
         /* De a 2 a 6 (01/11/2026; antes hasta 4): el del control elige con quiénes juega (hasta 5 más). */
@@ -367,7 +367,7 @@
         giroListo().then(()=>{
           if(!sigue())return;
           const t=GIRO_INTROS[id];
-          if(!G.presentarJuego({...t,rotulo:"GIRÁ Y ADIVINÁ · "+j.nombre.toUpperCase(),audio:GIRO_B+"voz/tele/giro-intro-"+id+".mp3",despues:()=>{if(sigue())despues();}})){despues();return;}
+          if(!G.presentarJuego({...t,rotulo:"GIRÁ Y ADIVINÁ · "+j.nombre.toUpperCase(),audio:GIRO_B+"voz/tele/giro-intro-"+(id==="memoria"?"memoria-guardian":id)+".mp3",despues:()=>{if(sigue())despues();}})){despues();return;}
           /* Si nadie toca «Siguiente», Giro termina de presentar y arranca solo. */
           let prev="",acc=0;timerJuego=setInterval(()=>{if(!sigue()){clearInterval(timerJuego);return;}const e=G.etapa();if(e!==prev){prev=e;acc=0;}else acc+=500;if(e==="giro"&&acc>16000){acc=-1e9;G.avanzar();}},500);
         });
@@ -377,7 +377,7 @@
       /* La Ruleta es el juego principal (Sala TV): la tele la abre y, cuando tiene el código, se lo pasa a los
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
       if(id==="ruleta"){T.fase="ruleta";T.juego="ruleta";pintar();difundir();setTimeout(()=>{location.href="index.html?tvhost=1&jug="+T.jug.length+"&avisar="+cod+(P.get("telered")==="local"?"&telered=local":"");},400);return;}
-      T.fase="juego";T.juego=id;T.g=(id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoMemoria:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      T.fase="juego";T.juego=id;T.g=(id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -851,8 +851,8 @@
       locucion:"¡Bienvenidos al Tutti Frutti! Sale una letra y cada uno completa las categorías desde su celular. El primero que termina grita ¡basta! ¿Están listos?"},
     palabra:{titulo:"¡Palabra Secreta!",descripcion:"Descubran la palabra de 5 letras entre todos. Verde: en su lugar; amarillo: está pero en otro lado.",
       locucion:"¡Bienvenidos a Palabra Secreta! Hay una palabra escondida de cinco letras. Escribila o decila desde tu celular. Verde es que la letra está en su lugar, amarillo que está pero en otro lado. ¡El que la descubre, suma!"},
-    memoria:{titulo:"¡Memoria en Giro!",descripcion:"Por turnos, den vuelta dos cartas y encuentren los pares. ¡Ojo que el tablero gira!",
-      locucion:"¡Bienvenidos a Memoria en Giro! Memoricen dónde está cada carta. Por turnos, den vuelta dos desde el celular. Si es par, seguís jugando. ¡Y cuidado, que cada tanto el tablero gira!"},
+    memoria:{titulo:"¡Memoria del Guardián!",descripcion:"Memoricen las cartas: el guardián pide un objeto y su animal tiene que ir a buscarlo.",
+      locucion:"¡Bienvenidos a Memoria del Guardián! Miren bien las cartas antes de que se tapen. El guardián levanta un cartel con un objeto: toquen en el celular la carta que lo esconde y su animal va caminando a buscarla. ¡El equipo que encuentra todo primero gana la ronda!"},
     rueda:{titulo:"¡Rueda de Letras!",descripcion:"Armen palabras con las letras de la rueda y completen el crucigrama.",
       locucion:"¡Bienvenidos a Rueda de Letras! Con las letras de la rueda armen palabras desde el celular. Cada palabra que encuentran se destapa en el crucigrama. ¡A ver quién encuentra más!"},
     sopa:{titulo:"¡Sopa Fugaz!",descripcion:"Encuentren las palabras en la sopa antes que los demás. ¡Ojo que las letras se mudan!",
@@ -1677,6 +1677,133 @@
     return{accion,pintar,cel,tic,fin(){muerto=true;}};
   }
 
+  /* ---------- Memoria del Guardián en la tele (01/12/2026, Gonzalo: reemplaza a Memoria en Giro en la tele) ----------
+     Idea del video de Gonzalo: pantalla partida, un guardián (el mate y la roca) levanta un cartel con un objeto y el
+     equipo tiene que encontrar la carta que lo esconde. Tu animal camina hasta la carta y la levanta.
+     De a 1: niveles (6 a 12 cartas, menos tiempo para memorizar; del 8 en adelante se cambian 2 cartas tras cada
+     acierto), guardado en gya_tele_memoria_guardian. De a 2 o más: dos equipos (rosa y turquesa) a la vez; dentro del
+     equipo juega uno por vez y el turno pasa al compañero cuando le erra. El del control elige cuántas cartas (4 a 12).
+     Gana el primero en ganar 2 rondas. Arte: assets/memoria-guardian (Ideogram). Memoria en Giro queda en juegoMemoria. */
+  const GD_A="assets/memoria-guardian/";
+  const GD_OBJ=["mate","termo","alfajor","tortafrita","choclo","timbre","sombrilla","pelota","guitarra","empanada","tamboril","sol"];
+  const GD_NOM={mate:"Mate",termo:"Termo",alfajor:"Alfajor",tortafrita:"Torta frita",choclo:"Choclo",timbre:"Timbre",sombrilla:"Sombrilla",pelota:"Pelota",guitarra:"Guitarra",empanada:"Empanada",tamboril:"Tamboril",sol:"Sol"};
+  const GD_GUARD=[{img:"guardian-mate",m:[.003,.002,.994,.503,.752]},{img:"guardian-piedra",m:[.177,.002,.633,.281,.817]}];
+  const GD_ANIM=[["carpincho","hornero","nandu"],["perro","tortuga","nandu"]];
+  const GD_NIV=[null,{n:6,c:3,m:4},{n:6,c:3,m:3},{n:8,c:4,m:4},{n:8,c:4,m:3},{n:10,c:5,m:4},{n:10,c:5,m:3},{n:12,c:4,m:5},{n:12,c:4,m:4,mez:1},{n:12,c:4,m:3,mez:1},{n:12,c:4,m:2,mez:1}];
+  const gdConf=n=>{n=Math.max(4,Math.min(12,Math.round(n)||8));return{n,c:n<=4?2:n<=6?3:n<=8?4:n<=10?5:4,m:Math.round(2+n*.33)};};
+  function juegoGuardian(T,actualizar){
+    const CLAVE="gya_tele_memoria_guardian";
+    const jug=T.jug.map(j=>j.pid),solo=jug.length<2;
+    let nivel=1;try{nivel=Math.min(GD_NIV.length-1,Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1));}catch(e){}
+    const eqs=(solo?[jug]:[jug.filter((p,i)=>i%2===0),jug.filter((p,i)=>i%2===1)]).map((miembros,i)=>({i,miembros,turno:0,puntos:0,errores:0}));
+    const eqDe={};eqs.forEach(e=>e.miembros.forEach((p,k)=>eqDe[p]={e:e.i,k}));
+    const nomEq=e=>solo?nombreDe(T,e.miembros[0]):e.miembros.length===1?nombreDe(T,e.miembros[0]):"Equipo "+(e.i?"turquesa":"rosa");
+    let fase=solo?"vista":"config",cartasSel=8,ronda=0,R=null,vistaMs=0,bannerMs=0,muerto=false,ganador=null,ultSeg=-1,tRonda=0,superados=0;
+    function armarRonda(){R=solo?GD_NIV[nivel]:gdConf(cartasSel);const objs=mezclar(GD_OBJ).slice(0,R.n),orden=mezclar(objs);
+      eqs.forEach(e=>Object.assign(e,{cartas:mezclar(objs),orden,paso:0,hechas:[],abierta:-1,mal:-1,bloqMs:0,anda:null,pos:{x:(R.c-1)/2,y:Math.ceil(R.n/R.c)},aviso:""}));
+      ronda++;fase="vista";vistaMs=R.m*1000+1400;tRonda=0;ganador=null;SND.turno();actualizar();}
+    const filas=()=>Math.ceil(R.n/R.c);
+    function elegirCarta(m){
+      if(fase!=="juego")return;const d=eqDe[m.pid];if(!d)return;const e=eqs[d.e];
+      if(e.miembros[e.turno]!==m.pid||e.anda||e.bloqMs>0)return;const k=Number(m.i);
+      if(!(k>=0&&k<e.cartas.length)||e.hechas.includes(k))return;
+      const dest={x:k%R.c,y:Math.floor(k/R.c)},dist=Math.hypot(dest.x-e.pos.x,dest.y-e.pos.y);
+      const ms=Math.round(700+dist*450);e.anda={k,ms,rest:ms,desde:{...e.pos}};e.pos=dest;actualizar();}
+    function llegar(e){const k=e.anda.k;e.anda=null;e.abierta=k;
+      if(e.cartas[k]===e.orden[e.paso]){SND.ok();e.hechas.push(k);e.abierta=-1;e.paso++;e.aviso="ok";
+        if(e.paso>=e.orden.length){ganaRonda(e);return;}e.bloqMs=500;if(solo&&R.mez)mezclarDos(e);}
+      else{SND.mal();e.errores++;e.mal=k;e.bloqMs=1100;e.aviso="mal";}
+      actualizar();}
+    function mezclarDos(e){const libres=e.cartas.map((o,k)=>k).filter(k=>!e.hechas.includes(k));if(libres.length<3)return;const[a,b]=mezclar(libres);[e.cartas[a],e.cartas[b]]=[e.cartas[b],e.cartas[a]];e.cambio=[a,b,Date.now()];}
+    function ganaRonda(e){ganador=e.i;e.puntos++;fase="ronda";bannerMs=3200;sfx("aplausos");
+      if(solo){superados++;if(nivel<GD_NIV.length-1)nivel++;try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(x){}}
+      actualizar();}
+    function terminar(){fase="fin";
+      const f=eqs.map(e=>({n:solo?nombreDe(T,e.miembros[0]):e.miembros.map(p=>nombreDe(T,p)).join(" y "),av:avDe(T,e.miembros[0]),p:e.puntos,er:e.errores})).sort((a,b)=>b.p-a.p);
+      podioTele({juego:"MEMORIA DEL GUARDIÁN",titulo:solo?"¡"+superados+" NIVEL"+(superados===1?"":"ES")+" SUPERADO"+(superados===1?"":"S")+"!":f[0].p===f[1].p?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
+        sub:solo?"Llegaste al nivel "+nivel:"Al mejor de 3 rondas",equipo:solo,filas:f.map(x=>({n:x.n,av:x.av,pts:(solo?superados+" niveles":x.p+" ronda"+(x.p===1?"":"s"))+" · "+x.er+" errores"}))});actualizar();}
+    function tic(dt){
+      if(muerto||fase==="fin"||fase==="config")return;
+      if(fase==="vista"){vistaMs-=dt;if(vistaMs<=0){fase="juego";SND.arranca();actualizar();}else{const s=Math.ceil(vistaMs/1000);if(s!==ultSeg){ultSeg=s;actualizar();}}return;}
+      if(fase==="ronda"){bannerMs-=dt;if(bannerMs<=0){if(solo){armarRonda();return;}if(eqs.some(e=>e.puntos>=2)){terminar();return;}armarRonda();}return;}
+      if(fase!=="juego")return;tRonda+=dt;let cambio=false;
+      eqs.forEach(e=>{
+        if(e.anda){e.anda.rest-=dt;if(e.anda.rest<=0){llegar(e);cambio=true;}if(fase!=="juego")return;}
+        if(e.bloqMs>0){e.bloqMs-=dt;if(e.bloqMs<=0){e.bloqMs=0;if(e.mal>=0){e.mal=-1;e.abierta=-1;if(e.miembros.length>1){e.turno=(e.turno+1)%e.miembros.length;}}e.aviso="";cambio=true;}}});
+      const s=Math.floor(tRonda/1000);if(solo&&s!==ultSeg){ultSeg=s;cambio=true;}
+      if(cambio)actualizar();}
+    function accion(m){
+      if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
+      if(m.a==="gd_cartas"&&fase==="config"&&m.pid===T.mando){cartasSel=gdConf(Number(m.n)).n;armarRonda();return;}
+      if(m.a==="gd_carta"){elegirCarta(m);return;}
+      if(m.a==="gd_terminar"&&m.pid===T.mando&&fase!=="fin"){terminar();return;}
+    }
+    /* ---- Tele: escenario fijo de 1920×1080 escalado; se arma una vez por ronda y después solo se actualiza
+       (así los animales caminan con transición y no saltan en cada repintado). ---- */
+    let armado="";
+    function pintar(raiz){
+      const W=1920,H=1080,esc2=Math.min(innerWidth/W,innerHeight/H);
+      if(fase==="config"){armado="";raiz.innerHTML=`<div class="tl-gd tl-gd-menu" style="background-image:linear-gradient(#120a2466,#120a24aa),url(${GD_A}fondo-menu.webp)"><img class="tl-gd-logo" src="${GD_A}logo.webp" alt="Memoria del Guardián">
+        <div class="tl-gd-eqs">${eqs.map(e=>`<div class="tl-gd-eqm tl-gd-e${e.i}"><b>${esc(nomEq(e))}</b>${e.miembros.map((p,k)=>`<span><img src="${GD_A}e${GD_ANIM[e.i][k%3]}0.webp" alt="">${esc(nombreDe(T,p))}</span>`).join("")}</div>`).join("")}</div>
+        <p class="tl-gd-ayuda">🎮 ${esc(nombreDe(T,T.mando))} elige en su celular cuántas cartas</p></div>`;return;}
+      if(fase==="fin"){armado="";raiz.innerHTML=`<div class="tl-gd tl-gd-menu" style="background-image:url(${GD_A}fondo-menu.webp)"><img class="tl-gd-logo" src="${GD_A}logo.webp" alt=""></div>`;return;}
+      const key=ronda+"|"+eqs.length;
+      if(armado!==key){armado=key;
+        raiz.innerHTML=`<div class="tl-gd"><div class="tl-gd-lienzo" style="width:${W}px;height:${H}px;transform:translate(-50%,-50%) scale(${esc2})"><div class="tl-gd-escena tl-gd-n${eqs.length}">${eqs.map(e=>{const G=GD_GUARD[e.i%2],M=G.m;
+          return `<div class="tl-gd-panel tl-gd-p${e.i}" data-e="${e.i}"><div class="tl-gd-fondo" style="background-image:url(${GD_A}escenario.webp)"></div>
+            <div class="tl-gd-cab"><span>${esc(nomEq(e))}</span><b class="tl-gd-pts"></b></div><div class="tl-gd-turno"></div><div class="tl-gd-prog"></div>
+            <div class="tl-gd-guard" style="aspect-ratio:${M[4]}"><img src="${GD_A}${G.img}.webp" alt=""><div class="tl-gd-cartel" style="left:${(M[0]+M[2]/2)*100}%;top:${(M[1]+M[3])*100}%;width:max(150px,${M[2]*100}%);height:max(120px,${M[3]*100}%)"><img alt=""><span>?</span></div></div>
+            <div class="tl-gd-msj"></div>
+            <div class="tl-gd-grilla" style="grid-template-columns:repeat(${R.c},1fr)">${e.cartas.map((o,k)=>`<div class="tl-gd-carta tl-gd-arriba" data-k="${k}"><div class="tl-gd-cara tl-gd-frente"><img src="${GD_A}o-${o}.webp" alt=""></div><div class="tl-gd-cara tl-gd-dorso"></div></div>`).join("")}</div>
+            <img class="tl-gd-bicho" alt=""></div>`;}).join("")}</div>
+          <div class="tl-gd-banner"></div><div class="tl-gd-reloj"></div></div></div>`;
+        eqs.forEach(e=>{const b=raiz.querySelector(`.tl-gd-p${e.i} .tl-gd-bicho`);b.style.transition="none";ponerBicho(raiz,e,b,e.pos);b._an=GD_ANIM[e.i][e.turno%3];b.src=GD_A+"e"+b._an+"0.webp";});
+      }
+      const lz=raiz.querySelector(".tl-gd-lienzo");if(lz)lz.style.transform=`translate(-50%,-50%) scale(${esc2})`;
+      const verTodo=fase==="vista";
+      eqs.forEach(e=>{const p=raiz.querySelector(`.tl-gd-p${e.i}`);if(!p)return;
+        p.querySelectorAll(".tl-gd-carta").forEach(c=>{const k=+c.dataset.k;c.querySelector(".tl-gd-frente img").src=GD_A+"o-"+e.cartas[k]+".webp";
+          c.classList.toggle("tl-gd-arriba",verTodo||e.hechas.includes(k)||e.abierta===k);c.classList.toggle("tl-gd-hecha",e.hechas.includes(k));c.classList.toggle("tl-gd-mal",e.mal===k);
+          if(e.cambio&&e.cambio.includes(k)&&Date.now()-e.cambio[2]<700){c.classList.remove("tl-gd-cambia");void c.offsetWidth;c.classList.add("tl-gd-cambia");}});
+        const obj=e.orden[e.paso],cart=p.querySelector(".tl-gd-cartel");
+        if(fase==="juego"&&obj){const im=cart.querySelector("img");if(im.dataset.o!==obj){im.dataset.o=obj;im.src=GD_A+"o-"+obj+".webp";cart.classList.remove("tl-gd-pop");void cart.offsetWidth;cart.classList.add("tl-gd-pop");}cart.classList.add("tl-gd-con");}
+        else cart.classList.remove("tl-gd-con");
+        p.querySelector(".tl-gd-guard").classList.toggle("tl-gd-enojo",e.mal>=0);p.querySelector(".tl-gd-guard").classList.toggle("tl-gd-feliz",e.aviso==="ok"&&e.bloqMs>0);
+        p.querySelector(".tl-gd-pts").textContent=solo?"Nivel "+nivel:"★".repeat(e.puntos)+"☆".repeat(Math.max(0,2-e.puntos));
+        p.querySelector(".tl-gd-prog").innerHTML=e.orden.map((o,k)=>`<i class="${k<e.paso?"ok":""}"></i>`).join("");
+        p.querySelector(".tl-gd-turno").textContent=e.miembros.length>1?"Le toca a: "+nombreDe(T,e.miembros[e.turno]):"";
+        p.querySelector(".tl-gd-msj").textContent=fase==="vista"?"👀 ¡Memoricen!":e.mal>=0?"¡NO! Era otra…":fase==="juego"&&obj?"Buscá: "+GD_NOM[obj]:"";
+        const b=p.querySelector(".tl-gd-bicho"),an=GD_ANIM[e.i][e.turno%3];
+        if(b._an!==an){b._an=an;b.src=GD_A+"e"+an+"0.webp";}
+        if(e.anda&&b._k!==e.anda.k+"|"+ronda+"|"+e.anda.ms){b._k=e.anda.k+"|"+ronda+"|"+e.anda.ms;caminar(raiz,e,b,e.anda.ms);}
+        else if(!e.anda&&!b._caminando){b.style.transition="none";ponerBicho(raiz,e,b,e.pos);}
+      });
+      const ban=raiz.querySelector(".tl-gd-banner");
+      ban.textContent=fase==="vista"&&vistaMs>R.m*1000?(solo?"Nivel "+nivel:"Ronda "+ronda+" · "+R.n+" cartas"):fase==="vista"?"¡Memorizá las cartas! "+Math.ceil(vistaMs/1000):fase==="ronda"?(solo?"¡Nivel superado!":"¡Ronda para "+nomEq(eqs[ganador])+"!"):"";
+      ban.classList.toggle("tl-gd-ver",!!ban.textContent);
+      const rel=raiz.querySelector(".tl-gd-reloj");rel.hidden=!solo;if(solo)rel.textContent="⏱ "+Math.floor(tRonda/1000)+" s";
+    }
+    function puntoCarta(raiz,e,pos){const p=raiz.querySelector(`.tl-gd-p${e.i}`),gr=p.querySelector(".tl-gd-grilla"),cs=gr.children,f=filas();
+      const k=Math.min(cs.length-1,Math.round(pos.y)*R.c+Math.round(pos.x));
+      if(pos.y>=f){const c0=cs[0];return{x:gr.offsetLeft-gr.offsetWidth/2+gr.offsetWidth/2,y:gr.offsetTop+gr.offsetHeight+70};}
+      const c=cs[k];return{x:gr.offsetLeft-gr.offsetWidth/2+c.offsetLeft+c.offsetWidth/2,y:gr.offsetTop+c.offsetTop+c.offsetHeight+34};}
+    function ponerBicho(raiz,e,b,pos){const q=puntoCarta(raiz,e,pos);b.style.left=q.x+"px";b.style.top=q.y+"px";}
+    function caminar(raiz,e,b,ms){const q=puntoCarta(raiz,e,e.pos),x0=parseFloat(b.style.left)||q.x;b._caminando=true;
+      b.style.setProperty("--gira",q.x<x0-5?"-6deg":q.x>x0+5?"6deg":"0deg");b.style.transition=`left ${ms}ms linear,top ${ms}ms linear`;b.classList.add("tl-gd-anda");
+      let f=0;clearInterval(b._t);b._t=setInterval(()=>{f=(f+1)%4;b.src=GD_A+"e"+b._an+f+".webp";},150);
+      requestAnimationFrame(()=>{b.style.left=q.x+"px";b.style.top=q.y+"px";});
+      setTimeout(()=>{clearInterval(b._t);b._caminando=false;b.src=GD_A+"e"+b._an+"0.webp";b.classList.remove("tl-gd-anda");b.classList.add("tl-gd-levanta");setTimeout(()=>b.classList.remove("tl-gd-levanta"),400);},ms);}
+    function cel(){
+      if(fase==="fin")return{pantalla:"fin",juego:"memoria",resumen:"Mirá el podio en la tele 🏆"};
+      return{pantalla:"guardian",fase,solo,nivel,cartasSel,cols:R?R.c:3,
+        eqs:eqs.map(e=>({i:e.i,nombre:nomEq(e),miembros:e.miembros,turno:e.miembros[e.turno],nombreTurno:nombreDe(T,e.miembros[e.turno]),puntos:e.puntos,
+          objetivo:fase==="juego"?e.orden&&e.orden[e.paso]||"":"",mal:e.mal,paso:e.paso||0,total:e.orden?e.orden.length:0,ocupado:!!e.anda||e.bloqMs>0,
+          cartas:e.cartas?e.cartas.map((o,k)=>e.hechas.includes(k)||e.abierta===k?o:null):[]})),eqDe};
+    }
+    if(solo)armarRonda();
+    return{accion,pintar,cel,tic,fin(){muerto=true;}};
+  }
+
   /* ---------- Rueda de Letras en la tele (31/10/2026) ----------
      Todos a la vez: la tele y los celulares muestran la misma rueda y el mismo crucigrama. Cada uno arma
      palabras tocando letras de la rueda; las que están en el crucigrama se destapan con el color de quien
@@ -2395,6 +2522,31 @@
           if(!w){alert("No te escuché. Probá de nuevo o escribila.");return;}if(w.length===n)enviar(w);else{t.value=w;alert("Escuché «"+w+"». Tiene que tener "+n+" letras.");}});};
       enlazar();
     }
+    /* Memoria del Guardián en el celular: el del control elige cuántas cartas; después cada uno ve las cartas de su
+       equipo y, cuando le toca, toca la que esconde el objeto que pide el guardián (su animal camina en la tele). */
+    function pintarGuardian(c,cab,soyMando){
+      const A="assets/memoria-guardian/",d=(c.eqDe||{})[yo],e=d?c.eqs[d.e]:null;
+      const menu=soyMando?`<div class="tl-x-menu">${c.fase!=="config"?'<button type="button" class="tl-boton tl-chico" id="tlGdFin">🏁 Terminar</button>':""}<button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:"";
+      if(c.fase==="config"){
+        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-gdc"><img class="tl-gdc-logo" src="${A}logo.webp" alt="Memoria del Guardián">
+          ${e?`<p>${c.solo?"Jugás solo":"Tu equipo: <b class=\"tl-gdc-e"+e.i+"\">"+esc(e.nombre)+"</b>"}</p>`:""}
+          ${soyMando?`<h2>¿Cuántas cartas?</h2><div class="tl-gdc-cant">${[4,6,8,10,12].map(n=>`<button type="button" class="tl-boton" data-n="${n}">${n}</button>`).join("")}</div>
+            <p class="tl-gdc-o">o escribí: <input id="tlGdN" type="number" min="4" max="12" inputmode="numeric" value="${c.cartasSel||8}"> <button type="button" class="tl-boton tl-chico" id="tlGdOk">¡A jugar!</button></p>`
+          :`<h2>⏳ Esperando que elijan cuántas cartas…</h2>`}${menu}</div>`;
+        raiz.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>accion("gd_cartas",{n:Number(b.dataset.n)}));
+        raiz.querySelector("#tlGdOk")?.addEventListener("click",()=>accion("gd_cartas",{n:Number(raiz.querySelector("#tlGdN").value)}));
+        enlazarX();return;}
+      if(!e){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>Mirá la tele 📺</h2>${menu}</div>`;enlazarX();return;}
+      const mio=e.turno===yo,puedo=mio&&c.fase==="juego"&&!e.ocupado;
+      const tit=c.fase==="vista"?"👀 ¡Mirá la tele y memorizá!":c.fase==="ronda"?"🏁 Mirá la tele":e.mal>=0?"❌ ¡No era esa!":mio?(e.ocupado?"🚶 Tu animal va caminando…":"🎮 ¡Te toca! Tocá la carta"):"⏳ Le toca a "+esc(e.nombreTurno||"");
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-gdc tl-gdc-q${e.i}"><h2 class="${puedo?"tl-mgc-mio":""}">${tit}</h2>
+        ${e.objetivo?`<div class="tl-gdc-pide"><img src="${A}o-${e.objetivo}.webp" alt=""><span>Buscá: <b>${esc(({mate:"Mate",termo:"Termo",alfajor:"Alfajor",tortafrita:"Torta frita",choclo:"Choclo",timbre:"Timbre",sombrilla:"Sombrilla",pelota:"Pelota",guitarra:"Guitarra",empanada:"Empanada",tamboril:"Tamboril",sol:"Sol"})[e.objetivo]||"")}</b></span></div>`:""}
+        <div class="tl-gdc-tab" style="grid-template-columns:repeat(${c.cols},1fr)">${(e.cartas||[]).map((o,i)=>o?`<button type="button" class="tl-gdc-c tl-gdc-ab${i===e.mal?" tl-gdc-mal":""}" disabled><img src="${A}o-${o}.webp" alt=""></button>`:`<button type="button" class="tl-gdc-c" data-i="${i}" ${puedo?"":"disabled"}>?</button>`).join("")}</div>
+        <p class="tl-mgc-pares">${c.solo?"Nivel <b>"+c.nivel+"</b>":esc(e.nombre)+" · rondas ganadas: <b>"+e.puntos+"</b>"} · ${e.paso}/${e.total}</p>${menu}</div>`;
+      raiz.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{raiz.querySelectorAll("[data-i]").forEach(x=>x.disabled=true);b.classList.add("tl-mgc-toc");accion("gd_carta",{i:Number(b.dataset.i)});});
+      raiz.querySelector("#tlGdFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("gd_terminar");});
+      enlazarX();
+    }
     function pintarMemoria(c,cab,soyMando){
       const mio=c.turno===yo,puedo=(c.cooperativo||mio)&&c.fase==="juego";
       const tit=c.fase==="nivel"?"🔼 Mirá la tele":c.fase==="vista"?"👀 ¡Memorizá!":c.fase==="giro"?"🌀 ¡El tablero gira!":c.fase==="fallo"?"❌ No son iguales · −3 s":c.cooperativo?"🤝 ¡Busquen los pares!":mio?"🎮 ¡Te toca! Tocá dos cartas":"⏳ Le toca a "+esc(c.nombreTurno||"");
@@ -2610,6 +2762,7 @@
       if(c.pantalla==="pz_espejo"){pintarPzEspejo(c,cab,soyMando);return;}
       if(c.pantalla==="palabra"){pintarPalabra(c,cab,soyMando);return;}
       if(c.pantalla==="memoria"){pintarMemoria(c,cab,soyMando);return;}
+      if(c.pantalla==="guardian"){pintarGuardian(c,cab,soyMando);return;}
       if(c.pantalla==="rueda"){pintarRueda(c,cab,soyMando);return;}
       /* Rosco: apelación en curso → el que apeló espera; los demás votan si vale. */
       if((c.pantalla==="rosco"||c.pantalla==="fin")&&c.apel){const a=c.apel;dcVoz(false);

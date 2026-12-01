@@ -420,6 +420,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 01/12/2026 — Juegos en la tele: Memoria del Guardián reemplaza a Memoria en Giro
+- Qué: pedido de Gonzalo (idea de un video de TikTok, con personajes propios). En «Juegos en la tele» la tarjeta «Memoria» ahora es «Memoria del Guardián»: un guardián (el mate con bigote del lado rosa, la roca del lado turquesa) levanta un cartel con un objeto (mate, termo, alfajor, torta frita…) y hay que tocar en el celular la carta que lo esconde; el animal del jugador (carpincho, hornero, ñandú, perro, tortuga, de espaldas) camina en la tele hasta la carta y la levanta. De a 1: 10 niveles (6 a 12 cartas, menos tiempo para memorizar, del 8 en adelante se cambian 2 cartas tras cada acierto), guardado en gya_tele_memoria_guardian. De a 2 o más: pantalla partida en 2 equipos (rosa/turquesa) que juegan a la vez; dentro del equipo juega uno por vez y el turno pasa al compañero al errar; el del control elige cuántas cartas (4 a 12); gana el primero en ganar 2 rondas; podio común. Tiene «⟵ Menú de juegos» en la tele y «⟵ Menú»/«🏁 Terminar» en el celular del control, como los demás.
+- Arte: assets/memoria-guardian/ (Ideogram, con la clave de Gonzalo, desde el workflow del puente «Ideogram - pedidos por archivo»); animales de la demo «Gran Premio de la Rambla» (ChatGPT).
+- El código viejo (juegoMemoria / pintarMemoria) queda en tele.js por si se quiere volver. Memoria en Giro del celular no se tocó.
+- Pendiente: grabar la voz de Giro para la presentación (voz/tele/giro-intro-memoria-guardian.mp3; mientras tanto la dice la voz de la tele) y probar en la tele real con el control.
+- Archivos: tele.js v95, tele.css v52, index.html, sw.js v816, assets/memoria-guardian/.
+
 ### 30/11/2026 — Estadísticas del anuncio de Doña Rosa: ahora muestran el capítulo 3
 - Qué: pedido de Gonzalo («quedó en el 2 en avance de jugadores, ahora poné el 3»). El resumen del anuncio (👥 Usuarios, Pruebas y 📣 Anuncio Doña Rosa) muestra el capítulo 3 como actual; los capítulos 1 y 2 quedan como historial con un botón cada uno.
 - Archivos: rosa.js (resumen() por defecto cap. 3), index.html (textos y botones de verAnuncioRosa).
