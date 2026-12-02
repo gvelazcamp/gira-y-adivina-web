@@ -4,6 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
+<script>/* Promoción Instagram 02/12/2026: atribución exclusiva por enlace marcado, un navegador por campaña. */
+(function(){
+  const K="promo_ig_20261202_v1",G="promo_ig_20261202";
+  const q=new URLSearchParams(location.search);
+  function leer(){try{return JSON.parse(localStorage.getItem(K)||"null");}catch(e){return null;}}
+  function guardar(p){try{localStorage.setItem(K,JSON.stringify(p));return true;}catch(e){return false;}}
+  function enviar(p,etapa){
+    const key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
+    return fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{
+      method:"POST",keepalive:true,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
+      body:JSON.stringify({grupo:G,apodo:(etapa==="visita"?"v_":"r_")+p.id,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{etapa,t:Date.now()},actualizado_en:new Date().toISOString()})
+    }).then(r=>r.ok).catch(()=>false);
+  }
+  async function visita(){
+    if(document.visibilityState!=="visible")return;
+    let p=leer();
+    if(q.get("promo")==="ig-20261202"&&!p){
+      let existente=false;try{existente=!!(localStorage.getItem("gya_nombre")&&localStorage.getItem("gya_avatar")&&localStorage.getItem("gya_pais"));}catch(e){}
+      p={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),nuevo:!existente};
+      if(!guardar(p))return;
+    }
+    if(p&&!p.visita&&await enviar(p,"visita")){const actual=leer();if(actual&&actual.id===p.id){actual.visita=true;guardar(actual);}}
+  }
+  window.GyaPromoIG={
+    alta:function(){const p=leer();if(p&&p.nuevo&&Date.now()-p.t<=7*86400000&&!p.registrado){p.alta=true;guardar(p);}},
+    social:async function(){const p=leer();if(!p||!p.alta||p.registrado)return;await visita();if(await enviar(p,"registro")){const actual=leer();if(actual&&actual.id===p.id){actual.registrado=true;guardar(actual);}}}
+  };
+  visita();document.addEventListener("visibilitychange",visita);window.addEventListener("online",visita);
+})();
+</script>
 <script>/* Doña Rosa (08/11/2026): el que viene del anuncio (o de ?rosa=1) va primero a rosa.html, una página liviana
    que aparece en 1 o 2 segundos (este juego tarda unos 11 en un celular con 4G). ROSA_CAP tiene que ser igual a CAPITULO.id de rosa.js. */
 (function(){try{var q=new URLSearchParams(location.search),ROSA_CAP=/^[23]$/.test(q.get("cap")||"")?+q.get("cap"):1,ua=navigator.userAgent||"",ref=document.referrer||"";
@@ -1542,6 +1572,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <p class="sub" style="margin:6px 0 14px">Todos los que jugaron, se hayan anotado al ranking o no.</p>
   <p class="sub" id="usrPaises" hidden style="margin:-6px 0 10px;font-weight:800"></p>
   <p class="sub usr-embudo" id="usrEmbudo" hidden></p>
+  <p class="sub usr-embudo" id="usrPromoInstagram" hidden></p>
   <p class="sub usr-embudo" id="usrDelAnuncio" hidden></p>
   <div class="rk-lista" id="usrLista"></div>
   <p class="estado" id="usrEstado" style="margin-top:8px"></p>
@@ -5132,7 +5163,7 @@ async function empujarUsuario(){
   if(usrSyncEstado.ok===false){reportarFallaRegistro(usrSyncEstado.msg);
     /* Si falló (internet que se cortó, servidor lento), se reintenta solo. */
     if((empujarUsuario.fallos=(empujarUsuario.fallos||0)+1)<=10)setTimeout(empujarUsuario,20000);}
-  else empujarUsuario.fallos=0;
+  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();}
 }
 /* Respaldo cifrado del registro por los servidores de las salas (MQTT).
    Testers de Pakistán con perfil completo nunca llegaron a Supabase (su
@@ -5711,6 +5742,14 @@ async function usrCargarLista(){
   {const n=(data&&data.length)||0,t=$("usrTotal");if(t){t.textContent=n;t.hidden=!n;}$("usrEstado").textContent=n?"":"Todavía no hay usuarios.";}
   {const e=$("usrPaises");if(e){e.hidden=!esGonzalo()||!(deAR+deUY);e.textContent="🇦🇷 "+deAR+" de Argentina · 🇺🇾 "+deUY+" de Uruguay";}}
   {const e=$("usrDelAnuncio");if(e){e.hidden=!esGonzalo()||!delAnuncio;e.textContent="👥 Con perfil que vinieron del anuncio de Doña Rosa: "+delAnuncio+" (se registraron por cualquier lado, en este navegador)";}}
+  if(esGonzalo()){
+    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando promoción Instagram…";
+      try{const contar=etapa=>supa.from("gya_ranking").select("apodo",{count:"exact",head:true}).eq("grupo","promo_ig_20261202").eq("estado_juego->>etapa",etapa);
+        const [v,r]=await Promise.all([contar("visita"),contar("registro")]);if(v.error||r.error)throw Error("Error de consulta");
+        e.textContent="📣 Promoción Instagram · 02/12/2026: "+v.count+" navegadores llegaron · "+r.count+" nuevos registros en Social"+(v.count?" · "+Math.round(100*r.count/v.count)+"% conversión":"");
+      }catch(err){e.textContent="⚠️ No se pudo actualizar la promoción de Instagram.";}
+    }
+  }
   /* Embudo del anuncio de Doña Rosa (rosa.js), solo para Gonzalo.
      Esperar su respuesta antes de dar por terminado el botón Actualizar. */
   if(esGonzalo()&&window.DonaRosa){
@@ -8365,6 +8404,7 @@ async function nombrePerfilDisponible(nombre,soloRanking){
   }catch(e){return true;}
 }
 function guardarPerfil(nombre,avatar,pais,ciudad){
+  if(!perfilExiste())window.GyaPromoIG?.alta();
   ciudad=normalizarCiudad(ciudad);
   perfil={nombre,avatar,pais,ciudad};
   try{
