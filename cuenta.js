@@ -72,6 +72,38 @@ const Cuenta=(()=>{
     }
     if(!panelAbierto)abrir();
   }
+  // Recuperación desde el alta: los perfiles sociales no contienen el respaldo de Google.
+  async function abrirRecuperacion(){
+    await iniciar();
+    if(!habilitado){
+      mostrar("Recuperar tu partida","No se pudo conectar con Google. Tu partida guardada sigue intacta.",[
+        {texto:"Reintentar",principal:true,accion:()=>{cerrar();abrirRecuperacion();}},
+        {texto:"Cerrar",accion:cerrar}
+      ]);return;
+    }
+    if(usuario){
+      try{
+        const nube=await leer();
+        if(nube&&tienePerfil(nube.estado_juego)&&!tienePerfil(partidaLocal())){
+          bajar(nube.estado_juego,nube.revision);return;
+        }
+        if(tienePerfil(partidaLocal())){cerrar();return;}
+        mostrar("No encontramos tu partida en esta cuenta","Entrá con la misma cuenta de Google que vinculaste en el otro dispositivo.",[
+          {texto:"Cerrar sesión para cambiar de cuenta",principal:true,accion:salir},
+          {texto:"Cerrar",accion:cerrar}
+        ]);
+      }catch(e){
+        mostrar("No se pudo recuperar","Tu partida guardada sigue intacta. Probá de nuevo con internet.",[
+          {texto:"Reintentar",principal:true,accion:abrirRecuperacion},
+          {texto:"Cerrar",accion:cerrar}
+        ]);
+      }return;
+    }
+    mostrar("Recuperá tu partida con Google","Tu partida completa está vinculada a una cuenta de Google. Continuá con la misma cuenta que usaste en el otro dispositivo.",[
+      {texto:"Continuar con Google",principal:true,accion:entrar},
+      {texto:"Ahora no",accion:cerrar}
+    ]);
+  }
   async function entrar(){
     const supa=cliente();if(!supa)return;
     try{
@@ -245,6 +277,6 @@ const Cuenta=(()=>{
     return inicioPendiente;
   }
   window.addEventListener("load",iniciar);
-  return{partidaLocal,huella,iniciar,disponible,revisar};
+  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion};
 })();
 window.GyaCuenta=Cuenta;
