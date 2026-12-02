@@ -8298,6 +8298,13 @@ function avatarDeFila(f){
   try{const ls=f.estado_juego.localStorage;return String(ls.gya_avatar||f.avatar||"");}catch(e){return String(f.avatar||"");}
 }
 function mostrarRecuperar(fila){
+  // El perfil Social de una cuenta vinculada no contiene la partida completa.
+  if(fila.estado_juego.solo_social===true){
+    $("capaRecuperar").classList.remove("ver");
+    if(window.GyaCuenta?.abrirRecuperacion)window.GyaCuenta.abrirRecuperacion();
+    else mostrarToast("⚠️","Actualizá el juego para recuperar tu partida con Google.");
+    return;
+  }
   recuperarFila=fila;
   const suyo=avatarDeFila(fila);
   const otros=AVATARES.filter(a=>a!==suyo).sort(()=>Math.random()-.5).slice(0,5);
@@ -8311,13 +8318,28 @@ function mostrarRecuperar(fila){
   $("capaRecuperar").classList.add("ver");
 }
 function recuperarPartida(fila){
+  if(fila.estado_juego.solo_social===true){mostrarRecuperar(fila);return;}
+  const datos=fila.estado_juego.localStorage;
+  if(!nombrePerfilPersonal(datos.gya_nombre)||!datos.gya_avatar||!paisPerfilValido(datos.gya_pais)){
+    mostrarToast("⚠️","El respaldo está incompleto. No se modificó tu partida.");return;
+  }
+  const antes=new Map();
   try{
-    const datos=fila.estado_juego.localStorage;let n=0;
-    Object.keys(datos).forEach(clave=>{if(!(clave.startsWith("gya_")||clave.startsWith("larueda_")))return;if(ESTADO_JUEGO_EXCLUIR.has(clave)||clave.startsWith("gya_cuenta_"))return;try{localStorage.setItem(clave,datos[clave]);n++;}catch(e){}});
+    for(const clave of Object.keys(datos)){
+      if(!(clave.startsWith("gya_")||clave.startsWith("larueda_")))continue;
+      if(ESTADO_JUEGO_EXCLUIR.has(clave)||clave.startsWith("gya_cuenta_")||typeof datos[clave]!=="string")continue;
+      antes.set(clave,localStorage.getItem(clave));
+      localStorage.setItem(clave,datos[clave]);
+    }
+    const p=cargarPerfil();
+    if(!nombrePerfilPersonal(p.nombre)||!p.avatar||!paisPerfilValido(p.pais))throw Error("Perfil incompleto");
     $("capaRecuperar").classList.remove("ver");
     mostrarToast("✅","¡Listo! Recuperamos tu partida");
     setTimeout(()=>{location.href=location.pathname;},900);
-  }catch(e){mostrarToast("⚠️","No se pudo recuperar. Probá de nuevo con internet.");}
+  }catch(e){
+    for(const [clave,valor] of antes){try{if(valor===null)localStorage.removeItem(clave);else localStorage.setItem(clave,valor);}catch(_){}}
+    mostrarToast("⚠️","No se pudo recuperar la partida. Probá de nuevo.");
+  }
 }
 $("recNo").onclick=()=>{$("capaRecuperar").classList.remove("ver");recuperarFila=null;};
 /* Botón "Traé tu partida" en la pantalla de perfil (31/10/2026): para pasar la partida de un aparato a otro
@@ -12386,7 +12408,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="cuenta.js?v=7"></script>
+<script src="cuenta.js?v=8"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=29"></script>
 <script src="sopa-fugaz-datos.js?v=7"></script>
