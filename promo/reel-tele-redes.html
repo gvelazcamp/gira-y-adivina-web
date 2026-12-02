@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Girá y Adiviná en la tele · Reel para redes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL "Rosco en la tele" (≈35 s, 9:16), mismo motor que los otros reels. Gancho: otra noche aburrida
+   en el sillón, cada uno con su celu → la tele se vuelve un programa de juegos. Las pantallas son
+   capturas REALES del juego (promo/rosco-tele/, partida de prueba de a 4: Gonzalo, Papá, Mamá y Sofi). */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--cre:#F6EFE2;--verde:#2ED18A;--rojo:#FF7E8B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden}
+.capa{position:absolute;will-change:transform,opacity}
+.abs{position:absolute}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.04;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:22;pointer-events:none}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.8) 100%);z-index:30}
+.barras::before,.barras::after{content:"";position:absolute;left:0;right:0;height:7cqw;background:#000;z-index:40}
+.barras::before{top:0}.barras::after{bottom:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#negro{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:59}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#ctrl button.prin{background:var(--mag)}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+#escenas{width:min(100vw,520px);display:flex;gap:4px;overflow-x:auto;padding:0 8px 6px}
+#escenas button{flex:none;border:0;border-radius:8px;background:#1a1024;color:#ccc;font:700 11px Outfit;padding:6px 8px}
+#escenas button.activa{background:var(--oro);color:#160B24}
+body.limpio #ctrl,body.limpio #escenas{display:none}
+.rayos{position:absolute;border-radius:50%;background:repeating-conic-gradient(#F5B30144 0 10deg,transparent 10deg 20deg);mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+
+/* Tele y celular */
+.tele{position:absolute;aspect-ratio:16/9;background:#050308;border:1.2cqw solid #15121c;border-radius:2.4cqw;box-shadow:0 0 0 .4cqw #2c2638,0 3cqw 8cqw #000c,0 0 10cqw #7B3FE444;overflow:hidden}
+.tele img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:var(--zo,50% 50%)}
+.tele::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff14 0%,transparent 38%);pointer-events:none}
+.pata{position:absolute;height:3cqw;background:linear-gradient(#2c2638,#120f18);border-radius:0 0 2cqw 2cqw}
+.celu{position:absolute;aspect-ratio:585/1266;background:#0b0b10;border:1cqw solid #1d1a24;border-radius:5cqw;box-shadow:0 3cqw 7cqw #000d,0 0 0 .4cqw #3a3446;overflow:hidden}
+.celu img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dedo{position:absolute;font-size:12cqw;filter:drop-shadow(0 1cqw 1.5cqw #000a);z-index:25}
+/* Gancho: el living */
+.living{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1c1530 0%,#0a0710 70%)}
+.ventana{position:absolute;left:66cqw;top:16cqw;width:24cqw;height:30cqw;border-radius:1.4cqw;background:linear-gradient(#0d1a3a,#1b2e5a);border:1cqw solid #2a2238;box-shadow:inset 0 0 4cqw #000}
+.luna{position:absolute;right:4cqw;top:4cqw;width:7cqw;height:7cqw;border-radius:50%;background:#F6EFE2;box-shadow:0 0 4cqw #F6EFE2aa}
+.sofa{position:absolute;left:4cqw;right:4cqw;top:118cqw;height:36cqw}
+.sofa .resp{position:absolute;left:4cqw;right:4cqw;top:0;height:20cqw;border-radius:5cqw 5cqw 1cqw 1cqw;background:linear-gradient(#5a3a4a,#3e2633)}
+.sofa .asiento{position:absolute;left:0;right:0;top:16cqw;height:16cqw;border-radius:4cqw;background:linear-gradient(#6b4657,#452a38)}
+.persona{position:absolute;top:96cqw;width:20cqw;text-align:center;font-size:15cqw;line-height:1}
+.persona i{display:block;font-style:normal;font-size:7cqw;margin-top:-1cqw}
+.persona .brillo{position:absolute;left:50%;top:9cqw;width:16cqw;height:10cqw;margin-left:-8cqw;background:radial-gradient(#7fb6ff66,transparent 70%)}
+.zzz{position:absolute;font:900 6cqw 'Archivo Black';color:#9DB8FF}
+.etiqueta{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 4.6cqw Outfit;padding:1.6cqw 4cqw;border-radius:99cqw;background:#000b;border:.5cqw solid var(--c,#F5B301);color:var(--c,#F5B301);z-index:21}
+.punto{display:inline-block;width:3.4cqw;height:3.4cqw;border-radius:50%;background:var(--c);vertical-align:-.3cqw;margin-right:1.4cqw}
+.tab{position:absolute;left:4cqw;right:4cqw;display:flex;flex-direction:column;gap:1.6cqw;align-items:center;padding:3cqw;border-radius:3cqw;background:linear-gradient(#1b3a8a,#0d1d4d);border:1cqw solid #F5B301;box-shadow:0 0 6cqw #F5B30166,0 3cqw 6cqw #000c;z-index:18}
+.fila{display:flex;gap:1.4cqw}
+.casilla{width:12cqw;height:15cqw;border-radius:1.4cqw;background:#f6efe2;display:flex;align-items:center;justify-content:center;font:900 10cqw 'Archivo Black';color:#160B24;box-shadow:inset 0 -1cqw 0 #c9bca5}
+.casilla.oculta{background:#2f6fe0;color:transparent;box-shadow:inset 0 -1cqw 0 #1d4ba8}
+.casilla.nueva{background:#ffe14d}
+.logoJ{position:absolute;left:50%;top:50%;width:70cqw;max-height:70cqw;object-fit:contain;filter:drop-shadow(0 2cqw 4cqw #000c);z-index:19}
+.grilla{position:absolute;left:5cqw;right:5cqw;top:52cqw;display:grid;grid-template-columns:repeat(3,1fr);gap:4cqw;z-index:19}
+.grilla img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1.4cqw 2cqw #000b)}
+</style>
+</head>
+<body>
+<div id="escenario" class="barras">
+  <section class="esc" id="s0">
+    <img class="capa" id="s0img" src="rosco-tele/00-giro-living.webp" style="left:0;top:0;width:100cqw;height:177.8cqw;object-fit:cover">
+    <div class="capa" style="inset:0;background:linear-gradient(#000d 0%,#0006 40%,#0008 100%)"></div>
+    <div class="titulo" id="s0a" style="top:12cqw;font-size:8.6cqw">¿CUÁNTOS EN TU CASA<br><span class="oro">ADIVINAN ESTO?</span> 🤔</div>
+    <div class="tab capa" id="s0tab" style="top:70cqw"><div class="fila"><div class="casilla" data-l="M" id="s0a0">M</div><div class="casilla" data-l="A" id="s0a1">A</div><div class="casilla" data-l="T" id="s0a2">T</div><div class="casilla" data-l="E" id="s0a3">E</div></div><div class="fila"><div class="casilla" data-l="A" id="s0b0">A</div><div class="casilla" data-l="M" id="s0b1">M</div><div class="casilla" data-l="A" id="s0b2">A</div><div class="casilla" data-l="R" id="s0b3">R</div><div class="casilla" data-l="G" id="s0b4">G</div><div class="casilla" data-l="O" id="s0b5">O</div></div></div>
+    <div class="titulo" id="s0b" style="top:128cqw;font-size:5.6cqw;color:#E4D8EB">Pista: <span class="tur">se toma en ronda</span> 🧉</div>
+  </section>
+  <section class="esc" id="s1">
+    <div class="capa" style="inset:0;background:radial-gradient(circle at 50% 40%,#40205e,#0b0614 72%)"></div>
+    <div class="rayos capa" id="s1rayos" style="left:50%;top:40cqw;width:150cqw;height:150cqw;margin:-75cqw"></div>
+    <div class="titulo" id="s1a" style="top:9cqw;font-size:7.4cqw">GIRÁ · <span class="oro">COMPRÁ LETRAS</span><br>· <span class="tur">RESOLVÉ</span></div>
+    <div class="tele capa" id="s1tele" style="left:4cqw;top:34cqw;width:92cqw;--zo:80% 50%"><img src="referencias/ruleta-juego-principal.webp"></div>
+    <div class="tab capa" id="s1tab" style="top:92cqw"><div class="fila"><div class="casilla" data-l="M" id="s1a0">M</div><div class="casilla" data-l="A" id="s1a1">A</div><div class="casilla" data-l="T" id="s1a2">T</div><div class="casilla" data-l="E" id="s1a3">E</div></div><div class="fila"><div class="casilla" data-l="A" id="s1b0">A</div><div class="casilla" data-l="M" id="s1b1">M</div><div class="casilla" data-l="A" id="s1b2">A</div><div class="casilla" data-l="R" id="s1b3">R</div><div class="casilla" data-l="G" id="s1b4">G</div><div class="casilla" data-l="O" id="s1b5">O</div></div></div>
+    <div class="titulo verde" id="s1ok" style="top:150cqw;font-size:9cqw">¡RESUELTO! ✅</div>
+  </section>
+  <section class="esc" id="s2">
+    <div class="capa" id="s2fondo" style="inset:0;background:radial-gradient(circle at 50% 45%,#40205e,#0b0614 72%)"></div>
+    <div class="rayos capa" id="s2rayos" style="left:50%;top:88cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="tele capa" id="s2tele" style="left:4cqw;top:96cqw;width:92cqw"><img src="rosco-tele/07-juego-gonzalo.webp"></div>
+    <img class="logoJ capa" id="s2logo" src="../logo-rosco-rioplatense.svg" style="top:12cqw;left:15cqw;width:70cqw">
+  </section>
+  <section class="esc" id="s3">
+    <div class="capa" style="inset:0;background:radial-gradient(circle at 50% 40%,#5a1a6a,#0b0614 72%)"></div>
+    <div class="titulo" id="s3a" style="top:14cqw;font-size:10cqw">¡MÁS DE<br><span class="oro">15 JUEGOS!</span></div>
+    <div class="grilla"><img id="g0" src="../logo-rosco-rioplatense.svg"><img id="g1" src="../logo-tutti-frutti.svg"><img id="g2" src="../logo-cien-rioplatenses.svg"><img id="g3" src="../logo-ahorcado-rioplatense.svg"><img id="g4" src="../logo-palabra-secreta.svg"><img id="g5" src="../assets/memoria-guardian/logo.webp"><img id="g6" src="../logo-impostor.svg"><img id="g7" src="../logo-mimica.svg"><img id="g8" src="../logo-sopa-fugaz.svg"><img id="g9" src="../logo-quien-soy.svg"><img id="g10" src="../logo-canta-la-cancion.svg"><img id="g11" src="../logo-bomba.svg"></div>
+  </section>
+  <section class="esc" id="s4">
+    <div class="capa" style="inset:0;background:radial-gradient(ellipse at 50% 30%,#2b1745,#0b0614 70%)"></div>
+    <div class="titulo" id="s4a" style="top:10cqw;font-size:8cqw">LA <span class="oro">TELE</span> ES<br>EL TABLERO 📺</div>
+    <div class="tele capa" id="s4tele" style="left:4cqw;top:40cqw;width:92cqw;--zo:16% 45%"><img src="rosco-tele/01-tele-sala.webp"></div>
+    <div class="celu capa" id="s4celu" style="left:52cqw;top:86cqw;width:40cqw"><img src="rosco-tele/02-cel-menu.webp"></div>
+    <div class="titulo" id="s4b" style="top:100cqw;left:4cqw;right:52cqw;font-size:6cqw;text-align:left">Cada uno<br>con su <span class="tur">celu</span> 📱</div>
+    <div class="titulo" id="s4c" style="top:130cqw;left:4cqw;right:52cqw;font-size:5cqw;text-align:left;color:#E4D8EB">sin instalar<br>nada ✅</div>
+  </section>
+  <section class="esc" id="s5">
+    <div class="capa" style="inset:0;background:radial-gradient(circle at 50% 45%,#5a1a6a,#0b0614 72%)"></div>
+    <div class="rayos capa" id="s5rayos" style="left:50%;top:84cqw;width:160cqw;height:160cqw;margin:-80cqw"></div>
+    <div class="titulo oro" id="s5a" style="top:14cqw;font-size:10cqw">¿QUIÉN GANA<br>ESTA NOCHE? 🏆</div>
+    <div class="tele capa" id="s5tele" style="left:4cqw;top:58cqw;width:92cqw;--zo:58% 60%"><img src="rosco-tele/21-podio.webp"></div>
+  </section>
+  <section class="esc" id="s6">
+    <div class="capa" id="s6fondo" style="inset:-10%;background:radial-gradient(ellipse at 50% 40%,#5a1a6a 0%,#160B24 50%,#000 80%)"></div>
+    <img class="capa" id="s6logo" src="../assets/logo.webp" style="left:20cqw;top:14cqw;width:60cqw">
+    <div class="titulo" id="s6a" style="top:80cqw;font-size:9cqw">¡AHORA EN<br><span class="oro">TU TELE!</span> 📺</div>
+    <div class="titulo" id="s6b" style="top:118cqw;font-size:5.6cqw"><span style="background:#1FA866;border:.5cqw solid #7CF0BE;border-radius:99cqw;padding:1.2cqw 4cqw">✨ GRATIS · Google Play</span></div>
+    <div class="titulo" id="s6web" style="top:142cqw;font-size:7.4cqw;color:var(--tur)">girayadivina.com</div>
+  </section>
+  <canvas id="lienzo" width="1080" height="1920"></canvas>
+  <div class="viñeta"></div>
+  <div id="negro"></div><div id="flash"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl"><button class="prin" id="bPlay">▶</button><button id="bStop">⏹</button><button id="bAnt">⏮</button><button id="bSig">⏭</button><input type="range" id="barra" min="0" max="1000" value="0"><span id="tiempo">0:00</span><button id="bSon">🔊</button><button id="bLimpio">⛶</button></div>
+<div id="escenas"></div>
+<audio id="musica" src="reel-tele-redes-voz.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const pr=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3),eIn=x=>x*x*x,eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function set(el,o){if(typeof el==="string")el=$(el);if(!el)return;
+  if("o" in o)el.style.opacity=o.o;
+  el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) scale(${o.s==null?1:o.s}) rotate(${o.r||0}deg)`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a,fuera=null)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x*(fuera!=null?1-pr(t,fuera,fuera+.2):1),s:lerp(.3,1,eBack(x))});};
+const escribir=(w,t,a,d)=>w.slice(0,Math.floor(pr(t,a,a+d)*w.length+(t>=a+d?1:0)));
+function rnd(semilla){let s=semilla;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+const CV=$("lienzo"),X=CV.getContext("2d"),U=10.8;
+
+
+const ESC=[];
+function escena(id,nombre,dur,render){ESC.push({id,nombre,dur,render});}
+const zoom=(id,s)=>{const i=document.querySelector("#"+id+" img");if(i)i.style.transform="scale("+s+")";};
+/* (02/12/2026) Reel para redes "Ahora en tu tele", sincronizado con la voz de ElevenLabs (CESAR RODRIGUEZ, reel-tele-redes-voz.mp3). */
+const VIS0={a0:0,a1:1,b0:1,b2:1,b5:1}; /* _A_E A_A__O */
+function tablero(p,mostrar,nuevas){document.querySelectorAll("#"+p+"tab .casilla").forEach(c=>{const k=c.id.slice(p.length);const ver=mostrar(k);c.classList.toggle("oculta",!ver);c.classList.toggle("nueva",!!(nuevas&&nuevas(k)&&ver));});}
+escena("s0","Gancho",2.2,t=>{set("s0img",{o:1,s:1.12-.06*pr(t,0,2.2)});golpe("s0a",t,0);const v=pr(t,.25,.5);set("s0tab",{o:v,s:lerp(.7,1,eBack(v))});tablero("s0",k=>VIS0[k]);golpe("s0b",t,1.0);});
+const ORDEN=["a2","b1","b3","a0","b4"];
+escena("s1","Resolvé",3.1,t=>{golpe("s1a",t,0);set("s1tele",{o:pr(t,0,.2)});zoom("s1tele",lerp(1.6,1.2,eOut(pr(t,0,1.2))));set("s1rayos",{o:.6,r:t*40});
+  const n=Math.floor(pr(t,.3,1.9)*ORDEN.length+(t>=1.9?1:0));const rev=new Set(ORDEN.slice(0,n));const ult=ORDEN[n-1];
+  set("s1tab",{o:1,s:t>=2.2&&t<2.5?1+.06*Math.sin(pr(t,2.2,2.5)*Math.PI):1});tablero("s1",k=>VIS0[k]||rev.has(k)||t>=2.2,k=>k===ult&&t<2.2||t>=2.2);
+  golpe("s1ok",t,2.25);$("flash").style.opacity=t>=2.2&&t<2.4?.6*(1-pr(t,2.2,2.4)):0;});
+/* 5.3 → Rosco 5.36 · Tutti 5.96 · Cien 7.0 */
+const J=[[0,"../logo-rosco-rioplatense.svg","rosco-tele/07-juego-gonzalo.webp","#123a48"],[.66,"../logo-tutti-frutti.svg","","#4a1a3a"],[1.7,"../logo-cien-rioplatenses.svg","","#4a2a10"]];
+escena("s2","Juegos",3.0,t=>{let k=0;J.forEach((j,i)=>{if(t>=j[0])k=i;});const [a,logo,img,col]=J[k],lt=t-a;
+  const lg=$("s2logo");if(!lg.src.endsWith(logo.slice(2)))lg.src=logo;$("s2fondo").style.background="radial-gradient(circle at 50% 45%,"+col+",#0b0614 72%)";
+  const v=pr(lt,0,.25);set(lg,{o:1,s:lerp(.4,1,eBack(v))*(img?1:1.25),y:img?0:30,r:Math.sin(t*3)*2});set("s2tele",{o:img?pr(lt,.1,.3):0});zoom("s2tele",1+.05*lt);
+  set("s2rayos",{o:.9,r:t*45});$("flash").style.opacity=lt<.1?.5*(1-lt/.1):0;});
+escena("s3","+15 juegos",1.8,t=>{golpe("s3a",t,0);for(let i=0;i<12;i++){const v=pr(t,.1+i*.07,.35+i*.07);set("g"+i,{o:v,s:lerp(.2,1,eBack(v)),r:Math.sin(t*4+i)*3});}});
+escena("s4","Tele y celu",4.65,t=>{golpe("s4a",t,0);set("s4tele",{o:pr(t,0,.2)});zoom("s4tele",lerp(1,1.6,eIO(pr(t,.3,1.5))));
+  const c=pr(t,1.2,1.6);set("s4celu",{o:c,y:lerp(60,0,eOut(c)),r:lerp(10,-4,eOut(c))});golpe("s4b",t,1.4);golpe("s4c",t,3.2);});
+const CONF=Array.from({length:70},(_,i)=>{const r=rnd(100+i);return{x:r()*100,v:30+r()*50,d:r()*1.2,c:["#F5B301","#E5197C","#37D6C0","#7B3FE4","#2ED18A"][i%5],w:1.2+r()*1.6,g:r()*360};});
+escena("s5","Podio",1.25,t=>{golpe("s5a",t,0);const v=pr(t,.05,.3);set("s5tele",{o:v,s:lerp(.8,1,eBack(v))});zoom("s5tele",1+.15*t);set("s5rayos",{o:.8,r:t*40});
+  CONF.forEach(c=>{const tt=t-c.d*.4;if(tt<0)return;const y=-10+c.v*tt+12*tt*tt,x=c.x+Math.sin(tt*3+c.g)*4;X.save();X.translate(x*U,y*U);X.rotate(c.g+tt*6);X.fillStyle=c.c;X.fillRect(-c.w*U/2,-c.w*U/4,c.w*U,c.w*U/2);X.restore();});
+  $("flash").style.opacity=t<.15?.6*(1-pr(t,0,.15)):0;});
+escena("s6","Final",5.0,t=>{set("s6fondo",{o:pr(t,0,.3),s:1+t*.03});const l=pr(t,0,.4);set("s6logo",{o:l,s:lerp(.3,1,eBack(l))*(1+.02*Math.sin(t*4)),r:Math.sin(t*2)*2});
+  golpe("s6a",t,1.5);golpe("s6b",t,2.4);golpe("s6web",t,2.9);$("flash").style.opacity=t>=.05&&t<.2?.7*(1-pr(t,.05,.2)):0;});
+
+/* ---------- Motor ---------- */
+let T=0;const INI=[];let acc=0;ESC.forEach(e=>{INI.push(acc);acc+=e.dur;});const TOTAL=acc;
+let tocando=false,ult=null,sonido=true;
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=INI[i])return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-INI[i];
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});$(e.id).style.display="block";
+  $("flash").style.opacity=0;X.clearRect(0,0,CV.width,CV.height);
+  e.render(lt);
+  const fin=e.dur-lt;$("negro").style.opacity=i===0?0:Math.max(lt<.08?1-lt/.08:0,fin<.06&&i<ESC.length-1?1-fin/.06:0);
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+  $("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`Escena ${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+  document.querySelectorAll("#escenas button").forEach((b,k)=>b.classList.toggle("activa",k===i));
+}
+function syncMusica(){const m=$("musica");m.muted=!sonido;if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+function ir(t){T=clamp(t,0,TOTAL);try{$("musica").currentTime=T;}catch(e){}syncMusica();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("bAnt").onclick=()=>{const i=cual(T);ir(T-INI[i]>1?INI[i]:INI[Math.max(0,i-1)]);};
+$("bSig").onclick=()=>{const i=cual(T);ir(INI[Math.min(ESC.length-1,i+1)]);};
+$("barra").oninput=e=>ir(e.target.value/1000*TOTAL);
+$("bSon").onclick=()=>{sonido=!sonido;$("bSon").textContent=sonido?"🔊":"🔇";syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+ESC.forEach((e,i)=>{const b=document.createElement("button");b.textContent=(i+1)+" · "+e.nombre;b.onclick=()=>ir(INI[i]);$("escenas").appendChild(b);});
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}if(e.code==="ArrowRight")$("bSig").click();if(e.code==="ArrowLeft")$("bAnt").click();});
+const q=new URLSearchParams(location.search);if(q.get("e"))T=INI[clamp(+q.get("e")-1,0,ESC.length-1)];if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+window.cuadro=t=>{T=clamp(t,0,TOTAL);pintar();};window.TOTAL=TOTAL;
+if(!q.get("export"))requestAnimationFrame(loop);
+</script>
+</body>
+</html>
