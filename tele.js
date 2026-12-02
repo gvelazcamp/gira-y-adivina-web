@@ -140,10 +140,13 @@
   /* Menú del 📺: las 3 formas de jugar en la tele. Al elegir una, un popup la explica con su
      dibujo (assets/tele/), los pasos y el botón para hacerla. */
   const FORMAS_TELE=[
+    {id:"instalar",tag:"⭐ NUEVO · TELES CON GOOGLE TV / ANDROID TV",titulo:"📲 Instalar en la tele desde Google Play",para:"Para teles con Play Store y la misma cuenta de Google que tu celular.",
+      pasos:["Tocá <b>«Abrir Google Play»</b>: se abre la página de Girá y Adiviná en tu celular.","Al lado de «Instalar» tocá la flechita <b>«Instalar en más dispositivos»</b>.","Elegí <b>tu tele</b>: Google la instala sola, sin tocar el control.","En la tele abrí <b>Girá y Adiviná</b> y unite con el código desde tu celular."],
+      pie:"✔ Una sola vez · si no aparece tu tele, en la tele buscá «Girá y Adiviná Rioplatense» en Google Play",boton:"📲 Abrir Google Play"},
     {id:"transmitir",oculto:true,tag:"⭐ LA MÁS FÁCIL",titulo:"📡 Transmitir",para:"Teles con Play Store, Google TV o Chromecast (como la Panavox).",
       pasos:["Tele y celular en el <b>mismo wifi</b>.","Tocá <b>«Buscar teles»</b> y elegí tu tele.","La tele abre la sala sola y tu celular queda de control."],
       pie:"✔ Sin navegador · sin código · 1 celular alcanza",boton:"📡 Buscar teles"},
-    {id:"codigo",tag:"⭐ LA MÁS FÁCIL",titulo:"🌐 Navegador de la tele",para:"Teles con navegador (Samsung, LG, cualquiera con internet).",
+    {id:"codigo",tag:"🌐 CUALQUIER TELE CON INTERNET",titulo:"🌐 Navegador de la tele",para:"Teles con navegador (Samsung, LG, cualquiera con internet).",
       pasos:["En la tele entrá a <b>girayadivina.com/tele</b>.","Tocá <b>«Esta pantalla es la tele»</b>: sale un código.","En el celular poné tu nombre y ese <b>código</b>.","No hace falta el mismo wifi."],
       pie:"✔ Anda en casi todas · hay que escribir el código",boton:"🔢 Poner el código"},
     {id:"celular-tele",tag:"📱 PLAN B",titulo:"📱➜📺 Un celular de tele",para:"Teles sin navegador ni Chromecast: un celular hace de tele y se emite.",
@@ -175,6 +178,7 @@
       capa.querySelector(".tl-cast-x").onclick=cerrar;capa.querySelector("#tlCastVolver").onclick=menu;
       const estado=t=>{const el=capa.querySelector("#tlCastEstado");if(el)el.textContent=t;};
       const ir=capa.querySelector("#tlCastIr");
+      if(f.id==="instalar"){ir.onclick=()=>{location.href="https://play.google.com/store/apps/details?id=io.github.gvelazcamp.twa";};return;}
       if(f.id==="codigo"){ir.onclick=()=>{location.href="tele/";};return;}
       if(f.id==="celular-tele"){ir.onclick=()=>{location.href="tele/pantalla.html";};return;}
       if(!hayCast)return;
