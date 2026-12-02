@@ -225,6 +225,47 @@
     /* Gonzalo (31/10/2026): el 📺 abre el menú con las 3 formas (transmitir, código, celular de tele).
        Desde el 30/10/2026 lo ven todos (antes solo Gonzalo). */
     b.hidden=false;b.onclick=compartirPantalla;
+    popupNovedadTele();
+  }
+  /* Gonzalo (02/12/2026): popup de inicio con video "Ahora se juega en la tele" (promo/video-tele-inicio.html).
+     Reemplaza a los dos popups diarios del inicio: sale una vez por día (gya_popup_tele_dia), cuando se ve el inicio. */
+  function popupNovedadTele(){
+    const hoy=String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000));
+    try{if(localStorage.getItem("gya_popup_tele_dia")===hoy)return;}catch(e){return;}
+    let n=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");
+      if(++n>120){clearInterval(t);return;}
+      if(!b||b.offsetParent===null||document.hidden||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa"))return;
+      clearInterval(t);mostrar();},1000);
+    function mostrar(){
+      try{localStorage.setItem("gya_popup_tele_dia",hoy);}catch(e){}
+      const c=document.createElement("div");c.id="popTeleNov";
+      c.innerHTML=`<div class="ptn-caja" role="dialog" aria-label="Novedad: ahora se juega en la tele">
+        <button type="button" class="ptn-x" aria-label="Cerrar">✕</button>
+        <div class="ptn-vid"><video src="assets/tele/video-tele-inicio.mp4" autoplay muted playsinline loop preload="auto"></video>
+        <button type="button" class="ptn-son" aria-label="Activar sonido">🔇</button></div>
+        <h2>📺 ¡Ahora se juega en la tele!</h2>
+        <p>La ruleta, el Rosco y muchos juegos más en pantalla gigante. Cada uno juega con su celu.</p>
+        <button type="button" class="ptn-si">📺 Jugar en la tele</button>
+        <button type="button" class="ptn-no">Ahora no</button></div>`;
+      const st=document.createElement("style");st.textContent=`#popTeleNov{position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;animation:ptnIn .25s ease}
+#popTeleNov .ptn-caja{position:relative;width:min(360px,100%);max-height:96vh;overflow:auto;background:linear-gradient(#2a1745,#160B24);border:2px solid #F5B30188;border-radius:22px;padding:12px 12px 14px;text-align:center;color:#fff;box-shadow:0 18px 50px #000c}
+#popTeleNov .ptn-vid{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:58vh;margin:0 auto}
+#popTeleNov video{width:100%;height:100%;object-fit:cover;display:block}
+#popTeleNov .ptn-son{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px}
+#popTeleNov .ptn-x{position:absolute;right:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px}
+#popTeleNov h2{margin:10px 0 4px;font-size:1.2rem;color:#F5B301}
+#popTeleNov p{margin:0 0 10px;font-size:.92rem;color:#E4D8EB}
+#popTeleNov .ptn-si{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 1.05rem inherit;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 4px 0 #8a0f4b}
+#popTeleNov .ptn-no{margin-top:8px;border:0;background:none;color:#cbbfd8;font-size:.9rem;padding:6px}
+@keyframes ptnIn{from{opacity:0}to{opacity:1}}`;
+      document.head.appendChild(st);document.body.appendChild(c);
+      const v=c.querySelector("video"),son=c.querySelector(".ptn-son");
+      son.onclick=()=>{v.muted=!v.muted;son.textContent=v.muted?"🔇":"🔊";if(!v.muted){v.currentTime=0;v.play().catch(()=>{});}};
+      const cerrar=()=>{try{v.pause();}catch(e){}c.remove();st.remove();};
+      c.querySelector(".ptn-x").onclick=cerrar;c.querySelector(".ptn-no").onclick=cerrar;
+      c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector(".ptn-si").onclick=()=>{cerrar();compartirPantalla();};
+    }
   }
   window.Tele={abrir,salir,compartirPantalla,_podio:podioTele};
   if(!esTele&&!esCel&&P.get("tvhost")==="1"&&P.get("avisar"))avisarRuleta(String(P.get("avisar")).toUpperCase());

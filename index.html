@@ -11778,7 +11778,7 @@ $("fSalir").onclick=()=>{
     const pedirPerfil=tutorialUsuarioNuevo&&!perfilExiste();
     tutRecienTerminado=false;tutorialUsuarioNuevo=false;
     if(pedirPerfil){abrirPerfil(()=>{$("setup").style.display="block";},true);return;}
-    if(!esMismoDiaDeAlta()&&pdEstadoHoy()==="pendiente")setTimeout(()=>{if(paseOfrecerHoy()){/* la Partida Diaria queda en Objetivos, como con "Más tarde" */pdGuardarEstado("pospuesto");objActualizarBadge();$("capaPase").classList.add("ver");return;}pdActualizarTimer();$("capaPartidaDiaria").classList.add("ver");},600);
+    if(!esMismoDiaDeAlta()&&pdEstadoHoy()==="pendiente")setTimeout(()=>{/* (02/12/2026) sin popup del pase: lo reemplaza el video de la tele */pdActualizarTimer();$("capaPartidaDiaria").classList.add("ver");},600);
   }
 };
 $("bAbandonarPartida").onclick=()=>{
@@ -12298,11 +12298,14 @@ function pdChequearAutoPopup(){
      Partida Diaria ni el video de la tienda arriba — solo el tutorial.
      Arranca todo lo demás con normalidad desde el día siguiente. */
   if(esMismoDiaDeAlta())return;
-  if(pdEstadoHoy()==="pendiente")setTimeout(()=>{if(paseOfrecerHoy()){/* la Partida Diaria queda en Objetivos, como con "Más tarde" */pdGuardarEstado("pospuesto");objActualizarBadge();$("capaPase").classList.add("ver");return;}pdActualizarTimer();$("capaPartidaDiaria").classList.add("ver");},900);
-  ptChequearAutoPopup();
+  /* Gonzalo (02/12/2026): los dos popups del inicio de la Tienda (Escudos, ptChequearAutoPopup) y del pase
+     mensual/anual (capaPase) se cambiaron por el video "Ahora se juega en la tele" (tele.js popupNovedadTele).
+     La Partida Diaria sigue igual. Para volver atrás: restaurar paseOfrecerHoy()→capaPase y la llamada a ptChequearAutoPopup(). */
+  if(pdEstadoHoy()==="pendiente")setTimeout(()=>{pdActualizarTimer();$("capaPartidaDiaria").classList.add("ver");},900);
 }
 let ptPopupTimer=null;
 function ptChequearAutoPopup(){
+  return; /* (02/12/2026) popup automático de Escudos reemplazado por el video de la tele (tele.js popupNovedadTele) */
   if(ptPopupTimer!==null||ptEstadoHoy()!=="pendiente"||esMismoDiaDeAlta())return;
   const intentar=()=>{
     ptPopupTimer=null;
@@ -12446,7 +12449,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=3">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=4"></script>
-<script src="tele.js?v=95"></script>
+<script src="tele.js?v=97"></script>
 </body>
 </html>
 

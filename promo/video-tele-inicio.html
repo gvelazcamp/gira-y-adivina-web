@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Girá y Adiviná en la tele · Video de inicio</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL "Rosco en la tele" (≈35 s, 9:16), mismo motor que los otros reels. Gancho: otra noche aburrida
+   en el sillón, cada uno con su celu → la tele se vuelve un programa de juegos. Las pantallas son
+   capturas REALES del juego (promo/rosco-tele/, partida de prueba de a 4: Gonzalo, Papá, Mamá y Sofi). */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--cre:#F6EFE2;--verde:#2ED18A;--rojo:#FF7E8B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden}
+.capa{position:absolute;will-change:transform,opacity}
+.abs{position:absolute}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.04;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:22;pointer-events:none}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.8) 100%);z-index:30}
+.barras::before,.barras::after{content:"";position:absolute;left:0;right:0;height:7cqw;background:#000;z-index:40}
+.barras::before{top:0}.barras::after{bottom:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#negro{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:59}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#ctrl button.prin{background:var(--mag)}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+#escenas{width:min(100vw,520px);display:flex;gap:4px;overflow-x:auto;padding:0 8px 6px}
+#escenas button{flex:none;border:0;border-radius:8px;background:#1a1024;color:#ccc;font:700 11px Outfit;padding:6px 8px}
+#escenas button.activa{background:var(--oro);color:#160B24}
+body.limpio #ctrl,body.limpio #escenas{display:none}
+.rayos{position:absolute;border-radius:50%;background:repeating-conic-gradient(#F5B30144 0 10deg,transparent 10deg 20deg);mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+
+/* Tele y celular */
+.tele{position:absolute;aspect-ratio:16/9;background:#050308;border:1.2cqw solid #15121c;border-radius:2.4cqw;box-shadow:0 0 0 .4cqw #2c2638,0 3cqw 8cqw #000c,0 0 10cqw #7B3FE444;overflow:hidden}
+.tele img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:var(--zo,50% 50%)}
+.tele::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff14 0%,transparent 38%);pointer-events:none}
+.pata{position:absolute;height:3cqw;background:linear-gradient(#2c2638,#120f18);border-radius:0 0 2cqw 2cqw}
+.celu{position:absolute;aspect-ratio:585/1266;background:#0b0b10;border:1cqw solid #1d1a24;border-radius:5cqw;box-shadow:0 3cqw 7cqw #000d,0 0 0 .4cqw #3a3446;overflow:hidden}
+.celu img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dedo{position:absolute;font-size:12cqw;filter:drop-shadow(0 1cqw 1.5cqw #000a);z-index:25}
+/* Gancho: el living */
+.living{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1c1530 0%,#0a0710 70%)}
+.ventana{position:absolute;left:66cqw;top:16cqw;width:24cqw;height:30cqw;border-radius:1.4cqw;background:linear-gradient(#0d1a3a,#1b2e5a);border:1cqw solid #2a2238;box-shadow:inset 0 0 4cqw #000}
+.luna{position:absolute;right:4cqw;top:4cqw;width:7cqw;height:7cqw;border-radius:50%;background:#F6EFE2;box-shadow:0 0 4cqw #F6EFE2aa}
+.sofa{position:absolute;left:4cqw;right:4cqw;top:118cqw;height:36cqw}
+.sofa .resp{position:absolute;left:4cqw;right:4cqw;top:0;height:20cqw;border-radius:5cqw 5cqw 1cqw 1cqw;background:linear-gradient(#5a3a4a,#3e2633)}
+.sofa .asiento{position:absolute;left:0;right:0;top:16cqw;height:16cqw;border-radius:4cqw;background:linear-gradient(#6b4657,#452a38)}
+.persona{position:absolute;top:96cqw;width:20cqw;text-align:center;font-size:15cqw;line-height:1}
+.persona i{display:block;font-style:normal;font-size:7cqw;margin-top:-1cqw}
+.persona .brillo{position:absolute;left:50%;top:9cqw;width:16cqw;height:10cqw;margin-left:-8cqw;background:radial-gradient(#7fb6ff66,transparent 70%)}
+.zzz{position:absolute;font:900 6cqw 'Archivo Black';color:#9DB8FF}
+.etiqueta{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 4.6cqw Outfit;padding:1.6cqw 4cqw;border-radius:99cqw;background:#000b;border:.5cqw solid var(--c,#F5B301);color:var(--c,#F5B301);z-index:21}
+.punto{display:inline-block;width:3.4cqw;height:3.4cqw;border-radius:50%;background:var(--c);vertical-align:-.3cqw;margin-right:1.4cqw}
+</style>
+</head>
+<body>
+<div id="escenario" class="barras">
+  <section class="esc" id="eN">
+    <img class="capa" id="eNimg" src="rosco-tele/00-giro-living.webp" style="left:0;top:0;width:100cqw;height:177.8cqw;object-fit:cover">
+    <div class="capa" style="inset:0;background:linear-gradient(#000c 0%,transparent 36%,transparent 66%,#000c 100%)"></div>
+    <div class="titulo" id="eNa" style="top:11cqw;font-size:6.4cqw;color:#E4D8EB">¡NOVEDAD! 🎉</div>
+    <div class="titulo" id="eNb" style="top:24cqw;font-size:9.6cqw">AHORA SE JUEGA<br><span class="oro">EN LA TELE</span> 📺</div>
+    <div class="titulo" id="eNc" style="top:150cqw;font-size:6.4cqw">Girá y Adiviná<br><span class="tur">en pantalla gigante</span></div>
+  </section>
+  <section class="esc" id="e0">
+    <img class="capa" id="e0img" src="rosco-tele/00-aburridos.webp" style="left:0;top:0;width:100cqw;height:177.8cqw;object-fit:cover">
+    <div class="capa" style="inset:0;background:linear-gradient(#000b 0%,transparent 34%,transparent 66%,#000b 100%)"></div>
+    <div class="titulo" id="e0a" style="top:12cqw;font-size:7.2cqw">¿OTRA VEZ CADA UNO<br>CON SU <span class="mag">CELU</span>? 😴</div>
+    <div class="titulo" id="e0b" style="top:136cqw;font-size:8.6cqw">¿Y SI ESTA NOCHE<br><span class="oro">GIRO CONDUCE</span><br>EN TU TELE?</div>
+  </section>
+  <section class="esc" id="e1">
+    <img class="capa" id="e1img" src="rosco-tele/00-tocar-tele.webp" style="left:0;top:0;width:100cqw;height:177.8cqw;object-fit:cover">
+    <img class="capa" id="e1img2" src="rosco-tele/00-giro-living.webp" style="left:0;top:0;width:100cqw;height:177.8cqw;object-fit:cover">
+    <div class="capa" style="inset:0;background:linear-gradient(#000c 0%,transparent 36%,transparent 66%,#000c 100%)"></div>
+    <div class="titulo" id="e1b" style="top:14cqw;font-size:8.4cqw">TOCÁS EL <span class="oro">📺</span><br>Y <span class="tur">GIRO CONDUCE</span></div>
+    <div class="titulo" id="e1c" style="top:150cqw;font-size:6.4cqw">el living se vuelve<br><span class="oro">un programa de juegos</span></div>
+  </section>
+  <section class="esc" id="e2">
+    <div class="capa" id="e2fondo" style="inset:0;background:radial-gradient(circle at 50% 45%,#40205e,#0b0614 72%)"></div>
+    <div class="rayos capa" id="e2rayos" style="left:50%;top:86cqw;width:150cqw;height:150cqw;margin:-75cqw"></div>
+    <div class="titulo" id="e2a" style="top:14cqw;font-size:8.6cqw"><span id="e2t">LA RULETA</span><br><span class="oro" id="e2s">EN GRANDE</span></div>
+    <div class="tele capa" id="e2tele" style="left:4cqw;top:58cqw;width:92cqw"><img id="e2img" src="referencias/ruleta-juego-principal.webp"></div>
+    <div class="pata capa" style="left:36cqw;width:28cqw;top:110.5cqw"></div>
+    <div class="titulo" id="e2b" style="top:126cqw;font-size:6.4cqw">y muchos juegos más 🎲</div>
+  </section>
+  <section class="esc" id="e3">
+    <div class="capa" style="inset:0;background:radial-gradient(ellipse at 50% 30%,#2b1745,#0b0614 70%)"></div>
+    <div class="titulo" id="e3a" style="top:10cqw;font-size:7.6cqw">CADA UNO JUEGA<br>CON SU <span class="tur">CELU</span> 📱</div>
+    <div class="tele capa" id="e3tele" style="left:4cqw;top:38cqw;width:92cqw;--zo:16% 45%"><img src="rosco-tele/01-tele-sala.webp"></div>
+    <div class="celu capa" id="e3celu" style="left:52cqw;top:84cqw;width:40cqw"><img src="rosco-tele/02-cel-menu.webp"></div>
+    <div class="titulo" id="e3b" style="top:100cqw;left:4cqw;right:52cqw;font-size:5.6cqw;text-align:left">Hasta <span class="oro">4</span><br>jugadores</div>
+    <div class="titulo" id="e3c" style="top:124cqw;left:4cqw;right:52cqw;font-size:4.6cqw;text-align:left;color:#E4D8EB">sin instalar nada<br>en la tele ✅</div>
+  </section>
+  <section class="esc" id="e4">
+    <div class="capa" style="inset:0;background:radial-gradient(circle at 50% 45%,#5a1a6a,#0b0614 72%)"></div>
+    <div class="rayos capa" id="e4rayos" style="left:50%;top:84cqw;width:160cqw;height:160cqw;margin:-80cqw"></div>
+    <div class="titulo oro" id="e4a" style="top:14cqw;font-size:10cqw">¿QUIÉN GANA<br>HOY? 🏆</div>
+    <div class="tele capa" id="e4tele" style="left:4cqw;top:58cqw;width:92cqw;--zo:58% 60%"><img src="rosco-tele/21-podio.webp"></div>
+    <div class="titulo" id="e4b" style="top:124cqw;font-size:6cqw">podio, aplausos y revancha 😏</div>
+  </section>
+  <section class="esc" id="e5">
+    <div class="capa" id="e5fondo" style="inset:-10%;background:radial-gradient(ellipse at 50% 40%,#5a1a6a 0%,#160B24 50%,#000 80%)"></div>
+    <img class="capa" id="e5logo" src="../assets/logo.webp" style="left:22cqw;top:14cqw;width:56cqw">
+    <div class="titulo" id="e5a" style="top:76cqw;font-size:8.6cqw">JUGÁ EN <span class="oro">TU TELE</span> 📺</div>
+    <div class="titulo" id="e5b" style="top:100cqw;font-size:5.4cqw;color:#E4D8EB">Tocá el <span class="oro">📺</span> arriba en el inicio</div>
+    <div class="titulo" id="e5c" style="top:122cqw;font-size:5.6cqw"><span style="background:#1FA866;border:.5cqw solid #7CF0BE;border-radius:99cqw;padding:1.2cqw 4cqw">✨ GRATIS</span></div>
+    <div class="titulo" id="e5web" style="top:146cqw;font-size:7.4cqw;color:var(--tur)">girayadivina.com/tele</div>
+  </section>
+  <canvas id="lienzo" width="1080" height="1920"></canvas>
+  <div class="viñeta"></div>
+  <div id="negro"></div><div id="flash"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl">
+  <button class="prin" id="bPlay">▶</button>
+  <button id="bStop">⏹</button>
+  <button id="bAnt">⏮</button>
+  <button id="bSig">⏭</button>
+  <input type="range" id="barra" min="0" max="1000" value="0">
+  <span id="tiempo">0:00</span>
+  <button id="bSon">🔊</button>
+  <button id="bLimpio" title="Ocultar controles para grabar">⛶</button>
+</div>
+<div id="escenas"></div>
+<audio id="musica" src="reel-previa-musica.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const pr=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3),eIn=x=>x*x*x,eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function set(el,o){if(typeof el==="string")el=$(el);if(!el)return;
+  if("o" in o)el.style.opacity=o.o;
+  el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) scale(${o.s==null?1:o.s}) rotate(${o.r||0}deg)`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a,fuera=null)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x*(fuera!=null?1-pr(t,fuera,fuera+.2):1),s:lerp(.3,1,eBack(x))});};
+const escribir=(w,t,a,d)=>w.slice(0,Math.floor(pr(t,a,a+d)*w.length+(t>=a+d?1:0)));
+function rnd(semilla){let s=semilla;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+const CV=$("lienzo"),X=CV.getContext("2d"),U=10.8;
+
+
+const ESC=[];
+function escena(id,nombre,dur,render){ESC.push({id,nombre,dur,render});}
+const zoom=(id,s)=>{const i=document.querySelector("#"+id+" img");if(i)i.style.transform="scale("+s+")";};
+/* (02/12/2026) Video de inicio: "Ahora se juega en la tele". Capturas REALES (promo/rosco-tele/ y referencias/). */
+escena("eN","Novedad",3.4,t=>{set("eNimg",{o:1,s:lerp(1.1,1.02,eOut(pr(t,0,3.4)))});golpe("eNa",t,.1);golpe("eNb",t,.35);golpe("eNc",t,1.2);$("flash").style.opacity=t<.2?.8*(1-pr(t,0,.2)):0;});
+escena("e0","Gancho",3.0,t=>{set("e0img",{o:1,s:1.12-.1*pr(t,0,3)});golpe("e0a",t,0,1.3);golpe("e0b",t,1.4);});
+escena("e1","Tocás",2.8,t=>{
+  const c=t>=.9;set("e1img",{o:c?0:1,s:1.04+.06*pr(t,0,.9)});set("e1img2",{o:c?1:0,s:lerp(1.14,1.02,eOut(pr(t,.9,3.2)))});
+  golpe("e1b",t,0,.85);golpe("e1c",t,1.3);
+  $("flash").style.opacity=t>=.9&&t<1.15?.9*(1-pr(t,.9,1.15)):0;});
+const JUE=[["referencias/ruleta-juego-principal.webp","LA RULETA","EN GRANDE","#40205e"],["rosco-tele/07-juego-gonzalo.webp","EL ROSCO","CON TU VOZ 🎙️","#123a48"],["rosco-tele/19-marcador.webp","MARCADOR","EN VIVO","#4a2a10"]];
+escena("e2","Juegos",4.2,t=>{
+  const k=clamp(Math.floor(pr(t,0,4.2)*3),0,2),[img,a,b,col]=JUE[k],lt=t-k*1.4;
+  const im=$("e2img");if(!im.src.endsWith(img))im.src=img;$("e2t").textContent=a;$("e2s").textContent=b;
+  $("e2fondo").style.background="radial-gradient(circle at 50% 45%,"+col+",#0b0614 72%)";
+  set("e2a",{o:1,s:lt<.25?lerp(1.6,1,eOut(lt/.25)):1});const v=pr(lt,0,.3);set("e2tele",{o:1,s:lerp(.85,1,eBack(v))});zoom("e2tele",1+.06*pr(lt,.3,1.4));
+  set("e2rayos",{o:.8,r:t*30});golpe("e2b",t,3.1);
+  $("flash").style.opacity=lt<.12?.5*(1-lt/.12):0;});
+escena("e3","Celu",3.0,t=>{
+  golpe("e3a",t,0);set("e3tele",{o:pr(t,0,.2)});zoom("e3tele",lerp(1,1.7,eIO(pr(t,.3,1.2))));
+  const c=pr(t,.7,1.1);set("e3celu",{o:c,y:lerp(60,0,eOut(c)),r:lerp(10,-4,eOut(c))});golpe("e3b",t,1.2);golpe("e3c",t,1.9);});
+const CONF=Array.from({length:70},(_,i)=>{const r=rnd(100+i);return{x:r()*100,v:30+r()*50,d:r()*1.2,c:["#F5B301","#E5197C","#37D6C0","#7B3FE4","#2ED18A"][i%5],w:1.2+r()*1.6,g:r()*360};});
+escena("e4","Podio",2.6,t=>{
+  golpe("e4a",t,0);const v=pr(t,.15,.45);set("e4tele",{o:v,s:lerp(.8,1,eBack(v))});zoom("e4tele",lerp(1,1.3,eIO(pr(t,.6,2.4))));
+  set("e4rayos",{o:pr(t,.3,.6),r:t*35});golpe("e4b",t,1.3);
+  CONF.forEach(c=>{const tt=t-c.d;if(tt<0)return;const y=-10+c.v*tt+12*tt*tt,x=c.x+Math.sin(tt*3+c.g)*4;X.save();X.translate(x*U,y*U);X.rotate(c.g+tt*6);X.fillStyle=c.c;X.fillRect(-c.w*U/2,-c.w*U/4,c.w*U,c.w*U/2);X.restore();});
+  $("flash").style.opacity=t<.2?.7*(1-pr(t,0,.2)):0;});
+escena("e5","Final",3.8,t=>{
+  set("e5fondo",{o:pr(t,0,.4),s:1+t*.03});const l=pr(t,0,.5);set("e5logo",{o:l,s:lerp(.3,1,eBack(l))*(1+.02*Math.sin(t*4)),r:Math.sin(t*2)*2});
+  golpe("e5a",t,.5);golpe("e5b",t,1.0);golpe("e5c",t,1.5);golpe("e5web",t,1.9);
+  $("flash").style.opacity=t>=.08&&t<.25?.7*(1-pr(t,.08,.25)):0;});
+
+/* ---------- Motor ---------- */
+let T=0;const INI=[];let acc=0;ESC.forEach(e=>{INI.push(acc);acc+=e.dur;});const TOTAL=acc;
+let tocando=false,ult=null,sonido=true;
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=INI[i])return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-INI[i];
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});$(e.id).style.display="block";
+  $("flash").style.opacity=0;X.clearRect(0,0,CV.width,CV.height);
+  e.render(lt);
+  const fin=e.dur-lt;$("negro").style.opacity=i===0?0:Math.max(lt<.08?1-lt/.08:0,fin<.06&&i<ESC.length-1?1-fin/.06:0);
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+  $("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`Escena ${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+  document.querySelectorAll("#escenas button").forEach((b,k)=>b.classList.toggle("activa",k===i));
+}
+function syncMusica(){const m=$("musica");m.muted=!sonido;if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+function ir(t){T=clamp(t,0,TOTAL);try{$("musica").currentTime=T;}catch(e){}syncMusica();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("bAnt").onclick=()=>{const i=cual(T);ir(T-INI[i]>1?INI[i]:INI[Math.max(0,i-1)]);};
+$("bSig").onclick=()=>{const i=cual(T);ir(INI[Math.min(ESC.length-1,i+1)]);};
+$("barra").oninput=e=>ir(e.target.value/1000*TOTAL);
+$("bSon").onclick=()=>{sonido=!sonido;$("bSon").textContent=sonido?"🔊":"🔇";syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+ESC.forEach((e,i)=>{const b=document.createElement("button");b.textContent=(i+1)+" · "+e.nombre;b.onclick=()=>ir(INI[i]);$("escenas").appendChild(b);});
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}if(e.code==="ArrowRight")$("bSig").click();if(e.code==="ArrowLeft")$("bAnt").click();});
+const q=new URLSearchParams(location.search);if(q.get("e"))T=INI[clamp(+q.get("e")-1,0,ESC.length-1)];if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+window.cuadro=t=>{T=clamp(t,0,TOTAL);pintar();};window.TOTAL=TOTAL;
+if(!q.get("export"))requestAnimationFrame(loop);
+</script>
+</body>
+</html>
