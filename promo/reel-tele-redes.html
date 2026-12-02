@@ -120,8 +120,9 @@ body.limpio #ctrl,body.limpio #escenas{display:none}
     <div class="capa" id="s6fondo" style="inset:-10%;background:radial-gradient(ellipse at 50% 40%,#5a1a6a 0%,#160B24 50%,#000 80%)"></div>
     <img class="capa" id="s6logo" src="../assets/logo.webp" style="left:20cqw;top:14cqw;width:60cqw">
     <div class="titulo" id="s6a" style="top:80cqw;font-size:9cqw">¡AHORA EN<br><span class="oro">TU TELE!</span> 📺</div>
-    <div class="titulo" id="s6b" style="top:118cqw;font-size:5.6cqw"><span style="background:#1FA866;border:.5cqw solid #7CF0BE;border-radius:99cqw;padding:1.2cqw 4cqw">✨ GRATIS · Google Play</span></div>
-    <div class="titulo" id="s6web" style="top:142cqw;font-size:7.4cqw;color:var(--tur)">girayadivina.com</div>
+    <div class="titulo" id="s6b" style="top:112cqw;font-size:5.4cqw"><span style="display:inline-block;white-space:nowrap;background:#0d2a1a;border:.6cqw solid #3DDC84;border-radius:99cqw;padding:1.6cqw 5cqw"><svg viewBox="0 0 100 60" style="width:11cqw;vertical-align:-1.6cqw;margin-right:1.6cqw"><path d="M10 58a40 40 0 0 1 80 0z" fill="#3DDC84"/><line x1="25" y1="14" x2="17" y2="2" stroke="#3DDC84" stroke-width="5" stroke-linecap="round"/><line x1="75" y1="14" x2="83" y2="2" stroke="#3DDC84" stroke-width="5" stroke-linecap="round"/><circle cx="33" cy="38" r="5" fill="#160B24"/><circle cx="67" cy="38" r="5" fill="#160B24"/></svg>Disponible en <span style="color:#3DDC84">Android</span></span></div>
+    <div class="titulo" id="s6c" style="top:128cqw;font-size:4.8cqw;color:#E4D8EB">Buscá en Google Play:<br><span class="oro" style="font-size:5.6cqw;white-space:nowrap">«Girá y Adiviná Rioplatense»</span></div>
+    <div class="titulo" id="s6web" style="top:150cqw;font-size:5.4cqw;color:var(--tur);white-space:nowrap">✨ Gratis · girayadivina.com</div>
   </section>
   <canvas id="lienzo" width="1080" height="1920"></canvas>
   <div class="viñeta"></div>
@@ -175,8 +176,8 @@ const CONF=Array.from({length:70},(_,i)=>{const r=rnd(100+i);return{x:r()*100,v:
 escena("s5","Podio",1.25,t=>{golpe("s5a",t,0);const v=pr(t,.05,.3);set("s5tele",{o:v,s:lerp(.8,1,eBack(v))});zoom("s5tele",1+.15*t);set("s5rayos",{o:.8,r:t*40});
   CONF.forEach(c=>{const tt=t-c.d*.4;if(tt<0)return;const y=-10+c.v*tt+12*tt*tt,x=c.x+Math.sin(tt*3+c.g)*4;X.save();X.translate(x*U,y*U);X.rotate(c.g+tt*6);X.fillStyle=c.c;X.fillRect(-c.w*U/2,-c.w*U/4,c.w*U,c.w*U/2);X.restore();});
   $("flash").style.opacity=t<.15?.6*(1-pr(t,0,.15)):0;});
-escena("s6","Final",5.0,t=>{set("s6fondo",{o:pr(t,0,.3),s:1+t*.03});const l=pr(t,0,.4);set("s6logo",{o:l,s:lerp(.3,1,eBack(l))*(1+.02*Math.sin(t*4)),r:Math.sin(t*2)*2});
-  golpe("s6a",t,1.5);golpe("s6b",t,2.4);golpe("s6web",t,2.9);$("flash").style.opacity=t>=.05&&t<.2?.7*(1-pr(t,.05,.2)):0;});
+escena("s6","Final",8.0,t=>{set("s6fondo",{o:pr(t,0,.3),s:1+t*.03});const l=pr(t,0,.4);set("s6logo",{o:l,s:lerp(.3,1,eBack(l))*(1+.02*Math.sin(t*4)),r:Math.sin(t*2)*2});
+  golpe("s6a",t,1.5);golpe("s6b",t,2.4);golpe("s6c",t,3.0);golpe("s6web",t,3.6);$("flash").style.opacity=t>=.05&&t<.2?.7*(1-pr(t,.05,.2)):0;});
 
 /* ---------- Motor ---------- */
 let T=0;const INI=[];let acc=0;ESC.forEach(e=>{INI.push(acc);acc+=e.dur;});const TOTAL=acc;
