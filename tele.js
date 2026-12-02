@@ -169,9 +169,9 @@
     const detalle=f=>{
       const hayCast=typeof window.PresentationRequest==="function";
       capa.innerHTML=`<div class="tl-cast-caja" role="dialog" aria-label="${f.titulo}"><button type="button" class="tl-cast-x" aria-label="Cerrar">✕</button>
-        <span class="tl-cast-tag">${f.tag}</span><h2>${f.titulo}</h2><p class="tl-cast-sub">${f.para}</p>
-        ${f.id==="instalar"?`<img class="tl-cast-dibujo" src="assets/tele/como-instalar.webp" alt="Cómo instalar en la tele en 4 pasos" style="width:100%;height:auto;max-height:none;border-radius:14px">`:`<img class="tl-cast-dibujo" src="assets/tele/${f.id}.webp" alt="">
-        <ol class="tl-cast-pasos">${f.pasos.map(p=>`<li>${p}</li>`).join("")}</ol>`}<p class="tl-cast-pie">${f.pie}</p>
+        ${f.id==="instalar"?`<h2 style="margin:2px 0 8px">${f.titulo}</h2>`:`<span class="tl-cast-tag">${f.tag}</span><h2>${f.titulo}</h2><p class="tl-cast-sub">${f.para}</p>`}
+        ${f.id==="instalar"?`<img class="tl-cast-dibujo" src="assets/tele/como-instalar.webp" alt="Cómo instalar en la tele en 4 pasos" style="display:block;width:auto;max-width:100%;height:calc(100dvh - 215px);max-height:none;margin:0 auto;border-radius:14px;object-fit:contain">`:`<img class="tl-cast-dibujo" src="assets/tele/${f.id}.webp" alt="">
+        <ol class="tl-cast-pasos">${f.pasos.map(p=>`<li>${p}</li>`).join("")}</ol>`}${f.id==="instalar"?"":`<p class="tl-cast-pie">${f.pie}</p>`}
         <button type="button" class="tl-cast-btn" id="tlCastIr" ${f.id==="transmitir"&&!hayCast?"disabled":""}>${f.id==="transmitir"&&!hayCast?"Este celular no lo permite":f.boton}</button>
         <p class="tl-cast-estado" id="tlCastEstado">${f.id==="transmitir"&&!hayCast?"Abrí girayadivina.com en Chrome y probá de nuevo.":""}</p>
         <button type="button" class="tl-cast-btn tl-cast-sec" id="tlCastVolver">⟵ Ver las otras formas</button></div>`;
