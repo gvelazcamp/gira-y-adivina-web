@@ -35,3 +35,7 @@ TV se conserva sin anuncios. Google Ad Manager se evaluará tras AdSense, sin as
 - [ ] Probar cierre sin premio, fallo/offline, doble toque, recuperación de perfil, sincronización, navegación, TV, guardado, audio, interrupciones, regresión móvil.
 - [ ] Aprobar app en AdMob, probar AAB en pista interna, no publicar en producción sin validación.
 - [ ] Activación gradual controlada solo tras aprobar requisitos.
+
+## Evidencia v19 recuperada (3/12/2026)
+Se analizaron los archivos originales 19.aab y 19.apk aportados por el propietario. SHA-256: AAB e67554f2c9831a0b7397518ae3f6bcff7ed8dd67a6031cb79eb85bab3a0546d9; APK 95d26e0ea47416e497352d6c056ac710ea091b78c228196850420c242a64bbf4. La evidencia indica API 24/36, Android Browser Helper 2.7.4, billing helper 1.2.0, Play Billing 8.3.0, AGP 8.9.1, lanzador LEANBACK, banner de TV, origen adicional gvelazcamp.github.io y TvActivity que abre https://girayadivina.com/index.html?tele=1 y utiliza gyaTVRemote/gyaTVBack. Se ha preparado una reconstrucción experimental local con release bloqueado; no es la fuente original, no está compilada y no se considera equivalente. El SDK piloto sigue en un módulo separado. No subir APK/AAB, firmas ni secretos. Mantener versión 19 intacta.
+La rama incluye también adaptador H5 aislado y tests de callbacks simulados. No carga SDK de Google, no activa H5 Games ni conecta a producción. Se añade exclusión explícita del parámetro tele en el piloto web. Antes de conectar proveedor real, completar consentimiento, pruebas y aprobación.
