@@ -15,11 +15,26 @@ const server=http.createServer((req,res)=>{
  try{
   const tv=await open('/index.html?tele=1&telered=local&cod=ABCDE');await tv.setViewportSize({width:1920,height:1080});
   const code=await tv.locator('.tl-codigo').textContent();
-  const a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');
+  assert.equal(await tv.locator('[data-j="tiro"]').count(),0,'sin perfil Vale no se muestra');
+  const disconnect=async page=>{await page.evaluate(code=>{const bc=new BroadcastChannel('gya/tele/'+code);bc.postMessage({t:'chau',pid:sessionStorage.getItem('gya_tele_pid')});bc.close()},code);await page.close();await tv.waitForFunction(()=>document.querySelectorAll('.tl-jugadores li.tl-mando').length===0);};
+  const other=await open('/index.html?telecel='+code+'&telered=local&n=Ana');
+  await other.locator('[data-j="rosco"]').waitFor();
+  assert.equal(await other.locator('[data-j="tiro"]').count(),0,'otro usuario no ve el juego');
+  await other.evaluate(code=>{const bc=new BroadcastChannel('gya/tele/'+code);bc.postMessage({t:'accion',a:'elegir',juego:'tiro',pid:sessionStorage.getItem('gya_tele_pid')});bc.close()},code);
+  await tv.waitForTimeout(200);assert.equal(await tv.locator('[data-tiro-canvas]').count(),0,'rechaza selección directa');
+  await disconnect(other);
+  const guest=await open('/index.html?telecel='+code+'&telered=local&n=Vale');
+  await guest.locator('[data-j="rosco"]').waitFor();assert.equal(await guest.locator('[data-j="tiro"]').count(),0,'apodo sin perfil no habilita');
+  await disconnect(guest);
+  await tv.evaluate(()=>localStorage.setItem('gya_nombre','Vale'));
+  const a=await open('/index.html?telecel='+code+'&telered=local&n=Vale');
   await tv.waitForFunction(()=>document.querySelectorAll('.tl-jugadores li').length===1);
   await tv.evaluate(code=>{window.tiroTest={states:[],messages:[]};const bc=new BroadcastChannel('gya/tele/'+code);bc.onmessage=e=>{if(e.data.t==='estado')window.tiroTest.states.push(e.data);else window.tiroTest.messages.push(e.data)}},code);
   await a.locator('[data-j="tiro"]').click();
+  const spectator=await open('/index.html?telecel='+code+'&telered=local&n=Ana');
+  await spectator.locator('[data-tiro-tomar]').click();await tv.waitForTimeout(300);
   await a.locator('[data-tiro-start]').click();
+  await spectator.close();
   await a.locator('[data-tiro-ready]').waitFor();
   await tv.locator('[data-tiro-canvas]').waitFor();
   await a.locator('[data-tiro-enable]').click();
@@ -41,6 +56,6 @@ const server=http.createServer((req,res)=>{
   for(const [n,w,h] of dims)assert(n.includes('poses')||n.includes('sprites')?w===1024&&h===1024:w===1920&&h===1080,n);
   await tv.screenshot({path:'tiro-tv-prueba.png'});await a.screenshot({path:'tiro-cel-prueba.png'});
   await a.locator('[data-tiro-menu]').click();await tv.locator('.tl-codigo').waitFor();
-  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS: entrada sala TV, calibración, gesto simulado, mando táctil, seis assets y retorno al menú.');
+  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS: acceso exclusivo perfil Vale, rechazo de otros usuarios, entrada sala TV, calibración, gesto simulado, mando táctil, seis assets y retorno al menú.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});
