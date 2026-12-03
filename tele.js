@@ -533,9 +533,13 @@
   const tiroGiro=(rr,o,dt)=>{if(!rr||!o||![rr.alpha,rr.beta,rr.gamma].every(tiroNum))return null;
     const r=Math.PI/180,b=o.b*r,g=(o.g||0)*r,u=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)],w=[rr.beta,rr.gamma,rr.alpha];
     let yaw=w[0]*u[0]+w[1]*u[1]+w[2]*u[2];let xr=[1-u[0]*u[0],-u[0]*u[1],-u[0]*u[2]];const n=Math.hypot(xr[0],xr[1],xr[2])||1;
-    let pitch=(w[0]*xr[0]+w[1]*xr[1]+w[2]*xr[2])/n;if(Math.abs(yaw)<1.5)yaw=0;if(Math.abs(pitch)<1.5)pitch=0;
-    return{dx:-yaw*dt/50,dy:-pitch*dt/35};};
-  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/50,y:.5-(d.p-c.p)/35};};
+    let pitch=(w[0]*xr[0]+w[1]*xr[1]+w[2]*xr[2])/n;
+    /* Más firme (03/12/2026, Gonzalo: «casi ni muevo el cel y se va para todos lados»): filtro del temblor de la
+       mano, zona muerta de 4°/s y menos sensible (100° de giro = ancho de la tele, 70° = alto). */
+    const f=tiroGiro.f||(tiroGiro.f={y:0,p:0});f.y+=(yaw-f.y)*.35;f.p+=(pitch-f.p)*.35;yaw=f.y;pitch=f.p;
+    const dz=v=>Math.abs(v)<4?0:v-Math.sign(v)*4;yaw=dz(yaw);pitch=dz(pitch);
+    return{dx:-yaw*dt/100,dy:-pitch*dt/70};};
+  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/100,y:.5-(d.p-c.p)/70};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
@@ -580,7 +584,7 @@
       const dt=Math.min(60,last?now-last:16);last=now;
       if(owner!==T.mando){owner=T.mando;prevSeq=lastShot=-1;power=0;lastInput=0;}
       if(now-lastInput>1300)power=0;
-      const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
+      const f=1-Math.exp(-dt/110);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       if(fase==="juego"){
         resta=Math.max(0,DUR-(now-startAt)/1000);
         if(target){const p=targetAt(target,now);target.x=p.x;target.y=p.y;}
@@ -803,7 +807,7 @@
     function frame(now){
       if(dead)return;const dt=Math.min(60,last?now-last:16);last=now;
       if(now-lastInput>1300)power=0;
-      const f=1-Math.exp(-dt/55),tx=320+input.x*1280,ty=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));aim.x+=(tx-aim.x)*f;aim.y+=(ty-aim.y)*f;
+      const f=1-Math.exp(-dt/110),tx=320+input.x*1280,ty=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));aim.x+=(tx-aim.x)*f;aim.y+=(ty-aim.y)*f;
       if(fase==="juego"){
         const j=jug[turno];
         if(pasarEn&&now>=pasarEn){pasarEn=0;siguiente();}
