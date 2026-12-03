@@ -4,6 +4,7 @@
 if(!window.GYAAdsTestProvider||!window.GYAAdsController)return;
 function noTV(){
  return !/^\/tele(?:\/|$)/i.test(location.pathname)&&
+ !new URLSearchParams(location.search).has("tele")&&
  !/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(navigator.userAgent||"")&&
  !document.documentElement.classList.contains("tele-modo")&&
  !GyaTV.activo("ruleta")&&!GyaTV.activo("ext")&&
