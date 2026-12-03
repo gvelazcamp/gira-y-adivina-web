@@ -39,6 +39,8 @@ const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json
   assert.equal(await page.evaluate(()=>$("capaSinVidas").classList.contains("ver")),false);
   await prepare();await page.evaluate(()=>{modo="tvguest";abrirPopupSinVidas();});
   assert.equal(await button.isVisible(),false,"no anuncios en sala TV");
+  await page.goto(base+"/?tele=1&gyaAdsTest=1",{waitUntil:"load"});
+  await prepare();assert.equal(await button.isVisible(),false,"URL nativa TV v19");
   console.log("OK: desactivación predeterminada, cancelación, entrega de vida, exclusión TV");
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
