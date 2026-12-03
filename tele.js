@@ -587,7 +587,7 @@
       const bg=backgrounds[nivel];ctx.fillStyle=TIRO_NIVELES[nivel].color;ctx.fillRect(0,0,W,H);
       if(valid(bg))ctx.drawImage(bg,0,0,W,H);
       const pose=now<releaseUntil?3:power>.24?2:fase==="juego"?1:0;
-      if(valid(archer)){const z=archer.naturalWidth/2,h=archer.naturalHeight/2;ctx.drawImage(archer,(pose%2)*z,Math.floor(pose/2)*h,z,h,-70,545,560,560);}
+      if(valid(archer)){const z=archer.naturalWidth/2,h=archer.naturalHeight/2;/* (03/12/2026) el nene apoyado abajo de todo: cada pose tiene distinto margen transparente abajo */const fondo=[463,463,442,442][pose]/512;ctx.drawImage(archer,(pose%2)*z,Math.floor(pose/2)*h,z,h,-70,H+2-560*fondo,560,560);}
       else{txt("🏹",195,830,160);}
       if(target&&fase==="juego"){
         const t=target,d=t.r*2;
