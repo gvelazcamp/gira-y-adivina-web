@@ -18,7 +18,7 @@ const server=http.createServer((req,res)=>{
   const ana=await open('/index.html?telecel='+code+'&telered=local&n=Ana');
   await ana.locator('[data-j="rosco"]').waitFor();
   assert.equal(await ana.locator('[data-j="sapo"]').count(),0,'sin Vale no aparece');
-  const vale=await open('/index.html?telecel='+code+'&telered=local&n=Vale');
+  const vale=await open('/index.html?telecel='+code+'&telered=local&n='+(process.env.N||'Vale'));
   await tv.evaluate(()=>0);
   // Vale toma el mando
   await vale.evaluate(code=>{const bc=new BroadcastChannel('gya/tele/'+code);bc.postMessage({t:'tomar',pid:sessionStorage.getItem('gya_tele_pid')});bc.close()},code);

@@ -309,7 +309,7 @@
     if(!cod){cod=Array.from({length:5},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");try{localStorage.setItem("gya_tele_codigo",cod);}catch(e){}}
     const T={cod,fase:"menu",jug:[],mando:null,juego:null,g:null,sel:0,sacados:new Set()};
     // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
-    const esValeTiro=j=>!!j&&sinTilde(String(j.n||"").trim())==="VALE";
+    const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
     const soloVale=id=>id==="tiro"||id==="sapo";
     const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
