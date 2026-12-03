@@ -830,8 +830,11 @@
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
     async function activar(){try{const asks=[];if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")asks.push(DeviceOrientationEvent.requestPermission());if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function")asks.push(DeviceMotionEvent.requestPermission());if((await Promise.all(asks)).some(a=>a!=="granted"))throw Error("permiso");
         if(!("DeviceOrientationEvent" in window)||!("DeviceMotionEvent" in window))throw Error("sin sensores");
-        mode="motion";enabled=true;cal=null;lastOri=null;window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);window.addEventListener("deviceorientation",orient);window.addEventListener("devicemotion",motion);st("Sostené el celular vertical, apuntá al centro de la tele y tocá Calibrar.");
-      }catch(e){mode="touch";st("Sensores no disponibles. Usá el control táctil.");}}
+        mode="motion";enabled=true;cal=null;lastOri=null;window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);window.addEventListener("deviceorientation",orient);window.addEventListener("devicemotion",motion);
+        /* PC (03/12/2026): Chrome de escritorio tiene el evento pero nunca manda datos → control con el mouse. */
+        for(let k=0;k<10&&!lastOri;k++)await new Promise(r=>setTimeout(r,100));if(!lastOri){window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);throw Error("sin datos");}
+        st("Sostené el celular vertical, apuntá al centro de la tele y tocá Calibrar.");
+      }catch(e){mode="touch";enabled=false;st("Sensores no disponibles. Usá el control táctil.");}}
     const hidden=()=>{if(document.hidden){clearInterval(iv);holding=finger=null;armed=false;p=0;tx(true);meter();}};
     function parar(){on=false;enabled=false;cal=lastOri=null;p=0;armed=false;clearInterval(iv);view="";window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);document.removeEventListener("visibilitychange",hidden);}
     function pintar(c,cab,mando,tomar){
@@ -852,10 +855,23 @@
         const b3=raiz.querySelector("[data-sapo-tomar]");if(b3)b3.onclick=tomar;return;}
       const key="ctl|"+c.token+"|"+mando;
       if(key!==view||!raiz.querySelector("[data-sapo-cel]")){view=key;on=true;
-        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-sapo-cel><h2 data-sapo-tit>🐸 El Sapo</h2><p data-sapo-info></p><button type="button" class="tl-boton tl-oro" data-sapo-enable>Activar movimiento</button><button type="button" class="tl-boton" data-sapo-cal>Calibrar al centro</button><p data-sapo-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-sapo-pad style="height:clamp(105px,23vh,210px);background:#3a2214;border:2px solid #e0b070;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:26px;pointer-events:none">🐸</span><span data-sapo-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><progress data-sapo-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-sapo-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA TIRAR</button><button type="button" class="tl-boton tl-oro" data-sapo-ready>✅ Estoy listo</button>'+(mando?'<button type="button" class="tl-boton" data-sapo-go>▶ Empezar ya</button><button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>':"")+'</div>';
-        raiz.querySelector("[data-sapo-enable]").onclick=activar;
-        raiz.querySelector("[data-sapo-cal]").onclick=()=>{if(enabled&&!lastOri){st("Todavía no llegan datos del giroscopio. Probá el control táctil.");return;}cal=lastOri;x=y=.5;p=0;armed=false;tx(true);meter();st(cal?"Mira centrada. Mové el celular suavemente para apuntar.":"Listo. Arrastrá en el panel para apuntar.");};
-        raiz.querySelector("[data-sapo-ready]").onclick=()=>{if(mode==="motion"&&!cal){st("Calibrá la mira antes o usá el panel táctil.");return;}listo=true;enviar("sapo_ready",{token});pintar(c,cab,mando,tomar);};
+        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-sapo-cel><h2 data-sapo-tit>🐸 El Sapo</h2><p data-sapo-info></p><p data-sapo-status>Arrastrá en el panel para apuntar.</p><div data-sapo-pad style="height:clamp(105px,23vh,210px);background:#3a2214;border:2px solid #e0b070;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:26px;pointer-events:none">🐸</span><span data-sapo-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><progress data-sapo-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-sapo-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA TIRAR</button><button type="button" class="tl-boton tl-chico" data-sapo-cal>🎯 Recalibrar</button>'+(mando?'<button type="button" class="tl-boton" data-sapo-go>▶ Empezar ya</button><button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>':"")+'</div>';
+        raiz.querySelector("[data-sapo-cal]").onclick=()=>{if(!lastOri){st("Apuntá con el dedo en el panel.");return;}cal=lastOri;x=y=.5;tx(true);meter();st("✅ Mira centrada.");};
+        /* Igual que Tiro (03/12/2026, Gonzalo: «simple: calibrar o sin calibrar»): popup al empezar. */
+        if(c.fase==="calibrar"&&!listo){
+          const ov=document.createElement("div");ov.setAttribute("data-sapo-tuto","");
+          ov.style.cssText="position:fixed;inset:0;z-index:60;background:#0b0614f2;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+          ov.innerHTML='<div style="width:min(420px,100%);background:#2a1a3c;border:2px solid #f5b301;border-radius:22px;padding:18px;text-align:center;color:#fff"><h2 style="margin:0 0 4px;color:#f5b301">🐸 Antes de jugar</h2><ol style="text-align:left;margin:8px 0 10px;padding-left:22px;line-height:1.5"><li>Agarrá el celular <b>firme y derecho</b>. No lo sueltes.</li><li><b>Calibrá:</b> apuntá al <b>centro de la tele</b> y tocá el botón.</li><li><b>Tirá:</b> acercá el celular al cuerpo para cargar y empujalo hacia la tele (o mantené apretado el botón y soltá).</li></ol><p data-tt-msg style="min-height:1.4em;color:#d7c8e5;margin:6px 0;font-weight:700"></p><button type="button" class="tl-boton tl-oro" data-tt-cal>🎯 Calibrar <small style="font-weight:600;opacity:.85">(tu celu tira la ficha 🐸)</small></button><button type="button" class="tl-boton tl-oro" data-tt-jugar style="display:none">▶ Jugar</button><button type="button" class="tl-boton tl-chico" data-tt-dedo>Jugar con el dedo <small>(sin mover el celu)</small></button></div>';
+          raiz.appendChild(ov);
+          const msg=t=>{ov.querySelector("[data-tt-msg]").textContent=t;},bc=ov.querySelector("[data-tt-cal]"),bj=ov.querySelector("[data-tt-jugar]");let paso=0;
+          const ok=t=>{msg(t);bc.style.display="none";bj.style.display="";};
+          const ya=()=>{ov.remove();listo=true;enviar("sapo_ready",{token});pintar(c,cab,mando,tomar);};
+          bc.onclick=async()=>{
+            if(paso===0){await activar();if(mode!=="motion"){ok("Este celular no tiene sensores: jugás con el dedo en el panel.");return;}paso=1;bc.textContent="📍 Ya apunto al centro: calibrar";msg("Apuntá al centro de la tele y tocá el botón.");return;}
+            if(!lastOri){msg("Todavía no llegan datos del celular. Esperá un segundo y probá de nuevo.");return;}
+            cal=lastOri;x=y=.5;p=0;armed=false;meter();ok("✅ ¡Calibración lista!");};
+          bj.onclick=ya;ov.querySelector("[data-tt-dedo]").onclick=()=>{mode="touch";ya();};
+        }
         const go=raiz.querySelector("[data-sapo-go]");if(go)go.onclick=()=>enviar("sapo_go",{token});
         const mn=raiz.querySelector("[data-sapo-menu]");if(mn)mn.onclick=()=>{parar();enviar("menu");};
         const pad=raiz.querySelector("[data-sapo-pad]"),hold=raiz.querySelector("[data-sapo-hold]");
@@ -869,8 +885,9 @@
       if(miTurno&&!antes){p=0;armed=false;x=y=.5;meter();tx(true);try{navigator.vibrate?.([80,60,80]);}catch(e){}st(mode==="motion"?"¡Te toca! Apuntá, llevá el celu hacia atrás y empujá hacia la tele.":"¡Te toca! Apuntá en el panel y mantené CARGAR.");}
       if(!miTurno&&antes){clearInterval(iv);holding=null;p=0;armed=false;meter();}
       const tit=raiz.querySelector("[data-sapo-tit]");if(tit)tit.textContent=miTurno?"🐸 ¡Te toca!":"🐸 El Sapo";
-      const info=raiz.querySelector("[data-sapo-info]");if(info)info.textContent=fase==="calibrar"?(listo?"Listo ✅ · esperando a los demás":"Preparación: calibrá y tocá «Estoy listo»"):(yoJ?yoJ.pts+" puntos · te quedan "+yoJ.q+" fichas":"")+(miTurno?"":turnoJ?" · Turno de "+turnoJ.n:"");
-      const rd=raiz.querySelector("[data-sapo-ready]");if(rd)rd.style.display=fase!=="calibrar"||listo?"none":"";
+      const info=raiz.querySelector("[data-sapo-info]");if(info)info.textContent=fase==="calibrar"?(listo?"Listo ✅ · esperando a los demás":"Preparación"):(yoJ?yoJ.pts+" puntos · te quedan "+yoJ.q+" fichas":"")+(miTurno?"":turnoJ?" · Turno de "+turnoJ.n:"");
+      if(fase!=="calibrar"||listo)raiz.querySelector("[data-sapo-tuto]")?.remove();
+      const rc=raiz.querySelector("[data-sapo-cal]");if(rc)rc.style.display=mode==="motion"&&fase==="juego"?"":"none";
       const go=raiz.querySelector("[data-sapo-go]");if(go)go.style.display=fase!=="calibrar"?"none":"";
       const hd=raiz.querySelector("[data-sapo-hold]");if(hd){hd.disabled=!miTurno;hd.style.opacity=miTurno?"1":".45";}
     }

@@ -26,15 +26,15 @@ const server=http.createServer((req,res)=>{
   await vale.locator('[data-j="sapo"]').click();
   await tv.locator('[data-sapo-canvas]').waitFor();
   await vale.locator('[data-sapo-start]').click();
-  await vale.locator('[data-sapo-ready]').waitFor();await ana.locator('[data-sapo-ready]').waitFor();
+  await vale.locator('[data-tt-dedo]').waitFor();await ana.locator('[data-tt-dedo]').waitFor();
   await tv.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/sapo-calibrar.png':'/dev/null'}).catch(()=>{});
-  await vale.locator('[data-sapo-cal]').click();await vale.locator('[data-sapo-ready]').click();
-  await ana.locator('[data-sapo-cal]').click();await ana.locator('[data-sapo-ready]').click();
+  await vale.locator('[data-tt-cal]').click();await vale.locator('[data-tt-jugar]').click();
+  await ana.locator('[data-tt-dedo]').click();
   const toca=async()=>{for(let k=0;k<100;k++){for(const p of [ana,vale])if((await p.locator('[data-sapo-tit]').textContent().catch(()=>''))?.includes('Te toca'))return p;await tv.waitForTimeout(100);}throw Error('nadie tiene turno');};
   const tirar=async(p,yy)=>{const pad=p.locator('[data-sapo-pad]'),b=await pad.boundingBox();await p.mouse.click(b.x+b.width/2,b.y+b.height*yy);const h=p.locator('[data-sapo-hold]'),hb=await h.boundingBox();await p.mouse.move(hb.x+hb.width/2,hb.y+hb.height/2);await p.mouse.down();await p.waitForTimeout(600);await p.mouse.up();};
   const primero=await toca();const otro=primero===ana?vale:ana;
   assert(!(await otro.locator('[data-sapo-tit]').textContent()).includes('Te toca'),'el otro espera');
-  await tirar(primero,.5);assert.equal(await primero.locator('[data-sapo-ready]').isVisible(),false,'listo oculto');
+  await tirar(primero,.5);assert.equal(await primero.locator('[data-sapo-tuto]').count(),0,'popup cerrado');
   await otro.locator('[data-sapo-tit]',{hasText:'Te toca'}).waitFor({timeout:5000});
   await tv.waitForTimeout(300);await tv.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/sapo-juego.png':'/dev/null'}).catch(()=>{});
   for(let i=0;i<11;i++){const quien=await toca();await tirar(quien,.2+.06*i);await quien.waitForFunction(()=>!document.querySelector('[data-sapo-tit]')?.textContent.includes('Te toca'),null,{timeout:5000}).catch(()=>{});}
