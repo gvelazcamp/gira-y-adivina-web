@@ -589,7 +589,7 @@
       const bg=backgrounds[nivel];ctx.fillStyle=TIRO_NIVELES[nivel].color;ctx.fillRect(0,0,W,H);
       if(valid(bg))ctx.drawImage(bg,0,0,W,H);
       const pose=now<releaseUntil?3:power>.24?2:fase==="juego"?1:0;
-      if(valid(archer)){const z=archer.naturalWidth/2,h=archer.naturalHeight/2;ctx.drawImage(archer,(pose%2)*z,Math.floor(pose/2)*h,z,h,-70,545,560,560);}
+      if(valid(archer)){const z=archer.naturalWidth/2,h=archer.naturalHeight/2;/* (03/12/2026) el nene apoyado abajo de todo: cada pose tiene distinto margen transparente abajo */const fondo=[463,463,442,442][pose]/512;ctx.drawImage(archer,(pose%2)*z,Math.floor(pose/2)*h,z,h,-70,H+2-560*fondo,560,560);}
       else{txt("🏹",195,830,160);}
       if(target&&fase==="juego"){
         const t=target,d=t.r*2;
@@ -689,6 +689,21 @@
       const hidden=()=>{if(document.hidden){clearInterval(interval);holding=finger=null;armed=false;p=0;tx(true);meter();}};
       document.addEventListener("visibilitychange",hidden);dispose=()=>{clearInterval(interval);document.removeEventListener("visibilitychange",hidden);};
       raiz.querySelector("[data-tiro-menu]").onclick=()=>{stop();enviar("menu");};
+      /* Gonzalo (03/12/2026): arranca con un popup tipo tutorial: explica, calibra y recién después «Jugar». */
+      if(phase==="calibrar"){
+        const ov=document.createElement("div");ov.setAttribute("data-tiro-tuto","");
+        ov.style.cssText="position:fixed;inset:0;z-index:60;background:#0b0614f2;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+        ov.innerHTML='<div style="width:min(420px,100%);background:#2a1a3c;border:2px solid #f5b301;border-radius:22px;padding:18px;text-align:center;color:#fff"><h2 style="margin:0 0 4px;color:#f5b301">🏹 Antes de jugar</h2><ol style="text-align:left;margin:8px 0 10px;padding-left:22px;line-height:1.5"><li>Agarrá el celular <b>firme y derecho</b>. No lo sueltes.</li><li><b>Calibrá:</b> apuntá al <b>centro de la tele</b> y tocá el botón. Así la mira queda donde vos apuntás.</li><li><b>Tirá:</b> acercá el celular al cuerpo para cargar y empujalo hacia la tele para disparar (o mantené apretado el botón y soltá).</li></ol><p data-tt-msg style="min-height:1.4em;color:#d7c8e5;margin:6px 0;font-weight:700"></p><button type="button" class="tl-boton tl-oro" data-tt-cal>🎯 Calibrar <small style="font-weight:600;opacity:.85">(tu celu es el arco 🏹)</small></button><button type="button" class="tl-boton tl-oro" data-tt-jugar style="display:none">▶ Jugar</button><button type="button" class="tl-boton tl-chico" data-tt-dedo>Jugar con el dedo <small>(sin mover el celu)</small></button></div>';
+        raiz.appendChild(ov);
+        const msg=t=>{ov.querySelector("[data-tt-msg]").textContent=t;},bc=ov.querySelector("[data-tt-cal]"),bj=ov.querySelector("[data-tt-jugar]");let paso=0;
+        const listo=t=>{msg(t);bc.style.display="none";bj.style.display="";};
+        bc.onclick=async()=>{
+          if(paso===0){await enable();if(mode!=="motion"){listo("Este celular no tiene sensores: jugás con el dedo en el panel.");return;}paso=1;bc.textContent="📍 Ya apunto al centro: calibrar";msg("Apuntá al centro de la tele y tocá el botón.");return;}
+          if(!lastOri){msg("Todavía no llegan datos del celular. Esperá un segundo y probá de nuevo.");return;}
+          cal=lastOri;x=y=.5;p=0;armed=false;tx(true);meter();listo("✅ ¡Calibración lista!");};
+        bj.onclick=()=>{ov.remove();enviar("tiro_ready",{token});};
+        ov.querySelector("[data-tt-dedo]").onclick=()=>{mode="touch";ov.remove();enviar("tiro_ready",{token});};
+      }
       tx(true);
     }
     return{pintar,parar:stop};

@@ -46,10 +46,11 @@ const server=http.createServer((req,res)=>{
   await spectator.close();
   await a.locator('[data-tiro-ready]').waitFor();
   await tv.locator('[data-tiro-canvas]').waitFor();
-  await a.locator('[data-tiro-enable]').click();
+  await a.locator('[data-tiro-tuto]').waitFor();
+  await a.locator('[data-tt-cal]').click();
   await a.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:90,beta:45,gamma:0})));
-  await a.locator('[data-tiro-cal]').click();
-  await a.locator('[data-tiro-ready]').click();
+  await a.locator('[data-tt-cal]').click();
+  await a.locator('[data-tt-jugar]').click();
   await tv.waitForFunction(()=>window.tiroTest.states.some(m=>m.cel?.pantalla==='tiro'&&m.cel.fase==='juego'));
   await a.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:105,beta:50,gamma:0})));
   await a.evaluate(()=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{acceleration:{x:0,y:0,z:4}})));
