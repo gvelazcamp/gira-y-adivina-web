@@ -420,6 +420,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 03/12/2026 — Menú de la tele con 18 juegos: tarjetas prolijas en pantallas chicas
+- Qué: Gonzalo vio en la PC íconos pegados al borde (Memoria, Duelo, El Sapo) porque el texto largo no entraba. En `.tl-menu-tiro` el ícono es un poco más chico y el nombre/descripción se cortan a 2 líneas; descripción de El Sapo más corta. Probado en 1366×625, 1920×1080, 1280×720 y 960×540 sin desbordes.
+- Archivos: tele.css, tele.js v117, index.html, sw.js v841.
+
 ### 03/12/2026 — Juegos en la tele: versión a la vista y aviso de versión nueva
 - Qué: pedido de Gonzalo («algo que sepa cuando actualizo la versión»). Abajo a la izquierda, en la tele y en el celular (solo en Juegos en la tele), un cartelito «v###» = número de `tele.js?v=`. Cada 45 s se fija en index.html si hay uno mayor: la tele, si está en el menú, se recarga sola; en juego y en el celular el cartelito cambia a «🔄 Versión nueva (v###): tocá para actualizar».
 - Ojo: para que avise, cada cambio de la tele tiene que subir `tele.js?v=` en index.html (como siempre).

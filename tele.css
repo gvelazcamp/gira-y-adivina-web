@@ -816,3 +816,7 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-menu-tiro .tl-tarjeta b{font-size:calc(var(--u)*1.2);line-height:1.1;overflow-wrap:anywhere}
 .tl-menu-tiro .tl-tarjeta small{font-size:calc(var(--u)*.85);line-height:1.12;overflow-wrap:anywhere}
 .tl-menu-tiro .tl-tarjeta:focus{transform:none;outline-offset:0}
+/* 18 juegos en pantallas chicas (03/12/2026): textos largos (Memoria, Duelo, El Sapo) empujaban el ícono contra el borde. */
+.tl-menu-tiro .tl-tarjeta{overflow:hidden}
+.tl-menu-tiro .tl-tarjeta img{object-fit:contain;flex:0 1 auto;min-height:0;height:calc(var(--u)*4.2)}
+.tl-menu-tiro .tl-tarjeta b,.tl-menu-tiro .tl-tarjeta small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex-shrink:0}
