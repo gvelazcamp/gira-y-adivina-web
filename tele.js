@@ -537,9 +537,9 @@
     /* Más firme (03/12/2026, Gonzalo: «casi ni muevo el cel y se va para todos lados»): filtro del temblor de la
        mano, zona muerta de 4°/s y menos sensible (100° de giro = ancho de la tele, 70° = alto). */
     const f=tiroGiro.f||(tiroGiro.f={y:0,p:0});f.y+=(yaw-f.y)*.35;f.p+=(pitch-f.p)*.35;yaw=f.y;pitch=f.p;
-    const dz=v=>Math.abs(v)<4?0:v-Math.sign(v)*4;yaw=dz(yaw);pitch=dz(pitch);
-    return{dx:-yaw*dt/100,dy:-pitch*dt/70};};
-  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/100,y:.5-(d.p-c.p)/70};};
+    const dz=v=>Math.abs(v)<3?0:v-Math.sign(v)*3;yaw=dz(yaw);pitch=dz(pitch);
+    return{dx:-yaw*dt/70,dy:-pitch*dt/50};};
+  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/70,y:.5-(d.p-c.p)/50};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
