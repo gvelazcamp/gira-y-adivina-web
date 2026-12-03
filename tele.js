@@ -521,6 +521,12 @@
   ];
   const tiroLim=(v,a,b)=>Math.max(a,Math.min(b,v));
   const tiroNum=(v)=>typeof v==="number"&&Number.isFinite(v);
+  /* Hacia dónde apunta la cámara de atrás (03/12/2026, Gonzalo: «apunto parado con la cámara: muevo a la derecha y
+     se mueve a la derecha»). Matriz completa de orientación (sin el bloqueo de alpha/beta con el celu vertical):
+     h = giro a los costados, p = arriba/abajo, en grados. */
+  const tiroDir=o=>{const r=Math.PI/180,a=o.a*r,b=o.b*r,g=(o.g||0)*r,cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+    const x=-(cG*sA*sB+cA*sG),y=-(sA*sG-cA*cG*sB),z=-(cB*cG);return{h:Math.atan2(x,y)/r,p:Math.asin(Math.max(-1,Math.min(1,z)))/r};};
+  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/50,y:.5-(d.p-c.p)/35};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
@@ -653,9 +659,9 @@
     function orient(e){
       if(!active||mode!=="motion")return;
       if(![e.alpha,e.beta].every(tiroNum))return;
-      lastOri={a:e.alpha,b:e.beta};
+      lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};
       if(!cal)return;
-      x=clamp(.5-delta(lastOri.a,cal.a)/90,.025,.975);y=clamp(.5-(lastOri.b-cal.b)/70,.13,.88);tx();meter();
+      const m=tiroMira(lastOri,cal);x=clamp(m.x,.025,.975);y=clamp(m.y,.13,.88);tx();meter();
     }
     function calibrarYa(){cal=lastOri;x=y=.5;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. ¡A jugar!");}
     function motion(e){
@@ -839,7 +845,7 @@
     const meter=()=>{const el=raiz.querySelector("[data-sapo-power]");if(el)el.value=p;const d=raiz.querySelector("[data-sapo-dot]");if(d){d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";}};
     function tx(force){const now=performance.now();if(!on||!miTurno||(!force&&now-lastSend<55))return;lastSend=now;enviar("sapo_aim",{token,x,y,p,q:++seq});}
     function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
-    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta};if(!cal)return;x=clamp(.5-delta(lastOri.a,cal.a)/90,0,1);y=clamp(.5-(lastOri.b-cal.b)/60,0,1);tx();meter();}
+    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal)return;const m=tiroMira(lastOri,cal);x=clamp(m.x,0,1);y=clamp(m.y,0,1);tx();meter();}
     function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
