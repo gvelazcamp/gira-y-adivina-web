@@ -3374,7 +3374,7 @@
   function versionTele(){
     if(!TELE_V||!(esTele||esCel)||versionTele.hecho)return;versionTele.hecho=true;
     const b=document.createElement("button");b.type="button";b.className="tl-version";b.textContent="v"+TELE_V;
-    b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;font:700 12px system-ui,sans-serif;color:#d7c8e5;background:#1a0f2ccc;border:1px solid #5b3f86;border-radius:10px;padding:3px 8px;opacity:.8";
+    b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:700 12px system-ui,sans-serif;color:#d7c8e5;background:#1a0f2ccc;border:1px solid #5b3f86;border-radius:10px;padding:3px 8px;opacity:.8";
     b.onclick=()=>{if(b.dataset.nueva)location.reload();};document.body.appendChild(b);
     /* Solo lo ve Gonzalo (en la tele: si Gonzalo está en la sala). La tele igual se actualiza sola en el menú para todos. */
     const ver=()=>{let si=false;try{si=!!(versionTele.mostrar&&versionTele.mostrar());}catch(e){}b.style.display=si?"":"none";};ver();setInterval(ver,2000);
