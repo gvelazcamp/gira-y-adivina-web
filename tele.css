@@ -806,3 +806,13 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-gdc-c.tl-gdc-ab{background:#fffaf0;border-color:#3ddc5a}.tl-gdc-c img{width:75%}
 .tl-gdc-c:disabled:not(.tl-gdc-ab){opacity:.6}
 .tl-gdc-c.tl-gdc-mal{border-color:#ff3b30}
+
+/* 17 juegos de la beta TV: cuatro filas completas, sin recortar la última. */
+.tl-menu.tl-menu-tiro{grid-template-rows:minmax(0,1fr)}
+.tl-menu-tiro .tl-sala{min-height:0;box-sizing:border-box}
+.tl-menu-tiro .tl-juegos{height:100%;min-height:0;min-width:0;box-sizing:border-box;padding:calc(var(--u)*.4);grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:calc(var(--u)*.85);align-content:stretch}
+.tl-menu-tiro .tl-tarjeta{min-width:0;min-height:0;box-sizing:border-box;justify-content:center;padding:calc(var(--u)*.5);gap:calc(var(--u)*.18)}
+.tl-menu-tiro .tl-tarjeta img{width:calc(var(--u)*6.5);height:calc(var(--u)*4.7);max-width:100%;flex-shrink:1}
+.tl-menu-tiro .tl-tarjeta b{font-size:calc(var(--u)*1.2);line-height:1.1;overflow-wrap:anywhere}
+.tl-menu-tiro .tl-tarjeta small{font-size:calc(var(--u)*.85);line-height:1.12;overflow-wrap:anywhere}
+.tl-menu-tiro .tl-tarjeta:focus{transform:none;outline-offset:0}

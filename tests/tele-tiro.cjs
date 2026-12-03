@@ -25,6 +25,15 @@ const server=http.createServer((req,res)=>{
   await disconnect(other);
   const guest=await open('/index.html?telecel='+code+'&telered=local&n=Vale');
   await guest.locator('[data-j="tiro"]').waitFor();assert.equal(await tv.locator('[data-j="tiro"]').count(),1,'Vale con mando y cliente sin perfil guardado habilita');
+  // No basta con encontrar el botón en el DOM: debe estar dentro de la pantalla y ser seleccionable.
+  for(const [width,height] of [[1920,1080],[1280,720],[1366,768],[960,540],[1024,768]]){
+    await tv.setViewportSize({width,height});
+    const bounds=await tv.evaluate(()=>[...document.querySelectorAll('#teleTV .tl-tarjeta')].map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.j,visible:r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}}));
+    assert.equal(bounds.length,17,'17 juegos en TV');assert(bounds.every(b=>b.visible),'TV '+width+'x'+height+': '+JSON.stringify(bounds.filter(b=>!b.visible)));
+  }
+  await tv.setViewportSize({width:1920,height:1080});
+  await tv.locator('[data-j="tiro"]').focus();await tv.evaluate(()=>window.gyaTVRemote('select'));
+  await tv.locator('[data-tiro-canvas]').waitFor();await guest.locator('[data-tiro-menu]').click();await tv.locator('[data-j="tiro"]').waitFor();
   await disconnect(guest);
   await tv.evaluate(()=>localStorage.setItem('gya_nombre','Vale'));
   const a=await open('/index.html?telecel='+code+'&telered=local&n=Vale');

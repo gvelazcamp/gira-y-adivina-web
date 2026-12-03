@@ -451,7 +451,7 @@
       if(T.fase==="ruleta"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Abriendo la Ruleta…</h1><p>Los celulares de esta sala entran solos en unos segundos 📱</p></div>`;return;}
       const qr=qrSala(cod);if(!qr)cargarQR(pintar);
       const jug=T.jug.length?T.jug.map(j=>`<li class="${j.pid===T.mando?"tl-mando":""}">${j.pid===T.mando?"🎮 ":""}${esc(j.n)}<button type="button" class="tl-sacar" data-sacar="${esc(j.pid)}" aria-label="Sacar a ${esc(j.n)}">✕</button></li>`).join(""):"<li class='tl-vacio'>Esperando celulares…</li>";
-      raiz.innerHTML=`<div class="tl-menu">
+      raiz.innerHTML=`<div class="tl-menu${puedeTiro()?" tl-menu-tiro":""}">
         <section class="tl-sala"><img class="tl-logo" src="assets/logo.webp" alt="Girá y Adiviná">
           ${qr?`<div class="tl-qr" role="img" aria-label="Código QR para unirse">${qr}</div><p class="tl-paso tl-qr-txt">📷 Escaneá con la cámara del celular</p><p class="tl-paso">o entrá a <b class="tl-url-chica">girayadivina.com/tele</b> con el código</p>`:`<p class="tl-paso">En el celular entrá a</p><p class="tl-url">girayadivina.com/tele</p>
           <p class="tl-paso">y poné el código</p>`}<div class="tl-codigo">${cod}</div>
