@@ -1,0 +1,37 @@
+# Monetización — piloto 3/12/2026 (NO publicar)
+Cuenta AdMob aprobada según correo aportado; verificación de la aplicación aún pendiente. AdSense en revisión. Los archivos ads.txt y app-ads.txt ya existen en main. TV y producción no se modifican.
+
+## Identificadores confirmados en AdMob
+- Paquete: io.github.gvelazcamp.twa
+- Aplicación: ca-app-pub-3661734143768014~7285031328
+- Intersticial GYA_Android_EntrePartidas: ca-app-pub-3661734143768014/7819986433
+- Bonificado GYA_Android_Recompensa: ca-app-pub-3661734143768014/3190476287
+- Recompensa: 1 vida según confirmación del propietario.
+- IDs de prueba oficiales Android: interstitial ca-app-pub-3940256099942544/1033173712; rewarded ca-app-pub-3940256099942544/5224354917. Revisar documentación antes del build.
+
+## Qué implementa esta rama
+Controlador, proveedor simulado local y conexión al popup real de vidas y botones de resultado de la ruleta individual contra bot en mapa. Una oportunidad cada tres resultados elegibles, separación mínima de 180 s. La vida se entrega solo al completar la simulación y si sigue siendo el mismo perfil sin vidas. No hay SDK, anuncios reales ni ingresos. Excluye TV, sala, extensiones y modos sociales del piloto.
+Abrir localmente http://127.0.0.1:8000/?gyaAdsTest=1 (servidor HTTP en raíz). Usar perfil desechable; la simulación sí modifica el progreso local de ese perfil. Sin parámetro o fuera de localhost no hay proveedor ni botón.
+Prueba de controlador: node tests/monetizacion.cjs. Prueba de navegador: node tests/monetizacion-browser.cjs (Playwright Chromium instalado).
+No fusionar este piloto como implementación final.
+
+## Android TWA
+Los árboles Git de gira-y-adivina-web y gira-y-adivina-rioplatense no incluyen Gradle, AndroidManifest.xml ni LauncherActivity. Falta proyecto fuente Android/PWABuilder/Bubblewrap que generó el AAB vigente y procedimiento de firma autorizado. No migrar a WebView ni cambiar package, origen, Digital Asset Links o storage. Una TWA es una Custom Tab, no un WebView; el SDK nativo no se puede activar solo pegando IDs en HTML. Validar puente postMessage autenticado por origen, aplicación y sesión; presentar anuncios en Activity nativa permitida, retornar a TWA sin reiniciar el juego; usar callback oficial onUserEarnedReward una vez, validar la sesión/perfil y, si se requiere confianza del servidor, SSV. Probar en dispositivo con IDs de prueba y no solicitar/clicar anuncios reales durante pruebas. Documentación:
+- https://developer.chrome.com/docs/android/post-message-twa
+- https://developers.google.com/admob/android/quick-start
+- https://developers.google.com/admob/android/test-ads
+- https://developers.google.com/admob/android/rewarded
+- https://developers.google.com/admob/android/privacy
+
+## Web y TV
+AdSense H5 Games requiere acceso aprobado; usar Ad Placement API, no IDs de bloques AdMob en JS: https://developers.google.com/ad-placement/docs/signup
+TV se conserva sin anuncios. Google Ad Manager se evaluará tras AdSense, sin asumir que CTV es compatible con este juego.
+
+## Checklist de publicación (bloqueante)
+- [ ] Proyecto nativo y compilación de la app existente (mismo paquete y firma).
+- [ ] Consentimiento real UMP/CMP conforme a regiones, audiencia y políticas; no realizar solicitudes antes de resolverlo. Configurar privacidad de menores y Families según público declarado.
+- [ ] Actualizar política final con datos efectivamente recolectados por SDK/CMP, Google, finalidad, elecciones, retención y contacto. Revisar https://policies.google.com/technologies/partner-sites y https://support.google.com/googleplay/android-developer/answer/10787469.
+- [ ] Declarar contiene anuncios y actualizar Seguridad de datos en Play Console antes de servir publicidad.
+- [ ] Probar cierre sin premio, fallo/offline, doble toque, recuperación de perfil, sincronización, navegación, TV, guardado, audio, interrupciones, regresión móvil.
+- [ ] Aprobar app en AdMob, probar AAB en pista interna, no publicar en producción sin validación.
+- [ ] Activación gradual controlada solo tras aprobar requisitos.
