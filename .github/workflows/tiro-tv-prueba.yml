@@ -1,7 +1,13 @@
 name: Prueba tiro TV
 on:
   push:
-    branches: [tiro-al-blanco-tv-20261203]
+    branches: [tiro-al-blanco-tv-20261203, main]
+    paths:
+      - tele.js
+      - tests/tele-tiro.cjs
+      - index.html
+      - sw.js
+      - .github/workflows/tiro-tv-prueba.yml
   workflow_dispatch:
 permissions:
   contents: read
