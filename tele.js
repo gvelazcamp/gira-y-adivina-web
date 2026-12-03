@@ -529,7 +529,8 @@
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
     function spawn(now){
       const vals=[10,25,50,100],k=Math.random()<.16?3:Math.floor(Math.random()*3),points=vals[k];
-      const radius=[94,81,69,55][k], life=k===3?5000/Math.sqrt(TIRO_NIVELES[nivel].v):(3600-420*k)/TIRO_NIVELES[nivel].v;
+      const radius=[94,81,82,72][k];
+      let life=(3600-420*k)/TIRO_NIVELES[nivel].v;
       const side=Math.floor(Math.random()*5), ry=190+Math.random()*585, rx=330+Math.random()*1280;
       let a,b;
       if(side===0){a={x:-radius,y:ry};b={x:W+radius,y:tiroLim(ry+Math.random()*260-130,180,830)};}
@@ -537,6 +538,8 @@
       else if(side===2){a={x:rx,y:100-radius};b={x:tiroLim(rx+Math.random()*420-210,270,1780),y:920+radius};}
       else if(side===3){a={x:rx,y:940+radius};b={x:tiroLim(rx+Math.random()*300-150,270,1780),y:100-radius};}
       else {a={x:rx,y:ry+90};b={x:rx+Math.random()*100-50,y:ry-50};}
+      // Las dianas de 50 y 100 se equilibran para jugadores con mando por movimiento.
+      if(k>=2){const velocidad=(k===2?250:215)*(1+nivel*.08);life=Math.max(k===2?4500:5000,Math.hypot(b.x-a.x,b.y-a.y)/velocidad*1000);}
       target={k,points,r:radius,a,b,start:now,life,x:a.x,y:a.y};
     }
     function targetAt(t,now){
@@ -548,7 +551,10 @@
     function fire(now,x,y,p){
       if(fase!=="juego"||now-lastFire<330||arrow||p<.24)return;
       lastFire=now;tiros++;power=0;releaseUntil=now+300;
-      arrow={start:now,life:190+(1-p)*210,x:x*W,y:y*H,x0:370,y0:740};
+      // Para 50/100, un disparo bien apuntado al salir no se pierde por el tiempo de vuelo.
+      const t=target&&target.k>=2&&now-target.start<=target.life?targetAt(target,now):null;
+      const impacto=t&&Math.hypot(x*W-t.x,y*H-t.y)<=target.r*1.05?target:null;
+      arrow={start:now,life:190+(1-p)*210,x:x*W,y:y*H,x0:370,y0:740,impacto};
       sonar(430,.08,"triangle",.055);
     }
     function sync(){actualizar();}
@@ -562,12 +568,12 @@
         resta=Math.max(0,DUR-(now-startAt)/1000);
         if(target){const p=targetAt(target,now);target.x=p.x;target.y=p.y;}
         if(arrow&&now-arrow.start>=arrow.life){
-          const hit=target&&now-target.start<=target.life&&Math.hypot(arrow.x-target.x,arrow.y-target.y)<=target.r*.94;
+          const hit=target&&(arrow.impacto===target||(now-target.start<=target.life&&Math.hypot(arrow.x-target.x,arrow.y-target.y)<=target.r*(target.k>=2?1.05:.94)));
           if(hit){combo++;mejor=Math.max(mejor,combo);aciertos++;const pts=target.points*(combo>=5?3:combo>=3?2:1);score+=pts;notify("+"+pts+(combo>=3?" · COMBO x"+(combo>=5?3:2):""));target=null;nextAt=now+360;SND.ok();}
           else{combo=0;notify("¡Casi!",600);SND.mal();}
           arrow=null;sync();
         }
-        if(target&&now-target.start>target.life){target=null;combo=0;nextAt=now+260;}
+        if(target&&now-target.start>target.life&&(!arrow||arrow.impacto!==target)){target=null;combo=0;nextAt=now+260;}
         if(!target&&!arrow&&now>=nextAt&&resta>0)spawn(now);
         if(Math.ceil(resta)!==lastSync){lastSync=Math.ceil(resta);sync();}
         if(resta<=0){target=null;arrow=null;power=0;fase=nivel===3?"fin":"cambio";transitionAt=now+2600;SND.tiempo();sync();}
