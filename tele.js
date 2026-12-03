@@ -655,7 +655,7 @@
       if(![e.alpha,e.beta].every(tiroNum))return;
       lastOri={a:e.alpha,b:e.beta};
       if(!cal)return;
-      x=clamp(.5-delta(lastOri.a,cal.a)/90,.025,.975);y=clamp(.5+(lastOri.b-cal.b)/70,.13,.88);tx();meter();
+      x=clamp(.5-delta(lastOri.a,cal.a)/90,.025,.975);y=clamp(.5-(lastOri.b-cal.b)/70,.13,.88);tx();meter();
     }
     function calibrarYa(){cal=lastOri;x=y=.5;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. ¡A jugar!");}
     function motion(e){
@@ -839,7 +839,7 @@
     const meter=()=>{const el=raiz.querySelector("[data-sapo-power]");if(el)el.value=p;const d=raiz.querySelector("[data-sapo-dot]");if(d){d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";}};
     function tx(force){const now=performance.now();if(!on||!miTurno||(!force&&now-lastSend<55))return;lastSend=now;enviar("sapo_aim",{token,x,y,p,q:++seq});}
     function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
-    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta};if(!cal)return;x=clamp(.5-delta(lastOri.a,cal.a)/90,0,1);y=clamp(.5+(lastOri.b-cal.b)/60,0,1);tx();meter();}
+    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta};if(!cal)return;x=clamp(.5-delta(lastOri.a,cal.a)/90,0,1);y=clamp(.5-(lastOri.b-cal.b)/60,0,1);tx();meter();}
     function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
