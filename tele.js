@@ -205,7 +205,7 @@
   }
   /* Entra a la sala de la tele desde este celular sin recargar (así no se corta la transmisión). */
   function unirseTele(cod,nombre){
-    if(esCel)return;codCel=cod;esCel=true;
+    if(esCel)return;codCel=cod;esCel=true;setTimeout(()=>versionTele(),0);
     silenciarApp();document.documentElement.classList.add("tele-modo");
     iniciarCel(nombre);
   }
@@ -3361,6 +3361,20 @@
     else if(nombre&&P.get("n"))entrar();else pedirNombre();
   }
 
-  const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();};
+  /* Versión a la vista (03/12/2026, Gonzalo: «algo que sepa cuando actualizo la versión»): cartelito «v###» abajo a
+     la izquierda en la tele y el celular. Cada 45 s se mira si se publicó una más nueva: la tele en el menú se
+     actualiza sola; en juego (y en el celular) el cartelito pasa a «🔄 Versión nueva: tocá para actualizar». */
+  const TELE_V=+(((document.querySelector('script[src*="tele.js?v="]')||{}).getAttribute?.("src")||"").match(/v=(\d+)/)||[])[1]||0;
+  function versionTele(){
+    if(!TELE_V||!(esTele||esCel)||versionTele.hecho)return;versionTele.hecho=true;
+    const b=document.createElement("button");b.type="button";b.className="tl-version";b.textContent="v"+TELE_V;
+    b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;font:700 12px system-ui,sans-serif;color:#d7c8e5;background:#1a0f2ccc;border:1px solid #5b3f86;border-radius:10px;padding:3px 8px;opacity:.8";
+    b.onclick=()=>{if(b.dataset.nueva)location.reload();};document.body.appendChild(b);
+    const mirar=async()=>{try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);const n=m?+m[1]:0;
+      if(n>TELE_V){if(esTele&&document.querySelector(".tl-menu")){location.reload();return;}
+        b.dataset.nueva="1";b.textContent="🔄 Versión nueva (v"+n+"): tocá para actualizar";b.style.cssText+=";font-size:16px;color:#1a0f2c;background:#f5b301;border-color:#f5b301;opacity:1;padding:8px 14px";}}catch(e){}};
+    setTimeout(mirar,8000);setInterval(mirar,45000);
+  }
+  const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();versionTele();};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 })();

@@ -420,6 +420,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 03/12/2026 — Juegos en la tele: versión a la vista y aviso de versión nueva
+- Qué: pedido de Gonzalo («algo que sepa cuando actualizo la versión»). Abajo a la izquierda, en la tele y en el celular (solo en Juegos en la tele), un cartelito «v###» = número de `tele.js?v=`. Cada 45 s se fija en index.html si hay uno mayor: la tele, si está en el menú, se recarga sola; en juego y en el celular el cartelito cambia a «🔄 Versión nueva (v###): tocá para actualizar».
+- Ojo: para que avise, cada cambio de la tele tiene que subir `tele.js?v=` en index.html (como siempre).
+- Archivos: tele.js v113, index.html, sw.js v837.
+
 ### 03/12/2026 — Tiro: calibrar apuntándole a una diana de 100 en la tele
 - Qué: pedido de Gonzalo («un cartel fijo en el medio, apuntarle, le das al 100 y listo, eso es calibrado»). En la fase calibrar la tele muestra una diana de 100 fija en el centro y la mira en vivo; el celular, tras «🎯 Calibrar», manda la mira y al tirarle (gesto o botón «Le estoy apuntando: ¡listo!») queda calibrado y arranca el nivel 1. En PC (sin datos de giroscopio en 1 s) pasa solo a mouse/dedo. El Sapo: mismo cartel simple de dos botones (Calibrar / Jugar con el dedo).
 - Regla de Gonzalo (03/12): todo lo terminado se publica (no preguntar).
