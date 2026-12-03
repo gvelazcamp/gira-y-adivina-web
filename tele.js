@@ -529,7 +529,7 @@
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
     function spawn(now){
       const vals=[10,25,50,100],k=Math.random()<.16?3:Math.floor(Math.random()*3),points=vals[k];
-      const radius=[94,81,69,55][k], life=(3600-420*k)/TIRO_NIVELES[nivel].v;
+      const radius=[94,81,69,55][k], life=k===3?5000/Math.sqrt(TIRO_NIVELES[nivel].v):(3600-420*k)/TIRO_NIVELES[nivel].v;
       const side=Math.floor(Math.random()*5), ry=190+Math.random()*585, rx=330+Math.random()*1280;
       let a,b;
       if(side===0){a={x:-radius,y:ry};b={x:W+radius,y:tiroLim(ry+Math.random()*260-130,180,830)};}
