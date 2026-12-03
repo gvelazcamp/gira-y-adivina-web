@@ -526,6 +526,14 @@
      h = giro a los costados, p = arriba/abajo, en grados. */
   const tiroDir=o=>{const r=Math.PI/180,a=o.a*r,b=o.b*r,g=(o.g||0)*r,cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
     const x=-(cG*sA*sB+cA*sG),y=-(sA*sG-cA*cG*sB),z=-(cB*cG);return{h:Math.atan2(x,y)/r,p:Math.asin(Math.max(-1,Math.min(1,z)))/r};};
+  /* Mira como el dedo (03/12/2026, 2.ª prueba de Gonzalo: «se trancaba»): se mueve con el giroscopio
+     (velocidad de giro), igual que un mouse: girar a la derecha = derecha, celu para atrás = arriba, para abajo = abajo.
+     El «arriba» del celular se saca de beta/gamma, así anda parado o inclinado. dt en segundos. */
+  const tiroGiro=(rr,o,dt)=>{if(!rr||!o||![rr.alpha,rr.beta,rr.gamma].every(tiroNum))return null;
+    const r=Math.PI/180,b=o.b*r,g=(o.g||0)*r,u=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)],w=[rr.beta,rr.gamma,rr.alpha];
+    let yaw=w[0]*u[0]+w[1]*u[1]+w[2]*u[2];let xr=[1-u[0]*u[0],-u[0]*u[1],-u[0]*u[2]];const n=Math.hypot(xr[0],xr[1],xr[2])||1;
+    let pitch=(w[0]*xr[0]+w[1]*xr[1]+w[2]*xr[2])/n;if(Math.abs(yaw)<1.5)yaw=0;if(Math.abs(pitch)<1.5)pitch=0;
+    return{dx:-yaw*dt/50,dy:-pitch*dt/35};};
   const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/50,y:.5-(d.p-c.p)/35};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
@@ -649,7 +657,7 @@
     return{pintar,accion,cel,fin};
   }
   function crearTiroCel(raiz,enviar){
-    let active=false,token=-1,seq=0,phase="",mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,lastSend=0,chargeAt=0,armed=false,lastFire=0,view="",dispose=()=>{},sensorNote="",motionAt=0;
+    let gyroT=0,gyroOk=false,active=false,token=-1,seq=0,phase="",mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,lastSend=0,chargeAt=0,armed=false,lastFire=0,view="",dispose=()=>{},sensorNote="",motionAt=0;
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const delta=(a,b)=>((a-b+540)%360)-180;
     function tx(force=false){const now=performance.now();if(!active||(!force&&now-lastSend<55))return;lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
@@ -660,12 +668,13 @@
       if(!active||mode!=="motion")return;
       if(![e.alpha,e.beta].every(tiroNum))return;
       lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};
-      if(!cal)return;
+      if(!cal||gyroOk)return;
       const m=tiroMira(lastOri,cal);x=clamp(m.x,.025,.975);y=clamp(m.y,.13,.88);tx();meter();
     }
     function calibrarYa(){cal=lastOri;x=y=.5;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. ¡A jugar!");}
     function motion(e){
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
+      {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;x=clamp(x+d.dx,.025,.975);y=clamp(y+d.dy,.13,.88);tx();meter();}}
       const a=e.acceleration;if(!a||!tiroNum(a.z))return;
       const now=performance.now();motionAt=now;
       /* En vertical, pantalla mirando al jugador: +Z hacia el jugador, -Z hacia la tele. */
@@ -840,13 +849,13 @@
   }
   function crearSapoCel(raiz,enviar,yo){
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),delta=(a,b)=>((a-b+540)%360)-180;
-    let on=false,token=-1,seq=Date.now()*1000,mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,armed=false,chargeAt=0,lastFire=0,lastSend=0,view="",miTurno=false,fase="",listo=false,holding=null,iv=0,finger=null;
+    let gyroT=0,gyroOk=false,on=false,token=-1,seq=Date.now()*1000,mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,armed=false,chargeAt=0,lastFire=0,lastSend=0,view="",miTurno=false,fase="",listo=false,holding=null,iv=0,finger=null;
     const st=t=>{const el=raiz.querySelector("[data-sapo-status]");if(el)el.textContent=t;};
     const meter=()=>{const el=raiz.querySelector("[data-sapo-power]");if(el)el.value=p;const d=raiz.querySelector("[data-sapo-dot]");if(d){d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";}};
     function tx(force){const now=performance.now();if(!on||!miTurno||(!force&&now-lastSend<55))return;lastSend=now;enviar("sapo_aim",{token,x,y,p,q:++seq});}
     function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
-    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal)return;const m=tiroMira(lastOri,cal);x=clamp(m.x,0,1);y=clamp(m.y,0,1);tx();meter();}
-    function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
+    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x,0,1);y=clamp(m.y,0,1);tx();meter();}
+    function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;{const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;x=clamp(x+d.dx,0,1);y=clamp(y+d.dy,0,1);tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
     async function activar(){try{const asks=[];if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")asks.push(DeviceOrientationEvent.requestPermission());if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function")asks.push(DeviceMotionEvent.requestPermission());if((await Promise.all(asks)).some(a=>a!=="granted"))throw Error("permiso");
