@@ -420,6 +420,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+### 03/12/2026 — Juegos en la tele: Penales (beta solo Vale/Gonzalo)
+- Qué: idea de Gonzalo. Arco en 8 zonas (4 arriba, 4 abajo). Cada jugador elige en el celular su pateador y su golero entre 8 y 8 personajes **inventados** (nada de futbolistas reales por derechos de imagen; caras dibujadas por código, `penCara`/`penFoto`). En cada penal el que patea y el que ataja eligen zona a escondidas (8 s; si no eligen, al azar); la tele anima carrera, patada y estirada. Ángulos de arriba (1 y 4): 20 % palo/afuera; golero en la zona de al lado (misma fila): 30 % ataja. 5 cada uno, gana el que no puede ser alcanzado; empate → muerte súbita. Con un celular se juega contra «La Compu». Juegan los 2 primeros de la sala.
+- Archivos: tele.js v121 (PEN_GOL, PEN_PAT, juegoPenalesTV, crearPenalesCel; `soloVale` incluye "penales"), assets/penales-tv/logo.svg, index.html, sw.js v845, tests/tele-penales.cjs, tests/tele-tiro.cjs (19 juegos).
+- Pendiente: arte de los personajes con IA (Ideogram sin saldo) y animación más linda.
+
 ### 03/12/2026 — Menú de la tele con 18 juegos: tarjetas prolijas en pantallas chicas
 - Qué: Gonzalo vio en la PC íconos pegados al borde (Memoria, Duelo, El Sapo) porque el texto largo no entraba. En `.tl-menu-tiro` el ícono es un poco más chico y el nombre/descripción se cortan a 2 líneas; descripción de El Sapo más corta. Probado en 1366×625, 1920×1080, 1280×720 y 960×540 sin desbordes.
 - Archivos: tele.css, tele.js v117, index.html, sw.js v841.
