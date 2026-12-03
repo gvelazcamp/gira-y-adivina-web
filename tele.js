@@ -307,8 +307,8 @@
     if(!cod)try{const guardado=localStorage.getItem("gya_tele_codigo")||"";if(guardado.length===5&&[...guardado].every(c=>CHARS.includes(c)))cod=guardado;}catch(e){}
     if(!cod){cod=Array.from({length:5},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");try{localStorage.setItem("gya_tele_codigo",cod);}catch(e){}}
     const T={cod,fase:"menu",jug:[],mando:null,juego:null,g:null,sel:0,sacados:new Set()};
-    // Beta limitada al perfil Vale que tiene el mando de esta sala TV.
-    const esValeTiro=j=>!!j&&sinTilde(j.n)==="VALE"&&j.pruebaTiro===true;
+    // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
+    const esValeTiro=j=>!!j&&sinTilde(String(j.n||"").trim())==="VALE";
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
     const juegosSala=()=>JUEGOS.filter(j=>j.id!=="tiro"||puedeTiro());
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
