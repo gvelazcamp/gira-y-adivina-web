@@ -1,6 +1,6 @@
 /* Juegos en la tele (tele.js). Tele: todo en grande para ver desde el sillón. */
 @property --a{syntax:"<angle>";inherits:true;initial-value:0deg}
-html.tele-modo body>*:not(#teleTV):not(#teleCel):not(#splash):not(.grp-apertura):not(.grp-overlay):not(.tl-podio):not(.tl-rd-presenta):not(.tl-pze-cel):not(.tl-volver-tv){display:none!important}
+html.tele-modo body>*:not(#teleTV):not(#teleCel):not(#splash):not(.grp-apertura):not(.grp-overlay):not(.tl-podio):not(.tl-rd-presenta):not(.tl-pze-cel):not(.tl-volver-tv):not(.tl-version){display:none!important}
 html.tele-modo body{background:#160B24}
 .tl-tv,.tl-cel{position:fixed;inset:0;z-index:2147482000;color:#F6EFE2;font-family:Outfit,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#3a1a5c 0%,#160B24 62%)}
 .tl-tv{overflow:hidden;font-size:1.6vw}

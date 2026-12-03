@@ -423,6 +423,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 ### 03/12/2026 — Juegos en la tele: versión a la vista y aviso de versión nueva
 - Qué: pedido de Gonzalo («algo que sepa cuando actualizo la versión»). Abajo a la izquierda, en la tele y en el celular (solo en Juegos en la tele), un cartelito «v###» = número de `tele.js?v=`. Cada 45 s se fija en index.html si hay uno mayor: la tele, si está en el menú, se recarga sola; en juego y en el celular el cartelito cambia a «🔄 Versión nueva (v###): tocá para actualizar».
 - Ojo: para que avise, cada cambio de la tele tiene que subir `tele.js?v=` en index.html (como siempre).
+- Después (tele.js v114, tele.css v54, sw v838): el cartelito solo lo ve Gonzalo (en la tele, si Gonzalo está en la sala); la recarga sola de la tele en el menú sigue para todos. tele.css: `.tl-version` agregado a las excepciones del `display:none` de tele-modo (antes no se veía).
 - Archivos: tele.js v113, index.html, sw.js v837.
 
 ### 03/12/2026 — Tiro: calibrar apuntándole a una diana de 100 en la tele
