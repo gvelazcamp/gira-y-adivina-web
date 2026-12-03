@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
   for(const [width,height] of [[1920,1080],[1280,720],[1366,768],[960,540],[1024,768]]){
     await tv.setViewportSize({width,height});
     const bounds=await tv.evaluate(()=>[...document.querySelectorAll('#teleTV .tl-tarjeta')].map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.j,visible:r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}}));
-    assert.equal(bounds.length,17,'17 juegos en TV');assert(bounds.every(b=>b.visible),'TV '+width+'x'+height+': '+JSON.stringify(bounds.filter(b=>!b.visible)));
+    assert.equal(bounds.length,18,'18 juegos en TV');assert(bounds.every(b=>b.visible),'TV '+width+'x'+height+': '+JSON.stringify(bounds.filter(b=>!b.visible)));
   }
   await tv.setViewportSize({width:1920,height:1080});
   await tv.locator('[data-j="tiro"]').focus();await tv.evaluate(()=>window.gyaTVRemote('select'));
