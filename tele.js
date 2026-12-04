@@ -1127,6 +1127,7 @@
      -2 de frente (asiento de enfrente), -3 mirando a la derecha (asiento izquierdo), -4 mirando a la izquierda. */
   const TR_PJ=[{id:"ramon",n:"Don Ramón"},{id:"pibe",n:"El Pibe"},{id:"tano",n:"El Tano"},{id:"doctor",n:"El Doctor"},{id:"rosa",n:"Doña Rosa"},{id:"flaca",n:"La Flaca"},{id:"colorada",n:"La Colorada"},{id:"profe",n:"La Profe"}];
   const trCad=p=>p.cadena.map(c=>typeof c==="number"?c+" tantos de "+(p.tipo==="flor"?"flor":"envido"):TR_TXT[c]).join(" + ");
+  const TR_VOZ={ramon:"h1",doctor:"h1",tano:"h2",pibe:"h2",rosa:"m1",profe:"m1",flaca:"m2",colorada:"m2"};
   const trPjImg=(id,k)=>TR_DIR+"pj/"+id+"-"+k+".webp";
   const TR_TXT={flor:"Flor",contraflor:"Contra flor al resto",envido:"Envido",real:"Real envido",falta:"Falta envido",truco:"Truco",retruco:"Retruco",vale4:"Vale cuatro",quiero:"Quiero",noquiero:"No quiero",mazo:"Me voy al mazo"};
   const TR_SUBE={1:"truco",2:"retruco",3:"vale4"};
@@ -1153,14 +1154,14 @@
        contra 1 y 3. Si faltan jugadores, completa la compu. pts/bazas/truco.puede son por pareja (eq). */
     let fase="config",token=0,jug=[],N=2,meta=30,pts=[0,0],mano=0,manos=[],mesa=[],lider=[],bazas=[],turno=0,muestra=null,R=null;
     let truco={nivel:1,puede:-1},pend=null,trucoPend=null,envidoHecho=false,envV=[],florV=[],florDicha=[];
-    let anuncio=null,resumen=null,finMano=false,ganador=-1,cpuOcupado=false,dead=false,numMano=0,tim=[];
+    let voces=true,anuncio=null,resumen=null,finMano=false,ganador=-1,cpuOcupado=false,dead=false,numMano=0,tim=[];
     const later=(f,ms)=>{const t=setTimeout(()=>{if(!dead)f();},ms);tim.push(t);return t;};
     const esCPU=i=>jug[i]&&jug[i].cpu;
     const eq=i=>i%2,rivales=t=>jug.map((j,i)=>i).filter(i=>eq(i)!==t);
     const eqN=t=>N===2?(jug[t]?jug[t].n:""):jug[t].n+" y "+jug[t+2].n;
     const elegido={};
     function pjLibre(no){const f=TR_PJ.find(p=>!no.includes(p.id));return(f||TR_PJ[0]).id;}
-    function start(m,modo){const hum=T.jug.slice(0,modo==="2v2"?4:2);if(!hum.length)return;token++;meta=m===20?40:30;
+    function start(m,modo,vz){voces=vz!==false;const hum=T.jug.slice(0,modo==="2v2"?4:2);if(!hum.length)return;token++;meta=m===20?40:30;
       const H=hum.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12)})),C=()=>({pid:"cpu"+Math.random().toString(36).slice(2,7),n:"",cpu:true});
       if(modo==="2v2")jug=H.length===1?[H[0],C(),C(),C()]:H.length===2?[H[0],C(),H[1],C()]:H.length===3?[H[0],H[1],H[2],C()]:H;
       else jug=H.length===1?[H[0],C()]:H;
@@ -1178,7 +1179,8 @@
       mesa=jug.map(()=>[]);lider=[];bazas=[];turno=mano;truco={nivel:1,puede:-1};pend=null;trucoPend=null;envidoHecho=false;florDicha=jug.map(()=>false);
       envV=manos.map(m=>R.envido(m));florV=manos.map(m=>R.flor(m));anuncio=null;resumen=null;finMano=false;
       SND.arranca();act();}
-    function avisar(txt,sub,quien,color){anuncio={txt,sub:sub||"",quien,color:color||"#ffe14d",t:performance.now()};
+    function avisar(txt,sub,quien,color,voz){anuncio={txt,sub:sub||"",quien,color:color||"#ffe14d",t:performance.now()};
+      if(voz&&voces&&jug[quien]){try{const au=new Audio(TR_DIR+"voz/"+(TR_VOZ[jug[quien].pj]||"h1")+"-"+voz+".mp3");au.play().catch(()=>{});}catch(e){}}
       later(actualizar,2700);sonar(/Truco|Retruco|Vale|Flor/.test(txt)?440:620,.18,"triangle",.08);}
     function sumar(t,p){if(fase!=="juego")return;pts[t]=Math.min(meta,pts[t]+p);if(pts[t]>=meta){ganador=t;fase="fin";finMano=true;SND.ok();setTimeout(()=>SND.ok(),300);}}
     const florPend=i=>florV[i]&&!florDicha[i]&&mesa[i].length===0;
@@ -1226,35 +1228,35 @@
        o «contra flor al resto». */
     function cantar(i,c,n){const t=eq(i);
       if(c==="flor"){florDicha[i]=true;envidoHecho=true;if(pend&&pend.tipo==="envido"){pend=trucoPend;trucoPend=null;}
-        if(florRival(t)){if(pend&&pend.tipo==="truco")trucoPend=pend;pend={tipo:"flor",por:i,cadena:["flor"]};avisar("¡Flor!",jug[i].n+" canta flor",i,"#ff9f43");}
-        else{avisar("¡Flor!",jug[i].n+" tiene flor: +3",i,"#ff9f43");sumar(t,3);if(fase!=="juego")finMano=true;}
+        if(florRival(t)){if(pend&&pend.tipo==="truco")trucoPend=pend;pend={tipo:"flor",por:i,cadena:["flor"]};avisar("¡Flor!",jug[i].n+" canta flor",i,"#ff9f43","flor");}
+        else{avisar("¡Flor!",jug[i].n+" tiene flor: +3",i,"#ff9f43","flor");sumar(t,3);if(fase!=="juego")finMano=true;}
         act();return;}
       if(pend&&pend.tipo==="flor"&&(c==="tantos"||c==="contraflor")){florDicha[i]=true;pend.cadena.push(c==="tantos"?n:c);pend.por=i;
-        avisar(c==="tantos"?"¡"+n+" tantos de flor!":"¡Contra flor al resto!",jug[i].n+" canta",i,"#ff9f43");act();return;}
+        avisar(c==="tantos"?"¡"+n+" tantos de flor!":"¡Contra flor al resto!",jug[i].n+" canta",i,"#ff9f43",c==="tantos"?"tantosflor":"contraflor");act();return;}
       if(c==="envido"||c==="real"||c==="falta"||c==="tantos"){const v=c==="tantos"?n:c;
         if(pend&&pend.tipo==="envido")pend.cadena.push(v),pend.por=i;
         else{if(pend&&pend.tipo==="truco")trucoPend=pend;pend={tipo:"envido",por:i,cadena:[v]};}
-        avisar("¡"+(c==="tantos"?n+" tantos de envido":TR_TXT[c])+"!",jug[i].n+" canta",i);}
+        avisar("¡"+(c==="tantos"?n+" tantos de envido":TR_TXT[c])+"!",jug[i].n+" canta",i,null,c);}
       else{const resp=!!(pend&&pend.tipo==="truco"),nv=resp?pend.nivel+1:truco.nivel+1;
         if(resp)truco.nivel=pend.nivel;
-        pend={tipo:"truco",por:i,nivel:nv};avisar("¡"+(resp?"Quiero ":"")+TR_TXT[c]+"!",jug[i].n+" canta",i,"#ff6b6b");}
+        pend={tipo:"truco",por:i,nivel:nv};avisar("¡"+(resp?"Quiero ":"")+TR_TXT[c]+"!",jug[i].n+" canta",i,"#ff6b6b",(resp&&c!=="truco"?"q":"")+c);}
       act();}
     function responder(i,r){const p=pend;if(!p)return;const tp=eq(p.por);
       if(p.tipo==="flor"){jug.forEach((j,k)=>{if(florV[k])florDicha[k]=true;});pend=trucoPend;trucoPend=null;
         if(r==="quiero"){const a=mejor(florV,0),b=mejor(florV,1),g=a>b?0:b>a?1:eq(mano),v=p.cadena.includes("contraflor")?valorEnv("falta",g):6+p.cadena.filter(x=>typeof x==="number").reduce((s,x)=>s+x,0);
-          avisar("Flor: gana "+eqN(g),eqN(0)+" "+a+" · "+eqN(1)+" "+b+" → +"+v,i,"#ff9f43");sumar(g,v);}
-        else{const v=florNoQ(p);avisar(p.cadena.length===1?"Con flor me achico":"No quiero",eqN(tp)+" se lleva"+(N>2?"n ":" ")+v,i,"#c8d6e5");sumar(tp,v);}
+          avisar("Flor: gana "+eqN(g),eqN(0)+" "+a+" · "+eqN(1)+" "+b+" → +"+v,i,"#ff9f43",p.cadena.length===1?"conflor":"quiero");sumar(g,v);}
+        else{const v=florNoQ(p);avisar(p.cadena.length===1?"Con flor me achico":"No quiero",eqN(tp)+" se lleva"+(N>2?"n ":" ")+v,i,"#c8d6e5",p.cadena.length===1?"achico":"noquiero");sumar(tp,v);}
         if(fase!=="juego")finMano=true;act();return;}
       if(p.tipo==="envido"){envidoHecho=true;pend=trucoPend;trucoPend=null;
         if(r==="quiero"){const a=mejor(envV,0),b=mejor(envV,1),g=a>b?0:b>a?1:eq(mano),pts2=p.cadena.reduce((s,c)=>s+valorEnv(c,g),0);
-          avisar("Envido: gana "+eqN(g),eqN(0)+" "+a+" · "+eqN(1)+" "+b+" → +"+pts2,i);sumar(g,pts2);}
-        else{const pts2=Math.max(1,p.cadena.slice(0,-1).reduce((s,c)=>s+valorEnv(c),0));avisar("No quiero",eqN(tp)+" se lleva"+(N>2?"n ":" ")+pts2,i,"#c8d6e5");sumar(tp,pts2);}
+          avisar("Envido: gana "+eqN(g),eqN(0)+" "+a+" · "+eqN(1)+" "+b+" → +"+pts2,i,null,"quiero");sumar(g,pts2);}
+        else{const pts2=Math.max(1,p.cadena.slice(0,-1).reduce((s,c)=>s+valorEnv(c),0));avisar("No quiero",eqN(tp)+" se lleva"+(N>2?"n ":" ")+pts2,i,"#c8d6e5","noquiero");sumar(tp,pts2);}
         if(fase!=="juego")finMano=true;act();return;}
-      if(r==="quiero"){truco.nivel=p.nivel;truco.puede=eq(i);pend=null;avisar("¡Quiero!",jug[i].n+" acepta el "+TR_TXT[TR_SUBE[p.nivel-1]].toLowerCase(),i,"#2ecc71");act();return;}
-      pend=null;avisar("No quiero",jug[i].n+" no acepta",i,"#c8d6e5");terminarMano(tp,p.nivel-1,"noquiero");}
+      if(r==="quiero"){truco.nivel=p.nivel;truco.puede=eq(i);pend=null;avisar("¡Quiero!",jug[i].n+" acepta el "+TR_TXT[TR_SUBE[p.nivel-1]].toLowerCase(),i,"#2ecc71","quiero");act();return;}
+      pend=null;avisar("No quiero",jug[i].n+" no acepta",i,"#c8d6e5","noquiero");terminarMano(tp,p.nivel-1,"noquiero");}
     function mazo(i){let p=truco.nivel;const t=eq(i);
       if(pend&&eq(pend.por)!==t){const tp=eq(pend.por);if(pend.tipo==="truco")p=pend.nivel-1;else if(pend.tipo==="flor"){sumar(tp,florNoQ(pend));if(trucoPend)p=trucoPend.nivel-1;}else{const e=Math.max(1,pend.cadena.slice(0,-1).reduce((s,c)=>s+valorEnv(c),0));sumar(tp,e);if(trucoPend)p=trucoPend.nivel-1;}}
-      pend=null;trucoPend=null;avisar("Me voy al mazo",(N>2?eqN(t)+" se van":jug[i].n+" se va"),i,"#c8d6e5");terminarMano(1-t,p,"mazo");}
+      pend=null;trucoPend=null;avisar("Me voy al mazo",(N>2?eqN(t)+" se van":jug[i].n+" se va"),i,"#c8d6e5","mazo");terminarMano(1-t,p,"mazo");}
     /* La compu (Don Ramón y compañía): juega parejo, ni regalado ni imposible. */
     function cpuMira(){if(cpuOcupado||fase!=="juego"||finMano)return;const i=jug.findIndex((j,k)=>j.cpu&&opciones(k).length);if(i<0)return;
       cpuOcupado=true;
@@ -1285,7 +1287,7 @@
       if(m.a==="tr_pj"){if((fase==="config"||fase==="fin")&&TR_PJ.some(p=>p.id===m.id)&&T.jug.some(j=>j.pid===m.pid)){
         const ocupado=Object.entries(elegido).some(([k,v])=>k!==m.pid&&v===m.id&&T.jug.some(j=>j.pid===k));
         if(!ocupado||TR_PJ.length<2){elegido[m.pid]=m.id;actualizar();}}return;}
-      if(m.a==="tr_start"){if(m.pid===T.mando&&(fase==="config"||fase==="fin"))start(m.meta,m.modo);return;}
+      if(m.a==="tr_start"){if(m.pid===T.mando&&(fase==="config"||fase==="fin"))start(m.meta,m.modo,m.voz);return;}
       if(m.token!==token||fase!=="juego"||finMano)return;const i=jug.findIndex(j=>j.pid===m.pid);if(i<0)return;const op=opciones(i);
       if(m.a==="tr_carta"&&op.includes("carta")&&Number.isInteger(m.i)&&m.i>=0&&m.i<manos[i].length)return jugarCarta(i,m.i);
       if(m.a==="tr_canto"&&m.c==="tantos"&&!(Number.isInteger(m.n)&&m.n>=1&&m.n<=30))return;
@@ -1341,7 +1343,7 @@
     return{pintar,accion,cel,fin};
   }
   function crearTrucoCel(raiz,enviar,yo){
-    let view="",trN=5,trModo="1v1";
+    let view="",trN=5,trModo="1v1",trVoz=true;
     function parar(){view="";}
     function pintar(c,cab,mando,tomar){
       const yoJ=(c.jug||[]).find(j=>j.pid===yo),menuB=mando?'<button type="button" class="tl-boton tl-chico" data-tr-menu>⟵ Menú</button>':"";
@@ -1354,7 +1356,7 @@
         const elegir='<p style="font-weight:800;margin-bottom:4px">Elegí tu personaje</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">'+TR_PJ.map(p=>{
           const de=Object.entries(pjs).find(([k,x])=>k!==yo&&x.id===p.id),bloq=de&&TR_PJ.length>=2;
           return'<button type="button" data-tr-pj="'+p.id+'" '+(bloq?"disabled":"")+' style="padding:4px 2px;border-radius:12px;border:3px solid '+(mio===p.id?"#ffda42":"#ffffff22")+';background:'+(mio===p.id?"#3a2a08":"#0004")+';color:#fff;opacity:'+(bloq?.45:1)+'"><img src="'+trPjImg(p.id,2)+'" style="width:100%;height:70px;object-fit:contain;display:block"><span style="font-size:11px;font-weight:800;display:block;line-height:1.1">'+esc(p.n)+'</span>'+(bloq?'<span style="font-size:10px;display:block">'+esc(de[1].n)+'</span>':"")+'</button>';}).join("")+'</div>';
-        h=mando?'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p style="font-weight:800;margin-bottom:4px">¿Cómo juegan?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+['1v1','2v2'].map(x=>'<button type="button" class="tl-boton '+(trModo===x?"tl-oro":"")+'" data-tr-modo="'+x+'" style="margin:0;padding:10px;font-size:15px">'+(x==="1v1"?"👤 1 contra 1":"👥 En parejas (2 contra 2)")+'</button>').join("")+'</div><p style="font-size:13px;opacity:.8">'+(trModo==="2v2"?"Parejas: el 1.º y el 3.º de la sala contra el 2.º y el 4.º (con 2, juegan juntos contra la compu). Si faltan, completa la compu 🧉.":"Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.")+'</p><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button>'+menuB
+        h=mando?'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p style="font-weight:800;margin-bottom:4px">¿Cómo juegan?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+['1v1','2v2'].map(x=>'<button type="button" class="tl-boton '+(trModo===x?"tl-oro":"")+'" data-tr-modo="'+x+'" style="margin:0;padding:10px;font-size:15px">'+(x==="1v1"?"👤 1 contra 1":"👥 En parejas (2 contra 2)")+'</button>').join("")+'</div><p style="font-size:13px;opacity:.8">'+(trModo==="2v2"?"Parejas: el 1.º y el 3.º de la sala contra el 2.º y el 4.º (con 2, juegan juntos contra la compu). Si faltan, completa la compu 🧉.":"Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.")+'</p><button type="button" class="tl-boton" data-tr-voz style="margin:0 0 8px">'+(trVoz?"🔊 Con voces (los jugadores hablan en la tele)":"🔇 Sin voces")+'</button><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button>'+menuB
           :'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
       }else if(!yoJ){h='<h2>🃏 Truco</h2>'+marca+'<p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;}
       else{
@@ -1383,7 +1385,8 @@
       const q=s=>raiz.querySelector(s),qa=s=>raiz.querySelectorAll(s);
       qa("[data-tr-pj]").forEach(b=>b.onclick=()=>enviar("tr_pj",{id:b.dataset.trPj}));
       qa("[data-tr-modo]").forEach(b=>b.onclick=()=>{trModo=b.dataset.trModo;view="";pintar(c,cab,mando,tomar);});
-      qa("[data-tr-start]").forEach(b=>b.onclick=()=>enviar("tr_start",{meta:+b.dataset.trStart,modo:trModo}));
+      qa("[data-tr-start]").forEach(b=>b.onclick=()=>enviar("tr_start",{meta:+b.dataset.trStart,modo:trModo,voz:trVoz}));
+      qa("[data-tr-voz]").forEach(b=>b.onclick=()=>{trVoz=!trVoz;view="";pintar(c,cab,mando,tomar);});
       if(q("[data-tr-tomar]"))q("[data-tr-tomar]").onclick=tomar;
       if(q("[data-tr-menu]"))q("[data-tr-menu]").onclick=()=>enviar("menu");
       qa("[data-tr-carta]").forEach(b=>b.onclick=()=>{qa("[data-tr-carta]").forEach(x=>x.disabled=true);try{navigator.vibrate?.(30);}catch(e){}enviar("tr_carta",{token:c.token,i:+b.dataset.trCarta});});
