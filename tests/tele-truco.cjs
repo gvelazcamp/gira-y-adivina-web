@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
   const tv=await open('/index.html?tele=1&telered=local');await tv.setViewportSize({width:1920,height:1080});
   const code=(await tv.locator('.tl-codigo').textContent()).trim();
   const g=await open('/index.html?telecel='+code+'&telered=local&n='+(process.env.N||'Gonzalo'));
-  if(process.env.N==='Ana'){await g.locator('[data-j="rosco"]').waitFor();assert.equal(await g.locator('[data-j="truco"]').count(),0);console.log('ok oculto');return;}
+  if(process.env.N==='Ana'){await g.locator('[data-j="rosco"]').waitFor();assert.equal(await g.locator('[data-j="truco"]').count(),1);console.log('ok visible para todos');return;}
   await g.locator('[data-j="truco"]').click();await tv.locator('[data-tr-start], h1').first().waitFor().catch(()=>{});await tv.waitForTimeout(800);await shot(tv,'tr-config');
   const dos=process.env.DOS==='1';let a;
   if(dos){a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');await a.waitForTimeout(1500);await a.locator('[data-tr-pj]').nth(4).click();await a.waitForTimeout(300);}

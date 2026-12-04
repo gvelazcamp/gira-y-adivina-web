@@ -91,7 +91,7 @@
     {id:"penales",nombre:"Penales",icono:"assets/penales-tv/logo.svg",desc:"Elegí dónde patear y dónde atajar",ok:true},
     {id:"reloj",nombre:"Reloj Mental",icono:"assets/reloj-tv/logo.svg",desc:"Contá 10 segundos a ciegas y apretá",ok:true},
     {id:"barril",nombre:"Atrapá el Barril",icono:"assets/barril-tv/logo.svg",desc:"Agarralo antes de que toque el piso",ok:true},
-    {id:"truco",nombre:"Truco uruguayo",icono:"assets/truco-tv/cartas/espada1.webp",desc:"Muestra, flor, envido y truco: 1 contra 1",ok:true}
+    {id:"truco",nombre:"Truco Uruguayo",icono:"assets/truco-tv/cartas/espada1.webp",desc:"Muestra, flor, envido y truco: 1 contra 1",ok:true}
   ];
 
   /* ---------- Conexión ---------- */
@@ -316,7 +316,7 @@
     // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
     const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
-    const soloVale=id=>id==="tiro"||id==="sapo"||id==="penales"||id==="reloj"||id==="barril"||id==="truco";
+    const soloVale=id=>id==="tiro"||id==="sapo"||id==="penales"||id==="reloj"||id==="barril";
     const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
@@ -1116,7 +1116,7 @@
     return{pintar,parar};
   }
 
-  /* Truco uruguayo (04/12/2026, pedido de Gonzalo; beta solo Vale/Gonzalo). 1 contra 1 en la tele: la mesa de boliche,
+  /* Truco Uruguayo (04/12/2026, pedido de Gonzalo; para todos desde v134). 1 contra 1 en la tele: la mesa de boliche,
      las cartas jugadas y los cantos en grande; cada uno ve sus 3 cartas en el celular. Con un solo celular se juega
      contra Don Ramón (la compu). Reglas uruguayas: muestra, piezas (2,4,5,11,10 del palo de la muestra; si la muestra
      es pieza, el 12 toma su lugar), matas, flor obligatoria, envido / real envido / falta envido, truco / retruco /
@@ -1301,7 +1301,7 @@
         h+='</div>';}
       const caja=(x,y,w,inner,borde)=>'<div style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;background:#120a05dd;border:.25vw solid '+(borde||"#c9a25a")+';border-radius:1.2vw;padding:.8vw 1vw;text-align:center;box-shadow:0 .5vw 1.5vw #000a">'+inner+'</div>';
       if(fase==="config"){
-        h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#0008"><div style="text-align:center;text-shadow:0 .3vw 1vw #000;max-width:80vw"><h1 style="font-size:6vw;color:#ffda42;margin:0">🃏 Truco uruguayo</h1><p style="font-size:2.3vw;margin:.6em 0">Muestra, piezas, flor, envido y truco. Cada uno ve sus cartas en el celular.</p><p style="font-size:1.8vw">Juegan los 2 primeros de la sala. Si estás solo, jugás contra Don Ramón 🧉. El del mando elige 15 malas y 15 buenas, o 20 y 20. Los puntos se anotan con porotos.</p></div></div>';}
+        h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#0008"><div style="text-align:center;text-shadow:0 .3vw 1vw #000;max-width:80vw"><h1 style="font-size:6vw;color:#ffda42;margin:0">🃏 Truco Uruguayo</h1><p style="font-size:2.3vw;margin:.6em 0">Muestra, piezas, flor, envido y truco. Cada uno ve sus cartas en el celular.</p><p style="font-size:1.8vw">Juegan los 2 primeros de la sala. Si estás solo, jugás contra Don Ramón 🧉. El del mando elige 15 malas y 15 buenas, o 20 y 20. Los puntos se anotan con porotos.</p></div></div>';}
       else{
         const me=jug.length===2;
         /* marcador */
@@ -1344,8 +1344,8 @@
         const elegir='<p style="font-weight:800;margin-bottom:4px">Elegí tu personaje</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">'+TR_PJ.map(p=>{
           const de=Object.entries(pjs).find(([k,x])=>k!==yo&&x.id===p.id),bloq=de&&TR_PJ.length>=2;
           return'<button type="button" data-tr-pj="'+p.id+'" '+(bloq?"disabled":"")+' style="padding:4px 2px;border-radius:12px;border:3px solid '+(mio===p.id?"#ffda42":"#ffffff22")+';background:'+(mio===p.id?"#3a2a08":"#0004")+';color:#fff;opacity:'+(bloq?.45:1)+'"><img src="'+trPjImg(p.id,2)+'" style="width:100%;height:70px;object-fit:contain;display:block"><span style="font-size:11px;font-weight:800;display:block;line-height:1.1">'+esc(p.n)+'</span>'+(bloq?'<span style="font-size:10px;display:block">'+esc(de[1].n)+'</span>':"")+'</button>';}).join("")+'</div>';
-        h=mando?'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.</p><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button>'+menuB
-          :'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
+        h=mando?'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.</p><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button>'+menuB
+          :'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
       }else if(!yoJ){h='<h2>🃏 Truco</h2>'+marca+'<p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;}
       else{
         const op=(c.op||{})[yo]||[],mia=(c.manos||{})[yo]||[],riv=(c.jug||[]).find(j=>j.pid!==yo),juega=op.includes("carta");
