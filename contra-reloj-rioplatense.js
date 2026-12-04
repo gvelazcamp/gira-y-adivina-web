@@ -361,7 +361,7 @@ const ContraRelojRioplatense=(()=>{
     $("#lNext").onclick=()=>{
       cerrarRondaLocal();
       const g=ganador(lPuntos,lGrupos,lMeta,(ronda+1)%lGrupos===0);
-      if(g){pantalla("#localWinner");$("#lwTitulo").textContent="¡Ganó el Grupo "+g+"!";marcador($("#lwScores"),lPuntos,lGrupos,g,0);fanfarria();return;}
+      if(g){window.GYAAds?.complete("contra-reloj-rioplatense");pantalla("#localWinner");$("#lwTitulo").textContent="¡Ganó el Grupo "+g+"!";marcador($("#lwScores"),lPuntos,lGrupos,g,0);fanfarria();return;}
       ronda++;previaLocal();
     };
     salirMantenido($("#lResultHome"));
