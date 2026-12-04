@@ -253,7 +253,7 @@ const CienRioplatenses=(()=>{
     setTimeout(paso,700);
   }
   function terminar(){
-    if(fase!=="rondaTerminada")return;fase="fin";
+    if(fase!=="rondaTerminada")return;fase="fin";if(!duelo)window.GYAAds?.complete("cien-rioplatenses");
     if(resumen.every(r=>r.aciertos===6&&r.errores===0)&&typeof logroDesbloquear==="function")logroDesbloquear("cienPerfecta");
     if(duelo){
       Duelo.enviarFinal({valor:puntos});
