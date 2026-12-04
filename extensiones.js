@@ -125,6 +125,7 @@ window.DueloConocimiento=DueloConocimiento;
 
 /* Catálogo de minijuegos. Cada entrada habilitada aporta su función abrir. */
 const EXTENSIONES=[
+  {id:"truco-uruguayo",nombre:"Truco Uruguayo",descripcion:"Muestra, flor, envido y truco contra la computadora",icono:"assets/truco-tv/cartas/espada1.webp",estado:"disponible",abrir:()=>{location.href="truco-uruguayo.html?trucoSolo=1";},record:()=>"Contra la compu"},
   {id:"tutti-frutti",nombre:"Tutti Frutti",descripcion:"Cada uno con su celular: letra al azar y ¡BASTA!",icono:"logo-tutti-frutti.svg",estado:"disponible",abrir:contenedor=>TuttiFrutti.abrir(contenedor),record:()=>TuttiFrutti.partidasJugadas()+" partidas"},
   {id:"puzzle",nombre:"Puzzle",descripcion:"Armá rompecabezas de dibujos y ciudades",icono:"assets/puzzle-arte/icono.webp",estado:"disponible",abrir:contenedor=>Puzzle.abrir(contenedor),record:()=>Puzzle.armados()+" armados"},
   {id:"palabra-secreta",nombre:"Palabra Secreta",descripcion:"Adiviná palabras y subí de nivel: cada vez tenés menos intentos",icono:"logo-palabra-secreta.svg",estado:PALABRA_HABILITADA?"disponible":"proximamente",abrir:contenedor=>PalabraSecreta.abrir(contenedor),record:()=>"Nivel "+PalabraSecreta.nivelActual()},
@@ -424,7 +425,7 @@ const Extensiones=(()=>{
     const txt=document.createElement("span");txt.className="ext-tarjeta-texto";
     const nombre=document.createElement("b");nombre.textContent=ext.nombre;
     const desc=document.createElement("small");desc.textContent=ext.descripcion;
-    const record=document.createElement("em");record.textContent=ext.id==="duelo-conocimiento"?"BOT · Online · Voz":ext.estado==="disponible"?"Mejor: "+ext.record():"Próximamente";
+    const record=document.createElement("em");record.textContent=ext.id==="truco-uruguayo"?"Contra la compu":ext.id==="duelo-conocimiento"?"BOT · Online · Voz":ext.estado==="disponible"?"Mejor: "+ext.record():"Próximamente";
     txt.append(nombre,desc,record);b.append(img);
     const modos=[["equipo","🤝 Equipo"],["amigo","⚔️ Vs amigo"]].filter(([m])=>MODOS_JUEGO[m].includes(ext.id));
     if(modos.length){const et=document.createElement("span");et.className="ext-modos";modos.forEach(([m,t])=>{const i=document.createElement("i");i.className="ext-modo-"+m;i.textContent=t;et.appendChild(i);});b.appendChild(et);}
