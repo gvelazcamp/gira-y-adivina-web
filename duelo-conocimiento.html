@@ -148,7 +148,7 @@ html.dc-tv body:has(#setup-overlay.hidden) .flag-box:not(.photo-mode):not(.image
 html.dc-tv body:has(#setup-overlay.hidden) .flag-box.math-mode{height:min(26dvh,140px)!important;max-height:none!important}
 html.dc-tv body:has(#setup-overlay.hidden) .mic-panel{padding:4px 8px!important;min-height:0!important}
 </style>
-</head>
+<script src="gya-ads-live.js?v=1"></script></head>
 <body>
 <div class="app">
  <header class="topbar">
@@ -627,7 +627,7 @@ function decidirResultadoDuelo(){
 function finish(winner,reason){
  if(phase==='finished')return;
  const resultado=decidirResultadoDuelo();
- questionGeneration++;phase='finished';pauseClock();
+ questionGeneration++;phase='finished';pauseClock();try{if(!new URLSearchParams(location.search).has('tv')){if(window.parent!==window)window.parent.GYAAds?.complete('duelo-conocimiento');else window.GYAAds?.complete('duelo-conocimiento');}}catch(_){}
  $('answer-input').disabled=true;$('answer-submit').disabled=true;
  clearTimeout(transitionTimeout);clearTimeout(rouletteTimer);question=null;stopVoice();updatePlayers();
  const p=resultado.winner===null?null:players[resultado.winner];
