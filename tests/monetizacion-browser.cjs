@@ -42,5 +42,41 @@ const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json
   await page.goto(base+"/?tele=1&gyaAdsTest=1",{waitUntil:"load"});
   await prepare();assert.equal(await button.isVisible(),false,"URL nativa TV v19");
   console.log("OK: desactivación predeterminada, cancelación, entrega de vida, exclusión TV");
+
+  // Real game popup + native-provider contract, using a simulated Android MessagePort.
+  // Entire origin served from checkout; no external traffic or real Google SDK.
+  const c2=await browser.newContext({viewport:{width:393,height:852},serviceWorkers:"block",userAgent:"Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36"});
+  const p2=await c2.newPage();p2.setDefaultTimeout(15000);
+  const origin="https://girayadivina.com";
+  await p2.route("**/*",async r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==origin)return r.fulfill({status:200,body:""});
+   const f=path.resolve(root,"."+(u.pathname==="/"?"/index.html":u.pathname));
+   if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.fulfill({status:404,body:""});
+   return r.fulfill({status:200,contentType:mime[path.extname(f)]||"application/octet-stream",body:fs.readFileSync(f)});
+  });
+  await p2.addInitScript(()=>{localStorage.setItem("gya_nombre","PruebaNative");localStorage.setItem("gya_avatar","mate");localStorage.setItem("gya_pais","UY");localStorage.setItem("gya_bienvenida_vista","1");});
+  await p2.goto(origin+"/?gyaAdsNativeTest=1",{waitUntil:"load"});
+  await p2.evaluate(()=>{
+   const ch=new MessageChannel();window.testNativePort=ch.port1;window.nativeRequests=[];
+   ch.port1.onmessage=e=>window.nativeRequests.push(JSON.parse(e.data));
+   window.dispatchEvent(new MessageEvent("message",{origin:location.origin,source:null,ports:[ch.port2],data:JSON.stringify({v:1,type:"gya-admob-hello",session:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"})}));
+   document.querySelector("#splash")?.remove();document.querySelectorAll(".capa.ver").forEach(el=>el.classList.remove("ver"));
+   modo="local";S=null;enTutorial=false;meta.vidas=0;meta.proxima=Date.now()+600000;meta.vidasInfinitasHasta=0;
+   document.documentElement.classList.remove("tele-modo");if($("extShell"))$("extShell").hidden=true;abrirPopupSinVidas();
+  });
+  const nativeButton=p2.locator("#svAnuncioVida");await nativeButton.click();
+  await p2.waitForFunction(()=>window.nativeRequests.length===1);
+  await p2.evaluate(()=>{const r=window.nativeRequests[0];window.testNativePort.postMessage(JSON.stringify({...r,type:"gya-admob-result",earned:false}));});
+  await p2.waitForFunction(()=>!$("svAnuncioVida").disabled);
+  assert.equal(await p2.evaluate(()=>meta.vidas),0);
+  await nativeButton.click();await p2.waitForFunction(()=>window.nativeRequests.length===2);
+  await p2.evaluate(()=>{const r=window.nativeRequests[1];const msg=JSON.stringify({...r,type:"gya-admob-result",earned:true});window.testNativePort.postMessage(msg);window.testNativePort.postMessage(msg);});
+  await p2.waitForFunction(()=>meta.vidas===1);
+  await p2.waitForFunction(()=>!$("capaSinVidas").classList.contains("ver"));
+  assert.equal(await p2.evaluate(()=>meta.vidas),1);
+  await c2.close();
+  console.log("OK native port mock linked to actual game: cancel, one life, duplicate ignored");
+
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
