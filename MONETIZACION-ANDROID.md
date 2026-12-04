@@ -59,3 +59,8 @@ BLOQUEOS TÉCNICOS: Android Browser Helper 2.7.4 no expone la sesión TWA por AP
 - Se preparó en esta rama (NO desplegada) la relación use_as_origin para el certificado de firma de Play identificado en el APK 19, conservando todas las relaciones existentes de assetlinks.json.
 - Se inició una prueba del SDK real usando exclusivamente los IDs de ejemplo de Google en emulador descartable y paquete separado: https://github.com/gvelazcamp/gira-y-adivina-web/actions/runs/47382313184 . No equivale a verificar el canal TWA, las compras reales ni la actualización de una instalación de producción.
 - Sigue bloqueada la compilación release y la publicación hasta validar TWA en dispositivo, consentimiento, actualización y distribución independiente de TV. No entregar un debug como AAB definitivo.
+
+## 04/12/2026 — Comunicación y anuncio intersticial verificados
+- Transporte Chrome/TWA real: ROUNDTRIP_OK https://github.com/gvelazcamp/gira-y-adivina-web/actions/runs/47399349017 (respuesta sintética).
+- Anuncio intersticial oficial de prueba: AD_ROUNDTRIP_OK https://github.com/gvelazcamp/gira-y-adivina-web/actions/runs/47403435266 . Logs confirman carga, visualización, cierre y retorno por canal verificado. Se usó página de prueba HTTPS aislada, paquete twacheck e IDs de muestra de Google. No usuarios, ingresos ni datos reales.
+- Próxima ejecución limitada al anuncio bonificado, con comprobación del callback real de recompensa. No modificar main ni publicar. Sigue pendiente validar release firmado, configuración de producción y compatibilidad final TV.

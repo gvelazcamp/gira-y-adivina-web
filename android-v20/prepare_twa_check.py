@@ -9,6 +9,8 @@ assert re.fullmatch(r"https://[a-z0-9-]+\.trycloudflare\.com",origin)
 host=urlparse(origin).hostname
 package="io.github.gvelazcamp.twa.twacheck"
 real_ad=os.environ.get("GYA_FIXTURE_REAL_AD")=="1"
+ad_kind=os.environ.get("GYA_FIXTURE_AD_KIND","interstitial")
+assert ad_kind in ("interstitial","rewarded")
 p=r/"app/build.gradle"
 s=p.read_text().replace("applicationId 'io.github.gvelazcamp.twa'",f"applicationId '{package}'")
 p.write_text(s)
@@ -41,7 +43,7 @@ let tries=0;const timer=setInterval(async()=>{
  report('READY');
  if(window.GYA_REAL_AD){
   const b=document.getElementById('start');b.hidden=false;
-  b.onclick=async()=>{b.disabled=true;report('AD_REQUEST');const ok=await window.GYAAdsNativeProvider.show('interstitial');report(ok?'AD_ROUNDTRIP_OK':'AD_ROUNDTRIP_FAIL');};
+  b.onclick=async()=>{b.disabled=true;report('AD_REQUEST');const ok=await window.GYAAdsNativeProvider.show(window.GYA_AD_KIND);report(ok?'AD_ROUNDTRIP_OK':'AD_ROUNDTRIP_FAIL');};
  }else{
   const ok=await window.GYAAdsNativeProvider.show('rewarded');
   report(ok?'ROUNDTRIP_OK':'ROUNDTRIP_FAIL');
@@ -50,6 +52,6 @@ let tries=0;const timer=setInterval(async()=>{
 </script></body></html>""")
 if real_ad:
  html=fixture/"index.html"
- html.write_text(html.read_text().replace('<script src="/provider.js">','<script>window.GYA_REAL_AD=true;</script><script src="/provider.js">'))
+ html.write_text(html.read_text().replace('<script src="/provider.js">',f'<script>window.GYA_REAL_AD=true;window.GYA_AD_KIND="{ad_kind}";</script><script src="/provider.js">'))
 (fixture/"manifest.json").write_text('{"name":"GYA fixture","short_name":"GYA fixture","start_url":"/index.html?gyaAdsNativeTest=1","display":"standalone"}')
 print("Prepared separate fixture; official sample ad units only" if real_ad else "Prepared synthetic transport fixture")

@@ -71,7 +71,14 @@ UI
   if adb logcat -d -s GYAAdSDK:I | grep -q "sample ad shown"; then
    # A sample ad may ignore Android Back. Wait for its own close control.
    # Never tap the creative, an install button, a link or arbitrary coordinates.
-   sleep 5
+   if [[ "${GYA_FIXTURE_AD_KIND:-interstitial}" == rewarded ]]; then
+    for reward_try in $(seq 1 55); do
+     if adb logcat -d -s GYAAdSDK:I | grep -q 'sample reward earned'; then break; fi
+     sleep 1
+    done
+   else
+    sleep 5
+   fi
    for close_try in $(seq 1 12); do
     if grep -Fq "REPORT ['AD_ROUNDTRIP_OK']" /tmp/gya-twa-server.log; then break; fi
     adb shell uiautomator dump /sdcard/gya-ad-ui.xml >/dev/null 2>&1 || true
@@ -124,3 +131,7 @@ if [[ -f /tmp/gya-ad-ui.xml ]]; then cat /tmp/gya-ad-ui.xml; fi
 adb shell screencap -p /sdcard/twa-check.png
 adb pull /sdcard/twa-check.png /tmp/twa-check.png || true
 test "$ok" -eq 1
+if [[ "${GYA_FIXTURE_AD_KIND:-interstitial}" == rewarded ]]; then
+ grep -q 'sample reward earned' /tmp/gya-twa-android.log
+ grep -q 'finished Recompensa confirmada earned=true' /tmp/gya-twa-android.log
+fi

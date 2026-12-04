@@ -16,6 +16,7 @@ jobs:
   transport:
     env:
       GYA_FIXTURE_REAL_AD: "1"
+      GYA_FIXTURE_AD_KIND: rewarded
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

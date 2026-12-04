@@ -335,7 +335,7 @@ public final class AdTestActivity extends Activity {
       @Override public void onAdDismissedFullScreenContent(){done(earned[0]?"Recompensa confirmada":"Sin recompensa");}
       @Override public void onAdFailedToShowFullScreenContent(AdError e){done("No se pudo mostrar");}
      });
-     ad.show(AdTestActivity.this,r->{if(active()&&!earned[0]){earned[0]=true;bridgeEarned=true;lives++;update("Vida de prueba");}});
+     ad.show(AdTestActivity.this,r->{if(active()&&!earned[0]){earned[0]=true;bridgeEarned=true;android.util.Log.i("GYAAdSDK","sample reward earned");lives++;update("Vida de prueba");}});
     }
     @Override public void onAdFailedToLoad(LoadAdError e){done("No hay anuncio: "+e.getCode());}
    });
