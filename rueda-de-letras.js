@@ -179,7 +179,7 @@ const RuedaDeLetras=(()=>{
       else Duelo.onRondaRecibida(datos=>{ronda=datos.ronda;nivel=datos.nivel;arrancarRonda();});
     }});
   }
-  function terminar(gano){if(!jugando)return;jugando=false;clearInterval(intervalo);intervalo=null;if(gano){if(duelo)puntos+=Math.ceil(tiempoMs/1000)*RUEDA_CONFIG.puntosSegundo;datos.completadas++;datos.nivelMax=Math.max(datos.nivelMax,nivel+1);if(errores===0&&typeof logroDesbloquear==="function")logroDesbloquear("ruedaPerfecta");}datos.mejor=Math.max(datos.mejor,puntos);datos.tiempos.push({nivel,base:ronda.base,segundos:Math.round((duracionMs-tiempoMs)/1000),ganada:gano});datos.tiempos=datos.tiempos.slice(-60);guardar();hud();
+  function terminar(gano){if(!jugando)return;jugando=false;if(!duelo)window.GYAAds?.complete("rueda-de-letras");clearInterval(intervalo);intervalo=null;if(gano){if(duelo)puntos+=Math.ceil(tiempoMs/1000)*RUEDA_CONFIG.puntosSegundo;datos.completadas++;datos.nivelMax=Math.max(datos.nivelMax,nivel+1);if(errores===0&&typeof logroDesbloquear==="function")logroDesbloquear("ruedaPerfecta");}datos.mejor=Math.max(datos.mejor,puntos);datos.tiempos.push({nivel,base:ronda.base,segundos:Math.round((duracionMs-tiempoMs)/1000),ganada:gano});datos.tiempos=datos.tiempos.slice(-60);guardar();hud();
     if(duelo){
       Duelo.enviarFinal({valor:puntos});
       Duelo.mostrarResultado({valor:puntos},{etiqueta:"puntos de la ronda",onVolver:()=>{duelo=false;abrir(raiz);}});
