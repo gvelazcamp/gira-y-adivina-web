@@ -3,14 +3,18 @@
 "use strict";
 function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.randomUUID(),timeout=120000}){
  let port=null,session=null,pending=null;
+ /* Diagnóstico (solo se muestra a Gonzalo): qué llega de Android, sin datos personales. */
+ const diag={ev:0,app:0,okOrigin:0,ports:0,hello:0,ultimoOrigen:"",nopuerto:0};
  const parse=data=>{try{return typeof data==="string"&&data.length<2048?JSON.parse(data):null;}catch(_){return null;}};
  function settle(ok){if(!pending)return;const p=pending;pending=null;clearTimeout(p.timer);p.resolve(ok===true&&eligible());}
  function close(){settle(false);if(port)try{port.close();}catch(_){}port=null;session=null;}
  function acceptHello(x){
   if(session||x?.v!==1||x.type!=="gya-admob-hello"||typeof x.session!=="string"||!/^[a-f0-9-]{36}$/i.test(x.session))return;
-  session=x.session;
+  session=x.session;diag.hello++;
  }
  function receive(event){
+  diag.ev++;if(typeof event.origin==="string"&&event.origin.startsWith("android-app:")){diag.app++;diag.ultimoOrigen=event.origin.slice(0,90);}
+  if(event.origin===origin){diag.okOrigin++;if(event.ports?.[0])diag.ports++;else diag.nopuerto++;}
   if(event.origin!==origin||event.source!=null||!eligible())return;
   const p=event.ports?.[0];if(!p||p===port)return;
   // 04/12/2026: Android abre un canal NUEVO en cada navegación (también pushState/replaceState del juego).
@@ -43,7 +47,8 @@ function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.
    try{port.postMessage(JSON.stringify({v:1,type:"gya-admob-request",id,kind,session}));}catch(_){close();}
   });
  }
- return Object.freeze({ready,show,close});
+ function diagnostico(){return "msgs "+diag.ev+" · android "+diag.app+" · origen OK "+diag.okOrigin+" · puertos "+diag.ports+" · sin puerto "+diag.nopuerto+" · hello "+diag.hello+(diag.ultimoOrigen?" · "+diag.ultimoOrigen:"");}
+ return Object.freeze({ready,show,close,diagnostico});
 }
 if(typeof module==="object"&&module.exports)module.exports=createNativeProvider;
 else if(location.origin==="https://girayadivina.com"){
@@ -93,7 +98,7 @@ function pruebaGonzalo(game){
   try{if(typeof esGonzalo!=="function"||!esGonzalo()||localStorage.getItem(marker))return false;}catch(_){return false;}
   const aviso=msg=>{try{if(typeof mostrarToast==="function")mostrarToast("📺",msg);else alert(msg);}catch(_){}};
   if(!eligible(true)){aviso("Prueba AdMob: perfil o modo no habilitado.");return true;}
-  if(!ready(true)){aviso("Prueba AdMob: Android no conectó el puente de anuncios.");return true;}
+  if(!ready(true)){aviso("Prueba AdMob: Android no conectó el puente de anuncios. ["+(provider.diagnostico?provider.diagnostico():"")+"]");return true;}
   if(queued)return true;
   try{localStorage.setItem(marker,"solicitado");}catch(_){return true;}
   queued=true;
