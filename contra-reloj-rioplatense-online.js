@@ -339,7 +339,7 @@ const ContraRelojOnline=(()=>{
     c.marcador($("#owScores"),estadoSala.scores||{},estadoSala.teamCount,g,0);
     $("#owHost").hidden=!soyHost;$("#owEspera").hidden=soyHost;
     const clave=sala+":"+g+":"+JSON.stringify(estadoSala.scores);
-    if(ultimoFestejo!==clave){ultimoFestejo=clave;c.fanfarria();}
+    if(ultimoFestejo!==clave){ultimoFestejo=clave;window.GYAAds?.complete("contra-reloj-online");c.fanfarria();}
   }
   function pintarMarcador(){
     c.marcador($("#scoreboard"),estadoSala.scores||{},estadoSala.teamCount,estadoSala.activeTeam,Number(estadoSala.meta)||0);
