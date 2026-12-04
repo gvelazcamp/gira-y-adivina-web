@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **04/12/2026 — Tiro al blanco: botón DISPARAR primero y mira sin trabas.** En el celular el primer botón amarillo es «🏹 DISPARAR» (tocá o mantené); «Recentrar mira» y «Activar movimiento» abajo y chicos (Activar se oculta con sensores). La asistencia de puntería se apaga cuando el jugador mueve la mira rápido (no la retiene) y es más suave; envío cada 60 ms (menos carga en los 5 servidores).
+
 - **04/12/2026 — Tiro al blanco: niveles 3 y 4 jugables + asistencia de puntería.** Velocidades de nivel 1/1.12/1.3 (antes 1.15/1.48/1.85); dianas de 50/100 casi sin aumento por nivel. Cerca de la diana la mira se «pega» un poco como en consola (asis en juegoTiroTV), y el acierto tolera 1.2× el radio.
 
 - **04/12/2026 — Tiro al blanco: mira «de consola».** La mira se trancaba en el borde (acumulaba giro fuera de la pantalla y al volver no se movía): ahora no acumula. Filtro adaptivo (quieta = clavada, rápida = sin retraso), más sensible (60° = ancho de la tele), envía siempre la última posición (cada 35 ms) y la tele suaviza menos (55 ms). Mismo arreglo de borde en El Sapo.

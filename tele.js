@@ -597,7 +597,9 @@
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       /* Asistencia de puntería como en consola (04/12/2026, Gonzalo: niveles 3 y 4 imposibles): cerca de la diana la
          mira se «pega» un poco y la acompaña; lejos no hace nada. */
-      {let gx=0,gy=0;if(fase==="juego"&&target&&!arrow){const dx=target.x-aim.x*W,dy=target.y-aim.y*H,d=Math.hypot(dx,dy),R=target.r*2.4;if(d<R){const s=.55*(1-d/R);gx=dx*s/W;gy=dy*s/H;}}
+      {let gx=0,gy=0;const mov=Math.hypot((input.x-(asis.px??input.x))*W,(input.y-(asis.py??input.y))*H)/Math.max(1,dt);asis.px=input.x;asis.py=input.y;asis.mv=(asis.mv||0)*.8+mov*.2;
+        /* Nunca «tranca»: si el jugador mueve la mira con ganas, la ayuda se apaga y la mira va donde él quiere. */
+        if(fase==="juego"&&target&&!arrow&&asis.mv<.35){const dx=target.x-aim.x*W,dy=target.y-aim.y*H,d=Math.hypot(dx,dy),R=target.r*2;if(d<R){const s=.35*(1-d/R)*(1-asis.mv/.35);gx=dx*s/W;gy=dy*s/H;}}
         const g=1-Math.exp(-dt/90);asis.x+=(gx-asis.x)*g;asis.y+=(gy-asis.y)*g;}
       if(fase==="juego"){
         resta=Math.max(0,DUR-(now-startAt)/1000);
@@ -681,7 +683,7 @@
     const delta=(a,b)=>((a-b+540)%360)-180;
     let txTimer=0;
     /* Siempre manda la última posición (04/12/2026: si el envío caía en la pausa de 55 ms, la mira quedaba corta en la tele). */
-    function tx(force=false){const now=performance.now();if(!active)return;if(!force&&now-lastSend<35){if(!txTimer)txTimer=setTimeout(()=>{txTimer=0;tx(true);},35-(now-lastSend));return;}lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
+    function tx(force=false){const now=performance.now();if(!active)return;if(!force&&now-lastSend<60){if(!txTimer)txTimer=setTimeout(()=>{txTimer=0;tx(true);},60-(now-lastSend));return;}lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
     function status(t){sensorNote=t;const el=raiz.querySelector("[data-tiro-status]");if(el)el.textContent=t;}
     function meter(){const el=raiz.querySelector("[data-tiro-power]");if(el)el.value=p;const dot=raiz.querySelector("[data-tiro-dot]");if(dot){dot.style.left=(x*100)+"%";dot.style.top=(y*100)+"%";}}
     function shot(){if(active&&phase==="calibrar"&&mode==="motion"&&lastOri){calibrarYa();return;}if(!active||phase!=="juego"||p<.24||performance.now()-lastFire<500)return;lastFire=performance.now();enviar("tiro_fire",{token,x,y,p,q:++seq});p=0;armed=false;chargeAt=0;tx(true);meter();try{navigator.vibrate?.(55);}catch(e){}status(mode==="motion"?"Apuntá y volvé a cargar":"Arrastrá para apuntar y mantené CARGAR");}
@@ -692,7 +694,7 @@
       if(!cal||gyroOk)return;
       const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
     }
-    function calibrarYa(){cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. Si la mira se pierde, tocá el panel donde querés que vuelva.");}
+    function calibrarYa(){cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. Si la mira se corre, tocá «Recentrar mira» apuntando al centro.");}
     function motion(e){
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}/* Sin «saldo» fuera de la pantalla (04/12/2026: la mira se trancaba en el borde y al volver no se movía). */vx=clamp(vx+d.dx,.025,.975);vy=clamp(vy+d.dy,.13,.88);x=vx;y=vy;tx();meter();}}
@@ -710,6 +712,7 @@
         mode="motion";enabled=true;cal=null;lastOri=null;motionAt=0;window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);window.addEventListener("deviceorientation",orient);window.addEventListener("devicemotion",motion);
         /* PC: Chrome de escritorio tiene el evento pero nunca manda datos → se juega con el dedo/mouse. */
         for(let k=0;k<10&&!lastOri;k++)await new Promise(r=>setTimeout(r,100));if(!lastOri){window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);throw Error("sin datos");}
+        {const be=raiz.querySelector("[data-tiro-enable]");if(be)be.style.display="none";}
         status("Sostené el celular vertical, apuntá al centro de la TV y tocá Calibrar.");
       }catch(e){mode="touch";enabled=false;status("Sensores no disponibles. Usá el control táctil.");}
     }
@@ -724,10 +727,10 @@
         const st=raiz.querySelector("[data-tiro-start]");if(st)st.onclick=()=>enviar("tiro_start");raiz.querySelector("[data-tiro-menu]").onclick=()=>enviar("menu");return;
       }
       active=true;
-      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Mirá la tele</h2><p data-tiro-info></p><button type="button" class="tl-boton tl-oro" data-tiro-enable>Activar movimiento</button><button type="button" class="tl-boton" data-tiro-cal>Calibrar al centro</button><p data-tiro-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-tiro-pad style="height:clamp(105px,23vh,210px);background:#24153e;border:2px solid #a47aff;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span data-tiro-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><progress data-tiro-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-tiro-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA DISPARAR</button><button type="button" class="tl-boton tl-oro" data-tiro-ready>▶ Empezar partida</button>'+menu+'</div>';
+      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Mirá la tele</h2><p data-tiro-info></p><button type="button" class="tl-boton tl-oro" data-tiro-hold style="touch-action:none;font-size:1.5em;padding:18px">🏹 DISPARAR<br><small style="font-size:.55em;font-weight:600">tocá · mantené para más fuerza</small></button><progress data-tiro-power max="1" value="0" style="width:100%;height:18px"></progress><p data-tiro-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-tiro-pad style="height:clamp(105px,23vh,210px);background:#24153e;border:2px solid #a47aff;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span data-tiro-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><button type="button" class="tl-boton tl-chico" data-tiro-cal>🎯 Recentrar mira</button><button type="button" class="tl-boton tl-chico" data-tiro-enable>Activar movimiento</button><button type="button" class="tl-boton tl-oro" data-tiro-ready>▶ Empezar partida</button>'+menu+'</div>';
       raiz.querySelector("[data-tiro-info]").textContent="Nivel "+(c.nivel+1)+" / 4 · "+c.score+" puntos · "+c.resta+" s";
       const ready=raiz.querySelector("[data-tiro-ready]");ready.hidden=phase!=="calibrar";ready.onclick=()=>{if(mode==="motion"&&!cal){status("Calibrá la mira antes de empezar o usá el panel táctil.");return;}enviar("tiro_ready",{token});};
-      raiz.querySelector("[data-tiro-enable]").onclick=enable;
+      {const be=raiz.querySelector("[data-tiro-enable]");be.onclick=enable;if(enabled&&mode==="motion")be.style.display="none";}
       raiz.querySelector("[data-tiro-cal]").onclick=()=>{if(enabled&&!lastOri){status("Todavía no llegan datos del giroscopio. Probá el control táctil.");return;}cal=lastOri;x=y=.5;vx=null;p=0;armed=false;tx(true);meter();status("Mira centrada. Mové el celular suavemente para apuntar.");};
       const pad=raiz.querySelector("[data-tiro-pad]"),hold=raiz.querySelector("[data-tiro-hold]");
       const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
