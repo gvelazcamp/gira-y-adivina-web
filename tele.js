@@ -1227,12 +1227,12 @@
     /* Atrapá el Barril como el video que mandó Gonzalo: arte de ChatGPT (assets/barril-tv/): escenario con 4
        carriles, gancho y plataforma; barril colgado de su cadena; 4 personajes inventados, cada uno con 3 poses
        (espera, atrapa con el barril arriba, mareado entre las astillas). Medidas tomadas sobre fondo.webp (1920×1080). */
-    const BAR="assets/barril-tv/",HX=[330,757,1165,1593],PX=[300,745,1175,1620],HOOKY=104,PIE=902,SPJ=.46,BW=94,BH=126,CW=98;
+    const BAR="assets/barril-tv/",HX=[330,757,1165,1593],PX=[300,745,1175,1620],HOOKY=-12,PIE=902,SPJ=.46,BW=94,BH=126,CW=98;
     const carril=()=>({2:[1,2],3:[0,1,2],4:[0,1,2,3]})[jug.length]||[1];
     const BY1=PIE-344*SPJ-BH/2+28;
     /* Como en el video: cada barril cuelga a distinta altura (cadenas largas desde el techo) y sube y baja para
        engañar; cae desde donde estaba en ese momento, así que el recorrido es largo. */
-    const alto=(k,t)=>{const base=192+55*(((k*37+ronda*53+token*11)%100)/100),ola=Math.sin(t/650+k*1.7)*20,tiron=Math.max(0,Math.sin(t/260+k*2.3))**12*22;return base+ola+tiron;};
+    const alto=(k,t)=>{const base=82+60*(((k*37+ronda*53+token*11)%100)/100),ola=Math.sin(t/650+k*1.7)*16,tiron=Math.max(0,Math.sin(t/260+k*2.3))**12*20;return base+ola+tiron;};
     function dibPj(k,pose,X,now,o={}){const a=img(BAR+"pj"+(k+1)+"-"+pose+".webp");if(!a)return;const h=a.naturalHeight*SPJ,w=a.naturalWidth*SPJ,sh=o.sacude?Math.sin(now/28)*8:0,sal=o.salto?Math.abs(Math.sin(now/170))*16:0;ctx.drawImage(a,X-w/2+sh,PIE-h-sal,w,h);}
     function cadena(X,ang,CL){const c=img(BAR+"cadena.webp");if(!c)return;const s=CW/c.naturalWidth,src=Math.min(c.naturalHeight,CL/s);ctx.save();ctx.translate(X,HOOKY);ctx.rotate(ang);ctx.drawImage(c,0,c.naturalHeight-src,c.naturalWidth,src,-CW/2,0,CW,CL);ctx.restore();}
     function barrilImg(cx,cy,ang){const b=img(BAR+"barril.webp");if(!b)return;ctx.save();ctx.translate(cx,cy);ctx.rotate(ang||0);ctx.drawImage(b,-BW/2,-BH/2,BW,BH);ctx.restore();}
@@ -1253,7 +1253,7 @@
         let r="",rc="#fff";if(sub==="res"){if(frenado){r=(j.ms/1000).toFixed(2)+" s";rc=j.gano?"#ffe14d":"#3dff8a";}else{r=j.antes?"¡Se apuró! 💥":"💥 ¡Se le cayó!";rc="#ff8a8a";}}
         else if(sub==="corre"&&j.antes){r="¡Se apuró!";rc="#ff8a8a";}else if(sub==="corre"&&frenado){r="✋ ¡La agarró!";rc="#3dff8a";}
         if(r)txt(r,X,972,26,rc);});
-      caja(W/2-430,14,860,62,20,"#0b0726dd","#ffc63a",4);txt("🛢 Atrapá el Barril  ·  Ronda "+(ronda+1)+" de "+RONDAS,W/2,46,34,"#ffe9b0");
+      caja(8,8,250,52,16,"#0b0726dd","#ffc63a",3);txt("Ronda "+(ronda+1)+" de "+RONDAS,133,35,28,"#ffe9b0");
       if(sub==="listo"){x.save();x.globalAlpha=.7+.3*Math.sin(now/120);txt("¡ATENTOS!",W/2,560,150,"#ffe14d");x.restore();}
       else if(sub==="corre"&&cayo&&p<1)txt("¡YA!",W/2,560,150,"#ff6b5a");
       else if(sub==="res"&&jug.some(j=>j.gano))txt("⭐ "+jug.filter(j=>j.gano).map(j=>j.n).join(" y ")+" fue el más rápido",W/2,560,52,"#ffe14d");
