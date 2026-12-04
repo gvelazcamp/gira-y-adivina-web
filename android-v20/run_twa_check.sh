@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 adb wait-for-device
+# A fresh emulator displays Android's first-time immersive-mode tutorial over
+# the full-screen sample ad. Mark the tutorial acknowledged on this emulator only.
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings get secure immersive_mode_confirmations
 adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
 adb shell pm path com.android.chrome | grep -q '^package:'
 # Serve the exact installed test APK certificate via a real DAL statement.
@@ -78,7 +82,8 @@ try:
  for n in E.parse("/tmp/gya-ad-ui.xml").iter("node"):
   labels=[(n.get(k) or "").strip().lower() for k in ("text","content-desc")]
   ident=n.get("resource-id","").rsplit("/",1)[-1].lower()
-  if any(x in {"close","close ad","close advertisement","dismiss","dismiss ad","cerrar","cerrar anuncio","×","✕","✖"} for x in labels) or ident in {"close_button","ad_close_button","close_ad_button"}:
+  system_tutorial=(n.get("package")=="android" and n.get("resource-id")=="android:id/ok" and "got it" in labels)
+  if system_tutorial or any(x in {"close","close ad","close advertisement","dismiss","dismiss ad","cerrar","cerrar anuncio","×","✕","✖"} for x in labels) or ident in {"close_button","ad_close_button","close_ad_button"}:
    coords=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
    if len(coords)==4 and coords[2]>coords[0] and coords[3]>coords[1]:
     x,y,x2,y2=coords;print((x+x2)//2,(y+y2)//2);break
@@ -86,7 +91,7 @@ except (OSError,E.ParseError,ValueError): pass
 CLOSE
 )
     if [[ -n "$close_xy" ]]; then
-     echo "Closing official sample ad via explicitly identified close control"
+     echo "Acknowledging system tutorial or closing official sample ad via explicitly identified control"
      adb shell input tap $close_xy
      sleep 2
     else
