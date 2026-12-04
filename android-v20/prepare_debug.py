@@ -300,6 +300,7 @@ public final class AdTestActivity extends Activity {
  }
  @Override public void onCreate(Bundle saved){
   super.onCreate(saved);
+  android.util.Log.i("GYAAdSDK","AdTestActivity started");
   UiModeManager ui=(UiModeManager)getSystemService(UI_MODE_SERVICE);
   if((getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)==0 || (ui!=null&&ui.getCurrentModeType()==Configuration.UI_MODE_TYPE_TELEVISION) || getPackageManager().hasSystemFeature("android.software.leanback")){finish();return;}
   bridgeId=pendingId;bridgeReward=pendingReward;
@@ -319,7 +320,7 @@ public final class AdTestActivity extends Activity {
     new Thread(()->MobileAds.initialize(getApplicationContext(),s->runOnUiThread(()->{initialized=true;update("SDK listo");if(!bridgeStarted&&bridgeId!=null&&bridgeId.equals(pendingId)){bridgeStarted=true;load(bridgeReward);}else finishBridge(false);}))).start();
    }),e->{update("Consentimiento no disponible");finishBridge(false);});
  }
- private void done(String s){busy=false;update(s);finishBridge(bridgeEarned);}
+ private void done(String s){android.util.Log.i("GYAAdSDK","finished "+s+" earned="+bridgeEarned);busy=false;update(s);finishBridge(bridgeEarned);}
  private void load(boolean rewarded){
   if(!active()||busy||!initialized||!consent.canRequestAds()||bridgeId==null||!bridgeId.equals(pendingId)){finishBridge(false);return;}
   busy=true;update("Cargando anuncio oficial de prueba");
@@ -327,8 +328,10 @@ public final class AdTestActivity extends Activity {
    RewardedAd.load(this,REWARD,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
     @Override public void onAdLoaded(RewardedAd ad){
      if(!active()||!consent.canRequestAds()||bridgeId==null||!bridgeId.equals(pendingId)){done("No disponible");return;}
+     android.util.Log.i("GYAAdSDK","sample ad loaded");
      final boolean[] earned={false};
      ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+      @Override public void onAdShowedFullScreenContent(){android.util.Log.i("GYAAdSDK","sample ad shown");}
       @Override public void onAdDismissedFullScreenContent(){done(earned[0]?"Recompensa confirmada":"Sin recompensa");}
       @Override public void onAdFailedToShowFullScreenContent(AdError e){done("No se pudo mostrar");}
      });
@@ -340,7 +343,9 @@ public final class AdTestActivity extends Activity {
    InterstitialAd.load(this,INTER,new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
     @Override public void onAdLoaded(InterstitialAd ad){
      if(!active()||!consent.canRequestAds()||bridgeId==null||!bridgeId.equals(pendingId)){done("No disponible");return;}
+     android.util.Log.i("GYAAdSDK","sample ad loaded");
      ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+      @Override public void onAdShowedFullScreenContent(){android.util.Log.i("GYAAdSDK","sample ad shown");}
       @Override public void onAdDismissedFullScreenContent(){bridgeEarned=true;done("Anuncio cerrado");}
       @Override public void onAdFailedToShowFullScreenContent(AdError e){done("No se pudo mostrar");}
      });

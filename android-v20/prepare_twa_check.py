@@ -8,6 +8,7 @@ origin=os.environ["GYA_FIXTURE_ORIGIN"]
 assert re.fullmatch(r"https://[a-z0-9-]+\.trycloudflare\.com",origin)
 host=urlparse(origin).hostname
 package="io.github.gvelazcamp.twa.twacheck"
+real_ad=os.environ.get("GYA_FIXTURE_REAL_AD")=="1"
 p=r/"app/build.gradle"
 s=p.read_text().replace("applicationId 'io.github.gvelazcamp.twa'",f"applicationId '{package}'")
 p.write_text(s)
@@ -21,7 +22,7 @@ s=p.read_text().replace("https://girayadivina.com",origin).replace("https://gvel
 p.write_text(s)
 p=r/"app/src/main/java/io/github/gvelazcamp/twa/LauncherActivity.java"
 s=p.read_text().replace("https://girayadivina.com",origin)
-s=s.replace('activeId=id;','activeId=id;\n    if(getPackageName().endsWith(".twacheck")){result(t,id,kind,true);return;}')
+if not real_ad: s=s.replace('activeId=id;','activeId=id;\n    if(getPackageName().endsWith(".twacheck")){result(t,id,kind,true);return;}')
 # This synthetic success exists ONLY in the separately generated fixture APK.
 # The normal combined candidate is not changed.
 s=s.replace('if(n!=generation||!allowed())return;','Log.i("GYA_TWA_TEST","navigation callback");\n    if(n!=generation||!allowed())return;')
@@ -30,7 +31,7 @@ p.write_text(s)
 fixture=Path("twa-fixture");fixture.mkdir(exist_ok=True)
 s=Path("gya-ads-native-provider.js").read_text().replace('https://girayadivina.com',origin).replace("android-app://girayadivina.com/io.github.gvelazcamp.twa","android-app://"+host+"/"+package)
 (fixture/"provider.js").write_text(s)
-(fixture/"index.html").write_text("""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>GYA TWA CHECK</title></head><body><h1>TWA transport check</h1><div id="status">Waiting for channel</div><script src="/provider.js"></script><script>
+(fixture/"index.html").write_text("""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>GYA TWA CHECK</title></head><body><h1>TWA transport check</h1><div id="status">Waiting for channel</div><button id="start" style="font-size:24px;padding:24px;margin:20px" hidden>Mostrar anuncio de prueba</button><script src="/provider.js"></script><script>
 function report(x){document.getElementById('status').textContent=x;fetch('/report?status='+encodeURIComponent(x)).catch(()=>{});}
 let seen=0;window.addEventListener('message',e=>{if(++seen<=3)report('origin:'+e.origin+' sourceNull:'+(e.source===null)+' ports:'+e.ports.length+' data:'+String(e.data).slice(0,100));});
 let tries=0;const timer=setInterval(async()=>{
@@ -38,9 +39,17 @@ let tries=0;const timer=setInterval(async()=>{
  if(!window.GYAAdsNativeProvider?.ready())return;
  clearInterval(timer);
  report('READY');
- const ok=await window.GYAAdsNativeProvider.show('rewarded');
- report(ok?'ROUNDTRIP_OK':'ROUNDTRIP_FAIL');
+ if(window.GYA_REAL_AD){
+  const b=document.getElementById('start');b.hidden=false;
+  b.onclick=async()=>{b.disabled=true;report('AD_REQUEST');const ok=await window.GYAAdsNativeProvider.show('interstitial');report(ok?'AD_ROUNDTRIP_OK':'AD_ROUNDTRIP_FAIL');};
+ }else{
+  const ok=await window.GYAAdsNativeProvider.show('rewarded');
+  report(ok?'ROUNDTRIP_OK':'ROUNDTRIP_FAIL');
+ }
 },300);
 </script></body></html>""")
+if real_ad:
+ html=fixture/"index.html"
+ html.write_text(html.read_text().replace('<script src="/provider.js">','<script>window.GYA_REAL_AD=true;</script><script src="/provider.js">'))
 (fixture/"manifest.json").write_text('{"name":"GYA fixture","short_name":"GYA fixture","start_url":"/index.html?gyaAdsNativeTest=1","display":"standalone"}')
-print("Prepared separate TWA test fixture; no real ads or data")
+print("Prepared separate fixture; official sample ad units only" if real_ad else "Prepared synthetic transport fixture")

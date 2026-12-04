@@ -42,12 +42,49 @@ adb install -r "$apk"
 adb logcat -c
 adb shell am start -n io.github.gvelazcamp.twa.twacheck/io.github.gvelazcamp.twa.LauncherActivity
 ok=0
-for i in $(seq 1 80); do
- if grep -q ROUNDTRIP_OK /tmp/gya-twa-server.log; then ok=1; break; fi
- sleep 1
-done
+if [[ "${GYA_FIXTURE_REAL_AD:-0}" == 1 ]]; then
+ for i in $(seq 1 60); do
+  if grep -Fq "REPORT ['READY']" /tmp/gya-twa-server.log; then break; fi
+  sleep 1
+ done
+ # Tap only the fixture's own labeled button, never an advertisement.
+ for i in $(seq 1 8); do
+  adb shell uiautomator dump /sdcard/gya-ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/gya-ui.xml /tmp/gya-ui.xml >/dev/null 2>&1 || true
+  xy=$(python3 - <<'UI'
+import re,xml.etree.ElementTree as E
+try:
+ for n in E.parse("/tmp/gya-ui.xml").iter("node"):
+  if n.get("text")=="Mostrar anuncio de prueba" or n.get("content-desc")=="Mostrar anuncio de prueba":
+   x,y,x2,y2=map(int,re.findall(r"\d+",n.get("bounds","")));print((x+x2)//2,(y+y2)//2);break
+except (OSError,E.ParseError,ValueError): pass
+UI
+)
+  if [[ -n "$xy" ]]; then adb shell input tap $xy; break; fi
+  sleep 1
+ done
+ for i in $(seq 1 100); do
+  if adb logcat -d -s GYAAdSDK:I | grep -q "sample ad shown"; then
+   sleep 10
+   adb shell input keyevent KEYCODE_BACK
+   break
+  fi
+  if grep -Fq "REPORT ['AD_ROUNDTRIP_FAIL']" /tmp/gya-twa-server.log; then break; fi
+  sleep 1
+ done
+ for i in $(seq 1 35); do
+  if grep -Fq "REPORT ['AD_ROUNDTRIP_OK']" /tmp/gya-twa-server.log && adb logcat -d -s GYAAdSDK:I | grep -q 'sample ad shown'; then ok=1; break; fi
+  if grep -Fq "REPORT ['AD_ROUNDTRIP_FAIL']" /tmp/gya-twa-server.log; then break; fi
+  sleep 1
+ done
+else
+ for i in $(seq 1 80); do
+  if grep -Fq "REPORT ['ROUNDTRIP_OK']" /tmp/gya-twa-server.log; then ok=1; break; fi
+  sleep 1
+ done
+fi
 cat /tmp/gya-twa-server.log
-adb logcat -d -s GYA_TWA_TEST GYAAds AndroidRuntime chromium TwaLauncher OriginVerifier cr_OriginVerifier cr_ChromeOriginVerifier > /tmp/gya-twa-android.log || true
+adb logcat -d -s GYA_TWA_TEST GYAAds GYAAdSDK ActivityTaskManager AndroidRuntime chromium TwaLauncher OriginVerifier cr_OriginVerifier cr_ChromeOriginVerifier > /tmp/gya-twa-android.log || true
 cat /tmp/gya-twa-android.log
 adb shell screencap -p /sdcard/twa-check.png
 adb pull /sdcard/twa-check.png /tmp/twa-check.png || true
