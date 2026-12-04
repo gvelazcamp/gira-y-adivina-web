@@ -110,7 +110,7 @@ const Mimica=(()=>{
     q("mimSig").onclick=()=>{turno=1-turno;previa();};
   }
   function ganador(g){
-    partidas++;guardar();turno=g;
+    partidas++;guardar();window.GYAAds?.complete("mimica");turno=g;
     [523,659,784,1047].forEach((f,i)=>setTimeout(()=>sonar(f,.22,"triangle",.05),i*140));
     pantalla(`<div class="mg-panel imp-panel imp-fin">${img("trofeo","mim-final-img")}<h3>¡Ganaron los ${esc(nom(g))}!</h3><p class="imp-ayuda">Aplausos de pie 👏</p>
       <ol class="kar-podio">${[g,1-g].map((i,k)=>`<li><span>${k+1}</span><i style="--c:${COLORES[i]}">${esc(nom(i)[0].toUpperCase())}</i><b>${esc(nom(i))}</b><em>${pts[i]} pts</em></li>`).join("")}</ol>
