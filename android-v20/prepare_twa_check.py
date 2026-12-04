@@ -1,15 +1,19 @@
 """Test-only: isolated app, synthetic origin, actual Chrome/TWA transport.
 This fixture never uses the production domain or any real accounts or ad units."""
 from pathlib import Path
+import os,re
+from urllib.parse import urlparse
 r=Path("android-v20-build")
-origin="https://gya-twa.test:8443"
+origin=os.environ["GYA_FIXTURE_ORIGIN"]
+assert re.fullmatch(r"https://[a-z0-9-]+\.trycloudflare\.com",origin)
+host=urlparse(origin).hostname
 package="io.github.gvelazcamp.twa.twacheck"
 p=r/"app/build.gradle"
 s=p.read_text().replace("applicationId 'io.github.gvelazcamp.twa'",f"applicationId '{package}'")
 p.write_text(s)
 p=r/"app/src/main/AndroidManifest.xml"
 s=p.read_text().replace('io.github.gvelazcamp.twa.fileprovider',package+'.fileprovider')
-s=s.replace("https://girayadivina.com/manifest.json",origin+"/manifest.json").replace('android:host="girayadivina.com"','android:host="gya-twa.test" android:port="8443"')
+s=s.replace("https://girayadivina.com/manifest.json",origin+"/manifest.json").replace('android:host="girayadivina.com"',f'android:host="{host}"')
 # No production URL or billing intents are used in this fixture.
 p.write_text(s)
 p=r/"app/src/main/res/values/values.xml"
@@ -25,7 +29,7 @@ s=s.replace('if(n!=generation||!allowed())return;','Log.i("GYA_TWA_TEST","naviga
 s=s.replace('token=UUID.randomUUID().toString();','Log.i("GYA_TWA_TEST","channel ready");\n   token=UUID.randomUUID().toString();')
 p.write_text(s)
 fixture=Path("twa-fixture");fixture.mkdir(exist_ok=True)
-s=Path("gya-ads-native-provider.js").read_text().replace('https://girayadivina.com',origin).replace("android-app://girayadivina.com/io.github.gvelazcamp.twa","android-app://gya-twa.test/"+package)
+s=Path("gya-ads-native-provider.js").read_text().replace('https://girayadivina.com',origin).replace("android-app://girayadivina.com/io.github.gvelazcamp.twa","android-app://"+host+"/"+package)
 (fixture/"provider.js").write_text(s)
 (fixture/"index.html").write_text("""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>GYA TWA CHECK</title></head><body><h1>TWA transport check</h1><div id="status">Waiting for channel</div><script src="/provider.js"></script><script>
 function report(x){document.getElementById('status').textContent=x;fetch('/report?status='+encodeURIComponent(x)).catch(()=>{});}

@@ -5,6 +5,7 @@ on:
     paths:
       - 'android-v20/prepare_twa_check.py'
       - 'android-v20/run_twa_check.sh'
+      - 'android-v20/start_twa_https.sh'
       - 'android-v20/patch_abh.py'
       - '.github/workflows/android-v20-twa-check.yml'
 permissions:
@@ -27,6 +28,8 @@ jobs:
           packages: ''
       - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - run: git clone --depth=1 --branch android-browser-helper-2.7.4 https://github.com/GoogleChrome/android-browser-helper.git "$RUNNER_TEMP/abh"
+      - name: Iniciar origen HTTPS temporal aislado
+        run: bash android-v20/start_twa_https.sh
       - run: python3 android-v20/prepare_debug.py && python3 android-v20/patch_abh.py "$RUNNER_TEMP/abh" && python3 android-v20/prepare_twa_check.py
       - name: Compilar aplicación aislada de prueba
         working-directory: android-v20-build
@@ -51,5 +54,7 @@ jobs:
           path: |
             /tmp/gya-twa-server.log
             /tmp/gya-twa-android.log
+            /tmp/gya-cloudflared.log
+            /tmp/gya-dal-served.json
             /tmp/twa-check.png
           if-no-files-found: ignore
