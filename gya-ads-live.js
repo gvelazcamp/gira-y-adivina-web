@@ -3,6 +3,7 @@
 "use strict";
 function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.randomUUID(),timeout=120000}){
  let port=null,session=null,pending=null;
+ const origenes=[origin,origin.replace(/\/[^/]+$/,"")].filter((o,i,a)=>/^android-app:\/\/[^/]+/.test(o)&&a.indexOf(o)===i);
  /* Diagnóstico (solo se muestra a Gonzalo): qué llega de Android, sin datos personales. */
  const diag={ev:0,app:0,okOrigin:0,ports:0,hello:0,ultimoOrigen:"",nopuerto:0};
  const parse=data=>{try{return typeof data==="string"&&data.length<2048?JSON.parse(data):null;}catch(_){return null;}};
@@ -14,8 +15,11 @@ function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.
  }
  function receive(event){
   diag.ev++;if(typeof event.origin==="string"&&event.origin.startsWith("android-app:")){diag.app++;diag.ultimoOrigen=event.origin.slice(0,90);}
-  if(event.origin===origin){diag.okOrigin++;if(event.ports?.[0])diag.ports++;else diag.nopuerto++;}
-  if(event.origin!==origin||event.source!=null||!eligible())return;
+  if(origenes.includes(event.origin)){diag.okOrigin++;if(event.ports?.[0])diag.ports++;else diag.nopuerto++;}
+  /* 04/12/2026: en el celular de Gonzalo Chrome entrega el origen verificado SIN el paquete
+     ("android-app://girayadivina.com"); en Chrome 124 de prueba llegaba con el paquete. Se aceptan
+     solo esas dos formas exactas: una página web nunca puede tener origen android-app://. */
+  if(!origenes.includes(event.origin)||event.source!=null||!eligible())return;
   const p=event.ports?.[0];if(!p||p===port)return;
   // 04/12/2026: Android abre un canal NUEVO en cada navegación (también pushState/replaceState del juego).
   // Chrome deja muerto el puerto anterior: si nos quedábamos con el primero, el hello nuevo nunca llegaba
