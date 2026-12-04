@@ -164,7 +164,7 @@ const CantaLaCancion=(()=>{
     q("ctaSig").onclick=()=>{if(ultimo){ganador();return;}turno=(turno+1)%est.cant;previa();};
   }
   function ganador(){
-    partidas++;guardar();
+    partidas++;guardar();window.GYAAds?.complete("canta-la-cancion");
     const orden=pts.map((p,i)=>[i,p]).sort((a,b)=>b[1]-a[1]);
     const top=orden[0][1],ganan=orden.filter(o=>o[1]===top).map(o=>nom(o[0]));
     [523,659,784,1047].forEach((f,i)=>setTimeout(()=>sonar(f,.22,"triangle",.05),i*140));
