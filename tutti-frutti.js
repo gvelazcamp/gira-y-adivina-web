@@ -1177,7 +1177,7 @@ const TuttiFrutti=(()=>{
   /* Final del mejor de 3: gana el que ganó más rondas; si empatan, el de más puntos. */
   function mostrarFinal(){
     detenerMusica();cerrarApelaciones();
-    if(!raiz||!on)return;on.fase="final";
+    if(!raiz||!on||on.fase==="final")return;on.fase="final";window.GYAAds?.complete("tutti-frutti");
     const orden=on.jug.map(j=>[j,on.rg[j.pid]||0,on.ganadas[j.pid]||0]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
     const top=orden[0],ganan=orden.filter(o=>o[1]===top[1]&&o[2]===top[2]).map(o=>o[0].nombre);
     if(ganan.includes(yo())||orden[0][0].pid===on.pid){if(typeof bip==="function")[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.22,"triangle",.05),i*140));}
