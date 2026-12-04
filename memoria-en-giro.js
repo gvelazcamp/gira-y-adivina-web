@@ -129,7 +129,7 @@ const MemoriaEnGiro=(()=>{
   }
   function terminar(gano){
     if(fase==="ganado"||fase==="perdido")return;
-    const puntosPrevios=puntos;fase=gano?"ganado":"perdido";primera=null;segunda=null;
+    const puntosPrevios=puntos;fase=gano?"ganado":"perdido";if(!duelo)window.GYAAds?.complete("memoria-en-giro");primera=null;segunda=null;
     if(gano){
       const bonus=Math.ceil(tiempoMs/1000)*4;puntos+=bonus;
       datos.mejor=Math.max(datos.mejor,puntos);datos.nivelMax=Math.max(datos.nivelMax,nivel+1);datos.ganadas++;guardar();
