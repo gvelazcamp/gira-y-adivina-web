@@ -98,7 +98,7 @@
       link = document.createElement('p'); link.id = 'tvJoinAddress';
       $('tvCodigo').before(link);
     }
-    link.textContent = 'En tu celular abrí: ' + new URL('tv.html', location.href).href;
+    link.textContent = 'En tu celular abrí: ' + new URL('sala-rueda.html', location.href).href;
   };
   // Keep navigation within the frontmost visible modal. Focus cannot escape behind it.
   function buttons() {
@@ -144,7 +144,7 @@
     } else {
       const name = cleanText(params.get('tvname') || $('miNombre').value, 12);
       if (name) { $('miNombre').value=name; unirseTV(params.get('tv').toUpperCase()); }
-      else location.replace(new URL('tv.html?codigo='+encodeURIComponent(params.get('tv')),location.href).href);
+      else location.replace(new URL('sala-rueda.html?codigo='+encodeURIComponent(params.get('tv')),location.href).href);
     }
     // Leave query parameters intact on phone reload for recovery with the same session ID.
     if (host && desdeTele) {
@@ -163,7 +163,7 @@
     }
     const exit=document.createElement('button'); exit.id='tvTestExit';
     exit.textContent=host?'Nueva sala':'Salir de Sala TV';
-    exit.onclick=()=>{if(confirm(host?'¿Cerrar la partida y crear una sala nueva?':'¿Salir de esta sala?'))location.href=host?'?tvhost=1':'tv.html';};
+    exit.onclick=()=>{if(confirm(host?'¿Cerrar la partida y crear una sala nueva?':'¿Salir de esta sala?'))location.href=host?'?tvhost=1':'sala-rueda.html';};
     document.body.appendChild(exit);
     setInterval(()=>{
       if(rejected)return;

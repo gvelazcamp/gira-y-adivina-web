@@ -166,6 +166,8 @@ No se corrigieron estos documentos en este trabajo: se registran las diferencias
 | Fichas del Mahjong con Ideogram (13/10/2026) | Script de Gonzalo `generar_fichas_ideogram.py` (50 objetos rioplatenses). Se generaron 22 y se acabó el saldo de Ideogram (402 insufficient_funds). Con magic_prompt=OFF salieron casi sin color (solo contorno); la de prueba (mate, magic prompt por defecto) salió bien a color → rehacer las 50 con el magic prompt por defecto, v3 generate-transparent, DEFAULT (~6–9 centavos c/u, ~5 USD). Gonzalo: "dejamos para más adelante". El Mahjong sigue oculto. |
 | Registro de testers de Pakistán (12/10/2026) | Se publicó el respaldo cifrado por MQTT (ver Registro de cambios). Si igual no llegan, queda la opción del proxy propio en Cloudflare hacia Supabase. |
 
+- **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
+
 ## 4. Almacenamiento distribuido: conservar conocimiento donde corresponde
 
 > Un recuerdo puede involucrar varias regiones. Por ejemplo, la imagen de una persona, su voz, su nombre y las emociones relacionadas pueden estar representados en circuitos diferentes.

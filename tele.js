@@ -3884,7 +3884,7 @@
       /* Mientras la tele abre la Ruleta, el celular entra solo (irRuleta): sin código ni nombre. Solo si a los
          40 s no entró, aparece un botón de respaldo. */
       if(c.pantalla==="ruleta"){if(!ruletaDesde)ruletaDesde=Date.now();
-        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-ruleta-espera"><div class="tl-ruleta-gira"></div><h2>🎡 Abriendo la Ruleta…</h2><p>Tu celular entra solo en unos segundos. No tenés que hacer nada.</p><a class="tl-boton" id="tlRuletaMano" href="tv.html" hidden>¿No entra? Tocá acá</a></div>`;
+        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-ruleta-espera"><div class="tl-ruleta-gira"></div><h2>🎡 Abriendo la Ruleta…</h2><p>Tu celular entra solo en unos segundos. No tenés que hacer nada.</p><a class="tl-boton" id="tlRuletaMano" href="sala-rueda.html" hidden>¿No entra? Tocá acá</a></div>`;
         clearTimeout(ruletaT);ruletaT=setTimeout(()=>{const b=document.getElementById("tlRuletaMano");if(b)b.hidden=false;},Math.max(0,40000-(Date.now()-ruletaDesde)));return;}
       if(c.pantalla==="tutti"){pintarTutti(c,cab,soyMando);return;}
       if(c.pantalla==="puzzle"){pintarPuzzle(c,cab,soyMando);return;}
