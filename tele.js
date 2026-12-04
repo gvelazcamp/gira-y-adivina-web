@@ -1227,25 +1227,28 @@
     /* Atrapá el Barril como el video que mandó Gonzalo: arte de ChatGPT (assets/barril-tv/): escenario con 4
        carriles, gancho y plataforma; barril colgado de su cadena; 4 personajes inventados, cada uno con 3 poses
        (espera, atrapa con el barril arriba, mareado entre las astillas). Medidas tomadas sobre fondo.webp (1920×1080). */
-    const BAR="assets/barril-tv/",HX=[333,760,1163,1593],PX=[300,745,1175,1620],HOOKY=318,PIE=902,SPJ=.7,BW=122,BH=164,CW=124,CL=88;
+    const BAR="assets/barril-tv/",HX=[330,757,1165,1593],PX=[300,745,1175,1620],HOOKY=104,PIE=902,SPJ=.46,BW=94,BH=126,CW=98;
     const carril=()=>({2:[1,2],3:[0,1,2],4:[0,1,2,3]})[jug.length]||[1];
-    const BTOP=HOOKY+CL-25,BY0=BTOP+BH/2,BY1=PIE-241-BH/2+30;
+    const BY1=PIE-344*SPJ-BH/2+28;
+    /* Como en el video: cada barril cuelga a distinta altura (cadenas largas desde el techo) y sube y baja para
+       engañar; cae desde donde estaba en ese momento, así que el recorrido es largo. */
+    const alto=(k,t)=>{const base=192+55*(((k*37+ronda*53+token*11)%100)/100),ola=Math.sin(t/650+k*1.7)*20,tiron=Math.max(0,Math.sin(t/260+k*2.3))**12*22;return base+ola+tiron;};
     function dibPj(k,pose,X,now,o={}){const a=img(BAR+"pj"+(k+1)+"-"+pose+".webp");if(!a)return;const h=a.naturalHeight*SPJ,w=a.naturalWidth*SPJ,sh=o.sacude?Math.sin(now/28)*8:0,sal=o.salto?Math.abs(Math.sin(now/170))*16:0;ctx.drawImage(a,X-w/2+sh,PIE-h-sal,w,h);}
-    function cadena(X,ang){const c=img(BAR+"cadena.webp");if(!c)return;const s=CW/c.naturalWidth,src=CL/s;ctx.save();ctx.translate(X,HOOKY);ctx.rotate(ang);ctx.drawImage(c,0,c.naturalHeight-src,c.naturalWidth,src,-CW/2,0,CW,CL);ctx.restore();}
+    function cadena(X,ang,CL){const c=img(BAR+"cadena.webp");if(!c)return;const s=CW/c.naturalWidth,src=Math.min(c.naturalHeight,CL/s);ctx.save();ctx.translate(X,HOOKY);ctx.rotate(ang);ctx.drawImage(c,0,c.naturalHeight-src,c.naturalWidth,src,-CW/2,0,CW,CL);ctx.restore();}
     function barrilImg(cx,cy,ang){const b=img(BAR+"barril.webp");if(!b)return;ctx.save();ctx.translate(cx,cy);ctx.rotate(ang||0);ctx.drawImage(b,-BW/2,-BH/2,BW,BH);ctx.restore();}
     function drawBarril(now){const x=ctx,f=img(BAR+"fondo.webp");if(f)x.drawImage(f,0,0,W,H);else{x.fillStyle="#1a1050";x.fillRect(0,0,W,H);}
       if(fase!=="juego")return;
       const e=now-t0,caido=(sub==="corre"||sub==="res")&&cayo,p=caido?cl((e-dropIn)/caida(),0,1):0,eRes=sub==="res"?now-(hasta-3800):0,lc=carril();
       jug.forEach((j,i)=>{const k=lc[i],hx=HX[k],X=PX[k],frenado=j.ok&&j.ms!=null,roto=sub==="res"&&!frenado;
         const amenaza=sub==="corre"&&!cayo?Math.sin(now/45+i)*((((now/650)+i)|0)%3===0?.05:.012):0;
-        cadena(hx,amenaza);
-        if(roto){const r=img(BAR+"barril-roto.webp");if(r){const w=270,h=w*r.naturalHeight/r.naturalWidth;x.drawImage(r,X-w/2,PIE-h+18,w,h);}
+        const hy=alto(k,caido?t0+dropIn:now),CL=hy-BH/2+25-HOOKY;cadena(hx,amenaza,caido?CL:CL);
+        if(roto){const r=img(BAR+"barril-roto.webp");if(r){const w=200,h=w*r.naturalHeight/r.naturalWidth;x.drawImage(r,X-w/2,PIE-h+18,w,h);}
           dibPj(k,"mareado",X,now,{sacude:eRes<600});}
         else if(frenado&&(sub==="res"||sub==="corre"))dibPj(k,"atrapa",X,now,{salto:sub==="res"&&j.gano});
         else{dibPj(k,"espera",X,now);
-          const q=caido?p*p:0,by=BY0+(BY1-BY0)*q,bx=hx+(X-hx)*q;
-          if(!caido){const a=amenaza;barrilImg(hx-Math.sin(a)*(CL+BH/2-25),HOOKY+Math.cos(a)*(CL-25)+BH/2,a);}else barrilImg(bx,by,0);}
-        const col=BT_COL[k];caja(X-140,918,280,76,18,"#0b0726ee",j.gano&&sub==="res"?"#ffe14d":col,j.gano&&sub==="res"?7:5);
+          const q=caido?p*p:0,by=hy+(BY1-hy)*q,bx=hx+(X-hx)*q;
+          if(!caido){const a=amenaza,d=CL-25+BH/2;barrilImg(hx-Math.sin(a)*d,HOOKY+Math.cos(a)*d,a);}else barrilImg(bx,by,0);}
+        const col=BT_COL[k];caja(X-125,922,250,70,18,"#0b0726ee",j.gano&&sub==="res"?"#ffe14d":col,j.gano&&sub==="res"?7:5);
         txt(j.n+"  ⭐"+j.pts,X,940,28,"#fff");
         let r="",rc="#fff";if(sub==="res"){if(frenado){r=(j.ms/1000).toFixed(2)+" s";rc=j.gano?"#ffe14d":"#3dff8a";}else{r=j.antes?"¡Se apuró! 💥":"💥 ¡Se le cayó!";rc="#ff8a8a";}}
         else if(sub==="corre"&&j.antes){r="¡Se apuró!";rc="#ff8a8a";}else if(sub==="corre"&&frenado){r="✋ ¡La agarró!";rc="#3dff8a";}
