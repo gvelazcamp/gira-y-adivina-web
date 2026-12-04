@@ -1363,7 +1363,7 @@
         const op=(c.op||{})[yo]||[],mia=(c.manos||{})[yo]||[],juega=op.includes("carta"),E=c.eqs||{},miEq=E[yo];
         const nom=pid=>((c.jug||[]).find(j=>j.pid===pid)||{}).n||"",turnoN=nom(c.turno),compa=(c.jug||[]).find(j=>j.pid!==yo&&E[j.pid]===miEq);
         let est;
-        if(c.finMano)est="Mirá la tele 📺";
+        if(c.finMano)est=P.get("trucoSolo")==="1"?"Mirá la mesa":"Mirá la tele 📺";
         else if(c.pend&&E[c.pend.por]!==miEq)est='<b style="color:#ff6b6b">'+esc(nom(c.pend.por))+(c.N>2?' les cantó ':' te cantó ')+esc(c.pend.canto)+'</b>'+(c.N>2&&!op.length?'<br><small>Contesta tu compañero</small>':'');
         else if(c.pend)est=(c.pend.por===yo?"":esc(nom(c.pend.por))+" cantó "+esc(c.pend.canto)+". ")+"Esperando la respuesta…";
         else if(op.includes("flor"))est='<b style="color:#ff9f43">🌸 Tenés flor: cantala</b>';
@@ -4040,7 +4040,7 @@
         b.dataset.nueva="1";b.textContent="🔄 Versión nueva (v"+n+"): tocá para actualizar";b.style.cssText+=";font-size:16px;color:#1a0f2c;background:#f5b301;border-color:#f5b301;opacity:1;padding:8px 14px";}}catch(e){}};
     setTimeout(mirar,8000);setInterval(mirar,45000);
   }
-  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;g.pintar(mesa);control.pintar(g.cel(),"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
+  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(g.cel(),"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
   const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();versionTele();};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 })();
