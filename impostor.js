@@ -126,6 +126,7 @@ const Impostor=(()=>{
     q("impNo").onclick=()=>fin(true,i);q("impSi").onclick=()=>fin(false,i,true);
   }
   function fin(ganaronCiviles,votado,adivino){
+    window.GYAAds?.complete("impostor",ronda);
     const imps=ronda.impostores.map(nombre);
     if(ganaronCiviles){for(let i=0;i<cant;i++)if(!ronda.impostores.includes(i))puntos[nombre(i)]=(puntos[nombre(i)]||0)+1;}
     else imps.forEach(n=>puntos[n]=(puntos[n]||0)+2);
