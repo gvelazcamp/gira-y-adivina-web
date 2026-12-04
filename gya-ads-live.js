@@ -78,7 +78,29 @@ async function show(kind){
   catch(_){return false;}
   finally{busy=false;try{if(music&&typeof sincronizarMusica==="function")sincronizarMusica();}catch(_){}}
 }
+function pruebaGonzalo(game){
+  const marker="gya_ads_prueba_gonzalo_palabra_20261204_v1";
+  if(game!=="palabra-secreta"||document.hidden||!noTV())return false;
+  try{if(typeof esGonzalo!=="function"||!esGonzalo()||localStorage.getItem(marker))return false;}catch(_){return false;}
+  const aviso=msg=>{try{if(typeof mostrarToast==="function")mostrarToast("📺",msg);else alert(msg);}catch(_){}};
+  if(!eligible()){aviso("Prueba AdMob: tu perfil tiene la publicidad desactivada.");return true;}
+  if(!ready()){aviso("Prueba AdMob: Android no conectó el puente de anuncios.");return true;}
+  if(queued)return true;
+  try{localStorage.setItem(marker,"solicitado");}catch(_){return true;}
+  queued=true;
+  queueMicrotask(async()=>{
+    queued=false;
+    if(!ready()){aviso("Prueba AdMob: el puente dejó de estar disponible.");try{localStorage.removeItem(marker);}catch(_){}return;}
+    aviso("Prueba AdMob: solicitando anuncio a Android…");
+    const shown=await show("interstitial");
+    try{localStorage.setItem(marker,shown?"mostrado":"sin_anuncio");}catch(_){}
+    if(shown){state.count=0;state.last=Date.now();save();}
+    aviso(shown?"Prueba AdMob: Android confirmó el anuncio.":"Prueba AdMob: Android no confirmó un anuncio.");
+  });
+  return true;
+}
 function complete(game,key){
+  if(pruebaGonzalo(game))return true;
   if(!ready()||document.hidden||!game)return false;
   const now=Date.now();
   if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
