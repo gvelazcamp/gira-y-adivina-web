@@ -224,6 +224,7 @@ const AhorcadoRioplatense=(()=>{
   };
   const OPCIONES_AMIGO=[["👥 Con un amigo · Por turnos",()=>iniciarDuelo("turnos")],["👥 Con un amigo · Carrera",()=>iniciarDuelo("carrera")]];
   function terminar(){
+    if(!duelo)window.GYAAds?.complete("ahorcado-rioplatense");
     if(duelo){
       datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
       const valor=turnos?ganadas[yo]:puntos;
