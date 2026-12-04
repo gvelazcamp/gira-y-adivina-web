@@ -25,6 +25,10 @@ python3 -m http.server
 
 then open `index.html` in a browser. Verify UI changes manually (or with Playwright) in a real browser — there is no automated test suite to run.
 
+## Revisión web visible para Gonzalo (04/12/2026)
+
+En cada publicación de un cambio funcional o visual, actualizar en `index.html` los metadatos `gya-web-release` (identificador único, fecha/hora y revisión) y `gya-web-change` (descripción breve, concreta del cambio), además de incrementar `CACHE_NAME` en `sw.js` y las versiones de recursos modificados. El indicador amarillo privado muestra la revisión realmente cargada y la compara con la publicada; su botón permite consultar la red y aplicar la actualización desde el menú sin borrar partidas. Al informar a Gonzalo un cambio, dar el identificador y texto que debe ver, diferenciando commit guardado de despliegue verificado. No afirmar que el permiso AdMob está en producción hasta comprobar el archivo público.
+
 ## Service worker (`sw.js`)
 
 Split strategy, not uniformly network-first anymore:
