@@ -295,7 +295,7 @@ public final class AdTestActivity extends Activity {
   if(rewarded){
    RewardedAd.load(this,REWARD,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
     @Override public void onAdLoaded(RewardedAd ad){
-     if(!active()||!consent.canRequestAds()){done("No disponible");return;}
+     if(!active()||!consent.canRequestAds()||bridgeId==null||!bridgeId.equals(pendingId)){done("No disponible");return;}
      final boolean[] earned={false};
      ad.setFullScreenContentCallback(new FullScreenContentCallback(){
       @Override public void onAdDismissedFullScreenContent(){done(earned[0]?"Recompensa confirmada":"Sin recompensa");}
@@ -308,7 +308,7 @@ public final class AdTestActivity extends Activity {
   }else{
    InterstitialAd.load(this,INTER,new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
     @Override public void onAdLoaded(InterstitialAd ad){
-     if(!active()||!consent.canRequestAds()){done("No disponible");return;}
+     if(!active()||!consent.canRequestAds()||bridgeId==null||!bridgeId.equals(pendingId)){done("No disponible");return;}
      ad.setFullScreenContentCallback(new FullScreenContentCallback(){
       @Override public void onAdDismissedFullScreenContent(){bridgeEarned=true;done("Anuncio cerrado");}
       @Override public void onAdFailedToShowFullScreenContent(AdError e){done("No se pudo mostrar");}
