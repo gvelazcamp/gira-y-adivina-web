@@ -286,7 +286,7 @@
   if(!esTele&&!esCel&&P.get("tvhost")==="1"&&P.get("avisar"))avisarRuleta(String(P.get("avisar")).toUpperCase());
   if(P.get("trucoSolo")!=="1"&&!esTele&&!esCel){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",prepararBotonCast);else prepararBotonCast();return;}
   silenciarApp();
-  document.documentElement.classList.add("tele-modo");
+  if(P.get("trucoSolo")!=="1")document.documentElement.classList.add("tele-modo");
 
   /* =====================================================================
      TELE (anfitrión): tiene el estado y lo manda a los celulares.
