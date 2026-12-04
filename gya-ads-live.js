@@ -11,8 +11,12 @@ function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.
   session=x.session;
  }
  function receive(event){
-  if(event.origin!==origin||event.source!=null||!eligible()||port)return;
-  const p=event.ports?.[0];if(!p)return;
+  if(event.origin!==origin||event.source!=null||!eligible())return;
+  const p=event.ports?.[0];if(!p||p===port)return;
+  // 04/12/2026: Android abre un canal NUEVO en cada navegación (también pushState/replaceState del juego).
+  // Chrome deja muerto el puerto anterior: si nos quedábamos con el primero, el hello nuevo nunca llegaba
+  // y el puente quedaba "no conectado". Siempre se usa el último puerto verificado.
+  if(port){settle(false);try{port.close();}catch(_){}port=null;session=null;}
   // Chromium transfers the MessagePort in an EMPTY window message.
   // Subsequent application messages arrive over that port, not the window.
   port=p;
