@@ -164,7 +164,7 @@ const Bomba=(()=>{
     }catch(e){}
   }
   function boom(){
-    jugando=false;clearTimeout(tic);pararVoz();rondas++;guardar();
+    jugando=false;clearTimeout(tic);pararVoz();rondas++;guardar();window.GYAAds?.complete("bomba");
     explosion();if(typeof vibrar==="function")vibrar([400,80,300]);
     raiz.innerHTML=`<div class="qns-pantalla bb-boom" id="bbBoom"><div class="mg-panel bb-panel">
       <div class="bb-boom-arte">${img("boom","bb-boom-img")}${img("perdedor","bb-perdedor")}</div><h3 class="bb-boom-t">¡BOOM!</h3>
