@@ -1125,7 +1125,7 @@
   const trImg=c=>TR_DIR+"cartas/"+(c?c.p+c.v:"dorso")+".webp";
   /* Personajes sentados (04/12/2026): cada jugador elige uno en el celular; pj/<id>-1 de espaldas (asiento de acá),
      -2 de frente (asiento de enfrente), -3 mirando a la derecha (asiento izquierdo), -4 mirando a la izquierda. */
-  const TR_PJ=[{id:"ramon",n:"Don Ramón"},{id:"pibe",n:"El Pibe"},{id:"tano",n:"El Tano"},{id:"doctor",n:"El Doctor"},{id:"rosa",n:"Doña Rosa"}];
+  const TR_PJ=[{id:"ramon",n:"Don Ramón"},{id:"pibe",n:"El Pibe"},{id:"tano",n:"El Tano"},{id:"doctor",n:"El Doctor"},{id:"rosa",n:"Doña Rosa"},{id:"flaca",n:"La Flaca"},{id:"colorada",n:"La Colorada"},{id:"profe",n:"La Profe"}];
   const trPjImg=(id,k)=>TR_DIR+"pj/"+id+"-"+k+".webp";
   const TR_TXT={envido:"Envido",real:"Real envido",falta:"Falta envido",truco:"Truco",retruco:"Retruco",vale4:"Vale cuatro",quiero:"Quiero",noquiero:"No quiero",mazo:"Me voy al mazo"};
   const TR_SUBE={1:"truco",2:"retruco",3:"vale4"};
@@ -1154,7 +1154,7 @@
     const esCPU=i=>jug[i]&&jug[i].pid==="cpu";
     const elegido={};
     function pjLibre(no){const f=TR_PJ.find(p=>!no.includes(p.id));return(f||TR_PJ[0]).id;}
-    function start(m){const lista=T.jug.slice(0,2);if(!lista.length)return;token++;meta=m===15?15:30;
+    function start(m){const lista=T.jug.slice(0,2);if(!lista.length)return;token++;meta=m===20?40:30;
       jug=lista.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12)}));
       if(jug.length===1)jug.push({pid:"cpu",n:"Don Ramón"});
       jug.forEach((j,i)=>{const usados=jug.slice(0,i).map(x=>x.pj);let e=j.pid==="cpu"?(usados.includes("ramon")?pjLibre(usados):"ramon"):elegido[j.pid];
@@ -1185,7 +1185,8 @@
       if(puedeEnvido(i))o.push("envido","real","falta");
       if(truco.nivel<4&&(truco.puede===-1||truco.puede===i))o.push(TR_SUBE[truco.nivel]);
       o.push("mazo");return o;}
-    const valorEnv=c=>c==="envido"?2:c==="real"?3:Math.max(1,meta-Math.max(...pts));
+    /* falta envido: si el que va ganando está en las malas, gana el partido; si está en las buenas, lo que le falta */
+    const valorEnv=(c,g)=>c==="envido"?2:c==="real"?3:Math.max(...pts)<meta/2&&g!==undefined?meta-pts[g]:Math.max(1,meta-Math.max(...pts));
     function resolverFlor(){if(florRes)return;florRes=true;
       const a=florV[0],b=florV[1];if(!a&&!b)return;
       if(a&&b){const g=a>b?0:b>a?1:mano;avisar("¡Flor contra flor!",jug[0].n+" "+a+" · "+jug[1].n+" "+b+" → +6 para "+jug[g].n,g,"#ff9f43");sumar(g,6);}
@@ -1218,7 +1219,7 @@
       act();}
     function responder(i,r){const p=pend;if(!p)return;
       if(p.tipo==="envido"){envidoHecho=true;pend=trucoPend;trucoPend=null;
-        if(r==="quiero"){const pts2=p.cadena.reduce((s,c)=>s+valorEnv(c),0),g=envV[0]>envV[1]?0:envV[1]>envV[0]?1:mano;
+        if(r==="quiero"){const g=envV[0]>envV[1]?0:envV[1]>envV[0]?1:mano,pts2=p.cadena.reduce((s,c)=>s+valorEnv(c,g),0);
           avisar("Envido: gana "+jug[g].n,jug[0].n+" "+envV[0]+" · "+jug[1].n+" "+envV[1]+" → +"+pts2,g);sumar(g,pts2);}
         else{const pts2=Math.max(1,p.cadena.slice(0,-1).reduce((s,c)=>s+valorEnv(c),0));avisar("No quiero",jug[p.por].n+" se lleva "+pts2,i,"#c8d6e5");sumar(p.por,pts2);}
         if(fase!=="juego")finMano=true;act();return;}
@@ -1275,11 +1276,16 @@
         h+='</div>';}
       const caja=(x,y,w,inner,borde)=>'<div style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;background:#120a05dd;border:.25vw solid '+(borde||"#c9a25a")+';border-radius:1.2vw;padding:.8vw 1vw;text-align:center;box-shadow:0 .5vw 1.5vw #000a">'+inner+'</div>';
       if(fase==="config"){
-        h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#0008"><div style="text-align:center;text-shadow:0 .3vw 1vw #000;max-width:80vw"><h1 style="font-size:6vw;color:#ffda42;margin:0">🃏 Truco uruguayo</h1><p style="font-size:2.3vw;margin:.6em 0">Muestra, piezas, flor, envido y truco. Cada uno ve sus cartas en el celular.</p><p style="font-size:1.8vw">Juegan los 2 primeros de la sala. Si estás solo, jugás contra Don Ramón 🧉. El del mando elige a 15 o a 30.</p></div></div>';}
+        h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#0008"><div style="text-align:center;text-shadow:0 .3vw 1vw #000;max-width:80vw"><h1 style="font-size:6vw;color:#ffda42;margin:0">🃏 Truco uruguayo</h1><p style="font-size:2.3vw;margin:.6em 0">Muestra, piezas, flor, envido y truco. Cada uno ve sus cartas en el celular.</p><p style="font-size:1.8vw">Juegan los 2 primeros de la sala. Si estás solo, jugás contra Don Ramón 🧉. El del mando elige 15 malas y 15 buenas, o 20 y 20. Los puntos se anotan con porotos.</p></div></div>';}
       else{
         const me=jug.length===2;
         /* marcador */
-        h+=caja(36,1.5,28,'<div style="font-size:1.3vw;opacity:.8">A '+meta+' puntos</div><div style="font-size:2.6vw;font-weight:900;white-space:nowrap">'+esc(jug[0].n)+' <span style="color:#ffda42">'+pts[0]+'</span> · <span style="color:#ffda42">'+pts[1]+'</span> '+esc(jug[1].n)+'</div>');
+        /* porotos: de a 5 juntitos; al entrar en las buenas, un poroto negro grande y sigue la cuenta */
+        const mitad=meta/2,poroto=n=>'<i style="display:inline-block;width:1.25vw;height:1.65vw;margin:0 -.1vw;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fffaf0,#efe0bd 45%,#b89462);box-shadow:inset -.1vw -.12vw .2vw #7a5a3299,0 .12vw .18vw #0009;transform:rotate('+((n*37)%40-20)+'deg)"></i>',
+          negro='<i style="display:inline-block;width:1.7vw;height:2.3vw;margin:0 .5vw;border-radius:50%;background:radial-gradient(circle at 35% 28%,#777,#222 50%,#000);box-shadow:0 .12vw .25vw #000c;vertical-align:middle"></i>',
+          grupos=(a,b)=>{let o="";for(let k=a;k<b;k+=5){o+='<span style="display:inline-flex;margin-right:.55vw;vertical-align:middle">';for(let q=k;q<Math.min(b,k+5);q++)o+=poroto(q);o+='</span>';}return o;},
+          fila=i=>{const p=pts[i];return'<div style="display:flex;align-items:center;gap:.6vw;height:2.6vw;margin:.25vw 0"><b style="width:8.5vw;text-align:right;font-size:1.6vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(jug[i].n)+'</b><b style="width:3.4vw;text-align:center;font-size:2.2vw;color:#ffda42">'+p+'</b><span style="display:inline-flex;align-items:center;min-width:36vw">'+grupos(0,Math.min(p,mitad))+(p>=mitad?negro+grupos(mitad,p):"")+'</span><span style="font-size:1.05vw;opacity:.85;width:4.5vw">'+(p>=mitad?"buenas":"malas")+'</span></div>';};
+        h+='<div style="position:absolute;left:50%;top:1.2%;transform:translateX(-50%);background:#120a05e6;border:.25vw solid #c9a25a;border-radius:1.2vw;padding:.5vw 1.2vw;box-shadow:0 .5vw 1.5vw #000a"><div style="font-size:1.1vw;opacity:.8;text-align:center">'+mitad+' malas y '+mitad+' buenas</div>'+fila(0)+fila(1)+'</div>';
         /* jugadores */
         [0,1].forEach(i=>{const x=i?62:2,y=i?38:80,act2=!finMano&&fase==="juego"&&((pend&&pend.por!==i)||(!pend&&turno===i));
           h+=caja(x,y,20,'<div style="font-size:2vw;font-weight:900">'+esc(jug[i].n)+(mano===i?' <span style="font-size:1.1vw;background:#ffda42;color:#000;border-radius:.6vw;padding:.1vw .5vw;vertical-align:middle">MANO</span>':'')+'</div>'+(act2?'<div style="font-size:1.3vw;color:#ffe14d;margin-top:.3vw">'+(pend?"Tiene que responder…":"Le toca jugar")+'</div>':''),act2?"#ffe14d":"#c9a25a");});
@@ -1304,7 +1310,7 @@
     function parar(){view="";}
     function pintar(c,cab,mando,tomar){
       const yoJ=(c.jug||[]).find(j=>j.pid===yo),menuB=mando?'<button type="button" class="tl-boton tl-chico" data-tr-menu>⟵ Menú</button>':"";
-      const marca='<p style="font-weight:800">'+(c.jug||[]).map((j,i)=>esc(j.n)+" "+c.pts[i]).join(" – ")+' <small style="opacity:.7">(a '+c.meta+')</small></p>';
+      const marca='<p style="font-weight:800">'+(c.jug||[]).map((j,i)=>esc(j.n)+" "+c.pts[i]).join(" – ")+' <small style="opacity:.7">('+(c.meta/2)+' y '+(c.meta/2)+')</small></p>';
       let h;const key=JSON.stringify([c,mando]);
       if(key===view&&raiz.querySelector("[data-tr-cel]"))return;view=key;
       if(c.fase!=="juego"){
@@ -1313,7 +1319,7 @@
         const elegir='<p style="font-weight:800;margin-bottom:4px">Elegí tu personaje</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">'+TR_PJ.map(p=>{
           const de=Object.entries(pjs).find(([k,x])=>k!==yo&&x.id===p.id),bloq=de&&TR_PJ.length>=2;
           return'<button type="button" data-tr-pj="'+p.id+'" '+(bloq?"disabled":"")+' style="padding:4px 2px;border-radius:12px;border:3px solid '+(mio===p.id?"#ffda42":"#ffffff22")+';background:'+(mio===p.id?"#3a2a08":"#0004")+';color:#fff;opacity:'+(bloq?.45:1)+'"><img src="'+trPjImg(p.id,2)+'" style="width:100%;height:70px;object-fit:contain;display:block"><span style="font-size:11px;font-weight:800;display:block;line-height:1.1">'+esc(p.n)+'</span>'+(bloq?'<span style="font-size:10px;display:block">'+esc(de[1].n)+'</span>':"")+'</button>';}).join("")+'</div>';
-        h=mando?'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.</p><button type="button" class="tl-boton tl-oro" data-tr-start="30">Jugar a 30</button><button type="button" class="tl-boton" data-tr-start="15">Jugar a 15 (rápido)</button>'+menuB
+        h=mando?'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.</p><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button>'+menuB
           :'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
       }else if(!yoJ){h='<h2>🃏 Truco</h2>'+marca+'<p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;}
       else{
