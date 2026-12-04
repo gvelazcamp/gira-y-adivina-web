@@ -64,7 +64,7 @@ const QueNumeroSoy=(()=>{
   function iniciar(){
     clearTimeout(cuenta);clearInterval(tic);limpiarToque();pendiente=false;herramientasAbiertas=false;micro?.salir();motor?.fin();fijar(false);
     const T={mando:PID,jug:nombres.map(n=>({pid:PID,n}))};
-    motor=NumeroVoz.crearTele(T,pintar,{SND:sonido,local:true,podioTele(){rondas++;guardar();}});
+    motor=NumeroVoz.crearTele(T,pintar,{SND:sonido,local:true,podioTele(){rondas++;guardar();window.GYAAds?.complete("que-numero-soy");}});
     micro=NumeroVoz.crearCel(controles,PID,enviar,{local:true});pintar();
     let antes=performance.now();tic=setInterval(()=>{const ahora=performance.now();motor?.tic(ahora-antes);antes=ahora;},200);
   }
