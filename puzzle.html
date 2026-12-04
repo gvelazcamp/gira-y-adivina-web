@@ -214,7 +214,7 @@ body.tv-puzzle #win p{grid-column:2;grid-row:4;align-self:start;font-size:clamp(
 #tvPuzzleCursor{display:none;position:fixed;left:0;top:0;width:3vw;height:3vw;min-width:30px;min-height:30px;transform:translate(-50%,-50%);border:4px solid #F5B301;border-radius:50%;box-shadow:0 0 0 3px #160B24,0 0 18px #F5B301;z-index:40;pointer-events:none}
 #tvPuzzleCursor.on{display:block}#tvPuzzleCursor.agarrando{background:#F5B30199;border-color:#fff}
 </style>
-</head>
+<script src="gya-ads-live.js?v=1"></script></head>
 <body>
 <header>
   <button id="volver" type="button" aria-label="Volver">‹</button>
@@ -545,7 +545,7 @@ function snap(g){let j=false,n;while((n=joinPass(g))){g=n;j=true}
 function updateStats(){const N=pieces.length,pct=N>1?Math.round((N-groups.length)/(N-1)*100):0;$('#stats').textContent=(coop?'👥 '+coop.sala+' · ':'')+`${fmt(elapsed)} · ${pct}% · ${N} piezas`;$('#bar').style.width=pct+'%';pintarGente();tvEstado()}
 function startTimer(){if(!timerOn&&!won){timerOn=true;started=performance.now()-elapsed}hideHint()}
 function hideHint(){if(!hideHint.d){hideHint.d=1;setTimeout(()=>$('#hint').classList.add('off'),2500)}}
-function win(){if(won)return;won=true;timerOn=false;anotarHecho();try{musica.pause()}catch(_){}drag=null;pendientes=[];
+function win(){if(won)return;won=true;try{if(window.parent!==window&&!new URLSearchParams(location.search).has('tv'))window.parent.GYAAds?.complete('puzzle');else window.GYAAds?.complete('puzzle');}catch(_){}timerOn=false;anotarHecho();try{musica.pause()}catch(_){}drag=null;pendientes=[];
   for(const p of pieces){p.x=p.col*S+S/2;p.y=p.row*S+S/2;p.r=0}for(const g of groups){g.locked=true;g.anim=0}dirty=true;
   if(!coop)try{localStorage.removeItem(KEY)}catch(_){}
   if(coop){coop.fin=true;guardarSala(true);toast('🎉 ¡Lo terminaron juntos!',3500)}
@@ -1072,7 +1072,7 @@ const P3D=(()=>{
     else{msg('Esa no va ahí 😅 Probá en otro hueco',1300);son(200,.12,.05)}
     drag=null};
   cv.addEventListener('pointerup',soltar);cv.addEventListener('pointercancel',soltar);
-  function terminar(){listo=true;try{localStorage.removeItem(D.clave);const d=JSON.parse(localStorage.getItem('gya_puzzle')||'{}');const h=new Set(Array.isArray(d.hechos)?d.hechos:[]);h.add('p3d:'+est);d.hechos=[...h];d.armados=(d.armados||0)+1;localStorage.setItem('gya_puzzle',JSON.stringify(d))}catch(_){}
+  function terminar(){listo=true;try{if(window.parent!==window&&!new URLSearchParams(location.search).has('tv'))window.parent.GYAAds?.complete('puzzle-3d');else window.GYAAds?.complete('puzzle-3d');}catch(_){}try{localStorage.removeItem(D.clave);const d=JSON.parse(localStorage.getItem('gya_puzzle')||'{}');const h=new Set(Array.isArray(d.hechos)?d.hechos:[]);h.add('p3d:'+est);d.hechos=[...h];d.armados=(d.armados||0)+1;localStorage.setItem('gya_puzzle',JSON.stringify(d))}catch(_){}
     sound('win');setTimeout(()=>{$('#p3FinTit').textContent=`🏆 ¡${D.n} armado!`;$('#p3FinImg').src=D.img;$('#p3Fin').classList.remove('hide');confetti()},900)}
   /* Las piezas de cada estadio se arman una sola vez */
   function base(){if(D._base)return D._base;let ps;
