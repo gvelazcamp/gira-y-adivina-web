@@ -204,12 +204,12 @@ window.AhoraCaigo=(()=>{
       caido.querySelector(".ac-nombre").textContent="Cayó";
       caido.setAttribute("aria-label",pierde==="yo"?nombre+" cayó":"Participante "+(rival+1)+" cayó");
       if(pierde==="yo"){
-        fase="fin";estado.textContent="¡Caíste! Llegaste a eliminar "+(10-vivos.size)+" de 10 rivales.";
+        fase="fin";window.GYAAds?.complete("ahora-caigo");estado.textContent="¡Caíste! Llegaste a eliminar "+(10-vivos.size)+" de 10 rivales.";
         mostrarResultado({titulo:"¡Caíste!",resumen:"Se agotaron los "+(duracion/1000)+" segundos. Podés volver a intentarlo.",tipo:"derrota"});
       }else{
         vivos.delete(rival);
         estado.textContent=vivos.size?"¡Ganaste el duelo! Quedan "+vivos.size+" rivales.":"¡Ganaste! Eliminaste a los diez rivales.";
-        fase=vivos.size?"listo":"fin";
+        fase=vivos.size?"listo":"fin";if(fase==="fin")window.GYAAds?.complete("ahora-caigo");
         mostrarResultado({titulo:vivos.size?"¡Ganaste el duelo!":"¡Ganaste la partida!",resumen:vivos.size?"El participante "+(rival+1)+" se quedó sin tiempo. Quedan "+vivos.size+" rivales.":"¡Eliminaste a los diez rivales y quedaste en pie!"});
       }
     }
