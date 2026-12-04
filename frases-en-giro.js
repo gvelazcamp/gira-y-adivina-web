@@ -162,7 +162,7 @@ const FrasesEnGiro=(()=>{
   }
   function terminar(gano,motivo){
     if(!jugando)return;
-    jugando=false;girando=false;token++;clearTimeout(giroTimer);raiz.querySelector("#fgBanco").classList.remove("gira");
+    jugando=false;if(!duelo)window.GYAAds?.complete('frases-en-giro');girando=false;token++;clearTimeout(giroTimer);raiz.querySelector("#fgBanco").classList.remove("gira");
     const puntosPerdidos=gano?0:puntos;
     if(gano){
       racha++;puntos+=FRASES_GIRO_CONFIG.puntosBase+Math.ceil(tiempoMs/1000)*FRASES_GIRO_CONFIG.puntosPorSegundo+racha*FRASES_GIRO_CONFIG.puntosPorRacha;
