@@ -1122,7 +1122,7 @@
      es pieza, el 12 toma su lugar), matas, flor obligatoria, envido / real envido / falta envido, truco / retruco /
      vale cuatro, irse al mazo. Arte de ChatGPT en assets/truco-tv/ (cartas armadas con PIL). */
   const TR_DIR="assets/truco-tv/",TR_PALOS=["espada","basto","oro","copa"],TR_VAL=[1,2,3,4,5,6,7,10,11,12];
-  const trImg=c=>TR_DIR+"cartas/"+(c?c.p+c.v:"dorso")+".webp?v=2";
+  const trImg=c=>TR_DIR+"cartas/"+(c?c.p+c.v:"dorso")+".webp?v=3";
   /* Personajes sentados (04/12/2026): cada jugador elige uno en el celular; pj/<id>-1 de espaldas (asiento de acá),
      -2 de frente (asiento de enfrente), -3 mirando a la derecha (asiento izquierdo), -4 mirando a la izquierda. */
   const TR_PJ=[{id:"ramon",n:"Don Ramón"},{id:"pibe",n:"El Pibe"},{id:"tano",n:"El Tano"},{id:"doctor",n:"El Doctor"},{id:"rosa",n:"Doña Rosa"},{id:"flaca",n:"La Flaca"},{id:"colorada",n:"La Colorada"},{id:"profe",n:"La Profe"}];
