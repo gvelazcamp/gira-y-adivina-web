@@ -19,3 +19,7 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node tests/monetizacion-browser.cjs
+      - run: node tests/cuenta-sync.cjs
+      - run: node tests/monetizacion-billing.cjs
+      - run: node tests/mobile-ui.cjs
+      - run: node tests/sala-tv.cjs

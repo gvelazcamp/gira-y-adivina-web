@@ -30,6 +30,9 @@ const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json
   });
   await prepare();
   const button=page.locator("#svAnuncioVida");
+  await page.evaluate(()=>{meta.sinAnuncios=true;abrirPopupSinVidas();});
+  assert.equal(await button.isVisible(),false,"purchase without ads respected");
+  await page.evaluate(()=>{meta.sinAnuncios=false;abrirPopupSinVidas();});
   await button.click();
   await page.getByRole("button",{name:"Cerrar sin recompensa"}).click();
   assert.equal(await page.evaluate(()=>meta.vidas),0);

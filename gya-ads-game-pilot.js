@@ -19,7 +19,7 @@ function soloFin(){
  !$("capaSinVidas").classList.contains("ver");
 }
 let audioWasOn=false;
-const ads=window.GYAAdsController({provider,eligible:noTV,
+const ads=window.GYAAdsController({provider,eligible:()=>noTV()&&!meta.sinAnuncios,
  pause(){audioWasOn=musicaOn;silenciarTodo();},resume(){if(audioWasOn&&musicaOn)sincronizarMusica();}});
 let resultKey=null;
 const originalFin=mostrarFin;
