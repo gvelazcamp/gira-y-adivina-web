@@ -1288,7 +1288,7 @@
       if(c.sub==="corre"&&visto!==kR){visto=kR;desde=performance.now();}
       const yoJ=(c.jug||[]).find(j=>j.pid===yo),tit=R?"⏱️ Reloj Mental":"🛢️ Atrapá el Barril",menuB=mando?'<button type="button" class="tl-boton tl-chico" data-bt-menu>⟵ Menú</button>':"";
       const marca='<p style="opacity:.85">'+(c.jug||[]).map(j=>esc(j.n)+" ⭐"+j.pts).join(" · ")+'</p>';
-      const boton=(on,t)=>'<button type="button" data-bt-ya '+(on?"":"disabled")+' style="display:block;width:min(74vw,300px);aspect-ratio:1;margin:14px auto;border-radius:50%;border:8px solid '+(on?"#fff":"#ffffff40")+';background:'+(on?"radial-gradient(circle at 35% 30%,#ff8a7a,#d62d20)":"#3b2a55")+';color:#fff;font:900 44px system-ui;touch-action:manipulation;box-shadow:0 10px 0 #7a1810">'+t+'</button>';
+      const boton=(on,t)=>'<button type="button" data-bt-ya '+(on?"":"disabled")+' style="display:block;width:min(100%,300px);aspect-ratio:1;margin:14px auto;border-radius:50%;border:8px solid '+(on?"#fff":"#ffffff40")+';background:'+(on?"radial-gradient(circle at 35% 30%,#ff8a7a,#d62d20)":"#3b2a55")+';color:#fff;font:900 clamp(26px,9vw,40px) system-ui;touch-action:manipulation;box-shadow:0 10px 0 #7a1810">'+t+'</button>';
       let key=JSON.stringify([c.fase,c.sub,c.token,c.ronda,mando,c.jug,mio===kR]),h;
       if(c.fase!=="juego"||!yoJ){
         if(c.fase!=="juego")h=mando?'<h2>'+tit+'</h2>'+(c.fase==="fin"?'<p>'+(c.gana===yo?"¡Ganaste! 🏆":"¡Terminó!")+'</p>'+marca:'<p>Juegan hasta 4 de la sala. Si estás solo, contra la compu.</p>')+'<button type="button" class="tl-boton tl-oro" data-bt-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
