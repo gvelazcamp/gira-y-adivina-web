@@ -655,7 +655,7 @@ const RoscoRioplatense=(()=>{
   }
   function terminar(){
     if(fase==="fin")return;
-    if(pruebaG)pararVozG();else detenerVoz();fase="fin";actual=-1;$("#rrEntrada").blur();
+    if(pruebaG)pararVozG();else detenerVoz();fase="fin";if(!duelo&&!pruebaG)window.GYAAds?.complete("rosco-rioplatense");actual=-1;$("#rrEntrada").blur();
     const aciertos=conteo("acierto"),errores=conteo("error"),faltan=pendientes().length;
     const bonus=faltan===0&&aciertos>0?Math.max(0,Math.ceil(tiempo/1000))*ROSCO_CONFIG.bonoSegundo:0;
     const puntos=aciertos*ROSCO_CONFIG.puntosAcierto+bonus;
