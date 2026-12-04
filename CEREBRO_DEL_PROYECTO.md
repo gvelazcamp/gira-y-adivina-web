@@ -3222,3 +3222,4 @@ Fecha: 04/12/2026 — Truco v137: el 12 (rey) agrandado a la misma altura que el
 Fecha: 04/12/2026 — Truco v138: en parejas, los jugadores de los costados más cerca de la mesa y el mazo un poco a la derecha.
 Fecha: 04/12/2026 — Truco v139: mazo y muestra más chicos, a la derecha de la mesa junto al mate; cartas jugadas reacomodadas.
 Fecha: 04/12/2026 — Truco v140: voces de ElevenLabs en la tele (cantos, quiero/no quiero, flor, mazo). 4 voces rioplatenses en assets/truco-tv/voz/ (h1 Jagay: Ramón y Doctor; h2 Paul: Tano y Pibe; m1 Mirta: Rosa y Profe; m2 Julieta: Flaca y Colorada), aceleradas 1,35x. El mando elige «Con voces / Sin voces» antes de empezar.
+Fecha: 04/12/2026 — Truco v141: voz h1 (Jagay, Ramón y Doctor) acelerada a 1,7x porque era lenta; audios con ?v=2.
