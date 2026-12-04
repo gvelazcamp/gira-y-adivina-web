@@ -55,7 +55,7 @@ async function device(browser,base,options){
    await c.page.waitForTimeout(3000);assert(await c.page.locator('#cuentaCapa').isHidden(),'deferring should not reopen the choice automatically');
    await c.page.evaluate(()=>document.getElementById('capaMas').classList.add('ver'));
    await c.page.locator('#bCuenta').click();await c.page.locator('#cuentaCapa:not([hidden])').waitFor();
-   await c.page.locator('#cuentaOpciones button').filter({hasText:'Continuar la partida de mi cuenta'}).click();
+   await c.page.locator('#cuentaOpciones button').filter({hasText:'Usar la de mi cuenta (traerla acá)'}).click();
    await c.page.waitForFunction(()=>localStorage.getItem('gya_nombre')==='Meg');
    assert(await c.page.evaluate(()=>!!localStorage.getItem('gya_cuenta_respaldo_local')),'keeps backup before replacing local progress');
    const d=await browser.newContext({serviceWorkers:'block'}),off=await d.newPage();
