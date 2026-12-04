@@ -22,6 +22,7 @@ const server=http.createServer((req,res)=>{
   const dos=process.env.DOS==='1';let a;
   if(dos){a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');await a.waitForTimeout(1500);await a.locator('[data-tr-pj]').nth(4).click();await a.waitForTimeout(300);}
   await g.locator('[data-tr-pj]').nth(+(process.env.PJ||1)).click();await g.waitForTimeout(300);await shot(g,'tr-cel-elegir');
+  if(process.env.MODO==='2v2'){await g.locator('[data-tr-modo="2v2"]').click();await g.waitForTimeout(200);}
   await g.locator('[data-tr-start="15"]').click();await g.locator('[data-tr-cel]').waitFor();
   let jugadas=0,cantos=0,fotos=0,flores=0,tantos=0;const t0=Date.now();
   while(Date.now()-t0<(+process.env.MAXT||330000)){
@@ -38,7 +39,7 @@ const server=http.createServer((req,res)=>{
     await tv.waitForTimeout(300);
   }
   await g.locator('[data-tr-start]').first().waitFor({timeout:20000});await tv.waitForTimeout(500);await shot(tv,'tr-fin');
-  const h=await tv.locator('h1',{hasText:'Ganó'}).first().textContent();assert(/Ganó/.test(h),h);
+  const h=await tv.locator('h1',{hasText:'Gan'}).first().textContent();assert(/Gan(ó|aron)/.test(h),h);
   assert.deepEqual(errors,[]);console.log('ok tele-truco',h,'jugadas',jugadas,'cantos',cantos,'flores',flores,'tantos',tantos);
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
