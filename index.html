@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="gya-ads-live.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
@@ -10728,6 +10729,7 @@ function revancha(){
   if(modo==="bot"&&destino!==null)sincronizarPresenciaMapa();
 }
 function mostrarFin(tit,txt,selloImg){
+  if(!enPruebaPunteros&&!enTutorial&&!enTorneo&&!esEventoCiudad&&!esEventoFinde&&!esEntrenamientoToss&&!esEntrenamientoBonus&&!tit.startsWith("Partida abandonada")&&S&&S.fase==="fin"&&tieneVidas())window.GYAAds?.complete("principal",S);
   if(!enPruebaPunteros&&!tit.startsWith("Partida abandonada")){objSumar("partidas",1);peChequearAutoPopup();}
   $("fBoton").style.display="";
   $("capaResuelto").classList.remove("ver");
@@ -12458,68 +12460,68 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 </script>
 <script src="cuenta.js?v=8"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
-<script src="duelo-extensiones.js?v=30"></script>
+<script src="duelo-extensiones.js?v=31"></script>
 <script src="sopa-fugaz-datos.js?v=7"></script>
-<script src="sopa-fugaz.js?v=22"></script>
+<script src="sopa-fugaz.js?v=23"></script>
 <script src="rueda-de-letras-datos.js?v=4"></script>
 <script src="rueda-de-letras-diccionario.js?v=1"></script>
-<script src="rueda-de-letras.js?v=20"></script>
+<script src="rueda-de-letras.js?v=21"></script>
 <script src="palabra-secreta-datos.js?v=4"></script>
-<script src="palabra-secreta.js?v=45"></script>
+<script src="palabra-secreta.js?v=46"></script>
 <script src="rosa.js?v=24"></script>
 <link rel="stylesheet" href="palabras-cruzadas.css?v=8">
 <script src="palabras-cruzadas-datos.js?v=3"></script>
-<script src="palabras-cruzadas.js?v=18"></script>
+<script src="palabras-cruzadas.js?v=19"></script>
 <script src="frases-en-giro-datos.js?v=2"></script>
-<script src="frases-en-giro.js?v=14"></script>
-<script src="memoria-en-giro.js?v=11"></script>
+<script src="frases-en-giro.js?v=15"></script>
+<script src="memoria-en-giro.js?v=12"></script>
 <script src="rosco-rioplatense-datos.js?v=9"></script>
-<script src="rosco-rioplatense.js?v=96"></script>
+<script src="rosco-rioplatense.js?v=97"></script>
 <script src="silabario-rioplatense-datos.js?v=4"></script>
-<script src="silabario-rioplatense.js?v=22"></script>
+<script src="silabario-rioplatense.js?v=23"></script>
 <script src="cien-rioplatenses-datos.js?v=2"></script>
-<script src="cien-rioplatenses.js?v=15"></script>
+<script src="cien-rioplatenses.js?v=16"></script>
 <script src="ahorcado-rioplatense-datos.js?v=4"></script>
-<script src="ahorcado-rioplatense.js?v=18"></script>
+<script src="ahorcado-rioplatense.js?v=19"></script>
 <script src="contra-reloj-rioplatense-datos.js?v=2"></script>
 <script src="contra-reloj-rioplatense-voz.js?v=3"></script>
-<script src="contra-reloj-rioplatense-online.js?v=12"></script>
-<script src="contra-reloj-rioplatense.js?v=12"></script>
+<script src="contra-reloj-rioplatense-online.js?v=13"></script>
+<script src="contra-reloj-rioplatense.js?v=13"></script>
 <script src="moon-tap.js?v=6"></script>
-<script src="puzzle.js?v=52"></script>
+<script src="puzzle.js?v=53"></script>
 <script src="pantalla-fija.js?v=12"></script>
 <link rel="stylesheet" href="compartir-resultado.css?v=1">
 <script src="compartir-resultado.js?v=6"></script>
-<script src="que-numero-soy.js?v=13"></script>
+<script src="que-numero-soy.js?v=14"></script>
 <script src="quien-soy-datos.js?v=2"></script>
-<script src="quien-soy.js?v=12"></script>
-<script src="bomba.js?v=15"></script>
+<script src="quien-soy.js?v=13"></script>
+<script src="bomba.js?v=16"></script>
 <script src="impostor-datos.js?v=2"></script>
-<script src="impostor.js?v=9"></script>
+<script src="impostor.js?v=10"></script>
 <link rel="stylesheet" href="trato-sucio.css?v=2">
-<script src="trato-sucio.js?v=2"></script>
+<script src="trato-sucio.js?v=3"></script>
 <script src="mimica-datos.js?v=2"></script>
-<script src="mimica.js?v=10"></script>
+<script src="mimica.js?v=11"></script>
 <script src="canta-la-cancion-datos.js?v=2"></script>
-<script src="canta-la-cancion.js?v=13"></script>
+<script src="canta-la-cancion.js?v=14"></script>
 <script src="tutti-frutti-datos.js?v=35"></script>
-<script src="tutti-frutti.js?v=104"></script>
+<script src="tutti-frutti.js?v=105"></script>
 <link rel="stylesheet" href="ahora-caigo.css?v=10">
 <script src="ahora-caigo-datos.js?v=2"></script>
-<script src="ahora-caigo.js?v=16"></script>
+<script src="ahora-caigo.js?v=17"></script>
 <link rel="stylesheet" href="linea-tiempo.css?v=5">
 <script src="linea-tiempo-datos.js?v=1"></script>
-<script src="linea-tiempo.js?v=10"></script>
+<script src="linea-tiempo.js?v=11"></script>
 <link rel="stylesheet" href="gira-encaja.css?v=7">
 <script src="gira-encaja-preguntas.js?v=1"></script>
-<script src="gira-encaja.js?v=13"></script>
-<script src="extensiones.js?v=146"></script>
+<script src="gira-encaja.js?v=14"></script>
+<script src="extensiones.js?v=147"></script>
 <script src="sala-tv.js?v=2"></script>
 <link rel="stylesheet" href="tele.css?v=55">
 <link rel="stylesheet" href="numero-voz.css?v=3">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=4"></script>
-<script src="tele.js?v=144"></script>
+<script src="tele.js?v=145"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
