@@ -65,8 +65,37 @@ UI
  done
  for i in $(seq 1 100); do
   if adb logcat -d -s GYAAdSDK:I | grep -q "sample ad shown"; then
-   sleep 10
-   adb shell input keyevent KEYCODE_BACK
+   # A sample ad may ignore Android Back. Wait for its own close control.
+   # Never tap the creative, an install button, a link or arbitrary coordinates.
+   sleep 5
+   for close_try in $(seq 1 12); do
+    if grep -Fq "REPORT ['AD_ROUNDTRIP_OK']" /tmp/gya-twa-server.log; then break; fi
+    adb shell uiautomator dump /sdcard/gya-ad-ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/gya-ad-ui.xml /tmp/gya-ad-ui.xml >/dev/null 2>&1 || true
+    close_xy=$(python3 - <<'CLOSE'
+import re,xml.etree.ElementTree as E
+try:
+ for n in E.parse("/tmp/gya-ad-ui.xml").iter("node"):
+  labels=[(n.get(k) or "").strip().lower() for k in ("text","content-desc")]
+  ident=n.get("resource-id","").rsplit("/",1)[-1].lower()
+  if any(x in {"close","close ad","close advertisement","dismiss","dismiss ad","cerrar","cerrar anuncio","×","✕","✖"} for x in labels) or ident in {"close_button","ad_close_button","close_ad_button"}:
+   coords=list(map(int,re.findall(r"\d+",n.get("bounds",""))))
+   if len(coords)==4 and coords[2]>coords[0] and coords[3]>coords[1]:
+    x,y,x2,y2=coords;print((x+x2)//2,(y+y2)//2);break
+except (OSError,E.ParseError,ValueError): pass
+CLOSE
+)
+    if [[ -n "$close_xy" ]]; then
+     echo "Closing official sample ad via explicitly identified close control"
+     adb shell input tap $close_xy
+     sleep 2
+    else
+     echo "Sample ad close control not yet accessible"
+     sleep 2
+    fi
+    if adb logcat -d -s GYAAdSDK:I | grep -q 'finished '; then break; fi
+   done
+   if ! adb logcat -d -s GYAAdSDK:I | grep -q 'finished '; then adb shell input keyevent KEYCODE_BACK; fi
    break
   fi
   if grep -Fq "REPORT ['AD_ROUNDTRIP_FAIL']" /tmp/gya-twa-server.log; then break; fi
@@ -86,6 +115,7 @@ fi
 cat /tmp/gya-twa-server.log
 adb logcat -d -s GYA_TWA_TEST GYAAds GYAAdSDK ActivityTaskManager AndroidRuntime chromium TwaLauncher OriginVerifier cr_OriginVerifier cr_ChromeOriginVerifier > /tmp/gya-twa-android.log || true
 cat /tmp/gya-twa-android.log
+if [[ -f /tmp/gya-ad-ui.xml ]]; then cat /tmp/gya-ad-ui.xml; fi
 adb shell screencap -p /sdcard/twa-check.png
 adb pull /sdcard/twa-check.png /tmp/twa-check.png || true
 test "$ok" -eq 1
