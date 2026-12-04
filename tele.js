@@ -1152,6 +1152,7 @@
     /* 1 contra 1 o en parejas (2 contra 2, pedido de Gonzalo 04/12/2026). Asientos: 0 de espaldas (acá), 1 a la
        derecha, 2 de frente (enfrente), 3 a la izquierda; se juega en ese orden (a la derecha). Parejas: 0 y 2
        contra 1 y 3. Si faltan jugadores, completa la compu. pts/bazas/truco.puede son por pareja (eq). */
+    let ultimaCarta=null; const solo=P.get("trucoSolo")==="1";
     let fase="config",token=0,jug=[],N=2,meta=30,pts=[0,0],mano=0,manos=[],mesa=[],lider=[],bazas=[],turno=0,muestra=null,R=null;
     let truco={nivel:1,puede:-1},pend=null,trucoPend=null,envidoHecho=false,envV=[],florV=[],florDicha=[];
     let voces=true,anuncio=null,resumen=null,finMano=false,ganador=-1,cpuOcupado=false,dead=false,numMano=0,tim=[];
@@ -1172,7 +1173,7 @@
       pts=[0,0];ganador=-1;mano=Math.floor(Math.random()*N);numMano=0;fase="juego";
       [...TR_PALOS.flatMap(p=>TR_VAL.map(v=>trImg({p,v}))),trImg(null),TR_DIR+"boliche.webp",TR_DIR+"mesa-sola.webp",...jug.flatMap(j=>[1,2,3,4].map(k=>trPjImg(j.pj,k)))].forEach(s=>{const o=new Image();o.src=s;});
       nuevaMano();}
-    function nuevaMano(){
+    function nuevaMano(){ultimaCarta=null;
       const mz=TR_PALOS.flatMap(p=>TR_VAL.map(v=>({p,v})));
       for(let i=mz.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[mz[i],mz[k]]=[mz[k],mz[i]];}
       mano=(mano+1)%N;numMano++;manos=jug.map((j,i)=>[mz[i],mz[i+N],mz[i+2*N]]);muestra=mz[3*N];R=trReglas(muestra);
@@ -1214,7 +1215,7 @@
       finMano=true;sumar(g,p);resumen={g,p,motivo};
       SND[jug.some((j,i)=>eq(i)===g&&!j.cpu)?"ok":"mal"]();act();if(fase==="juego")later(nuevaMano,4200);}
     function jugarCarta(i,idx){const c=manos[i][idx];if(!c)return;manos[i].splice(idx,1);const b=bazas.length;
-      if(!mesa.some(x=>x.length>b))lider[b]=i;mesa[i].push(c);SND.tic();
+      if(!mesa.some(x=>x.length>b))lider[b]=i;mesa[i].push(c);ultimaCarta={n:jug[i].n,c};SND.tic();
       if(mesa.every(x=>x.length>b)){
         let top=-1,quien=-1;for(let s=0;s<N;s++){const k=(lider[b]+s)%N,f=R.fuerza(mesa[k][b]);if(f>top){top=f;quien=k;}}
         const eqs=new Set(jug.map((j,k)=>k).filter(k=>R.fuerza(mesa[k][b])===top).map(eq)),w=eqs.size>1?-1:eq(quien);bazas.push(w);
@@ -1307,8 +1308,8 @@
         const A=ASIENTO[N]||ASIENTO[2];
         jug.forEach((j,i)=>{const a=A[i];h+=pjE(j.pj,a.k,a.cx,a.by,a.h,a.z);});
         h+='<img src="'+TR_DIR+'mesa-sola.webp" style="position:absolute;left:'+v(640)+';top:'+v(578)+';width:'+v(640)+';height:'+v(472)+';z-index:2;filter:drop-shadow(0 1vw 1.4vw #0009)">';
-        const W=N>2?76:88,cm=(c,x,y,rot,extra)=>'<img src="'+trImg(c)+'" style="position:absolute;left:'+v(x)+';top:'+v(y)+';width:'+v(W)+';transform:rotate('+(rot||0)+'deg);border-radius:'+v(8)+';box-shadow:0 '+v(8)+' '+v(18)+' #000a;z-index:4;'+(extra||"")+'">';
-        const MW=50;
+        const W=solo?125:(N>2?76:88),cm=(c,x,y,rot,extra)=>'<img src="'+trImg(c)+'" style="position:absolute;left:'+v(x)+';top:'+v(y)+';width:'+v(W)+';transform:rotate('+(rot||0)+'deg);border-radius:'+v(8)+';box-shadow:0 '+v(8)+' '+v(18)+' #000a;z-index:4;'+(extra||"")+'">';
+        const MW=solo?80:50;
         h+=cm(muestra,1124,712,90,"width:"+v(MW)+";border:"+v(3)+" solid #ffda42")+cm(null,1192,698,-6,"width:"+v(MW)+";box-shadow:"+v(2)+" "+v(2)+" 0 #e8dcc0,"+v(4)+" "+v(4)+" 0 #c9b98f,"+v(6)+" "+v(6)+" 0 #e8dcc0,0 "+v(8)+" "+v(14)+" #000a")+'<div style="position:absolute;left:'+v(1095)+';top:'+v(780)+';width:'+v(110)+';text-align:center;font:900 '+v(19)+' system-ui;color:#ffda42;text-shadow:0 '+v(2)+' '+v(6)+' #000;z-index:5">MUESTRA</div>';
         jug.forEach((j,i)=>mesa[i].forEach((c,b)=>{const a=A[i],w=bazas[b],gris=w!==undefined&&w!==-1&&w!==eq(i);h+=cm(c,a.cx0+b*a.dx,a.cy+b*a.dy,((i*3+b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===eq(i)?"outline:"+v(5)+" solid #2ecc71;":"")+"animation:trIn .35s ease-out");}));
         h+='</div>';}
@@ -1336,7 +1337,7 @@
       h+='</div>';el.innerHTML=h;}
     function cel(){const o={},mm={},ev={},fl={},eqs={};jug.forEach((j,i)=>{o[j.pid]=opciones(i);mm[j.pid]=manos[i];ev[j.pid]=envV[i];fl[j.pid]=florV[i];eqs[j.pid]=eq(i);});
       const sala={};T.jug.forEach(j=>{if(elegido[j.pid])sala[j.pid]={id:elegido[j.pid],n:String(j.n||"").slice(0,12)};});
-      return{pantalla:"truco",fase,token,meta,pts,finMano,numMano,N,jug:jug.map(j=>({pid:j.pid,n:j.n,pj:j.pj})),eqs,eqN:[0,1].map(t=>jug.length?eqN(t):""),pjs:sala,mano:jug[mano]?jug[mano].pid:"",turno:jug[turno]?jug[turno].pid:"",muestra,
+      return{pantalla:"truco",ultimaCarta,fase,token,meta,pts,finMano,numMano,N,jug:jug.map(j=>({pid:j.pid,n:j.n,pj:j.pj})),eqs,eqN:[0,1].map(t=>jug.length?eqN(t):""),pjs:sala,mano:jug[mano]?jug[mano].pid:"",turno:jug[turno]?jug[turno].pid:"",muestra,
         bazas,truco:truco.nivel,pend:pend?{tipo:pend.tipo,por:jug[pend.por].pid,canto:pend.tipo==="truco"?TR_TXT[TR_SUBE[pend.nivel-1]]:trCad(pend),largo:pend.tipo==="truco"?0:pend.cadena.length}:null,
         op:o,manos:mm,env:ev,flor:fl,gana:fase==="fin"?ganador:-1};}
     function fin(){dead=true;tim.forEach(clearTimeout);}
@@ -1375,13 +1376,13 @@
         const fl1=c.pend&&c.pend.tipo==="flor"&&c.pend.largo===1;
         const resp=op.includes("quiero")?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+B('data-tr-resp="quiero"',fl1?"✅ Con flor quiero":"✅ Quiero","tl-oro")+B('data-tr-resp="noquiero"',fl1?"❌ Con flor me achico":"❌ No quiero")+'</div>':"";
         const tantos=op.includes("tantos")?'<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="number" inputmode="numeric" min="1" max="30" value="'+(trN||5)+'" data-tr-n style="width:64px;font-size:20px;padding:6px;border-radius:10px;border:2px solid #c9a25a;text-align:center"><button type="button" class="tl-boton" data-tr-tantos style="flex:1;padding:10px;font-size:15px;margin:0">'+(c.pend&&c.pend.tipo==="flor"?"🌸 Tantos de flor":"Tantos de envido")+'</button></div>':"";
-        h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+marca+'<span style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px">Muestra <img src="'+trImg(c.muestra)+'" style="width:42px;border-radius:4px"></span></div>'
-          +'<p>'+est+'</p>'+resp
+        h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+marca+'<span class="tr-muestra" style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px">Muestra <img src="'+trImg(c.muestra)+'" style="width:42px;border-radius:4px"></span></div>'
+          +(P.get("trucoSolo")==="1"&&c.ultimaCarta?'<div class="tr-ultima"><b>'+esc(c.ultimaCarta.n)+' tiró</b><img src="'+trImg(c.ultimaCarta.c)+'" alt="Carta jugada"></div>':"")+'<p>'+est+'</p>'+resp
           +'<p style="font-size:13px;opacity:.8">'+((c.flor||{})[yo]?"🌸 Tenés flor ("+c.flor[yo]+")":"Tu envido: "+((c.env||{})[yo]||0))+(c.truco>1?" · 🔥 vale "+c.truco:"")+(c.mano===yo?" · sos mano":"")+(compa?" · compañero: "+esc(compa.n):"")+'</p>'
           +(cantos.length?'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'+cantos.join("")+'</div>':"")+tantos
           +(op.includes("mazo")?B("data-tr-mazo","🏳️ Me voy al mazo","tl-chico"):"")+'<p style="font-size:13px;opacity:.75;margin-top:6px">Tus cartas (solo las ves vos)</p>'+cartas+menuB;
       }
-      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tr-cel>'+h+'</div>';
+      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tr-cel data-fase="'+c.fase+'">'+h+'</div>';
       const q=s=>raiz.querySelector(s),qa=s=>raiz.querySelectorAll(s);
       qa("[data-tr-pj]").forEach(b=>b.onclick=()=>enviar("tr_pj",{id:b.dataset.trPj}));
       qa("[data-tr-modo]").forEach(b=>b.onclick=()=>{trModo=b.dataset.trModo;view="";pintar(c,cab,mando,tomar);});
@@ -4040,7 +4041,7 @@
         b.dataset.nueva="1";b.textContent="🔄 Versión nueva (v"+n+"): tocá para actualizar";b.style.cssText+=";font-size:16px;color:#1a0f2c;background:#f5b301;border-color:#f5b301;opacity:1;padding:8px 14px";}}catch(e){}};
     setTimeout(mirar,8000);setInterval(mirar,45000);
   }
-  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(g.cel(),"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
+  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;const estado=g.cel();document.body.dataset.trFase=estado.fase;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(estado,"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
   const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();versionTele();};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 })();
