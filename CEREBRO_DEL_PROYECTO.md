@@ -3220,3 +3220,4 @@ Fecha: 04/12/2026 — Truco Uruguayo (Sala TV) v135: modo en parejas (2 contra 2
 Fecha: 04/12/2026 — Truco v136: figuras del 11 (caballo) y 12 (rey) agrandadas para que tengan el tamaño del 10 (cartas con ?v=2 para que lleguen a los celulares).
 Fecha: 04/12/2026 — Truco v137: el 12 (rey) agrandado a la misma altura que el 10 (cartas ?v=3).
 Fecha: 04/12/2026 — Truco v138: en parejas, los jugadores de los costados más cerca de la mesa y el mazo un poco a la derecha.
+Fecha: 04/12/2026 — Truco v139: mazo y muestra más chicos, a la derecha de la mesa junto al mate; cartas jugadas reacomodadas.

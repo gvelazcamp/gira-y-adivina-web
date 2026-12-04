@@ -1293,8 +1293,8 @@
       if(m.a==="tr_resp"&&(m.r==="quiero"||m.r==="noquiero")&&op.includes(m.r))return responder(i,m.r);
       if(m.a==="tr_mazo"&&op.includes("mazo"))return mazo(i);}
     /* Tele: escena en coordenadas 1920x1080 (1920 = 100vw). Asiento -> pose del personaje y lugar de sus cartas. */
-    const ASIENTO={2:[{k:1,cx:960,by:1335,h:700,z:3,cx0:860,cy:680,dx:104,dy:0},{k:2,cx:960,by:885,h:470,z:1,cx0:880,cy:585,dx:104,dy:0}],
-      4:[{k:1,cx:960,by:1335,h:700,z:3,cx0:930,cy:700,dx:78,dy:0},{k:4,cx:1325,by:1010,h:520,z:3,cx0:1170,cy:610,dx:0,dy:36},{k:2,cx:960,by:885,h:470,z:1,cx0:930,cy:575,dx:78,dy:0},{k:3,cx:595,by:1010,h:520,z:3,cx0:836,cy:590,dx:0,dy:36}]};
+    const ASIENTO={2:[{k:1,cx:960,by:1335,h:700,z:3,cx0:820,cy:680,dx:104,dy:0},{k:2,cx:960,by:885,h:470,z:1,cx0:840,cy:585,dx:104,dy:0}],
+      4:[{k:1,cx:960,by:1335,h:700,z:3,cx0:830,cy:690,dx:55,dy:0},{k:4,cx:1325,by:1010,h:520,z:3,cx0:1020,cy:590,dx:0,dy:36},{k:2,cx:960,by:885,h:470,z:1,cx0:830,cy:565,dx:55,dy:0},{k:3,cx:595,by:1010,h:520,z:3,cx0:740,cy:590,dx:0,dy:36}]};
     const CAJA={2:[[2,80],[62,38]],4:[[2,80],[80,46],[62,30],[2,46]]};
     function pintar(el){
       const now=performance.now();
@@ -1306,8 +1306,8 @@
         jug.forEach((j,i)=>{const a=A[i];h+=pjE(j.pj,a.k,a.cx,a.by,a.h,a.z);});
         h+='<img src="'+TR_DIR+'mesa-sola.webp" style="position:absolute;left:'+v(640)+';top:'+v(578)+';width:'+v(640)+';height:'+v(472)+';z-index:2;filter:drop-shadow(0 1vw 1.4vw #0009)">';
         const W=N>2?76:88,cm=(c,x,y,rot,extra)=>'<img src="'+trImg(c)+'" style="position:absolute;left:'+v(x)+';top:'+v(y)+';width:'+v(W)+';transform:rotate('+(rot||0)+'deg);border-radius:'+v(8)+';box-shadow:0 '+v(8)+' '+v(18)+' #000a;z-index:4;'+(extra||"")+'">';
-        const mx=N>2?700:684,my=N>2?612:618;
-        h+=cm(muestra,mx+(N>2?72:94),my+34,90,"border:"+v(4)+" solid #ffda42")+cm(null,mx,my,-4,"box-shadow:"+v(3)+" "+v(3)+" 0 #e8dcc0,"+v(6)+" "+v(6)+" 0 #c9b98f,"+v(9)+" "+v(9)+" 0 #e8dcc0,0 "+v(10)+" "+v(18)+" #000a")+'<div style="position:absolute;left:'+v(mx+16)+';top:'+v(my+174)+';width:'+v(190)+';text-align:center;font:900 '+v(26)+' system-ui;color:#ffda42;text-shadow:0 '+v(3)+' '+v(8)+' #000;z-index:5">MUESTRA</div>';
+        const MW=50;
+        h+=cm(muestra,1124,712,90,"width:"+v(MW)+";border:"+v(3)+" solid #ffda42")+cm(null,1192,698,-6,"width:"+v(MW)+";box-shadow:"+v(2)+" "+v(2)+" 0 #e8dcc0,"+v(4)+" "+v(4)+" 0 #c9b98f,"+v(6)+" "+v(6)+" 0 #e8dcc0,0 "+v(8)+" "+v(14)+" #000a")+'<div style="position:absolute;left:'+v(1095)+';top:'+v(780)+';width:'+v(110)+';text-align:center;font:900 '+v(19)+' system-ui;color:#ffda42;text-shadow:0 '+v(2)+' '+v(6)+' #000;z-index:5">MUESTRA</div>';
         jug.forEach((j,i)=>mesa[i].forEach((c,b)=>{const a=A[i],w=bazas[b],gris=w!==undefined&&w!==-1&&w!==eq(i);h+=cm(c,a.cx0+b*a.dx,a.cy+b*a.dy,((i*3+b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===eq(i)?"outline:"+v(5)+" solid #2ecc71;":"")+"animation:trIn .35s ease-out");}));
         h+='</div>';}
       const caja=(x,y,w,inner,borde)=>'<div style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;background:#120a05dd;border:.25vw solid '+(borde||"#c9a25a")+';border-radius:1.2vw;padding:.8vw 1vw;text-align:center;box-shadow:0 .5vw 1.5vw #000a">'+inner+'</div>';
