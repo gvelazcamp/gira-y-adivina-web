@@ -296,6 +296,7 @@ window.PalabrasCruzadas=(()=>{
   function verificarFinal(){
     const fin=terminado();
     if(fin){
+      window.GYAAds?.complete("palabras-cruzadas",crucigrama);
       if((!equipo||equipo.host)&&!datos.resueltos.includes(crucigrama.id)){datos.resueltos.push(crucigrama.id);datos.total++;guardar();}
       pintar();mostrarResultado();if(typeof bip==="function")bip(900,.1);
     }
