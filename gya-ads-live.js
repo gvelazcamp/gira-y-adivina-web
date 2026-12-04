@@ -63,8 +63,13 @@ function noTV(){
     return !document.body?.classList.contains("tvhost");
   }catch(_){return false;}
 }
-function eligible(prueba=false){
-  try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");return noTV()&&(!m?.sinAnuncios||(prueba===true&&typeof esGonzalo==="function"&&esGonzalo()));}catch(_){return false;}
+/* Pedido del titular: Gonzalo quiere ver anuncios normalmente hasta nuevo aviso.
+   No se modifica ni se elimina el beneficio comprado sin_publicidad. */
+function eligible(){
+  try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");
+    const gonzalo=typeof esGonzalo==="function"?esGonzalo():(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
+    return noTV()&&(!m?.sinAnuncios||gonzalo);
+  }catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};
 try{const x=JSON.parse(sessionStorage.getItem(STORE)||"null");if(x&&Number.isFinite(x.count)&&Number.isFinite(x.last)&&Number.isFinite(x.attempt))state=x;}catch(_){}
