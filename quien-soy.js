@@ -105,7 +105,7 @@ const QuienSoy=(()=>{
     const habiaJugado=jugando||resultados.length;jugando=false;PantallaFija.desactivar();
     if(!raiz)return;
     if(!habiaJugado){inicio();return;}
-    const aciertos=resultados.filter(r=>r.ok).length;partidas++;
+    const aciertos=resultados.filter(r=>r.ok).length;partidas++;window.GYAAds?.complete("quien-soy");
     const record=aciertos>mejor;if(record)mejor=aciertos;guardar();
     raiz.innerHTML=`<div class="mg-panel qs-panel">${ico(record&&aciertos?"trofeo":"tiempo","qs-final")}<h3 class="qs-final-t">${record&&aciertos?"¡Récord!":"¡Tiempo!"}</h3>
       <div class="qs-total"><b>${aciertos}</b> acierto${aciertos===1?"":"s"}</div>
