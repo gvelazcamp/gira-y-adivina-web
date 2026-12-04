@@ -1,0 +1,58 @@
+name: Android v20 - corregir ciclo de vida TWA
+on:
+  push:
+    branches: [monetizacion-pruebas-20261203]
+    paths:
+      - 'android-v20/patch_abh.py'
+      - '.github/workflows/android-v20-twa-patched.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Obtener código original de la biblioteca
+        run: |
+          git clone --depth=1 --branch android-browser-helper-2.7.4 https://github.com/GoogleChrome/android-browser-helper.git "$RUNNER_TEMP/abh"
+          git -C "$RUNNER_TEMP/abh" rev-parse HEAD
+      - name: Generar candidato móvil y TV sin reflexión
+        run: |
+          python3 android-v20/prepare_debug.py
+          python3 android-v20/prepare_combined.py
+          python3 android-v20/patch_abh.py "$RUNNER_TEMP/abh"
+      - name: Compilar
+        working-directory: android-v20-build
+        run: gradle --no-daemon :app:assembleDebug :app:bundleDebug
+      - name: Validar y preparar descarga
+        run: |
+          mkdir -p entrega-twa
+          apk=android-v20-build/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > entrega-twa/manifiesto.txt
+          grep -q 'leanback-launchable-activity' entrega-twa/manifiesto.txt
+          grep -q "versionCode='20'" entrega-twa/manifiesto.txt
+          cp "$apk" entrega-twa/20-celular-tv-twa-DEBUG.apk
+          cp android-v20-build/app/build/outputs/bundle/debug/app-debug.aab entrega-twa/20-celular-tv-twa-DEBUG.aab
+          cp android-v20-build/patched-abh/LICENSE entrega-twa/LICENSE-ABH.txt
+          printf '%s\n' 'Compilación experimental sin reflexión. No publicar. Falta verificar canal TWA real, ads en pantalla, compras reales y actualización.' > entrega-twa/LEEME.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v20-twa-patched-DEBUG
+          path: entrega-twa/
+          if-no-files-found: error
