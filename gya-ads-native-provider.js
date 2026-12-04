@@ -1,4 +1,4 @@
-/* Experimental debug bridge only; never opens a channel without verified DAL. */
+/* Experimental debug bridge: Chrome sends a verified android-app://host/package origin, not the page HTTPS origin. Never accept null, wildcard, or a different app. */
 (function(root){
 "use strict";
 function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.randomUUID(),timeout=120000}){
@@ -30,6 +30,6 @@ function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.
 if(typeof module==="object"&&module.exports)module.exports=createNativeProvider;
 else if(location.origin==="https://girayadivina.com"&&new URLSearchParams(location.search).get("gyaAdsNativeTest")==="1"){
  const eligible=()=>window.top===window&&/Android/i.test(navigator.userAgent)&&!(/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(navigator.userAgent))&&!new URLSearchParams(location.search).has("tele")&&!/^\/tele(?:\/|$)/i.test(location.pathname);
- root.GYAAdsNativeProvider=createNativeProvider({host:root,origin:location.origin,eligible});
+ root.GYAAdsNativeProvider=createNativeProvider({host:root,origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",eligible});
 }
 })(typeof window!=="undefined"?window:globalThis);

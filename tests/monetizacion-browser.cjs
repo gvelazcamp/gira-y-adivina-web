@@ -63,7 +63,7 @@ const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json
   await p2.evaluate(()=>{
    const ch=new MessageChannel();window.testNativePort=ch.port1;window.nativeRequests=[];
    ch.port1.onmessage=e=>window.nativeRequests.push(JSON.parse(e.data));
-   window.dispatchEvent(new MessageEvent("message",{origin:location.origin,source:null,ports:[ch.port2],data:JSON.stringify({v:1,type:"gya-admob-hello",session:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"})}));
+   window.dispatchEvent(new MessageEvent("message",{origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",source:null,ports:[ch.port2],data:JSON.stringify({v:1,type:"gya-admob-hello",session:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"})}));
    document.querySelector("#splash")?.remove();document.querySelectorAll(".capa.ver").forEach(el=>el.classList.remove("ver"));
    modo="local";S=null;enTutorial=false;meta.vidas=0;meta.proxima=Date.now()+600000;meta.vidasInfinitasHasta=0;
    document.documentElement.classList.remove("tele-modo");if($("extShell"))$("extShell").hidden=true;abrirPopupSinVidas();

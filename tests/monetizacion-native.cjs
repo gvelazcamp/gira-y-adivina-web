@@ -3,12 +3,12 @@ const create=require("../gya-ads-native-provider.js");
 (async()=>{
  const events={};let eligible=true,sent=[];
  const host={addEventListener:(key,fn)=>events[key]=fn};
- const provider=create({host,origin:"https://girayadivina.com",eligible:()=>eligible,random:()=>"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",timeout:40});
+ const provider=create({host,origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",eligible:()=>eligible,random:()=>"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",timeout:40});
  const port={postMessage:m=>sent.push(JSON.parse(m)),close(){},start(){}};
  const hello=JSON.stringify({v:1,type:"gya-admob-hello",session:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"});
- events.message({origin:"https://example.com",source:null,data:hello,ports:[port]});assert.equal(provider.ready(),false);
- events.message({origin:"https://girayadivina.com",source:{},data:hello,ports:[port]});assert.equal(provider.ready(),false);
- events.message({origin:"https://girayadivina.com",source:null,data:hello,ports:[port]});assert.equal(provider.ready(),true);
+ for(const origin of ["https://example.com","https://girayadivina.com","null","android-app://girayadivina.com/other.package"]){events.message({origin,source:null,data:hello,ports:[port]});assert.equal(provider.ready(),false);}
+ events.message({origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",source:{},data:hello,ports:[port]});assert.equal(provider.ready(),false);
+ events.message({origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",source:null,data:hello,ports:[port]});assert.equal(provider.ready(),true);
  let p=provider.show("rewarded");assert.equal(await provider.show("rewarded"),false);
  const r={...sent.at(-1),type:"gya-admob-result",earned:true};
  port.onmessage({data:JSON.stringify({...r,id:"wrong"})});assert.equal(provider.ready(),false);
