@@ -540,10 +540,15 @@
     let pitch=(w[0]*xr[0]+w[1]*xr[1]+w[2]*xr[2])/n;
     /* Más firme (03/12/2026, Gonzalo: «casi ni muevo el cel y se va para todos lados»): filtro del temblor de la
        mano, zona muerta de 4°/s y menos sensible (100° de giro = ancho de la tele, 70° = alto). */
-    const f=tiroGiro.f||(tiroGiro.f={y:0,p:0});f.y+=(yaw-f.y)*.35;f.p+=(pitch-f.p)*.35;yaw=f.y;pitch=f.p;
-    const dz=v=>Math.abs(v)<2?0:v-Math.sign(v)*2;yaw=dz(yaw);pitch=dz(pitch);
-    return{dx:-yaw*dt/85,dy:-pitch*dt/60};};
-  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/85,y:.5-(d.p-c.p)/60};};
+    /* Mira «de consola» (04/12/2026, Gonzalo: «fija como un Xbox, que no se tranque»): filtro adaptivo — quieto o
+       lento filtra fuerte (la mira queda clavada, sin temblor); rápido casi no filtra (responde al instante, sin retraso).
+       Más un poco de aceleración: giros chicos = precisión fina, giros rápidos llegan lejos. */
+    const f=tiroGiro.f||(tiroGiro.f={y:0,p:0});const vel=Math.hypot(yaw,pitch),k=Math.max(.1,Math.min(.85,.1+vel/90));
+    f.y+=(yaw-f.y)*k;f.p+=(pitch-f.p)*k;yaw=f.y;pitch=f.p;
+    const dz=v=>Math.abs(v)<.8?0:v-Math.sign(v)*.8;yaw=dz(yaw);pitch=dz(pitch);
+    const ac=1+Math.min(.6,Math.hypot(yaw,pitch)/200);
+    return{dx:-yaw*ac*dt/60,dy:-pitch*ac*dt/42};};
+  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/60,y:.5-(d.p-c.p)/42};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
@@ -588,7 +593,7 @@
       const dt=Math.min(60,last?now-last:16);last=now;
       if(owner!==T.mando){owner=T.mando;prevSeq=lastShot=-1;power=0;lastInput=0;}
       if(now-lastInput>1300)power=0;
-      const f=1-Math.exp(-dt/110);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
+      const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       if(fase==="juego"){
         resta=Math.max(0,DUR-(now-startAt)/1000);
         if(target){const p=targetAt(target,now);target.x=p.x;target.y=p.y;}
@@ -669,7 +674,9 @@
     let vx=null,vy=null,off={x:0,y:0},gyroT=0,gyroOk=false,active=false,token=-1,seq=0,phase="",mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,lastSend=0,chargeAt=0,armed=false,lastFire=0,view="",dispose=()=>{},sensorNote="",motionAt=0;
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const delta=(a,b)=>((a-b+540)%360)-180;
-    function tx(force=false){const now=performance.now();if(!active||(!force&&now-lastSend<55))return;lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
+    let txTimer=0;
+    /* Siempre manda la última posición (04/12/2026: si el envío caía en la pausa de 55 ms, la mira quedaba corta en la tele). */
+    function tx(force=false){const now=performance.now();if(!active)return;if(!force&&now-lastSend<35){if(!txTimer)txTimer=setTimeout(()=>{txTimer=0;tx(true);},35-(now-lastSend));return;}lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
     function status(t){sensorNote=t;const el=raiz.querySelector("[data-tiro-status]");if(el)el.textContent=t;}
     function meter(){const el=raiz.querySelector("[data-tiro-power]");if(el)el.value=p;const dot=raiz.querySelector("[data-tiro-dot]");if(dot){dot.style.left=(x*100)+"%";dot.style.top=(y*100)+"%";}}
     function shot(){if(active&&phase==="calibrar"&&mode==="motion"&&lastOri){calibrarYa();return;}if(!active||phase!=="juego"||p<.24||performance.now()-lastFire<500)return;lastFire=performance.now();enviar("tiro_fire",{token,x,y,p,q:++seq});p=0;armed=false;chargeAt=0;tx(true);meter();try{navigator.vibrate?.(55);}catch(e){}status(mode==="motion"?"Apuntá y volvé a cargar":"Arrastrá para apuntar y mantené CARGAR");}
@@ -683,7 +690,7 @@
     function calibrarYa(){cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. Si la mira se pierde, tocá el panel donde querés que vuelva.");}
     function motion(e){
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
-      {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,-.6,1.6);vy=clamp(vy+d.dy,-.6,1.6);x=clamp(vx,.025,.975);y=clamp(vy,.13,.88);tx();meter();}}
+      {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}/* Sin «saldo» fuera de la pantalla (04/12/2026: la mira se trancaba en el borde y al volver no se movía). */vx=clamp(vx+d.dx,.025,.975);vy=clamp(vy+d.dy,.13,.88);x=vx;y=vy;tx();meter();}}
       const a=e.acceleration;if(!a||!tiroNum(a.z))return;
       const now=performance.now();motionAt=now;
       /* En vertical, pantalla mirando al jugador: +Z hacia el jugador, -Z hacia la tele. */
@@ -864,7 +871,7 @@
     function tx(force){const now=performance.now();if(!on||!miTurno||(!force&&now-lastSend<55))return;lastSend=now;enviar("sapo_aim",{token,x,y,p,q:++seq});}
     function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
     function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}
-    function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;{const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,-.6,1.6);vy=clamp(vy+d.dy,-.6,1.6);x=clamp(vx,0,1);y=clamp(vy,0,1);tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
+    function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;{const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,0,1);vy=clamp(vy+d.dy,0,1);x=vx;y=vy;tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
     async function activar(){try{const asks=[];if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")asks.push(DeviceOrientationEvent.requestPermission());if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function")asks.push(DeviceMotionEvent.requestPermission());if((await Promise.all(asks)).some(a=>a!=="granted"))throw Error("permiso");

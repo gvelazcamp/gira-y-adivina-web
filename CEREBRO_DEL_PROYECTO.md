@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **04/12/2026 — Tiro al blanco: mira «de consola».** La mira se trancaba en el borde (acumulaba giro fuera de la pantalla y al volver no se movía): ahora no acumula. Filtro adaptivo (quieta = clavada, rápida = sin retraso), más sensible (60° = ancho de la tele), envía siempre la última posición (cada 35 ms) y la tele suaviza menos (55 ms). Mismo arreglo de borde en El Sapo.
+
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
 ### 03/12/2026 — Juegos en la tele: Penales (beta solo Vale/Gonzalo)
