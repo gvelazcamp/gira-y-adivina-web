@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v873";
+const CACHE_NAME = "gya-cache-v874";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 const ESPERA_RED_MS = 2000;
 // Imágenes, audios y videos van en una caché APARTE que NO se borra cuando se
@@ -64,6 +64,11 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
 
   const url = new URL(e.request.url);
+  // Comprobación del administrador: siempre consultar red, nunca una revisión antigua.
+  if (url.origin === self.location.origin && (url.searchParams.has("gyaCheck") || url.searchParams.has("gyaActualizar"))) {
+    e.respondWith(fetch(e.request, {cache:"no-store"}));
+    return;
+  }
   /* Los GET de la base de datos deben ir siempre a la red. Antes se
      consideraban "librerías externas" y quedaban guardados en caché:
      el botón de actualizar podía devolver los mismos perfiles y métricas. */
@@ -199,3 +204,7 @@ async function videoDesdeCache(req, url) {
     return fetch(req);
   }
 }
+
+self.addEventListener("message", e => {
+  if(e.data?.type==="GYA_VERSION_QUERY" && e.ports?.[0]) e.ports[0].postMessage({cache:CACHE_NAME});
+});
