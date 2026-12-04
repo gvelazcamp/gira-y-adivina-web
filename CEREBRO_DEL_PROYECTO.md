@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **04/12/2026 — Tele: arreglos de la prueba con Vale.** El Sapo: si no es tu turno el celular solo muestra «⏳ Turno de X, mirá la tele» (sin panel ni botón). Truco: la mesa no aparece hasta tener todas las imágenes («Barajando las cartas…», máx. 6 s) y el botón 🔥 Truco se ve siempre (apagado «cuando te toque»). Celular como tele (tele/pantalla.html, pantallas táctiles): los toques sobre la tele no eligen juegos (clase tele-en-celu). Penales auditado: zona del pateador y salto del golero coinciden con lo elegido (sin cambios).
+
 - **04/12/2026 — Tiro al blanco: botón DISPARAR primero y mira sin trabas.** En el celular el primer botón amarillo es «🏹 DISPARAR» (tocá o mantené); «Recentrar mira» y «Activar movimiento» abajo y chicos (Activar se oculta con sensores). La asistencia de puntería se apaga cuando el jugador mueve la mira rápido (no la retiene) y es más suave; envío cada 60 ms (menos carga en los 5 servidores).
 
 - **04/12/2026 — Tiro al blanco: niveles 3 y 4 jugables + asistencia de puntería.** Velocidades de nivel 1/1.12/1.3 (antes 1.15/1.48/1.85); dianas de 50/100 casi sin aumento por nivel. Cerca de la diana la mira se «pega» un poco como en consola (asis en juegoTiroTV), y el acierto tolera 1.2× el radio.

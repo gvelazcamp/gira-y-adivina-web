@@ -831,3 +831,6 @@ html.tele-modo .grp-acciones{margin:0}
 .tl-menu .tl-tarjeta small{font-size:calc(var(--u)*.85);line-height:1.12;overflow-wrap:anywhere}
 .tl-menu .tl-tarjeta b,.tl-menu .tl-tarjeta small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex-shrink:0}
 .tl-menu .tl-tarjeta:focus{transform:none;outline-offset:0}
+
+/* Celular como tele (04/12/2026): los toques en la pantalla de la tele no eligen juegos ni botones. */
+@media (pointer:coarse){html.tele-en-celu #teleTV *{pointer-events:none!important}}

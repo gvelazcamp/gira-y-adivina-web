@@ -287,6 +287,9 @@
   if(P.get("trucoSolo")!=="1"&&!esTele&&!esCel){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",prepararBotonCast);else prepararBotonCast();return;}
   silenciarApp();
   if(P.get("trucoSolo")!=="1")document.documentElement.classList.add("tele-modo");
+  /* 04/12/2026 (Gonzalo: con el celular como tele, al tocar la pantalla se elegía un juego sin querer): si esta tele
+     está dentro de tele/pantalla.html, los toques no eligen nada; se juega desde los controles. */
+  try{if(window.parent!==window&&/\/tele\/pantalla\.html$/.test(window.parent.location.pathname))document.documentElement.classList.add("tele-en-celu");}catch(e){}
 
   /* =====================================================================
      TELE (anfitrión): tiene el estado y lo manda a los celulares.
@@ -943,6 +946,12 @@
       if(fase!=="calibrar"||listo)raiz.querySelector("[data-sapo-tuto]")?.remove();
       const rc=raiz.querySelector("[data-sapo-cal]");if(rc)rc.style.display=mode==="motion"&&fase==="juego"?"":"none";
       const go=raiz.querySelector("[data-sapo-go]");if(go)go.style.display=fase!=="calibrar"?"none":"";
+      /* 04/12/2026 (Gonzalo: a Vale le aparecía el panel cuando no era su turno): si no te toca, solo «esperá tu turno». */
+      {const espera=fase==="juego"&&!miTurno;let ce=raiz.querySelector("[data-sapo-espera]");const caja=raiz.querySelector("[data-sapo-cel]");
+        if(espera&&!ce&&caja){ce=document.createElement("div");ce.setAttribute("data-sapo-espera","");ce.style.cssText="margin:14px 0;padding:22px 14px;border:2px dashed #e0b070;border-radius:18px;font-size:1.25em;font-weight:900;color:#ffe9b0";caja.insertBefore(ce,raiz.querySelector("[data-sapo-pad]"));}
+        if(ce){ce.style.display=espera?"":"none";ce.textContent="⏳ Turno de "+(turnoJ?turnoJ.n:"otro jugador")+". Mirá la tele, ya te toca.";}
+        ["[data-sapo-pad]","[data-sapo-hold]","[data-sapo-power]","[data-sapo-status]"].forEach(q=>{const el=raiz.querySelector(q);if(el)el.style.display=espera?"none":"";});
+        if(espera){const rc2=raiz.querySelector("[data-sapo-cal]");if(rc2)rc2.style.display="none";}}
       const hd=raiz.querySelector("[data-sapo-hold]");if(hd){hd.disabled=!miTurno;hd.style.opacity=miTurno?"1":".45";}
     }
     return{pintar,parar};
@@ -1170,7 +1179,7 @@
     let ultimaCarta=null; const solo=P.get("trucoSolo")==="1";
     let fase="config",token=0,jug=[],N=2,meta=30,pts=[0,0],mano=0,manos=[],mesa=[],lider=[],bazas=[],turno=0,muestra=null,R=null;
     let truco={nivel:1,puede:-1},pend=null,trucoPend=null,envidoHecho=false,envV=[],florV=[],florDicha=[];
-    let voces=true,anuncio=null,resumen=null,finMano=false,ganador=-1,cpuOcupado=false,dead=false,numMano=0,tim=[];
+    let cargandoTr=false,voces=true,anuncio=null,resumen=null,finMano=false,ganador=-1,cpuOcupado=false,dead=false,numMano=0,tim=[];
     const later=(f,ms)=>{const t=setTimeout(()=>{if(!dead)f();},ms);tim.push(t);return t;};
     const esCPU=i=>jug[i]&&jug[i].cpu;
     const eq=i=>i%2,rivales=t=>jug.map((j,i)=>i).filter(i=>eq(i)!==t);
@@ -1186,8 +1195,12 @@
         if(!e||(usados.includes(e)&&TR_PJ.length>=N))e=pjLibre(usados);j.pj=e;
         if(j.cpu)j.n=(TR_PJ.find(p=>p.id===e)||{}).n||"La compu";});
       pts=[0,0];ganador=-1;mano=Math.floor(Math.random()*N);numMano=0;fase="juego";
-      [...TR_PALOS.flatMap(p=>TR_VAL.map(v=>trImg({p,v}))),trImg(null),TR_DIR+"boliche.webp",TR_DIR+"mesa-sola.webp",...jug.flatMap(j=>[1,2,3,4].map(k=>trPjImg(j.pj,k)))].forEach(s=>{const o=new Image();o.src=s;});
-      nuevaMano();}
+      const pre=[...TR_PALOS.flatMap(p=>TR_VAL.map(v=>trImg({p,v}))),trImg(null),TR_DIR+"boliche.webp",TR_DIR+"mesa-sola.webp",...jug.flatMap(j=>[1,2,3,4].map(k=>trPjImg(j.pj,k)))];
+      /* 04/12/2026 (Gonzalo: «aparece primero un hombre, después otro, después la mesa»): no se muestra la mesa hasta
+         tener todas las imágenes (o 6 s como máximo); mientras, «Barajando…». */
+      const tk=token;cargandoTr=true;actualizar();
+      const listas=pre.map(src=>new Promise(r=>{const o=new Image();o.onload=o.onerror=()=>r();o.src=src;if(o.complete)r();}));
+      Promise.race([Promise.all(listas),new Promise(r=>setTimeout(r,6000))]).then(()=>{if(dead||tk!==token||!cargandoTr)return;cargandoTr=false;nuevaMano();});}
     function nuevaMano(){ultimaCarta=null;
       const mz=TR_PALOS.flatMap(p=>TR_VAL.map(v=>({p,v})));
       for(let i=mz.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[mz[i],mz[k]]=[mz[k],mz[i]];}
@@ -1203,7 +1216,7 @@
     const florNoQ=p=>p.cadena.length===1?4:6+p.cadena.slice(0,-1).filter(x=>typeof x==="number").reduce((s,x)=>s+x,0);
     const florRival=t=>rivales(t).some(k=>florV[k]&&!florDicha[k]);
     const puedeEnvido=i=>!envidoHecho&&!florDicha.some(x=>x)&&!florV[i]&&bazas.length===0&&mesa[i].length===0&&!trucoPend&&truco.nivel===1&&(!pend||(pend.tipo==="truco"&&pend.nivel===2&&eq(pend.por)!==eq(i)));
-    function opciones(i){const o=[];if(fase!=="juego"||finMano||i<0)return o;
+    function opciones(i){const o=[];if(fase!=="juego"||finMano||i<0||cargandoTr)return o;
       if(pend){if(eq(pend.por)===eq(i))return o;
         if(pend.tipo==="flor"){if(!florV[i])return o;o.push("quiero","noquiero");if(pend.cadena[pend.cadena.length-1]!=="contraflor")o.push("tantos","contraflor");o.push("mazo");return o;}
         if(pend.tipo==="envido"&&florPend(i)){o.push("flor","mazo");return o;}
@@ -1316,6 +1329,7 @@
     const CAJA={2:[[2,80],[62,38]],4:[[2,80],[80,46],[62,30],[2,46]]};
     function pintar(el){
       const now=performance.now();
+      if(fase==="juego"&&cargandoTr){el.innerHTML='<div style="position:absolute;inset:0;background:#1a0f08;display:grid;place-items:center;color:#ffda42;font:900 4vw system-ui,sans-serif;text-shadow:0 .3vw 1vw #000">🃏 Barajando las cartas…</div>';return;}
       let h='<style>@keyframes trPop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}@keyframes trIn{from{opacity:0;transform:translateY(-3vw) scale(1.2)}to{opacity:1}}</style>';
       h+='<div style="position:absolute;inset:0;background:#1a0f08 url('+TR_DIR+'boliche.webp) center/cover no-repeat;overflow:hidden;color:#fff;font-family:system-ui,sans-serif">';
       const v=n=>(n/19.2).toFixed(2)+"vw",pjE=(id,k,cx,by,alto,z)=>'<img src="'+trPjImg(id,k)+'" style="position:absolute;left:'+v(cx)+';transform:translateX(-50%);top:'+v(by-alto)+';height:'+v(alto)+';z-index:'+z+';filter:drop-shadow(0 .6vw 1vw #0008)">';
@@ -1388,6 +1402,8 @@
         const cartas='<div style="display:flex;gap:6px;justify-content:center">'+mia.map((k,i)=>'<button type="button" data-tr-carta="'+i+'" '+(juega?"":"disabled")+' style="flex:1;max-width:31%;padding:0;border:3px solid '+(juega?"#ffe14d":"transparent")+';border-radius:10px;background:none"><img src="'+trImg(k)+'" style="width:100%;display:block;border-radius:8px"></button>').join("")+'</div>';
         const B=(a,t,cl)=>'<button type="button" class="tl-boton '+(cl||"")+'" '+a+' style="padding:10px;font-size:15px">'+t+'</button>';
         const cantos=["flor","contraflor","envido","real","falta","truco","retruco","vale4"].filter(x=>op.includes(x)).map(x=>B('data-tr-canto="'+x+'"',(x==="truco"||x==="retruco"||x==="vale4"?"🔥 ":x==="flor"||x==="contraflor"?"🌸 ":"")+(c.pend&&c.pend.por!==yo&&/truco|retruco|vale4/.test(x)?"Quiero ":"")+TR_TXT[x],/truco|retruco|vale4/.test(x)?"tl-oro":""));
+        /* 04/12/2026 (Gonzalo: «no vi la opción de gritar truco»): si todavía no podés cantarlo, se ve igual, apagado. */
+        if(!op.some(x=>/^(truco|retruco|vale4)$/.test(x))&&(c.truco||1)<4&&!c.pend)cantos.push('<button type="button" class="tl-boton" disabled style="padding:10px;font-size:15px;opacity:.45">🔥 '+TR_TXT[["truco","retruco","vale4"][(c.truco||1)-1]]+'<br><small>cuando te toque</small></button>');
         const fl1=c.pend&&c.pend.tipo==="flor"&&c.pend.largo===1;
         const resp=op.includes("quiero")?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+B('data-tr-resp="quiero"',fl1?"✅ Con flor quiero":"✅ Quiero","tl-oro")+B('data-tr-resp="noquiero"',fl1?"❌ Con flor me achico":"❌ No quiero")+'</div>':"";
         const tantos=op.includes("tantos")?'<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="number" inputmode="numeric" min="1" max="30" value="'+(trN||5)+'" data-tr-n style="width:64px;font-size:20px;padding:6px;border-radius:10px;border:2px solid #c9a25a;text-align:center"><button type="button" class="tl-boton" data-tr-tantos style="flex:1;padding:10px;font-size:15px;margin:0">'+(c.pend&&c.pend.tipo==="flor"?"🌸 Tantos de flor":"Tantos de envido")+'</button></div>':"";
