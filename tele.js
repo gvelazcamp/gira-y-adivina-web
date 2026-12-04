@@ -390,7 +390,7 @@
       /* Micrófono de un celular prendido/apagado: la música de la tele se pausa mientras alguien habla. */
       if(m.a==="mic"){if(m.on)micTele[m.pid]=Date.now()+20000;else delete micTele[m.pid];return;}
       const numeroVozAccion=T.fase==="juego"&&T.juego==="numero"&&T.g?.cel?.().pantalla==="numero-voz"&&/^nv_/.test(m.a||"");
-      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="sapo"&&/^sapo_(ready|aim|fire)$/.test(m.a))||(T.juego==="penales"&&/^pen_(pj|listo|zona)$/.test(m.a))||((T.juego==="reloj"||T.juego==="barril")&&m.a==="bt_ya")||(T.juego==="truco"&&/^tr_(carta|canto|resp|mazo)$/.test(m.a))||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
+      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="sapo"&&/^sapo_(ready|aim|fire)$/.test(m.a))||(T.juego==="penales"&&/^pen_(pj|listo|zona)$/.test(m.a))||((T.juego==="reloj"||T.juego==="barril")&&m.a==="bt_ya")||(T.juego==="truco"&&/^tr_(carta|canto|resp|mazo|pj)$/.test(m.a))||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
       if(m.a==="elegir"&&T.fase==="menu"){elegir(String(m.juego||""));return;}
       if(m.a==="rosco_modo"&&T.fase==="rosco_modo"){
         /* De a 2 a 6 (01/11/2026; antes hasta 4): el del control elige con quiénes juega (hasta 5 más). */
@@ -1123,6 +1123,10 @@
      vale cuatro, irse al mazo. Arte de ChatGPT en assets/truco-tv/ (cartas armadas con PIL). */
   const TR_DIR="assets/truco-tv/",TR_PALOS=["espada","basto","oro","copa"],TR_VAL=[1,2,3,4,5,6,7,10,11,12];
   const trImg=c=>TR_DIR+"cartas/"+(c?c.p+c.v:"dorso")+".webp";
+  /* Personajes sentados (04/12/2026): cada jugador elige uno en el celular; pj/<id>-1 de espaldas (asiento de acá),
+     -2 de frente (asiento de enfrente), -3 mirando a la derecha (asiento izquierdo), -4 mirando a la izquierda. */
+  const TR_PJ=[{id:"ramon",n:"Don Ramón"}];
+  const trPjImg=(id,k)=>TR_DIR+"pj/"+id+"-"+k+".webp";
   const TR_TXT={envido:"Envido",real:"Real envido",falta:"Falta envido",truco:"Truco",retruco:"Retruco",vale4:"Vale cuatro",quiero:"Quiero",noquiero:"No quiero",mazo:"Me voy al mazo"};
   const TR_SUBE={1:"truco",2:"retruco",3:"vale4"};
   function trReglas(muestra){
@@ -1148,11 +1152,16 @@
     let anuncio=null,resumen=null,finMano=false,ganador=-1,cpuOcupado=false,dead=false,pose=1,poseHasta=0,numMano=0,tim=[];
     const later=(f,ms)=>{const t=setTimeout(()=>{if(!dead)f();},ms);tim.push(t);return t;};
     const esCPU=i=>jug[i]&&jug[i].pid==="cpu";
+    const elegido={};
+    function pjLibre(no){const f=TR_PJ.find(p=>!no.includes(p.id));return(f||TR_PJ[0]).id;}
     function start(m){const lista=T.jug.slice(0,2);if(!lista.length)return;token++;meta=m===15?15:30;
       jug=lista.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12)}));
       if(jug.length===1)jug.push({pid:"cpu",n:"Don Ramón"});
+      jug.forEach((j,i)=>{const usados=jug.slice(0,i).map(x=>x.pj);let e=j.pid==="cpu"?(usados.includes("ramon")?pjLibre(usados):"ramon"):elegido[j.pid];
+        if(!e||(usados.includes(e)&&TR_PJ.length>=jug.length))e=pjLibre(usados);j.pj=e;
+        if(j.pid==="cpu"&&e!=="ramon")j.n=(TR_PJ.find(p=>p.id===e)||{}).n||j.n;});
       pts=[0,0];ganador=-1;mano=Math.random()<.5?0:1;numMano=0;fase="juego";
-      [...TR_PALOS.flatMap(p=>TR_VAL.map(v=>trImg({p,v}))),trImg(null),TR_DIR+"mesa.webp",...[1,2,3,4].map(n=>TR_DIR+"viejo-"+n+".webp")].forEach(s=>{const o=new Image();o.src=s;});
+      [...TR_PALOS.flatMap(p=>TR_VAL.map(v=>trImg({p,v}))),trImg(null),TR_DIR+"boliche.webp",TR_DIR+"mesa-sola.webp",...jug.flatMap(j=>[1,2].map(k=>trPjImg(j.pj,k)))].forEach(s=>{const o=new Image();o.src=s;});
       nuevaMano();}
     function nuevaMano(){
       const mazo=TR_PALOS.flatMap(p=>TR_VAL.map(v=>({p,v})));
@@ -1163,9 +1172,8 @@
       SND.arranca();act();}
     const otro=i=>1-i;
     function avisar(txt,sub,quien,color){anuncio={txt,sub:sub||"",quien,color:color||"#ffe14d",t:performance.now()};
-      if(esCPU(quien)){pose=/Truco|Retruco|Vale/.test(txt)?2:3;poseHasta=performance.now()+2600;later(actualizar,2700);}
       later(actualizar,2700);sonar(/Truco|Retruco|Vale|Flor/.test(txt)?440:620,.18,"triangle",.08);}
-    function sumar(i,p){if(fase!=="juego")return;pts[i]=Math.min(meta,pts[i]+p);if(pts[i]>=meta){ganador=i;fase="fin";finMano=true;if(esCPU(i)){pose=4;poseHasta=Infinity;}SND.ok();setTimeout(()=>SND.ok(),300);}}
+    function sumar(i,p){if(fase!=="juego")return;pts[i]=Math.min(meta,pts[i]+p);if(pts[i]>=meta){ganador=i;fase="fin";finMano=true;SND.ok();setTimeout(()=>SND.ok(),300);}}
     const puedeEnvido=i=>!envidoHecho&&!florV[0]&&!florV[1]&&bazas.length===0&&mesa[i].length===0&&!trucoPend&&truco.nivel===1&&(!pend||(pend.tipo==="truco"&&pend.nivel===2&&pend.por!==i));
     function opciones(i){const o=[];if(fase!=="juego"||finMano||i<0)return o;
       if(pend){if(pend.por===i)return o;o.push("quiero","noquiero");
@@ -1241,6 +1249,9 @@
       jugarCarta(i,k);}
     function act(){actualizar();cpuMira();}
     function accion(m){
+      if(m.a==="tr_pj"){if((fase==="config"||fase==="fin")&&TR_PJ.some(p=>p.id===m.id)&&T.jug.some(j=>j.pid===m.pid)){
+        const ocupado=Object.entries(elegido).some(([k,v])=>k!==m.pid&&v===m.id&&T.jug.some(j=>j.pid===k));
+        if(!ocupado||TR_PJ.length<2){elegido[m.pid]=m.id;actualizar();}}return;}
       if(m.a==="tr_start"){if(m.pid===T.mando&&(fase==="config"||fase==="fin"))start(m.meta);return;}
       if(m.token!==token||fase!=="juego"||finMano)return;const i=jug.findIndex(j=>j.pid===m.pid);if(i<0)return;const op=opciones(i);
       if(m.a==="tr_carta"&&op.includes("carta")&&Number.isInteger(m.i)&&m.i>=0&&m.i<manos[i].length)return jugarCarta(i,m.i);
@@ -1252,7 +1263,16 @@
     function pintar(el){
       const now=performance.now();if(pose!==1&&now>poseHasta)pose=1;
       let h='<style>@keyframes trPop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}@keyframes trIn{from{opacity:0;transform:translateY(-3vw) scale(1.2)}to{opacity:1}}</style>';
-      h+='<div style="position:absolute;inset:0;background:#1a0f08 url('+TR_DIR+'mesa.webp) center/cover no-repeat;overflow:hidden;color:#fff;font-family:system-ui,sans-serif">';
+      h+='<div style="position:absolute;inset:0;background:#1a0f08 url('+TR_DIR+'boliche.webp) center/cover no-repeat;overflow:hidden;color:#fff;font-family:system-ui,sans-serif">';
+      /* escena en coordenadas 1920x1080 (1920 = 100vw) */
+      const v=n=>(n/19.2).toFixed(2)+"vw",pjE=(id,k,cx,by,alto,z)=>{return'<img src="'+trPjImg(id,k)+'" style="position:absolute;left:'+v(cx)+';transform:translateX(-50%);top:'+v(by-alto)+';height:'+v(alto)+';z-index:'+z+';filter:drop-shadow(0 .6vw 1vw #0008)">';};
+      if(fase!=="config"){h+='<div style="position:absolute;left:0;top:50%;width:100vw;height:56.25vw;transform:translateY(-50%)">';
+        h+=pjE(jug[1].pj,2,960,885,470,1)+'<img src="'+TR_DIR+'mesa-sola.webp" style="position:absolute;left:'+v(640)+';top:'+v(578)+';width:'+v(640)+';height:'+v(472)+';z-index:2;filter:drop-shadow(0 1vw 1.4vw #0009)">';
+        h+=pjE(jug[0].pj,1,960,1420,720,3);
+        const cm=(c,x,y,rot,extra)=>'<img src="'+trImg(c)+'" style="position:absolute;left:'+v(x)+';top:'+v(y)+';width:'+v(88)+';transform:rotate('+(rot||0)+'deg);border-radius:'+v(8)+';box-shadow:0 '+v(8)+' '+v(18)+' #000a;z-index:4;'+(extra||"")+'">';
+        h+=cm(muestra,778,652,90,"border:"+v(4)+" solid #ffda42")+cm(null,684,618,-4,"box-shadow:"+v(3)+" "+v(3)+" 0 #e8dcc0,"+v(6)+" "+v(6)+" 0 #c9b98f,"+v(9)+" "+v(9)+" 0 #e8dcc0,0 "+v(10)+" "+v(18)+" #000a")+'<div style="position:absolute;left:'+v(700)+';top:'+v(792)+';width:'+v(190)+';text-align:center;font:900 '+v(26)+' system-ui;color:#ffda42;text-shadow:0 '+v(3)+' '+v(8)+' #000;z-index:4">MUESTRA</div>';
+        [0,1].forEach(i=>mesa[i].forEach((c,b)=>{const w=bazas[b],gris=w!==undefined&&w!==-1&&w!==i;h+=cm(c,(i?880:860)+b*104,i?585:680,(i?-1:1)*((b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===i?"outline:"+v(5)+" solid #2ecc71;":"")+"animation:trIn .35s ease-out");}));
+        h+='</div>';}
       const caja=(x,y,w,inner,borde)=>'<div style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;background:#120a05dd;border:.25vw solid '+(borde||"#c9a25a")+';border-radius:1.2vw;padding:.8vw 1vw;text-align:center;box-shadow:0 .5vw 1.5vw #000a">'+inner+'</div>';
       if(fase==="config"){
         h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#0008"><div style="text-align:center;text-shadow:0 .3vw 1vw #000;max-width:80vw"><h1 style="font-size:6vw;color:#ffda42;margin:0">🃏 Truco uruguayo</h1><p style="font-size:2.3vw;margin:.6em 0">Muestra, piezas, flor, envido y truco. Cada uno ve sus cartas en el celular.</p><p style="font-size:1.8vw">Juegan los 2 primeros de la sala. Si estás solo, jugás contra Don Ramón 🧉. El del mando elige a 15 o a 30.</p></div></div>';}
@@ -1261,23 +1281,19 @@
         /* marcador */
         h+=caja(36,1.5,28,'<div style="font-size:1.3vw;opacity:.8">A '+meta+' puntos</div><div style="font-size:2.6vw;font-weight:900;white-space:nowrap">'+esc(jug[0].n)+' <span style="color:#ffda42">'+pts[0]+'</span> · <span style="color:#ffda42">'+pts[1]+'</span> '+esc(jug[1].n)+'</div>');
         /* jugadores */
-        [0,1].forEach(i=>{const x=i?77:2,y=i?14:80,act2=!finMano&&fase==="juego"&&((pend&&pend.por!==i)||(!pend&&turno===i));
+        [0,1].forEach(i=>{const x=i?62:2,y=i?38:80,act2=!finMano&&fase==="juego"&&((pend&&pend.por!==i)||(!pend&&turno===i));
           h+=caja(x,y,20,'<div style="font-size:2vw;font-weight:900">'+esc(jug[i].n)+(mano===i?' <span style="font-size:1.1vw;background:#ffda42;color:#000;border-radius:.6vw;padding:.1vw .5vw;vertical-align:middle">MANO</span>':'')+'</div>'+(act2?'<div style="font-size:1.3vw;color:#ffe14d;margin-top:.3vw">'+(pend?"Tiene que responder…":"Le toca jugar")+'</div>':''),act2?"#ffe14d":"#c9a25a");});
-        if(esCPU(1))h+='<img src="'+TR_DIR+'viejo-'+pose+'.webp" style="position:absolute;right:'+(pose===2?0:1)+'%;bottom:0;height:'+(pose===2?50:56)+'%;filter:drop-shadow(0 1vw 1.5vw #000a)">';
-        /* muestra y mazo */
-        h+=carta(muestra,46.6,46.5,5.4,90,"border:.25vw solid #ffda42")+carta(null,43.2,44.6,5.4,0,"box-shadow:.15vw .15vw 0 #e8dcc0,.3vw .3vw 0 #c9b98f,.45vw .45vw 0 #e8dcc0,.6vw .6vw 1vw #000a")+'<div style="position:absolute;left:44.5%;top:59.5%;width:10vw;text-align:center;font:900 1.4vw system-ui;color:#ffda42;text-shadow:0 .2vw .5vw #000">MUESTRA</div>';
-        /* cartas jugadas */
-        [0,1].forEach(i=>mesa[i].forEach((c,b)=>{const w=bazas[b],gris=w!==undefined&&w!==-1&&w!==i;h+=carta(c,(i?44:36)+b*6.6,i?29:64,5.8,(i?-1:1)*((b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===i?"outline:.3vw solid #2ecc71;":"")+"animation:trIn .35s ease-out");}));
         if(pend){const t=pend.tipo==="envido"?pend.cadena.map(c=>TR_TXT[c]).join(" + "):TR_TXT[TR_SUBE[pend.nivel-1]];
           h+='<div style="position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#000c;border-radius:1.4vw;padding:.8vw 2vw;font-size:2vw;font-weight:900;color:#ffe14d;white-space:nowrap">'+esc(jug[pend.por].n)+' cantó '+t+' · ¿'+esc(jug[otro(pend.por)].n)+' quiere?</div>';}
         else if(truco.nivel>1)h+='<div style="position:absolute;left:2%;top:4%;background:#a51c1ccc;border-radius:1vw;padding:.5vw 1.2vw;font-size:1.6vw;font-weight:900">🔥 '+TR_TXT[TR_SUBE[truco.nivel-1]]+' (vale '+truco.nivel+')</div>';
-        if(anuncio&&now-anuncio.t<2600)h+='<div style="position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;animation:trPop 2.6s ease-out forwards;pointer-events:none"><div style="font:900 7vw system-ui;color:'+anuncio.color+';-webkit-text-stroke:.35vw #1a0f08;paint-order:stroke;white-space:nowrap">'+esc(anuncio.txt)+'</div><div style="font:800 2.2vw system-ui;background:#000b;border-radius:1vw;padding:.4vw 1.4vw;display:inline-block">'+esc(anuncio.sub)+'</div></div>';
+        if(anuncio&&now-anuncio.t<2600)h+='<div style="position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;animation:trPop 2.6s ease-out forwards;pointer-events:none"><div style="font:900 7vw system-ui;color:'+anuncio.color+';-webkit-text-stroke:.35vw #1a0f08;paint-order:stroke;white-space:nowrap">'+esc(anuncio.txt)+'</div><div style="font:800 2.2vw system-ui;background:#000b;border-radius:1vw;padding:.4vw 1.4vw;display:inline-block">'+esc(anuncio.sub)+'</div></div>';
         if(resumen&&fase==="juego"&&!(anuncio&&now-anuncio.t<2600))h+='<div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#120a05ee;border:.3vw solid #ffda42;border-radius:1.6vw;padding:1.5vw 3vw;text-align:center;animation:trIn .3s"><div style="font:900 3.6vw system-ui;color:#ffda42">'+esc(jug[resumen.g].n)+' gana la mano</div><div style="font-size:2vw;margin-top:.4vw">+'+resumen.p+(resumen.motivo==="mazo"?" (el otro se fue al mazo)":resumen.motivo==="noquiero"?" (no quiso)":truco.nivel>1?" ("+TR_TXT[TR_SUBE[truco.nivel-1]].toLowerCase()+")":"")+'</div></div>';
         if(fase==="fin")h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#000a"><div style="text-align:center;text-shadow:0 .3vw 1vw #000"><h1 style="font-size:7vw;color:#ffda42;margin:0">🏆 ¡Ganó '+esc(jug[ganador].n)+'!</h1><p style="font-size:3.4vw;margin:.3em 0">'+esc(jug[0].n)+' '+pts[0]+' – '+pts[1]+' '+esc(jug[1].n)+'</p><p style="font-size:2vw">Jugá otra vez desde el celular.</p></div></div>';
       }
       h+='</div>';el.innerHTML=h;}
     function cel(){const o={},mm={},ev={},fl={};jug.forEach((j,i)=>{o[j.pid]=opciones(i);mm[j.pid]=manos[i];ev[j.pid]=envV[i];fl[j.pid]=florV[i];});
-      return{pantalla:"truco",fase,token,meta,pts,finMano,numMano,jug:jug.map(j=>({pid:j.pid,n:j.n})),mano:jug[mano]?jug[mano].pid:"",turno:jug[turno]?jug[turno].pid:"",muestra,
+      const sala={};T.jug.forEach(j=>{if(elegido[j.pid])sala[j.pid]={id:elegido[j.pid],n:String(j.n||"").slice(0,12)};});
+      return{pantalla:"truco",fase,token,meta,pts,finMano,numMano,jug:jug.map(j=>({pid:j.pid,n:j.n,pj:j.pj})),pjs:sala,mano:jug[mano]?jug[mano].pid:"",turno:jug[turno]?jug[turno].pid:"",muestra,
         mesa:mesa.map(x=>x.slice()),bazas,truco:truco.nivel,pend:pend?{tipo:pend.tipo,por:jug[pend.por].pid,canto:pend.tipo==="envido"?pend.cadena.map(c=>TR_TXT[c]).join(" + "):TR_TXT[TR_SUBE[pend.nivel-1]]}:null,
         op:o,manos:mm,env:ev,flor:fl,gana:fase==="fin"&&jug[ganador]?jug[ganador].pid:"",res:resumen?{g:jug[resumen.g].pid,p:resumen.p}:null};}
     function fin(){dead=true;tim.forEach(clearTimeout);}
@@ -1293,8 +1309,12 @@
       if(key===view&&raiz.querySelector("[data-tr-cel]"))return;view=key;
       if(c.fase!=="juego"){
         const resu=c.fase==="fin"?marca+'<p>'+(c.gana===yo?"¡Ganaste! 🏆":"¡Terminó!")+'</p>':"";
-        h=mando?'<h2>🃏 Truco uruguayo</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.</p><button type="button" class="tl-boton tl-oro" data-tr-start="30">Jugar a 30</button><button type="button" class="tl-boton" data-tr-start="15">Jugar a 15 (rápido)</button>'+menuB
-          :'<h2>🃏 Truco uruguayo</h2>'+resu+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
+        const pjs=c.pjs||{},mio=(pjs[yo]||{}).id;
+        const elegir='<p style="font-weight:800;margin-bottom:4px">Elegí tu personaje</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">'+TR_PJ.map(p=>{
+          const de=Object.entries(pjs).find(([k,x])=>k!==yo&&x.id===p.id),bloq=de&&TR_PJ.length>=2;
+          return'<button type="button" data-tr-pj="'+p.id+'" '+(bloq?"disabled":"")+' style="padding:4px 2px;border-radius:12px;border:3px solid '+(mio===p.id?"#ffda42":"#ffffff22")+';background:'+(mio===p.id?"#3a2a08":"#0004")+';color:#fff;opacity:'+(bloq?.45:1)+'"><img src="'+trPjImg(p.id,2)+'" style="width:100%;height:70px;object-fit:contain;display:block"><span style="font-size:11px;font-weight:800;display:block;line-height:1.1">'+esc(p.n)+'</span>'+(bloq?'<span style="font-size:10px;display:block">'+esc(de[1].n)+'</span>':"")+'</button>';}).join("")+'</div>';
+        h=mando?'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.</p><button type="button" class="tl-boton tl-oro" data-tr-start="30">Jugar a 30</button><button type="button" class="tl-boton" data-tr-start="15">Jugar a 15 (rápido)</button>'+menuB
+          :'<h2>🃏 Truco uruguayo</h2>'+resu+elegir+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
       }else if(!yoJ){h='<h2>🃏 Truco</h2>'+marca+'<p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;}
       else{
         const op=(c.op||{})[yo]||[],mia=(c.manos||{})[yo]||[],riv=(c.jug||[]).find(j=>j.pid!==yo),juega=op.includes("carta");
@@ -1316,6 +1336,7 @@
       }
       raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tr-cel>'+h+'</div>';
       const q=s=>raiz.querySelector(s),qa=s=>raiz.querySelectorAll(s);
+      qa("[data-tr-pj]").forEach(b=>b.onclick=()=>enviar("tr_pj",{id:b.dataset.trPj}));
       qa("[data-tr-start]").forEach(b=>b.onclick=()=>enviar("tr_start",{meta:+b.dataset.trStart}));
       if(q("[data-tr-tomar]"))q("[data-tr-tomar]").onclick=tomar;
       if(q("[data-tr-menu]"))q("[data-tr-menu]").onclick=()=>enviar("menu");
