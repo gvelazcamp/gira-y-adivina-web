@@ -1182,7 +1182,7 @@
     function avisar(txt,sub,quien,color,voz){anuncio={txt,sub:sub||"",quien,color:color||"#ffe14d",t:performance.now()};
       if(voz&&voces&&jug[quien]){try{const au=new Audio(TR_DIR+"voz/"+(TR_VOZ[jug[quien].pj]||"h1")+"-"+voz+".mp3?v=2");au.play().catch(()=>{});}catch(e){}}
       later(actualizar,2700);sonar(/Truco|Retruco|Vale|Flor/.test(txt)?440:620,.18,"triangle",.08);}
-    function sumar(t,p){if(fase!=="juego")return;pts[t]=Math.min(meta,pts[t]+p);if(pts[t]>=meta){ganador=t;fase="fin";finMano=true;SND.ok();setTimeout(()=>SND.ok(),300);}}
+    function sumar(t,p){if(fase!=="juego")return;pts[t]=Math.min(meta,pts[t]+p);if(pts[t]>=meta){ganador=t;fase="fin";finMano=true;if(P.get("trucoSolo")==="1")window.GYAAds?.complete("truco-uruguayo");SND.ok();setTimeout(()=>SND.ok(),300);}}
     const florPend=i=>florV[i]&&!florDicha[i]&&mesa[i].length===0;
     const florNoQ=p=>p.cadena.length===1?4:6+p.cadena.slice(0,-1).filter(x=>typeof x==="number").reduce((s,x)=>s+x,0);
     const florRival=t=>rivales(t).some(k=>florV[k]&&!florDicha[k]);
