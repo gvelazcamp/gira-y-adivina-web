@@ -226,7 +226,7 @@ const SilabarioRioplatense=(()=>{
   /* Un color distinto por palabra encontrada (para la foto de compartir). */
   function coloresSb(){const P=[["#F5B301","#1E1033"],["#37D6C0","#1E1033"],["#7B3FE4","#fff"],["#E5197C","#fff"],["#2ED18A","#1E1033"],["#FF8A3D","#1E1033"],["#3DA5FF","#1E1033"],["#B66DFF","#fff"]];let n=0;return items.map((d,k)=>estados[k]==="acierto"?(c=>({fondo:c[0],texto:c[1]}))(P[n++%P.length]):null);}
   function terminar(){
-    if(fase==="fin")return;fase="fin";
+    if(fase==="fin")return;fase="fin";if(!duelo)window.GYAAds?.complete("silabario-rioplatense");
     const aciertos=conteo("acierto"),errores=conteo("error"),faltan=pendientes().length;
     const bonus=faltan===0?Math.max(0,Math.ceil(tiempo/1000))*SILABARIO_CONFIG.bonoSegundo:0;
     const puntos=aciertos*SILABARIO_CONFIG.puntosAcierto+bonus;
