@@ -358,6 +358,7 @@ const Duelo=(()=>{
     quitarBadge();
     const c=activaCapa();
     const pintar=()=>{
+      if(finalRival&&!rivalSeFue)window.GYAAds?.complete("duelo-extensiones",miResultado);
       const gano=finalRival?(miResultado.valor>finalRival.valor?"vos":miResultado.valor<finalRival.valor?"rival":"empate"):null;
       c.innerHTML='<div class="dl-tarjeta dl-resultado"><h3>'+(finalRival?(gano==="empate"?"¡Empataron!":gano==="vos"?"¡Ganaste!":"Ganó "+(rival&&rival.nombre||"tu rival")):"Esperando a tu rival…")+'</h3>'+
         '<div class="dl-vs">'+
