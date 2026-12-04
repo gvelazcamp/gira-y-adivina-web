@@ -1,0 +1,70 @@
+name: Android v20 - candidato release sin firma
+on:
+  push:
+    branches: [monetizacion-pruebas-20261203]
+    paths:
+      - 'android-v20/prepare_unsigned_candidate.py'
+      - '.github/workflows/android-v20-unsigned-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          cache-read-only: false
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+            /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+          key: gya-android-sdk-36-emulator35-googleapis-x64-v1-${{ runner.os }}-${{ runner.arch }}
+      - run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          fi
+      - run: git clone --depth=1 --branch android-browser-helper-2.7.4 https://github.com/GoogleChrome/android-browser-helper.git "$RUNNER_TEMP/abh"
+      - run: |
+          python3 android-v20/prepare_debug.py
+          python3 android-v20/prepare_combined.py
+          python3 android-v20/patch_abh.py "$RUNNER_TEMP/abh"
+          python3 android-v20/prepare_unsigned_candidate.py
+      - name: Compilar candidato release sin firma
+        working-directory: android-v20-build
+        run: gradle --no-daemon -PgyaUnsignedCandidate :app:bundleRelease :app:assembleRelease
+      - name: Validar identidad y manifiesto
+        run: |
+          set -euo pipefail
+          mkdir -p entrega-candidato
+          apk=android-v20-build/app/build/outputs/apk/release/app-release-unsigned.apk
+          aab=android-v20-build/app/build/outputs/bundle/release/app-release.aab
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > entrega-candidato/manifiesto.txt
+          grep -q "versionCode='20'" entrega-candidato/manifiesto.txt
+          grep -q "name='io.github.gvelazcamp.twa'" entrega-candidato/manifiesto.txt
+          grep -q 'leanback-launchable-activity' entrega-candidato/manifiesto.txt
+          ! grep -q 'application-debuggable' entrega-candidato/manifiesto.txt
+          cp "$aab" entrega-candidato/20-candidato-SIN-FIRMA-NO-PUBLICAR.aab
+          cp android-v20-build/patched-abh/LICENSE entrega-candidato/LICENSE-ABH.txt
+          printf '%s\n' 'CANDIDATO NO PUBLICABLE: sin firma, unidades publicitarias de prueba, TV reconstruida. No subir a producción. Requiere validación de anuncio bonificado, revisión de consentimiento, prueba TV y configuración web de producción. No contiene claves.' > entrega-candidato/LEEME.txt
+          (cd entrega-candidato && sha256sum *.aab > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v20-candidato-unsigned-NO-PUBLICAR
+          path: entrega-candidato/
+          if-no-files-found: error

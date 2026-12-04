@@ -36,7 +36,7 @@ async function device(browser,base,options){
    await a.page.waitForFunction(()=>window.__cloud?.estado_juego?.localStorage?.gya_nombre==='Meg');
    assert.equal(await a.page.evaluate(()=>localStorage.getItem('gya_cuenta_usuario')),'same-google-user');
    assert.equal(await a.page.locator('#cuentaInicio,#cuentaPerfil').count(),0,'account shortcut removed from home/profile');
-   assert.equal(await a.page.locator('#bCuenta .btn-txt').textContent(),'Partida vinculada','account status belongs to settings only');
+   assert.equal(await a.page.locator('#bCuenta .btn-txt').textContent(),'Cuenta de Google ✓','account status belongs to settings only');
    await a.page.evaluate(()=>localStorage.setItem('gya_logro_prueba','ganado'));
    await a.page.evaluate(()=>GyaCuenta.revisar());
    const cloud=await a.page.evaluate(()=>window.__cloud);assert.equal(cloud.revision,2);assert.equal(cloud.estado_juego.localStorage.gya_logro_prueba,'ganado');
@@ -55,7 +55,7 @@ async function device(browser,base,options){
    await c.page.waitForTimeout(3000);assert(await c.page.locator('#cuentaCapa').isHidden(),'deferring should not reopen the choice automatically');
    await c.page.evaluate(()=>document.getElementById('capaMas').classList.add('ver'));
    await c.page.locator('#bCuenta').click();await c.page.locator('#cuentaCapa:not([hidden])').waitFor();
-   await c.page.locator('#cuentaOpciones button').filter({hasText:'Continuar la partida de mi cuenta'}).click();
+   await c.page.locator('#cuentaOpciones button').filter({hasText:'Usar la de mi cuenta (traerla acá)'}).click();
    await c.page.waitForFunction(()=>localStorage.getItem('gya_nombre')==='Meg');
    assert(await c.page.evaluate(()=>!!localStorage.getItem('gya_cuenta_respaldo_local')),'keeps backup before replacing local progress');
    const d=await browser.newContext({serviceWorkers:'block'}),off=await d.newPage();
@@ -67,8 +67,8 @@ async function device(browser,base,options){
    assert.match(await off.locator('#cuentaTitulo').textContent(),/Inicio de sesión no disponible/);
    await off.evaluate(()=>{window.__googleEnabled=true;});
    await off.locator('#cuentaOpciones button').filter({hasText:'Reintentar'}).click();
-   await off.waitForFunction(()=>document.querySelector('#bCuenta .btn-txt')?.textContent==='Guardar mi progreso');
-   assert.match(await off.locator('#cuentaTitulo').textContent(),/Guardar mi progreso/);
+   await off.waitForFunction(()=>document.querySelector('#bCuenta .btn-txt')?.textContent==='Vincular con Google');
+   assert.match(await off.locator('#cuentaTitulo').textContent(),/Vincular con Google/);
    assert(!await off.locator('#capaMas').evaluate(e=>e.classList.contains('ver')),'account button closes settings before opening login');
    // Una cuenta creada en otro dispositivo justo después del SELECT
    // debe sincronizarse, no intentar insertar repetidamente el mismo UUID.

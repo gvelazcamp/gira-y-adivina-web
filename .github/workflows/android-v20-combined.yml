@@ -1,0 +1,55 @@
+name: Android v20 - móvil y TV experimental
+on:
+  push:
+    branches: [monetizacion-pruebas-20261203]
+    paths:
+      - 'android-v20/tv/**'
+      - 'android-v20/prepare_combined.py'
+      - '.github/workflows/android-v20-combined.yml'
+permissions:
+  contents: read
+jobs:
+  combined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: python3 android-v20/prepare_debug.py && python3 android-v20/prepare_combined.py
+      - name: Compilar ambos lanzadores
+        working-directory: android-v20-build
+        run: gradle --no-daemon :app:assembleDebug :app:bundleDebug
+      - name: Validar manifiesto
+        run: |
+          set -euo pipefail
+          mkdir -p entrega-combinada
+          apk=android-v20-build/app/build/outputs/apk/debug/app-debug.apk
+          aab=android-v20-build/app/build/outputs/bundle/debug/app-debug.aab
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > entrega-combinada/manifiesto.txt
+          grep -q "versionCode='20'" entrega-combinada/manifiesto.txt
+          grep -q "name='io.github.gvelazcamp.twa'" entrega-combinada/manifiesto.txt
+          grep -q 'leanback-launchable-activity' entrega-combinada/manifiesto.txt
+          grep -q 'io.github.gvelazcamp.twa.TvActivity' entrega-combinada/manifiesto.txt
+          cp "$apk" entrega-combinada/20-celular-TV-DEBUG.apk
+          cp "$aab" entrega-combinada/20-celular-TV-DEBUG.aab
+          printf '%s\n' 'NO PUBLICAR. Firma debug. TV reconstruida y banner provisional. No se ha validado actualización en dispositivo ni comunicación TWA real. AdMob usa IDs de prueba y no solicita anuncios desde TvActivity.' > entrega-combinada/LEEME.txt
+          (cd entrega-combinada && sha256sum *.apk *.aab > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v20-celular-tv-debug-NO-PUBLICAR
+          path: entrega-combinada/
+          if-no-files-found: error

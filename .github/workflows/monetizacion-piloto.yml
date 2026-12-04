@@ -1,0 +1,50 @@
+name: Monetización - pruebas aisladas
+on:
+  push:
+    branches: [monetizacion-pruebas-20261203]
+    paths-ignore:
+      - 'android-v20/**'
+      - '.github/workflows/android-v20-*.yml'
+      - '.github/workflows/monetizacion-piloto.yml'
+      - 'MONETIZACION-ANDROID.md'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/monetizacion.cjs
+      - run: node tests/monetizacion-h5.cjs
+      - run: node tests/monetizacion-native.cjs
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/monetizacion-browser.cjs
+      - run: node tests/cuenta-sync.cjs
+        if: ${{ !cancelled() }}
+      - run: node tests/monetizacion-billing.cjs
+        if: ${{ !cancelled() }}
+      - name: Comparar UI móvil contra base original
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin 3e823df0bb49e62dc2aa8643972adf7dc4037de6
+          git worktree add --detach "$RUNNER_TEMP/gya-base" FETCH_HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/gya-base/node_modules"
+          set +e
+          (cd "$RUNNER_TEMP/gya-base" && node tests/mobile-ui.cjs) > "$RUNNER_TEMP/base-ui.log" 2>&1
+          base_status=$?
+          node tests/mobile-ui.cjs > "$RUNNER_TEMP/v20-ui.log" 2>&1
+          v20_status=$?
+          set -e
+          echo "=== BASE ORIGINAL (exit $base_status) ==="
+          cat "$RUNNER_TEMP/base-ui.log"
+          echo "=== V20 (exit $v20_status) ==="
+          cat "$RUNNER_TEMP/v20-ui.log"
+          test "$v20_status" -eq 0
+      - run: node tests/sala-tv.cjs
+        if: ${{ !cancelled() }}
