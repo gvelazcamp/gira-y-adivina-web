@@ -92,7 +92,7 @@
     const aciertos=bien.filter(Boolean).length,s=segundos(),n=estado.lugares.length;
     const bonus=Math.max(0,Math.round((n*15-s)*2));
     const puntos=aciertos*100+(aciertos?bonus:0);
-    estado.resultado={bien,aciertos,s,puntos,bonus,todo:aciertos===n};
+    estado.resultado={bien,aciertos,s,puntos,bonus,todo:aciertos===n};if(!estado.duelo)window.GYAAds?.complete("linea-tiempo",estado);
   }
 
   function cartaHtml(h,{anio=false,clase=""}={}){return '<div class="lt-carta '+clase+'"><span class="lt-e">'+h.emoji+'</span><span class="lt-t">'+esc(h.titulo)+'<small>'+esc(h.detalle)+'</small></span>'+(anio?'<span class="lt-a">'+h.anio+'</span>':'')+'</div>';}
