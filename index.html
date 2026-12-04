@@ -1465,6 +1465,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <div class="menu-grid">
     <button class="menu-card mc-teal" id="bOnline"><span class="mc-ico"><img src="assets/social/online-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Jugar online</span><span class="mc-sub">Buscá un rival y arrancá ya</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-rosa" id="bTV"><span class="mc-ico"><img src="assets/social/tv-familia-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Sala TV / Familia</span><span class="mc-sub">Jugá todos juntos</span></span><span class="mc-flecha">›</span></button>
+    <button class="menu-card mc-rosa" id="bTrucoSolo" onclick="location.href='truco-uruguayo.html?trucoSolo=1'"><span class="mc-ico"><img src="assets/truco-tv/cartas/espada1.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Truco Uruguayo</span><span class="mc-sub">Jugá sin televisión</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-rosa" id="bSocialGrande"><span class="mc-ico"><img src="assets/social/social-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Social</span><span class="mc-sub">Compartí y conectá con amigos</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-azul" id="bJugarOnline"><span class="mc-ico"><img src="assets/social/amigos-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Jugar con amigos</span><span class="mc-sub">Crear sala o entrar con código</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-verde" id="bTienda"><span class="mc-ico"><img src="assets/social/tienda-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Tienda</span><span class="mc-sub">Monedas, marcos y más</span></span><span class="mc-flecha">›</span></button>
@@ -12519,7 +12520,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=3">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=4"></script>
-<script src="tele.js?v=141"></script>
+<script src="tele.js?v=142"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
