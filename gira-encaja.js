@@ -196,7 +196,7 @@ window.GiraEncaja=(()=>{
     hud();
   }
   function finish(won){
-    state.running=false;root.querySelector('.ge-pause').disabled=true;hud();const previous=record();
+    state.running=false;window.GYAAds?.complete('gira-encaja',state);root.querySelector('.ge-pause').disabled=true;hud();const previous=record();
     try{if(state.score>previous)localStorage.setItem(KEY,String(state.score));}catch(e){}
     panel('<div class="ge-mark">'+(won?'✦':'↻')+'</div><h2>'+(won?'¡Laboratorio completo!':'Probemos otra vez')+'</h2><p><b>'+state.score+' puntos</b> · Nivel '+state.level+'<br>'+(state.total-state.questionsAnswered)+' fichas · '+state.questionsAnswered+' preguntas</p><p>'+((state.score>previous)?'¡Nuevo récord!':('Récord: '+record()))+'</p><button class="ge-primary" data-retry>Volver a jugar</button><button data-back style="margin-top:10px">Elegir modo</button>');
     overlay.querySelector('[data-retry]').onclick=start;overlay.querySelector('[data-back]').onclick=intro;
