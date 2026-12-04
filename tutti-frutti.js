@@ -826,7 +826,6 @@ const TuttiFrutti=(()=>{
     if(!v&&on.cats.length>1){guardarCampo();if(todoCompleto()){on.pend=[];revision();return;}irACampo(siguienteIncompleta(on.pend[0]));return;}
     if(v.length<2||N(v)[0]!==on.letra){
       q("tfMsg").textContent=v?"Tiene que empezar con "+on.letra:"Escribí una palabra con "+on.letra;
-      if(v&&typeof sonidoErrorExt==="function")sonidoErrorExt();
       const inp=q("tfInput");inp.classList.remove("tf-mal");void inp.offsetWidth;inp.classList.add("tf-mal");return;
     }
     const cat=on.cats[on.pend[0]],actual=on.pend[0];
