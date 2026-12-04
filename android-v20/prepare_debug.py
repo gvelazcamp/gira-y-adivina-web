@@ -63,7 +63,8 @@ put("app/src/main/AndroidManifest.xml", """
    <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="girayadivina.com"/></intent-filter>
    <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="gvelazcamp.github.io"/></intent-filter>
   </activity>
-  <activity android:name=".AdTestActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" android:label="GYA AdMob SOLO PRUEBA"/>
+  <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true"/>
+  <activity android:name=".AdTestActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" android:label="GYA AdMob SOLO PRUEBA"/>
   <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false" android:enabled="true" android:excludeFromRecents="true">
    <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/launchUrl"/>
    <intent-filter><action android:name="android.intent.action.APPLICATION_PREFERENCES"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
@@ -90,7 +91,7 @@ put("app/src/main/res/values/values.xml", r"""
 <resources>
  <string name="appName">Girá y Adiviná Rioplatense — PRUEBA 20</string>
  <string name="launcherName">Girá y Adiviná — PRUEBA</string>
- <string name="launchUrl">https://girayadivina.com/index.html?comprobar_partida=1</string>
+ <string name="launchUrl">https://girayadivina.com/index.html?comprobar_partida=1&amp;gyaAdsNativeTest=1</string>
  <string name="assetStatements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://girayadivina.com\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://gvelazcamp.github.io\"}}]</string>
  <string-array name="additional_trusted_origins"><item>https://gvelazcamp.github.io</item></string-array>
  <color name="themeColor">#160B24</color>
@@ -103,16 +104,106 @@ put(java+"Application.java", "package io.github.gvelazcamp.twa; public class App
 put(java+"LauncherActivity.java", """
 package io.github.gvelazcamp.twa;
 import android.app.UiModeManager;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import androidx.browser.customtabs.CustomTabsCallback;
+import androidx.browser.customtabs.CustomTabsService;
+import androidx.browser.customtabs.CustomTabsSession;
+import com.google.androidbrowserhelper.trusted.QualityEnforcer;
+import com.google.androidbrowserhelper.trusted.TwaLauncher;
+import java.lang.reflect.Field;
+import java.util.UUID;
+import org.json.JSONObject;
+
 public class LauncherActivity extends com.google.androidbrowserhelper.trusted.LauncherActivity {
- @Override protected void onCreate(Bundle b) {
+ private static final Uri ORIGIN=Uri.parse("https://girayadivina.com");
+ private final Handler handler=new Handler(Looper.getMainLooper());
+ private CustomTabsSession session;
+ private String token, activeId;
+ private boolean validated=false, destroyed=false;
+ private int generation=0;
+ private boolean allowed(){
+  UiModeManager ui=(UiModeManager)getSystemService(UI_MODE_SERVICE);
+  return !destroyed&&(getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0
+   &&(ui==null||ui.getCurrentModeType()!=Configuration.UI_MODE_TYPE_TELEVISION)
+   &&!getPackageManager().hasSystemFeature("android.software.leanback");
+ }
+ // DEBUG-only experiment pinned to ABH 2.7.4. Do not ship reflection in production.
+ private CustomTabsSession readSession(){
+  try{
+   Field launcher=com.google.androidbrowserhelper.trusted.LauncherActivity.class.getDeclaredField("mTwaLauncher");
+   launcher.setAccessible(true);Object twa=launcher.get(this);
+   if(twa==null)return null;
+   Field field=TwaLauncher.class.getDeclaredField("mSession");field.setAccessible(true);
+   return (CustomTabsSession)field.get(twa);
+  }catch(Exception e){Log.w("GYAAds","Bridge unavailable");return null;}
+ }
+ private void reset(){generation++;validated=false;token=null;activeId=null;session=null;}
+ private void send(JSONObject message){
+  if(allowed()&&session!=null&&validated)try{session.postMessage(message.toString(),null);}catch(RuntimeException e){reset();}
+ }
+ private void result(String requestToken,String id,String kind,boolean earned){
+  if(!requestToken.equals(token)||!id.equals(activeId))return;
+  activeId=null;
+  try{send(new JSONObject().put("v",1).put("type","gya-admob-result").put("session",requestToken)
+    .put("id",id).put("kind",kind).put("earned",earned));}catch(Exception ignored){}
+ }
+ private final CustomTabsCallback callback=new QualityEnforcer(){
+  @Override public void onNavigationEvent(int event,Bundle extras){
+   super.onNavigationEvent(event,extras);
+   if(event==NAVIGATION_STARTED||event==NAVIGATION_FAILED||event==NAVIGATION_ABORTED){reset();return;}
+   if(event!=NAVIGATION_FINISHED||!allowed())return;
+   final int n=++generation;
+   handler.postDelayed(()->{
+    if(n!=generation||!allowed())return;
+    session=readSession();
+    if(session!=null)try{session.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN,ORIGIN,null);}catch(RuntimeException e){reset();}
+   },300);
+  }
+  @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean ok,Bundle extras){
+   super.onRelationshipValidationResult(relation,origin,ok,extras);
+   if(!allowed()||session==null||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin)||!ok)return;
+   validated=true;
+   try{if(!session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle()))reset();}catch(RuntimeException e){reset();}
+  }
+  @Override public void onMessageChannelReady(Bundle extras){
+   super.onMessageChannelReady(extras);
+   if(!allowed()||!validated||session==null||token!=null)return;
+   token=UUID.randomUUID().toString();
+   try{send(new JSONObject().put("v",1).put("type","gya-admob-hello").put("session",token));}catch(Exception ignored){}
+  }
+  @Override public void onPostMessage(String message,Bundle extras){
+   super.onPostMessage(message,extras);
+   if(!allowed()||!validated||token==null||activeId!=null||message==null||message.length()>2048)return;
+   try{
+    JSONObject m=new JSONObject(message);
+    String id=m.optString("id"),kind=m.optString("kind"),t=token;
+    if(m.optInt("v")!=1||!"gya-admob-request".equals(m.optString("type"))||!t.equals(m.optString("session"))
+       ||!id.matches("[a-fA-F0-9-]{36}")||!("rewarded".equals(kind)||"interstitial".equals(kind)))return;
+    activeId=id;
+    boolean accepted=AdTestActivity.prepareBridge(id,"rewarded".equals(kind),ok->handler.post(()->result(t,id,kind,ok)));
+    if(!accepted){result(t,id,kind,false);return;}
+    try{startActivity(new Intent(LauncherActivity.this,AdTestActivity.class));}
+    catch(RuntimeException e){AdTestActivity.cancelBridge(id);}
+    handler.postDelayed(()->{if(t.equals(token)&&id.equals(activeId)){AdTestActivity.cancelBridge(id);result(t,id,kind,false);}},110000);
+   }catch(Exception ignored){}
+  }
+ };
+ @Override protected CustomTabsCallback getCustomTabsCallback(){return callback;}
+ @Override protected void onCreate(Bundle b){
   super.onCreate(b);
-  if(Build.VERSION.SDK_INT>Build.VERSION_CODES.O) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
+  if(Build.VERSION.SDK_INT>Build.VERSION_CODES.O)setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
   else setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
  }
+ @Override protected void onDestroy(){destroyed=true;reset();handler.removeCallbacksAndMessages(null);super.onDestroy();}
 }
 """)
 put(java+"DelegationService.java", """
@@ -136,6 +227,33 @@ import com.google.android.ump.*;
 public final class AdTestActivity extends Activity {
  private static final String INTER="ca-app-pub-3940256099942544/1033173712";
  private static final String REWARD="ca-app-pub-3940256099942544/5224354917";
+ interface BridgeResult {void finished(boolean earned);}
+ private static String pendingId;
+ private static boolean pendingReward;
+ private static BridgeResult pendingCallback;
+ private String bridgeId;
+ private boolean bridgeReward;
+ private boolean bridgeEarned;
+ private boolean bridgeStarted;
+ static boolean prepareBridge(String id,boolean reward,BridgeResult cb){
+  if(pendingId!=null)return false;
+  pendingId=id;pendingReward=reward;pendingCallback=cb;return true;
+ }
+ static void cancelBridge(String id){
+  if(!id.equals(pendingId))return;
+  BridgeResult cb=pendingCallback;pendingId=null;pendingCallback=null;
+  if(cb!=null)cb.finished(false);
+ }
+ private void finishBridge(boolean earned){
+  if(bridgeId==null)return;
+  String id=bridgeId;bridgeId=null;
+  if(id.equals(pendingId)){
+   BridgeResult cb=pendingCallback;pendingId=null;pendingCallback=null;
+   if(cb!=null)cb.finished(earned);
+  }
+  finish();
+ }
+ @Override protected void onDestroy(){if(bridgeId!=null)finishBridge(false);super.onDestroy();}
  private ConsentInformation consent;
  private boolean initialized=false,busy=false;
  private int lives=0;
@@ -153,24 +271,26 @@ public final class AdTestActivity extends Activity {
   super.onCreate(saved);
   UiModeManager ui=(UiModeManager)getSystemService(UI_MODE_SERVICE);
   if((getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)==0 || (ui!=null&&ui.getCurrentModeType()==Configuration.UI_MODE_TYPE_TELEVISION) || getPackageManager().hasSystemFeature("android.software.leanback")){finish();return;}
+  bridgeId=pendingId;bridgeReward=pendingReward;
+  if(bridgeId==null){finish();return;}
   LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(32,48,32,32);
   status=new TextView(this);l.addView(status);
   inter=new Button(this);inter.setText("Intersticial de prueba");l.addView(inter);
   reward=new Button(this);reward.setText("Bonificado de prueba");l.addView(reward);
   privacy=new Button(this);privacy.setText("Privacidad");l.addView(privacy);
   setContentView(l);
-  inter.setOnClickListener(v->load(false));reward.setOnClickListener(v->load(true));
+  inter.setVisibility(android.view.View.GONE);reward.setVisibility(android.view.View.GONE);
   privacy.setOnClickListener(v->UserMessagingPlatform.showPrivacyOptionsForm(this,e->update("Privacidad actualizada")));
   consent=UserMessagingPlatform.getConsentInformation(this); update("PRUEBA AISLADA. No modifica tu partida.");
   consent.requestConsentInfoUpdate(this,new ConsentRequestParameters.Builder().build(),
    ()->UserMessagingPlatform.loadAndShowConsentFormIfRequired(this,e->{
-    if(!active()||e!=null||!consent.canRequestAds()){update("Sin consentimiento");return;}
-    new Thread(()->MobileAds.initialize(getApplicationContext(),s->runOnUiThread(()->{initialized=true;update("SDK listo");}))).start();
-   }),e->update("Consentimiento no disponible"));
+    if(!active()||e!=null||!consent.canRequestAds()){update("Sin consentimiento");finishBridge(false);return;}
+    new Thread(()->MobileAds.initialize(getApplicationContext(),s->runOnUiThread(()->{initialized=true;update("SDK listo");if(!bridgeStarted&&bridgeId!=null&&bridgeId.equals(pendingId)){bridgeStarted=true;load(bridgeReward);}else finishBridge(false);}))).start();
+   }),e->{update("Consentimiento no disponible");finishBridge(false);});
  }
- private void done(String s){busy=false;update(s);}
+ private void done(String s){busy=false;update(s);finishBridge(bridgeEarned);}
  private void load(boolean rewarded){
-  if(!active()||busy||!initialized||!consent.canRequestAds())return;
+  if(!active()||busy||!initialized||!consent.canRequestAds()||bridgeId==null||!bridgeId.equals(pendingId)){finishBridge(false);return;}
   busy=true;update("Cargando anuncio oficial de prueba");
   if(rewarded){
    RewardedAd.load(this,REWARD,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
@@ -181,7 +301,7 @@ public final class AdTestActivity extends Activity {
       @Override public void onAdDismissedFullScreenContent(){done(earned[0]?"Recompensa confirmada":"Sin recompensa");}
       @Override public void onAdFailedToShowFullScreenContent(AdError e){done("No se pudo mostrar");}
      });
-     ad.show(AdTestActivity.this,r->{if(active()&&!earned[0]){earned[0]=true;lives++;update("Vida de prueba");}});
+     ad.show(AdTestActivity.this,r->{if(active()&&!earned[0]){earned[0]=true;bridgeEarned=true;lives++;update("Vida de prueba");}});
     }
     @Override public void onAdFailedToLoad(LoadAdError e){done("No hay anuncio: "+e.getCode());}
    });
@@ -190,7 +310,7 @@ public final class AdTestActivity extends Activity {
     @Override public void onAdLoaded(InterstitialAd ad){
      if(!active()||!consent.canRequestAds()){done("No disponible");return;}
      ad.setFullScreenContentCallback(new FullScreenContentCallback(){
-      @Override public void onAdDismissedFullScreenContent(){done("Anuncio cerrado");}
+      @Override public void onAdDismissedFullScreenContent(){bridgeEarned=true;done("Anuncio cerrado");}
       @Override public void onAdFailedToShowFullScreenContent(AdError e){done("No se pudo mostrar");}
      });
      ad.show(AdTestActivity.this);
