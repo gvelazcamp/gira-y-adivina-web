@@ -62,12 +62,15 @@ const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json
   await p2.goto(origin+"/?gyaAdsNativeTest=1",{waitUntil:"load"});
   await p2.evaluate(()=>{
    const ch=new MessageChannel();window.testNativePort=ch.port1;window.nativeRequests=[];
-   ch.port1.onmessage=e=>window.nativeRequests.push(JSON.parse(e.data));
-   window.dispatchEvent(new MessageEvent("message",{origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",source:null,ports:[ch.port2],data:JSON.stringify({v:1,type:"gya-admob-hello",session:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"})}));
+   ch.port1.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='gya-admob-request')window.nativeRequests.push(m);};
+   window.dispatchEvent(new MessageEvent("message",{origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",source:null,ports:[ch.port2],data:""}));
+   ch.port1.postMessage(JSON.stringify({v:1,type:"gya-admob-hello",session:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}));
    document.querySelector("#splash")?.remove();document.querySelectorAll(".capa.ver").forEach(el=>el.classList.remove("ver"));
    modo="local";S=null;enTutorial=false;meta.vidas=0;meta.proxima=Date.now()+600000;meta.vidasInfinitasHasta=0;
-   document.documentElement.classList.remove("tele-modo");if($("extShell"))$("extShell").hidden=true;abrirPopupSinVidas();
+   document.documentElement.classList.remove("tele-modo");if($("extShell"))$("extShell").hidden=true;
   });
+  await p2.waitForFunction(()=>window.GYAAdsNativeProvider?.ready());
+  await p2.evaluate(()=>abrirPopupSinVidas());
   const nativeButton=p2.locator("#svAnuncioVida");await nativeButton.click();
   await p2.waitForFunction(()=>window.nativeRequests.length===1);
   await p2.evaluate(()=>{const r=window.nativeRequests[0];window.testNativePort.postMessage(JSON.stringify({...r,type:"gya-admob-result",earned:false}));});

@@ -32,7 +32,7 @@ s=Path("gya-ads-native-provider.js").read_text().replace('https://girayadivina.c
 (fixture/"provider.js").write_text(s)
 (fixture/"index.html").write_text("""<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>GYA TWA CHECK</title></head><body><h1>TWA transport check</h1><div id="status">Waiting for channel</div><script src="/provider.js"></script><script>
 function report(x){document.getElementById('status').textContent=x;fetch('/report?status='+encodeURIComponent(x)).catch(()=>{});}
-window.addEventListener('message',e=>report('origin:'+e.origin+' sourceNull:'+(e.source===null)));
+let seen=0;window.addEventListener('message',e=>{if(++seen<=3)report('origin:'+e.origin+' sourceNull:'+(e.source===null)+' ports:'+e.ports.length+' data:'+String(e.data).slice(0,100));});
 let tries=0;const timer=setInterval(async()=>{
  if(++tries>100){clearInterval(timer);report('TIMEOUT');return;}
  if(!window.GYAAdsNativeProvider?.ready())return;

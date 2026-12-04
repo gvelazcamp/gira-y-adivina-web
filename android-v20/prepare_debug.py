@@ -202,9 +202,13 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
   }
   @Override public void onPostMessage(String message,Bundle extras){
    super.onPostMessage(message,extras);
-   if(!allowed()||!validated||token==null||activeId!=null||message==null||message.length()>2048)return;
+   if(!allowed()||!validated||token==null||message==null||message.length()>2048)return;
    try{
     JSONObject m=new JSONObject(message);
+    if(m.optInt("v")==1&&"gya-admob-web-ready".equals(m.optString("type"))){
+     send(new JSONObject().put("v",1).put("type","gya-admob-hello").put("session",token));return;
+    }
+    if(activeId!=null)return;
     String id=m.optString("id"),kind=m.optString("kind"),t=token;
     if(m.optInt("v")!=1||!"gya-admob-request".equals(m.optString("type"))||!t.equals(m.optString("session"))
        ||!id.matches("[a-fA-F0-9-]{36}")||!("rewarded".equals(kind)||"interstitial".equals(kind)))return;
