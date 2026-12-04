@@ -933,12 +933,12 @@
   }
   /* Penales (03/12/2026, idea de Gonzalo; beta solo Vale/Gonzalo como Tiro y El Sapo): arco en 8 zonas. Cada uno
      elige su pateador y su golero (personajes inventados, dibujados acá). En cada penal el que patea y el que ataja
-     eligen zona a escondidas en su celular; la tele anima la patada y la atajada. Cada uno elige UNA cosa: pateador o golero (el otro hace lo contrario). 5 penales: si mete 3 gana el pateador, si ataja 3 gana el golero.
+     eligen zona a escondidas en su celular; la tele anima la patada y la atajada. Tanda de verdad: cada uno elige su equipo (pateador + golero del mismo número), se turnan, 5 cada uno y muerte súbita.
      Con un solo celular se juega contra la compu. */
   const PEN_DIR="assets/penales-tv/";
   const PEN_GOL=[{n:"El Muro"},{n:"El Pulpo"},{n:"La Araña"},{n:"El Gato"}];
   const PEN_PAT=[{n:"Pibe Rayo"},{n:"Cañonero"},{n:"Zurdo de Oro"},{n:"El Tano"}];
-  const PEN_N=4;
+  const PEN_N=4,PEN_EQ=["Celeste","Rojo","Blanco","Azul"];
   const penFoto=(tipo,i)=>PEN_DIR+(tipo==="gol"?"gol":"pat")+(i+1)+(tipo==="gol"?"-1":"-3")+".webp";
   function juegoPenalesTV(T,actualizar){
     const W=1920,H=1080,GX=515,GY=300,GW=890,GH=295,LINEA=598,SPOT={x:960,y:903},ELEGIR=8,cl=tiroLim;
@@ -947,14 +947,15 @@
     let fase="config",sub="",token=0,jug=[],k=0,elegidos={},resta=ELEGIR,pickDesde=0,anim=null,canvas=null,ctx=null,raf=0,dead=false,ultSeg=-1,res=null,finEn=0;
     const zc=z=>({x:GX+GW*((z%4)+.5)/4,y:GY+GH*((z<4?0:1)+.5)/2});
     const presente=j=>j&&(j.pid==="cpu"||T.jug.some(x=>x.pid===j.pid));
-    const pateaI=()=>jug[1]&&jug[1].rol==="pat"?1:0,atajaI=()=>1-pateaI();
-    const contra=r=>r==="pat"?"gol":"pat";
+    const pateaI=()=>k%2,atajaI=()=>1-k%2;
+    const otroEq=n=>{const L=[0,1,2,3].filter(i=>i!==n);return L[Math.floor(Math.random()*L.length)];};
+    const suddenNow=()=>{const a=jug[0],b=jug[1];return!!(a&&b&&(a.tiros.length>5||b.tiros.length>5||(a.tiros.length===5&&b.tiros.length===5&&a.tiros.filter(Boolean).length===b.tiros.filter(Boolean).length)));};
     function start(){const lista=T.jug.slice(0,2);if(!lista.length)return;token++;
-      jug=lista.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12),rol:"",pj:-1,listo:false,tiros:[]}));
-      if(jug.length===1)jug.push({pid:"cpu",n:"La Compu",rol:"",pj:Math.floor(Math.random()*PEN_N),listo:true,tiros:[]});
+      jug=lista.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12),pj:-1,listo:false,tiros:[]}));
+      if(jug.length===1)jug.push({pid:"cpu",n:"La Compu",pj:Math.floor(Math.random()*PEN_N),listo:true,tiros:[]});
       ["estadio","pelota"].concat(...[1,2,3,4].map(n=>[1,2,3,4,5].map(q=>"gol"+n+"-"+q).concat([1,2,3,4].map(q=>"pat"+n+"-"+q)))).forEach(im);
       k=0;elegidos={};anim=null;res=null;fase="elegir";actualizar();}
-    function arrancarTanda(){if(!jug.some(x=>x.rol))jug[0].rol="pat";jug.forEach(x=>{if(!x.rol)x.rol=contra(jug.find(y=>y!==x).rol);if(x.pj<0)x.pj=Math.floor(Math.random()*PEN_N);});fase="tanda";k=0;nuevoPenal();SND.arranca();}
+    function arrancarTanda(){jug.forEach(x=>{if(x.pj<0){const o=jug.find(y=>y!==x);x.pj=otroEq(o?o.pj:-1);}});fase="tanda";k=0;nuevoPenal();SND.arranca();}
     function nuevoPenal(){sub="pick";elegidos={};pickDesde=performance.now();resta=ELEGIR;ultSeg=-1;res=null;
       const cpu=[pateaI(),atajaI()].find(i=>jug[i].pid==="cpu");if(cpu!==undefined)setTimeout(()=>{if(sub==="pick")elegir(cpu===pateaI()?"pat":"gol",Math.floor(Math.random()*8));},900+Math.random()*1500);
       SND.turno();actualizar();}
@@ -972,8 +973,11 @@
       if(r==="palo")dest=esquina?{x:col===0?GX+4:GX+GW-4,y:arriba?GY+40:LINEA-60}:{x:t.x,y:GY-6};
       anim={t0:performance.now(),zp,zg,r,dest};sub="anim";actualizar();}
     function terminarPenal(r){
-      const pi=pateaI(),T2=jug[pi].tiros;T2.push(r==="gol");const goles=T2.filter(Boolean).length,ataj=T2.length-goles;
-      let gana=null;if(goles>=3)gana=pi;else if(ataj>=3)gana=atajaI();
+      const pi=pateaI();jug[pi].tiros.push(r==="gol");const a=jug[0],b=jug[1];
+      const ga=a.tiros.filter(Boolean).length,gb=b.tiros.filter(Boolean).length,ka=a.tiros.length,kb=b.tiros.length;
+      let gana=null;
+      if(ka<=5&&kb<=5){if(ga+Math.max(0,5-ka)<gb)gana=1;else if(gb+Math.max(0,5-kb)<ga)gana=0;}
+      if(gana===null&&ka>=5&&kb>=5&&ka===kb&&ga!==gb)gana=ga>gb?0:1;
       if(gana!==null){res=gana;fase="fin";SND.ok();setTimeout(()=>SND.ok(),300);actualizar();return;}
       k++;nuevoPenal();
     }
@@ -1027,9 +1031,12 @@
           txt((elegidos.pat!==undefined?"✅":"🤫")+" Pateador   "+(elegidos.gol!==undefined?"✅":"🤫")+" Golero   ⏱ "+Math.ceil(resta),960,660,46);}
       }
       if(jug.length===2&&(fase==="tanda"||fase==="fin")){
-        [A,B].forEach((j,i)=>{const X=i?W-500:40,act=fase==="tanda"&&pateaI()===i;ctx.fillStyle=act?"#1d2f55f0":"#0d1420e0";ctx.strokeStyle=act?"#ffe14d":"#5c7aa8";ctx.lineWidth=act?6:3;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(X,20,460,120,22);else ctx.rect(X,20,460,120);ctx.fill();ctx.stroke();
-          const TT=jug[pateaI()].tiros,esP=j.rol==="pat",cnt=TT.filter(v=>v===esP).length;txt((esP?"⚽ ":"🧤 ")+j.n+"  "+cnt,X+230,58,40,"#fff");const n=5;for(let q=0;q<n;q++){const v=TT[q]===undefined?undefined:TT[q]===esP,cx=X+230-(n-1)*22+q*44;ctx.fillStyle=v===undefined?"#ffffff30":v?"#2ecc71":"#e74c3c";ctx.beginPath();ctx.arc(cx,108,15,0,7);ctx.fill();}});
-        if(fase==="tanda")txt("Penal "+(k+1)+" de 5",960,60,40,"#e9f1ff");
+        const sd=suddenNow(),BH=sd?175:120;
+        [A,B].forEach((j,i)=>{const X=i?W-500:40,act=fase==="tanda"&&pateaI()===i;ctx.fillStyle=act?"#1d2f55f0":"#0d1420e0";ctx.strokeStyle=act?"#ffe14d":"#5c7aa8";ctx.lineWidth=act?6:3;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(X,20,460,BH,22);else ctx.rect(X,20,460,BH);ctx.fill();ctx.stroke();
+          const dot=(v,cx,cy)=>{ctx.fillStyle=v===undefined?"#ffffff30":v?"#2ecc71":"#e74c3c";ctx.beginPath();ctx.arc(cx,cy,15,0,7);ctx.fill();};
+          txt(j.n+"  "+j.tiros.filter(Boolean).length,X+230,58,40,"#fff");for(let q=0;q<5;q++)dot(j.tiros[q],X+230-88+q*44,108);
+          if(sd){txt("M. Súbita",X+105,158,28,"#ffb347");const ex=j.tiros.slice(5),desde=Math.max(0,ex.length-4);for(let q=0;q<5;q++)dot(ex[desde+q],X+230+q*44,158);}});
+        if(fase==="tanda")txt(sd?"¡Muerte súbita! Se patea hasta que uno erre":"Penal "+(Math.floor(k/2)+1)+" de 5",960,60,40,sd?"#ffb347":"#e9f1ff");
       }
     }
     function pintar(el){
@@ -1039,9 +1046,9 @@
       const o=el.querySelector("[data-pen-overlay]");
       if(fase==="tanda"){o.innerHTML="";o.style.background="none";}
       else{let h;
-        if(fase==="config")h='<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⚽ Penales</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">Uno patea y el otro ataja. El arco tiene 8 zonas: el pateador elige dónde patea y el golero dónde se tira, a escondidas en el celular.</p><p style="font-size:clamp(16px,2.2vw,32px)">5 penales: si mete 3 gana el pateador, si ataja 3 gana el golero. Con un solo celular jugás contra la compu.</p>';
-        else if(fase==="elegir")h='<h1 style="font-size:clamp(32px,5.5vw,90px);color:#ffda42;margin:0 0 .3em">¿Quién patea y quién ataja?</h1><div style="display:flex;gap:4vw;justify-content:center">'+jug.map(j=>'<div style="background:#0d1420cc;border:3px solid '+(j.listo?"#2ecc71":"#5c7aa8")+';border-radius:24px;padding:1.2vw 2vw;min-width:22vw"><b style="font-size:clamp(22px,3vw,48px)">'+esc(j.n)+(j.listo?" ✅":"")+'</b><div style="text-align:center;margin-top:1vw"><div style="width:11vw;height:11vw;border-radius:18px;background:#22303c;overflow:hidden;margin:auto">'+(j.rol&&j.pj>=0?'<img src="'+penFoto(j.rol,j.pj)+'" style="width:100%;height:100%;object-fit:contain">':'<span style="font-size:7vw;line-height:11vw">❔</span>')+'</div><small style="font-size:clamp(14px,1.8vw,30px)">'+(j.rol?(j.rol==="pat"?"⚽ Patea":"🧤 Ataja")+(j.pj>=0?": "+esc((j.rol==="pat"?PEN_PAT:PEN_GOL)[j.pj].n):""):"Eligiendo…")+'</small></div></div>').join("")+'</div>';
-        else{const g=jug[res],P=jug[pateaI()],G2=jug[atajaI()],ga=P.tiros.filter(Boolean).length,gb=P.tiros.length-ga;h='<h1 style="font-size:clamp(40px,8vw,130px);color:#ffda42;margin:0">🏆 ¡Ganó '+esc(g?g.n:"")+'!</h1><p style="font-size:clamp(24px,4vw,64px);margin:.2em 0">'+"⚽ "+esc(P.n)+" metió "+ga+" · 🧤 "+esc(G2.n)+" atajó "+gb+'</p><p style="font-size:clamp(16px,2.2vw,32px)">Jugá otra vez desde el celular.</p>';}
+        if(fase==="config")h='<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⚽ Penales</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">Tanda de penales de verdad: cada uno elige su equipo y se turnan para patear y atajar. El arco tiene 8 zonas y se elige a escondidas en el celular.</p><p style="font-size:clamp(16px,2.2vw,32px)">5 penales cada uno; si empatan, muerte súbita hasta que uno erre. Con un solo celular jugás contra la compu.</p>';
+        else if(fase==="elegir")h='<h1 style="font-size:clamp(32px,5.5vw,90px);color:#ffda42;margin:0 0 .3em">Elijan su equipo</h1><div style="display:flex;gap:4vw;justify-content:center">'+jug.map(j=>'<div style="background:#0d1420cc;border:3px solid '+(j.listo?"#2ecc71":"#5c7aa8")+';border-radius:24px;padding:1.2vw 2vw;min-width:22vw"><b style="font-size:clamp(22px,3vw,48px)">'+esc(j.n)+(j.listo?" ✅":"")+'</b><div style="display:flex;gap:1vw;justify-content:center;margin-top:1vw">'+["pat","gol"].map(t=>'<div style="width:9vw;height:9vw;border-radius:18px;background:#22303c;overflow:hidden">'+(j.pj>=0?'<img src="'+penFoto(t,j.pj)+'" style="width:100%;height:100%;object-fit:contain">':'<span style="font-size:6vw;line-height:9vw">❔</span>')+'</div>').join("")+'</div><small style="font-size:clamp(14px,1.8vw,30px)">'+(j.pj>=0?"Equipo "+PEN_EQ[j.pj]+": "+esc(PEN_PAT[j.pj].n)+" y "+esc(PEN_GOL[j.pj].n):"Eligiendo…")+'</small></div>').join("")+'</div>';
+        else{const g=jug[res],ga=jug[0].tiros.filter(Boolean).length,gb=jug[1].tiros.filter(Boolean).length;h='<h1 style="font-size:clamp(40px,8vw,130px);color:#ffda42;margin:0">🏆 ¡Ganó '+esc(g?g.n:"")+'!</h1><p style="font-size:clamp(24px,4vw,64px);margin:.2em 0">'+esc(jug[0].n)+" "+ga+" – "+gb+" "+esc(jug[1].n)+(jug[0].tiros.length>5?" (en muerte súbita)":"")+'</p><p style="font-size:clamp(16px,2.2vw,32px)">Jugá otra vez desde el celular.</p>';}
         o.style.background="#0b1630c8";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:3vw">'+h+'</div>';}
       if(!raf)raf=requestAnimationFrame(frame);
     }
@@ -1049,18 +1056,18 @@
       if(m.a==="pen_start"){if(m.pid===T.mando&&(fase==="config"||fase==="fin"))start();return;}
       if(m.token!==token)return;const j=jug.find(x=>x.pid===m.pid);
       if(fase==="elegir"&&j){
-        if(m.a==="pen_pj"&&(m.tipo==="pat"||m.tipo==="gol")&&Number.isInteger(m.i)&&m.i>=0&&m.i<PEN_N&&!j.listo){
-          const o=jug.find(x=>x!==j);if(o&&o.pid!=="cpu"&&o.rol===m.tipo)return;
-          j.rol=m.tipo;j.pj=m.i;if(o&&o.pid==="cpu")o.rol=contra(m.tipo);actualizar();return;}
-        if(m.a==="pen_listo"&&j.rol&&j.pj>=0){j.listo=true;SND.tic();if(jug.every(x=>x.listo||!presente(x)))arrancarTanda();else actualizar();return;}}
-      if(m.a==="pen_go"&&fase==="elegir"&&m.pid===T.mando){if(!jug.some(x=>x.rol))jug[0].rol="pat";jug.forEach(x=>{if(!x.rol)x.rol=contra(jug.find(y=>y!==x).rol);if(x.pj<0)x.pj=Math.floor(Math.random()*PEN_N);x.listo=true;});arrancarTanda();return;}
+        if(m.a==="pen_pj"&&Number.isInteger(m.i)&&m.i>=0&&m.i<PEN_N&&!j.listo){
+          const o=jug.find(x=>x!==j);if(o&&o.pid!=="cpu"&&o.pj===m.i)return;
+          j.pj=m.i;if(o&&o.pid==="cpu"&&o.pj===m.i)o.pj=otroEq(m.i);actualizar();return;}
+        if(m.a==="pen_listo"&&j.pj>=0){j.listo=true;SND.tic();if(jug.every(x=>x.listo||!presente(x)))arrancarTanda();else actualizar();return;}}
+      if(m.a==="pen_go"&&fase==="elegir"&&m.pid===T.mando){jug.forEach(x=>{x.listo=true;});arrancarTanda();return;}
       if(m.a==="pen_zona"&&fase==="tanda"&&sub==="pick"&&m.k===k&&Number.isInteger(m.z)&&m.z>=0&&m.z<8){
         if(jug[pateaI()].pid===m.pid)elegir("pat",m.z);else if(jug[atajaI()].pid===m.pid)elegir("gol",m.z);}
     }
     function cel(){return{pantalla:"penales",fase,sub,token,k,resta:Math.ceil(resta),
       patea:fase==="tanda"?jug[pateaI()].pid:"",ataja:fase==="tanda"?jug[atajaI()].pid:"",
       ya:{pat:elegidos.pat!==undefined,gol:elegidos.gol!==undefined},res:anim&&now0()-anim.t0>1500?anim.r:"",gana:fase==="fin"&&jug[res]?jug[res].pid:"",
-      jug:jug.map(j=>{const TT=(jug[pateaI()]||j).tiros,esP=j.rol==="pat";return{pid:j.pid,n:j.n,rol:j.rol,pj:j.pj,listo:j.listo,goles:TT.filter(v=>v===esP).length,tiros:TT.length};})};}
+      subita:fase==="tanda"&&suddenNow(),jug:jug.map(j=>({pid:j.pid,n:j.n,pj:j.pj,listo:j.listo,goles:j.tiros.filter(Boolean).length,tiros:j.tiros.length}))};}
     const now0=()=>performance.now();
     function fin(){dead=true;cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
     return{pintar,accion,cel,fin};
@@ -1074,21 +1081,21 @@
       let key,h;
       if(c.fase==="config"||c.fase==="fin"||!yoJ){
         key=["a",c.fase,mando,c.token,!!yoJ].join("|");
-        const resu=c.fase==="fin"?'<p>'+(c.jug||[]).map(j=>(j.rol==="gol"?"🧤 ":"⚽ ")+esc(j.n)+" "+j.goles).join(" – ")+(c.gana===yo?" · ¡Ganaste! 🏆":"")+'</p>':"";
+        const resu=c.fase==="fin"?'<p>'+(c.jug||[]).map(j=>esc(j.n)+" "+j.goles).join(" – ")+(c.gana===yo?" · ¡Ganaste! 🏆":"")+'</p>':"";
         if(c.fase==="config"||c.fase==="fin")h=mando?'<h2>⚽ '+(c.fase==="fin"?"¡Terminó!":"Penales")+'</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra la compu.</p><button type="button" class="tl-boton tl-oro" data-pen-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
           :'<h2>⚽ Penales</h2>'+resu+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-pen-tomar>Tomar el control</button>';
         else h='<h2>⚽ Penales</h2><p>Esta tanda es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;
       }else if(c.fase==="elegir"){
-        const otro=(c.jug||[]).find(j=>j.pid!==yo),bloq=otro&&otro.pid!=="cpu"&&otro.rol?otro.rol:"";
-        key=["e",c.token,yoJ.rol,yoJ.pj,yoJ.listo,mando,bloq].join("|");
-        const grilla=(t,L,lab)=>{const sel=yoJ.rol===t?yoJ.pj:-1,no=bloq===t;return'<p style="margin:.6em 0 .3em;font-weight:800">'+lab+(no?' · ya lo eligió '+esc(otro.n):'')+'</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;'+(no?'opacity:.35':'')+'">'+L.map((ch,i)=>'<button type="button" data-pen-pj="'+t+'" data-i="'+i+'" '+(no?'disabled ':'')+'style="padding:4px;border-radius:14px;border:3px solid '+(sel===i?"#f5b301":"#3b2f55")+';background:'+(sel===i?"#3a2a10":"#1e1530")+';color:#fff;font:700 11px system-ui"><img src="'+penFoto(t,i)+'" style="width:100%;aspect-ratio:1;object-fit:contain;background:#2a3d2a;border-radius:10px;display:block"><span style="display:block;line-height:1.15;margin-top:3px">'+esc(ch.n)+'</span></button>').join("")+'</div>';};
+        const otro=(c.jug||[]).find(j=>j.pid!==yo),bloq=otro&&otro.pid!=="cpu"?otro.pj:-1;
+        key=["e",c.token,yoJ.pj,yoJ.listo,mando,bloq].join("|");
+        const grilla='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">'+PEN_EQ.map((eq,i)=>{const no=bloq===i,sel=yoJ.pj===i;return'<button type="button" data-pen-pj="eq" data-i="'+i+'" '+(no?'disabled ':'')+'style="padding:6px;border-radius:14px;border:3px solid '+(sel?"#f5b301":"#3b2f55")+';background:'+(sel?"#3a2a10":"#1e1530")+';color:#fff;font:700 12px system-ui;'+(no?'opacity:.35':'')+'"><span style="display:flex;gap:4px">'+["pat","gol"].map(t=>'<img src="'+penFoto(t,i)+'" style="width:50%;aspect-ratio:1;object-fit:contain;background:#2a3d2a;border-radius:10px">').join("")+'</span><b style="display:block;margin-top:3px">Equipo '+eq+'</b><span style="display:block;line-height:1.15;font-weight:600">'+(no?"Ya lo eligió "+esc(otro.n):esc(PEN_PAT[i].n)+" y "+esc(PEN_GOL[i].n))+'</span></button>';}).join("")+'</div>';
         h=yoJ.listo?'<h2>✅ ¡Listo!</h2><p>Esperando al otro jugador…</p>'+(mando?'<button type="button" class="tl-boton" data-pen-go>▶ Empezar ya</button>':"")
-          :'<h2>⚽ ¿Pateás o atajás?</h2><p>Elegí uno solo'+(otro&&otro.pid==="cpu"?': la compu hace lo otro':': '+esc(otro?otro.n:"el otro")+' hace lo otro')+'.</p>'+grilla("pat",PEN_PAT,"🦶 Pateadores")+grilla("gol",PEN_GOL,"🧤 Goleros")+'<button type="button" class="tl-boton tl-oro" data-pen-listo '+(yoJ.rol&&yoJ.pj>=0?"":"disabled")+'>✅ Listo</button>'+(mando?'<button type="button" class="tl-boton" data-pen-go>▶ Empezar ya</button>':"");
+          :'<h2>⚽ Elegí tu equipo</h2><p>Tu pateador patea tus penales y tu golero ataja los del otro.</p>'+grilla+'<button type="button" class="tl-boton tl-oro" data-pen-listo '+(yoJ.pj>=0?"":"disabled")+'>✅ Listo</button>'+(mando?'<button type="button" class="tl-boton" data-pen-go>▶ Empezar ya</button>':"");
         h+=menuB;
       }else{
         const rol=c.patea===yo?"pat":c.ataja===yo?"gol":"",ya=rol&&c.ya[rol];
         key=["t",c.token,c.k,c.sub,rol,ya,c.resta,c.res,mando].join("|");
-        const marca='<p style="opacity:.85">'+(c.jug||[]).map(j=>(j.rol==="gol"?"🧤 ":"⚽ ")+esc(j.n)+" "+j.goles).join(" – ")+'</p>';
+        const marca=(c.subita?'<p style="color:#ffb347;font-weight:800">⚡ Muerte súbita</p>':'')+'<p style="opacity:.85">'+(c.jug||[]).map(j=>esc(j.n)+" "+j.goles).join(" – ")+'</p>';
         if(c.sub==="pick"&&rol&&!ya){
           h='<h2>'+(rol==="pat"?"🦶 ¿Dónde pateás?":"🧤 ¿Dónde te tirás?")+'</h2><p>⏱ '+c.resta+' s · que no vea el otro 🤫</p><div style="border:8px solid #f4f4f4;border-bottom:none;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#ffffff14 0 2px,transparent 2px 22px),repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 22px),#1d6b2e;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:2.2;gap:4px;padding:4px">'+[0,1,2,3,4,5,6,7].map(z=>'<button type="button" data-pen-z="'+z+'" style="border:2px dashed #ffe14d99;border-radius:10px;background:#ffffff10;color:#fff;font:900 22px system-ui">'+(z+1)+'</button>').join("")+'</div>'+marca;
         }else h='<h2>'+(c.res==="gol"?"⚽ ¡GOOOL!":c.res==="atajo"?"🧤 ¡ATAJÓ!":c.res==="palo"?"¡AL PALO!":c.res==="afuera"?"¡AFUERA!":rol?"✓ Elegido":"📺 Mirá la tele")+'</h2><p>'+(c.sub==="pick"?(rol?"Esperando al otro… ⏱ "+c.resta+" s":"Están eligiendo…"):"Mirá la tele 📺")+'</p>'+marca;

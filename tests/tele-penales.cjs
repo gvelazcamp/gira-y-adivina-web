@@ -22,12 +22,12 @@ const server=http.createServer((req,res)=>{
   const dos=process.env.DOS==='1';let a;
   if(dos){a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');await a.waitForTimeout(1500);}
   await g.locator('[data-pen-start]').click();
-  const elegirPj=async(p,t,i)=>{await p.locator('[data-pen-pj="'+t+'"][data-i="'+i+'"]').click();await p.locator('[data-pen-listo]:not([disabled])').click();};
-  await g.locator('[data-pen-pj="pat"]').first().waitFor();await shot(g,'pen-cel-elegir');
-  const rolG=process.env.ROL||'pat';await elegirPj(g,rolG,2);if(dos){await shot(tv,'pen-elegir');await a.locator('[data-pen-pj][disabled]').first().waitFor();await shot(a,'pen-cel-bloq');await elegirPj(a,rolG==='pat'?'gol':'pat',1);}
+  const elegirPj=async(p,t,i)=>{await p.locator('[data-pen-pj="eq"][data-i="'+i+'"]').click();await p.locator('[data-pen-listo]:not([disabled])').click();};
+  await g.locator('[data-pen-pj="eq"]').first().waitFor();await shot(g,'pen-cel-elegir');
+  const rolG=process.env.ROL||'pat';await elegirPj(g,rolG,2);if(!dos)await g.waitForTimeout(10);if(dos){await shot(tv,'pen-elegir');await a.locator('[data-pen-pj][disabled]').first().waitFor();await shot(a,'pen-cel-bloq');await elegirPj(a,rolG==='pat'?'gol':'pat',1);}
   let vistos=0;
-  for(let t=0;t<400&&vistos<60;t++){
-    for(const p of dos?[g,a]:[g]){const z=p.locator('[data-pen-z]');if(await z.count()){if(vistos===0)await shot(p,'pen-cel-zona');await z.nth(Math.floor(Math.random()*8)).click().catch(()=>{});vistos++;}}
+  for(let t=0;t<600&&vistos<80;t++){
+    for(const p of dos?[g,a]:[g]){const z=p.locator('[data-pen-z]');if(await z.count()){if(vistos===0)await shot(p,'pen-cel-zona');await z.nth(process.env.SUBITA==='1'&&vistos<22?5:Math.floor(Math.random()*8)).click().catch(()=>{});vistos++;if(process.env.SUBITA==='1'&&vistos===22){await tv.waitForTimeout(2500);await shot(tv,'pen-subita');await shot(p,'pen-cel-subita');}}}
     if(vistos===2)await tv.waitForTimeout(200).then(()=>shot(tv,'pen-pick'));
     if(await g.locator('[data-pen-start]',{hasText:'Jugar otra vez'}).count())break;
     await tv.waitForTimeout(250);
