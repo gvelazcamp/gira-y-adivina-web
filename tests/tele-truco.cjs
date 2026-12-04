@@ -20,8 +20,8 @@ const server=http.createServer((req,res)=>{
   if(process.env.N==='Ana'){await g.locator('[data-j="rosco"]').waitFor();assert.equal(await g.locator('[data-j="truco"]').count(),0);console.log('ok oculto');return;}
   await g.locator('[data-j="truco"]').click();await tv.locator('[data-tr-start], h1').first().waitFor().catch(()=>{});await tv.waitForTimeout(800);await shot(tv,'tr-config');
   const dos=process.env.DOS==='1';let a;
-  if(dos){a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');await a.waitForTimeout(1500);}
-  await g.locator('[data-tr-pj]').first().click();await g.waitForTimeout(300);await shot(g,'tr-cel-elegir');
+  if(dos){a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');await a.waitForTimeout(1500);await a.locator('[data-tr-pj]').nth(4).click();await a.waitForTimeout(300);}
+  await g.locator('[data-tr-pj]').nth(+(process.env.PJ||1)).click();await g.waitForTimeout(300);await shot(g,'tr-cel-elegir');
   await g.locator('[data-tr-start="15"]').click();await g.locator('[data-tr-cel]').waitFor();
   let jugadas=0,cantos=0,fotos=0;const t0=Date.now();
   while(Date.now()-t0<(+process.env.MAXT||330000)){

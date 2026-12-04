@@ -1125,7 +1125,7 @@
   const trImg=c=>TR_DIR+"cartas/"+(c?c.p+c.v:"dorso")+".webp";
   /* Personajes sentados (04/12/2026): cada jugador elige uno en el celular; pj/<id>-1 de espaldas (asiento de acá),
      -2 de frente (asiento de enfrente), -3 mirando a la derecha (asiento izquierdo), -4 mirando a la izquierda. */
-  const TR_PJ=[{id:"ramon",n:"Don Ramón"}];
+  const TR_PJ=[{id:"ramon",n:"Don Ramón"},{id:"pibe",n:"El Pibe"},{id:"tano",n:"El Tano"},{id:"doctor",n:"El Doctor"},{id:"rosa",n:"Doña Rosa"}];
   const trPjImg=(id,k)=>TR_DIR+"pj/"+id+"-"+k+".webp";
   const TR_TXT={envido:"Envido",real:"Real envido",falta:"Falta envido",truco:"Truco",retruco:"Retruco",vale4:"Vale cuatro",quiero:"Quiero",noquiero:"No quiero",mazo:"Me voy al mazo"};
   const TR_SUBE={1:"truco",2:"retruco",3:"vale4"};
@@ -1268,7 +1268,7 @@
       const v=n=>(n/19.2).toFixed(2)+"vw",pjE=(id,k,cx,by,alto,z)=>{return'<img src="'+trPjImg(id,k)+'" style="position:absolute;left:'+v(cx)+';transform:translateX(-50%);top:'+v(by-alto)+';height:'+v(alto)+';z-index:'+z+';filter:drop-shadow(0 .6vw 1vw #0008)">';};
       if(fase!=="config"){h+='<div style="position:absolute;left:0;top:50%;width:100vw;height:56.25vw;transform:translateY(-50%)">';
         h+=pjE(jug[1].pj,2,960,885,470,1)+'<img src="'+TR_DIR+'mesa-sola.webp" style="position:absolute;left:'+v(640)+';top:'+v(578)+';width:'+v(640)+';height:'+v(472)+';z-index:2;filter:drop-shadow(0 1vw 1.4vw #0009)">';
-        h+=pjE(jug[0].pj,1,960,1420,720,3);
+        h+=pjE(jug[0].pj,1,960,1335,700,3);
         const cm=(c,x,y,rot,extra)=>'<img src="'+trImg(c)+'" style="position:absolute;left:'+v(x)+';top:'+v(y)+';width:'+v(88)+';transform:rotate('+(rot||0)+'deg);border-radius:'+v(8)+';box-shadow:0 '+v(8)+' '+v(18)+' #000a;z-index:4;'+(extra||"")+'">';
         h+=cm(muestra,778,652,90,"border:"+v(4)+" solid #ffda42")+cm(null,684,618,-4,"box-shadow:"+v(3)+" "+v(3)+" 0 #e8dcc0,"+v(6)+" "+v(6)+" 0 #c9b98f,"+v(9)+" "+v(9)+" 0 #e8dcc0,0 "+v(10)+" "+v(18)+" #000a")+'<div style="position:absolute;left:'+v(700)+';top:'+v(792)+';width:'+v(190)+';text-align:center;font:900 '+v(26)+' system-ui;color:#ffda42;text-shadow:0 '+v(3)+' '+v(8)+' #000;z-index:4">MUESTRA</div>';
         [0,1].forEach(i=>mesa[i].forEach((c,b)=>{const w=bazas[b],gris=w!==undefined&&w!==-1&&w!==i;h+=cm(c,(i?880:860)+b*104,i?585:680,(i?-1:1)*((b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===i?"outline:"+v(5)+" solid #2ecc71;":"")+"animation:trIn .35s ease-out");}));
