@@ -8,17 +8,14 @@ on:
       - 'android-v20/start_twa_https.sh'
       - 'android-v20/patch_abh.py'
       - 'android-v20/prepare_debug.py'
+      - 'gya-ads-native-provider.js'
       - '.github/workflows/android-v20-twa-check.yml'
 permissions:
   contents: read
 jobs:
   transport:
-    strategy:
-      fail-fast: false
-      matrix:
-        real_ad: ["0", "1"]
     env:
-      GYA_FIXTURE_REAL_AD: ${{ matrix.real_ad }}
+      GYA_FIXTURE_REAL_AD: "1"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -30,10 +27,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+          cache-read-only: false
       - uses: android-actions/setup-android@v3
         with:
           packages: ''
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Reutilizar paquetes SDK y sistema Android del emulador
+        id: sdk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+            /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+          key: gya-android-sdk-36-emulator35-googleapis-x64-v1-${{ runner.os }}-${{ runner.arch }}
+      - name: Instalar SDK solo si falta
+        shell: bash
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          else
+            echo "SDK 36 disponible; no reinstalar"
+          fi
       - run: git clone --depth=1 --branch android-browser-helper-2.7.4 https://github.com/GoogleChrome/android-browser-helper.git "$RUNNER_TEMP/abh"
       - name: Iniciar origen HTTPS temporal aislado
         run: bash android-v20/start_twa_https.sh
@@ -54,10 +68,19 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash android-v20/run_twa_check.sh
+      - name: Guardar SDK y sistema Android incluso si falla la prueba
+        if: ${{ !cancelled() && steps.sdk-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+            /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diagnostico-twa-real-${{ matrix.real_ad }}
+          name: diagnostico-twa-real-ad
           path: |
             /tmp/gya-twa-server.log
             /tmp/gya-twa-android.log

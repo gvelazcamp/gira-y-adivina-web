@@ -3,8 +3,9 @@ on:
   push:
     branches: [monetizacion-pruebas-20261203]
     paths:
-      - 'android-v20/**'
-      - '.github/workflows/android-v20-debug.yml'
+      - 'android-v20/prepare_debug.py'
+      - 'icono-192.png'
+      - 'icono-512.png'
 permissions:
   contents: read
 jobs:

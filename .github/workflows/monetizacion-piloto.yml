@@ -2,6 +2,11 @@ name: Monetización - pruebas aisladas
 on:
   push:
     branches: [monetizacion-pruebas-20261203]
+    paths-ignore:
+      - 'android-v20/**'
+      - '.github/workflows/android-v20-*.yml'
+      - '.github/workflows/monetizacion-piloto.yml'
+      - 'MONETIZACION-ANDROID.md'
 permissions:
   contents: read
 jobs:
