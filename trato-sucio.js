@@ -324,7 +324,7 @@ const TratoSucio=(()=>{
     q("tsSig").onclick=ultima?final:nuevaRonda;
   }
   function final(){
-    partidas++;guardar();
+    partidas++;guardar();window.GYAAds?.complete("trato-sucio");
     const orden=[...J].sort((a,b)=>pts[b.pid]-pts[a.pid]),gane=orden[0].pid==="yo";
     try{if(gane&&typeof sonarSFX==="function")sonarSFX("aplausos");}catch(e){}
     pantalla(`<div class="ts-panel"><img class="ts-logo" src="${A("logo")}" alt=""><img class="ts-hero" src="${A("trofeo")}" alt="">${giro(gane?"festeja":"saluda",gane?"¡Ganaste la noche de traiciones! 🏆":`¡Ganó <b>${esc(orden[0].n)}</b>! Revancha cuando quieras.`)}
