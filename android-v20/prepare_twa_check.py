@@ -24,7 +24,6 @@ s=p.read_text().replace("https://girayadivina.com",origin)
 s=s.replace('activeId=id;','activeId=id;\n    if(getPackageName().endsWith(".twacheck")){result(t,id,kind,true);return;}')
 # This synthetic success exists ONLY in the separately generated fixture APK.
 # The normal combined candidate is not changed.
-s=s.replace('if(!allowed()||session==null||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin)||!ok)return;', 'Log.i("GYA_TWA_TEST","relationship "+relation+" ok="+ok);\n   if(!allowed()||session==null||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin)||!ok)return;')
 s=s.replace('if(n!=generation||!allowed())return;','Log.i("GYA_TWA_TEST","navigation callback");\n    if(n!=generation||!allowed())return;')
 s=s.replace('token=UUID.randomUUID().toString();','Log.i("GYA_TWA_TEST","channel ready");\n   token=UUID.randomUUID().toString();')
 p.write_text(s)

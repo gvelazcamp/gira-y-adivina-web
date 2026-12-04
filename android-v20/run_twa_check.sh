@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 adb wait-for-device
+adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
 adb shell pm path com.android.chrome | grep -q '^package:'
 # Serve the exact installed test APK certificate via a real DAL statement.
 apk=android-v20-build/app/build/outputs/apk/debug/app-debug.apk
@@ -14,7 +15,7 @@ assert re.fullmatch(r"[0-9a-fA-F]{64}",digest)
 cert=":".join(re.findall("..",digest.upper()))
 p=Path("twa-fixture/.well-known/assetlinks.json")
 p.parent.mkdir(exist_ok=True)
-p.write_text(json.dumps([{"relation":["delegate_permission/common.handle_all_urls","delegate_permission/common.use_as_origin"],"target":{"namespace":"android_app","package_name":"io.github.gvelazcamp.twa.twacheck","sha256_cert_fingerprints":[cert]}}]))
+p.write_text(json.dumps([{"relation":[rel],"target":{"namespace":"android_app","package_name":"io.github.gvelazcamp.twa.twacheck","sha256_cert_fingerprints":[cert]}} for rel in ["delegate_permission/common.handle_all_urls","delegate_permission/common.use_as_origin"]]))
 print("Fixture DAL created for installed APK certificate",cert)
 DAL
 
@@ -24,6 +25,14 @@ python3 - <<'CHECK'
 import json
 assert json.load(open("/tmp/gya-dal-served.json"))==json.load(open("twa-fixture/.well-known/assetlinks.json"))
 CHECK
+# Independent Google DAL API check: diagnostics only (temporary domains may have cache latency).
+python3 - <<'PYDAL'
+import os,urllib.request,urllib.parse,json
+q={"source.web.site":os.environ["GYA_FIXTURE_ORIGIN"],"relation":"delegate_permission/common.use_as_origin","target.androidApp.packageName":"io.github.gvelazcamp.twa.twacheck","target.androidApp.certificate.sha256Fingerprint":":".join(__import__("re").findall("..",os.environ["fingerprint"].upper()))}
+try:
+ print("Google DAL API:",urllib.request.urlopen("https://digitalassetlinks.googleapis.com/v1/assetlinks:check?"+urllib.parse.urlencode(q),timeout=15).read().decode())
+except Exception as e: print("Google DAL API diagnostic unavailable",str(e))
+PYDAL
 adb shell am force-stop com.android.chrome
 adb shell am set-debug-app --persistent com.android.chrome
 printf '%s\n' "_ --disable-fre --no-first-run" >/tmp/gya-chrome-flags

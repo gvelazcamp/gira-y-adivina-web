@@ -7,6 +7,7 @@ on:
       - 'android-v20/run_twa_check.sh'
       - 'android-v20/start_twa_https.sh'
       - 'android-v20/patch_abh.py'
+      - 'android-v20/prepare_debug.py'
       - '.github/workflows/android-v20-twa-check.yml'
 permissions:
   contents: read

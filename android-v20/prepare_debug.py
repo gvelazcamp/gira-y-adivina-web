@@ -115,6 +115,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import androidx.browser.customtabs.CustomTabsCallback;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsServiceConnection;
+import android.content.ComponentName;
 import androidx.browser.customtabs.CustomTabsService;
 import androidx.browser.customtabs.CustomTabsSession;
 import com.google.androidbrowserhelper.trusted.QualityEnforcer;
@@ -129,6 +132,22 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
  private CustomTabsSession session;
  private String token, activeId;
  private boolean validated=false, destroyed=false;
+ private boolean warmupBound=false, warmed=false, pageReady=false;
+ private int attempts=0;
+ private final CustomTabsServiceConnection warmupConnection=new CustomTabsServiceConnection(){
+  @Override public void onCustomTabsServiceConnected(ComponentName name,CustomTabsClient client){
+   warmed=client.warmup(0L);Log.i("GYAAds","warmup="+warmed+" browser="+name.getPackageName());
+   if(pageReady&&warmed)validateOrigin();
+  }
+  @Override public void onServiceDisconnected(ComponentName name){warmed=false;}
+ };
+ private void validateOrigin(){
+  if(!allowed()||!pageReady||!warmed||validated||attempts>=3)return;
+  session=readSession();if(session==null)return;
+  attempts++;
+  try{boolean accepted=session.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN,ORIGIN,null);Log.i("GYAAds","validate accepted="+accepted+" attempt="+attempts);}
+  catch(RuntimeException e){Log.w("GYAAds","validation failed",e);}
+ }
  private int generation=0;
  private boolean allowed(){
   UiModeManager ui=(UiModeManager)getSystemService(UI_MODE_SERVICE);
@@ -146,7 +165,7 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
    return (CustomTabsSession)field.get(twa);
   }catch(Exception e){Log.w("GYAAds","Bridge unavailable");return null;}
  }
- private void reset(){generation++;validated=false;token=null;activeId=null;session=null;}
+ private void reset(){generation++;validated=false;pageReady=false;attempts=0;token=null;activeId=null;session=null;}
  private void send(JSONObject message){
   if(allowed()&&session!=null&&validated)try{session.postMessage(message.toString(),null);}catch(RuntimeException e){reset();}
  }
@@ -164,13 +183,14 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
    final int n=++generation;
    handler.postDelayed(()->{
     if(n!=generation||!allowed())return;
-    session=readSession();
-    if(session!=null)try{session.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN,ORIGIN,null);}catch(RuntimeException e){reset();}
+    pageReady=true;validateOrigin();
    },300);
   }
   @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean ok,Bundle extras){
    super.onRelationshipValidationResult(relation,origin,ok,extras);
-   if(!allowed()||session==null||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin)||!ok)return;
+   if(!allowed()||session==null||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin))return;
+   Log.i("GYAAds","DAL verified="+ok);
+   if(!ok){final int n=generation;handler.postDelayed(()->{if(n==generation)validateOrigin();},2000);return;}
    validated=true;
    try{if(!session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle()))reset();}catch(RuntimeException e){reset();}
   }
@@ -199,11 +219,15 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
  };
  @Override protected CustomTabsCallback getCustomTabsCallback(){return callback;}
  @Override protected void onCreate(Bundle b){
+  if(allowed()){
+   String browser=CustomTabsClient.getPackageName(this,null);
+   if(browser!=null)warmupBound=CustomTabsClient.bindCustomTabsService(this,browser,warmupConnection);
+  }
   super.onCreate(b);
   if(Build.VERSION.SDK_INT>Build.VERSION_CODES.O)setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
   else setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
  }
- @Override protected void onDestroy(){destroyed=true;reset();handler.removeCallbacksAndMessages(null);super.onDestroy();}
+ @Override protected void onDestroy(){destroyed=true;reset();handler.removeCallbacksAndMessages(null);if(warmupBound){unbindService(warmupConnection);warmupBound=false;}super.onDestroy();}
 }
 """)
 put(java+"DelegationService.java", """
