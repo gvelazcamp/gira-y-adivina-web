@@ -231,7 +231,7 @@ const SopaFugaz=(()=>{
   }
   function terminar(gano){
     if(!jugando)return;
-    jugando=false;pausado=false;mudando=false;arrastre=null;camino=[];rastro=[];token++;clearTimeout(pistaTimer);clearTimeout(trasladoTimer);
+    jugando=false;if(!duelo)window.GYAAds?.complete("sopa-fugaz");pausado=false;mudando=false;arrastre=null;camino=[];rastro=[];token++;clearTimeout(pistaTimer);clearTimeout(trasladoTimer);
     const faltantes=objetivos.filter(w=>!halladas.has(w));
     if(gano){
       const sobrantes=Math.ceil(tiempoMs/1000);
