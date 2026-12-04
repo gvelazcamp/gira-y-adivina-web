@@ -1,5 +1,5 @@
 # Monetización — piloto 3/12/2026 (NO publicar)
-Cuenta AdMob aprobada según correo aportado; verificación de la aplicación aún pendiente. AdSense en revisión. Los archivos ads.txt y app-ads.txt ya existen en main. TV y producción no se modifican.
+Cuenta AdMob y aplicación Android aprobadas según correo de Google aportado el 04/12/2026. AdSense en revisión. Los archivos ads.txt y app-ads.txt ya existen en main. TV y producción no se modifican.
 
 ## Identificadores confirmados en AdMob
 - Paquete: io.github.gvelazcamp.twa
@@ -33,9 +33,16 @@ TV se conserva sin anuncios. Google Ad Manager se evaluará tras AdSense, sin as
 - [ ] Actualizar política final con datos efectivamente recolectados por SDK/CMP, Google, finalidad, elecciones, retención y contacto. Revisar https://policies.google.com/technologies/partner-sites y https://support.google.com/googleplay/android-developer/answer/10787469.
 - [ ] Declarar contiene anuncios y actualizar Seguridad de datos en Play Console antes de servir publicidad.
 - [ ] Probar cierre sin premio, fallo/offline, doble toque, recuperación de perfil, sincronización, navegación, TV, guardado, audio, interrupciones, regresión móvil.
-- [ ] Aprobar app en AdMob, probar AAB en pista interna, no publicar en producción sin validación.
+- [x] Aprobación de la aplicación en AdMob (04/12/2026).
+- [ ] Probar AAB móvil en pista interna; no publicar en producción sin validación.
 - [ ] Activación gradual controlada solo tras aprobar requisitos.
 
 ## Evidencia v19 recuperada (3/12/2026)
 Se analizaron los archivos originales 19.aab y 19.apk aportados por el propietario. SHA-256: AAB e67554f2c9831a0b7397518ae3f6bcff7ed8dd67a6031cb79eb85bab3a0546d9; APK 95d26e0ea47416e497352d6c056ac710ea091b78c228196850420c242a64bbf4. La evidencia indica API 24/36, Android Browser Helper 2.7.4, billing helper 1.2.0, Play Billing 8.3.0, AGP 8.9.1, lanzador LEANBACK, banner de TV, origen adicional gvelazcamp.github.io y TvActivity que abre https://girayadivina.com/index.html?tele=1 y utiliza gyaTVRemote/gyaTVBack. Se ha preparado una reconstrucción experimental local con release bloqueado; no es la fuente original, no está compilada y no se considera equivalente. El SDK piloto sigue en un módulo separado. No subir APK/AAB, firmas ni secretos. Mantener versión 19 intacta.
 La rama incluye también adaptador H5 aislado y tests de callbacks simulados. No carga SDK de Google, no activa H5 Games ni conecta a producción. Se añade exclusión explícita del parámetro tele en el piloto web. Antes de conectar proveedor real, completar consentimiento, pruebas y aprobación.
+
+## Alcance autorizado 04/12/2026: v20 móvil, TV intacta
+- Preparar v20 (versionCode 20) exclusivamente para teléfonos y tablets, con AdMob, sin cambiar el código de TV ni su AAB v19. Conservar íntegramente juegos, conexión del celular a Sala TV, compras, origen, identidad, datos y Supabase; excluir la distribución de v20 a televisores, no eliminar los controles de Sala TV del móvil.
+- La consola actualmente comparte canal móvil/TV. BLOQUEO: no publicar v20 ni habilitar el canal exclusivo de TV hasta que se confirme la continuidad de distribución de v19 en TV; la separación es irreversible y Google contempla revisión. No inhabilitar TV. Revisar también distribución PC/XR antes del lanzamiento.
+- Verificar la disponibilidad del AAB 19 original en el canal exclusivo y catálogo de TV antes de cualquier cambio móvil en producción. Si no se puede garantizar continuidad, detener publicación. https://support.google.com/googleplay/android-developer/answer/13295490
+- AdMob real pendiente de implementación nativa y prueba; no se considera listo ni se usa el paquete piloto como sustituto de la app. Mantener rama aislada y comprobar regresiones con el código web actualizado.
