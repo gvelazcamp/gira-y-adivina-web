@@ -23,9 +23,11 @@ const server=http.createServer((req,res)=>{
   if(dos){a=await open('/index.html?telecel='+code+'&telered=local&n=Ana');await a.waitForTimeout(1500);await a.locator('[data-tr-pj]').nth(4).click();await a.waitForTimeout(300);}
   await g.locator('[data-tr-pj]').nth(+(process.env.PJ||1)).click();await g.waitForTimeout(300);await shot(g,'tr-cel-elegir');
   await g.locator('[data-tr-start="15"]').click();await g.locator('[data-tr-cel]').waitFor();
-  let jugadas=0,cantos=0,fotos=0;const t0=Date.now();
+  let jugadas=0,cantos=0,fotos=0,flores=0,tantos=0;const t0=Date.now();
   while(Date.now()-t0<(+process.env.MAXT||330000)){
     for(const p of dos?[g,a]:[g]){
+      const fl=p.locator('[data-tr-canto="flor"]:not([disabled])');if(await fl.count()){await fl.click().catch(()=>{});flores++;await p.waitForTimeout(150);continue;}
+      const tn=p.locator('[data-tr-tantos]:not([disabled])');if(await tn.count()&&Math.random()<.25){await p.locator('[data-tr-n]').fill(String(1+Math.floor(Math.random()*9))).catch(()=>{});await tn.click().catch(()=>{});tantos++;if(fotos<6){await shot(p,'tr-cel-tantos');await shot(tv,'tr-tv-tantos');}await p.waitForTimeout(150);continue;}
       const r=p.locator('[data-tr-resp]:not([disabled])');if(await r.count()){await r.nth(Math.random()<.7?0:1).click().catch(()=>{});await p.waitForTimeout(150);continue;}
       const c=p.locator('[data-tr-carta]:not([disabled])');if(await c.count()){
         const k=p.locator('[data-tr-canto]:not([disabled])');if(await k.count()&&Math.random()<.3){await k.nth(Math.floor(Math.random()*await k.count())).click().catch(()=>{});cantos++;continue;}
@@ -37,6 +39,6 @@ const server=http.createServer((req,res)=>{
   }
   await g.locator('[data-tr-start]').first().waitFor({timeout:20000});await tv.waitForTimeout(500);await shot(tv,'tr-fin');
   const h=await tv.locator('h1',{hasText:'Ganó'}).first().textContent();assert(/Ganó/.test(h),h);
-  assert.deepEqual(errors,[]);console.log('ok tele-truco',h,'jugadas',jugadas,'cantos',cantos);
+  assert.deepEqual(errors,[]);console.log('ok tele-truco',h,'jugadas',jugadas,'cantos',cantos,'flores',flores,'tantos',tantos);
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
