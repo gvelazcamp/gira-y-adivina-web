@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
       - run: node tests/monetizacion.cjs
       - run: node tests/monetizacion-h5.cjs
+      - run: node tests/monetizacion-native.cjs
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node tests/monetizacion-browser.cjs

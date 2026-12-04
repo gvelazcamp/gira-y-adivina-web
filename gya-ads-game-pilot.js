@@ -1,7 +1,8 @@
 /* Integración piloto con las funciones existentes del juego. Solo localhost + gyaAdsTest=1. */
 (function(){
 "use strict";
-if(!window.GYAAdsTestProvider||!window.GYAAdsController)return;
+const provider=window.GYAAdsTestProvider||window.GYAAdsNativeProvider;
+if(!provider||!window.GYAAdsController)return;
 function noTV(){
  return !/^\/tele(?:\/|$)/i.test(location.pathname)&&
  !new URLSearchParams(location.search).has("tele")&&
@@ -18,7 +19,7 @@ function soloFin(){
  !$("capaSinVidas").classList.contains("ver");
 }
 let audioWasOn=false;
-const ads=window.GYAAdsController({provider:window.GYAAdsTestProvider,eligible:noTV,
+const ads=window.GYAAdsController({provider,eligible:noTV,
  pause(){audioWasOn=musicaOn;silenciarTodo();},resume(){if(audioWasOn&&musicaOn)sincronizarMusica();}});
 let resultKey=null;
 const originalFin=mostrarFin;
