@@ -3,6 +3,8 @@
 <head>
 <script src="gya-ads-live.js?v=4"></script>
 <meta charset="UTF-8">
+<meta name="gya-web-release" content="2026-12-04.1726-r874">
+<meta name="gya-web-change" content="AdMob: permiso del puente + indicador de actualización">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -12664,6 +12666,71 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   }
 }
 </style>
+<script>
+/* Indicador privado del administrador: no reinicia partidas ni borra datos. */
+(function(){
+  "use strict";
+  const version=document.querySelector('meta[name="gya-web-release"]').content;
+  const cambio=document.querySelector('meta[name="gya-web-change"]').content;
+  let box,info,button,estado,ocupado=false,intervalo,ultima="",ultimoPerfil=false;
+  const admin=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()&&!document.documentElement.classList.contains("tele-modo")&&!/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(navigator.userAgent)&&!new URLSearchParams(location.search).has("tele")&&window.top===window;}catch(_){return false;}};
+  const menu=()=>{const s=document.getElementById("setup"),e=document.getElementById("extShell");return !!s&&getComputedStyle(s).display!=="none"&&(!e||e.hidden);};
+  const meta=(doc,n)=>doc.querySelector('meta[name="'+n+'"]')?.content||"";
+  function pintar(t){if(info)info.textContent=t;}
+  function crear(){
+    box=document.createElement("aside");box.id="gyaVersionAdmin";box.setAttribute("aria-label","Versión web cargada");
+    box.style.cssText="position:fixed;top:calc(env(safe-area-inset-top,0px) + 3px);left:50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100vw - 20px);background:#ffe36b;color:#2d2100;border:1px solid #c69717;border-radius:9px;padding:5px 8px;font:600 11px/1.25 system-ui;box-shadow:0 2px 9px #0005;text-align:left;box-sizing:border-box";
+    const title=document.createElement("div");title.style.fontWeight="800";title.textContent="Versión cargada: "+version;
+    const desc=document.createElement("div");desc.textContent=cambio;desc.style.cssText="font-size:10px;max-width:300px";
+    info=document.createElement("div");info.textContent="Comprobando versión publicada…";info.setAttribute("aria-live","polite");info.style.fontSize="10px";
+    button=document.createElement("button");button.type="button";button.textContent="↻ Buscar / actualizar";button.style.cssText="margin-top:3px;background:#3a2b05;color:#fff;padding:4px 8px;border:0;border-radius:5px;font:700 10px system-ui;min-height:24px";
+    button.onclick=()=>comprobar(true);
+    box.append(title,desc,info,button);document.body.appendChild(box);
+  }
+  function urlRed(path){const u=new URL(path,location.origin);u.searchParams.set("gyaCheck",Date.now().toString());return u;}
+  async function pedir(path){const r=await fetch(urlRed(path),{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("HTTP "+r.status);return r;}
+  async function comprobar(forzar=false){
+    if(!admin()||ocupado)return;ocupado=true;if(button)button.disabled=true;
+    pintar("Comprobando publicación…");
+    try{
+      const remote=await pedir("/index.html");
+      const html=new DOMParser().parseFromString(await remote.text(),"text/html");
+      const nueva=meta(html,"gya-web-release"),detalle=meta(html,"gya-web-change");
+      if(!nueva)throw Error("La web publicada aún no informa su revisión");
+      let permiso="permiso AdMob no verificado";
+      try{const links=await(await pedir("/.well-known/assetlinks.json")).json();const a=links.find(x=>x.target?.package_name==="io.github.gvelazcamp.twa");permiso=a?.relation?.includes("delegate_permission/common.use_as_origin")?"permiso AdMob publicado":"permiso AdMob aún pendiente";}catch(_){}
+      let swRed="",swActual="";
+      try{const t=await(await pedir("/sw.js")).text();swRed=t.match(/gya-cache-v\d+/)?.[0]||"";}catch(_){}
+      try{const worker=navigator.serviceWorker?.controller;if(worker){swActual=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve("");},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.cache||"");};worker.postMessage({type:"GYA_VERSION_QUERY"},[ch.port2]);});}}catch(_){}
+      const distinta=nueva!==version||(swRed&&swActual&&swRed!==swActual);
+      pintar((distinta?"Nueva revisión: "+nueva+" · "+detalle:"Última revisión web cargada")+" · "+permiso+(swRed?" · caché "+(swActual||"sin confirmar")+"/"+swRed:""));
+      if(button)button.textContent=distinta?"↻ Aplicar actualización":"↻ Volver a comprobar";
+      if(!distinta&&!forzar)return;
+      if(forzar){
+        if(!menu()){pintar("Volvé al menú para actualizar sin cortar la partida.");return;}
+        try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update();}catch(_){}
+        if(!distinta){pintar("Versión web al día · "+permiso);return;}
+        const u=new URL(location.href);u.searchParams.set("gyaActualizar",Date.now().toString());location.replace(u.href);
+      }
+    }catch(e){pintar("No se pudo comprobar la publicación. Versión cargada: "+version);}
+    finally{ocupado=false;if(button)button.disabled=false;}
+  }
+  function actualizarVisibilidad(){
+    const a=admin();
+    if(a&&!box)crear();
+    if(box)box.hidden=!a||!menu();
+    if(a&&!ultimoPerfil){comprobar();clearInterval(intervalo);intervalo=setInterval(()=>{if(menu()&&!document.hidden)comprobar();},45000);}
+    if(!a&&ultimoPerfil)clearInterval(intervalo);
+    ultimoPerfil=a;
+  }
+  function iniciar(){
+    try{const u=new URL(location.href);if(u.searchParams.has("gyaActualizar")){u.searchParams.delete("gyaActualizar");history.replaceState(history.state,"",u.href);}}catch(_){}
+    actualizarVisibilidad();setInterval(actualizarVisibilidad,1000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&admin()&&menu())comprobar();});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar,{once:true});else iniciar();
+})();
+</script>
 </body>
 </html>
 
