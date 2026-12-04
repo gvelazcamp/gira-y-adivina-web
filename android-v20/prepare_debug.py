@@ -167,7 +167,7 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
  }
  private void reset(){generation++;validated=false;pageReady=false;attempts=0;token=null;activeId=null;session=null;}
  private void send(JSONObject message){
-  if(allowed()&&session!=null&&validated)try{session.postMessage(message.toString(),null);}catch(RuntimeException e){reset();}
+  if(allowed()&&session!=null&&validated)try{int rc=session.postMessage(message.toString(),null);Log.i("GYAAds","send "+message.optString("type")+" result="+rc);}catch(RuntimeException e){reset();}
  }
  private void result(String requestToken,String id,String kind,boolean earned){
   if(!requestToken.equals(token)||!id.equals(activeId))return;
@@ -188,7 +188,9 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
   }
   @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean ok,Bundle extras){
    super.onRelationshipValidationResult(relation,origin,ok,extras);
-   if(!allowed()||session==null||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin))return;
+   // requestPostMessageChannel itself triggers another relationship callback.
+   // Never reopen an already requested channel on that callback.
+   if(!allowed()||session==null||validated||relation!=CustomTabsService.RELATION_USE_AS_ORIGIN||!ORIGIN.equals(origin))return;
    Log.i("GYAAds","DAL verified="+ok);
    if(!ok){final int n=generation;handler.postDelayed(()->{if(n==generation)validateOrigin();},2000);return;}
    validated=true;
@@ -205,6 +207,7 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
    if(!allowed()||!validated||token==null||message==null||message.length()>2048)return;
    try{
     JSONObject m=new JSONObject(message);
+    Log.i("GYAAds","received "+m.optString("type"));
     if(m.optInt("v")==1&&"gya-admob-web-ready".equals(m.optString("type"))){
      send(new JSONObject().put("v",1).put("type","gya-admob-hello").put("session",token));return;
     }
