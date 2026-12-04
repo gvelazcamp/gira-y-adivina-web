@@ -1013,3 +1013,14 @@ Este pack es **independiente** de «La confesión anónima», «Defendé lo inde
 ## Imágenes guardadas para videos o publicidad (30/10/2026)
 
 - `promo/referencias/ruleta-juego-principal.webp`: captura real del juego principal (Jugar ahora / Jugar online). A la izquierda el tablero (panel de la frase, turno, Girar, Comprar vocal, Resolver, Pista y teclado); a la derecha la ruleta girando con sus valores ($150 a $1000, Quiebra, Pierde turno, Comodín, x2 Premio). Sirve para usarla tal cual en un video o imagen, o para pasársela a ChatGPT como referencia para que dibuje la ruleta igual a la del juego.
+
+---
+
+## Ideas de juegos para televisión — 03/12/2026 (PENDIENTES)
+
+**Estado: solo ideas para el futuro. No implementar todavía.**
+
+- **Truco rioplatense:** la TV muestra la mesa, las cartas jugadas, los cantos y el marcador. Cada jugador ve sus propias cartas en su celular y desde allí juega o canta truco, envido y demás opciones según las reglas que se definan. Evaluar modalidad individual y por parejas.
+- **UNO (referencia de mecánica):** juego de cartas por colores y números. La TV muestra el mazo, la carta central, los turnos y la cantidad de cartas de cada participante. Cada celular muestra únicamente la mano de su jugador y permite elegir cartas, colores y acciones especiales. Para una eventual publicación, evaluar nombre y diseño propios y derechos de marca.
+
+Aprovechar la Sala TV existente, con celulares como controles privados. Reglas y diseño pendientes de definición. No modificar los juegos actuales ni la aplicación publicada.

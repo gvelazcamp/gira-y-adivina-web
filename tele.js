@@ -85,7 +85,12 @@
     {id:"duelo",nombre:"Duelo de Conocimiento",icono:"logo-duelo-conocimiento.webp",desc:"Respondé hablando al celular",ok:true},
     {id:"quien",nombre:"¿Quién soy?",icono:"assets/quien-soy/icono.webp",desc:"La tele muestra quién sos: adiviná de espaldas",ok:true},
     {id:"mimica",nombre:"Mímica",icono:"assets/mimica/icono.webp",desc:"Uno de espaldas adivina, los demás actúan",ok:true},
-    {id:"numero",nombre:"¿Qué número soy?",icono:"assets/que-numero-soy/icono.webp",desc:"La tele muestra el número: adiviná de espaldas",ok:true}
+    {id:"numero",nombre:"¿Qué número soy?",icono:"assets/que-numero-soy/icono.webp",desc:"La tele muestra el número: adiviná de espaldas",ok:true},
+    {id:"tiro",nombre:"Tiro al blanco",icono:"assets/tiro-tv/logo.svg",desc:"Apuntá con tu celular, cargá y dispará",ok:true},
+    {id:"sapo",nombre:"El Sapo",icono:"assets/sapo-tv/logo.svg",desc:"Embocá la ficha en la boca del sapo",ok:true},
+    {id:"penales",nombre:"Penales",icono:"assets/penales-tv/logo.svg",desc:"Elegí dónde patear y dónde atajar",ok:true},
+    {id:"reloj",nombre:"Reloj Mental",icono:"assets/reloj-tv/logo.svg",desc:"Contá 10 segundos a ciegas y apretá",ok:true},
+    {id:"barril",nombre:"Atrapá el Barril",icono:"assets/barril-tv/logo.svg",desc:"Agarralo antes de que toque el piso",ok:true}
   ];
 
   /* ---------- Conexión ---------- */
@@ -203,7 +208,7 @@
   }
   /* Entra a la sala de la tele desde este celular sin recargar (así no se corta la transmisión). */
   function unirseTele(cod,nombre){
-    if(esCel)return;codCel=cod;esCel=true;
+    if(esCel)return;codCel=cod;esCel=true;setTimeout(()=>versionTele(),0);
     silenciarApp();document.documentElement.classList.add("tele-modo");
     iniciarCel(nombre);
   }
@@ -306,10 +311,16 @@
     if(!cod)try{const guardado=localStorage.getItem("gya_tele_codigo")||"";if(guardado.length===5&&[...guardado].every(c=>CHARS.includes(c)))cod=guardado;}catch(e){}
     if(!cod){cod=Array.from({length:5},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");try{localStorage.setItem("gya_tele_codigo",cod);}catch(e){}}
     const T={cod,fase:"menu",jug:[],mando:null,juego:null,g:null,sel:0,sacados:new Set()};
+    versionTele.mostrar=()=>T.jug.some(j=>sinTilde(String(j.n||"").trim())==="GONZALO");
+    // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
+    const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
+    const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
+    const soloVale=id=>id==="tiro"||id==="sapo"||id==="penales"||id==="reloj"||id==="barril";
+    const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
     function sacarJugador(pid){const j=T.jug.find(x=>x.pid===pid);if(!j)return;T.jug=T.jug.filter(x=>x.pid!==pid);T.sacados.add(pid);
-      if(T.mando===pid)T.mando=T.jug[0]?T.jug[0].pid:null;for(let k=0;k<3;k++)setTimeout(()=>mandar({t:"echado",cod,para:pid}),k*300);sonar(300,.12,"sine",.05);pintar();difundir();
+      if(T.mando===pid)T.mando=T.jug[0]?T.jug[0].pid:null;if(soloVale(T.juego)&&!puedeTiro())volverMenu();for(let k=0;k<3;k++)setTimeout(()=>mandar({t:"echado",cod,para:pid}),k*300);sonar(300,.12,"sine",.05);pintar();difundir();
       const prim=raiz.querySelector(".tl-sacar")||raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim)prim.focus({preventScroll:true});}
     const raiz=document.createElement("div");raiz.id="teleTV";raiz.className="tl-tv";document.body.appendChild(raiz);
     /* «⟵ Menú» siempre a mano en la tele, también con el control (29/11/2026, prueba de Vale): OK una vez lo
@@ -348,7 +359,7 @@
       else if(!hablan&&musPausada){musPausada=false;const a=musTele;a.play().then(()=>{if(musTele===a&&!musPausada)fundir(a,.2);}).catch(()=>{});}
     },400);
     function estadoCel(){
-      if(T.fase==="menu")return{pantalla:"menu",juegos:JUEGOS.map(j=>({id:j.id,nombre:j.nombre,ok:j.ok,icono:j.icono,desc:j.desc}))};
+      if(T.fase==="menu")return{pantalla:"menu",juegos:juegosSala().map(j=>({id:j.id,nombre:j.nombre,ok:j.ok,icono:j.icono,desc:j.desc}))};
       if(T.fase==="ruleta")return{pantalla:"ruleta"};
       if(T.fase==="intro")return{pantalla:"intro",nombre:(JUEGOS.find(j=>j.id===T.juego)||{}).nombre||""};
       if(T.fase==="rosco_modo")return{pantalla:"rosco_modo",jug:T.jug.map(j=>({pid:j.pid,n:j.n}))};
@@ -366,19 +377,19 @@
            (celular que se reconectó con otra sesión), el viejo se saca solo. */
         if(!j){const viejo=T.jug.find(x=>x.n===n&&Date.now()-(x.visto||0)>12000);if(viejo){T.jug=T.jug.filter(x=>x!==viejo);if(T.mando===viejo.pid)T.mando=null;cambio=true;}}
         if(!j){if(T.jug.length>=8)return;j={pid:m.pid,n};T.jug.push(j);sonar(880,.12,"triangle",.06);cambio=true;}
-        if(j.n!==n){j.n=n;cambio=true;}if(!!j.espejo!==(m.espejo===true)){j.espejo=m.espejo===true;cambio=true;}if(m.pj==="hombre"||m.pj==="mujer")j.pj=m.pj;if(/^avatar-\d{2}$/.test(m.av||""))j.av=m.av;if(Array.isArray(m.vr))j.vr=new Set(m.vr.slice(-3000).map(String));j.visto=Date.now();if(!T.mando||!T.jug.some(x=>x.pid===T.mando)){T.mando=m.pid;cambio=true;}
-        if(cambio){pintar();difundir();}return;
+        if(j.n!==n){j.n=n;cambio=true;}const pruebaTiro=m.pruebaTiro===true&&sinTilde(n)==="VALE";if(!!j.pruebaTiro!==pruebaTiro){j.pruebaTiro=pruebaTiro;cambio=true;}if(!!j.espejo!==(m.espejo===true)){j.espejo=m.espejo===true;cambio=true;}if(m.pj==="hombre"||m.pj==="mujer")j.pj=m.pj;if(/^avatar-\d{2}$/.test(m.av||""))j.av=m.av;if(Array.isArray(m.vr))j.vr=new Set(m.vr.slice(-3000).map(String));j.visto=Date.now();if(!T.mando||!T.jug.some(x=>x.pid===T.mando)){T.mando=m.pid;cambio=true;}
+        if(soloVale(T.juego)&&!puedeTiro()){volverMenu();return;}if(cambio){pintar();difundir();}return;
       }
       const j=T.jug.find(x=>x.pid===m.pid);if(!j)return;j.visto=Date.now();
       if(m.t==="chau"){T.jug=T.jug.filter(x=>x.pid!==m.pid);if(T.mando===m.pid)T.mando=T.jug[0]?T.jug[0].pid:null;
         /* «🚪 Salir de la sala» en el celular (29/11/2026, Vale): si se fueron todos, la tele deja el juego y vuelve al menú con el código. */
-        if(m.salir&&!T.jug.length&&T.fase!=="menu"){volverMenu();return;}pintar();difundir();return;}
-      if(m.t==="tomar"){if(T.juego==="tutti"&&T.g&&!T.g.participa(m.pid))return;T.mando=m.pid;pintar();difundir();return;}
+        if((soloVale(T.juego)&&!puedeTiro())||(m.salir&&!T.jug.length&&T.fase!=="menu")){volverMenu();return;}pintar();difundir();return;}
+      if(m.t==="tomar"){if(soloVale(T.juego)&&!esValeTiro(j))return;if(T.juego==="tutti"&&T.g&&!T.g.participa(m.pid))return;T.mando=m.pid;pintar();difundir();return;}
       if(m.t!=="accion")return;
       /* Micrófono de un celular prendido/apagado: la música de la tele se pausa mientras alguien habla. */
       if(m.a==="mic"){if(m.on)micTele[m.pid]=Date.now()+20000;else delete micTele[m.pid];return;}
       const numeroVozAccion=T.fase==="juego"&&T.juego==="numero"&&T.g?.cel?.().pantalla==="numero-voz"&&/^nv_/.test(m.a||"");
-      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
+      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="sapo"&&/^sapo_(ready|aim|fire)$/.test(m.a))||(T.juego==="penales"&&/^pen_(pj|listo|zona)$/.test(m.a))||((T.juego==="reloj"||T.juego==="barril")&&m.a==="bt_ya")||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
       if(m.a==="elegir"&&T.fase==="menu"){elegir(String(m.juego||""));return;}
       if(m.a==="rosco_modo"&&T.fase==="rosco_modo"){
         /* De a 2 a 6 (01/11/2026; antes hasta 4): el del control elige con quiénes juega (hasta 5 más). */
@@ -390,7 +401,7 @@
       if(T.g&&T.fase==="juego")T.g.accion(m);
     }
     function elegir(id,revancha){
-      const j=JUEGOS.find(x=>x.id===id);if(!j||!j.ok)return;
+      const j=juegosSala().find(x=>x.id===id);if(!j||!j.ok)return;
       if(id==="tutti"){
         /* El iPhone que duplica la TV puede jugar a los demás juegos, pero no es
            participante de Tutti Frutti: sus respuestas quedarían en la TV. */
@@ -427,7 +438,7 @@
       /* La Ruleta es el juego principal (Sala TV): la tele la abre y, cuando tiene el código, se lo pasa a los
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
       if(id==="ruleta"){T.fase="ruleta";T.juego="ruleta";pintar();difundir();setTimeout(()=>{location.href="index.html?tvhost=1&jug="+T.jug.length+"&avisar="+cod+(P.get("telered")==="local"?"&telered=local":"");},400);return;}
-      T.fase="juego";T.juego=id;T.g=(id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      T.fase="juego";T.juego=id;T.g=(id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -446,14 +457,14 @@
       if(T.fase==="ruleta"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Abriendo la Ruleta…</h1><p>Los celulares de esta sala entran solos en unos segundos 📱</p></div>`;return;}
       const qr=qrSala(cod);if(!qr)cargarQR(pintar);
       const jug=T.jug.length?T.jug.map(j=>`<li class="${j.pid===T.mando?"tl-mando":""}">${j.pid===T.mando?"🎮 ":""}${esc(j.n)}<button type="button" class="tl-sacar" data-sacar="${esc(j.pid)}" aria-label="Sacar a ${esc(j.n)}">✕</button></li>`).join(""):"<li class='tl-vacio'>Esperando celulares…</li>";
-      raiz.innerHTML=`<div class="tl-menu">
+      raiz.innerHTML=`<div class="tl-menu${puedeTiro()?" tl-menu-tiro":""}">
         <section class="tl-sala"><img class="tl-logo" src="assets/logo.webp" alt="Girá y Adiviná">
           ${qr?`<div class="tl-qr" role="img" aria-label="Código QR para unirse">${qr}</div><p class="tl-paso tl-qr-txt">📷 Escaneá con la cámara del celular</p><p class="tl-paso">o entrá a <b class="tl-url-chica">girayadivina.com/tele</b> con el código</p>`:`<p class="tl-paso">En el celular entrá a</p><p class="tl-url">girayadivina.com/tele</p>
           <p class="tl-paso">y poné el código</p>`}<div class="tl-codigo">${cod}</div>
           <ul class="tl-jugadores">${jug}</ul>
           ${T.mando?`<p class="tl-ayuda">🎮 ${esc(nombreMando())} elige el juego desde su celular (o con el control remoto).</p>`:""}
           ${navigator.userActivation&&!navigator.userActivation.hasBeenActive?`<p class="tl-ayuda tl-sonido">🔊 Para que suene la música y la voz de Giro: tocá la tele o apretá OK en el control una vez.</p>`:""}</section>
-        <section class="tl-juegos">${JUEGOS.map((j,i)=>`<button type="button" class="tl-tarjeta${j.ok?"":" tl-pronto"}" data-j="${j.id}" ${j.ok?"":"disabled"}><img src="${j.icono}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}</section></div>`;
+        <section class="tl-juegos">${juegosSala().map((j,i)=>`<button type="button" class="tl-tarjeta${j.ok?"":" tl-pronto"}" data-j="${j.id}" ${j.ok?"":"disabled"}><img src="${j.icono}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}</section></div>`;
       raiz.querySelectorAll("[data-sacar]").forEach(b=>b.onclick=()=>{const pid=b.dataset.sacar;
         if(b.dataset.armado&&Date.now()-Number(b.dataset.armado)<4000){sacarJugador(pid);return;}
         b.dataset.armado=String(Date.now());b.textContent="¿Sacar? OK";b.classList.add("tl-sacar-armado");
@@ -502,6 +513,788 @@
     /* El navegador no deja sonar música hasta el primer toque: al tocar, se saca el aviso. */
     ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(T.fase==="menu")setTimeout(pintar,50);},{once:true}));
     conectar(cod,()=>{difundir();setInterval(difundir,2500);},()=>{avisoTele("No se pudo conectar. Revisá el internet de la tele y recargá.");},recibir);
+  }
+
+
+  /* Tiro al blanco: TV autoritativa; solo una diana; sensores únicamente en el mando. */
+  const TIRO_NIVELES=[
+    {n:"Campo de tiro",f:"arena-fondo",v:0.85,color:"#477852"},
+    {n:"Bosque encantado",f:"nivel-02-bosque-encantado",v:1.15,color:"#21574a"},
+    {n:"Montañas nevadas",f:"nivel-03-montana-nevada",v:1.48,color:"#567c9b"},
+    {n:"Cañón al atardecer",f:"nivel-04-canon-atardecer",v:1.85,color:"#a75838"}
+  ];
+  const tiroLim=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const tiroNum=(v)=>typeof v==="number"&&Number.isFinite(v);
+  /* Hacia dónde apunta la cámara de atrás (03/12/2026, Gonzalo: «apunto parado con la cámara: muevo a la derecha y
+     se mueve a la derecha»). Matriz completa de orientación (sin el bloqueo de alpha/beta con el celu vertical):
+     h = giro a los costados, p = arriba/abajo, en grados. */
+  const tiroDir=o=>{const r=Math.PI/180,a=o.a*r,b=o.b*r,g=(o.g||0)*r,cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+    const x=-(cG*sA*sB+cA*sG),y=-(sA*sG-cA*cG*sB),z=-(cB*cG);return{h:Math.atan2(x,y)/r,p:Math.asin(Math.max(-1,Math.min(1,z)))/r};};
+  /* Mira como el dedo (03/12/2026, 2.ª prueba de Gonzalo: «se trancaba»): se mueve con el giroscopio
+     (velocidad de giro), igual que un mouse: girar a la derecha = derecha, celu para atrás = arriba, para abajo = abajo.
+     El «arriba» del celular se saca de beta/gamma, así anda parado o inclinado. dt en segundos. */
+  const tiroGiro=(rr,o,dt)=>{if(!rr||!o||![rr.alpha,rr.beta,rr.gamma].every(tiroNum))return null;
+    const r=Math.PI/180,b=o.b*r,g=(o.g||0)*r,u=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)],w=[rr.beta,rr.gamma,rr.alpha];
+    let yaw=w[0]*u[0]+w[1]*u[1]+w[2]*u[2];let xr=[1-u[0]*u[0],-u[0]*u[1],-u[0]*u[2]];const n=Math.hypot(xr[0],xr[1],xr[2])||1;
+    let pitch=(w[0]*xr[0]+w[1]*xr[1]+w[2]*xr[2])/n;
+    /* Más firme (03/12/2026, Gonzalo: «casi ni muevo el cel y se va para todos lados»): filtro del temblor de la
+       mano, zona muerta de 4°/s y menos sensible (100° de giro = ancho de la tele, 70° = alto). */
+    const f=tiroGiro.f||(tiroGiro.f={y:0,p:0});f.y+=(yaw-f.y)*.35;f.p+=(pitch-f.p)*.35;yaw=f.y;pitch=f.p;
+    const dz=v=>Math.abs(v)<2?0:v-Math.sign(v)*2;yaw=dz(yaw);pitch=dz(pitch);
+    return{dx:-yaw*dt/85,dy:-pitch*dt/60};};
+  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/85,y:.5-(d.p-c.p)/60};};
+  function juegoTiroTV(T,actualizar){
+    const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
+    let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
+    let aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
+    const img=(file)=>{const i=new Image();i.src=BASE+file+".webp";return i;};
+    const backgrounds=TIRO_NIVELES.map(l=>img(l.f)),archer=img("arquero-poses"),discs=img("dianas-sprites");
+    const valid=i=>i.complete&&i.naturalWidth>0;
+    function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
+    function spawn(now){
+      const vals=[10,25,50,100],k=Math.random()<.16?3:Math.floor(Math.random()*3),points=vals[k];
+      const radius=[94,81,82,72][k];
+      let life=(3600-420*k)/TIRO_NIVELES[nivel].v;
+      const side=Math.floor(Math.random()*5), ry=190+Math.random()*585, rx=330+Math.random()*1280;
+      let a,b;
+      if(side===0){a={x:-radius,y:ry};b={x:W+radius,y:tiroLim(ry+Math.random()*260-130,180,830)};}
+      else if(side===1){a={x:W+radius,y:ry};b={x:-radius,y:tiroLim(ry+Math.random()*260-130,180,830)};}
+      else if(side===2){a={x:rx,y:100-radius};b={x:tiroLim(rx+Math.random()*420-210,270,1780),y:920+radius};}
+      else if(side===3){a={x:rx,y:940+radius};b={x:tiroLim(rx+Math.random()*300-150,270,1780),y:100-radius};}
+      else {a={x:rx,y:ry+90};b={x:rx+Math.random()*100-50,y:ry-50};}
+      // Las dianas de 50 y 100 se equilibran para jugadores con mando por movimiento.
+      if(k>=2){const velocidad=(k===2?250:215)*(1+nivel*.08);life=Math.max(k===2?4500:5000,Math.hypot(b.x-a.x,b.y-a.y)/velocidad*1000);}
+      target={k,points,r:radius,a,b,start:now,life,x:a.x,y:a.y};
+    }
+    function targetAt(t,now){
+      const u=tiroLim((now-t.start)/t.life,0,1);
+      return {x:t.a.x+(t.b.x-t.a.x)*u,y:t.a.y+(t.b.y-t.a.y)*u+Math.sin(u*Math.PI*2)*18};
+    }
+    function startLevel(now){fase="juego";startAt=now;resta=DUR;target=null;arrow=null;power=0;combo=0;nextAt=now+450;lastSync=-1;notify("Nivel "+(nivel+1)+" · "+TIRO_NIVELES[nivel].n,1700);actualizar();}
+    function start(){if(!T.mando)return;token++;lastInput=0;nivel=0;score=combo=mejor=aciertos=tiros=0;prevSeq=-1;lastShot=-1;lastFire=0;owner=T.mando;input={x:.5,y:.5};aim={x:.5,y:.5};fase="calibrar";actualizar();}
+    function fire(now,x,y,p){
+      if(fase!=="juego"||now-lastFire<330||arrow||p<.24)return;
+      lastFire=now;tiros++;power=0;releaseUntil=now+300;
+      // Para 50/100, un disparo bien apuntado al salir no se pierde por el tiempo de vuelo.
+      const t=target&&target.k>=2&&now-target.start<=target.life?targetAt(target,now):null;
+      const impacto=t&&Math.hypot(x*W-t.x,y*H-t.y)<=target.r*1.05?target:null;
+      arrow={start:now,life:190+(1-p)*210,x:x*W,y:y*H,x0:370,y0:740,impacto};
+      sonar(430,.08,"triangle",.055);
+    }
+    function sync(){actualizar();}
+    function frame(now){
+      if(dead)return;
+      const dt=Math.min(60,last?now-last:16);last=now;
+      if(owner!==T.mando){owner=T.mando;prevSeq=lastShot=-1;power=0;lastInput=0;}
+      if(now-lastInput>1300)power=0;
+      const f=1-Math.exp(-dt/110);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
+      if(fase==="juego"){
+        resta=Math.max(0,DUR-(now-startAt)/1000);
+        if(target){const p=targetAt(target,now);target.x=p.x;target.y=p.y;}
+        if(arrow&&now-arrow.start>=arrow.life){
+          const hit=target&&(arrow.impacto===target||(now-target.start<=target.life&&Math.hypot(arrow.x-target.x,arrow.y-target.y)<=target.r*(target.k>=2?1.05:.94)));
+          if(hit){combo++;mejor=Math.max(mejor,combo);aciertos++;const pts=target.points*(combo>=5?3:combo>=3?2:1);score+=pts;notify("+"+pts+(combo>=3?" · COMBO x"+(combo>=5?3:2):""));target=null;nextAt=now+360;SND.ok();}
+          else{combo=0;notify("¡Casi!",600);SND.mal();}
+          arrow=null;sync();
+        }
+        if(target&&now-target.start>target.life&&(!arrow||arrow.impacto!==target)){target=null;combo=0;nextAt=now+260;}
+        if(!target&&!arrow&&now>=nextAt&&resta>0)spawn(now);
+        if(Math.ceil(resta)!==lastSync){lastSync=Math.ceil(resta);sync();}
+        if(resta<=0){target=null;arrow=null;power=0;fase=nivel===3?"fin":"cambio";transitionAt=now+2600;SND.tiempo();sync();}
+      }else if(fase==="cambio"&&now>=transitionAt){nivel++;startLevel(now);}
+      draw(now);raf=requestAnimationFrame(frame);
+    }
+    function txt(text,x,y,size=42,color="#fff",align="center"){ctx.font="900 "+size+"px system-ui,sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";ctx.lineWidth=8;ctx.strokeStyle="#170d2a";ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);}
+    function chip(x,y,w,label){ctx.fillStyle="#21113ce8";ctx.strokeStyle="#c292ff";ctx.lineWidth=4;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,85,22);else ctx.rect(x,y,w,85);ctx.fill();ctx.stroke();txt(label,x+w/2,y+43,38);}
+    function draw(now){
+      if(!ctx)return;
+      const bg=backgrounds[nivel];ctx.fillStyle=TIRO_NIVELES[nivel].color;ctx.fillRect(0,0,W,H);
+      if(valid(bg))ctx.drawImage(bg,0,0,W,H);
+      const pose=now<releaseUntil?3:power>.24?2:fase==="juego"?1:0;
+      if(valid(archer)){const z=archer.naturalWidth/2,h=archer.naturalHeight/2;/* (03/12/2026) el nene apoyado abajo de todo: cada pose tiene distinto margen transparente abajo */const fondo=[463,463,442,442][pose]/512;ctx.drawImage(archer,(pose%2)*z,Math.floor(pose/2)*h,z,h,-70,H+2-560*fondo,560,560);}
+      else{txt("🏹",195,830,160);}
+      if(target&&fase==="juego"){
+        const t=target,d=t.r*2;
+        ctx.save();ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.clip();
+        if(valid(discs)){const z=discs.naturalWidth/2,h=discs.naturalHeight/2;ctx.drawImage(discs,(t.k%2)*z+8,Math.floor(t.k/2)*h+8,z-16,h-16,t.x-t.r,t.y-t.r,d,d);}
+        else{ctx.fillStyle=["#e7a018","#1d86e3","#9e35db","#e73542"][t.k];ctx.fillRect(t.x-t.r,t.y-t.r,d,d);ctx.strokeStyle="#fff";ctx.lineWidth=10;ctx.beginPath();ctx.arc(t.x,t.y,t.r*.72,0,7);ctx.stroke();txt(String(t.points),t.x,t.y,55);}
+        ctx.restore();
+      }
+      if(arrow){const p=tiroLim((now-arrow.start)/arrow.life,0,1),x=arrow.x0+(arrow.x-arrow.x0)*p,y=arrow.y0+(arrow.y-arrow.y0)*p-35*Math.sin(p*Math.PI),ang=Math.atan2(arrow.y-arrow.y0,arrow.x-arrow.x0);ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle="#ffe496";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-95,0);ctx.lineTo(10,0);ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(25,0);ctx.lineTo(0,-12);ctx.lineTo(0,12);ctx.fill();ctx.restore();}
+      /* Calibrar (03/12/2026, Gonzalo): diana de 100 fija en el medio y la mira en vivo; le tirás y arranca. */
+      if(fase==="calibrar"){
+        const cx=W/2,cy=H/2,r=110;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+        if(valid(discs)){const z=discs.naturalWidth/2,h=discs.naturalHeight/2;ctx.drawImage(discs,z+8,h+8,z-16,h-16,cx-r,cy-r,r*2,r*2);}else{ctx.fillStyle="#e73542";ctx.fillRect(cx-r,cy-r,r*2,r*2);}
+        ctx.restore();if(!valid(discs))txt("100",cx,cy,60);
+        txt("🎯 Apuntale a la diana del medio y disparale",960,150,54,"#ffe14d");txt("Así queda calibrado y arranca el juego",960,215,34);
+        if(lastInput){const x=aim.x*W,y=aim.y*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();}
+        else txt("En el celular tocá «🎯 Calibrar»",960,H/2+190,40,"#e9dcff");
+      }
+      if(fase==="juego"){
+        const x=aim.x*W,y=aim.y*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();
+        chip(42,24,440,"NIVEL "+(nivel+1)+" / 4");chip(510,24,420,"PUNTOS "+score);chip(958,24,360,"TIEMPO "+Math.ceil(resta));chip(1346,24,525,"COMBO "+combo);
+        ctx.fillStyle="#21113ce8";ctx.fillRect(600,983,720,65);ctx.fillStyle="#ffc92a";ctx.fillRect(610,993,700*power,45);txt("POTENCIA",960,1016,30);
+        if(now<noticeUntil)txt(notice,960,150,50,"#ffe14d");
+      }
+    }
+    function pintar(el){
+      root=el;
+      if(!canvas||!el.contains(canvas)){
+        el.innerHTML='<div style="position:absolute;inset:0;background:#160b24;display:grid;place-items:center"><canvas data-tiro-canvas width="1920" height="1080" style="display:block;width:100%;height:100%;object-fit:contain"></canvas><div data-tiro-overlay style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"></div></div>';
+        canvas=el.querySelector("[data-tiro-canvas]");ctx=canvas.getContext("2d");
+      }
+      const o=el.querySelector("[data-tiro-overlay]");
+      if(fase==="juego"||fase==="calibrar"){o.innerHTML="";o.style.background="none";}
+      else{const title=fase==="config"?"Tiro al blanco":fase==="calibrar"?"Prepará tu puntería":fase==="cambio"?"¡Siguiente nivel!":"¡Partida terminada!";
+        const sub=fase==="config"?"Conectá tu celular, calibrá la mira y jugá.":fase==="calibrar"?"Activá el movimiento y calibrá desde tu celular.":fase==="cambio"?TIRO_NIVELES[nivel+1].n:"Puntos: "+score+" · Aciertos: "+aciertos+" / "+tiros+" · Mejor combo: "+mejor;
+        o.style.background="#120a2499";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:4vw"><h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">'+title+'</h1><p style="font-size:clamp(20px,3vw,45px)">'+sub+'</p><p style="font-size:clamp(16px,2vw,30px)">'+(fase==="config"?"El jugador con el mando empieza desde el celular.":fase==="fin"?"Jugá otra vez desde el celular.":"")+'</p></div>';}
+      if(!raf)raf=requestAnimationFrame(frame);
+    }
+    function accion(m){
+      if(m.pid!==T.mando)return;
+      if(m.a==="tiro_start"&&(fase==="config"||fase==="fin")){start();return;}
+      if(m.token!==token)return;
+      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){startLevel(performance.now());SND.arranca();return;}
+      if(fase==="calibrar"&&m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
+      if(fase!=="juego")return;
+      if(m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};power=tiroLim(m.p,0,1);}
+      if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
+    }
+    function cel(){return{pantalla:"tiro",fase,token,nivel,score,combo,resta:Math.ceil(resta),aciertos,tiros,mejor};}
+    function fin(){dead=true;cancelAnimationFrame(raf);raf=0;target=arrow=null;canvas=ctx=null;}
+    return{pintar,accion,cel,fin};
+  }
+  function crearTiroCel(raiz,enviar){
+    let vx=null,vy=null,off={x:0,y:0},gyroT=0,gyroOk=false,active=false,token=-1,seq=0,phase="",mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,lastSend=0,chargeAt=0,armed=false,lastFire=0,view="",dispose=()=>{},sensorNote="",motionAt=0;
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const delta=(a,b)=>((a-b+540)%360)-180;
+    function tx(force=false){const now=performance.now();if(!active||(!force&&now-lastSend<55))return;lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
+    function status(t){sensorNote=t;const el=raiz.querySelector("[data-tiro-status]");if(el)el.textContent=t;}
+    function meter(){const el=raiz.querySelector("[data-tiro-power]");if(el)el.value=p;const dot=raiz.querySelector("[data-tiro-dot]");if(dot){dot.style.left=(x*100)+"%";dot.style.top=(y*100)+"%";}}
+    function shot(){if(active&&phase==="calibrar"&&mode==="motion"&&lastOri){calibrarYa();return;}if(!active||phase!=="juego"||p<.24||performance.now()-lastFire<500)return;lastFire=performance.now();enviar("tiro_fire",{token,x,y,p,q:++seq});p=0;armed=false;chargeAt=0;tx(true);meter();try{navigator.vibrate?.(55);}catch(e){}status(mode==="motion"?"Apuntá y volvé a cargar":"Arrastrá para apuntar y mantené CARGAR");}
+    function orient(e){
+      if(!active||mode!=="motion")return;
+      if(![e.alpha,e.beta].every(tiroNum))return;
+      lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};
+      if(!cal||gyroOk)return;
+      const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
+    }
+    function calibrarYa(){cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. Si la mira se pierde, tocá el panel donde querés que vuelva.");}
+    function motion(e){
+      if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
+      {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,-.6,1.6);vy=clamp(vy+d.dy,-.6,1.6);x=clamp(vx,.025,.975);y=clamp(vy,.13,.88);tx();meter();}}
+      const a=e.acceleration;if(!a||!tiroNum(a.z))return;
+      const now=performance.now();motionAt=now;
+      /* En vertical, pantalla mirando al jugador: +Z hacia el jugador, -Z hacia la tele. */
+      if(!armed&&a.z>2.4&&now-lastFire>550){armed=true;chargeAt=now;p=.35;status("Arco cargado · empujá suavemente hacia adelante");}
+      if(armed){p=clamp(.35+(now-chargeAt)/850,.35,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;status("Volvé a cargar");}tx();meter();}
+    }
+    function stop(){active=false;enabled=false;cal=lastOri=null;p=0;armed=false;window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);dispose();dispose=()=>{};}
+    async function enable(){
+      if(!active)return;const epoch=token;
+      try{const asks=[];if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")asks.push(DeviceOrientationEvent.requestPermission());if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function")asks.push(DeviceMotionEvent.requestPermission());if((await Promise.all(asks)).some(a=>a!=="granted"))throw Error("permiso denegado");if(!active||token!==epoch)return;
+        if(!("DeviceOrientationEvent" in window)||!("DeviceMotionEvent" in window))throw Error("sin sensores");
+        mode="motion";enabled=true;cal=null;lastOri=null;motionAt=0;window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);window.addEventListener("deviceorientation",orient);window.addEventListener("devicemotion",motion);
+        /* PC: Chrome de escritorio tiene el evento pero nunca manda datos → se juega con el dedo/mouse. */
+        for(let k=0;k<10&&!lastOri;k++)await new Promise(r=>setTimeout(r,100));if(!lastOri){window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);throw Error("sin datos");}
+        status("Sostené el celular vertical, apuntá al centro de la TV y tocá Calibrar.");
+      }catch(e){mode="touch";enabled=false;status("Sensores no disponibles. Usá el control táctil.");}
+    }
+    function pintar(c,cab,mando,tomar){
+      const control=["calibrar","juego","cambio"].includes(c.fase),key=[mando,control?"control":c.fase,c.token].join("|");
+      if(key===view&&raiz.querySelector("[data-tiro-cel]")){phase=c.fase;const el=raiz.querySelector("[data-tiro-info]");if(el)el.textContent=phase==="calibrar"?"Preparación":phase==="cambio"?"Siguiente nivel…":"Nivel "+(c.nivel+1)+" / 4 · "+c.score+" puntos · "+c.resta+" s";const b=raiz.querySelector("[data-tiro-ready]");if(b)b.hidden=phase!=="calibrar";if(phase!=="calibrar")raiz.querySelector("[data-tiro-tuto]")?.remove();if(phase==="cambio"){p=0;armed=false;meter();}return;}
+      stop();view=key;token=c.token;phase=c.fase;mode="touch";seq=Date.now()*1000;x=y=.5;vx=null;sensorNote="";
+      const menu='<button type="button" class="tl-boton tl-chico" data-tiro-menu>⟵ Menú</button>';
+      if(!mando){raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Tiro al blanco</h2><p>Mirá la tele. Otro jugador tiene el mando.</p><button type="button" class="tl-boton" data-tiro-tomar>Tomar el control</button></div>';raiz.querySelector("[data-tiro-tomar]").onclick=tomar;return;}
+      if(!control){
+        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 '+(phase==="fin"?"¡Terminaste!":phase==="cambio"?"Siguiente nivel":"Tiro al blanco")+'</h2><p>'+ (phase==="fin"?c.score+" puntos · "+c.aciertos+" aciertos":phase==="cambio"?"Mirá la tele":"Sujetá el celular firmemente, con espacio alrededor. No lo sueltes. Podés jugar con sensores o con la pantalla.")+'</p>'+(phase==="cambio"?"":'<button type="button" class="tl-boton tl-oro" data-tiro-start>'+(phase==="fin"?"Jugar otra vez":"Empezar")+'</button>')+menu+'</div>';
+        const st=raiz.querySelector("[data-tiro-start]");if(st)st.onclick=()=>enviar("tiro_start");raiz.querySelector("[data-tiro-menu]").onclick=()=>enviar("menu");return;
+      }
+      active=true;
+      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Mirá la tele</h2><p data-tiro-info></p><button type="button" class="tl-boton tl-oro" data-tiro-enable>Activar movimiento</button><button type="button" class="tl-boton" data-tiro-cal>Calibrar al centro</button><p data-tiro-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-tiro-pad style="height:clamp(105px,23vh,210px);background:#24153e;border:2px solid #a47aff;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span data-tiro-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><progress data-tiro-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-tiro-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA DISPARAR</button><button type="button" class="tl-boton tl-oro" data-tiro-ready>▶ Empezar partida</button>'+menu+'</div>';
+      raiz.querySelector("[data-tiro-info]").textContent="Nivel "+(c.nivel+1)+" / 4 · "+c.score+" puntos · "+c.resta+" s";
+      const ready=raiz.querySelector("[data-tiro-ready]");ready.hidden=phase!=="calibrar";ready.onclick=()=>{if(mode==="motion"&&!cal){status("Calibrá la mira antes de empezar o usá el panel táctil.");return;}enviar("tiro_ready",{token});};
+      raiz.querySelector("[data-tiro-enable]").onclick=enable;
+      raiz.querySelector("[data-tiro-cal]").onclick=()=>{if(enabled&&!lastOri){status("Todavía no llegan datos del giroscopio. Probá el control táctil.");return;}cal=lastOri;x=y=.5;vx=null;p=0;armed=false;tx(true);meter();status("Mira centrada. Mové el celular suavemente para apuntar.");};
+      const pad=raiz.querySelector("[data-tiro-pad]"),hold=raiz.querySelector("[data-tiro-hold]");
+      const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
+      let finger=null,holding=null,interval=0;
+      pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;pad.setPointerCapture(finger);point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
+      hold.onpointerdown=e=>{if(phase!=="juego"||holding!==null)return;holding=e.pointerId;hold.setPointerCapture(holding);armed=false;p=.3;chargeAt=performance.now();tx(true);meter();interval=setInterval(()=>{p=clamp(.3+(performance.now()-chargeAt)/750,.3,1);tx();meter();},60);};
+      const release=(e,fire)=>{if(e.pointerId!==holding)return;holding=null;clearInterval(interval);if(fire&&phase==="juego")shot();else{p=0;tx(true);meter();}};
+      hold.onpointerup=e=>release(e,true);hold.onpointercancel=e=>release(e,false);
+      const hidden=()=>{if(document.hidden){clearInterval(interval);holding=finger=null;armed=false;p=0;tx(true);meter();}};
+      document.addEventListener("visibilitychange",hidden);dispose=()=>{clearInterval(interval);document.removeEventListener("visibilitychange",hidden);};
+      raiz.querySelector("[data-tiro-menu]").onclick=()=>{stop();enviar("menu");};
+      /* Gonzalo (03/12/2026): arranca con un popup tipo tutorial: explica, calibra y recién después «Jugar». */
+      if(phase==="calibrar"){
+        const ov=document.createElement("div");ov.setAttribute("data-tiro-tuto","");
+        ov.style.cssText="position:fixed;inset:0;z-index:60;background:#0b0614f2;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+        ov.innerHTML='<div style="width:min(420px,100%);background:#2a1a3c;border:2px solid #f5b301;border-radius:22px;padding:18px;text-align:center;color:#fff"><h2 style="margin:0 0 4px;color:#f5b301">🏹 Antes de jugar</h2><ol style="text-align:left;margin:8px 0 10px;padding-left:22px;line-height:1.5"><li>Agarrá el celular <b>firme y derecho</b>. No lo sueltes.</li><li><b>Calibrá:</b> apuntá al <b>centro de la tele</b> y tocá el botón. Así la mira queda donde vos apuntás.</li><li><b>Tirá:</b> acercá el celular al cuerpo para cargar y empujalo hacia la tele para disparar (o mantené apretado el botón y soltá).</li></ol><p data-tt-msg style="min-height:1.4em;color:#d7c8e5;margin:6px 0;font-weight:700"></p><button type="button" class="tl-boton tl-oro" data-tt-cal>🎯 Calibrar <small style="font-weight:600;opacity:.85">(tu celu es el arco 🏹)</small></button><button type="button" class="tl-boton tl-oro" data-tt-jugar style="display:none">▶ Jugar</button><button type="button" class="tl-boton tl-chico" data-tt-dedo>Jugar con el dedo <small>(sin mover el celu)</small></button></div>';
+        raiz.appendChild(ov);
+        const msg=t=>{ov.querySelector("[data-tt-msg]").textContent=t;},bc=ov.querySelector("[data-tt-cal]"),bj=ov.querySelector("[data-tt-jugar]");let paso=0;
+        const listo=t=>{msg(t);bc.style.display="none";bj.style.display="";};
+        bc.onclick=async()=>{
+          if(paso===0){await enable();if(mode!=="motion"){listo("Este celular no tiene sensores (o es una PC): jugás con el dedo o el mouse en el panel.");return;}
+            cal=lastOri;x=y=.5;vx=null;tx(true);meter();paso=1;bc.textContent="🎯 Le estoy apuntando: ¡listo!";msg("Mirá la tele: apuntale a la diana del medio y disparale (celu atrás y empujá) o tocá el botón.");return;}
+          if(!lastOri){msg("Todavía no llegan datos del celular. Esperá un segundo y probá de nuevo.");return;}
+          calibrarYa();};
+        bj.onclick=()=>{ov.remove();enviar("tiro_ready",{token});};
+        ov.querySelector("[data-tt-dedo]").onclick=()=>{mode="touch";ov.remove();enviar("tiro_ready",{token});};
+      }
+      tx(true);
+    }
+    return{pintar,parar:stop};
+  }
+  /* El Sapo (03/12/2026, beta solo Vale como Tiro al blanco): el juego de bar. La tele es la mesa; cada jugador
+     tira desde su celular cuando le toca (sensores con calibración o control táctil). 6 fichas cada uno. */
+  function juegoSapoTV(T,actualizar){
+    const W=1920,H=1080,FICHAS=6,COL=["#F5B301","#5CE1FF","#FF6FB5","#7CFF6B"],cl=tiroLim;
+    const M={yF:430,yN:880,wF:860,wN:1460,cx:960};
+    const P=(u,v)=>{const y=M.yF+(M.yN-M.yF)*v,w=M.wF+(M.wN-M.wF)*v;return{x:M.cx+(u-.5)*w,y,s:w/M.wN};};
+    const HOLES=[[.17,.30,75],[.83,.30,75],[.30,.52,100],[.70,.52,100],[.14,.62,50],[.86,.62,50],[.30,.80,25],[.50,.86,25],[.70,.80,25],[.12,.90,10],[.88,.90,10]].map(([u,v,p])=>({...P(u,v),p,r:46}));
+    const MOL={...P(.5,.56),p:150,r:48},SAPO={x:960,y:P(.5,.17).y-150,r:40,p:500};
+    const req=y=>cl((M.yN+40-y)/(M.yN+40-(SAPO.y-20)),.12,1);
+    let fase="config",token=0,jug=[],turno=0,aim={x:960,y:620},input={x:.5,y:.5},power=0,vuelo=null,caidas=[],aviso=null,conf=[],sapoAbre=0,wig=0,prevSeq=-1,lastShot=-1,turnoDesde=0,pasarEn=0,lastInput=0,raf=0,canvas=null,ctx=null,dead=false,last=0;
+    const presente=j=>!!j&&T.jug.some(x=>x.pid===j.pid);
+    function start(){const lista=T.jug.slice(0,4);if(!lista.length)return;token++;jug=lista.map((j,i)=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12),c:COL[i],pts:0,tir:0,listo:false}));turno=0;caidas=[];conf=[];aviso=null;vuelo=null;pasarEn=0;power=0;fase="calibrar";actualizar();}
+    function empezar(){fase="juego";turno=-1;siguiente(true);SND.arranca();}
+    function siguiente(primero){
+      for(let k=1;k<=jug.length;k++){const i=((primero?-1:turno)+k+jug.length)%jug.length,j=jug[i];if(j.tir<FICHAS&&presente(j)){turno=i;turnoDesde=performance.now();prevSeq=lastShot=-1;power=0;input={x:.5,y:.5};lastInput=0;SND.turno();actualizar();return;}}
+      fase="fin";SND.ok();setTimeout(()=>SND.ok(),260);actualizar();
+    }
+    function tirar(p){const r=req(aim.y),err=r-p;const to={x:aim.x+(Math.random()-.5)*28,y:aim.y+err*420+(Math.random()-.5)*16};vuelo={t0:performance.now(),dur:650,from:{x:960,y:1120},to,peak:260+p*120};power=0;sonar(520,.1,"sine",.06);}
+    function caer(p,rebote){caidas.push({x:p.x+(rebote?(Math.random()-.5)*80:0),y:Math.min(p.y+(rebote?30:0),M.yN+60),s:P(.5,cl((p.y-M.yF)/(M.yN-M.yF),0,1)).s,c:jug[turno].c});}
+    function resolver(p,now){
+      const j=jug[turno];let pts=0,t="",big=false;
+      if(Math.hypot(p.x-SAPO.x,p.y-SAPO.y)<SAPO.r*(.75+.25*sapoAbre)&&sapoAbre>.35){pts=SAPO.p;t="¡SAPO!";big=true;}
+      else if(Math.hypot(p.x-MOL.x,(p.y-MOL.y)*2.1)<MOL.r){const ang=(now/600)%(Math.PI/2);if(ang<.35||ang>Math.PI/2-.35){t="¡Pegó en el molinete!";caer(p,true);}else{pts=MOL.p;t="¡Molinete!";}}
+      else{for(const h of HOLES){if(Math.hypot(p.x-h.x,(p.y-h.y)*2.1)<h.r*h.s*1.05){pts=h.p;t="¡Adentro!";break;}}if(!pts&&!t){t="Afuera…";caer(p);}}
+      j.pts+=pts;j.tir++;aviso={t:now,txt:pts?t+" +"+pts:t,big,col:pts?"#ffe14d":"#ddd"};
+      if(pts){sonar(big?880:660,.25,"square",.06);setTimeout(()=>sonar(big?1320:990,.3,"square",.05),110);for(let i=0;i<(big?140:40);i++)conf.push({x:p.x,y:p.y,vx:(Math.random()-.5)*(big?1600:700),vy:-Math.random()*(big?1500:700),c:["#FFD60A","#FF2E88","#5CE1FF","#7CFF6B","#fff"][i%5],t:now});if(big)wig=now;}
+      else SND.mal();
+      pasarEn=now+(big?1500:900);actualizar();
+    }
+    function txt(t,X,Y,s,col="#fff",al="center"){ctx.font="900 "+s+"px system-ui,sans-serif";ctx.textAlign=al;ctx.textBaseline="middle";ctx.lineWidth=s/5;ctx.strokeStyle="#170d2a";ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);}
+    function rr(a,b,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(a,b,w,h,r);else ctx.rect(a,b,w,h);}
+    function ficha(X,Y,r,col){const g=ctx.createRadialGradient(X-r*.3,Y-r*.3,2,X,Y,r);g.addColorStop(0,"#fff6c8");g.addColorStop(.5,"#d4a017");g.addColorStop(1,"#7a5a08");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=4;ctx.stroke();}
+    function fondo(now){const x=ctx;let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#3b1f12");g.addColorStop(.55,"#5a3420");g.addColorStop(.56,"#2b1a10");g.addColorStop(1,"#1a0f08");x.fillStyle=g;x.fillRect(0,0,W,H);
+      for(let i=0;i<9;i++){x.fillStyle=i%2?"#4a2b1a":"#55321e";x.fillRect(i*W/9,0,W/9,590);}
+      x.strokeStyle="#222";x.lineWidth=3;x.beginPath();x.moveTo(0,70);for(let i=0;i<=24;i++)x.lineTo(i*80,70+Math.sin(i)*14+18*Math.abs(Math.sin(i*.5)));x.stroke();
+      for(let i=0;i<24;i++){const bx=i*80+40,by=86+Math.sin(i)*14+18*Math.abs(Math.sin(i*.5)),a=.6+.4*Math.sin(now/300+i);const rg=x.createRadialGradient(bx,by,0,bx,by,40);rg.addColorStop(0,"rgba(255,210,120,"+a+")");rg.addColorStop(1,"rgba(255,180,80,0)");x.fillStyle=rg;x.beginPath();x.arc(bx,by,40,0,7);x.fill();x.fillStyle="#ffe7a8";x.beginPath();x.arc(bx,by,7,0,7);x.fill();}
+      if(fase!=="juego")txt("BAR · EL SAPO",960,200,34,"#e8b06a");}
+    function mesa(){const x=ctx,a=P(0,1),b=P(1,1);x.fillStyle="#6b3b1d";x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.lineTo(b.x,b.y+140);x.lineTo(a.x,a.y+140);x.fill();
+      for(let i=1;i<4;i++){x.strokeStyle="#4a2812";x.lineWidth=4;const yy=a.y+i*35;x.beginPath();x.moveTo(a.x,yy);x.lineTo(b.x,yy);x.stroke();}
+      const f0=P(0,0),f1=P(1,0),g=x.createLinearGradient(0,M.yF,0,M.yN);g.addColorStop(0,"#9a5a2c");g.addColorStop(1,"#c27a3e");x.fillStyle=g;x.beginPath();x.moveTo(f0.x,f0.y);x.lineTo(f1.x,f1.y);x.lineTo(b.x,b.y);x.lineTo(a.x,a.y);x.closePath();x.fill();x.strokeStyle="#3a1d0b";x.lineWidth=10;x.stroke();
+      x.fillStyle="#7a4220";x.beginPath();x.moveTo(f0.x,f0.y);x.lineTo(f1.x,f1.y);x.lineTo(f1.x,f1.y-70);x.lineTo(f0.x,f0.y-70);x.fill();x.strokeStyle="#3a1d0b";x.lineWidth=6;x.stroke();
+      for(const h of HOLES){x.fillStyle="#140a05";x.beginPath();x.ellipse(h.x,h.y,h.r*h.s,h.r*h.s*.47,0,0,7);x.fill();x.strokeStyle="#e0b070";x.lineWidth=5;x.stroke();txt(String(h.p),h.x,h.y+h.r*h.s*.47+24*h.s+6,30*h.s+8,"#fff3d6");}}
+    function molinete(now){const x=ctx,m=MOL;x.fillStyle="#140a05";x.beginPath();x.ellipse(m.x,m.y,m.r*m.s,m.r*m.s*.47,0,0,7);x.fill();
+      x.save();x.translate(m.x,m.y-70*m.s);const ang=now/600;x.fillStyle="#d9d9d9";x.strokeStyle="#555";x.lineWidth=3;
+      for(let i=0;i<4;i++){x.save();x.rotate(ang+i*Math.PI/2);x.beginPath();x.moveTo(0,0);x.lineTo(70*m.s,-14);x.lineTo(70*m.s,14);x.closePath();x.fill();x.stroke();x.restore();}
+      x.fillStyle="#b8860b";x.beginPath();x.arc(0,0,10,0,7);x.fill();x.restore();x.fillStyle="#666";x.fillRect(m.x-5,m.y-70*m.s,10,70*m.s);txt("150",m.x,m.y+40*m.s,30,"#fff3d6");}
+    function sapo(now){const x=ctx,s=SAPO,w=now-wig<900?Math.sin((now-wig)/40)*6*(1-(now-wig)/900):0;sapoAbre=.5+.5*Math.sin(now/700);
+      const bx=960+w,by=s.y+70;x.fillStyle="#5c3215";rr(bx-150,by+40,300,120,16);x.fill();
+      const g=x.createRadialGradient(bx-50,by-40,20,bx,by,220);g.addColorStop(0,"#9fbf5a");g.addColorStop(.5,"#4f7a2a");g.addColorStop(1,"#203d12");x.fillStyle=g;
+      x.beginPath();x.ellipse(bx,by+20,175,110,0,0,7);x.fill();x.beginPath();x.ellipse(bx-120,by+105,60,28,0,0,7);x.ellipse(bx+120,by+105,60,28,0,0,7);x.fill();x.beginPath();x.ellipse(bx,by-55,150,95,0,0,7);x.fill();
+      for(const ex of[-80,80]){x.fillStyle=g;x.beginPath();x.arc(bx+ex,by-130,48,0,7);x.fill();x.fillStyle="#fff7d0";x.beginPath();x.arc(bx+ex,by-133,30,0,7);x.fill();x.fillStyle="#111";x.beginPath();x.arc(bx+ex+(aim.x-960)/90,by-131+(aim.y-600)/120,15,0,7);x.fill();}
+      const mh=18+48*sapoAbre;x.fillStyle="#3a0b0b";x.beginPath();x.ellipse(bx,s.y,78,mh,0,0,7);x.fill();x.strokeStyle="#c0392b";x.lineWidth=9;x.stroke();
+      x.fillStyle="#e86a7a";x.beginPath();x.ellipse(bx,s.y+mh*.45,40,mh*.35,0,0,7);x.fill();txt("500",bx,by+120,40,"#ffe14d");SAPO.x=bx;}
+    function hud(now){
+      const n=jug.length,w=n>2?440:520,gap=n>2?24:420,x0=(W-(n*w+(n-1)*gap))/2;
+      jug.forEach((j,i)=>{const X=x0+i*(w+gap),act=fase==="juego"&&turno===i;ctx.fillStyle=act?"#3a2160f0":"#21113ce8";ctx.strokeStyle=act?j.c:"#c292ff";ctx.lineWidth=act?7:4;rr(X,24,w,110,22);ctx.fill();ctx.stroke();
+        txt(j.n+"  "+j.pts,X+w/2,62,40,presente(j)?j.c:"#8a7aa8");for(let k=0;k<FICHAS;k++){ctx.globalAlpha=k<FICHAS-j.tir?1:.2;ficha(X+w/2-145+k*58,108,16,j.c);}ctx.globalAlpha=1;});
+      if(fase!=="juego"||!jug[turno])return;
+      txt("Turno de "+jug[turno].n,960,170,46,jug[turno].c);
+      const r=req(aim.y);ctx.fillStyle="#21113ce8";ctx.fillRect(600,983,720,65);ctx.fillStyle="#7CFF6B66";ctx.fillRect(610+700*(r-.06),993,700*.12,45);ctx.fillStyle="#ffc92a";ctx.fillRect(610,993,700*power,45);txt("POTENCIA",960,1016,30);
+      const quedan=Math.ceil(30-(now-turnoDesde)/1000);if(quedan<=10&&!vuelo&&!pasarEn)txt(quedan+" s",1680,1016,40,"#ffb3b3");}
+    function frame(now){
+      if(dead)return;const dt=Math.min(60,last?now-last:16);last=now;
+      if(now-lastInput>1300)power=0;
+      const f=1-Math.exp(-dt/110),tx=320+input.x*1280,ty=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));aim.x+=(tx-aim.x)*f;aim.y+=(ty-aim.y)*f;
+      if(fase==="juego"){
+        const j=jug[turno];
+        if(pasarEn&&now>=pasarEn){pasarEn=0;siguiente();}
+        else if(!vuelo&&!pasarEn&&j&&!presente(j))siguiente();
+        else if(!vuelo&&!pasarEn&&j&&now-turnoDesde>30000){j.tir++;aviso={t:now,txt:"Se le pasó el tiempo a "+j.n,big:false,col:"#ddd"};pasarEn=now+900;SND.tiempo();actualizar();}
+      }
+      if(ctx){
+        fondo(now);mesa();molinete(now);for(const c of caidas)ficha(c.x,c.y,30*c.s+6,c.c);sapo(now);
+        if(fase==="juego"&&!vuelo&&!pasarEn){const X=aim.x,Y=aim.y;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(X,Y,30,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(X,Y,30,0,7);ctx.moveTo(X-44,Y);ctx.lineTo(X-16,Y);ctx.moveTo(X+16,Y);ctx.lineTo(X+44,Y);ctx.moveTo(X,Y-44);ctx.lineTo(X,Y-16);ctx.moveTo(X,Y+16);ctx.lineTo(X,Y+44);ctx.stroke();}
+        if(vuelo){const p=cl((now-vuelo.t0)/vuelo.dur,0,1),X=vuelo.from.x+(vuelo.to.x-vuelo.from.x)*p,Y=vuelo.from.y+(vuelo.to.y-vuelo.from.y)*p-vuelo.peak*Math.sin(p*Math.PI),sEnd=P(.5,cl((vuelo.to.y-M.yF)/(M.yN-M.yF),0,1)).s;
+          ficha(X,Y,70+(30*sEnd+6-70)*p,jug[turno]?jug[turno].c:"#fff");if(p>=1){const to=vuelo.to;vuelo=null;resolver(to,now);}}
+        conf=conf.filter(q=>now-q.t<1600);for(const q of conf){const d=(now-q.t)/1000;ctx.globalAlpha=cl(1.6-d,0,1);ctx.fillStyle=q.c;ctx.fillRect(q.x+q.vx*d*.6,q.y+q.vy*d*.6+900*d*d,18,9);}ctx.globalAlpha=1;
+        if(jug.length)hud(now);
+        if(aviso&&now-aviso.t<1300){const k=cl((now-aviso.t)/180,0,1);ctx.save();ctx.translate(960,aviso.big?470:300);ctx.scale(.6+.4*k,.6+.4*k);txt(aviso.txt,0,0,aviso.big?170:70,aviso.col);ctx.restore();}
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    function pintar(el){
+      if(!canvas||!el.contains(canvas)){
+        el.innerHTML='<div style="position:absolute;inset:0;background:#1a0f08;display:grid;place-items:center"><canvas data-sapo-canvas width="1920" height="1080" style="display:block;width:100%;height:100%;object-fit:contain"></canvas><div data-sapo-overlay style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"></div></div>';
+        canvas=el.querySelector("[data-sapo-canvas]");ctx=canvas.getContext("2d");
+      }
+      const o=el.querySelector("[data-sapo-overlay]");
+      if(fase==="juego"){o.innerHTML="";o.style.background="none";}
+      else{let title,sub,extra="";
+        if(fase==="config"){title="🐸 El Sapo";sub="Embocá la ficha en la boca del sapo con tu celular. 6 fichas cada uno, hasta 4 jugadores.";extra="El jugador con el mando empieza desde el celular.";}
+        else if(fase==="calibrar"){title="Prepará tu tiro";sub="En cada celular: activá el movimiento y calibrá apuntando al centro de la tele (o jugá con la pantalla) y tocá «Estoy listo».";extra=jug.map(j=>(j.listo?"✅ ":"⏳ ")+esc(j.n)).join(" &nbsp; ");}
+        else{const max=Math.max(...jug.map(j=>j.pts)),gan=jug.filter(j=>j.pts===max);title=gan.length===1?"¡Ganó "+esc(gan[0].n)+"!":"¡Empate!";sub=jug.slice().sort((a,b)=>b.pts-a.pts).map(j=>esc(j.n)+" "+j.pts).join(" · ");extra="Jugá otra vez desde el celular.";}
+        o.style.background="#120a24b0";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:4vw"><h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">'+title+'</h1><p style="font-size:clamp(20px,3vw,45px)">'+sub+'</p><p style="font-size:clamp(16px,2.4vw,36px)">'+extra+'</p></div>';}
+      if(!raf)raf=requestAnimationFrame(frame);
+    }
+    function accion(m){
+      if(m.a==="sapo_start"){if(m.pid===T.mando&&(fase==="config"||fase==="fin"))start();return;}
+      if(m.token!==token)return;
+      if(m.a==="sapo_ready"&&fase==="calibrar"){const j=jug.find(x=>x.pid===m.pid);if(j&&!j.listo){j.listo=true;SND.tic();if(jug.every(x=>x.listo||!presente(x)))empezar();else actualizar();}return;}
+      if(m.a==="sapo_go"&&fase==="calibrar"&&m.pid===T.mando){empezar();return;}
+      const j=jug[turno];if(fase!=="juego"||!j||m.pid!==j.pid||vuelo||pasarEn)return;
+      if(m.a==="sapo_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:cl(m.x,0,1),y:cl(m.y,0,1)};power=cl(m.p,0,1);}
+      if(m.a==="sapo_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&m.p>=.08){lastShot=m.q;input={x:cl(m.x,0,1),y:cl(m.y,0,1)};aim.x=320+input.x*1280;aim.y=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));tirar(cl(m.p,0,1));}
+    }
+    function cel(){return{pantalla:"sapo",fase,token,turno:fase==="juego"&&jug[turno]?jug[turno].pid:"",jug:jug.map(j=>({pid:j.pid,n:j.n,pts:j.pts,q:FICHAS-j.tir,listo:j.listo}))};}
+    function fin(){dead=true;cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
+    return{pintar,accion,cel,fin};
+  }
+  function crearSapoCel(raiz,enviar,yo){
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),delta=(a,b)=>((a-b+540)%360)-180;
+    let vx=null,vy=null,off={x:0,y:0},gyroT=0,gyroOk=false,on=false,token=-1,seq=Date.now()*1000,mode="touch",enabled=false,cal=null,lastOri=null,x=.5,y=.5,p=0,armed=false,chargeAt=0,lastFire=0,lastSend=0,view="",miTurno=false,fase="",listo=false,holding=null,iv=0,finger=null;
+    const st=t=>{const el=raiz.querySelector("[data-sapo-status]");if(el)el.textContent=t;};
+    const meter=()=>{const el=raiz.querySelector("[data-sapo-power]");if(el)el.value=p;const d=raiz.querySelector("[data-sapo-dot]");if(d){d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";}};
+    function tx(force){const now=performance.now();if(!on||!miTurno||(!force&&now-lastSend<55))return;lastSend=now;enviar("sapo_aim",{token,x,y,p,q:++seq});}
+    function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
+    function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}
+    function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;{const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000));gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,-.6,1.6);vy=clamp(vy+d.dy,-.6,1.6);x=clamp(vx,0,1);y=clamp(vy,0,1);tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
+      if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
+      if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
+    async function activar(){try{const asks=[];if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")asks.push(DeviceOrientationEvent.requestPermission());if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function")asks.push(DeviceMotionEvent.requestPermission());if((await Promise.all(asks)).some(a=>a!=="granted"))throw Error("permiso");
+        if(!("DeviceOrientationEvent" in window)||!("DeviceMotionEvent" in window))throw Error("sin sensores");
+        mode="motion";enabled=true;cal=null;lastOri=null;window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);window.addEventListener("deviceorientation",orient);window.addEventListener("devicemotion",motion);
+        /* PC (03/12/2026): Chrome de escritorio tiene el evento pero nunca manda datos → control con el mouse. */
+        for(let k=0;k<10&&!lastOri;k++)await new Promise(r=>setTimeout(r,100));if(!lastOri){window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);throw Error("sin datos");}
+        st("Sostené el celular vertical, apuntá al centro de la tele y tocá Calibrar.");
+      }catch(e){mode="touch";enabled=false;st("Sensores no disponibles. Usá el control táctil.");}}
+    const hidden=()=>{if(document.hidden){clearInterval(iv);holding=finger=null;armed=false;p=0;tx(true);meter();}};
+    function parar(){on=false;enabled=false;cal=lastOri=null;p=0;armed=false;clearInterval(iv);view="";window.removeEventListener("deviceorientation",orient);window.removeEventListener("devicemotion",motion);document.removeEventListener("visibilitychange",hidden);}
+    function pintar(c,cab,mando,tomar){
+      const juega=(c.jug||[]).some(j=>j.pid===yo),control=juega&&(c.fase==="calibrar"||c.fase==="juego");
+      if(c.token!==token){if(token!==-1)listo=false;token=c.token;}
+      fase=c.fase;const antes=miTurno;miTurno=c.fase==="juego"&&c.turno===yo;
+      const yoJ=(c.jug||[]).find(j=>j.pid===yo),turnoJ=(c.jug||[]).find(j=>j.pid===c.turno);
+      if(!control){on=false;clearInterval(iv);
+        const key=["sin",c.fase,mando,c.token,JSON.stringify(c.jug)].join("|");if(key===view&&raiz.querySelector("[data-sapo-cel]"))return;view=key;
+        let h;
+        if(c.fase==="config"||c.fase==="fin"){const res=c.fase==="fin"?'<p>'+(c.jug||[]).slice().sort((a,b)=>b.pts-a.pts).map(j=>esc(j.n)+" "+j.pts).join(" · ")+'</p>':"";
+          h=mando?'<h2>🐸 '+(c.fase==="fin"?"¡Terminó!":"El Sapo")+'</h2>'+res+'<p>Juegan hasta 4 de la sala, por turnos. Sujetá el celular firme y con espacio alrededor. Podés jugar con sensores o con la pantalla.</p><button type="button" class="tl-boton tl-oro" data-sapo-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button><button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>'
+            :'<h2>🐸 El Sapo</h2>'+res+'<p>Mirá la tele. Quien tiene el mando empieza la partida.</p><button type="button" class="tl-boton" data-sapo-tomar>Tomar el control</button>';}
+        else h='<h2>🐸 El Sapo</h2><p>Esta partida ya empezó. Mirá la tele: entrás en la próxima.</p>'+(mando?'<button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>':"");
+        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-sapo-cel>'+h+'</div>';
+        const b1=raiz.querySelector("[data-sapo-start]");if(b1)b1.onclick=()=>enviar("sapo_start");
+        const b2=raiz.querySelector("[data-sapo-menu]");if(b2)b2.onclick=()=>{parar();enviar("menu");};
+        const b3=raiz.querySelector("[data-sapo-tomar]");if(b3)b3.onclick=tomar;return;}
+      const key="ctl|"+c.token+"|"+mando;
+      if(key!==view||!raiz.querySelector("[data-sapo-cel]")){view=key;on=true;
+        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-sapo-cel><h2 data-sapo-tit>🐸 El Sapo</h2><p data-sapo-info></p><p data-sapo-status>Arrastrá en el panel para apuntar.</p><div data-sapo-pad style="height:clamp(105px,23vh,210px);background:#3a2214;border:2px solid #e0b070;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:26px;pointer-events:none">🐸</span><span data-sapo-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><progress data-sapo-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-sapo-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA TIRAR</button><button type="button" class="tl-boton tl-chico" data-sapo-cal>🎯 Recalibrar</button>'+(mando?'<button type="button" class="tl-boton" data-sapo-go>▶ Empezar ya</button><button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>':"")+'</div>';
+        raiz.querySelector("[data-sapo-cal]").onclick=()=>{if(!lastOri){st("Apuntá con el dedo en el panel.");return;}cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;tx(true);meter();st("✅ Mira centrada.");};
+        /* Igual que Tiro (03/12/2026, Gonzalo: «simple: calibrar o sin calibrar»): popup al empezar. */
+        if(c.fase==="calibrar"&&!listo){
+          const ov=document.createElement("div");ov.setAttribute("data-sapo-tuto","");
+          ov.style.cssText="position:fixed;inset:0;z-index:60;background:#0b0614f2;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+          ov.innerHTML='<div style="width:min(420px,100%);background:#2a1a3c;border:2px solid #f5b301;border-radius:22px;padding:18px;text-align:center;color:#fff"><h2 style="margin:0 0 4px;color:#f5b301">🐸 Antes de jugar</h2><ol style="text-align:left;margin:8px 0 10px;padding-left:22px;line-height:1.5"><li>Agarrá el celular <b>firme y derecho</b>. No lo sueltes.</li><li><b>Calibrá:</b> apuntá al <b>centro de la tele</b> y tocá el botón.</li><li><b>Tirá:</b> acercá el celular al cuerpo para cargar y empujalo hacia la tele (o mantené apretado el botón y soltá).</li></ol><p data-tt-msg style="min-height:1.4em;color:#d7c8e5;margin:6px 0;font-weight:700"></p><button type="button" class="tl-boton tl-oro" data-tt-cal>🎯 Calibrar <small style="font-weight:600;opacity:.85">(tu celu tira la ficha 🐸)</small></button><button type="button" class="tl-boton tl-oro" data-tt-jugar style="display:none">▶ Jugar</button><button type="button" class="tl-boton tl-chico" data-tt-dedo>Jugar con el dedo <small>(sin mover el celu)</small></button></div>';
+          raiz.appendChild(ov);
+          const msg=t=>{ov.querySelector("[data-tt-msg]").textContent=t;},bc=ov.querySelector("[data-tt-cal]"),bj=ov.querySelector("[data-tt-jugar]");let paso=0;
+          const ok=t=>{msg(t);bc.style.display="none";bj.style.display="";};
+          const ya=()=>{ov.remove();listo=true;enviar("sapo_ready",{token});pintar(c,cab,mando,tomar);};
+          bc.onclick=async()=>{
+            if(paso===0){await activar();if(mode!=="motion"){ok("Este celular no tiene sensores: jugás con el dedo en el panel.");return;}paso=1;bc.textContent="📍 Ya apunto al centro: calibrar";msg("Apuntá al centro de la tele y tocá el botón.");return;}
+            if(!lastOri){msg("Todavía no llegan datos del celular. Esperá un segundo y probá de nuevo.");return;}
+            cal=lastOri;x=y=.5;vx=null;p=0;armed=false;meter();ok("✅ ¡Calibración lista!");};
+          bj.onclick=ya;ov.querySelector("[data-tt-dedo]").onclick=()=>{mode="touch";ya();};
+        }
+        const go=raiz.querySelector("[data-sapo-go]");if(go)go.onclick=()=>enviar("sapo_go",{token});
+        const mn=raiz.querySelector("[data-sapo-menu]");if(mn)mn.onclick=()=>{parar();enviar("menu");};
+        const pad=raiz.querySelector("[data-sapo-pad]"),hold=raiz.querySelector("[data-sapo-hold]");
+        const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,0,1);y=clamp((e.clientY-b.top)/b.height,0,1);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
+        pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;try{pad.setPointerCapture(finger);}catch(_){}point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
+        hold.onpointerdown=e=>{if(!miTurno||holding!==null)return;holding=e.pointerId;try{hold.setPointerCapture(holding);}catch(_){}armed=false;p=.08;chargeAt=performance.now();tx(true);meter();clearInterval(iv);iv=setInterval(()=>{p=clamp(.08+(performance.now()-chargeAt)/1100,.08,1);tx();meter();},60);};
+        const rel=(e,f)=>{if(e.pointerId!==holding)return;holding=null;clearInterval(iv);if(f&&miTurno)shot();else{p=0;tx(true);meter();}};
+        hold.onpointerup=e=>rel(e,true);hold.onpointercancel=e=>rel(e,false);
+        document.removeEventListener("visibilitychange",hidden);document.addEventListener("visibilitychange",hidden);
+      }
+      if(miTurno&&!antes){p=0;armed=false;x=y=.5;vx=null;meter();tx(true);try{navigator.vibrate?.([80,60,80]);}catch(e){}st(mode==="motion"?"¡Te toca! Apuntá, llevá el celu hacia atrás y empujá hacia la tele.":"¡Te toca! Apuntá en el panel y mantené CARGAR.");}
+      if(!miTurno&&antes){clearInterval(iv);holding=null;p=0;armed=false;meter();}
+      const tit=raiz.querySelector("[data-sapo-tit]");if(tit)tit.textContent=miTurno?"🐸 ¡Te toca!":"🐸 El Sapo";
+      const info=raiz.querySelector("[data-sapo-info]");if(info)info.textContent=fase==="calibrar"?(listo?"Listo ✅ · esperando a los demás":"Preparación"):(yoJ?yoJ.pts+" puntos · te quedan "+yoJ.q+" fichas":"")+(miTurno?"":turnoJ?" · Turno de "+turnoJ.n:"");
+      if(fase!=="calibrar"||listo)raiz.querySelector("[data-sapo-tuto]")?.remove();
+      const rc=raiz.querySelector("[data-sapo-cal]");if(rc)rc.style.display=mode==="motion"&&fase==="juego"?"":"none";
+      const go=raiz.querySelector("[data-sapo-go]");if(go)go.style.display=fase!=="calibrar"?"none":"";
+      const hd=raiz.querySelector("[data-sapo-hold]");if(hd){hd.disabled=!miTurno;hd.style.opacity=miTurno?"1":".45";}
+    }
+    return{pintar,parar};
+  }
+  /* Penales (03/12/2026, idea de Gonzalo; beta solo Vale/Gonzalo como Tiro y El Sapo): arco en 8 zonas. Cada uno
+     elige su pateador y su golero (personajes inventados, dibujados acá). En cada penal el que patea y el que ataja
+     eligen zona a escondidas en su celular; la tele anima la patada y la atajada. Tanda de verdad: cada uno elige su equipo (pateador + golero del mismo número), se turnan, 5 cada uno y muerte súbita.
+     Con un solo celular se juega contra la compu. */
+  const PEN_DIR="assets/penales-tv/";
+  const PEN_GOL=[{n:"El Muro"},{n:"El Pulpo"},{n:"La Araña"},{n:"El Gato"}];
+  const PEN_PAT=[{n:"Pibe Rayo"},{n:"Cañonero"},{n:"Zurdo de Oro"},{n:"El Tano"}];
+  const PEN_N=4,PEN_EQ=["Celeste","Rojo","Blanco","Azul"];
+  const penFoto=(tipo,i)=>PEN_DIR+(tipo==="gol"?"gol":"pat")+(i+1)+(tipo==="gol"?"-1":"-3")+".webp";
+  function juegoPenalesTV(T,actualizar){
+    const W=1920,H=1080,GX=515,GY=300,GW=890,GH=295,LINEA=598,SPOT={x:960,y:903},ELEGIR=8,cl=tiroLim;
+    const img={};const im=f=>{if(!img[f]){img[f]=new Image();img[f].src=PEN_DIR+f+".webp";}return img[f];};
+    const spr=(f,cx,by,s,flip)=>{const o=im(f);if(!o.complete||!o.naturalWidth)return;const w=o.naturalWidth*s,h=o.naturalHeight*s;ctx.save();ctx.translate(cx,by);if(flip)ctx.scale(-1,1);ctx.drawImage(o,-w/2,-h,w,h);ctx.restore();};
+    let fase="config",sub="",token=0,jug=[],k=0,elegidos={},resta=ELEGIR,pickDesde=0,anim=null,canvas=null,ctx=null,raf=0,dead=false,ultSeg=-1,res=null,finEn=0;
+    const zc=z=>({x:GX+GW*((z%4)+.5)/4,y:GY+GH*((z<4?0:1)+.5)/2});
+    const presente=j=>j&&(j.pid==="cpu"||T.jug.some(x=>x.pid===j.pid));
+    const pateaI=()=>k%2,atajaI=()=>1-k%2;
+    const otroEq=n=>{const L=[0,1,2,3].filter(i=>i!==n);return L[Math.floor(Math.random()*L.length)];};
+    const suddenNow=()=>{const a=jug[0],b=jug[1];return!!(a&&b&&(a.tiros.length>5||b.tiros.length>5||(a.tiros.length===5&&b.tiros.length===5&&a.tiros.filter(Boolean).length===b.tiros.filter(Boolean).length)));};
+    function start(){const lista=T.jug.slice(0,2);if(!lista.length)return;token++;
+      jug=lista.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12),pj:-1,listo:false,tiros:[]}));
+      if(jug.length===1)jug.push({pid:"cpu",n:"La Compu",pj:Math.floor(Math.random()*PEN_N),listo:true,tiros:[]});
+      ["estadio","pelota"].concat(...[1,2,3,4].map(n=>[1,2,3,4,5].map(q=>"gol"+n+"-"+q).concat([1,2,3,4].map(q=>"pat"+n+"-"+q)))).forEach(im);
+      k=0;elegidos={};anim=null;res=null;fase="elegir";actualizar();}
+    function arrancarTanda(){jug.forEach(x=>{if(x.pj<0){const o=jug.find(y=>y!==x);x.pj=otroEq(o?o.pj:-1);}});fase="tanda";k=0;nuevoPenal();SND.arranca();}
+    function nuevoPenal(){sub="pick";elegidos={};pickDesde=performance.now();resta=ELEGIR;ultSeg=-1;res=null;
+      const cpu=[pateaI(),atajaI()].find(i=>jug[i].pid==="cpu");if(cpu!==undefined)setTimeout(()=>{if(sub==="pick")elegir(cpu===pateaI()?"pat":"gol",Math.floor(Math.random()*8));},900+Math.random()*1500);
+      SND.turno();actualizar();}
+    function elegir(rol,z){if(sub!=="pick"||elegidos[rol]!==undefined)return;elegidos[rol]=z;SND.tic();if(elegidos.pat!==undefined&&elegidos.gol!==undefined)patear();else actualizar();}
+    function patear(){
+      const zp=elegidos.pat,col=zp%4,arriba=zp<4,esquina=col===0||col===3;
+      /* Contra la compu, nivel medio: la compu adivina a veces (15% justo, 20% al lado) y también erra algún penal. */
+      if(jug[atajaI()].pid==="cpu"){const q=Math.random();if(q<.15)elegidos.gol=zp;else if(q<.35){const v=[col-1,col+1].filter(c=>c>=0&&c<4);elegidos.gol=(arriba?0:4)+v[Math.floor(Math.random()*v.length)];}}
+      const zg=elegidos.gol,vecina=(zp<4)===(zg<4)&&Math.abs(zp%4-zg%4)===1,cpuPat=jug[pateaI()].pid==="cpu";
+      let r;const pErra=cpuPat?(esquina?.15:(arriba?.08:0)):(esquina?.2:0);
+      if(Math.random()<pErra)r=Math.random()<.5?"palo":"afuera";
+      else if(zp===zg||(vecina&&Math.random()<.3))r="atajo";else r="gol";
+      const t=zc(zp);let dest={...t};
+      if(r==="afuera")dest=esquina?{x:col===0?GX-120:GX+GW+120,y:arriba?GY-60:LINEA-50}:{x:t.x,y:GY-110};
+      if(r==="palo")dest=esquina?{x:col===0?GX+4:GX+GW-4,y:arriba?GY+40:LINEA-60}:{x:t.x,y:GY-6};
+      anim={t0:performance.now(),zp,zg,r,dest};sub="anim";actualizar();}
+    function terminarPenal(r){
+      const pi=pateaI();jug[pi].tiros.push(r==="gol");const a=jug[0],b=jug[1];
+      const ga=a.tiros.filter(Boolean).length,gb=b.tiros.filter(Boolean).length,ka=a.tiros.length,kb=b.tiros.length;
+      let gana=null;
+      if(ka<=5&&kb<=5){if(ga+Math.max(0,5-ka)<gb)gana=1;else if(gb+Math.max(0,5-kb)<ga)gana=0;}
+      if(gana===null&&ka>=5&&kb>=5&&ka===kb&&ga!==gb)gana=ga>gb?0:1;
+      if(gana!==null){res=gana;fase="fin";SND.ok();setTimeout(()=>SND.ok(),300);actualizar();return;}
+      k++;nuevoPenal();
+    }
+    function frame(now){
+      if(dead)return;
+      if(fase==="tanda"&&sub==="pick"){resta=Math.max(0,ELEGIR-(now-pickDesde)/1000);const s=Math.ceil(resta);if(s!==ultSeg){ultSeg=s;actualizar();if(s<=3&&s>0)SND.tic();}
+        if(resta<=0){if(elegidos.pat===undefined)elegir("pat",Math.floor(Math.random()*8));if(elegidos.gol===undefined)elegir("gol",Math.floor(Math.random()*8));}}
+      if(fase==="tanda"&&sub==="anim"&&anim){const t=now-anim.t0;
+        if(t>900&&!anim.pum){anim.pum=1;sonar(95,.18,"sine",.25);}
+        if(t>1500&&!anim.son){anim.son=1;actualizar();if(anim.r==="gol"){SND.ok();ruido(.9);}else if(anim.r==="atajo"){SND.mal();ruido(.5);}else{sonar(anim.r==="palo"?1400:200,.25,anim.r==="palo"?"square":"sawtooth",.06);}}
+        if(t>3400){const r=anim.r;anim=null;terminarPenal(r);}}
+      if(ctx)draw(now);
+      raf=requestAnimationFrame(frame);
+    }
+    function ruido(d){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=SND._ac||(SND._ac=new C());const n=ac.sampleRate*d,buf=ac.createBuffer(1,n,ac.sampleRate),q=buf.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*.5;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=900;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();}catch(e){}}
+    function txt(t,X,Y,s,col="#fff",al="center"){ctx.font="900 "+s+"px system-ui,sans-serif";ctx.textAlign=al;ctx.textBaseline="middle";ctx.lineWidth=Math.max(4,s/6);ctx.strokeStyle="#0d1420";ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);}
+    function zonas(){const x=ctx;x.strokeStyle="#ffe14dcc";x.lineWidth=4;x.setLineDash([14,10]);
+      for(let i=1;i<4;i++){x.beginPath();x.moveTo(GX+i*GW/4,GY);x.lineTo(GX+i*GW/4,LINEA);x.stroke();}
+      x.beginPath();x.moveTo(GX,GY+GH/2);x.lineTo(GX+GW,GY+GH/2);x.stroke();x.setLineDash([]);
+      for(let z=0;z<8;z++){const c=zc(z);txt(String(z+1),c.x,c.y,52,"#ffffffcc");}}
+    function draw(now){
+      const fo=im("estadio");if(fo.complete&&fo.naturalWidth)ctx.drawImage(fo,0,0,W,H);else{ctx.fillStyle="#134d20";ctx.fillRect(0,0,W,H);}
+      const pick=fase==="tanda"&&sub==="pick";
+      const A=jug[0],B=jug[1];
+      if(fase==="tanda"||fase==="fin"){
+        const pat=jug[pateaI()],gol=jug[atajaI()],nP=Math.max(0,pat.pj)+1,nG=Math.max(0,gol.pj)+1,KS=1.05,PS=1.25;
+        if(pick)zonas();
+        let gf="gol"+nG+"-1",gx=960,gb=LINEA,flip=false,bx=SPOT.x,by=SPOT.y+22,bs=.3,ballDetras=false,muestraPelota=true;
+        let pf="pat"+nP+"-1",px=850,pb=1075;
+        if(anim){const t=now-anim.t0,run=cl(t/850,0,1);px=760+90*run;pb=1100-25*run;
+          if(t>780){pf="pat"+nP+"-2";px=880;}
+          const u=cl((t-900)/600,0,1),e=1-Math.pow(1-u,2);bx=SPOT.x+(anim.dest.x-SPOT.x)*e;by=SPOT.y+22+(anim.dest.y+12-SPOT.y-22)*e-70*Math.sin(u*Math.PI);bs=.3-.14*e;
+          if(anim.r==="palo"&&t>1500){const v=cl((t-1500)/500,0,1),c=anim.zp%4;bx=anim.dest.x+(c<2?-1:1)*180*v;by=anim.dest.y+320*v;bs=.16+.08*v;}
+          if(anim.r==="gol"&&u>=1){ballDetras=true;by=anim.dest.y+12+cl((t-1500)/400,0,1)*Math.max(0,LINEA-22-anim.dest.y);}
+          const d=cl((t-950)/450,0,1),dg=1-Math.pow(1-d,3),gz=zc(anim.zg),col=anim.zg%4,arr=anim.zg<4,lado=col===0||col===3;
+          if(d>.1){flip=col<2;
+            if(arr&&lado){gf="gol"+nG+"-2";gx=960+(gz.x-960)*dg;gb=LINEA+(gz.y+95-LINEA)*dg;}
+            else if(arr){gf="gol"+nG+"-4";gx=960+(gz.x-960)*dg;gb=LINEA-30*Math.sin(dg*Math.PI/2);flip=false;}
+            else{gf="gol"+nG+"-3";gx=960+(gz.x-960)*dg;gb=LINEA+4;}}
+          if(t>1500){
+            if(anim.r==="atajo"){muestraPelota=false;gf="gol"+nG+"-5";gb=LINEA+4;gx=cl(gx,GX+120,GX+GW-120);flip=false;}
+            pf="pat"+nP+"-"+(anim.r==="gol"?3:4);px=880;pb=1075;}}
+        const pel=()=>{if(muestraPelota)spr("pelota",bx,by,bs);};
+        if(ballDetras)pel();
+        spr(gf,gx,gb,KS,flip);
+        if(!ballDetras)pel();
+        spr(pf,px,pb,PS);
+        if(anim&&now-anim.t0>1500){const k2=cl((now-anim.t0-1500)/200,0,1),t=anim.r==="gol"?"¡GOOOL!":anim.r==="atajo"?"¡ATAJÓ!":anim.r==="palo"?"¡AL PALO!":"¡AFUERA!";
+          ctx.save();ctx.translate(960,175);ctx.scale(.6+.4*k2,.6+.4*k2);txt(t,0,0,140,anim.r==="gol"?"#ffe14d":"#ff7b7b");ctx.restore();}
+        if(pick){txt("Patea "+pat.n+" · ataja "+gol.n,960,225,46,"#ffe14d");
+          txt((elegidos.pat!==undefined?"✅":"🤫")+" Pateador   "+(elegidos.gol!==undefined?"✅":"🤫")+" Golero   ⏱ "+Math.ceil(resta),960,660,46);}
+      }
+      if(jug.length===2&&(fase==="tanda"||fase==="fin")){
+        const sd=suddenNow(),BH=sd?175:120;
+        [A,B].forEach((j,i)=>{const X=i?W-500:40,act=fase==="tanda"&&pateaI()===i;ctx.fillStyle=act?"#1d2f55f0":"#0d1420e0";ctx.strokeStyle=act?"#ffe14d":"#5c7aa8";ctx.lineWidth=act?6:3;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(X,20,460,BH,22);else ctx.rect(X,20,460,BH);ctx.fill();ctx.stroke();
+          const dot=(v,cx,cy)=>{ctx.fillStyle=v===undefined?"#ffffff30":v?"#2ecc71":"#e74c3c";ctx.beginPath();ctx.arc(cx,cy,15,0,7);ctx.fill();};
+          txt(j.n+"  "+j.tiros.filter(Boolean).length,X+230,58,40,"#fff");for(let q=0;q<5;q++)dot(j.tiros[q],X+230-88+q*44,108);
+          if(sd){txt("M. Súbita",X+105,158,28,"#ffb347");const ex=j.tiros.slice(5),desde=Math.max(0,ex.length-4);for(let q=0;q<5;q++)dot(ex[desde+q],X+230+q*44,158);}});
+        if(fase==="tanda")txt(sd?"¡Muerte súbita! Se patea hasta que uno erre":"Penal "+(Math.floor(k/2)+1)+" de 5",960,60,40,sd?"#ffb347":"#e9f1ff");
+      }
+    }
+    function pintar(el){
+      if(!canvas||!el.contains(canvas)){
+        el.innerHTML='<div style="position:absolute;inset:0;background:#0b1630;display:grid;place-items:center"><canvas data-pen-canvas width="1920" height="1080" style="display:block;width:100%;height:100%;object-fit:contain"></canvas><div data-pen-overlay style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"></div></div>';
+        canvas=el.querySelector("[data-pen-canvas]");ctx=canvas.getContext("2d");}
+      const o=el.querySelector("[data-pen-overlay]");
+      if(fase==="tanda"){o.innerHTML="";o.style.background="none";}
+      else{let h;
+        if(fase==="config")h='<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⚽ Penales</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">Tanda de penales de verdad: cada uno elige su equipo y se turnan para patear y atajar. El arco tiene 8 zonas y se elige a escondidas en el celular.</p><p style="font-size:clamp(16px,2.2vw,32px)">5 penales cada uno; si empatan, muerte súbita hasta que uno erre. Con un solo celular jugás contra la compu.</p>';
+        else if(fase==="elegir")h='<h1 style="font-size:clamp(32px,5.5vw,90px);color:#ffda42;margin:0 0 .3em">Elijan su equipo</h1><div style="display:flex;gap:4vw;justify-content:center">'+jug.map(j=>'<div style="background:#0d1420cc;border:3px solid '+(j.listo?"#2ecc71":"#5c7aa8")+';border-radius:24px;padding:1.2vw 2vw;min-width:22vw"><b style="font-size:clamp(22px,3vw,48px)">'+esc(j.n)+(j.listo?" ✅":"")+'</b><div style="display:flex;gap:1vw;justify-content:center;margin-top:1vw">'+["pat","gol"].map(t=>'<div style="width:9vw;height:9vw;border-radius:18px;background:#22303c;overflow:hidden">'+(j.pj>=0?'<img src="'+penFoto(t,j.pj)+'" style="width:100%;height:100%;object-fit:contain">':'<span style="font-size:6vw;line-height:9vw">❔</span>')+'</div>').join("")+'</div><small style="font-size:clamp(14px,1.8vw,30px)">'+(j.pj>=0?"Equipo "+PEN_EQ[j.pj]+": "+esc(PEN_PAT[j.pj].n)+" y "+esc(PEN_GOL[j.pj].n):"Eligiendo…")+'</small></div>').join("")+'</div>';
+        else{const g=jug[res],ga=jug[0].tiros.filter(Boolean).length,gb=jug[1].tiros.filter(Boolean).length;h='<h1 style="font-size:clamp(40px,8vw,130px);color:#ffda42;margin:0">🏆 ¡Ganó '+esc(g?g.n:"")+'!</h1><p style="font-size:clamp(24px,4vw,64px);margin:.2em 0">'+esc(jug[0].n)+" "+ga+" – "+gb+" "+esc(jug[1].n)+(jug[0].tiros.length>5?" (en muerte súbita)":"")+'</p><p style="font-size:clamp(16px,2.2vw,32px)">Jugá otra vez desde el celular.</p>';}
+        o.style.background="#0b1630c8";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:3vw">'+h+'</div>';}
+      if(!raf)raf=requestAnimationFrame(frame);
+    }
+    function accion(m){
+      if(m.a==="pen_start"){if(m.pid===T.mando&&(fase==="config"||fase==="fin"))start();return;}
+      if(m.token!==token)return;const j=jug.find(x=>x.pid===m.pid);
+      if(fase==="elegir"&&j){
+        if(m.a==="pen_pj"&&Number.isInteger(m.i)&&m.i>=0&&m.i<PEN_N&&!j.listo){
+          const o=jug.find(x=>x!==j);if(o&&o.pid!=="cpu"&&o.pj===m.i)return;
+          j.pj=m.i;if(o&&o.pid==="cpu"&&o.pj===m.i)o.pj=otroEq(m.i);actualizar();return;}
+        if(m.a==="pen_listo"&&j.pj>=0){j.listo=true;SND.tic();if(jug.every(x=>x.listo||!presente(x)))arrancarTanda();else actualizar();return;}}
+      if(m.a==="pen_go"&&fase==="elegir"&&m.pid===T.mando){jug.forEach(x=>{x.listo=true;});arrancarTanda();return;}
+      if(m.a==="pen_zona"&&fase==="tanda"&&sub==="pick"&&m.k===k&&Number.isInteger(m.z)&&m.z>=0&&m.z<8){
+        if(jug[pateaI()].pid===m.pid)elegir("pat",m.z);else if(jug[atajaI()].pid===m.pid)elegir("gol",m.z);}
+    }
+    function cel(){return{pantalla:"penales",fase,sub,token,k,resta:Math.ceil(resta),
+      patea:fase==="tanda"?jug[pateaI()].pid:"",ataja:fase==="tanda"?jug[atajaI()].pid:"",
+      ya:{pat:elegidos.pat!==undefined,gol:elegidos.gol!==undefined},res:anim&&now0()-anim.t0>1500?anim.r:"",gana:fase==="fin"&&jug[res]?jug[res].pid:"",
+      subita:fase==="tanda"&&suddenNow(),jug:jug.map(j=>({pid:j.pid,n:j.n,pj:j.pj,listo:j.listo,goles:j.tiros.filter(Boolean).length,tiros:j.tiros.length}))};}
+    const now0=()=>performance.now();
+    function fin(){dead=true;cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
+    return{pintar,accion,cel,fin};
+  }
+  function crearPenalesCel(raiz,enviar,yo){
+    let view="",listoLocal=false,tokenV=-1;
+    function parar(){view="";}
+    function pintar(c,cab,mando,tomar){
+      if(c.token!==tokenV){tokenV=c.token;listoLocal=false;}
+      const yoJ=(c.jug||[]).find(j=>j.pid===yo),menuB=mando?'<button type="button" class="tl-boton tl-chico" data-pen-menu>⟵ Menú</button>':"";
+      let key,h;
+      if(c.fase==="config"||c.fase==="fin"||!yoJ){
+        key=["a",c.fase,mando,c.token,!!yoJ].join("|");
+        const resu=c.fase==="fin"?'<p>'+(c.jug||[]).map(j=>esc(j.n)+" "+j.goles).join(" – ")+(c.gana===yo?" · ¡Ganaste! 🏆":"")+'</p>':"";
+        if(c.fase==="config"||c.fase==="fin")h=mando?'<h2>⚽ '+(c.fase==="fin"?"¡Terminó!":"Penales")+'</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra la compu.</p><button type="button" class="tl-boton tl-oro" data-pen-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
+          :'<h2>⚽ Penales</h2>'+resu+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-pen-tomar>Tomar el control</button>';
+        else h='<h2>⚽ Penales</h2><p>Esta tanda es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;
+      }else if(c.fase==="elegir"){
+        const otro=(c.jug||[]).find(j=>j.pid!==yo),bloq=otro&&otro.pid!=="cpu"?otro.pj:-1;
+        key=["e",c.token,yoJ.pj,yoJ.listo,mando,bloq].join("|");
+        const grilla='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">'+PEN_EQ.map((eq,i)=>{const no=bloq===i,sel=yoJ.pj===i;return'<button type="button" data-pen-pj="eq" data-i="'+i+'" '+(no?'disabled ':'')+'style="padding:6px;border-radius:14px;border:3px solid '+(sel?"#f5b301":"#3b2f55")+';background:'+(sel?"#3a2a10":"#1e1530")+';color:#fff;font:700 12px system-ui;'+(no?'opacity:.35':'')+'"><span style="display:flex;gap:4px">'+["pat","gol"].map(t=>'<img src="'+penFoto(t,i)+'" style="width:50%;aspect-ratio:1;object-fit:contain;background:#2a3d2a;border-radius:10px">').join("")+'</span><b style="display:block;margin-top:3px">Equipo '+eq+'</b><span style="display:block;line-height:1.15;font-weight:600">'+(no?"Ya lo eligió "+esc(otro.n):esc(PEN_PAT[i].n)+" y "+esc(PEN_GOL[i].n))+'</span></button>';}).join("")+'</div>';
+        h=yoJ.listo?'<h2>✅ ¡Listo!</h2><p>Esperando al otro jugador…</p>'+(mando?'<button type="button" class="tl-boton" data-pen-go>▶ Empezar ya</button>':"")
+          :'<h2>⚽ Elegí tu equipo</h2><p>Tu pateador patea tus penales y tu golero ataja los del otro.</p>'+grilla+'<button type="button" class="tl-boton tl-oro" data-pen-listo '+(yoJ.pj>=0?"":"disabled")+'>✅ Listo</button>'+(mando?'<button type="button" class="tl-boton" data-pen-go>▶ Empezar ya</button>':"");
+        h+=menuB;
+      }else{
+        const rol=c.patea===yo?"pat":c.ataja===yo?"gol":"",ya=rol&&c.ya[rol];
+        key=["t",c.token,c.k,c.sub,rol,ya,c.resta,c.res,mando].join("|");
+        const marca=(c.subita?'<p style="color:#ffb347;font-weight:800">⚡ Muerte súbita</p>':'')+'<p style="opacity:.85">'+(c.jug||[]).map(j=>esc(j.n)+" "+j.goles).join(" – ")+'</p>';
+        if(c.sub==="pick"&&rol&&!ya){
+          h='<h2>'+(rol==="pat"?"🦶 ¿Dónde pateás?":"🧤 ¿Dónde te tirás?")+'</h2><p>⏱ '+c.resta+' s · que no vea el otro 🤫</p><div style="border:8px solid #f4f4f4;border-bottom:none;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#ffffff14 0 2px,transparent 2px 22px),repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 22px),#1d6b2e;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:2.2;gap:4px;padding:4px">'+[0,1,2,3,4,5,6,7].map(z=>'<button type="button" data-pen-z="'+z+'" style="border:2px dashed #ffe14d99;border-radius:10px;background:#ffffff10;color:#fff;font:900 22px system-ui">'+(z+1)+'</button>').join("")+'</div>'+marca;
+        }else h='<h2>'+(c.res==="gol"?"⚽ ¡GOOOL!":c.res==="atajo"?"🧤 ¡ATAJÓ!":c.res==="palo"?"¡AL PALO!":c.res==="afuera"?"¡AFUERA!":rol?"✓ Elegido":"📺 Mirá la tele")+'</h2><p>'+(c.sub==="pick"?(rol?"Esperando al otro… ⏱ "+c.resta+" s":"Están eligiendo…"):"Mirá la tele 📺")+'</p>'+marca;
+        h+=menuB;
+      }
+      if(key===view&&raiz.querySelector("[data-pen-cel]"))return;view=key;
+      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-pen-cel>'+h+'</div>';
+      const q=s=>raiz.querySelector(s);
+      if(q("[data-pen-start]"))q("[data-pen-start]").onclick=()=>enviar("pen_start");
+      if(q("[data-pen-tomar]"))q("[data-pen-tomar]").onclick=tomar;
+      if(q("[data-pen-menu]"))q("[data-pen-menu]").onclick=()=>enviar("menu");
+      if(q("[data-pen-go]"))q("[data-pen-go]").onclick=()=>enviar("pen_go",{token:c.token});
+      if(q("[data-pen-listo]"))q("[data-pen-listo]").onclick=()=>enviar("pen_listo",{token:c.token});
+      raiz.querySelectorAll("[data-pen-pj]").forEach(b=>b.onclick=()=>enviar("pen_pj",{token:c.token,tipo:b.dataset.penPj,i:+b.dataset.i}));
+      raiz.querySelectorAll("[data-pen-z]").forEach(b=>b.onclick=()=>{try{navigator.vibrate?.(40);}catch(e){}raiz.querySelectorAll("[data-pen-z]").forEach(x=>x.disabled=true);b.style.background="#f5b301";enviar("pen_zona",{token:c.token,k:c.k,z:+b.dataset.penZ});});
+    }
+    return{pintar,parar};
+  }
+
+  /* Reloj Mental y Atrapá el Barril (04/12/2026, idea de Gonzalo a partir de un video; beta solo Vale/Gonzalo
+     como Tiro, Sapo y Penales). Hasta 4 jugadores, cada uno con su celular (con uno solo se suma La Compu) y un
+     botón grande. Reloj Mental: el reloj corre 3 s a la vista y se tapa; gana la ronda quien lo para más cerca de
+     10,00 s (3 rondas). Atrapá el Barril: los barriles cuelgan, caen de golpe y hay que apretar antes de que toquen
+     el piso (5 rondas, cada vez caen más rápido; si apretás antes de que caiga, se te rompe). Para que la demora de
+     la red no favorezca a nadie, el tiempo de cada toque es el promedio entre lo que midió el celular (desde que le
+     llegó la ronda) y lo que midió la tele: la demora de ida y la de vuelta se compensan. */
+  const BT_COL=["#2e86de","#e74c3c","#27ae60","#f1c40f"];
+  function juegoRelojTV(T,actualizar){return juegoBotonTV(T,actualizar,"reloj");}
+  function juegoBarrilTV(T,actualizar){return juegoBotonTV(T,actualizar,"barril");}
+  function juegoBotonTV(T,actualizar,tipo){
+    const W=1920,H=1080,cl=tiroLim,R=tipo==="reloj",RONDAS=R?3:5,META=10000,TOPE=20000,VISIBLE=3000,CAIDA=[1000,880,760,650,560];
+    let fase="config",sub="",token=0,ronda=0,jug=[],t0=0,hasta=0,dropIn=0,cayo=false,canvas=null,ctx=null,raf=0,dead=false,ultSeg=-1,gana=null;
+    const mk=(pid,n,i)=>({pid,n:String(n||"Jugador").slice(0,12),pts:0,suma:0,ms:null,ok:false,antes:false,gano:false,plan:null});
+    const caida=()=>CAIDA[Math.min(ronda,CAIDA.length-1)];
+    function start(){const l=T.jug.filter(j=>!j.espejo).slice(0,4);if(!l.length)return;token++;
+      jug=l.map((j,i)=>mk(j.pid,j.n,i));if(jug.length===1)jug.push(mk("cpu","La Compu",1));
+      ronda=0;gana=null;fase="juego";precargar();nuevaRonda();}
+    function nuevaRonda(){sub="listo";cayo=false;ultSeg=-1;hasta=performance.now()+(R?3000:1800);
+      jug.forEach(j=>{j.ms=null;j.ok=false;j.antes=false;j.gano=false;j.plan=null;});SND.turno();actualizar();}
+    function correr(now){sub="corre";t0=now;dropIn=R?0:1400+Math.random()*3600;
+      jug.forEach(j=>{if(j.pid!=="cpu")return;if(R){const g=(Math.random()+Math.random()+Math.random()-1.5)*1100;j.plan=META+g;}
+        else j.plan=Math.random()<.12?dropIn-250-Math.random()*700:dropIn+240+Math.random()*520;});
+      SND.arranca();actualizar();}
+    function registrar(j,ms){if(j.ms!=null)return;j.ms=Math.round(ms);
+      if(!R){if(ms<0){j.antes=true;SND.mal();}else{j.ok=ms<=caida();if(j.ok)SND.tic();}}else SND.tic();actualizar();}
+    function resultado(now){sub="res";hasta=now+(R?4500:3800);
+      if(R){const d=j=>j.ms==null?TOPE:Math.abs(j.ms-META),m=Math.min(...jug.map(d));
+        jug.forEach(j=>{j.suma+=d(j);if(j.ms!=null&&d(j)===m){j.gano=true;j.pts++;}});}
+      else{const ok=jug.filter(j=>j.ok).sort((a,b)=>a.ms-b.ms);
+        jug.forEach(j=>{j.suma+=j.ok?j.ms:caida()+500;if(j.ok)j.pts++;});if(ok.length){ok.filter(j=>j.ms===ok[0].ms).forEach(j=>{j.gano=true;j.pts++;});}
+        if(jug.some(j=>!j.ok))SND.boom();}
+      if(jug.some(j=>j.gano))SND.ok();actualizar();}
+    function finalizar(){fase="fin";sub="";const o=jug.slice().sort((a,b)=>b.pts-a.pts||a.suma-b.suma);gana=o[0];SND.ok();setTimeout(()=>SND.ok(),300);actualizar();}
+    function frame(now){
+      if(dead)return;
+      if(fase==="juego"){
+        if(sub==="listo"){const s=Math.ceil((hasta-now)/1000);if(R&&s!==ultSeg&&s>0){ultSeg=s;SND.tic();}if(now>=hasta)correr(now);}
+        else if(sub==="corre"){const e=now-t0;
+          jug.forEach(j=>{if(j.pid==="cpu"&&j.ms==null&&e>=j.plan)registrar(j,j.plan-dropIn);});
+          if(!R&&!cayo&&e>=dropIn){cayo=true;sonar(240,.25,"triangle",.06);}
+          if(R?(jug.every(j=>j.ms!=null)||e>TOPE):e>=dropIn+caida()+650)resultado(now);}
+        else if(sub==="res"&&now>=hasta){ronda++;if(ronda>=RONDAS)finalizar();else nuevaRonda();}
+      }
+      if(ctx)(R?drawReloj:drawBarril)(now);
+      raf=requestAnimationFrame(frame);
+    }
+    /* Arte: el estudio de la tele, los atriles oficiales y el avatar de cada uno (pose de atril; el que gana o
+       frena el barril pasa a su pose de festejo), como los demás juegos de la Sala TV. */
+    const GB="presentacion-y-locucion-extensiones/Giro/",ESTUDIO=GB+"estudios/Giro_estudio_principal_16x9.webp",ATRIL=GB+"elementos/Giro_atril_oficial.png",imgs={};
+    const img=src=>{if(!src)return null;let i=imgs[src];if(!i){i=imgs[src]=new Image();i.src=src;}return i.complete&&i.naturalWidth?i:null;};
+    const fotoJ=(j,fest)=>{if(j.pid==="cpu")return GB+"participantes/participante_mujer.webp";const av=avDe(T,j.pid);if(fest&&av){const f=fotoFestejo(av);if(f)return f;}
+      return fotoAtril(av)||GB+"participantes/participante_"+(((T.jug.find(x=>x.pid===j.pid)||{}).pj)==="mujer"?"mujer":"hombre")+".webp";};
+    const precargar=()=>{[ESTUDIO,ATRIL,...(R?[]:["fondo","barril","barril-roto","cadena",...[1,2,3,4].flatMap(n=>["espera","atrapa","mareado"].map(q=>"pj"+n+"-"+q))].map(n=>"assets/barril-tv/"+n+".webp"))].forEach(img);jug.forEach(j=>{img(fotoJ(j,false));img(fotoJ(j,true));});};
+    const POS={1:[960],2:[420,1500],3:[330,960,1590],4:[270,730,1190,1650]};
+    const lanes=()=>POS[jug.length]||POS[4];
+    const ATY=770;
+    function txt(t,X,Y,s,col="#fff",al="center",font="system-ui,sans-serif"){ctx.font="900 "+s+"px "+font;ctx.textAlign=al;ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=Math.max(4,s/6);ctx.strokeStyle="#06102e";ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);}
+    function caja(x,y,w,h,r,fill,stroke,lw){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||4;ctx.stroke();}}
+    function led(t,X,Y,s,col){const x=ctx;x.save();x.font="800 "+s+"px ui-monospace,'Consolas','Courier New',monospace";x.textAlign="center";x.textBaseline="middle";
+      x.fillStyle="#ffffff0c";x.fillText(t.replace(/[0-9?]/g,"8"),X,Y);x.shadowColor=col;x.shadowBlur=s/5;x.fillStyle=col;x.fillText(t,X,Y);x.shadowBlur=0;x.restore();}
+    function estudio(){const b=img(ESTUDIO);if(b)ctx.drawImage(b,0,0,W,H);else{ctx.fillStyle="#0b1d55";ctx.fillRect(0,0,W,H);}}
+    function pantalla(titulo){const x=ctx;
+      const g=x.createLinearGradient(0,215,0,660);g.addColorStop(0,"#0a1a4f");g.addColorStop(1,"#050c2a");caja(612,214,700,446,22,g,"#3fa0ff",5);
+      caja(624,226,676,422,16,null,"#ffffff22",2);txt(titulo,962,272,46,"#ffd23f");}
+    function podio(j,i,X,now,o){const x=ctx,fest=!!o.fest,sh=o.sacude?Math.sin(now/30)*9:0;
+      const src=fotoJ(j,fest),a=img(src)||img(fotoJ(j,false));
+      if(a){const h=fest?450:400,w=a.naturalWidth*h/a.naturalHeight,salto=fest?Math.abs(Math.sin(now/180))*18:0;x.drawImage(a,X-w/2+sh,ATY+(fest?70:42)-h-salto,w,h);}
+      const at=img(ATRIL);if(at){const w=420,h=w*at.naturalHeight/at.naturalWidth;x.drawImage(at,X-w/2,ATY-8,w,h);}
+      else caja(X-200,ATY,400,270,20,"#12245e","#ffc63a",6);
+      caja(X-158,ATY+26,316,52,14,"#06102ef0",BT_COL[i],4);txt(j.n+"  ⭐"+j.pts,X,ATY+53,30,"#fff");
+      caja(X-150,ATY+92,300,104,18,"#040a20",o.marco||"#ffc63a",o.marco?7:5);
+      if(o.led)led(o.led,X,ATY+146,o.ledS||68,o.ledC||"#ffd23f");else if(o.texto)txt(o.texto,X,ATY+146,o.textoS||40,o.ledC||"#fff");}
+    function drawReloj(now){const x=ctx;estudio();pantalla("⏱ RELOJ MENTAL");
+      let v="00.00",col="#ffd23f",msg="Pará el reloj justo en 10 segundos";
+      if(fase==="juego"){const e=now-t0;
+        if(sub==="listo"){v="0"+Math.max(1,Math.ceil((hasta-now)/1000))+".00";msg="Ronda "+(ronda+1)+" de "+RONDAS+" · preparados…";}
+        else if(sub==="corre"){if(e<VISIBLE){v=(e/1000).toFixed(2).padStart(5,"0");msg="¡Contá en tu cabeza!";}else{v="??.??";col="#5aa9ff";msg="Se tapó: seguí contando y apretá en 10";}}
+        else{v="10.00";col="#3dff8a";msg="¿Quién quedó más cerca?";}}
+      led(v,962,450,210,col);txt(msg,962,604,36,"#e9f1ff");
+      if(fase!=="juego")return;
+      const xs=lanes();jug.forEach((j,i)=>{let o={};
+        if(sub==="corre")o=j.ms!=null?{texto:"✋ ¡Listo!",ledC:"#fff"}:{led:"--.--",ledC:"#33406b"};
+        else if(sub==="res"){if(j.ms==null)o={texto:"No apretó",ledC:"#ff8a8a"};else{const d=(j.ms-META)/1000;o={led:(j.ms/1000).toFixed(2),ledC:j.gano?"#3dff8a":"#ffd23f",marco:j.gano?"#3dff8a":""};
+          podio(j,i,xs[i],now,{...o,fest:j.gano});txt((d>=0?"+":"")+d.toFixed(2)+" s",xs[i],ATY+228,32,j.gano?"#3dff8a":"#ffc2c2");return;}}
+        else o={led:"--.--",ledC:"#33406b"};
+        podio(j,i,xs[i],now,o);});
+    }
+    /* Atrapá el Barril como el video que mandó Gonzalo: arte de ChatGPT (assets/barril-tv/): escenario con 4
+       carriles, gancho y plataforma; barril colgado de su cadena; 4 personajes inventados, cada uno con 3 poses
+       (espera, atrapa con el barril arriba, mareado entre las astillas). Medidas tomadas sobre fondo.webp (1920×1080). */
+    const BAR="assets/barril-tv/",HX=[330,757,1165,1593],PX=[300,745,1175,1620],HOOKY=-12,PIE=902,SPJ=.46,BW=94,BH=126,CW=98;
+    const carril=()=>({2:[1,2],3:[0,1,2],4:[0,1,2,3]})[jug.length]||[1];
+    const BY1=PIE-344*SPJ-BH/2+28;
+    /* Como en el video: cada barril cuelga a distinta altura (cadenas largas desde el techo) y sube y baja para
+       engañar; cae desde donde estaba en ese momento, así que el recorrido es largo. */
+    const alto=(k,t)=>{const base=82+60*(((k*37+ronda*53+token*11)%100)/100),ola=Math.sin(t/650+k*1.7)*16,tiron=Math.max(0,Math.sin(t/260+k*2.3))**12*20;return base+ola+tiron;};
+    function dibPj(k,pose,X,now,o={}){const a=img(BAR+"pj"+(k+1)+"-"+pose+".webp");if(!a)return;const h=a.naturalHeight*SPJ,w=a.naturalWidth*SPJ,sh=o.sacude?Math.sin(now/28)*8:0,sal=o.salto?Math.abs(Math.sin(now/170))*16:0;ctx.drawImage(a,X-w/2+sh,PIE-h-sal,w,h);}
+    function cadena(X,ang,CL){const c=img(BAR+"cadena.webp");if(!c)return;const s=CW/c.naturalWidth,src=Math.min(c.naturalHeight,CL/s);ctx.save();ctx.translate(X,HOOKY);ctx.rotate(ang);ctx.drawImage(c,0,c.naturalHeight-src,c.naturalWidth,src,-CW/2,0,CW,CL);ctx.restore();}
+    function barrilImg(cx,cy,ang){const b=img(BAR+"barril.webp");if(!b)return;ctx.save();ctx.translate(cx,cy);ctx.rotate(ang||0);ctx.drawImage(b,-BW/2,-BH/2,BW,BH);ctx.restore();}
+    function drawBarril(now){const x=ctx,f=img(BAR+"fondo.webp");if(f)x.drawImage(f,0,0,W,H);else{x.fillStyle="#1a1050";x.fillRect(0,0,W,H);}
+      if(fase!=="juego")return;
+      const e=now-t0,caido=(sub==="corre"||sub==="res")&&cayo,p=caido?cl((e-dropIn)/caida(),0,1):0,eRes=sub==="res"?now-(hasta-3800):0,lc=carril();
+      jug.forEach((j,i)=>{const k=lc[i],hx=HX[k],X=PX[k],frenado=j.ok&&j.ms!=null,roto=sub==="res"&&!frenado;
+        const amenaza=sub==="corre"&&!cayo?Math.sin(now/45+i)*((((now/650)+i)|0)%3===0?.05:.012):0;
+        const hy=alto(k,caido?t0+dropIn:now),CL=hy-BH/2+25-HOOKY;cadena(hx,amenaza,caido?CL:CL);
+        if(roto){const r=img(BAR+"barril-roto.webp");if(r){const w=200,h=w*r.naturalHeight/r.naturalWidth;x.drawImage(r,X-w/2,PIE-h+18,w,h);}
+          dibPj(k,"mareado",X,now,{sacude:eRes<600});}
+        else if(frenado&&(sub==="res"||sub==="corre"))dibPj(k,"atrapa",X,now,{salto:sub==="res"&&j.gano});
+        else{dibPj(k,"espera",X,now);
+          const q=caido?p*p:0,by=hy+(BY1-hy)*q,bx=hx+(X-hx)*q;
+          if(!caido){const a=amenaza,d=CL-25+BH/2;barrilImg(hx-Math.sin(a)*d,HOOKY+Math.cos(a)*d,a);}else barrilImg(bx,by,0);}
+        const col=BT_COL[k];caja(X-125,922,250,70,18,"#0b0726ee",j.gano&&sub==="res"?"#ffe14d":col,j.gano&&sub==="res"?7:5);
+        txt(j.n+"  ⭐"+j.pts,X,940,28,"#fff");
+        let r="",rc="#fff";if(sub==="res"){if(frenado){r=(j.ms/1000).toFixed(2)+" s";rc=j.gano?"#ffe14d":"#3dff8a";}else{r=j.antes?"¡Se apuró! 💥":"💥 ¡Se le cayó!";rc="#ff8a8a";}}
+        else if(sub==="corre"&&j.antes){r="¡Se apuró!";rc="#ff8a8a";}else if(sub==="corre"&&frenado){r="✋ ¡La agarró!";rc="#3dff8a";}
+        if(r)txt(r,X,972,26,rc);});
+      caja(8,8,250,52,16,"#0b0726dd","#ffc63a",3);txt("Ronda "+(ronda+1)+" de "+RONDAS,133,35,28,"#ffe9b0");
+      if(sub==="listo"){x.save();x.globalAlpha=.7+.3*Math.sin(now/120);txt("¡ATENTOS!",W/2,560,150,"#ffe14d");x.restore();}
+      else if(sub==="corre"&&cayo&&p<1)txt("¡YA!",W/2,560,150,"#ff6b5a");
+      else if(sub==="res"&&jug.some(j=>j.gano))txt("⭐ "+jug.filter(j=>j.gano).map(j=>j.n).join(" y ")+" fue el más rápido",W/2,560,52,"#ffe14d");
+    }
+    function pintar(el){
+      if(!canvas||!el.contains(canvas)){
+        el.innerHTML='<div style="position:absolute;inset:0;background:#06102e;display:grid;place-items:center"><canvas data-bt-canvas width="1920" height="1080" style="display:block;width:100%;height:100%;object-fit:contain"></canvas><div data-bt-overlay style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"></div></div>';
+        canvas=el.querySelector("[data-bt-canvas]");ctx=canvas.getContext("2d");}
+      const o=el.querySelector("[data-bt-overlay]");
+      if(fase==="juego"){o.innerHTML="";o.style.background="none";}
+      else{let h;
+        if(fase==="config")h=R?'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⏱️ Reloj Mental</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">El reloj corre 3 segundos a la vista y después se tapa. Seguí contando en tu cabeza y apretá en tu celular justo en 10.</p><p style="font-size:clamp(16px,2.2vw,32px)">Gana la ronda el que quede más cerca. 3 rondas, hasta 4 jugadores. Solo, jugás contra la compu.</p>'
+          :'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">🛢️ Atrapá el Barril</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">Los barriles cuelgan arriba y caen de golpe. Apretá en tu celular antes de que toquen el piso… ¡pero no antes de que caigan!</p><p style="font-size:clamp(16px,2.2vw,32px)">5 rondas, cada vez más rápido. Agarrarlo da ⭐ y el más rápido gana otra ⭐. Solo, jugás contra la compu.</p>';
+        else{const l=jug.slice().sort((a,b)=>b.pts-a.pts||a.suma-b.suma);h='<h1 style="font-size:clamp(40px,8vw,130px);color:#ffda42;margin:0">🏆 ¡Ganó '+esc(gana?gana.n:"")+'!</h1><p style="font-size:clamp(22px,3.4vw,56px);margin:.2em 0">'+l.map(j=>esc(j.n)+" ⭐"+j.pts).join(" · ")+'</p><p style="font-size:clamp(16px,2.2vw,32px)">Jugá otra vez desde el celular.</p>';}
+        o.style.background="#06102ecc";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:3vw">'+h+'</div>';}
+      if(!raf)raf=requestAnimationFrame(frame);
+    }
+    function accion(m){
+      if(m.a==="bt_start"){if(m.pid===T.mando&&fase!=="juego")start();return;}
+      if(m.a!=="bt_ya"||m.token!==token||m.ronda!==ronda||fase!=="juego"||sub!=="corre")return;
+      const j=jug.find(x=>x.pid===m.pid);if(!j||j.ms!=null)return;
+      const rec=performance.now()-t0-dropIn,e=Number(m.e);
+      registrar(j,Number.isFinite(e)&&Math.abs(e-rec)<1500?(e+rec)/2:rec);
+    }
+    function cel(){const ver=sub==="res"||fase==="fin";return{pantalla:tipo,fase,sub,token,ronda,rondas:RONDAS,dropIn:sub==="corre"?Math.round(dropIn):0,gana:gana?gana.pid:"",
+      jug:jug.map(j=>({pid:j.pid,n:j.n,pts:j.pts,ya:j.ms!=null,ms:ver?j.ms:null,ok:ver?j.ok:false,antes:j.antes,gano:ver&&j.gano}))};}
+    function fin(){dead=true;cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
+    return{pintar,accion,cel,fin};
+  }
+  function crearBotonCel(raiz,enviar,yo){
+    let view="",visto="",desde=0,mio="";
+    function parar(){view="";}
+    function pintar(c,cab,mando,tomar){
+      const R=c.pantalla==="reloj",kR=c.token+"|"+c.ronda;
+      if(c.sub==="corre"&&visto!==kR){visto=kR;desde=performance.now();}
+      const yoJ=(c.jug||[]).find(j=>j.pid===yo),tit=R?"⏱️ Reloj Mental":"🛢️ Atrapá el Barril",menuB=mando?'<button type="button" class="tl-boton tl-chico" data-bt-menu>⟵ Menú</button>':"";
+      const marca='<p style="opacity:.85">'+(c.jug||[]).map(j=>esc(j.n)+" ⭐"+j.pts).join(" · ")+'</p>';
+      const boton=(on,t)=>'<button type="button" data-bt-ya '+(on?"":"disabled")+' style="display:block;width:min(100%,300px);aspect-ratio:1;margin:14px auto;border-radius:50%;border:8px solid '+(on?"#fff":"#ffffff40")+';background:'+(on?"radial-gradient(circle at 35% 30%,#ff8a7a,#d62d20)":"#3b2a55")+';color:#fff;font:900 clamp(26px,9vw,40px) system-ui;touch-action:manipulation;box-shadow:0 10px 0 #7a1810">'+t+'</button>';
+      let key=JSON.stringify([c.fase,c.sub,c.token,c.ronda,mando,c.jug,mio===kR]),h;
+      if(c.fase!=="juego"||!yoJ){
+        if(c.fase!=="juego")h=mando?'<h2>'+tit+'</h2>'+(c.fase==="fin"?'<p>'+(c.gana===yo?"¡Ganaste! 🏆":"¡Terminó!")+'</p>'+marca:'<p>Juegan hasta 4 de la sala. Si estás solo, contra la compu.</p>')+'<button type="button" class="tl-boton tl-oro" data-bt-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
+          :'<h2>'+tit+'</h2>'+(c.fase==="fin"?marca:"")+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-bt-tomar>Tomar el control</button>';
+        else h='<h2>'+tit+'</h2><p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(", ")+'. Mirá la tele 📺</p>'+menuB;
+      }else{
+        const ronda='<p style="margin:0">Ronda '+(c.ronda+1)+' de '+c.rondas+'</p>';
+        if(c.sub==="listo")h='<h2>'+tit+'</h2>'+ronda+'<p style="font-size:20px;font-weight:800">'+(R?"Preparate… ¡mirá la tele!":"¡Atentos! Mirá la tele 👀")+'</p>'+boton(false,"…");
+        else if(c.sub==="corre"){const ya=yoJ.ya||mio===kR;h='<h2>'+tit+'</h2>'+ronda+'<p style="font-size:18px;font-weight:800">'+(ya?"✋ ¡Listo! Mirá la tele":R?"Apretá cuando creas que van 10 s":"¡Apretá cuando caiga!")+'</p>'+boton(!ya,ya?"✋":R?"¡YA!":"¡AGARRAR!");}
+        else{let t;if(R)t=yoJ.ms==null?"No apretaste 😅":"Paraste en "+(yoJ.ms/1000).toFixed(2)+" s ("+(yoJ.ms>=10000?"+":"")+((yoJ.ms-10000)/1000).toFixed(2)+")";
+          else t=yoJ.antes?"¡Te apuraste! 💥":yoJ.ok?"¡Lo agarraste! "+(yoJ.ms/1000).toFixed(2)+" s":"Se te rompió 💥";
+          h='<h2>'+(yoJ.gano?"🏆 ¡Ganaste la ronda!":tit)+'</h2>'+ronda+'<p style="font-size:20px;font-weight:800">'+t+'</p>'+marca;}
+        h+=menuB;
+      }
+      if(key===view&&raiz.querySelector("[data-bt-cel]"))return;view=key;
+      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-bt-cel>'+h+'</div>';
+      const q=s=>raiz.querySelector(s);
+      if(q("[data-bt-start]"))q("[data-bt-start]").onclick=()=>enviar("bt_start");
+      if(q("[data-bt-tomar]"))q("[data-bt-tomar]").onclick=tomar;
+      if(q("[data-bt-menu]"))q("[data-bt-menu]").onclick=()=>enviar("menu");
+      const b=q("[data-bt-ya]:not([disabled])");
+      if(b)b.onpointerdown=ev=>{ev.preventDefault();if(mio===kR)return;mio=kR;const e=performance.now()-desde-(c.dropIn||0);try{navigator.vibrate?.(50);}catch(er){}b.disabled=true;b.textContent="✋";b.style.background="#3b2a55";enviar("bt_ya",{token:c.token,ronda:c.ronda,e:Math.round(e)});};
+    }
+    return{pintar,parar};
   }
 
   /* ---------- Tutti Frutti: todos responden; la tele revela palabras al terminar la letra ---------- */
@@ -2226,9 +3019,10 @@
     despierta();
     const raiz=document.createElement("div");raiz.id="teleCel";raiz.className="tl-cel";document.body.appendChild(raiz);
     let nombre=limpio(P.get("n")||"",14);try{if(!nombre)nombre=limpio(localStorage.getItem("gya_tele_nombre")||localStorage.getItem("gya_nombre")||"",14);}catch(e){}
+    versionTele.mostrar=()=>sinTilde(String(nombre||"").trim())==="GONZALO";
     let ultimo=null,conectado=false,visto=0,hola=null,pantallaPintada="",holaN=0;
     let tfRonda=0,tfCategoria=0,tfRespuestas=[],tfInicioReloj=0,tfSegundos=0,tfEnvio=0,tfCompleto=null;
-    let pzUltimo={x:.5,y:.5},numeroVozCel=null;
+    let pzUltimo={x:.5,y:.5},numeroVozCel=null,tiroCel=null,sapoCel=null,penCel=null,btCel=null;
     const mandar=m=>{if(red)red.mandar(m);};
     function pedirNombre(){
       raiz.innerHTML=`<div class="tl-cel-caja"><h2>📺 Sala de la tele</h2><p>Código <b>${codCel}</b></p><label>Tu nombre<input id="tlNombre" maxlength="14" value="${esc(nombre)}" placeholder="¿Cómo te llamás?"></label><button type="button" class="tl-boton tl-oro" id="tlEntrar">Entrar</button></div>`;
@@ -2237,7 +3031,7 @@
     }
     function entrar(){
       raiz.innerHTML=`<div class="tl-cel-caja"><h2>Conectando con la tele…</h2><p>Código <b>${codCel}</b></p></div>`;
-      conectar(codCel,()=>{conectado=true;const h=()=>{let pj="";try{pj=localStorage.getItem("gya_giro_personaje")||"";}catch(e){}let av="";try{av=localStorage.getItem("gya_avatar")||localStorage.getItem("gya_tele_avatar")||"";}catch(e){}let vr;if(holaN++%6===0)try{vr=[...Vistas.cargar("rosco")].slice(-3000);}catch(e){}let re=0;try{re=Number(sessionStorage.getItem("gya_tele_reingreso"))||0;}catch(e){}mandar({t:"hola",n:nombre,pj,av,vr,...(Date.now()<re?{reingreso:true}:{}),...(P.get("teleespejo")==="1"?{espejo:true}:{})});};h();hola=setInterval(h,4000);
+      conectar(codCel,()=>{conectado=true;const h=()=>{let pj="";try{pj=localStorage.getItem("gya_giro_personaje")||"";}catch(e){}let av="";try{av=localStorage.getItem("gya_avatar")||localStorage.getItem("gya_tele_avatar")||"";}catch(e){}let vr;if(holaN++%6===0)try{vr=[...Vistas.cargar("rosco")].slice(-3000);}catch(e){}let re=0;try{re=Number(sessionStorage.getItem("gya_tele_reingreso"))||0;}catch(e){}let pruebaTiro=false;try{pruebaTiro=sinTilde((localStorage.getItem("gya_nombre")||"").trim())==="VALE"&&sinTilde(nombre)==="VALE";}catch(e){}mandar({t:"hola",n:nombre,pj,av,vr,pruebaTiro,...(Date.now()<re?{reingreso:true}:{}),...(P.get("teleespejo")==="1"?{espejo:true}:{})});};h();hola=setInterval(h,4000);
         setTimeout(()=>{if(!ultimo)raiz.innerHTML=`<div class="tl-cel-caja"><h2>No encuentro la tele 🤔</h2><p>Revisá que el código <b>${codCel}</b> sea el que muestra la tele y que la tele siga abierta.</p><button type="button" class="tl-boton" onclick="location.reload()">Probar de nuevo</button><a class="tl-boton tl-chico" href="tele/?cambiar=1">Usar otra tele</a></div>`;},12000);},
         ()=>{raiz.innerHTML=`<div class="tl-cel-caja"><h2>Sin conexión</h2><p>No se pudo conectar (${esc(window.gyaFalloConexion||"sin respuesta")}). Probá con datos del celular.</p><button type="button" class="tl-boton" onclick="location.reload()">Reintentar</button></div>`;},
         m=>{if(m.t==="ruleta_sala"&&m.cod===codCel&&/^[0-9A-Z]{4,6}$/.test(String(m.sala||""))){irRuleta(String(m.sala),nombre);return;}
@@ -2253,6 +3047,7 @@
     let caidaPintada="";
     function teleCaida(tipo){
       if(fueraDeSala)return;
+      if(tiroCel){tiroCel.parar();tiroCel=null;}if(sapoCel){sapoCel.parar();sapoCel=null;}if(penCel){penCel.parar();penCel=null;}if(btCel){btCel.parar();btCel=null;}
       if(caidaPintada===tipo&&raiz.querySelector(".tl-caida"))return;caidaPintada=tipo;pantallaPintada="";
       if(tipo!=="cerrada"&&pzeMarco){pzeMarco.remove();pzeMarco=null;}
       raiz.innerHTML=`<div class="tl-cel-caja tl-caida">${tipo==="cerrada"?`<h2>La tele cerró la sala 📺</h2><p>Si la vuelven a abrir con el mismo código, este celular vuelve a entrar solo.</p>`:`<h2>La tele no responde 📺</h2><p>Revisá que la tele siga abierta y con internet.</p>`}
@@ -2262,13 +3057,14 @@
     /* Salir de la sala desde el celular: avisa a la tele (si no queda nadie, vuelve a su menú) y va al inicio del juego. */
     /* La tele lo sacó con ✕: deja de pedir entrar; puede volver a entrar si quiere. */
     let fueraDeSala=false;
-    function echado(){if(fueraDeSala)return;fueraDeSala=true;clearInterval(hola);hola=null;dcVoz(false);pantallaPintada="";if(pzeMarco){pzeMarco.remove();pzeMarco=null;}
+    function echado(){if(fueraDeSala)return;if(tiroCel){tiroCel.parar();tiroCel=null;}if(sapoCel){sapoCel.parar();sapoCel=null;}if(penCel){penCel.parar();penCel=null;}if(btCel){btCel.parar();btCel=null;}fueraDeSala=true;clearInterval(hola);hola=null;dcVoz(false);pantallaPintada="";if(pzeMarco){pzeMarco.remove();pzeMarco=null;}
       raiz.innerHTML=`<div class="tl-cel-caja tl-caida"><h2>Te sacaron de la sala 📺</h2><p>Desde la tele sacaron a <b>${esc(nombre)}</b> de la sala ${esc(codCel)}.</p>
         <button type="button" class="tl-boton tl-oro" id="tlReentrar">↩ Volver a entrar</button><button type="button" class="tl-boton" id="tlSalirSala">🚪 Salir</button></div>`;
       raiz.querySelector("#tlReentrar").onclick=()=>{try{sessionStorage.setItem("gya_tele_reingreso",String(Date.now()+15000));}catch(e){}location.reload();};
       raiz.querySelector("#tlSalirSala").onclick=()=>{location.href="index.html";};}
     function salirSala(preguntar){
       if(preguntar&&!confirm("¿Salir de la sala de la tele?"))return;
+      if(tiroCel){tiroCel.parar();tiroCel=null;}if(sapoCel){sapoCel.parar();sapoCel=null;}if(penCel){penCel.parar();penCel=null;}if(btCel){btCel.parar();btCel=null;}
       clearInterval(hola);dcVoz(false);for(let k=0;k<3;k++)setTimeout(()=>{try{mandar({t:"chau",salir:true});}catch(e){}},k*150);
       setTimeout(()=>{try{red&&red.cerrar();}catch(e){}location.href="index.html";},600);
     }
@@ -2789,6 +3585,14 @@
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa")pantallaPintada=clave;
       const cab=`<div class="tl-cel-cab">📺 Sala ${esc(m.cod)} · ${esc(nombre)}${soyMando?" · 🎮":""}<button type="button" class="tl-cel-salir" onclick="window.gyaTeleSalir&&window.gyaTeleSalir()">🚪 Salir</button></div>`;
       if(c.pantalla!=="numero-voz")numeroVozCel?.parar();
+      if(c.pantalla!=="tiro"&&tiroCel){tiroCel.parar();tiroCel=null;}
+      if(c.pantalla!=="sapo"&&sapoCel){sapoCel.parar();sapoCel=null;}
+      if(c.pantalla!=="penales"&&penCel){penCel.parar();penCel=null;}
+      if(c.pantalla!=="reloj"&&c.pantalla!=="barril"&&btCel){btCel.parar();btCel=null;}
+      if(c.pantalla==="reloj"||c.pantalla==="barril"){btCel=btCel||crearBotonCel(raiz,(a,extra={})=>mandar({t:"accion",a,...extra}),yo);btCel.pintar(c,cab,soyMando,()=>mandar({t:"tomar"}));return;}
+      if(c.pantalla==="penales"){penCel=penCel||crearPenalesCel(raiz,(a,extra={})=>mandar({t:"accion",a,...extra}),yo);penCel.pintar(c,cab,soyMando,()=>mandar({t:"tomar"}));return;}
+      if(c.pantalla==="sapo"){sapoCel=sapoCel||crearSapoCel(raiz,(a,extra={})=>mandar({t:"accion",a,...extra}),yo);sapoCel.pintar(c,cab,soyMando,()=>mandar({t:"tomar"}));return;}
+      if(c.pantalla==="tiro"){tiroCel=tiroCel||crearTiroCel(raiz,(a,extra={})=>mandar({t:"accion",a,...extra}));tiroCel.pintar(c,cab,soyMando,()=>mandar({t:"tomar"}));return;}
       if(!m.jug.some(j=>j.pid===yo)){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>Entrando…</h2></div>`;return;}
       if(c.pantalla==="ruleta_nativa"){pintarRuletaNativa(c,cab,soyMando,yo);return;}
       /* Mientras la tele abre la Ruleta, el celular entra solo (irRuleta): sin código ni nombre. Solo si a los
@@ -2935,6 +3739,22 @@
     else if(nombre&&P.get("n"))entrar();else pedirNombre();
   }
 
-  const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();};
+  /* Versión a la vista (03/12/2026, Gonzalo: «algo que sepa cuando actualizo la versión»): cartelito «v###» abajo a
+     la izquierda en la tele y el celular. Cada 45 s se mira si se publicó una más nueva: la tele en el menú se
+     actualiza sola; en juego (y en el celular) el cartelito pasa a «🔄 Versión nueva: tocá para actualizar». */
+  const TELE_V=+(((document.querySelector('script[src*="tele.js?v="]')||{}).getAttribute?.("src")||"").match(/v=(\d+)/)||[])[1]||0;
+  function versionTele(){
+    if(!TELE_V||!(esTele||esCel)||versionTele.hecho)return;versionTele.hecho=true;
+    const b=document.createElement("button");b.type="button";b.className="tl-version";b.textContent="v"+TELE_V;
+    b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:700 12px system-ui,sans-serif;color:#d7c8e5;background:#1a0f2ccc;border:1px solid #5b3f86;border-radius:10px;padding:3px 8px;opacity:.8";
+    b.onclick=()=>{if(b.dataset.nueva)location.reload();};document.body.appendChild(b);
+    /* Solo lo ve Gonzalo (en la tele: si Gonzalo está en la sala). La tele igual se actualiza sola en el menú para todos. */
+    const ver=()=>{let si=false;try{si=!!(versionTele.mostrar&&versionTele.mostrar());}catch(e){}b.style.display=si?"":"none";};ver();setInterval(ver,2000);
+    const mirar=async()=>{try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);const n=m?+m[1]:0;
+      if(n>TELE_V){if(esTele&&document.querySelector(".tl-menu")){location.reload();return;}
+        b.dataset.nueva="1";b.textContent="🔄 Versión nueva (v"+n+"): tocá para actualizar";b.style.cssText+=";font-size:16px;color:#1a0f2c;background:#f5b301;border-color:#f5b301;opacity:1;padding:8px 14px";}}catch(e){}};
+    setTimeout(mirar,8000);setInterval(mirar,45000);
+  }
+  const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();versionTele();};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 })();

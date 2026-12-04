@@ -1,0 +1,32 @@
+name: Prueba tiro TV
+on:
+  push:
+    branches: [tiro-al-blanco-tv-20261203, main]
+    paths:
+      - tele.js
+      - tests/tele-tiro.cjs
+      - index.html
+      - sw.js
+      - .github/workflows/tiro-tv-prueba.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node --check tele.js && node tests/tele-tiro.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-tiro-tv
+          path: |
+            tiro-tv-prueba.png
+            tiro-cel-prueba.png

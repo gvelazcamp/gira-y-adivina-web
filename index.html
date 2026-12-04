@@ -12515,11 +12515,154 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="gira-encaja.js?v=13"></script>
 <script src="extensiones.js?v=145"></script>
 <script src="sala-tv.js?v=2"></script>
-<link rel="stylesheet" href="tele.css?v=52">
+<link rel="stylesheet" href="tele.css?v=55">
 <link rel="stylesheet" href="numero-voz.css?v=3">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=4"></script>
-<script src="tele.js?v=100"></script>
+<script src="tele.js?v=128"></script>
+<style id="menu-escritorio-20261203">
+/* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
+   Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
+@media (min-width:960px) and (min-height:450px) and (hover:hover) and (pointer:fine) {
+  html:not(.tele-modo) body:not(.tvhost) #setup:not([style*="display:none"]):not([style*="display: none"]) {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;
+    gap:clamp(8px,1.7vh,15px) clamp(12px,1.6vw,22px);
+    width:100%;max-width:1240px;margin:0 auto;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .logo-inicio {
+    display:block;grid-column:1;align-self:center;justify-self:center;
+    width:min(190px,80%);height:clamp(48px,10vh,86px);object-fit:contain;margin:0;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {
+    grid-column:2/-1;align-self:center;margin:0;padding:10px 15px;
+    border-color:#37b5e899;background:linear-gradient(125deg,#10476b,#112d55);
+    box-shadow:0 0 18px #1b9ed32b;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar #perfilNombreTxt {max-width:150px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .rondas {
+    grid-column:1/-1;margin:0;gap:12px;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .rondas button {
+    padding:8px 12px;font-size:clamp(.86rem,1.2vw,1rem);
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .menu-grid {display:contents}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .cta-jugar,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .menu-grid > .menu-card {
+    margin:0;min-width:0;min-height:clamp(62px,12vh,110px);padding:10px clamp(10px,1.3vw,18px);
+    gap:clamp(8px,1vw,15px);border:1px solid #ffffff25;border-radius:18px;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-play,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-ico {
+    width:clamp(38px,7vh,60px);height:clamp(38px,7vh,60px);
+    font-size:clamp(1.1rem,2vw,1.6rem);background-color:#ffffff20;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt {min-width:0}
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt b,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-tit {
+    font-size:clamp(.96rem,1.4vw,1.3rem);line-height:1.15;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt small,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-sub {
+    font-size:clamp(.72rem,1vw,.88rem);line-height:1.2;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > #bExtensiones {
+    grid-column:span 2;margin:0;min-height:clamp(62px,12vh,110px);
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .mini-tit-fila {
+    grid-column:1/-1;margin:0;justify-content:center;gap:16px;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .deco-mas-disfrutar {height:20px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .deco-pequenos-desafios {height:22px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .mini-grid {
+    grid-column:1/-1;gap:12px;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card {
+    flex-direction:row;justify-content:center;min-height:52px;padding:8px 12px;
+    border:1px solid #ffffff18;gap:9px;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card .mn-tit {font-size:clamp(.74rem,1vw,.9rem)}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card .mn-ico {flex-shrink:0;width:34px;height:34px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .deco-tagline {
+    grid-column:1/-1;justify-self:center;width:auto;max-width:90%;height:20px;object-fit:contain;margin:0;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-ola {display:none}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .btn-grande:not(.cta-jugar) {grid-column:1/-1}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-fondo-logo {
+    background-size:100% 100%,min(80vw,900px) auto;background-position:center,center;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup :is(.menu-card,.cta-jugar,.mini-card):hover {
+    filter:brightness(1.09);outline:1px solid #ffffff55;outline-offset:1px;
+  }
+}
+@media (min-width:960px) and (min-height:450px) and (max-height:560px) and (hover:hover) and (pointer:fine) {
+  html:not(.tele-modo) body:not(.tvhost) #setup:not([style*="display:none"]):not([style*="display: none"]) {gap:8px 14px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {padding:6px 10px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .rondas button {padding:6px 8px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .cta-jugar,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .menu-grid > .menu-card {min-height:54px;padding:6px 12px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .mini-tit-fila,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .deco-tagline {display:none}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card {min-height:43px;padding:5px 9px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card .mn-ico {width:28px;height:28px}
+}
+
+/* Más aire y legibilidad en PC; aprovechar la altura libre sin ocultar opciones. */
+@media (min-width:960px) and (min-height:561px) and (hover:hover) and (pointer:fine) {
+  html:not(.tele-modo) body:not(.tvhost) #setup:not([style*="display:none"]):not([style*="display: none"]) {
+    gap:clamp(16px,3.1vh,30px) clamp(24px,2.6vw,38px);
+    margin:0 auto;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .logo-inicio {
+    height:clamp(64px,12vh,110px);width:min(220px,85%);
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .rondas {gap:18px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .cta-jugar,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .menu-grid > .menu-card {
+    min-height:clamp(76px,13.2vh,120px);
+    padding:10px clamp(14px,1.6vw,24px);
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-txt {gap:5px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt b,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-tit {
+    font-size:clamp(1rem,1.48vw,1.4rem);line-height:1.22;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt small,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-sub {
+    font-size:clamp(.77rem,1.05vw,.95rem);line-height:1.35;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .mini-grid {gap:18px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card {
+    min-height:58px;background:#2A1A3CF2;
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card .mn-tit {font-size:clamp(.82rem,1.1vw,.96rem)}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .mini-tit-fila,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .deco-tagline {display:none}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-fondo-logo {
+    background-image:linear-gradient(180deg,#160B24E8,#160B24C9 48%,#160B24F0),url('assets/logo.webp');
+  }
+}
+/* Altura útil habitual de notebooks: mantener separación sin provocar scroll. */
+@media (min-width:960px) and (min-height:561px) and (max-height:680px) and (hover:hover) and (pointer:fine) {
+  html:not(.tele-modo) body:not(.tvhost) #setup:not([style*="display:none"]):not([style*="display: none"]) {gap:clamp(16px,3vh,20px) 30px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .logo-inicio {height:66px}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .cta-jugar,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .menu-grid > .menu-card {min-height:clamp(72px,13vh,86px);padding-top:9px;padding-bottom:9px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card {min-height:54px}
+}
+
+/* Distribuir toda la altura disponible del escritorio, respetando el padding
+   original del body. No forzar el recorte si aumenta el tamaño del texto. */
+@media (min-width:960px) and (min-height:561px) and (hover:hover) and (pointer:fine) {
+  html:not(.tele-modo) body:not(.tvhost) #setup:not([style*="display:none"]):not([style*="display: none"]) {
+    min-height:calc(100dvh - 58px - var(--safe-top,0px) - var(--safe-bottom,0px));
+    align-content:space-between;
+  }
+}
+</style>
+
 <script src="gya-ads-controller.js?v=1"></script>
 <script src="gya-ads-test-provider.js?v=1"></script>
 <script src="gya-ads-game-pilot.js?v=1"></script>
