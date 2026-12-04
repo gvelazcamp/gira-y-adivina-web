@@ -63,36 +63,36 @@ function noTV(){
     return !document.body?.classList.contains("tvhost");
   }catch(_){return false;}
 }
-function eligible(){
-  try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");return noTV()&&!m?.sinAnuncios;}catch(_){return false;}
+function eligible(prueba=false){
+  try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");return noTV()&&(!m?.sinAnuncios||(prueba===true&&typeof esGonzalo==="function"&&esGonzalo()));}catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};
 try{const x=JSON.parse(sessionStorage.getItem(STORE)||"null");if(x&&Number.isFinite(x.count)&&Number.isFinite(x.last)&&Number.isFinite(x.attempt))state=x;}catch(_){}
 function save(){try{sessionStorage.setItem(STORE,JSON.stringify(state));}catch(_){}}
 let busy=false,queued=false;const seen=new WeakSet(),lastGame=new Map();
-function ready(){return eligible()&&provider.ready()===true&&!busy;}
-async function show(kind){
-  if(!ready()||document.hidden)return false;
+function ready(prueba=false){return eligible(prueba)&&provider.ready()===true&&!busy;}
+async function show(kind,prueba=false){
+  if(!ready(prueba)||document.hidden)return false;
   busy=true;let music=false;
   try{if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
   catch(_){return false;}
   finally{busy=false;try{if(music&&typeof sincronizarMusica==="function")sincronizarMusica();}catch(_){}}
 }
 function pruebaGonzalo(game){
-  const marker="gya_ads_prueba_gonzalo_palabra_20261204_v1";
+  const marker="gya_ads_prueba_gonzalo_palabra_20261204_v2";
   if(game!=="palabra-secreta"||document.hidden||!noTV())return false;
   try{if(typeof esGonzalo!=="function"||!esGonzalo()||localStorage.getItem(marker))return false;}catch(_){return false;}
   const aviso=msg=>{try{if(typeof mostrarToast==="function")mostrarToast("📺",msg);else alert(msg);}catch(_){}};
-  if(!eligible()){aviso("Prueba AdMob: tu perfil tiene la publicidad desactivada.");return true;}
-  if(!ready()){aviso("Prueba AdMob: Android no conectó el puente de anuncios.");return true;}
+  if(!eligible(true)){aviso("Prueba AdMob: perfil o modo no habilitado.");return true;}
+  if(!ready(true)){aviso("Prueba AdMob: Android no conectó el puente de anuncios.");return true;}
   if(queued)return true;
   try{localStorage.setItem(marker,"solicitado");}catch(_){return true;}
   queued=true;
   queueMicrotask(async()=>{
     queued=false;
-    if(!ready()){aviso("Prueba AdMob: el puente dejó de estar disponible.");try{localStorage.removeItem(marker);}catch(_){}return;}
+    if(!ready(true)){aviso("Prueba AdMob: el puente dejó de estar disponible.");try{localStorage.removeItem(marker);}catch(_){}return;}
     aviso("Prueba AdMob: solicitando anuncio a Android…");
-    const shown=await show("interstitial");
+    const shown=await show("interstitial",true);
     try{localStorage.setItem(marker,shown?"mostrado":"sin_anuncio");}catch(_){}
     if(shown){state.count=0;state.last=Date.now();save();}
     aviso(shown?"Prueba AdMob: Android confirmó el anuncio.":"Prueba AdMob: Android no confirmó un anuncio.");
@@ -114,7 +114,7 @@ function complete(game,key){
   });
   return true;
 }
-window.GYAAds=Object.freeze({complete,ready,reward:()=>show("rewarded")});
+window.GYAAds=Object.freeze({complete,ready:()=>ready(),reward:()=>show("rewarded")});
 function installMain(){
   if(typeof abrirPopupSinVidas!=="function"||!document.getElementById("svCerrar"))return;
   const button=document.createElement("button");button.id="svAnuncioVida";button.type="button";button.className="ok";
