@@ -1,0 +1,114 @@
+/* Production bridge: Chrome sends a verified android-app://host/package origin, not the page HTTPS origin. Never accept null, wildcard, or a different app. */
+(function(root){
+"use strict";
+function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.randomUUID(),timeout=120000}){
+ let port=null,session=null,pending=null;
+ const parse=data=>{try{return typeof data==="string"&&data.length<2048?JSON.parse(data):null;}catch(_){return null;}};
+ function settle(ok){if(!pending)return;const p=pending;pending=null;clearTimeout(p.timer);p.resolve(ok===true&&eligible());}
+ function close(){settle(false);if(port)try{port.close();}catch(_){}port=null;session=null;}
+ function acceptHello(x){
+  if(session||x?.v!==1||x.type!=="gya-admob-hello"||typeof x.session!=="string"||!/^[a-f0-9-]{36}$/i.test(x.session))return;
+  session=x.session;
+ }
+ function receive(event){
+  if(event.origin!==origin||event.source!=null||!eligible()||port)return;
+  const p=event.ports?.[0];if(!p)return;
+  // Chromium transfers the MessagePort in an EMPTY window message.
+  // Subsequent application messages arrive over that port, not the window.
+  port=p;
+  p.onmessage=e=>{
+   if(port!==p||!eligible())return;
+   const m=parse(e.data);
+   if(!session){acceptHello(m);return;}
+   if(!pending||m?.v!==1||m.type!=="gya-admob-result"||m.session!==session||m.id!==pending.id||m.kind!==pending.kind)return;
+   settle(m.earned===true);
+  };
+  p.onmessageerror=()=>{if(port===p)close();};
+  p.start?.();
+  // Also support a verified transfer containing the hello.
+  acceptHello(parse(event.data));
+  if(!session)try{p.postMessage(JSON.stringify({v:1,type:"gya-admob-web-ready"}));}catch(_){close();}
+ }
+ host.addEventListener("message",receive);
+ host.addEventListener("pagehide",close);
+ function ready(){return !!port&&!!session&&!pending&&eligible();}
+ function show(kind){
+  if(!ready()||!["interstitial","rewarded"].includes(kind))return Promise.resolve(false);
+  return new Promise(resolve=>{
+   const id=random();pending={id,kind,resolve,timer:setTimeout(()=>{close();},timeout)};
+   try{port.postMessage(JSON.stringify({v:1,type:"gya-admob-request",id,kind,session}));}catch(_){close();}
+  });
+ }
+ return Object.freeze({ready,show,close});
+}
+if(typeof module==="object"&&module.exports)module.exports=createNativeProvider;
+else if(location.origin==="https://girayadivina.com"){
+ const eligible=()=>window.top===window&&/Android/i.test(navigator.userAgent)&&!(/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(navigator.userAgent))&&!new URLSearchParams(location.search).has("tele")&&!/^\/tele(?:\/|$)/i.test(location.pathname);
+ root.GYAAdsNativeProvider=createNativeProvider({host:root,origin:"android-app://girayadivina.com/io.github.gvelazcamp.twa",eligible});
+}
+})(typeof window!=="undefined"?window:globalThis);
+
+
+/* Ads at completed-game boundaries, shared across native Android pages. No web/TV provider. */
+(function(){
+"use strict";
+const provider=window.GYAAdsNativeProvider, STORE="gya_ads_session_v1";
+if(!provider)return;
+const q=new URLSearchParams(location.search);
+function noTV(){
+  try{
+    if(window.top!==window||q.has("tele")||q.get("tv")==="1"||q.has("tvhost")||q.has("tvguest")||/^\/tele(?:\/|\.html|$)/i.test(location.pathname)||/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(navigator.userAgent)||document.documentElement.classList.contains("tele-modo"))return false;
+    if(window.GyaTV&&(GyaTV.activo("ext")||GyaTV.activo("ruleta")))return false;
+    if(typeof modo!=="undefined"&&["tvhost","tvguest","host","guest"].includes(modo))return false;
+    return !document.body?.classList.contains("tvhost");
+  }catch(_){return false;}
+}
+function eligible(){
+  try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");return noTV()&&!m?.sinAnuncios;}catch(_){return false;}
+}
+let state={count:0,last:0,attempt:0};
+try{const x=JSON.parse(sessionStorage.getItem(STORE)||"null");if(x&&Number.isFinite(x.count)&&Number.isFinite(x.last)&&Number.isFinite(x.attempt))state=x;}catch(_){}
+function save(){try{sessionStorage.setItem(STORE,JSON.stringify(state));}catch(_){}}
+let busy=false,queued=false;const seen=new WeakSet(),lastGame=new Map();
+function ready(){return eligible()&&provider.ready()===true&&!busy;}
+async function show(kind){
+  if(!ready()||document.hidden)return false;
+  busy=true;let music=false;
+  try{if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
+  catch(_){return false;}
+  finally{busy=false;try{if(music&&typeof sincronizarMusica==="function")sincronizarMusica();}catch(_){}}
+}
+function complete(game,key){
+  if(!ready()||document.hidden||!game)return false;
+  const now=Date.now();
+  if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
+  else if(lastGame.get(game)&&now-lastGame.get(game)<1500)return false;
+  lastGame.set(game,now);state.count=Math.min(3,state.count+1);save();
+  if(state.count<3||queued||now-state.last<180000||now-state.attempt<30000)return false;
+  queued=true;
+  queueMicrotask(async()=>{queued=false;if(!ready()||document.hidden)return;
+    state.attempt=Date.now();save();const shown=await show("interstitial");
+    if(shown){state.count=0;state.last=Date.now();save();}
+  });
+  return true;
+}
+window.GYAAds=Object.freeze({complete,ready,reward:()=>show("rewarded")});
+function installMain(){
+  if(typeof abrirPopupSinVidas!=="function"||!document.getElementById("svCerrar"))return;
+  const button=document.createElement("button");button.id="svAnuncioVida";button.type="button";button.className="ok";
+  button.style.cssText="width:100%;border-radius:14px;padding:13px;font-weight:800;margin:12px 0 0";
+  button.textContent="▶ Ver anuncio y recuperar 1 vida";button.hidden=true;
+  document.getElementById("svCerrar").before(button);
+  const old=abrirPopupSinVidas;
+  abrirPopupSinVidas=function(...args){const value=old.apply(this,args);button.hidden=!ready()||tieneVidas()||(document.getElementById("juego").style.display==="block"&&S&&S.fase!=="fin");return value;};
+  button.onclick=async()=>{if(button.hidden||button.disabled||!ready())return;
+    regenerarVidas();if(tieneVidas())return;
+    const before=meta,p=JSON.stringify(perfil||null);button.disabled=true;
+    try{if(await window.GYAAds.reward()&&before===meta&&p===JSON.stringify(perfil||null)&&eligible()&&!tieneVidas()){
+      recuperarVida();guardarMeta();mundoActualizarHud();document.getElementById("capaSinVidas").classList.remove("ver");mostrarToast("❤️","+1 vida");}
+      else if(typeof mostrarToast==="function")mostrarToast("📺","No hay un anuncio disponible en este momento.");
+    }finally{button.disabled=false;}
+  };
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installMain,{once:true});else installMain();
+})();
