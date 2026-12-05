@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — AdMob v8.** Causa de que no salieran anuncios en el celular de Gonzalo: tenía DNS privado dns.adguard.com (bloqueador); se pasó a Automático. Además la prueba de Gonzalo en Palabra Secreta era de un solo intento: ahora solo se corta cuando el anuncio se mostró (marcador «mostrado»). Mensaje GDPR publicado en AdMob el 04/12.
+
 - **05/12/2026 — Truco solo (truco-uruguayo.html) en celular.** El panel de abajo ocupa todo el ancho y el resto de la pantalla (antes `align-items:start` lo achicaba al contenido); mesa 16:9 arriba (máx. 36dvh); cartas propias, la que tiró el rival y botones más grandes. Actualizadas las versiones de tele.js/tele.css que cargaba (estaba en v144/v55).
 
 - **04/12/2026 — Celular como tele: «Yo también juego» sin deformarse.** En horizontal los controles se dibujan en un cuadro fijo 16:9 de 640×360 escalado (igual que la tele en 1280×720), así se ven iguales en iPhone/Redmi/Samsung y al compartir a la tele. En vertical, como antes.
