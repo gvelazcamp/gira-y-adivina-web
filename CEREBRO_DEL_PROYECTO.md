@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Penales para todos (v173).** Junto con Tiro al blanco y El Sapo. Siguen en prueba (solo Vale/Gonzalo) Reloj Mental y Atrapá el Barril.
+
 - **05/12/2026 — El Sapo sin calibración (v172).** Gonzalo: «no tiene sentido». Se activan los sensores solos al empezar y en cada turno la mira arranca en el centro (la posición del celu en ese momento). En el celular-tele, al arrancar un juego de apuntar pasa solo a la tele.
 
 - **05/12/2026 — Tiro al blanco y El Sapo para todos (v171).** Ya no son solo Vale/Gonzalo (siguen en prueba Penales, Reloj Mental y Atrapá el Barril). Sensibilidad de la mira de arranque **1** para todos (clave nueva `gya_tiro_sens2`, así arranca en 1 aunque antes hubieran tocado otra); cada uno la cambia con − / +.

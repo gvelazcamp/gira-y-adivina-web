@@ -345,8 +345,8 @@
     // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
     const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
-    /* 05/12/2026 (Gonzalo: «publicalo para todos»): Tiro al blanco y El Sapo ya son para todos; siguen en prueba Penales, Reloj Mental y Atrapá el Barril. */
-    const soloVale=id=>id==="penales"||id==="reloj"||id==="barril";
+    /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
+    const soloVale=id=>id==="reloj"||id==="barril";
     const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
