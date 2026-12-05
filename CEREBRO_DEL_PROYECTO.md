@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Mira por inclinación v169 (con el diagnóstico de Gonzalo).** Con sens 2 hacían falta ~36° de volante para el borde; al forzar, Android giraba la pantalla a vertical (volante −125°) y el empuje del borde quedaba en 150% trancado. Ahora: 16° de volante = media pantalla por unidad de sensibilidad (sens 2 ≈ 18° al borde), volante cortado en ±60°, sin empuje de borde, flechas ±50%, botón ⊙ «Centrar» en el medio de las flechas (gyaTiroCentrar: la posición actual es el centro) y al abrir controles se bloquea la pantalla en horizontal.
+
 - **05/12/2026 — Mira por inclinación: empujar el borde (v166).** Con sensibilidad baja (a Gonzalo le gusta 2) no se llegaba al borde (había que inclinar ~77°). Ahora si la mira toca el borde y se sigue inclinando, se sigue corriendo (tiroEmpuje). Además la gravedad se filtra (menos temblor).
 
 - **05/12/2026 — Mira por inclinación: sentido de los costados dado vuelta y sensibilidad al calibrar (v165).** Gonzalo: «hago derecha y va a izquierda» → x=.5+d. Las flechas corren como mucho ±30% (antes podían achicar el recorrido). En el paso de calibrar, la sensibilidad − / + aparece arriba al centro («probá cuánto se mueve la mira»).

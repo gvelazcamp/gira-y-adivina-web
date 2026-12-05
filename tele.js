@@ -603,7 +603,9 @@
   const tiroInclina=(g,g0)=>{const n=v=>Math.hypot(v.x,v.y,v.z)||1,a=Math.atan2(g.x,g.y),a0=Math.atan2(g0.x,g0.y),d=((a-a0)*180/Math.PI+540)%360-180;
     const e=Math.asin(Math.max(-1,Math.min(1,g.z/n(g))))*180/Math.PI,e0=Math.asin(Math.max(-1,Math.min(1,g0.z/n(g0))))*180/Math.PI,f=tiroSensF();
     /* 05/12/2026 (Gonzalo: «hago derecha y va a izquierda»): se da vuelta el sentido de los costados. */
-    return{x:.5+d*f/35,y:.5+(e-e0)*f/30};};
+    /* 05/12/2026 (diagnóstico de Gonzalo: con sens 2 hacían falta ~36° para el borde y al forzar el celu giraba la pantalla):
+       menos giro para llegar al borde y el volante se corta en ±60° para que no se dé vuelta. */
+    const dd=Math.max(-60,Math.min(60,d));return{x:.5+dd*f/16,y:.5+(e-e0)*f/22};};
   /* 05/12/2026 (Gonzalo: con sensibilidad baja la mira no llegaba al borde): si la mira está contra un borde y se
      sigue inclinando para ese lado, sigue corriéndose (como empujar), así se llega a cualquier lugar con poca
      sensibilidad. Al volver, el corrimiento queda (la mira no salta). */
@@ -761,7 +763,7 @@
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
       {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.25,y:lastG.y+(G.y-lastG.y)*.25,z:lastG.z+(G.z-lastG.z)*.25}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};}}}
       if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;
-        {/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroInclina(lastG,calG);tiroEmpuje(m,off);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
+        {/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroInclina(lastG,calG);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
           try{const a=Math.atan2(lastG.x,lastG.y)*180/Math.PI,a0=Math.atan2(calG.x,calG.y)*180/Math.PI;window.gyaTiroDiag={modo:"inclinación (sin giroscopio)",gr:[lastG.x,lastG.y,lastG.z],vol:((a-a0+540)%360)-180,mx:m.x,ox:off.x,x,y,sens:tiroSens};}catch(_){}}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;tiltOk=false;if(vx===null){vx=x;vy=y;}/* Sin «saldo» fuera de la pantalla (04/12/2026: la mira se trancaba en el borde y al volver no se movía). */vx=clamp(vx+d.dx,.025,.975);vy=clamp(vy+d.dy,.13,.88);x=vx;y=vy;tx();meter();}}
       const a=e.acceleration;if(!a||!tiroNum(a.z))return;
@@ -800,7 +802,9 @@
       raiz.querySelector("[data-tiro-cal]").onclick=()=>{if(enabled&&!lastOri){status("Todavía no llegan datos del giroscopio. Probá el control táctil.");return;}cal=lastOri;x=y=.5;vx=null;p=0;armed=false;tx(true);meter();status("Mira centrada. Mové el celular suavemente para apuntar.");};
       const pad=raiz.querySelector("[data-tiro-pad]"),hold=raiz.querySelector("[data-tiro-hold]");
       /* Mover la mira con el dedo desde el celular-tele (joystick de tele/pantalla.html). */
-      window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-1.5,1.5);off.y=clamp(off.y+dy,-1.2,1.2);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
+      /* ⊙ Centrar (05/12/2026): la posición actual del celu pasa a ser el centro y se borra el corrimiento. */
+      window.gyaTiroCentrar=()=>{if(!active)return;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
+      window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-.5,.5);off.y=clamp(off.y+dy,-.5,.5);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
       const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
       let finger=null,holding=null,interval=0;
       pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;pad.setPointerCapture(finger);point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
@@ -949,7 +953,7 @@
     function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk||tiltOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}
     function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;
       {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.25,y:lastG.y+(G.y-lastG.y)*.25,z:lastG.z+(G.z-lastG.z)*.25}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};}}}
-      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroInclina(lastG,calG);tiroEmpuje(m,off);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
+      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroInclina(lastG,calG);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,0,1);vy=clamp(vy+d.dy,0,1);x=vx;y=vy;tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
@@ -1000,7 +1004,8 @@
         const go=raiz.querySelector("[data-sapo-go]");if(go)go.onclick=()=>enviar("sapo_go",{token});
         const mn=raiz.querySelector("[data-sapo-menu]");if(mn)mn.onclick=()=>{parar();enviar("menu");};
         const pad=raiz.querySelector("[data-sapo-pad]"),hold=raiz.querySelector("[data-sapo-hold]");
-        window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-1.5,1.5);off.y=clamp(off.y+dy,-1.2,1.2);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
+        window.gyaTiroCentrar=()=>{if(!on)return;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
+        window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-.5,.5);off.y=clamp(off.y+dy,-.5,.5);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
         const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,0,1);y=clamp((e.clientY-b.top)/b.height,0,1);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
         pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;try{pad.setPointerCapture(finger);}catch(_){}point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
         hold.onpointerdown=e=>{if(!miTurno||holding!==null)return;holding=e.pointerId;try{hold.setPointerCapture(holding);}catch(_){}armed=false;p=.08;chargeAt=performance.now();tx(true);meter();clearInterval(iv);iv=setInterval(()=>{p=clamp(.08+(performance.now()-chargeAt)/1100,.08,1);tx();meter();},60);};
