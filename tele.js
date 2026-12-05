@@ -966,9 +966,11 @@
     function tx(force){const now=performance.now();if(!on||!miTurno||(!force&&now-lastSend<55))return;lastSend=now;enviar("sapo_aim",{token,x,y,p,q:++seq});}
     function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
     function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk||tiltOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}
-    function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;
+    function motion(e){if(!on||!miTurno||mode!=="motion")return;
+      /* 05/12/2026: si al empezar no había llegado la orientación, igual se arranca: el centro es la posición actual. */
+      if(!cal)cal=lastOri||{a:0,b:0,g:0};
       {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.18,y:lastG.y+(G.y-lastG.y)*.18,z:lastG.z+(G.z-lastG.z)*.18}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};tiroFiltro.s=null;}}}
-      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;window.gyaTiltMode=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
+      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;window.gyaTiltMode=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();try{window.gyaTiroDiag={modo:"inclinación (sin giroscopio) · Sapo",gr:[lastG.x,lastG.y,lastG.z],x,y,sens:tiroSens,mx:m.x,ox:off.x,vol:0};}catch(_){}}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,0,1);vy=clamp(vy+d.dy,0,1);x=vx;y=vy;tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
@@ -1019,7 +1021,7 @@
         hold.onpointerup=e=>rel(e,true);hold.onpointercancel=e=>rel(e,false);
         document.removeEventListener("visibilitychange",hidden);document.addEventListener("visibilitychange",hidden);
       }
-      if(miTurno&&!antes){p=0;armed=false;x=y=.5;vx=null;if(lastOri)cal=lastOri;calRef=null;off={x:0,y:0};tiroFiltro.s=null;meter();tx(true);try{navigator.vibrate?.([80,60,80]);}catch(e){}st(mode==="motion"?"¡Te toca! Apuntá, llevá el celu hacia atrás y empujá hacia la tele.":"¡Te toca! Apuntá en el panel y mantené CARGAR.");}
+      if(miTurno&&!antes){if(mode!=="motion"&&!activar.intentado){activar.intentado=true;activar();}p=0;armed=false;x=y=.5;vx=null;if(lastOri)cal=lastOri;calRef=null;off={x:0,y:0};tiroFiltro.s=null;meter();tx(true);try{navigator.vibrate?.([80,60,80]);}catch(e){}st(mode==="motion"?"¡Te toca! Apuntá, llevá el celu hacia atrás y empujá hacia la tele.":"¡Te toca! Apuntá en el panel y mantené CARGAR.");}
       if(!miTurno&&antes){clearInterval(iv);holding=null;p=0;armed=false;meter();}
       const tit=raiz.querySelector("[data-sapo-tit]");if(tit)tit.textContent=miTurno?"🐸 ¡Te toca!":"🐸 El Sapo";
       const info=raiz.querySelector("[data-sapo-info]");if(info)info.textContent=fase==="calibrar"?(listo?"Listo ✅ · esperando a los demás":"Preparación"):(yoJ?yoJ.pts+" puntos · te quedan "+yoJ.q+" fichas":"")+(miTurno?"":turnoJ?" · Turno de "+turnoJ.n:"");
