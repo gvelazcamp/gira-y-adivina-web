@@ -394,6 +394,7 @@
       if(T.fase==="ruleta")return{pantalla:"ruleta"};
       if(T.fase==="intro")return{pantalla:"intro",nombre:(JUEGOS.find(j=>j.id===T.juego)||{}).nombre||""};
       if(T.fase==="rosco_modo")return{pantalla:"rosco_modo",jug:T.jug.map(j=>({pid:j.pid,n:j.n}))};
+      if(T.fase==="tutti_modo")return{pantalla:"tutti_modo",humanos:T.jug.filter(j=>!j.espejo).length};
       if(!T.g)return{pantalla:"menu"};
       return T.g.cel();
     }
@@ -427,17 +428,24 @@
         const pedidos=(Array.isArray(m.rivales)?m.rivales:[m.rival]).map(x=>String(x||""));
         const rivales=[...new Set(pedidos)].filter(r=>r!==T.mando&&T.jug.some(j=>j.pid===r)).slice(0,5);
         T.roscoModo=m.modo==="dos"&&rivales.length?{dos:true,rival:rivales[0],rivales}:null;T.roscoListo=true;elegir("rosco");return;}
+      if(m.a==="tutti_modo"&&T.fase==="tutti_modo"){const nv=["facil","normal","dificil"].includes(m.nivel)?m.nivel:"normal",n=Math.max(0,Math.min(3,Number(m.n)||0));
+        T.tuttiCompu=n?{n,nivel:nv}:null;T.tuttiListo=true;elegir("tutti");return;}
       if(m.a==="menu"){volverMenu();return;}
       if(m.a==="intro_seguir"&&T.fase==="intro"){try{window.GiroRoscoPiloto.avanzar();}catch(e){}return;}
       if(T.g&&T.fase==="juego")T.g.accion(m);
     }
     function elegir(id,revancha){
       const j=juegosSala().find(x=>x.id===id);if(!j||!j.ok)return;
+      /* Tutti Frutti (05/12/2026, Gonzalo: «que se pueda jugar contra la máquina con niveles»): primero el del control
+         elige si juegan entre ustedes o contra la máquina (fácil/normal/difícil). */
+      if(id==="tutti"&&!revancha&&!T.tuttiListo){T.fase="tutti_modo";T.juego="tutti";pintar();difundir();return;}
       if(id==="tutti"){
         /* El iPhone que duplica la TV puede jugar a los demás juegos, pero no es
            participante de Tutti Frutti: sus respuestas quedarían en la TV. */
         const participantes=T.jug.filter(j=>!j.espejo);
-        if(participantes.length<2){avisoTele("Tutti Frutti necesita al menos 2 celulares que respondan");return;}
+        T.tuttiListo=false;
+        if(participantes.length+((T.tuttiCompu&&T.tuttiCompu.n)||0)<2){avisoTele("Tutti Frutti: sumá otro celular o jugá contra la máquina");return;}
+        if(!participantes.length){avisoTele("Tutti Frutti necesita al menos un celular que responda");return;}
         if(!participantes.some(j=>j.pid===T.mando))T.mando=participantes[0].pid;
       }
       despierta();
@@ -474,7 +482,7 @@
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
     }
-    function volverMenu(){cerrarPodio();T.roscoModo=null;T.roscoListo=false;clearInterval(timerJuego);if(T.g&&T.g.fin)T.g.fin();T.fase="menu";T.juego=null;T.g=null;
+    function volverMenu(){cerrarPodio();T.roscoModo=null;T.roscoListo=false;T.tuttiListo=false;T.tuttiCompu=null;clearInterval(timerJuego);if(T.g&&T.g.fin)T.g.fin();T.fase="menu";T.juego=null;T.g=null;
       try{if(window.GiroRoscoPiloto&&document.querySelector(".grp-apertura,.grp-overlay"))window.GiroRoscoPiloto.cerrar();}catch(e){}pintar();difundir();}
     function actualizar(){pintar();difundir();}
     T.volverMenu=volverMenu;T.otra=()=>elegir(T.juego,true);
@@ -483,6 +491,7 @@
       volverTV.hidden=T.fase==="menu"||T.fase==="ruleta";if(volverTV.hidden)volverTexto();
       if(T.fase==="juego"&&T.g){raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());return;}
       raiz.className="tl-tv";
+      if(T.fase==="tutti_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="logo-tutti-frutti.svg" alt=""><h1>¿Entre ustedes o contra la máquina?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
       if(T.fase==="rosco_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/rosco/logo.webp" alt="" onerror="this.src='assets/logo.webp'"><h1>¿Rosco solo o de a dos?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
       if(T.fase==="intro"){raiz.innerHTML=`<div class="tl-centro tl-rosco tl-estudio"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Preparando el estudio…</h1></div>`;return;}
       if(T.fase==="ruleta"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Abriendo la Ruleta…</h1><p>Los celulares de esta sala entran solos en unos segundos 📱</p></div>`;return;}
@@ -1691,7 +1700,18 @@
     const elegidas=Array.isArray(config.cats)?config.cats.filter(c=>["Nombre","Apellido","País o ciudad","Comida","Animal","Color","Marca","Fruta o verdura","Cosa","Profesión","Famoso","Película o serie"].includes(c)).slice(0,12):[];
     const cats=elegidas.length>=3?elegidas:BASE.slice();
     const duracion=[60,90,120].includes(config.tiempo)?config.tiempo:90;
-    const jugadores=T.jug.filter(j=>!j.espejo).map(j=>({pid:j.pid,n:j.n})),ids=new Set(jugadores.map(j=>j.pid));
+    /* Rivales de la máquina (05/12/2026): escriben categoría por categoría a su ritmo y, si completan todo, cantan BASTA. */
+    const NIV={facil:{seg:[8,12],hab:[.65,.8]},normal:{seg:[4.5,6.5],hab:[.85,.95]},dificil:{seg:[2.6,3.8],hab:[.95,1]}};
+    const CPU_N=["Compu Fede","Compu Male","Compu Tomi"],cpu=(T.tuttiCompu&&T.tuttiCompu.n)?CPU_N.slice(0,T.tuttiCompu.n).map((n,k)=>({pid:"cpu"+k,n:"🤖 "+n,cpu:true})):[];
+    const nivelCpu=NIV[(T.tuttiCompu&&T.tuttiCompu.nivel)||"normal"]||NIV.normal;let cpuTimers=[],cpuParcial={};
+    const jugadores=T.jug.filter(j=>!j.espejo).map(j=>({pid:j.pid,n:j.n})).concat(cpu),ids=new Set(jugadores.map(j=>j.pid));
+    const humanos=()=>jugadores.filter(j=>!j.cpu).length;
+    function arrancarCpu(){cpuTimers.forEach(clearTimeout);cpuTimers=[];cpuParcial={};const r0=ronda;
+      cpu.forEach(b=>{const hab=nivelCpu.hab[0]+Math.random()*(nivelCpu.hab[1]-nivelCpu.hab[0]);const resp=cats.map(c=>{try{return TuttiFrutti._respuestaBot(c,letra,hab)||"";}catch(e){return "";}});
+        cpuParcial[b.pid]=cats.map(()=>"");let t=0;
+        resp.forEach((w,i)=>{t+=(nivelCpu.seg[0]+Math.random()*(nivelCpu.seg[1]-nivelCpu.seg[0]))*1000;cpuTimers.push(setTimeout(()=>{if(muerto||ronda!==r0||fase!=="jugando")return;cpuParcial[b.pid][i]=w;
+          if(i===cats.length-1){progreso[b.pid]=true;if(resp.every(Boolean))cortar(b.pid,resp);else actualizar();}},t));});});}
+    function entregarCpu(){cpu.forEach(b=>{if(!recibidas[b.pid]){respuestas[b.pid]=limpiar(cpuParcial[b.pid]||[]);recibidas[b.pid]=true;}});}
     const totales=Object.fromEntries(jugadores.map(j=>[j.pid,0])),ganadas=Object.fromEntries(jugadores.map(j=>[j.pid,0]));
     const historial=[];
     let ronda=0,letra="",restante=0,fase="jugando",ganador=null,muerto=false,timer=null,corteEn=0,resolucionProgramada=false;
@@ -1713,10 +1733,11 @@
       const l=libres[Math.floor(Math.random()*libres.length)];usadas.push(l);
       try{localStorage.setItem("gya_tf_letras_usadas",JSON.stringify(usadas));}catch(e){}return l;
     }
-    function nueva(){ronda++;letra=elegirLetra();restante=duracion*1000;fase="jugando";if(ronda>1)SND.turno();ganador=null;respuestas={};recibidas={};progreso={};marcas={};extra={};anuladas={};pendientes={};resueltas={};resolucionProgramada=false;}
+    function nueva(){ronda++;letra=elegirLetra();restante=duracion*1000;fase="jugando";if(ronda>1)SND.turno();ganador=null;respuestas={};recibidas={};progreso={};marcas={};extra={};anuladas={};pendientes={};resueltas={};resolucionProgramada=false;arrancarCpu();}
     const limpiar=r=>cats.map((_,i)=>{const v=limpio(Array.isArray(r)?r[i]:"",30);return v.length>=2&&sinTilde(v)[0]===letra?v:"";});
     function cortar(pid,r){if(fase!=="jugando")return;ganador=pid;fase="cortada";corteEn=Date.now();if(pid){respuestas[pid]=limpiar(r);recibidas[pid]=true;progreso[pid]=true;
         try{if(typeof sonidoErrorExt==="function")sonidoErrorExt();}catch(e){}}
+      cpuTimers.forEach(clearTimeout);entregarCpu();
       clearTimeout(timer);timer=setTimeout(resolver,4200);actualizar();siEstanTodos();}
     function siEstanTodos(){if(fase!=="cortada"||resolucionProgramada||!jugadores.every(j=>recibidas[j.pid]))return;
       resolucionProgramada=true;clearTimeout(timer);timer=setTimeout(resolver,Math.max(0,1700-(Date.now()-corteEn)));}
@@ -1743,8 +1764,10 @@
       if(fase!=="resultado")return;
       const i=Number(m.i),a=String(m.aid||""),k=clave(a,i);
       if(m.a==="apelar"&&a===m.pid&&Number.isInteger(i)&&i>=0&&i<cats.length&&(respuestas[a]||[])[i]&&!marcas[a]?.[i]&&!anuladas[k]&&!pendientes["apelar:"+k]&&!resueltas["apelar:"+k]){
+        if(humanos()<2){extra[k]=10;resueltas["apelar:"+k]=true;try{TuttiFrutti._aprobarPalabra?.(cats[i],(respuestas[a]||[])[i]);}catch(e){}actualizar();return;}
         pendientes["apelar:"+k]={tipo:"apelar",solicita:m.pid,a,i};actualizar();return;}
       if(m.a==="anular"&&a!==m.pid&&ids.has(a)&&Number.isInteger(i)&&i>=0&&i<cats.length&&puntos()[a][i]>0&&!pendientes["anular:"+k]&&!resueltas["anular:"+k]){
+        if(humanos()<2||jugadores.find(j=>j.pid===a)?.cpu){anuladas[k]=true;resueltas["anular:"+k]=true;actualizar();return;}
         pendientes["anular:"+k]={tipo:"anular",solicita:m.pid,a,i};actualizar();return;}
       if(m.a==="devolver"&&m.pid===T.mando&&anuladas[k]){delete anuladas[k];delete resueltas["anular:"+k];actualizar();return;}
       if(m.a!=="decidir")return;
@@ -1787,7 +1810,7 @@
       if(fase==="jugando"||fase==="cortada"||fase==="validando")return comun;
       if(fase==="fin")return{...comun,totales,ganadas,historial};
       return{...comun,respuestas,marcas,extra,anuladas,pendientes,resueltas,puntos:puntos(),totales,ganadas};}
-    nueva();return{accion,tic,pintar,cel,participa:pid=>ids.has(pid),fin(){muerto=true;clearTimeout(timer);}};
+    nueva();return{accion,tic,pintar,cel,participa:pid=>ids.has(pid),fin(){muerto=true;clearTimeout(timer);cpuTimers.forEach(clearTimeout);}};
   }
 
   /* ---------- ¿Qué número soy?: la tele muestra el número; el que juega, de espaldas ---------- */
@@ -4077,6 +4100,21 @@
         raiz.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>accion("rs_ver",{k:Number(b.dataset.ver)}));
         raiz.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.ap.split("-").map(Number);if(confirm("¿Apelar «"+b.querySelector("b").textContent+"»? Los demás votan si vale."))accion("rs_apelar",{k,i});});
         raiz.querySelector("#tlOtra")?.addEventListener("click",()=>accion("otra"));raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));return;}
+      if(c.pantalla==="tutti_modo"){
+        if(!soyMando){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🍉 Tutti Frutti</h2><p>${esc((m.jug.find(j=>j.pid===m.mando)||{}).n||"El que tiene el control")} está eligiendo cómo juegan.</p></div>`;return;}
+        let nivel="normal",cuantos=2;
+        const pinta=()=>{raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🍉 Tutti Frutti</h2><p>¿Cómo juegan?</p>
+          ${(c.humanos||0)>=2?'<button type="button" class="tl-boton" id="tlTfNos">👥 Entre nosotros</button>':""}
+          <p style="font-weight:800;margin:6px 0 2px">🤖 Contra la máquina</p>
+          <div class="tl-dc-opciones">${[["facil","🙂 Fácil"],["normal","😎 Normal"],["dificil","⚡ Difícil"]].map(([k,t])=>`<button type="button" data-tfn="${k}" class="${k===nivel?"tl-pz-activo":""}">${t}</button>`).join("")}</div>
+          <div class="tl-dc-opciones">${[1,2,3].map(n=>`<button type="button" data-tfc="${n}" class="${n===cuantos?"tl-pz-activo":""}">${n} rival${n>1?"es":""}</button>`).join("")}</div>
+          <button type="button" class="tl-boton tl-oro" id="tlTfCompu">▶ Jugar contra la máquina</button>${menu}</div>`;
+          raiz.querySelector("#tlTfNos")?.addEventListener("click",()=>accion("tutti_modo",{n:0}));
+          raiz.querySelectorAll("[data-tfn]").forEach(b=>b.onclick=()=>{nivel=b.dataset.tfn;pinta();});
+          raiz.querySelectorAll("[data-tfc]").forEach(b=>b.onclick=()=>{cuantos=+b.dataset.tfc;pinta();});
+          raiz.querySelector("#tlTfCompu").onclick=()=>accion("tutti_modo",{n:cuantos,nivel});
+          raiz.querySelector("#tlMenu").onclick=()=>accion("menu");};
+        pinta();return;}
       if(c.pantalla==="rosco_modo"){
         if(!soyMando){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🔤 El Rosco</h2><p>${esc((m.jug.find(j=>j.pid===m.mando)||{}).n||"El que tiene el control")} está eligiendo si juega solo o con quiénes.</p></div>`;return;}
         const otros=(c.jug||[]).filter(j=>j.pid!==yo);

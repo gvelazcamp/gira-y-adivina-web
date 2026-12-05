@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Tutti Frutti en la tele contra la máquina (v175).** Antes de arrancar, el del control elige «👥 Entre nosotros» (si hay 2+ celulares) o «🤖 Contra la máquina» con nivel Fácil/Normal/Difícil y 1 a 3 rivales (fase tutti_modo, T.tuttiCompu). Los rivales escriben categoría por categoría con las listas de los bots (TuttiFrutti._respuestaBot) a su ritmo (fácil 8-12 s por categoría, normal 4,5-6,5, difícil 2,6-3,8) y cantan BASTA si completan todo. Con un solo humano, apelar/anular se resuelven solos. Ya se puede jugar con un solo celular.
+
 - **05/12/2026 — sw.js: espera a la red 4 s (antes 2 s).** Con datos móviles el celular-tele (y su iframe de controles) abría seguido la copia vieja de index.html, con CSS/JS viejos (a Gonzalo no le llegaba el arreglo de Penales sin deslizar). v174.
 
 - **05/12/2026 — Penales desde el celu de costado sin deslizar.** Equipos en una fila de 4 con fotos chicas, botones compactos y el arco ajustado al alto de la pantalla (tele.css, html.tele-espejo).
