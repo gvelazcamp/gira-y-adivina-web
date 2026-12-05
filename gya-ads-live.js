@@ -99,7 +99,7 @@ async function show(kind,prueba=false){
 function pruebaGonzalo(game){
   const marker="gya_ads_prueba_gonzalo_palabra_20261204_v2";
   if(game!=="palabra-secreta"||document.hidden||!noTV())return false;
-  try{if(typeof esGonzalo!=="function"||!esGonzalo()||localStorage.getItem(marker))return false;}catch(_){return false;}
+  try{if(typeof esGonzalo!=="function"||!esGonzalo()||localStorage.getItem(marker)==="mostrado")return false;}catch(_){return false;}
   const aviso=msg=>{try{if(typeof mostrarToast==="function")mostrarToast("📺",msg);else alert(msg);}catch(_){}};
   if(!eligible(true)){aviso("Prueba AdMob: perfil o modo no habilitado.");return true;}
   if(!ready(true)){aviso("Prueba AdMob: Android no conectó el puente de anuncios. ["+(provider.diagnostico?provider.diagnostico():"")+"]");return true;}
