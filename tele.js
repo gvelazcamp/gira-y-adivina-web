@@ -235,7 +235,7 @@
     /* Gonzalo (31/10/2026): el 📺 abre el menú con las 3 formas (transmitir, código, celular de tele).
        Desde el 30/10/2026 lo ven todos (antes solo Gonzalo). */
     b.hidden=false;b.onclick=compartirPantalla;
-    popupNovedadTele();
+    popupNovedadTele();avisoPartidaPrueba();
   }
   /* Gonzalo (02/12/2026): popup de inicio con video "Ahora se juega en la tele" (promo/video-tele-inicio.html).
      Reemplaza a los dos popups diarios del inicio: sale una vez por día (gya_popup_tele_dia), cuando se ve el inicio. */
@@ -257,12 +257,13 @@
         <button type="button" class="ptn-son" aria-label="Activar sonido">🔇</button></div>
         <h2>📺 ¡Ahora se juega en la tele!</h2>
         <p>La ruleta, el Rosco y muchos juegos más en pantalla gigante. Cada uno juega con su celu.</p>
+        <div class="ptn-prob"><b>🎮 ¿No tenés la tele a mano? Probá uno ya en tu celu:</b><div class="ptn-juegos">${PRUEBA_TELE.map(j=>`<button type="button" data-prueba="${j.id}"><img src="${j.logo}" alt=""><span>${j.n}</span></button>`).join("")}</div></div>
         <button type="button" class="ptn-si">📺 Jugar en la tele</button>
         <button type="button" class="ptn-inst">📲 ¿Cómo la instalo en la tele?</button>
         <button type="button" class="ptn-no">Ahora no</button></div>`;
       const st=document.createElement("style");st.textContent=`#popTeleNov{position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;animation:ptnIn .25s ease}
 #popTeleNov .ptn-caja{position:relative;width:min(360px,100%);max-height:96vh;overflow:auto;background:linear-gradient(#2a1745,#160B24);border:2px solid #F5B30188;border-radius:22px;padding:12px 12px 14px;text-align:center;color:#fff;box-shadow:0 18px 50px #000c}
-#popTeleNov .ptn-vid{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:58vh;margin:0 auto}
+#popTeleNov .ptn-vid{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:42vh;margin:0 auto}
 #popTeleNov video{width:100%;height:100%;object-fit:cover;display:block}
 #popTeleNov .ptn-son{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px}
 #popTeleNov .ptn-x{position:absolute;right:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px}
@@ -270,6 +271,7 @@
 #popTeleNov p{margin:0 0 10px;font-size:.92rem;color:#E4D8EB}
 #popTeleNov .ptn-si{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 1.05rem inherit;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 4px 0 #8a0f4b}
 #popTeleNov .ptn-inst{display:block;width:100%;margin-top:8px;border:2px solid #3ddc84;border-radius:14px;padding:11px;font:800 .98rem inherit;background:#123a2a;color:#3ddc84}
+#popTeleNov .ptn-prob{margin:0 0 10px;padding:8px;border:1px solid #F5B30155;border-radius:14px;background:#0003}#popTeleNov .ptn-prob b{display:block;font-size:.88rem;color:#ffe08a;margin-bottom:6px}#popTeleNov .ptn-juegos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#popTeleNov .ptn-juegos button{border:0;border-radius:12px;background:#3a2456;color:#fff;padding:6px 2px;font:800 .7rem inherit;display:flex;flex-direction:column;align-items:center;gap:3px}#popTeleNov .ptn-juegos img{width:42px;height:42px;object-fit:contain}
 #popTeleNov .ptn-no{margin-top:8px;border:0;background:none;color:#cbbfd8;font-size:.9rem;padding:6px}
 @keyframes ptnIn{from{opacity:0}to{opacity:1}}`;
       document.head.appendChild(st);document.body.appendChild(c);
@@ -280,8 +282,29 @@
       c.onclick=e=>{if(e.target===c)cerrar();};
       c.querySelector(".ptn-si").onclick=()=>{cerrar();compartirPantalla();};
       c.querySelector(".ptn-inst").onclick=()=>{cerrar();compartirPantalla("instalar");};
+      c.querySelectorAll("[data-prueba]").forEach(b=>b.onclick=()=>{cerrar();probarJuegoTele(b.dataset.prueba,true);});
     }
   }
+  /* Probar un juego de la tele en el celular (05/12/2026, Gonzalo: el que llega del video de la tele prueba uno ya,
+     contra la máquina en nivel medio, y queda como «partida» con nivel para que vuelva). */
+  const PRUEBA_TELE=[{id:"tutti-frutti",n:"Tutti Frutti",logo:"logo-tutti-frutti.svg"},{id:"palabra-secreta",n:"Palabra Secreta",logo:"logo-palabra-secreta.svg"},{id:"rosco-rioplatense",n:"El Rosco",logo:"logo-rosco-rioplatense.svg"},{id:"ahorcado-rioplatense",n:"Ahorcado",logo:"logo-ahorcado-rioplatense.svg"}];
+  const K_PRUEBA="gya_prueba_tele";
+  function leerPrueba(){try{return JSON.parse(localStorage.getItem(K_PRUEBA)||"null");}catch(e){return null;}}
+  function probarJuegoTele(id,nuevo){const j=PRUEBA_TELE.find(x=>x.id===id);if(!j||!window.Extensiones)return;
+    let pr=leerPrueba();if(nuevo||!pr||pr.id!==id)pr={id,nivel:1};else pr.nivel=(pr.nivel||1)+1;pr.t=Date.now();try{localStorage.setItem(K_PRUEBA,JSON.stringify(pr));}catch(e){}
+    /* Mientras prueba, que no le salte encima el cartel de Google Play (sale en otra visita). */
+    try{sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}
+    Extensiones.abrirJuego(id);
+    /* Tutti Frutti: directo contra la máquina en nivel normal (medio). */
+    if(id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();setTimeout(()=>{const m=document.querySelector('.tf-modos [data-m="normal"]');if(m)m.click();},150);},150);}}
+  /* Al volver: «▶ Seguí tu partida: Rosco · Nivel 2». */
+  function avisoPartidaPrueba(){const pr=leerPrueba();if(!pr||Date.now()-pr.t<20*60000)return;const j=PRUEBA_TELE.find(x=>x.id===pr.id);if(!j)return;
+    let n=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");if(++n>60){clearInterval(t);return;}
+      if(!b||b.offsetParent===null||document.hidden||document.querySelector("#popTeleNov,dialog[open],.capa.ver,#rosaCapa"))return;clearInterval(t);
+      const a=document.createElement("button");a.type="button";a.id="seguiPrueba";a.innerHTML=`<img src="${j.logo}" alt=""><span>▶ Seguí tu partida<br><b>${j.n} · Nivel ${(pr.nivel||1)+1}</b></span><i aria-label="Cerrar">✕</i>`;
+      a.style.cssText="position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;max-width:92vw;padding:8px 14px 8px 8px;border:2px solid #F5B301;border-radius:16px;background:#2a1745;color:#fff;font:700 .9rem system-ui,sans-serif;text-align:left;box-shadow:0 8px 24px #000a";
+      a.querySelector("img").style.cssText="width:44px;height:44px;object-fit:contain";a.querySelector("i").style.cssText="font-style:normal;opacity:.7;margin-left:6px;padding:4px";
+      a.onclick=e=>{a.remove();if(e.target.tagName==="I")return;probarJuegoTele(pr.id,false);};document.body.appendChild(a);setTimeout(()=>a.remove(),20000);},1000);}
   window.Tele={abrir,salir,compartirPantalla,_podio:podioTele};
   if(!esTele&&!esCel&&P.get("tvhost")==="1"&&P.get("avisar"))avisarRuleta(String(P.get("avisar")).toUpperCase());
   if(P.get("trucoSolo")!=="1"&&!esTele&&!esCel){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",prepararBotonCast);else prepararBotonCast();return;}
