@@ -1070,8 +1070,12 @@
       /* Contra la compu, nivel medio: la compu adivina a veces (15% justo, 20% al lado) y también erra algún penal. */
       if(jug[atajaI()].pid==="cpu"){const q=Math.random();if(q<.15)elegidos.gol=zp;else if(q<.35){const v=[col-1,col+1].filter(c=>c>=0&&c<4);elegidos.gol=(arriba?0:4)+v[Math.floor(Math.random()*v.length)];}}
       const zg=elegidos.gol,vecina=(zp<4)===(zg<4)&&Math.abs(zp%4-zg%4)===1,cpuPat=jug[pateaI()].pid==="cpu";
-      let r;const pErra=cpuPat?(esquina?.15:(arriba?.08:0)):(esquina?.2:0);
+      /* 05/12/2026 (Gonzalo: «me pegaron 2 en el palo y una afuera, es mucho»): la persona erra solo 7% al tirar a una
+         esquina (antes 20%) y nunca dos penales seguidos por palo/afuera. */
+      const pj=jug[pateaI()],erroAntes=pj.erroUlt===true;
+      let r;const pErra=cpuPat?(esquina?.15:(arriba?.08:0)):(esquina&&!erroAntes?.07:0);
       if(Math.random()<pErra)r=Math.random()<.5?"palo":"afuera";
+      pj.erroUlt=false;if(r==="palo"||r==="afuera")pj.erroUlt=true;
       else if(zp===zg||(vecina&&Math.random()<.3))r="atajo";else r="gol";
       const t=zc(zp);let dest={...t};
       if(r==="afuera")dest=esquina?{x:col===0?GX-120:GX+GW+120,y:arriba?GY-60:LINEA-50}:{x:t.x,y:GY-110};
