@@ -3359,6 +3359,9 @@
   function iniciarCel(nombreDirecto){
     despierta();
     const raiz=document.createElement("div");raiz.id="teleCel";raiz.className="tl-cel";document.body.appendChild(raiz);
+    /* Sin menú de mantener apretado (búsqueda de Google, copiar…) en los controles. */
+    raiz.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault();});
+    document.addEventListener("selectstart",e=>{if(raiz.contains(e.target)&&!e.target.closest?.("input,textarea"))e.preventDefault();});
     let nombre=limpio(P.get("n")||"",14);try{if(!nombre)nombre=limpio(localStorage.getItem("gya_tele_nombre")||localStorage.getItem("gya_nombre")||"",14);}catch(e){}
     versionTele.mostrar=()=>sinTilde(String(nombre||"").trim())==="GONZALO";
     let ultimo=null,conectado=false,visto=0,hola=null,pantallaPintada="",holaN=0;

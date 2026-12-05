@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Celular como tele, pantalla dividida.** Con «Mis controles» abiertos y el celu de costado: la tele a la izquierda (60%) y los controles a la derecha (40%), así al compartir a la tele se ve el juego y los controles a la vez (body.dividido en tele/pantalla.html). En los controles del celular (#teleCel) no se puede seleccionar texto ni sale el menú de mantener apretado (búsqueda de Google).
+
 - **05/12/2026 — «Yo también juego» de costado, v2.** Se sacó el cuadro 16:9 de 640×360 (quedaba chiquito y apretado por la barra de Chrome). Ahora: al abrir «Mis controles» pasa a pantalla completa (sin barra) y, con el celu horizontal (html.tele-espejo, ?teleespejo=1), los controles ocupan toda la pantalla; en Tiro al blanco y El Sapo van en dos columnas (DISPARAR y botones a la izquierda, panel de apuntar alto a la derecha).
 
 - **05/12/2026 — Link de anuncio `girayadivina.com/?probar=1`.** Abre directo el cartel de la tele con «Probá uno ya en tu celu» (sin bienvenida ni cartel de Google Play, aunque ya lo haya visto hoy). Para usar como link de la publicidad de Instagram del video de la tele (estilo Doña Rosa).

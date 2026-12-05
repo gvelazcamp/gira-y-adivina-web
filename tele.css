@@ -847,3 +847,9 @@ html.tele-espejo [data-tiro-cel]>*,html.tele-espejo [data-sapo-cel]>*{grid-colum
 html.tele-espejo [data-tiro-pad],html.tele-espejo [data-sapo-pad]{grid-column:2!important;grid-row:1 / span 9;height:calc(100dvh - 90px)!important;min-height:160px}
 html.tele-espejo [data-tiro-hold],html.tele-espejo [data-sapo-hold]{font-size:20px!important;padding:14px!important}
 }
+
+/* 05/12/2026 (Gonzalo: al mantener DISPARAR se marcaba texto y salía la búsqueda de Google): en los controles del celular
+   no se puede seleccionar texto ni abrir el menú de mantener apretado (salvo en los cuadros para escribir). */
+#teleCel,#teleCel *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#teleCel input,#teleCel textarea,#teleCel [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#teleCel button,#teleCel [data-tiro-pad],#teleCel [data-sapo-pad]{touch-action:manipulation}
