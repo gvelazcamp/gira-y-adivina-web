@@ -765,7 +765,7 @@
       const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
       let finger=null,holding=null,interval=0;
       pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;pad.setPointerCapture(finger);point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
-      hold.onpointerdown=e=>{if(phase!=="juego"||holding!==null)return;holding=e.pointerId;hold.setPointerCapture(holding);armed=false;p=.3;chargeAt=performance.now();tx(true);meter();interval=setInterval(()=>{p=clamp(.3+(performance.now()-chargeAt)/750,.3,1);tx();meter();},60);};
+      hold.onpointerdown=e=>{if(phase!=="juego"||holding!==null)return;holding=e.pointerId;try{hold.setPointerCapture(holding);}catch(_){}armed=false;p=.3;chargeAt=performance.now();tx(true);meter();interval=setInterval(()=>{p=clamp(.3+(performance.now()-chargeAt)/750,.3,1);tx();meter();},60);};
       const release=(e,fire)=>{if(e.pointerId!==holding)return;holding=null;clearInterval(interval);if(fire&&phase==="juego")shot();else{p=0;tx(true);meter();}};
       hold.onpointerup=e=>release(e,true);hold.onpointercancel=e=>release(e,false);
       const hidden=()=>{if(document.hidden){clearInterval(interval);holding=finger=null;armed=false;p=0;tx(true);meter();}};

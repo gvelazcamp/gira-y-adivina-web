@@ -37,8 +37,12 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
 #volverTV{position:absolute;z-index:2;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));border:2px solid #F5B301;border-radius:12px;background:#241331;color:#F6EFE2;font:900 14px system-ui,sans-serif;padding:10px 14px;box-shadow:0 3px 12px #0009;cursor:pointer}
 body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.controles-abiertos #rotar{display:none}
-body.dividido #panelControles{left:auto;right:0;width:40%;border-left:2px solid #F5B30166}
-body.dividido #volverTV{top:auto;bottom:max(8px,env(safe-area-inset-bottom));font-size:12px;padding:6px 10px;opacity:.85}
+/* 05/12/2026: DISPARAR chico sobre la tele (Tiro al blanco / El Sapo), sin abrir los controles. */
+#miniDisparar{position:fixed;z-index:111;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#ffd84d,#F5B301 60%,#c98a00);color:#160B24;font:900 13px system-ui,sans-serif;box-shadow:0 4px 14px #000a;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#miniDisparar span{display:block;font-size:30px;line-height:1}
+#miniDisparar.carga{transform:scale(.93);box-shadow:0 0 0 6px #F5B30188}
+body.mini-disparar #miniDisparar{display:block}
+body.controles-abiertos #miniDisparar{display:none!important}
 #registro{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:18px;background:#0A0412E8}
 #registro[hidden]{display:none}
 #registroForm{width:min(380px,100%);border:1px solid #F5B30188;border-radius:18px;background:#241331;color:#F6EFE2;padding:24px;font:16px/1.4 system-ui,sans-serif}
@@ -62,6 +66,7 @@ body.dividido #volverTV{top:auto;bottom:max(8px,env(safe-area-inset-bottom));fon
   <button type="button" id="volverTV">📺 Ver TV</button>
 </div>
 <button type="button" id="jugarTambien">🎮 Yo también juego</button>
+<button type="button" id="miniDisparar" aria-label="Disparar"><span>🏹</span>DISPARAR</button>
 <div id="registro" hidden role="dialog" aria-modal="true" aria-labelledby="registroTitulo">
   <form id="registroForm">
     <h2 id="registroTitulo">Yo también juego</h2>
@@ -99,11 +104,7 @@ body.dividido #volverTV{top:auto;bottom:max(8px,env(safe-area-inset-bottom));fon
     const ancho=v?.width||window.innerWidth;
     const alto=v?.height||window.innerHeight;
     if(ancho<=0||alto<=0)return;
-    /* 05/12/2026 (Gonzalo: «no es como la tele de verdad»): con «Mis controles» abiertos y el celu de costado,
-       la tele queda a la izquierda y los controles a la derecha, así en la tele se ve el juego y los controles a la vez. */
-    const dividido=document.body.classList.contains('controles-abiertos')&&ancho>alto;
-    document.body.classList.toggle('dividido',dividido);
-    const anchoUtil=dividido?ancho*0.6:ancho;
+    const anchoUtil=ancho;
     const escala=Math.min(anchoUtil/anchoTV,alto/altoTV);
     const izq=(v?.offsetLeft||0)+(anchoUtil-anchoTV*escala)/2;
     const arriba=(v?.offsetTop||0)+(alto-altoTV*escala)/2;
@@ -203,6 +204,24 @@ body.dividido #volverTV{top:auto;bottom:max(8px,env(safe-area-inset-bottom));fon
     document.body.classList.add('controles-abiertos');ajustar();
     volverTV.focus({preventScroll:true});
   }
+  /* 05/12/2026 (Gonzalo: «una sola pantalla, con los botones necesarios bien ubicados»): en Tiro al blanco y El Sapo
+     el popup de calibrar abre los controles solo; al terminar de calibrar se vuelve a la tele y queda un DISPARAR chico
+     abajo a la derecha. El celular sigue apuntando con los sensores aunque se vea la tele. */
+  const mini=document.getElementById('miniDisparar');let autoAbierto=false;
+  function docCtl(){try{return controlJugador.contentDocument;}catch(_){return null;}}
+  setInterval(()=>{const d=docCtl();if(!d||!jugadorRegistrado)return;
+    const tuto=d.querySelector('[data-tiro-tuto],[data-sapo-tuto]');
+    if(tuto){if(!controlesAbiertos)verControles();autoAbierto=true;}
+    else if(!tuto&&autoAbierto&&controlesAbiertos&&d.querySelector('[data-tiro-hold],[data-sapo-hold]')){autoAbierto=false;verTV();}
+    const h=d.querySelector('[data-tiro-hold],[data-sapo-hold]');
+    document.body.classList.toggle('mini-disparar',!!h&&h.style.display!=='none'&&!tuto);
+  },300);
+  const enviarHold=tipo=>{const h=docCtl()?.querySelector('[data-tiro-hold],[data-sapo-hold]');if(!h)return;
+    const W=controlJugador.contentWindow;try{h.dispatchEvent(new W.PointerEvent(tipo,{pointerId:77,bubbles:true,pointerType:'touch',isPrimary:true}));}catch(_){}};
+  mini.addEventListener('pointerdown',e=>{e.preventDefault();mini.classList.add('carga');enviarHold('pointerdown');});
+  mini.addEventListener('pointerup',e=>{e.preventDefault();mini.classList.remove('carga');enviarHold('pointerup');});
+  mini.addEventListener('pointercancel',()=>{mini.classList.remove('carga');enviarHold('pointercancel');});
+  mini.addEventListener('contextmenu',e=>e.preventDefault());
   function iniciarJugador(nombre){
     const codigo=codigoTV();
     if(!codigo){avisoJugador('Esperá a que aparezca el código de sala en la TV.');return;}
