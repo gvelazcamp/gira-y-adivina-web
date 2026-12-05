@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — sw.js: espera a la red 4 s (antes 2 s).** Con datos móviles el celular-tele (y su iframe de controles) abría seguido la copia vieja de index.html, con CSS/JS viejos (a Gonzalo no le llegaba el arreglo de Penales sin deslizar). v174.
+
 - **05/12/2026 — Penales desde el celu de costado sin deslizar.** Equipos en una fila de 4 con fotos chicas, botones compactos y el arco ajustado al alto de la pantalla (tele.css, html.tele-espejo).
 
 - **05/12/2026 — Penales para todos (v173).** Junto con Tiro al blanco y El Sapo. Siguen en prueba (solo Vale/Gonzalo) Reloj Mental y Atrapá el Barril.
