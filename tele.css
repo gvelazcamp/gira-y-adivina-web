@@ -879,3 +879,17 @@ html.tele-espejo .tl-cel-menu .tl-cel-tarjeta img{width:auto;height:clamp(18px,9
 html.tele-espejo .tl-cel-menu .tl-cel-tarjeta b{font-size:clamp(9px,2.6dvh,13px);line-height:1.05}
 html.tele-espejo .tl-cel-menu .tl-cel-tarjeta small{font-size:clamp(7px,2dvh,10px);line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* Penales desde el celu de costado (05/12/2026, Gonzalo: «que entre sin scroll»): equipos en una fila de 4, botones
+   compactos y el arco ajustado al alto de la pantalla. */
+@media (orientation:landscape) and (max-height:560px){
+html.tele-espejo [data-pen-cel]{gap:4px;padding:6px 10px}
+html.tele-espejo [data-pen-cel] h2{font-size:16px;margin:0}
+html.tele-espejo [data-pen-cel] p{font-size:12px;margin:0}
+html.tele-espejo [data-pen-cel] div:has(>[data-pen-pj]){grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+html.tele-espejo [data-pen-pj]{padding:3px!important;font-size:11px!important;line-height:1.15}
+html.tele-espejo [data-pen-pj] img{height:clamp(40px,26dvh,130px)!important;width:auto!important;max-width:48%;object-fit:contain}
+html.tele-espejo [data-pen-cel] .tl-boton{padding:6px 10px!important;font-size:14px!important;min-height:0}
+html.tele-espejo [data-pen-cel] div:has(>[data-pen-z]){aspect-ratio:auto!important;height:calc(100dvh - 145px)!important;max-width:calc((100dvh - 145px)*2.2);margin:0 auto;width:100%}
+html.tele-espejo [data-pen-z]{font-size:18px!important}
+}
