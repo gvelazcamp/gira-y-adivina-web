@@ -243,11 +243,12 @@
     const hoy=String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000));
     /* Gonzalo (02/12/2026, prueba): a él le sale cada vez que entra, para revisarlo. Sacar cuando lo pida. */
     const siempre=typeof esGonzalo==="function"&&esGonzalo();
-    try{if(!siempre&&localStorage.getItem("gya_popup_tele_dia")===hoy)return;}catch(e){return;}
+    const probar=P.get("probar")==="1";
+    try{if(!siempre&&!probar&&localStorage.getItem("gya_popup_tele_dia")===hoy)return;}catch(e){return;}
     let n=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");
       if(++n>120){clearInterval(t);return;}
       if(!b||b.offsetParent===null||document.hidden||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa"))return;
-      clearInterval(t);mostrar();},1000);
+      clearInterval(t);mostrar();},probar?300:1000);
     function mostrar(){
       try{localStorage.setItem("gya_popup_tele_dia",hoy);}catch(e){}
       const c=document.createElement("div");c.id="popTeleNov";

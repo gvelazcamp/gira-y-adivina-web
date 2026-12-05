@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Link de anuncio `girayadivina.com/?probar=1`.** Abre directo el cartel de la tele con «Probá uno ya en tu celu» (sin bienvenida ni cartel de Google Play, aunque ya lo haya visto hoy). Para usar como link de la publicidad de Instagram del video de la tele (estilo Doña Rosa).
+
 - **05/12/2026 — Popup de la tele: «Probá uno ya en tu celu».** Debajo del video, 4 juegos (Tutti Frutti contra la máquina en nivel normal, Palabra Secreta, El Rosco, Ahorcado) que se abren al toque (`probarJuegoTele` en tele.js). Queda guardado en `gya_prueba_tele` {id,nivel}; al volver (más de 20 min después) sale «▶ Seguí tu partida: Juego · Nivel N». Los que llegan de Instagram/Facebook no ven el cartel de Google Play.
 
 - **05/12/2026 — Instagram ya no manda a Doña Rosa.** El que llegaba desde Instagram/Facebook (navegador interno, fbclid, utm) era redirigido a rosa.html (campaña del 08/11) aunque viniera del video de la tele → 134 visitas, 2 registros. Ahora solo va a Doña Rosa con ?rosa=1 o ?cap=N; el resto entra al juego (con el popup del video de la tele).
