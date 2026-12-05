@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Mira: joystick con el dedo y eje de arriba/abajo corregido (v161).** En el celular-tele, abajo a la izquierda hay un joystick redondo (#miniJoy) que mueve la mira (window.gyaTiroNudge en Tiro y Sapo) además de los sensores. En tiroGiro el eje de arriba/abajo es el horizontal perpendicular a la gravedad y a -Z (sirve parado o de costado); antes el eje X del celu de costado quedaba casi vertical y mezclaba los giros (Gonzalo: izquierda/derecha no andaba).
+
 - **05/12/2026 — Botón de versión que actualiza + sensibilidad de la mira.** El cartelito «vN» (solo Gonzalo) ahora es un botón: busca la última versión; si hay nueva borra la caché gya-cache y recarga todo (también tele/pantalla.html), si no dice «es la última». Sensibilidad de Tiro/Sapo de 1 a 10 (5 = la de antes, ×1,3 por punto; `gya_tiro_sens`), con − / + en los controles y al lado del DISPARAR en el celular-tele (#miniSens).
 
 - **05/12/2026 — Celular como tele: calibrar mirando la tele.** En Tiro/Sapo, después de tocar «Calibrar» (paso 2 del popup), se muestra la tele con la diana del medio y un botón grande «🎯 ¡Listo, calibrar!» (#miniCalibrar); al tocarlo calibra y entra directo al juego (toca solo «Jugar»).

@@ -46,6 +46,12 @@ body.mini-disparar #miniDisparar{display:block}
 #miniSens button{width:34px;height:34px;border-radius:10px;border:0;background:#3a2456;color:#fff;font:900 20px system-ui}
 #miniSens b{min-width:22px;text-align:center;color:#F5B301;font-size:20px}
 body.mini-disparar #miniSens,body.mini-calibrar #miniSens{display:flex}
+#miniJoy{position:fixed;z-index:111;left:max(14px,env(safe-area-inset-left));bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));width:118px;height:118px;border-radius:50%;border:3px solid #ffffffaa;background:radial-gradient(circle,#ffffff22,#160B2499 70%);display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#miniJoy::before,#miniJoy::after{content:'';position:absolute;left:50%;top:50%;background:#ffffff55;transform:translate(-50%,-50%)}
+#miniJoy::before{width:70%;height:2px}#miniJoy::after{width:2px;height:70%}
+#miniJoy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#F5B301;border:3px solid #fff;box-shadow:0 3px 10px #000a}
+body.mini-disparar #miniJoy{display:block}
+body.controles-abiertos #miniJoy{display:none!important}
 body.controles-abiertos #miniSens{display:none!important}
 body.mini-calibrar #miniSens{right:auto;left:max(12px,env(safe-area-inset-left))}
 #miniCalibrar{position:fixed;z-index:111;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;padding:12px 22px;border:3px solid #fff;border-radius:18px;background:#F5B301;color:#160B24;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px #000b;text-align:center}
@@ -77,6 +83,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
 </div>
 <button type="button" id="jugarTambien">🎮 Yo también juego</button>
 <button type="button" id="miniCalibrar">🎯 Apuntá a la diana del medio y tocá acá<br><b>¡Listo, calibrar!</b></button>
+<div id="miniJoy" aria-label="Mover la mira con el dedo"><i></i></div>
 <div id="miniSens"><span>🎚️</span><button type="button" data-d="-1">−</button><b>5</b><button type="button" data-d="1">+</button></div>
 <button type="button" id="miniDisparar" aria-label="Disparar"><span>🏹</span>DISPARAR</button>
 <div id="registro" hidden role="dialog" aria-modal="true" aria-labelledby="registroTitulo">
@@ -222,6 +229,15 @@ body.controles-abiertos #miniDisparar{display:none!important}
   const mini=document.getElementById('miniDisparar');let autoAbierto=false;
   const miniCal=document.getElementById('miniCalibrar');let calibrando=false;
   /* Sensibilidad de la mira (1 a 10) al lado de DISPARAR: cambia la del control del jugador (mismo celular). */
+  /* Joystick para mover la mira con el dedo (05/12/2026, Gonzalo): se suma a los sensores. Cuanto más lejos del
+     centro, más rápido se mueve la mira. */
+  const joy=document.getElementById('miniJoy'),bola=joy.querySelector('i');let joyId=null,jx=0,jy=0,joyT=0;
+  const joyMover=e=>{const r=joy.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m;}jx=dx/R;jy=dy/R;bola.style.transform='translate('+dx+'px,'+dy+'px)';};
+  joy.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;try{joy.setPointerCapture(joyId);}catch(_){}joyMover(e);
+    clearInterval(joyT);joyT=setInterval(()=>{let N=null;try{N=controlJugador.contentWindow.gyaTiroNudge;}catch(_){}if(N&&(jx||jy)){const v=Math.hypot(jx,jy),k=.004+.022*v*v;N(jx*k,jy*k);}},30);});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMover(e);});
+  const joySoltar=e=>{if(e.pointerId!==joyId)return;joyId=null;jx=jy=0;clearInterval(joyT);bola.style.transform='';};
+  joy.addEventListener('pointerup',joySoltar);joy.addEventListener('pointercancel',joySoltar);joy.addEventListener('contextmenu',e=>e.preventDefault());
   const miniSens=document.getElementById('miniSens');
   const sensCtl=()=>{try{return controlJugador.contentWindow.gyaTiroSens;}catch(_){return null;}};
   miniSens.addEventListener('click',e=>{const b=e.target.closest('[data-d]');const S=sensCtl();if(!b||!S)return;miniSens.querySelector('b').textContent=S.set(S.get()+(+b.dataset.d));});
