@@ -83,7 +83,7 @@ const PalabraSecreta=(()=>{
   function tiempoAgotado(){
     if(!conReloj()||partida.terminada||animando)return;
     partida.intentos.push({palabra:"",colores:Array(L()).fill("ausente"),tiempo:true});borrador="";cursor=null;
-    partida.gano=false;partida.terminada=partida.intentos.length>=partida.max;if(partida.terminada&&!duelo)window.GYAAds?.complete("palabra-secreta",partida);
+    partida.gano=false;partida.terminada=partida.intentos.length>=partida.max;if(partida.terminada&&!duelo)anuncioFinPalabra();
     if(partida.terminada){datos.jugadas++;datos.racha=0;}
     guardar();if(typeof bip==="function")bip(300,.12);try{if(typeof vibrar==="function")vibrar([60,40,60]);}catch(e){}
     tablero();mensaje(partida.terminada?"⏱ ¡Se acabó el tiempo!":"⏱ ¡Se acabó el tiempo! Perdiste ese intento.");
@@ -275,6 +275,47 @@ const PalabraSecreta=(()=>{
     comp.textContent=especial.tipo==="dia"?"📲 Compartir la del día":"🤝 Desafiá a otro amigo";comp.onclick=()=>compartirTexto(especial.tipo==="dia"?textoDia():textoReto());c.appendChild(comp);
     const volver=document.createElement("button");volver.type="button";volver.innerHTML=ico("extra")+"Volver a mi nivel "+datos.nivel;volver.onclick=salirEspecial;c.appendChild(volver);
   }
+  /* Prueba privada de un anuncio recompensado: rayitos ficticios, no toca Fichas ni meta. */
+  const pruebaRayoClave="gya_prueba_rayo_gonzalo_20261205_v1",pruebaRayoPartidas=new WeakMap();
+  function pruebaRayoPermitida(){
+    try{return typeof esGonzalo==="function"&&esGonzalo()&&!!window.GYAAdsNativeProvider&&!!window.GYAAds&&
+      window.top===window&&!window.GyaTV?.activo("ext")&&!window.GyaTV?.activo("ruleta")&&!document.documentElement.classList.contains("tele-modo")&&
+      !/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(navigator.userAgent)&&!duelo&&!especial&&!colaborativo;}catch(_){return false;}
+  }
+  function anuncioFinPalabra(){
+    if(pruebaRayoPermitida()&&!partida.gano){
+      try{if(localStorage.getItem(pruebaRayoClave)!=="ok"){
+        if(!pruebaRayoPartidas.has(partida))pruebaRayoPartidas.set(partida,{n:2,busy:false,msg:"Perdiste un rayo ficticio. Mirá un anuncio de prueba para recuperarlo."});
+        return; // No intersticial simultáneo con esta prueba voluntaria.
+      }}catch(_){}
+    }
+    window.GYAAds?.complete("palabra-secreta",partida);
+  }
+  function pintarPruebaRayo(c){
+    if(!pruebaRayoPermitida()||partida.gano)return;
+    const actual=partida,t=pruebaRayoPartidas.get(actual);if(!t)return;
+    const panel=document.createElement("div");panel.style.cssText="background:#392d19;border:1px solid #e5ba42;border-radius:12px;padding:9px;margin:8px 0;color:#ffe36b;text-align:center";
+    const titulo=document.createElement("strong");titulo.textContent="Prueba Gonzalo · rayos ficticios";
+    const saldo=document.createElement("div");saldo.style.cssText="font-size:22px;font-weight:800;margin:5px";
+    const mensaje=document.createElement("div");mensaje.style.cssText="font-size:12px;margin:5px 0";
+    mensaje.setAttribute("aria-live","polite");
+    const b=document.createElement("button");b.type="button";b.style.cssText="width:100%;background:#ffdc53;color:#302200;border-radius:9px;padding:10px;font-weight:800";
+    function pintar(){saldo.textContent="⚡".repeat(t.n)+" · "+t.n+"/3";mensaje.textContent=t.msg;b.hidden=t.n===3;b.disabled=t.busy;b.textContent=t.busy?"Solicitando anuncio…":"▶ Ver anuncio de prueba y recuperar 1 rayo";}
+    b.onclick=async()=>{
+      if(t.busy||t.n!==2||partida!==actual||!pruebaRayoPermitida())return;
+      if(!window.GYAAds.ready()){t.msg="Android no conectó el puente. Rayos: 2/3.";pintar();return;}
+      t.busy=true;t.msg="Esperando confirmación de AdMob…";pintar();
+      try{
+        const ok=await window.GYAAds.reward();
+        if(ok===true&&pruebaRayoPermitida()&&partida===actual){
+          t.n=3;t.msg="✅ AdMob confirmó la recompensa. Recuperaste 1 rayo: 2 → 3.";
+          try{localStorage.setItem(pruebaRayoClave,"ok");}catch(_){}
+        }else{t.msg="No hubo recompensa confirmada. Conservás 2/3 rayos ficticios.";}
+      }catch(_){t.msg="No se confirmó la recompensa. Conservás 2/3 rayos ficticios.";}
+      finally{t.busy=false;pintar();if(raiz&&partida===actual&&!panel.isConnected)final();}
+    };
+    panel.append(titulo,saldo,mensaje,b);pintar();c.appendChild(panel);
+  }
   function final(){
     const f=raiz.querySelector("#psFinal");
     f.replaceChildren();f.hidden=!partida.terminada;
@@ -310,6 +351,7 @@ const PalabraSecreta=(()=>{
     vista.querySelectorAll(".ps-fila").forEach(fila=>{fila.style.gap="3px";fila.querySelectorAll(".ps-celda").forEach(celda=>{celda.classList.remove("ps-tocable","ps-cursor");celda.onclick=null;celda.style.fontSize="clamp(.7rem,2.7vw,1.05rem)";});});
     c.appendChild(vista);
     if(especial){finalEspecial(c,p,ocultar);return;}
+    pintarPruebaRayo(c);
     fotoParaCompartir();
     const cerrar=document.createElement("button");cerrar.type="button";cerrar.className="ps-final-x";cerrar.setAttribute("aria-label","Ver el tablero");cerrar.textContent="✕";cerrar.onclick=ocultar;c.appendChild(cerrar);
     const compartir=document.createElement("button");compartir.type="button";compartir.className="ps-foto-compartir";compartir.textContent="📲 Compartir foto";compartir.onclick=compartirWhatsApp;c.appendChild(compartir);
@@ -354,7 +396,7 @@ const PalabraSecreta=(()=>{
   let validando=false;
   function enviar(ya){if(colaborativo&&ya!=="equipo"&&ya!=="equipo-validado"){if(puedoEscribir())accionColaborativa("enviar");return;}if(!raiz||partida.terminada||animando||validando)return;if(borrador.length!==L()||/\s/.test(borrador)){mensaje("Escribí "+NUM[L()]+" letras.");return;}try{window.DonaRosa&&DonaRosa.jugoPalabra&&DonaRosa.jugoPalabra();}catch(e){}
     if(L()>5&&ya!==true&&ya!=="equipo-validado"){const w=borrador,sesion=colaborativo,validada=partida;validando=true;mensaje("Buscando en el diccionario…");valeLarga(w).then(ok=>{if(!raiz||partida!==validada||colaborativo!==sesion)return;validando=false;if(borrador!==w)return;if(!ok){mensaje("Esa palabra no está en el diccionario.");if(colaborativo)publicarEquipo("Esa palabra no está en el diccionario.");return;}mensaje("");enviar(colaborativo?"equipo-validado":true);if(colaborativo)publicarEquipo(raiz.querySelector("#psMensaje").textContent);});return;}
-    if(L()===5&&!PALABRA_VALIDAS.has(borrador)&&!PALABRA_SECRETAS.includes(borrador)){mensaje("Esa palabra no está en el diccionario.");return;}if(!duelo&&partida.repeticiones&&partida.intentos.length>0&&partida.intentos.length<partida.repeticiones&&borrador!==partida.intentos[0].palabra){mensaje(`Tenés que repetir ${partida.intentos[0].palabra} ${partida.repeticiones-partida.intentos.length} ${partida.repeticiones-partida.intentos.length===1?"vez":"veces"} más.`);return;}/* Cada palabra gasta 1 ficha al primer intento; los duelos, la del día y los desafíos no gastan. */if(!duelo&&!especial&&!partida.cobrada){const actual=partida,equipo=colaborativo,palabra=borrador;if(window.Fichas&&!Fichas.usar("palabra-secreta",()=>{if(raiz&&partida===actual&&colaborativo===equipo&&borrador===palabra)enviar(equipo?"equipo":undefined);})){if(equipo)mensaje("Se necesita una ficha de quien creó la sala para enviar la palabra.");return;}partida.cobrada=true;guardar();}const colores=evaluar(borrador,partida.objetivo);const jugada={palabra:borrador,colores};partida.intentos.push(jugada);borrador="";cursor=null;partida.gano=jugada.palabra===partida.objetivo;partida.terminada=partida.gano||partida.intentos.length>=partida.max;if(partida.terminada&&!duelo)window.GYAAds?.complete("palabra-secreta",partida);if(partida.terminada&&especial&&especial.tipo==="dia"&&partida.gano){/* La del día cuenta para la racha (no para el nivel). */const hoy=indiceDia();datos.racha=datos.ultimoGanado===hoy?datos.racha:datos.ultimoGanado===hoy-1?datos.racha+1:1;datos.mejorRacha=Math.max(datos.mejorRacha,datos.racha);datos.ultimoGanado=hoy;}if(partida.terminada&&!duelo&&!especial){datos.jugadas++;if(partida.gano){datos.ganadas++;datos.distribucion[partida.intentos.length-1]=(datos.distribucion[partida.intentos.length-1]||0)+1;const hoy=indiceDia();datos.racha=datos.ultimoGanado===hoy?datos.racha:datos.ultimoGanado===hoy-1?datos.racha+1:1;datos.mejorRacha=Math.max(datos.mejorRacha,datos.racha);datos.ultimoGanado=hoy;datos.nivel=partida.nivel+1;if(typeof objSumar==="function")objSumar("palabraDiaria",1);if(typeof logroDesbloquear==="function"){logroDesbloquear("palabraPrimera");if(partida.intentos.length<=2)logroDesbloquear("palabraRapida");if(datos.racha>=7)logroDesbloquear("palabraRacha");}}else datos.racha=0;}if(!duelo)guardar();if(typeof bip==="function")bip(partida.gano?900:500,.09);mensaje("");tablero();if(colaborativo){colaborativo.revision++;publicarEquipo("");}if(partida.terminada&&micActivo)pararMicrofono();if(duelo)progresoDuelo();const ultima=raiz.querySelectorAll(".ps-fila")[partida.intentos.length-1];if(!matchMedia("(prefers-reduced-motion: reduce)").matches){animando=true;ultima.querySelectorAll(".ps-celda").forEach((c,i)=>{c.style.animationDelay=i*.12+"s";c.classList.add("voltear");});const t=++token;setTimeout(()=>{if(t===token)animando=false;},850);}try{if(typeof vibrar==="function")vibrar(20);}catch(e){}}
+    if(L()===5&&!PALABRA_VALIDAS.has(borrador)&&!PALABRA_SECRETAS.includes(borrador)){mensaje("Esa palabra no está en el diccionario.");return;}if(!duelo&&partida.repeticiones&&partida.intentos.length>0&&partida.intentos.length<partida.repeticiones&&borrador!==partida.intentos[0].palabra){mensaje(`Tenés que repetir ${partida.intentos[0].palabra} ${partida.repeticiones-partida.intentos.length} ${partida.repeticiones-partida.intentos.length===1?"vez":"veces"} más.`);return;}/* Cada palabra gasta 1 ficha al primer intento; los duelos, la del día y los desafíos no gastan. */if(!duelo&&!especial&&!partida.cobrada){const actual=partida,equipo=colaborativo,palabra=borrador;if(window.Fichas&&!Fichas.usar("palabra-secreta",()=>{if(raiz&&partida===actual&&colaborativo===equipo&&borrador===palabra)enviar(equipo?"equipo":undefined);})){if(equipo)mensaje("Se necesita una ficha de quien creó la sala para enviar la palabra.");return;}partida.cobrada=true;guardar();}const colores=evaluar(borrador,partida.objetivo);const jugada={palabra:borrador,colores};partida.intentos.push(jugada);borrador="";cursor=null;partida.gano=jugada.palabra===partida.objetivo;partida.terminada=partida.gano||partida.intentos.length>=partida.max;if(partida.terminada&&!duelo)anuncioFinPalabra();if(partida.terminada&&especial&&especial.tipo==="dia"&&partida.gano){/* La del día cuenta para la racha (no para el nivel). */const hoy=indiceDia();datos.racha=datos.ultimoGanado===hoy?datos.racha:datos.ultimoGanado===hoy-1?datos.racha+1:1;datos.mejorRacha=Math.max(datos.mejorRacha,datos.racha);datos.ultimoGanado=hoy;}if(partida.terminada&&!duelo&&!especial){datos.jugadas++;if(partida.gano){datos.ganadas++;datos.distribucion[partida.intentos.length-1]=(datos.distribucion[partida.intentos.length-1]||0)+1;const hoy=indiceDia();datos.racha=datos.ultimoGanado===hoy?datos.racha:datos.ultimoGanado===hoy-1?datos.racha+1:1;datos.mejorRacha=Math.max(datos.mejorRacha,datos.racha);datos.ultimoGanado=hoy;datos.nivel=partida.nivel+1;if(typeof objSumar==="function")objSumar("palabraDiaria",1);if(typeof logroDesbloquear==="function"){logroDesbloquear("palabraPrimera");if(partida.intentos.length<=2)logroDesbloquear("palabraRapida");if(datos.racha>=7)logroDesbloquear("palabraRacha");}}else datos.racha=0;}if(!duelo)guardar();if(typeof bip==="function")bip(partida.gano?900:500,.09);mensaje("");tablero();if(colaborativo){colaborativo.revision++;publicarEquipo("");}if(partida.terminada&&micActivo)pararMicrofono();if(duelo)progresoDuelo();const ultima=raiz.querySelectorAll(".ps-fila")[partida.intentos.length-1];if(!matchMedia("(prefers-reduced-motion: reduce)").matches){animando=true;ultima.querySelectorAll(".ps-celda").forEach((c,i)=>{c.style.animationDelay=i*.12+"s";c.classList.add("voltear");});const t=++token;setTimeout(()=>{if(t===token)animando=false;},850);}try{if(typeof vibrar==="function")vibrar(20);}catch(e){}}
   function textoCompartir(){/* Sin revelar la palabra: WhatsApp muestra la tarjeta del juego. */return`🟩 Palabra Secreta ${duelo?"duelo":"nivel "+partida.nivel}: ${partida.gano?"la saqué en "+partida.intentos.length+"/"+partida.max+" ✅":"no la saqué ❌"}`;}
   async function compartirResultado(){const txt=textoCompartir()+"\n¿Me ganás? 👉 "+linkJuego();try{await navigator.clipboard.writeText(txt);mensaje("Resultado copiado. ¡Compartilo!");}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();mensaje(ok?"Resultado copiado. ¡Compartilo!":"No se pudo copiar el resultado.");}}
   /* Link corto (ps.html): WhatsApp muestra una tarjeta chica de Palabra Secreta y abre el juego directo. */
