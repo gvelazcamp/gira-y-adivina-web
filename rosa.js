@@ -440,6 +440,8 @@
     setTimeout(()=>{const p=pasos();if(p.llego&&tienePerfil()&&p.nombre!==perfil.nombre)subir(p);},4000);
     if(!fuente||location.search.indexOf("norosa")>=0)return;
     /* Normalmente el que viene del anuncio ya pasó por rosa.html (redirección al principio de index.html); esto queda por las dudas. */
+    /* 05/12/2026: dentro del juego solo se abre con el link ?rosa=1 (Instagram ya no cae en Doña Rosa, ver index.html). */
+    if(fuente!=="link")return;
     const visto=ls.get(K_VISTO);if(visto&&fuente!=="link")return;
     mostrar();
   }
