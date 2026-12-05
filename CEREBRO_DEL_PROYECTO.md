@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Arreglo: la mira quedaba congelada después de usar las flechas (v164).** La pausa del sensor comparaba performance.now() de la página del celular-tele con el del control (iframe), que arrancan en momentos distintos: la diferencia daba negativa y el sensor quedaba en pausa para siempre. Ahora ambos usan Date.now().
+
 - **05/12/2026 — Mira para celulares sin giroscopio (v163).** El diagnóstico 🔧 en el Redmi de Gonzalo dio «sin datos del sensor»: no llega rotationRate (sin giroscopio), arriba/abajo salía del acelerómetro (bien) y los costados de la brújula (saltaba: «va y vuelve»). Ahora, si no hay giroscopio, Tiro y Sapo apuntan inclinando (tiroInclina): a los costados como un volante (35° = ancho de la tele) y arriba/abajo levantando la punta, todo con la gravedad; las flechas suman un corrimiento. Probado el cálculo parado y acostado.
 
 - **05/12/2026 — Flechas en vez de joystick + diagnóstico del sensor (v162).** El joystick se iba para todos lados: ahora 4 flechas (#miniFlechas), mantener = la mira va a velocidad pareja para ese lado y el sensor queda en pausa (window.gyaDedo). Botón 🔧 arriba a la izquierda en el celular-tele: muestra en vivo giro a/b/g, gravedad, eje «arriba», horiz/vert y ángulo de pantalla (window.gyaTiroDiag) para encontrar por qué izquierda/derecha no anda con el celu acostado.

@@ -237,7 +237,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
      flecha y la mira va para ese lado a velocidad pareja; mientras tanto el sensor no la mueve. */
   let flT=0,fdx=0,fdy=0;const flechas=document.getElementById('miniFlechas');
   flechas.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();[fdx,fdy]=b.dataset.f.split(',').map(Number);b.classList.add('on');
-    clearInterval(flT);let t0=performance.now();flT=setInterval(()=>{let W=null;try{W=controlJugador.contentWindow;}catch(_){}if(!W||!W.gyaTiroNudge)return;W.gyaDedo=performance.now();const vel=performance.now()-t0>600?.012:.006;W.gyaTiroNudge(fdx*vel,fdy*vel);},30);});
+    clearInterval(flT);let t0=performance.now();flT=setInterval(()=>{let W=null;try{W=controlJugador.contentWindow;}catch(_){}if(!W||!W.gyaTiroNudge)return;W.gyaDedo=Date.now();const vel=performance.now()-t0>600?.012:.006;W.gyaTiroNudge(fdx*vel,fdy*vel);},30);});
   const flSoltar=()=>{clearInterval(flT);fdx=fdy=0;flechas.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));};
   flechas.addEventListener('pointerup',flSoltar);flechas.addEventListener('pointercancel',flSoltar);flechas.addEventListener('pointerleave',flSoltar);flechas.addEventListener('contextmenu',e=>e.preventDefault());
   /* 🔧 Diagnóstico del sensor: muestra lo que mide el celular para encontrar por qué izquierda/derecha no anda. */
