@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Celular como tele: calibrar mirando la tele.** En Tiro/Sapo, después de tocar «Calibrar» (paso 2 del popup), se muestra la tele con la diana del medio y un botón grande «🎯 ¡Listo, calibrar!» (#miniCalibrar); al tocarlo calibra y entra directo al juego (toca solo «Jugar»).
+
 - **05/12/2026 — Menú «¿A qué juegan?» del celu de costado sin deslizar.** Con «Yo también juego» (tele-espejo, horizontal) los 22 juegos entran en una pantalla: 6 columnas que llenan el alto, sin el subtítulo ni la lista de jugadores.
 
 - **05/12/2026 — Tele desde el celu: menú igual a la tele, revancha y mira sin traba arriba.** Controles de costado (tele-espejo): cajas centradas y a lo ancho; «¿A qué juegan?» en 5 columnas como la tele; dos columnas solo cuando hay panel de apuntar. «Jugar otra vez» ya no se ignora: abre los controles solos (revancha en El Sapo/Tiro/Penales). Mira de Tiro/Sapo: el «arriba» sale de la gravedad (accelerationIncludingGravity filtrada) en vez de beta/gamma, que se trababa al apuntar alto.
