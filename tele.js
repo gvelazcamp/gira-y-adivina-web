@@ -299,8 +299,9 @@
     if(id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();setTimeout(()=>{const m=document.querySelector('.tf-modos [data-m="normal"]');if(m)m.click();},150);},150);}}
   /* Al volver: «▶ Seguí tu partida: Rosco · Nivel 2». */
   function avisoPartidaPrueba(){const pr=leerPrueba();if(!pr||Date.now()-pr.t<20*60000)return;const j=PRUEBA_TELE.find(x=>x.id===pr.id);if(!j)return;
-    let n=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");if(++n>60){clearInterval(t);return;}
-      if(!b||b.offsetParent===null||document.hidden||document.querySelector("#popTeleNov,dialog[open],.capa.ver,#rosaCapa"))return;clearInterval(t);
+    /* Espera a que pasen los carteles de inicio (bienvenida, tele) y que la pantalla quede libre 3 s seguidos. */
+    let n=0,libre=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");if(++n>60){clearInterval(t);return;}
+      if(!b||b.offsetParent===null||document.hidden||document.querySelector("#popTeleNov,dialog[open],.capa.ver,#rosaCapa,#capaPlayWeb.ver")){libre=0;return;}if(++libre<3)return;clearInterval(t);
       const a=document.createElement("button");a.type="button";a.id="seguiPrueba";a.innerHTML=`<img src="${j.logo}" alt=""><span>▶ Seguí tu partida<br><b>${j.n} · Nivel ${(pr.nivel||1)+1}</b></span><i aria-label="Cerrar">✕</i>`;
       a.style.cssText="position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;max-width:92vw;padding:8px 14px 8px 8px;border:2px solid #F5B301;border-radius:16px;background:#2a1745;color:#fff;font:700 .9rem system-ui,sans-serif;text-align:left;box-shadow:0 8px 24px #000a";
       a.querySelector("img").style.cssText="width:44px;height:44px;object-fit:contain";a.querySelector("i").style.cssText="font-style:normal;opacity:.7;margin-left:6px;padding:4px";
