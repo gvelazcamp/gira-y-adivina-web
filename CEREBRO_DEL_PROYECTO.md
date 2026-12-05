@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — El Sapo: más recorrido de la mira por inclinación (v179).** Con el celu todo a la izquierda llegaba al 30%: en El Sapo el movimiento a los costados se multiplica ×1,7 y arriba/abajo ×1,3.
+
 - **05/12/2026 — El Sapo: la mira con el sensor arranca aunque no haya llegado la orientación al empezar (v178).** Sin calibración, `cal` podía quedar vacío y la mira no se movía («sin datos del sensor»). Ahora el centro es la posición actual; si los sensores no se activaron al empezar, se reintenta en el primer turno. El 🔧 también muestra datos en El Sapo.
 
 - **05/12/2026 — Tutti Frutti en la tele: rivales con nombres al azar (v177).** Como «Jugar online» del celular (NOMBRES_ONLINE), en vez de «🤖 Compu …».
