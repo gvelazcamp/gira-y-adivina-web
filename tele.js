@@ -602,7 +602,8 @@
      levantando o bajando la punta. Todo sale de la gravedad, que es estable. 35° de volante = ancho de la tele. */
   const tiroInclina=(g,g0)=>{const n=v=>Math.hypot(v.x,v.y,v.z)||1,a=Math.atan2(g.x,g.y),a0=Math.atan2(g0.x,g0.y),d=((a-a0)*180/Math.PI+540)%360-180;
     const e=Math.asin(Math.max(-1,Math.min(1,g.z/n(g))))*180/Math.PI,e0=Math.asin(Math.max(-1,Math.min(1,g0.z/n(g0))))*180/Math.PI,f=tiroSensF();
-    return{x:.5-d*f/35,y:.5+(e-e0)*f/30};};
+    /* 05/12/2026 (Gonzalo: «hago derecha y va a izquierda»): se da vuelta el sentido de los costados. */
+    return{x:.5+d*f/35,y:.5+(e-e0)*f/30};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
@@ -791,7 +792,7 @@
       raiz.querySelector("[data-tiro-cal]").onclick=()=>{if(enabled&&!lastOri){status("Todavía no llegan datos del giroscopio. Probá el control táctil.");return;}cal=lastOri;x=y=.5;vx=null;p=0;armed=false;tx(true);meter();status("Mira centrada. Mové el celular suavemente para apuntar.");};
       const pad=raiz.querySelector("[data-tiro-pad]"),hold=raiz.querySelector("[data-tiro-hold]");
       /* Mover la mira con el dedo desde el celular-tele (joystick de tele/pantalla.html). */
-      window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-1,1);off.y=clamp(off.y+dy,-1,1);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
+      window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-.3,.3);off.y=clamp(off.y+dy,-.3,.3);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
       const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
       let finger=null,holding=null,interval=0;
       pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;pad.setPointerCapture(finger);point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
@@ -991,7 +992,7 @@
         const go=raiz.querySelector("[data-sapo-go]");if(go)go.onclick=()=>enviar("sapo_go",{token});
         const mn=raiz.querySelector("[data-sapo-menu]");if(mn)mn.onclick=()=>{parar();enviar("menu");};
         const pad=raiz.querySelector("[data-sapo-pad]"),hold=raiz.querySelector("[data-sapo-hold]");
-        window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-1,1);off.y=clamp(off.y+dy,-1,1);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
+        window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-.3,.3);off.y=clamp(off.y+dy,-.3,.3);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
         const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,0,1);y=clamp((e.clientY-b.top)/b.height,0,1);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
         pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;try{pad.setPointerCapture(finger);}catch(_){}point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
         hold.onpointerdown=e=>{if(!miTurno||holding!==null)return;holding=e.pointerId;try{hold.setPointerCapture(holding);}catch(_){}armed=false;p=.08;chargeAt=performance.now();tx(true);meter();clearInterval(iv);iv=setInterval(()=>{p=clamp(.08+(performance.now()-chargeAt)/1100,.08,1);tx();meter();},60);};

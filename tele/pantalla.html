@@ -56,7 +56,8 @@ body.controles-abiertos #miniFlechas{display:none!important}
 body.mini-disparar #miniDiag{display:block}
 #diagCaja{position:fixed;z-index:112;top:48px;left:8px;padding:8px 10px;border-radius:10px;background:#000c;color:#7CFF6B;font:12px/1.4 monospace;white-space:pre}
 body.controles-abiertos #miniSens{display:none!important}
-body.mini-calibrar #miniSens{right:auto;left:max(12px,env(safe-area-inset-left))}
+body.mini-calibrar #miniSens{right:auto;left:50%;bottom:auto;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%) scale(1.15);transform-origin:top center}
+body.mini-calibrar #miniSens::after{content:'probá cuánto se mueve la mira';font:700 11px system-ui;color:#ffe08a;margin-left:4px}
 #miniCalibrar{position:fixed;z-index:111;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;padding:12px 22px;border:3px solid #fff;border-radius:18px;background:#F5B301;color:#160B24;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px #000b;text-align:center}
 #miniCalibrar b{font-size:20px;font-weight:900}
 body.mini-calibrar #miniCalibrar{display:block}
