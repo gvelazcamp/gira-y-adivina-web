@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Mira para celulares sin giroscopio (v163).** El diagnóstico 🔧 en el Redmi de Gonzalo dio «sin datos del sensor»: no llega rotationRate (sin giroscopio), arriba/abajo salía del acelerómetro (bien) y los costados de la brújula (saltaba: «va y vuelve»). Ahora, si no hay giroscopio, Tiro y Sapo apuntan inclinando (tiroInclina): a los costados como un volante (35° = ancho de la tele) y arriba/abajo levantando la punta, todo con la gravedad; las flechas suman un corrimiento. Probado el cálculo parado y acostado.
+
 - **05/12/2026 — Flechas en vez de joystick + diagnóstico del sensor (v162).** El joystick se iba para todos lados: ahora 4 flechas (#miniFlechas), mantener = la mira va a velocidad pareja para ese lado y el sensor queda en pausa (window.gyaDedo). Botón 🔧 arriba a la izquierda en el celular-tele: muestra en vivo giro a/b/g, gravedad, eje «arriba», horiz/vert y ángulo de pantalla (window.gyaTiroDiag) para encontrar por qué izquierda/derecha no anda con el celu acostado.
 
 - **05/12/2026 — Mira: joystick con el dedo y eje de arriba/abajo corregido (v161).** En el celular-tele, abajo a la izquierda hay un joystick redondo (#miniJoy) que mueve la mira (window.gyaTiroNudge en Tiro y Sapo) además de los sensores. En tiroGiro el eje de arriba/abajo es el horizontal perpendicular a la gravedad y a -Z (sirve parado o de costado); antes el eje X del celu de costado quedaba casi vertical y mezclaba los giros (Gonzalo: izquierda/derecha no andaba).

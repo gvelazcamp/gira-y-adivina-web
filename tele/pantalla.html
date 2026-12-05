@@ -244,7 +244,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
   const diag=document.getElementById('diagCaja');let diagT=0;
   document.getElementById('miniDiag').addEventListener('click',()=>{diag.hidden=!diag.hidden;clearInterval(diagT);if(diag.hidden)return;
     const f=v=>(v==null?'—':(+v).toFixed(1)).padStart(6);
-    diagT=setInterval(()=>{let D=null;try{D=controlJugador.contentWindow.gyaTiroDiag;}catch(_){}if(!D){diag.textContent='sin datos del sensor';return;}
+    diagT=setInterval(()=>{let D=null;try{D=controlJugador.contentWindow.gyaTiroDiag;}catch(_){}if(!D){diag.textContent='sin datos del sensor';return;}if(D.modo){diag.textContent='modo: '+D.modo+'\ngrav '+D.gr.map(f).join('');return;}
       diag.textContent='giro  a'+f(D.rr[0])+' b'+f(D.rr[1])+' g'+f(D.rr[2])+'\ngrav '+(D.gr?D.gr.map(f).join(''):' sin gravedad')+'\narriba'+D.u.map(f).join('')+'\nhoriz'+f(D.yaw)+'  vert'+f(D.pitch)+'\npantalla '+D.ang+'°';},150);});
   const miniSens=document.getElementById('miniSens');
   const sensCtl=()=>{try{return controlJugador.contentWindow.gyaTiroSens;}catch(_){return null;}};
