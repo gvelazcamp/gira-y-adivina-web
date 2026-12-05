@@ -760,8 +760,9 @@
     function motion(e){
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
       {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.25,y:lastG.y+(G.y-lastG.y)*.25,z:lastG.z+(G.z-lastG.z)*.25}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};}}}
-      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;try{window.gyaTiroDiag={modo:"inclinación (sin giroscopio)",gr:[lastG.x,lastG.y,lastG.z]};}catch(_){}
-        if(!(window.gyaDedo&&Date.now()-window.gyaDedo<250)){const m=tiroInclina(lastG,calG);tiroEmpuje(m,off);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();}}
+      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;
+        if(!(window.gyaDedo&&Date.now()-window.gyaDedo<250)){const m=tiroInclina(lastG,calG);tiroEmpuje(m,off);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
+          try{const a=Math.atan2(lastG.x,lastG.y)*180/Math.PI,a0=Math.atan2(calG.x,calG.y)*180/Math.PI;window.gyaTiroDiag={modo:"inclinación (sin giroscopio)",gr:[lastG.x,lastG.y,lastG.z],vol:((a-a0+540)%360)-180,mx:m.x,ox:off.x,x,y,sens:tiroSens};}catch(_){}}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;tiltOk=false;if(vx===null){vx=x;vy=y;}/* Sin «saldo» fuera de la pantalla (04/12/2026: la mira se trancaba en el borde y al volver no se movía). */vx=clamp(vx+d.dx,.025,.975);vy=clamp(vy+d.dy,.13,.88);x=vx;y=vy;tx();meter();}}
       const a=e.acceleration;if(!a||!tiroNum(a.z))return;
       const now=performance.now();motionAt=now;

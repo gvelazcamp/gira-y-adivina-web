@@ -50,7 +50,7 @@ body.mini-disparar #miniSens,body.mini-calibrar #miniSens{display:flex}
 #miniFlechas button{position:absolute;width:52px;height:52px;border-radius:14px;border:2px solid #fff;background:#160B24CC;color:#F5B301;font:900 22px system-ui;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #miniFlechas button.on{background:#F5B301;color:#160B24}
 #miniFlechas [data-f="0,-1"]{left:49px;top:0}#miniFlechas [data-f="-1,0"]{left:0;top:49px}#miniFlechas [data-f="1,0"]{right:0;top:49px}#miniFlechas [data-f="0,1"]{left:49px;bottom:0}
-body.mini-disparar #miniFlechas{display:block}
+body.mini-disparar #miniFlechas{display:none}
 body.controles-abiertos #miniFlechas{display:none!important}
 #miniDiag{position:fixed;z-index:112;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:34px;height:34px;border-radius:10px;border:1px solid #ffffff66;background:#160B24AA;color:#fff;display:none}
 body.mini-disparar #miniDiag{display:block}
@@ -245,7 +245,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
   const diag=document.getElementById('diagCaja');let diagT=0;
   document.getElementById('miniDiag').addEventListener('click',()=>{diag.hidden=!diag.hidden;clearInterval(diagT);if(diag.hidden)return;
     const f=v=>(v==null?'—':(+v).toFixed(1)).padStart(6);
-    diagT=setInterval(()=>{let D=null;try{D=controlJugador.contentWindow.gyaTiroDiag;}catch(_){}if(!D){diag.textContent='sin datos del sensor';return;}if(D.modo){diag.textContent='modo: '+D.modo+'\ngrav '+D.gr.map(f).join('');return;}
+    diagT=setInterval(()=>{let D=null;try{D=controlJugador.contentWindow.gyaTiroDiag;}catch(_){}if(!D){diag.textContent='sin datos del sensor';return;}if(D.modo){diag.textContent='modo: '+D.modo+'\ngrav '+D.gr.map(f).join('')+'\nvolante'+f(D.vol)+'°  sens '+D.sens+'\nmira x'+f((D.x||0)*100)+'%  y'+f((D.y||0)*100)+'%\ncálculo'+f((D.mx||0)*100)+'%  corrido'+f((D.ox||0)*100)+'%';return;}
       diag.textContent='giro  a'+f(D.rr[0])+' b'+f(D.rr[1])+' g'+f(D.rr[2])+'\ngrav '+(D.gr?D.gr.map(f).join(''):' sin gravedad')+'\narriba'+D.u.map(f).join('')+'\nhoriz'+f(D.yaw)+'  vert'+f(D.pitch)+'\npantalla '+D.ang+'°';},150);});
   const miniSens=document.getElementById('miniSens');
   const sensCtl=()=>{try{return controlJugador.contentWindow.gyaTiroSens;}catch(_){return null;}};
