@@ -35,9 +35,6 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #panelControles{position:fixed;inset:0;z-index:112;background:#160B24;transform:translateX(110%);pointer-events:none}
 #panelControles.activo{transform:none;pointer-events:auto}
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
-/* 04/12/2026 (Gonzalo): «Yo también juego» con el celu horizontal (compartiendo a la tele) se ve igual en todos los
-   celulares: los controles se dibujan en un cuadro 16:9 fijo (640×360) escalado, como la tele, sin deformarse. */
-@media(orientation:landscape){#controlJugador{inset:auto;left:0;top:0;width:640px;height:360px;transform-origin:0 0}}
 #volverTV{position:absolute;z-index:2;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));border:2px solid #F5B301;border-radius:12px;background:#241331;color:#F6EFE2;font:900 14px system-ui,sans-serif;padding:10px 14px;box-shadow:0 3px 12px #0009;cursor:pointer}
 body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.controles-abiertos #rotar{display:none}
 #registro{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:18px;background:#0A0412E8}
@@ -104,8 +101,6 @@ body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.
     const izq=(v?.offsetLeft||0)+(ancho-anchoTV*escala)/2;
     const arriba=(v?.offsetTop||0)+(alto-altoTV*escala)/2;
     marco.style.transform='translate('+izq+'px,'+arriba+'px) scale('+escala+')';
-    const cj=document.getElementById('controlJugador');
-    if(cj){if(ancho>alto){const e2=Math.min(ancho/640,alto/360);cj.style.transform='translate('+((v?.offsetLeft||0)+(ancho-640*e2)/2)+'px,'+((v?.offsetTop||0)+(alto-360*e2)/2)+'px) scale('+e2+')';}else cj.style.transform='';}
   }
   window.addEventListener('resize',ajustar);
   window.addEventListener('orientationchange',ajustar);
@@ -194,6 +189,9 @@ body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.
   function verControles(){
     if(esTutti()){avisoJugador('En Tutti Frutti mirás la TV: tus respuestas aparecerían en pantalla.');return;}
     controlesAbiertos=true;
+    /* 05/12/2026 (Gonzalo: con el celu de costado los controles quedaban apretados por la barra de Chrome):
+       al abrir los controles se pasa a pantalla completa (sin barra) si el celular lo permite. */
+    try{const r=document.documentElement,f=r.requestFullscreen||r.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!ios)f.call(r,{navigationUI:'hide'}).catch(()=>{});}catch(_){}
     panelControles.classList.add('activo');
     document.body.classList.add('controles-abiertos');
     volverTV.focus({preventScroll:true});

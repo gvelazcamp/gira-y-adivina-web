@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — «Yo también juego» de costado, v2.** Se sacó el cuadro 16:9 de 640×360 (quedaba chiquito y apretado por la barra de Chrome). Ahora: al abrir «Mis controles» pasa a pantalla completa (sin barra) y, con el celu horizontal (html.tele-espejo, ?teleespejo=1), los controles ocupan toda la pantalla; en Tiro al blanco y El Sapo van en dos columnas (DISPARAR y botones a la izquierda, panel de apuntar alto a la derecha).
+
 - **05/12/2026 — Link de anuncio `girayadivina.com/?probar=1`.** Abre directo el cartel de la tele con «Probá uno ya en tu celu» (sin bienvenida ni cartel de Google Play, aunque ya lo haya visto hoy). Para usar como link de la publicidad de Instagram del video de la tele (estilo Doña Rosa).
 
 - **05/12/2026 — Popup de la tele: «Probá uno ya en tu celu».** Debajo del video, 4 juegos (Tutti Frutti contra la máquina en nivel normal, Palabra Secreta, El Rosco, Ahorcado) que se abren al toque (`probarJuegoTele` en tele.js). Queda guardado en `gya_prueba_tele` {id,nivel}; al volver (más de 20 min después) sale «▶ Seguí tu partida: Juego · Nivel N». Los que llegan de Instagram/Facebook no ven el cartel de Google Play.

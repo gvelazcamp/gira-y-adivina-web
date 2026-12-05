@@ -315,6 +315,7 @@
   /* 04/12/2026 (Gonzalo: con el celular como tele, al tocar la pantalla se elegía un juego sin querer): si esta tele
      está dentro de tele/pantalla.html, los toques no eligen nada; se juega desde los controles. */
   try{if(window.parent!==window&&/\/tele\/pantalla\.html$/.test(window.parent.location.pathname))document.documentElement.classList.add("tele-en-celu");}catch(e){}
+  if(P.get("teleespejo")==="1")document.documentElement.classList.add("tele-espejo");
 
   /* =====================================================================
      TELE (anfitrión): tiene el estado y lo manda a los celulares.
