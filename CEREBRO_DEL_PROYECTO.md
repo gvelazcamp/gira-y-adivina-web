@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Flechas en vez de joystick + diagnóstico del sensor (v162).** El joystick se iba para todos lados: ahora 4 flechas (#miniFlechas), mantener = la mira va a velocidad pareja para ese lado y el sensor queda en pausa (window.gyaDedo). Botón 🔧 arriba a la izquierda en el celular-tele: muestra en vivo giro a/b/g, gravedad, eje «arriba», horiz/vert y ángulo de pantalla (window.gyaTiroDiag) para encontrar por qué izquierda/derecha no anda con el celu acostado.
+
 - **05/12/2026 — Mira: joystick con el dedo y eje de arriba/abajo corregido (v161).** En el celular-tele, abajo a la izquierda hay un joystick redondo (#miniJoy) que mueve la mira (window.gyaTiroNudge en Tiro y Sapo) además de los sensores. En tiroGiro el eje de arriba/abajo es el horizontal perpendicular a la gravedad y a -Z (sirve parado o de costado); antes el eje X del celu de costado quedaba casi vertical y mezclaba los giros (Gonzalo: izquierda/derecha no andaba).
 
 - **05/12/2026 — Botón de versión que actualiza + sensibilidad de la mira.** El cartelito «vN» (solo Gonzalo) ahora es un botón: busca la última versión; si hay nueva borra la caché gya-cache y recarga todo (también tele/pantalla.html), si no dice «es la última». Sensibilidad de Tiro/Sapo de 1 a 10 (5 = la de antes, ×1,3 por punto; `gya_tiro_sens`), con − / + en los controles y al lado del DISPARAR en el celular-tele (#miniSens).

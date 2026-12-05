@@ -590,6 +590,10 @@
     f.y+=(yaw-f.y)*k;f.p+=(pitch-f.p)*k;yaw=f.y;pitch=f.p;
     const dz=v=>Math.abs(v)<.8?0:v-Math.sign(v)*.8;yaw=dz(yaw);pitch=dz(pitch);
     const ac=1+Math.min(.6,Math.hypot(yaw,pitch)/200);
+    /* Diagnóstico (05/12/2026): últimos valores para ver en el celular-tele qué mide el sensor. */
+    try{window.gyaTiroDiag={rr:[rr.alpha,rr.beta,rr.gamma],u,gr:gr?[gr.x,gr.y,gr.z]:null,yaw,pitch,ang:(screen.orientation&&screen.orientation.angle)||0};}catch(e){}
+    /* Mientras se mueve la mira con las flechas, el sensor no la empuja. */
+    if(window.gyaDedo&&performance.now()-window.gyaDedo<250)return{dx:0,dy:0};
     const sf=tiroSensF();return{dx:-yaw*ac*sf*dt/60,dy:-pitch*ac*sf*dt/42};};
   const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180,f=tiroSensF();return{x:.5+dh*f/60,y:.5-(d.p-c.p)*f/42};};
   function juegoTiroTV(T,actualizar){
