@@ -865,3 +865,17 @@ html.tele-espejo .tl-cel-tarjeta img{width:54px;height:42px}
 html.tele-espejo .tl-cel-tarjeta b{font-size:12px}
 html.tele-espejo .tl-cel-tarjeta small{font-size:9.5px}
 }
+
+/* 05/12/2026 (Gonzalo: «sin scroll, que entre en una pantalla»): menú del celular de costado, todo a la vista. */
+@media (orientation:landscape) and (max-height:560px){
+html.tele-espejo .tl-cel:has(.tl-cel-menu){display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding:4px 10px 6px;box-sizing:border-box}
+html.tele-espejo .tl-cel:has(.tl-cel-menu) .tl-cel-cab{flex:none;margin:0 0 2px;font-size:12px;padding-right:110px}
+html.tele-espejo .tl-cel-menu{flex:1;min-height:0;display:flex;flex-direction:column}
+html.tele-espejo .tl-cel-menu h2{font-size:17px;margin:0 0 4px;padding-right:110px}
+html.tele-espejo .tl-cel-menu>p,html.tele-espejo .tl-cel-menu .tl-cel-jug{display:none}
+html.tele-espejo .tl-cel-menu .tl-cel-tarjetas{flex:1;min-height:0;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(0,1fr);gap:5px}
+html.tele-espejo .tl-cel-menu .tl-cel-tarjeta{min-height:0;overflow:hidden;padding:3px 3px;border-radius:10px;gap:1px;justify-content:center}
+html.tele-espejo .tl-cel-menu .tl-cel-tarjeta img{width:auto;height:clamp(18px,9dvh,46px);flex:none}
+html.tele-espejo .tl-cel-menu .tl-cel-tarjeta b{font-size:clamp(9px,2.6dvh,13px);line-height:1.05}
+html.tele-espejo .tl-cel-menu .tl-cel-tarjeta small{font-size:clamp(7px,2dvh,10px);line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}

@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Menú «¿A qué juegan?» del celu de costado sin deslizar.** Con «Yo también juego» (tele-espejo, horizontal) los 22 juegos entran en una pantalla: 6 columnas que llenan el alto, sin el subtítulo ni la lista de jugadores.
+
 - **05/12/2026 — Tele desde el celu: menú igual a la tele, revancha y mira sin traba arriba.** Controles de costado (tele-espejo): cajas centradas y a lo ancho; «¿A qué juegan?» en 5 columnas como la tele; dos columnas solo cuando hay panel de apuntar. «Jugar otra vez» ya no se ignora: abre los controles solos (revancha en El Sapo/Tiro/Penales). Mira de Tiro/Sapo: el «arriba» sale de la gravedad (accelerationIncludingGravity filtrada) en vez de beta/gamma, que se trababa al apuntar alto.
 
 - **05/12/2026 — Celular como tele: controles automáticos en todos los juegos.** tele/pantalla.html mira el control (iframe): si aparecen botones para tocar (elegir equipo, patear, carta, responder…; sin contar Menú/Salir/Tomar control/Recentrar) abre «Mis controles» solo; cuando ya no queda nada para tocar, vuelve solo a la tele. Tiro/Sapo siguen con calibrar + botón redondo. Probado en Penales: elegir equipo y patear abren solo, después del tiro vuelve a la tele («¡GOOOL!»).
