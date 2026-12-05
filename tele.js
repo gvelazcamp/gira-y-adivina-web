@@ -1706,7 +1706,10 @@
     const duracion=[60,90,120].includes(config.tiempo)?config.tiempo:90;
     /* Rivales de la máquina (05/12/2026): escriben categoría por categoría a su ritmo y, si completan todo, cantan BASTA. */
     const NIV={facil:{seg:[8,12],hab:[.65,.8]},normal:{seg:[4.5,6.5],hab:[.85,.95]},dificil:{seg:[2.6,3.8],hab:[.95,1]}};
-    const CPU_N=["Compu Fede","Compu Male","Compu Tomi"],cpu=(T.tuttiCompu&&T.tuttiCompu.n)?CPU_N.slice(0,T.tuttiCompu.n).map((n,k)=>({pid:"cpu"+k,n:"🤖 "+n,cpu:true})):[];
+    /* Nombres al azar como en «Jugar online» del celular (05/12/2026, Gonzalo), no «Compu». */
+    const POOL=(typeof NOMBRES_ONLINE!=="undefined"&&Array.isArray(NOMBRES_ONLINE)&&NOMBRES_ONLINE.length?NOMBRES_ONLINE.map(x=>String(x&&x.n||x)):["Fede_UY","Male98","Tomi_ARG","CamiMdeo","PatoCanario","Vale_Punta","Juli.Salto","Nacho_10","Sofi.Cba","Lucho_MVD"]).filter(n=>n&&!T.jug.some(j=>String(j.n||"").toLowerCase()===n.toLowerCase()));
+    for(let i=POOL.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[POOL[i],POOL[k]]=[POOL[k],POOL[i]];}
+    const cpu=(T.tuttiCompu&&T.tuttiCompu.n)?POOL.slice(0,T.tuttiCompu.n).map((n,k)=>({pid:"cpu"+k,n:n.slice(0,14),cpu:true})):[];
     const nivelCpu=NIV[(T.tuttiCompu&&T.tuttiCompu.nivel)||"normal"]||NIV.normal;let cpuTimers=[],cpuParcial={};
     const jugadores=T.jug.filter(j=>!j.espejo).map(j=>({pid:j.pid,n:j.n})).concat(cpu),ids=new Set(jugadores.map(j=>j.pid));
     const humanos=()=>jugadores.filter(j=>!j.cpu).length;

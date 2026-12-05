@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Tutti Frutti en la tele: rivales con nombres al azar (v177).** Como «Jugar online» del celular (NOMBRES_ONLINE), en vez de «🤖 Compu …».
+
 - **05/12/2026 — Penales: menos palos/afuera para las personas (v176).** Al tirar a una esquina la persona erra 7% (antes 20%) y nunca dos seguidos por palo/afuera. La compu sigue igual.
 
 - **05/12/2026 — Tutti Frutti en la tele contra la máquina (v175).** Antes de arrancar, el del control elige «👥 Entre nosotros» (si hay 2+ celulares) o «🤖 Contra la máquina» con nivel Fácil/Normal/Difícil y 1 a 3 rivales (fase tutti_modo, T.tuttiCompu). Los rivales escriben categoría por categoría con las listas de los bots (TuttiFrutti._respuestaBot) a su ritmo (fácil 8-12 s por categoría, normal 4,5-6,5, difícil 2,6-3,8) y cantan BASTA si completan todo. Con un solo humano, apelar/anular se resuelven solos. Ya se puede jugar con un solo celular.
