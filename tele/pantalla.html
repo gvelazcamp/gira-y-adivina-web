@@ -215,6 +215,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
     else if(!tuto&&autoAbierto&&controlesAbiertos&&d.querySelector('[data-tiro-hold],[data-sapo-hold]')){autoAbierto=false;verTV();}
     const h=d.querySelector('[data-tiro-hold],[data-sapo-hold]');
     document.body.classList.toggle('mini-disparar',!!h&&h.style.display!=='none'&&!tuto);
+    if(h){const sapo=h.hasAttribute('data-sapo-hold'),txt=sapo?'<span>🪙</span>TIRAR':'<span>🏹</span>DISPARAR';if(mini.dataset.t!==txt){mini.dataset.t=txt;mini.innerHTML=txt;}}
   },300);
   const enviarHold=tipo=>{const h=docCtl()?.querySelector('[data-tiro-hold],[data-sapo-hold]');if(!h)return;
     const W=controlJugador.contentWindow;try{h.dispatchEvent(new W.PointerEvent(tipo,{pointerId:77,bubbles:true,pointerType:'touch',isPrimary:true}));}catch(_){}};
