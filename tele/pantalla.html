@@ -209,6 +209,19 @@ body.controles-abiertos #miniDisparar{display:none!important}
      abajo a la derecha. El celular sigue apuntando con los sensores aunque se vea la tele. */
   const mini=document.getElementById('miniDisparar');let autoAbierto=false;
   function docCtl(){try{return controlJugador.contentDocument;}catch(_){return null;}}
+  /* 05/12/2026 (Gonzalo: «que sea como un jugador más, sin tener que ir a Mis controles»): en todos los juegos, cuando
+     el control tiene algo para hacer (elegir equipo, patear, elegir carta, responder…) se abre solo; cuando ya no hay
+     nada para tocar, vuelve solo a la tele. Si el jugador toca «Ver TV», se respeta hasta que aparezca algo nuevo. */
+  const NO_ACCION=/men[uú]|salir|tomar el control|recentrar|activar movimiento|ver tv|mis controles|jugar otra vez|compartir/i;
+  let firmaAnt='',abiertoPorJuego=false;
+  function firmaAcciones(d){const raiz=d.getElementById('teleCel');if(!raiz)return '';
+    return [...raiz.querySelectorAll('button,input,textarea,select')].filter(b=>!b.disabled&&b.offsetParent!==null&&!b.closest('[data-tiro-tuto],[data-sapo-tuto]')&&!NO_ACCION.test(b.textContent||b.placeholder||'')&&!/menu|tomar/.test(Object.keys(b.dataset).join(' '))).map(b=>(b.textContent||b.placeholder||b.type).trim().slice(0,30)).join('|');}
+  setInterval(()=>{const d=docCtl();if(!d||!jugadorRegistrado)return;
+    if(d.querySelector('[data-tiro-hold],[data-sapo-hold],[data-tiro-tuto],[data-sapo-tuto]'))return;
+    const f=firmaAcciones(d);window.__firmaCtl=f;if(f===firmaAnt)return;firmaAnt=f;
+    if(f){if(!controlesAbiertos)verControles();abiertoPorJuego=true;}
+    else if(controlesAbiertos&&abiertoPorJuego){abiertoPorJuego=false;verTV();}
+  },350);
   setInterval(()=>{const d=docCtl();if(!d||!jugadorRegistrado)return;
     const tuto=d.querySelector('[data-tiro-tuto],[data-sapo-tuto]');
     if(tuto){if(!controlesAbiertos)verControles();autoAbierto=true;}

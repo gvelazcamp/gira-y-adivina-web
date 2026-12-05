@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Celular como tele: controles automáticos en todos los juegos.** tele/pantalla.html mira el control (iframe): si aparecen botones para tocar (elegir equipo, patear, carta, responder…; sin contar Menú/Salir/Tomar control/Recentrar) abre «Mis controles» solo; cuando ya no queda nada para tocar, vuelve solo a la tele. Tiro/Sapo siguen con calibrar + botón redondo. Probado en Penales: elegir equipo y patear abren solo, después del tiro vuelve a la tele («¡GOOOL!»).
+
 - **05/12/2026 — Celular como tele: una sola pantalla (se sacó la pantalla dividida).** En Tiro al blanco y El Sapo: el popup de calibrar abre los controles solo; al tocar «Jugar» vuelve solo a la tele y queda un botón redondo «🏹 DISPARAR» abajo a la derecha (#miniDisparar en tele/pantalla.html) que reenvía el apretar/soltar al botón de cargar del control (iframe). Probado en simulación: dispara («¡Casi!»).
 
 - **05/12/2026 — Celular como tele, pantalla dividida.** Con «Mis controles» abiertos y el celu de costado: la tele a la izquierda (60%) y los controles a la derecha (40%), así al compartir a la tele se ve el juego y los controles a la vez (body.dividido en tele/pantalla.html). En los controles del celular (#teleCel) no se puede seleccionar texto ni sale el menú de mantener apretado (búsqueda de Google).
