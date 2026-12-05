@@ -233,7 +233,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
      el popup de calibrar abre los controles solo; al terminar de calibrar se vuelve a la tele y queda un DISPARAR chico
      abajo a la derecha. El celular sigue apuntando con los sensores aunque se vea la tele. */
   const mini=document.getElementById('miniDisparar');let autoAbierto=false;
-  const miniCal=document.getElementById('miniCalibrar');let calibrando=false;
+  const miniCal=document.getElementById('miniCalibrar');let calibrando=false,holdVisto=false;
   /* Sensibilidad de la mira (1 a 10) al lado de DISPARAR: cambia la del control del jugador (mismo celular). */
   /* Flechas para mover la mira con el dedo (05/12/2026, Gonzalo: el joystick se iba para todos lados): mantené una
      flecha y la mira va para ese lado a velocidad pareja; mientras tanto el sensor no la mueve. */
@@ -278,6 +278,8 @@ body.controles-abiertos #miniDisparar{display:none!important}
     else if(tuto){const bj=tuto.querySelector('[data-tt-jugar]');if(bj&&bj.style.display!=='none'&&calibrando){calibrando=false;bj.click();}else if(!controlesAbiertos)verControles();autoAbierto=true;}
     else if(!tuto&&autoAbierto&&controlesAbiertos&&d.querySelector('[data-tiro-hold],[data-sapo-hold]')){autoAbierto=false;verTV();}
     const h=d.querySelector('[data-tiro-hold],[data-sapo-hold]');
+    /* Al arrancar un juego de apuntar (sin calibración, como El Sapo) se pasa a la tele una vez. */
+    if(h&&!tuto&&!holdVisto){holdVisto=true;if(controlesAbiertos)verTV();}if(!h)holdVisto=false;
     document.body.classList.toggle('mini-disparar',!!h&&h.style.display!=='none'&&!tuto);
     if(h){const sapo=h.hasAttribute('data-sapo-hold'),txt=sapo?'<span>🪙</span>TIRAR':'<span>🏹</span>DISPARAR';if(mini.dataset.t!==txt){mini.dataset.t=txt;mini.innerHTML=txt;}}
   },300);

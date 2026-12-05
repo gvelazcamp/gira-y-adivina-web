@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — El Sapo sin calibración (v172).** Gonzalo: «no tiene sentido». Se activan los sensores solos al empezar y en cada turno la mira arranca en el centro (la posición del celu en ese momento). En el celular-tele, al arrancar un juego de apuntar pasa solo a la tele.
+
 - **05/12/2026 — Tiro al blanco y El Sapo para todos (v171).** Ya no son solo Vale/Gonzalo (siguen en prueba Penales, Reloj Mental y Atrapá el Barril). Sensibilidad de la mira de arranque **1** para todos (clave nueva `gya_tiro_sens2`, así arranca en 1 aunque antes hubieran tocado otra); cada uno la cambia con − / +.
 
 - **05/12/2026 — Mira fija (v170).** Gonzalo: «mejoró drásticamente, ahora que no se tambalee». Filtro adaptivo tiroFiltro sobre la mira por inclinación: zona muerta de 0,6% (quieto = clavada) y filtro que se afloja cuanto más rápido se mueve (llega a un salto en ~0,3 s). Gravedad filtrada 0,18. Se reinicia al calibrar/centrar.

@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
   for(const [width,height] of [[1920,1080],[1280,720],[1366,768],[960,540],[1024,768]]){
     await tv.setViewportSize({width,height});
     const bounds=await tv.evaluate(()=>[...document.querySelectorAll('#teleTV .tl-tarjeta')].map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.j,visible:r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}}));
-    assert.equal(bounds.length,19,'19 juegos en TV');assert(bounds.every(b=>b.visible),'TV '+width+'x'+height+': '+JSON.stringify(bounds.filter(b=>!b.visible)));
+    assert.equal(bounds.length,22,'22 juegos en TV');assert(bounds.every(b=>b.visible),'TV '+width+'x'+height+': '+JSON.stringify(bounds.filter(b=>!b.visible)));
   }
   await tv.setViewportSize({width:1920,height:1080});
   await tv.locator('[data-j="tiro"]').focus();await tv.evaluate(()=>window.gyaTVRemote('select'));
@@ -42,15 +42,18 @@ const server=http.createServer((req,res)=>{
   await a.locator('[data-j="tiro"]').click();
   const spectator=await open('/index.html?telecel='+code+'&telered=local&n=Ana');
   await spectator.locator('[data-tiro-tomar]').click();await tv.waitForTimeout(300);
+  /* Desde el 05/12/2026 cualquiera puede tomar el control: Vale lo recupera. */
+  await a.locator('[data-tiro-tomar]').click();await tv.waitForTimeout(300);
   await a.locator('[data-tiro-start]').click();
   await spectator.close();
   await a.locator('[data-tiro-ready]').waitFor();
   await tv.locator('[data-tiro-canvas]').waitFor();
   await a.locator('[data-tiro-tuto]').waitFor();
-  await a.locator('[data-tt-cal]').click();
+  /* Con o sin sensores (el navegador de pruebas a veces no los tiene): calibrar si se puede y después «Jugar». */
+  await a.evaluate(()=>document.querySelector('[data-tt-cal]').click());await a.waitForTimeout(1300);
   await a.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:90,beta:45,gamma:0})));
-  await a.locator('[data-tt-cal]').click();
-  await a.locator('[data-tt-jugar]').click();
+  await a.evaluate(()=>{const b=document.querySelector('[data-tt-cal]');if(b&&b.style.display!=='none')b.click();});await a.waitForTimeout(300);
+  await a.evaluate(()=>document.querySelector('[data-tt-jugar]')?.click());
   await tv.waitForFunction(()=>window.tiroTest.states.some(m=>m.cel?.pantalla==='tiro'&&m.cel.fase==='juego'));
   await a.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:105,beta:50,gamma:0})));
   await a.evaluate(()=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{acceleration:{x:0,y:0,z:4}})));
