@@ -212,7 +212,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
   /* 05/12/2026 (Gonzalo: «que sea como un jugador más, sin tener que ir a Mis controles»): en todos los juegos, cuando
      el control tiene algo para hacer (elegir equipo, patear, elegir carta, responder…) se abre solo; cuando ya no hay
      nada para tocar, vuelve solo a la tele. Si el jugador toca «Ver TV», se respeta hasta que aparezca algo nuevo. */
-  const NO_ACCION=/men[uú]|salir|tomar el control|recentrar|activar movimiento|ver tv|mis controles|jugar otra vez|compartir/i;
+  const NO_ACCION=/men[uú]|salir|tomar el control|recentrar|activar movimiento|ver tv|mis controles|compartir/i;
   let firmaAnt='',abiertoPorJuego=false;
   function firmaAcciones(d){const raiz=d.getElementById('teleCel');if(!raiz)return '';
     return [...raiz.querySelectorAll('button,input,textarea,select')].filter(b=>!b.disabled&&b.offsetParent!==null&&!b.closest('[data-tiro-tuto],[data-sapo-tuto]')&&!NO_ACCION.test(b.textContent||b.placeholder||'')&&!/menu|tomar/.test(Object.keys(b.dataset).join(' '))).map(b=>(b.textContent||b.placeholder||b.type).trim().slice(0,30)).join('|');}

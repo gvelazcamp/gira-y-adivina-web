@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Tele desde el celu: menú igual a la tele, revancha y mira sin traba arriba.** Controles de costado (tele-espejo): cajas centradas y a lo ancho; «¿A qué juegan?» en 5 columnas como la tele; dos columnas solo cuando hay panel de apuntar. «Jugar otra vez» ya no se ignora: abre los controles solos (revancha en El Sapo/Tiro/Penales). Mira de Tiro/Sapo: el «arriba» sale de la gravedad (accelerationIncludingGravity filtrada) en vez de beta/gamma, que se trababa al apuntar alto.
+
 - **05/12/2026 — Celular como tele: controles automáticos en todos los juegos.** tele/pantalla.html mira el control (iframe): si aparecen botones para tocar (elegir equipo, patear, carta, responder…; sin contar Menú/Salir/Tomar control/Recentrar) abre «Mis controles» solo; cuando ya no queda nada para tocar, vuelve solo a la tele. Tiro/Sapo siguen con calibrar + botón redondo. Probado en Penales: elegir equipo y patear abren solo, después del tiro vuelve a la tele («¡GOOOL!»).
 
 - **05/12/2026 — Celular como tele: una sola pantalla (se sacó la pantalla dividida).** En Tiro al blanco y El Sapo: el popup de calibrar abre los controles solo; al tocar «Jugar» vuelve solo a la tele y queda un botón redondo «🏹 DISPARAR» abajo a la derecha (#miniDisparar en tele/pantalla.html) que reenvía el apretar/soltar al botón de cargar del control (iframe). Probado en simulación: dispara («¡Casi!»).
