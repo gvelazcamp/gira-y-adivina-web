@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Tiro al blanco y El Sapo para todos (v171).** Ya no son solo Vale/Gonzalo (siguen en prueba Penales, Reloj Mental y Atrapá el Barril). Sensibilidad de la mira de arranque **1** para todos (clave nueva `gya_tiro_sens2`, así arranca en 1 aunque antes hubieran tocado otra); cada uno la cambia con − / +.
+
 - **05/12/2026 — Mira fija (v170).** Gonzalo: «mejoró drásticamente, ahora que no se tambalee». Filtro adaptivo tiroFiltro sobre la mira por inclinación: zona muerta de 0,6% (quieto = clavada) y filtro que se afloja cuanto más rápido se mueve (llega a un salto en ~0,3 s). Gravedad filtrada 0,18. Se reinicia al calibrar/centrar.
 
 - **05/12/2026 — Mira por inclinación v169 (con el diagnóstico de Gonzalo).** Con sens 2 hacían falta ~36° de volante para el borde; al forzar, Android giraba la pantalla a vertical (volante −125°) y el empuje del borde quedaba en 150% trancado. Ahora: 16° de volante = media pantalla por unidad de sensibilidad (sens 2 ≈ 18° al borde), volante cortado en ±60°, sin empuje de borde, flechas ±50%, botón ⊙ «Centrar» en el medio de las flechas (gyaTiroCentrar: la posición actual es el centro) y al abrir controles se bloquea la pantalla en horizontal.

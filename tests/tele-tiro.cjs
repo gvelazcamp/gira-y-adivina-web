@@ -15,13 +15,13 @@ const server=http.createServer((req,res)=>{
  try{
   const tv=await open('/index.html?tele=1&telered=local&cod=ABCDE');await tv.setViewportSize({width:1920,height:1080});
   const code=await tv.locator('.tl-codigo').textContent();
-  assert.equal(await tv.locator('[data-j="tiro"]').count(),0,'sin perfil Vale no se muestra');
+  assert.equal(await tv.locator('[data-j="tiro"]').count(),1,'Tiro al blanco es para todos (05/12/2026)');
   const disconnect=async page=>{await page.evaluate(code=>{const bc=new BroadcastChannel('gya/tele/'+code);bc.postMessage({t:'chau',pid:sessionStorage.getItem('gya_tele_pid')});bc.close()},code);await page.close();await tv.waitForFunction(()=>document.querySelectorAll('.tl-jugadores li.tl-mando').length===0);};
   const other=await open('/index.html?telecel='+code+'&telered=local&n=Ana');
   await other.locator('[data-j="rosco"]').waitFor();
-  assert.equal(await other.locator('[data-j="tiro"]').count(),0,'otro usuario no ve el juego');
+  assert.equal(await other.locator('[data-j="tiro"]').count(),1,'cualquier usuario ve el juego');
   await other.evaluate(code=>{const bc=new BroadcastChannel('gya/tele/'+code);bc.postMessage({t:'accion',a:'elegir',juego:'tiro',pid:sessionStorage.getItem('gya_tele_pid')});bc.close()},code);
-  await tv.waitForTimeout(200);assert.equal(await tv.locator('[data-tiro-canvas]').count(),0,'rechaza selección directa');
+  await tv.locator('[data-tiro-canvas]').waitFor();await other.locator('[data-tiro-menu]').click();await tv.locator('[data-j="tiro"]').waitFor();
   await disconnect(other);
   const guest=await open('/index.html?telecel='+code+'&telered=local&n=Vale');
   await guest.locator('[data-j="tiro"]').waitFor();assert.equal(await tv.locator('[data-j="tiro"]').count(),1,'Vale con mando y cliente sin perfil guardado habilita');

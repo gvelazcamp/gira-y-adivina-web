@@ -345,7 +345,8 @@
     // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
     const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
-    const soloVale=id=>id==="tiro"||id==="sapo"||id==="penales"||id==="reloj"||id==="barril";
+    /* 05/12/2026 (Gonzalo: «publicalo para todos»): Tiro al blanco y El Sapo ya son para todos; siguen en prueba Penales, Reloj Mental y Atrapá el Barril. */
+    const soloVale=id=>id==="penales"||id==="reloj"||id==="barril";
     const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
@@ -567,10 +568,11 @@
      (bloqueo de ejes). El «arriba» se saca de la gravedad (accelerationIncludingGravity, filtrada), que no se traba. */
   /* Sensibilidad de la mira (05/12/2026, Gonzalo: «o está muy fija o muy sensible, un número para elegir»): 1 a 10,
      5 es la de siempre; cada punto mueve la mira un 30% más (o menos). Se guarda en el celular. */
-  let tiroSens=5;try{const v=+localStorage.getItem("gya_tiro_sens");if(v>=1&&v<=10)tiroSens=v;}catch(e){}
+  /* Sensibilidad de arranque 1 para todos (Gonzalo, 05/12/2026: «es lo mejor, que lo cambien si quieren»). */
+  let tiroSens=1;try{const v=+localStorage.getItem("gya_tiro_sens2");if(v>=1&&v<=10)tiroSens=v;}catch(e){}
   const tiroSensF=()=>Math.pow(1.3,tiroSens-5);
   const sensHTML=()=>'<div data-sens-fila style="display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0"><span style="font-weight:800">🎚️ Sensibilidad</span><button type="button" class="tl-boton tl-chico" data-sens="-1" style="width:auto;margin:0;padding:4px 14px;font-size:20px">−</button><b data-sens-n style="font-size:22px;min-width:28px;color:#F5B301">'+tiroSens+'</b><button type="button" class="tl-boton tl-chico" data-sens="1" style="width:auto;margin:0;padding:4px 14px;font-size:20px">+</button></div>';
-  window.gyaTiroSens={get:()=>tiroSens,set:n=>{tiroSens=Math.max(1,Math.min(10,Math.round(n)));try{localStorage.setItem("gya_tiro_sens",String(tiroSens));}catch(e){}document.querySelectorAll("[data-sens-n]").forEach(e=>e.textContent=tiroSens);return tiroSens;}};
+  window.gyaTiroSens={get:()=>tiroSens,set:n=>{tiroSens=Math.max(1,Math.min(10,Math.round(n)));try{localStorage.setItem("gya_tiro_sens2",String(tiroSens));}catch(e){}document.querySelectorAll("[data-sens-n]").forEach(e=>e.textContent=tiroSens);return tiroSens;}};
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sens]");if(b)window.gyaTiroSens.set(tiroSens+(+b.dataset.sens));});
   const tiroGiro=(rr,o,dt,gr)=>{if(!rr||!o||![rr.alpha,rr.beta,rr.gamma].every(tiroNum))return null;
     const r=Math.PI/180,b=o.b*r,g=(o.g||0)*r,w=[rr.beta,rr.gamma,rr.alpha];let u=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];
@@ -766,7 +768,7 @@
     function motion(e){
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
       {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.18,y:lastG.y+(G.y-lastG.y)*.18,z:lastG.z+(G.z-lastG.z)*.18}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};tiroFiltro.s=null;}}}
-      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;
+      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;window.gyaTiltMode=true;
         {/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
           try{const a=Math.atan2(lastG.x,lastG.y)*180/Math.PI,a0=Math.atan2(calG.x,calG.y)*180/Math.PI;window.gyaTiroDiag={modo:"inclinación (sin giroscopio)",gr:[lastG.x,lastG.y,lastG.z],vol:((a-a0+540)%360)-180,mx:m.x,ox:off.x,x,y,sens:tiroSens};}catch(_){}}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;tiltOk=false;if(vx===null){vx=x;vy=y;}/* Sin «saldo» fuera de la pantalla (04/12/2026: la mira se trancaba en el borde y al volver no se movía). */vx=clamp(vx+d.dx,.025,.975);vy=clamp(vy+d.dy,.13,.88);x=vx;y=vy;tx();meter();}}
@@ -957,7 +959,7 @@
     function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk||tiltOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}
     function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;
       {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.18,y:lastG.y+(G.y-lastG.y)*.18,z:lastG.z+(G.z-lastG.z)*.18}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};tiroFiltro.s=null;}}}
-      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
+      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;window.gyaTiltMode=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,0,1);vy=clamp(vy+d.dy,0,1);x=vx;y=vy;tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
