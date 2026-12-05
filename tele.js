@@ -4107,8 +4107,9 @@
        si hay una nueva borra la copia guardada y recarga todo (también la página del celular-tele); si no, avisa que ya está. */
     b.onclick=async()=>{const txt=b.textContent;b.textContent="🔄 Buscando…";
       let n=0;try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);n=m?+m[1]:0;}catch(e){}
-      if(n&&n<=TELE_V){b.textContent="✅ v"+TELE_V+" · es la última";setTimeout(()=>{b.textContent=txt;},2500);return;}
-      b.textContent="🔄 Actualizando"+(n?" a v"+n:"")+"…";
+      /* Siempre recarga limpio (tipo F5 fuerte): aunque el número sea el mismo, puede haber partes guardadas viejas
+         (por ejemplo la página del celular-tele). */
+      b.textContent=n&&n>TELE_V?"🔄 Actualizando a v"+n+"…":"🔄 Recargando v"+(n||TELE_V)+"…";
       try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^gya-cache/.test(k)).map(k=>caches.delete(k)));}catch(e){}
       try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();}catch(e){}
       try{window.top.location.reload();}catch(e){location.reload();}};
