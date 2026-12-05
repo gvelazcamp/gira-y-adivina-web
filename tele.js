@@ -613,6 +613,10 @@
     if(px>.9)off.x+=.012*Math.min(1,(px-.9)/.1);else if(px<.1)off.x-=.012*Math.min(1,(.1-px)/.1);
     if(py>.85)off.y+=.01*Math.min(1,(py-.85)/.1);else if(py<.18)off.y-=.01*Math.min(1,(.18-py)/.1);
     off.x=Math.max(-1.5,Math.min(1.5,off.x));off.y=Math.max(-1.2,Math.min(1.2,off.y));};
+  /* Mira fija (05/12/2026, Gonzalo: «que no se tambalee, como una mira de verdad»): filtro adaptivo — si el celu está
+     casi quieto la mira queda clavada (zona muerta + filtro fuerte); si lo movés con ganas, sigue rápido. */
+  const tiroFiltro=m=>{const F=tiroFiltro.s||(tiroFiltro.s={x:m.x,y:m.y});const dx=m.x-F.x,dy=m.y-F.y,dist=Math.hypot(dx,dy);
+    if(dist<.006)return{x:F.x,y:F.y};const k=Math.max(.05,Math.min(.55,(dist-.006)*6));F.x+=dx*k;F.y+=dy*k;return{x:F.x,y:F.y};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
@@ -761,9 +765,9 @@
     function calibrarYa(){cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;p=0;armed=false;lastFire=performance.now();raiz.querySelector("[data-tiro-tuto]")?.remove();try{navigator.vibrate?.(80);}catch(e){}enviar("tiro_fire",{token,x,y,p:1,q:++seq});status("✅ Calibrado. Si la mira se corre, tocá «Recentrar mira» apuntando al centro.");}
     function motion(e){
       if(!active||(phase!=="juego"&&phase!=="calibrar")||mode!=="motion"||!cal)return;
-      {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.25,y:lastG.y+(G.y-lastG.y)*.25,z:lastG.z+(G.z-lastG.z)*.25}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};}}}
+      {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.18,y:lastG.y+(G.y-lastG.y)*.18,z:lastG.z+(G.z-lastG.z)*.18}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};tiroFiltro.s=null;}}}
       if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;
-        {/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroInclina(lastG,calG);x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
+        {/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,.025,.975);y=clamp(m.y+off.y,.13,.88);tx();meter();
           try{const a=Math.atan2(lastG.x,lastG.y)*180/Math.PI,a0=Math.atan2(calG.x,calG.y)*180/Math.PI;window.gyaTiroDiag={modo:"inclinación (sin giroscopio)",gr:[lastG.x,lastG.y,lastG.z],vol:((a-a0+540)%360)-180,mx:m.x,ox:off.x,x,y,sens:tiroSens};}catch(_){}}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;tiltOk=false;if(vx===null){vx=x;vy=y;}/* Sin «saldo» fuera de la pantalla (04/12/2026: la mira se trancaba en el borde y al volver no se movía). */vx=clamp(vx+d.dx,.025,.975);vy=clamp(vy+d.dy,.13,.88);x=vx;y=vy;tx();meter();}}
       const a=e.acceleration;if(!a||!tiroNum(a.z))return;
@@ -803,7 +807,7 @@
       const pad=raiz.querySelector("[data-tiro-pad]"),hold=raiz.querySelector("[data-tiro-hold]");
       /* Mover la mira con el dedo desde el celular-tele (joystick de tele/pantalla.html). */
       /* ⊙ Centrar (05/12/2026): la posición actual del celu pasa a ser el centro y se borra el corrimiento. */
-      window.gyaTiroCentrar=()=>{if(!active)return;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
+      window.gyaTiroCentrar=()=>{if(!active)return;tiroFiltro.s=null;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
       window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-.5,.5);off.y=clamp(off.y+dy,-.5,.5);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
       const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
       let finger=null,holding=null,interval=0;
@@ -952,8 +956,8 @@
     function shot(){if(!miTurno||p<.08||performance.now()-lastFire<700)return;lastFire=performance.now();enviar("sapo_fire",{token,x,y,p,q:++seq});p=0;armed=false;meter();try{navigator.vibrate?.(60);}catch(e){}st("¡Allá va! Mirá la tele 🐸");}
     function orient(e){if(!on||mode!=="motion"||![e.alpha,e.beta].every(tiroNum))return;lastOri={a:e.alpha,b:e.beta,g:tiroNum(e.gamma)?e.gamma:0};if(!cal||gyroOk||tiltOk)return;const m=tiroMira(lastOri,cal);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}
     function motion(e){if(!on||!miTurno||mode!=="motion"||!cal)return;
-      {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.25,y:lastG.y+(G.y-lastG.y)*.25,z:lastG.z+(G.z-lastG.z)*.25}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};}}}
-      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroInclina(lastG,calG);x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
+      {const G=e.accelerationIncludingGravity;if(G&&[G.x,G.y,G.z].every(tiroNum)){lastG=lastG?{x:lastG.x+(G.x-lastG.x)*.18,y:lastG.y+(G.y-lastG.y)*.18,z:lastG.z+(G.z-lastG.z)*.18}:{x:G.x,y:G.y,z:G.z};if(calRef!==cal){calRef=cal;calG=lastG;off={x:0,y:0};tiroFiltro.s=null;}}}
+      if(!gyroOk&&!(e.rotationRate&&tiroNum(e.rotationRate.alpha))&&calG&&lastG){tiltOk=true;{/* inclinación + flechas juntas: las flechas suman un corrimiento, el sensor sigue andando */const m=tiroFiltro(tiroInclina(lastG,calG));x=clamp(m.x+off.x,0,1);y=clamp(m.y+off.y,0,1);tx();meter();}}
       {const t=performance.now(),d=tiroGiro(e.rotationRate,lastOri,Math.min(.05,(t-(gyroT||t))/1000),e.accelerationIncludingGravity);gyroT=t;if(d){gyroOk=true;if(vx===null){vx=x;vy=y;}vx=clamp(vx+d.dx,0,1);vy=clamp(vy+d.dy,0,1);x=vx;y=vy;tx();meter();}}const a=e.acceleration;if(!a||!tiroNum(a.z))return;const now=performance.now();
       if(!armed&&a.z>2.4&&now-lastFire>650){armed=true;chargeAt=now;p=.1;st("Ficha cargada · empujá hacia la tele para tirar");}
       if(armed){p=clamp(.1+(now-chargeAt)/1100,.1,1);if(a.z< -2.8&&now-chargeAt>180){shot();return;}if(now-chargeAt>6500){p=0;armed=false;st("Volvé a cargar");}tx();meter();}}
@@ -1004,7 +1008,7 @@
         const go=raiz.querySelector("[data-sapo-go]");if(go)go.onclick=()=>enviar("sapo_go",{token});
         const mn=raiz.querySelector("[data-sapo-menu]");if(mn)mn.onclick=()=>{parar();enviar("menu");};
         const pad=raiz.querySelector("[data-sapo-pad]"),hold=raiz.querySelector("[data-sapo-hold]");
-        window.gyaTiroCentrar=()=>{if(!on)return;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
+        window.gyaTiroCentrar=()=>{if(!on)return;tiroFiltro.s=null;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
         window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-.5,.5);off.y=clamp(off.y+dy,-.5,.5);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
         const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,0,1);y=clamp((e.clientY-b.top)/b.height,0,1);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
         pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;try{pad.setPointerCapture(finger);}catch(_){}point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
