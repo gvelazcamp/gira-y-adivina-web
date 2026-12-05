@@ -53,7 +53,9 @@
   var link=q.get("rosa")==="1"||ROSA_CAP>1,anuncio=!!q.get("fbclid")||/^(ig|instagram|fb|facebook)$/i.test(q.get("utm_source")||"")||/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/instagram\.com|facebook\.com/i.test(ref);
   if(anuncio){try{var K="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking",{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify({grupo:"embudo_rosa_raw",apodo:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{etapa:"juego",manda:!!(link||!localStorage.getItem("gya_rosa_cap"+ROSA_CAP)),ua:ua.slice(0,200),t:Date.now()},actualizado_en:new Date().toISOString()})}).catch(function(){});}catch(e){}}
-  if(link||(anuncio&&!localStorage.getItem("gya_rosa_cap"+ROSA_CAP))){document.documentElement.style.background="#24384a";location.replace("rosa.html"+location.search);}}catch(e){}})();</script>
+  /* 05/12/2026 (Gonzalo: la promo de la tele por Instagram daba 134 visitas y 2 registros): todo el que venía de Instagram/Facebook
+     caía en Doña Rosa (campaña de noviembre) y no en el juego que vio en el video. Ahora solo va a Doña Rosa con el link ?rosa=1 / ?cap=N. */
+  if(link){document.documentElement.style.background="#24384a";location.replace("rosa.html"+location.search);}}catch(e){}})();</script>
 <script>/* Versión de la app de Play Store que abrió el juego: ?app=N (la 16 llega así desde el puente de github.io;
    desde la 18 conviene que el start_url de la app traiga ?app=18) o ?comprobar_partida=1 (la 17). En el navegador no hay número. */
 (function(){try{const q=new URLSearchParams(location.search),n=+q.get("app")||(q.get("comprobar_partida")==="1"?17:0);

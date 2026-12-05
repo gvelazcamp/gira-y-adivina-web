@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Instagram ya no manda a Doña Rosa.** El que llegaba desde Instagram/Facebook (navegador interno, fbclid, utm) era redirigido a rosa.html (campaña del 08/11) aunque viniera del video de la tele → 134 visitas, 2 registros. Ahora solo va a Doña Rosa con ?rosa=1 o ?cap=N; el resto entra al juego (con el popup del video de la tele).
+
 - **05/12/2026 — AdMob v8.** Causa de que no salieran anuncios en el celular de Gonzalo: tenía DNS privado dns.adguard.com (bloqueador); se pasó a Automático. Además la prueba de Gonzalo en Palabra Secreta era de un solo intento: ahora solo se corta cuando el anuncio se mostró (marcador «mostrado»). Mensaje GDPR publicado en AdMob el 04/12.
 
 - **05/12/2026 — Truco solo (truco-uruguayo.html) en celular.** El panel de abajo ocupa todo el ancho y el resto de la pantalla (antes `align-items:start` lo achicaba al contenido); mesa 16:9 arriba (máx. 36dvh); cartas propias, la que tiró el rival y botones más grandes. Actualizadas las versiones de tele.js/tele.css que cargaba (estaba en v144/v55).
