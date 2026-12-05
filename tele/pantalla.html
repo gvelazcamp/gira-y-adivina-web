@@ -42,6 +42,12 @@ body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.
 #miniDisparar span{display:block;font-size:30px;line-height:1}
 #miniDisparar.carga{transform:scale(.93);box-shadow:0 0 0 6px #F5B30188}
 body.mini-disparar #miniDisparar{display:block}
+#miniSens{position:fixed;z-index:111;right:max(112px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:none;align-items:center;gap:6px;padding:5px 8px;border:2px solid #F5B30199;border-radius:14px;background:#160B24DD;color:#fff;font:900 16px system-ui,sans-serif}
+#miniSens button{width:34px;height:34px;border-radius:10px;border:0;background:#3a2456;color:#fff;font:900 20px system-ui}
+#miniSens b{min-width:22px;text-align:center;color:#F5B301;font-size:20px}
+body.mini-disparar #miniSens,body.mini-calibrar #miniSens{display:flex}
+body.controles-abiertos #miniSens{display:none!important}
+body.mini-calibrar #miniSens{right:auto;left:max(12px,env(safe-area-inset-left))}
 #miniCalibrar{position:fixed;z-index:111;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;padding:12px 22px;border:3px solid #fff;border-radius:18px;background:#F5B301;color:#160B24;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px #000b;text-align:center}
 #miniCalibrar b{font-size:20px;font-weight:900}
 body.mini-calibrar #miniCalibrar{display:block}
@@ -71,6 +77,7 @@ body.controles-abiertos #miniDisparar{display:none!important}
 </div>
 <button type="button" id="jugarTambien">🎮 Yo también juego</button>
 <button type="button" id="miniCalibrar">🎯 Apuntá a la diana del medio y tocá acá<br><b>¡Listo, calibrar!</b></button>
+<div id="miniSens"><span>🎚️</span><button type="button" data-d="-1">−</button><b>5</b><button type="button" data-d="1">+</button></div>
 <button type="button" id="miniDisparar" aria-label="Disparar"><span>🏹</span>DISPARAR</button>
 <div id="registro" hidden role="dialog" aria-modal="true" aria-labelledby="registroTitulo">
   <form id="registroForm">
@@ -214,6 +221,11 @@ body.controles-abiertos #miniDisparar{display:none!important}
      abajo a la derecha. El celular sigue apuntando con los sensores aunque se vea la tele. */
   const mini=document.getElementById('miniDisparar');let autoAbierto=false;
   const miniCal=document.getElementById('miniCalibrar');let calibrando=false;
+  /* Sensibilidad de la mira (1 a 10) al lado de DISPARAR: cambia la del control del jugador (mismo celular). */
+  const miniSens=document.getElementById('miniSens');
+  const sensCtl=()=>{try{return controlJugador.contentWindow.gyaTiroSens;}catch(_){return null;}};
+  miniSens.addEventListener('click',e=>{const b=e.target.closest('[data-d]');const S=sensCtl();if(!b||!S)return;miniSens.querySelector('b').textContent=S.set(S.get()+(+b.dataset.d));});
+  setInterval(()=>{const S=sensCtl();if(S)miniSens.querySelector('b').textContent=S.get();},1000);
   miniCal.addEventListener('click',()=>{const b=docCtl()?.querySelector('[data-tiro-tuto] [data-tt-cal],[data-sapo-tuto] [data-tt-cal]');if(b){calibrando=true;b.click();}});
   function docCtl(){try{return controlJugador.contentDocument;}catch(_){return null;}}
   /* 05/12/2026 (Gonzalo: «que sea como un jugador más, sin tener que ir a Mis controles»): en todos los juegos, cuando

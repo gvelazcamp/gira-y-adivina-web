@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **05/12/2026 — Botón de versión que actualiza + sensibilidad de la mira.** El cartelito «vN» (solo Gonzalo) ahora es un botón: busca la última versión; si hay nueva borra la caché gya-cache y recarga todo (también tele/pantalla.html), si no dice «es la última». Sensibilidad de Tiro/Sapo de 1 a 10 (5 = la de antes, ×1,3 por punto; `gya_tiro_sens`), con − / + en los controles y al lado del DISPARAR en el celular-tele (#miniSens).
+
 - **05/12/2026 — Celular como tele: calibrar mirando la tele.** En Tiro/Sapo, después de tocar «Calibrar» (paso 2 del popup), se muestra la tele con la diana del medio y un botón grande «🎯 ¡Listo, calibrar!» (#miniCalibrar); al tocarlo calibra y entra directo al juego (toca solo «Jugar»).
 
 - **05/12/2026 — Menú «¿A qué juegan?» del celu de costado sin deslizar.** Con «Yo también juego» (tele-espejo, horizontal) los 22 juegos entran en una pantalla: 6 columnas que llenan el alto, sin el subtítulo ni la lista de jugadores.

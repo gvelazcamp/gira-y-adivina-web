@@ -565,6 +565,13 @@
      El «arriba» del celular se saca de beta/gamma, así anda parado o inclinado. dt en segundos. */
   /* 05/12/2026 (Gonzalo: «cuando llegás arriba se tranca»): con el celu apuntando para arriba beta/gamma dan vuelta
      (bloqueo de ejes). El «arriba» se saca de la gravedad (accelerationIncludingGravity, filtrada), que no se traba. */
+  /* Sensibilidad de la mira (05/12/2026, Gonzalo: «o está muy fija o muy sensible, un número para elegir»): 1 a 10,
+     5 es la de siempre; cada punto mueve la mira un 30% más (o menos). Se guarda en el celular. */
+  let tiroSens=5;try{const v=+localStorage.getItem("gya_tiro_sens");if(v>=1&&v<=10)tiroSens=v;}catch(e){}
+  const tiroSensF=()=>Math.pow(1.3,tiroSens-5);
+  const sensHTML=()=>'<div data-sens-fila style="display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0"><span style="font-weight:800">🎚️ Sensibilidad</span><button type="button" class="tl-boton tl-chico" data-sens="-1" style="width:auto;margin:0;padding:4px 14px;font-size:20px">−</button><b data-sens-n style="font-size:22px;min-width:28px;color:#F5B301">'+tiroSens+'</b><button type="button" class="tl-boton tl-chico" data-sens="1" style="width:auto;margin:0;padding:4px 14px;font-size:20px">+</button></div>';
+  window.gyaTiroSens={get:()=>tiroSens,set:n=>{tiroSens=Math.max(1,Math.min(10,Math.round(n)));try{localStorage.setItem("gya_tiro_sens",String(tiroSens));}catch(e){}document.querySelectorAll("[data-sens-n]").forEach(e=>e.textContent=tiroSens);return tiroSens;}};
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sens]");if(b)window.gyaTiroSens.set(tiroSens+(+b.dataset.sens));});
   const tiroGiro=(rr,o,dt,gr)=>{if(!rr||!o||![rr.alpha,rr.beta,rr.gamma].every(tiroNum))return null;
     const r=Math.PI/180,b=o.b*r,g=(o.g||0)*r,w=[rr.beta,rr.gamma,rr.alpha];let u=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];
     if(gr&&[gr.x,gr.y,gr.z].every(tiroNum)){const m=Math.hypot(gr.x,gr.y,gr.z);if(m>6&&m<14){const G=tiroGiro.g||(tiroGiro.g=[gr.x/m,gr.y/m,gr.z/m]);G[0]+=(gr.x/m-G[0])*.2;G[1]+=(gr.y/m-G[1])*.2;G[2]+=(gr.z/m-G[2])*.2;const n=Math.hypot(G[0],G[1],G[2])||1;u=[G[0]/n,G[1]/n,G[2]/n];}}
@@ -579,8 +586,8 @@
     f.y+=(yaw-f.y)*k;f.p+=(pitch-f.p)*k;yaw=f.y;pitch=f.p;
     const dz=v=>Math.abs(v)<.8?0:v-Math.sign(v)*.8;yaw=dz(yaw);pitch=dz(pitch);
     const ac=1+Math.min(.6,Math.hypot(yaw,pitch)/200);
-    return{dx:-yaw*ac*dt/60,dy:-pitch*ac*dt/42};};
-  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180;return{x:.5+dh/60,y:.5-(d.p-c.p)/42};};
+    const sf=tiroSensF();return{dx:-yaw*ac*sf*dt/60,dy:-pitch*ac*sf*dt/42};};
+  const tiroMira=(o,cal)=>{const d=tiroDir(o),c=tiroDir(cal),dh=((d.h-c.h+540)%360)-180,f=tiroSensF();return{x:.5+dh*f/60,y:.5-(d.p-c.p)*f/42};};
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
@@ -759,7 +766,7 @@
         const st=raiz.querySelector("[data-tiro-start]");if(st)st.onclick=()=>enviar("tiro_start");raiz.querySelector("[data-tiro-menu]").onclick=()=>enviar("menu");return;
       }
       active=true;
-      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Mirá la tele</h2><p data-tiro-info></p><button type="button" class="tl-boton tl-oro" data-tiro-hold style="touch-action:none;font-size:1.5em;padding:18px">🏹 DISPARAR<br><small style="font-size:.55em;font-weight:600">tocá · mantené para más fuerza</small></button><progress data-tiro-power max="1" value="0" style="width:100%;height:18px"></progress><p data-tiro-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-tiro-pad style="height:clamp(105px,23vh,210px);background:#24153e;border:2px solid #a47aff;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span data-tiro-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><button type="button" class="tl-boton tl-chico" data-tiro-cal>🎯 Recentrar mira</button><button type="button" class="tl-boton tl-chico" data-tiro-enable>Activar movimiento</button><button type="button" class="tl-boton tl-oro" data-tiro-ready>▶ Empezar partida</button>'+menu+'</div>';
+      raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Mirá la tele</h2><p data-tiro-info></p><button type="button" class="tl-boton tl-oro" data-tiro-hold style="touch-action:none;font-size:1.5em;padding:18px">🏹 DISPARAR<br><small style="font-size:.55em;font-weight:600">tocá · mantené para más fuerza</small></button>'+sensHTML()+'<progress data-tiro-power max="1" value="0" style="width:100%;height:18px"></progress><p data-tiro-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-tiro-pad style="height:clamp(105px,23vh,210px);background:#24153e;border:2px solid #a47aff;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span data-tiro-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><button type="button" class="tl-boton tl-chico" data-tiro-cal>🎯 Recentrar mira</button><button type="button" class="tl-boton tl-chico" data-tiro-enable>Activar movimiento</button><button type="button" class="tl-boton tl-oro" data-tiro-ready>▶ Empezar partida</button>'+menu+'</div>';
       raiz.querySelector("[data-tiro-info]").textContent="Nivel "+(c.nivel+1)+" / 4 · "+c.score+" puntos · "+c.resta+" s";
       const ready=raiz.querySelector("[data-tiro-ready]");ready.hidden=phase!=="calibrar";ready.onclick=()=>{if(mode==="motion"&&!cal){status("Calibrá la mira antes de empezar o usá el panel táctil.");return;}enviar("tiro_ready",{token});};
       {const be=raiz.querySelector("[data-tiro-enable]");be.onclick=enable;if(enabled&&mode==="motion")be.style.display="none";}
@@ -941,7 +948,7 @@
         const b3=raiz.querySelector("[data-sapo-tomar]");if(b3)b3.onclick=tomar;return;}
       const key="ctl|"+c.token+"|"+mando;
       if(key!==view||!raiz.querySelector("[data-sapo-cel]")){view=key;on=true;
-        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-sapo-cel><h2 data-sapo-tit>🐸 El Sapo</h2><p data-sapo-info></p><p data-sapo-status>Arrastrá en el panel para apuntar.</p><div data-sapo-pad style="height:clamp(105px,23vh,210px);background:#3a2214;border:2px solid #e0b070;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:26px;pointer-events:none">🐸</span><span data-sapo-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><progress data-sapo-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-sapo-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA TIRAR</button><button type="button" class="tl-boton tl-chico" data-sapo-cal>🎯 Recalibrar</button>'+(mando?'<button type="button" class="tl-boton" data-sapo-go>▶ Empezar ya</button><button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>':"")+'</div>';
+        raiz.innerHTML=cab+'<div class="tl-cel-caja" data-sapo-cel><h2 data-sapo-tit>🐸 El Sapo</h2><p data-sapo-info></p><p data-sapo-status>Arrastrá en el panel para apuntar.</p><div data-sapo-pad style="height:clamp(105px,23vh,210px);background:#3a2214;border:2px solid #e0b070;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:26px;pointer-events:none">🐸</span><span data-sapo-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div>'+sensHTML()+'<progress data-sapo-power max="1" value="0" style="width:100%;height:18px"></progress><button type="button" class="tl-boton tl-oro" data-sapo-hold style="touch-action:none">MANTENÉ PARA CARGAR · SOLTÁ PARA TIRAR</button><button type="button" class="tl-boton tl-chico" data-sapo-cal>🎯 Recalibrar</button>'+(mando?'<button type="button" class="tl-boton" data-sapo-go>▶ Empezar ya</button><button type="button" class="tl-boton tl-chico" data-sapo-menu>⟵ Menú</button>':"")+'</div>';
         raiz.querySelector("[data-sapo-cal]").onclick=()=>{if(!lastOri){st("Apuntá con el dedo en el panel.");return;}cal=lastOri;off={x:0,y:0};x=y=.5;vx=null;tx(true);meter();st("✅ Mira centrada.");};
         /* Igual que Tiro (03/12/2026, Gonzalo: «simple: calibrar o sin calibrar»): popup al empezar. */
         if(c.fase==="calibrar"&&!listo){
@@ -4096,7 +4103,16 @@
     if(!TELE_V||!(esTele||esCel)||versionTele.hecho)return;versionTele.hecho=true;
     const b=document.createElement("button");b.type="button";b.className="tl-version";b.textContent="v"+TELE_V;
     b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483600;font:700 12px system-ui,sans-serif;color:#d7c8e5;background:#1a0f2ccc;border:1px solid #5b3f86;border-radius:10px;padding:3px 8px;opacity:.8";
-    b.onclick=()=>{if(b.dataset.nueva)location.reload();};document.body.appendChild(b);
+    /* 05/12/2026 (Gonzalo: «un botón de actualizar, tipo F5, hasta que cambie»): al tocarlo busca la última versión;
+       si hay una nueva borra la copia guardada y recarga todo (también la página del celular-tele); si no, avisa que ya está. */
+    b.onclick=async()=>{const txt=b.textContent;b.textContent="🔄 Buscando…";
+      let n=0;try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);n=m?+m[1]:0;}catch(e){}
+      if(n&&n<=TELE_V){b.textContent="✅ v"+TELE_V+" · es la última";setTimeout(()=>{b.textContent=txt;},2500);return;}
+      b.textContent="🔄 Actualizando"+(n?" a v"+n:"")+"…";
+      try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^gya-cache/.test(k)).map(k=>caches.delete(k)));}catch(e){}
+      try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();}catch(e){}
+      try{window.top.location.reload();}catch(e){location.reload();}};
+    document.body.appendChild(b);
     /* Solo lo ve Gonzalo (en la tele: si Gonzalo está en la sala). La tele igual se actualiza sola en el menú para todos. */
     const ver=()=>{let si=false;try{si=!!(versionTele.mostrar&&versionTele.mostrar());}catch(e){}b.style.display=si?"":"none";};ver();setInterval(ver,2000);
     const mirar=async()=>{try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);const n=m?+m[1]:0;
