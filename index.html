@@ -2891,7 +2891,7 @@ if("serviceWorker" in navigator){
 let esIOS=false,yaInstalada=false;
 try{esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.MSStream;}catch(e){}
 /* En iPhone no hay Google Play Billing: no se muestran las compras con dinero real (06/11/2026, Gonzalo). */
-try{if(esIOS)document.documentElement.classList.add("sin-pago-real");}catch(e){}
+/* 06/12/2026: en iPhone también se cobra (PayPal en el navegador), así que la sección se ve. */
 try{yaInstalada=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){}
 let installPromptEvent=null;
 // Si alguna de las comprobaciones de arriba tirase un error en algún navegador raro
@@ -4596,7 +4596,7 @@ function paseExtActivo(){return (meta.paseExtHasta||0)>Date.now();}
 window.paseExtActivo=paseExtActivo;
 /* Abre el popup del pase (desde el cartel de "sin fichas"). Solo dentro
    de la app de Google Play, que es donde se puede cobrar. */
-window.abrirPaseExt=()=>{if(!tnDigitalGoods){mostrarToast("🔓","El Pase de extensiones se compra desde la app de Google Play");return;}$("capaPase").classList.add("ver");};
+window.abrirPaseExt=()=>{if(!tnDigitalGoods&&!(window.GyaPaypal&&GyaPaypal.disponible())){mostrarToast("🔓","El Pase de extensiones se compra desde la app de Google Play");return;}$("capaPase").classList.add("ver");};
 window.paseExtDisponible=()=>!!tnDigitalGoods&&!paseExtActivo()&&!paseExtTester();
 let tnDigitalGoods=null;
 async function tnInicializarBilling(){
@@ -4636,6 +4636,71 @@ function tnActualizarBotonesNoConsumibles(){
 }
 tnInicializarBilling();
 tnActualizarBotonesNoConsumibles();
+/* PayPal en el navegador (06/12/2026, Gonzalo: cobro real con la cuenta de GoStoreUY).
+   El servidor (función gya-paypal) crea la orden, la captura y valida importe/moneda/producto/usuario.
+   El juego solo da el premio cuando el servidor lo confirma, y cada compra consumible se acredita una vez
+   en total (aunque tengas varios dispositivos). Hace falta la cuenta de Google del juego. */
+window.GyaPaypal=(()=>{
+  const URL_PP="https://xyiztozlalyuadllbglr.supabase.co/functions/v1/gya-paypal",ACRED="gya_paypal_acreditados";
+  const enApp=()=>{try{return localStorage.getItem("gya_origen_app")==="playstore"||String(document.referrer||"").startsWith("android-app://");}catch(e){return false;}};
+  const disponible=()=>!tnDigitalGoods&&!enApp()&&typeof obtenerSupa==="function";
+  async function token(){try{const s=obtenerSupa();if(!s)return null;const r=await s.auth.getSession();return r.data?.session?.access_token||null;}catch(e){return null;}}
+  async function llamar(cuerpo){const t=await token();if(!t)throw Object.assign(Error("sin cuenta"),{sinCuenta:true});
+    const r=await fetch(URL_PP,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(cuerpo)});
+    const j=await r.json().catch(()=>({}));if(!r.ok&&!j.pendiente)throw Object.assign(Error(j.error||("HTTP "+r.status)),{status:r.status});return j;}
+  const acreditados=()=>{try{return JSON.parse(localStorage.getItem(ACRED)||"[]");}catch(e){return[];}};
+  const anotar=id=>{try{const a=acreditados();if(!a.includes(id)){a.push(id);localStorage.setItem(ACRED,JSON.stringify(a.slice(-300)));}}catch(e){}};
+  function pedirCuenta(sku){
+    $("confirmCompraTxt").textContent="Para comprar entrá con tu cuenta de Google: así la compra queda guardada y la recuperás en cualquier dispositivo.";
+    $("confirmCompraSi").textContent="Entrar con Google";$("confirmCompra").style.display="flex";
+    $("confirmCompraNo").onclick=()=>{$("confirmCompra").style.display="none";};
+    $("confirmCompraSi").onclick=async()=>{$("confirmCompra").style.display="none";try{const s=obtenerSupa();await s.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"?comprar="+encodeURIComponent(sku)}});}catch(e){mostrarToast("⚠️","No se pudo abrir Google");}};
+  }
+  async function comprar(sku){
+    if(!TN_PRODUCTOS_REALES[sku])return;
+    if(!await token()){pedirCuenta(sku);return;}
+    mostrarToast("💳","Abriendo PayPal…");
+    try{const j=await llamar({accion:"crear",sku,ruta:location.pathname});
+      if(!j.aprobar)throw Error("sin link");
+      try{localStorage.setItem("gya_paypal_pendiente",JSON.stringify({id:j.orderId,sku,t:Date.now()}));}catch(e){}
+      location.href=j.aprobar;
+    }catch(e){if(e.sinCuenta)pedirCuenta(sku);else mostrarToast("⚠️","No se pudo abrir PayPal. Probá de nuevo.");}
+  }
+  /* Da el premio si el servidor dice que esta compra todavía no se acreditó en ningún lado. */
+  async function acreditar(c){
+    if(acreditados().includes(c.order_id))return false;
+    const p=TN_PRODUCTOS_REALES[c.sku];if(!p)return false;
+    if(c.noConsumible){/* sin publicidad / pase: se restauran en cada dispositivo */
+      if(p.sinPublicidad){if(!meta.sinAnuncios){meta.sinAnuncios=true;guardarMeta();tnActualizarBotonesNoConsumibles();}anotar(c.order_id);return true;}
+      if(c.dias){const hasta=Date.parse(c.completado_en||c.creado_en)+c.dias*86400000;if(hasta>Date.now()&&(meta.paseExtHasta||0)<hasta){meta.paseExtHasta=hasta;guardarMeta();}anotar(c.order_id);return true;}
+    }
+    const j=await llamar({accion:"acreditar",orderId:c.order_id});anotar(c.order_id);
+    if(j.acreditar){tnOtorgarProductoReal(c.sku);return true;}return false;
+  }
+  async function revisar(){
+    if(!disponible()||!await token())return;
+    try{
+      const q=new URLSearchParams(location.search),vuelta=q.get("pago"),oid=q.get("token");
+      if(vuelta){["pago","token","PayerID"].forEach(k=>q.delete(k));history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);}
+      if(vuelta==="cancelado"){mostrarToast("↩️","Pago cancelado, no se cobró nada");try{localStorage.removeItem("gya_paypal_pendiente");}catch(e){}}
+      let pend=null;try{pend=JSON.parse(localStorage.getItem("gya_paypal_pendiente")||"null");}catch(e){}
+      const aCapturar=vuelta==="ok"&&oid?oid:(pend&&Date.now()-pend.t<3*3600000?pend.id:null);
+      if(aCapturar&&vuelta!=="cancelado"){
+        if(vuelta==="ok")mostrarToast("💳","Confirmando el pago…");
+        const r=await llamar({accion:"capturar",orderId:aCapturar});
+        if(r.ok||r.error){try{localStorage.removeItem("gya_paypal_pendiente");}catch(e){}}
+        if(r.ok&&r.fila){const c={...r.fila,dias:TN_PRODUCTOS_REALES[r.fila.sku]?.paseExtDias||0,noConsumible:!!TN_PRODUCTOS_REALES[r.fila.sku]?.noConsumible};await acreditar(c);mostrarToast("✅","¡Gracias por tu compra!");}
+      }
+      const m=await llamar({accion:"mis_compras"});
+      for(const c of (m.compras||[]))if(c.estado==="completado")await acreditar(c);
+      tnActualizarBotonesNoConsumibles();
+      const sk=new URLSearchParams(location.search).get("comprar");
+      if(sk){const q2=new URLSearchParams(location.search);q2.delete("comprar");history.replaceState(history.state,"",location.pathname+(q2.toString()?"?"+q2:"")+location.hash);comprar(sk);}
+    }catch(e){if(!e.sinCuenta)console.warn("PayPal",e.message);}
+  }
+  setTimeout(revisar,2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisar();});
+  return{disponible,comprar,revisar};
+})();
 function tnOtorgarProductoReal(id){
   const p=TN_PRODUCTOS_REALES[id];if(!p)return;
   if(p.monedas){sumarMonedas(p.monedas);mundoActualizarHud();mostrarToast("🪙","+"+p.monedas+" monedas");}
@@ -4648,7 +4713,10 @@ function tnOtorgarProductoReal(id){
   tnActualizar();
 }
 async function tnComprarReal(id){
-  if(!tnDigitalGoods){mostrarToast("🚧","Disponible solo en la app instalada desde Google Play");return;}
+  if(!tnDigitalGoods){
+    /* Navegador (compu, iPhone, PWA): PayPal. En la app de Play nunca se ofrece PayPal. */
+    if(window.GyaPaypal&&GyaPaypal.disponible()){GyaPaypal.comprar(id);return;}
+    mostrarToast("🚧","Disponible solo en la app instalada desde Google Play");return;}
   const p=TN_PRODUCTOS_REALES[id];
   try{
     const detalles=await tnDigitalGoods.getDetails([id]);
