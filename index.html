@@ -18,7 +18,7 @@
   const facebook=/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/(^|[./])facebook\.com(?:[/:]|$)/i.test(ref)||/^(fb|facebook)$/.test(utm);
   const probable=!rosa&&(instagram||(q.has("fbclid")&&!facebook));
   const fuente=explicita?"enlace":probable?(instagram?"instagram":"meta"):"";
-  const vigente=Date.now()<Date.parse("2026-12-09T00:00:00-03:00");
+  const vigente=Date.now()<Date.parse("2026-12-05T13:00:00-03:00");/* desde el 05/12 cuenta la publicidad nueva (abajo) */
   function leer(){try{return JSON.parse(localStorage.getItem(K)||"null");}catch(e){return null;}}
   function guardar(p){try{localStorage.setItem(K,JSON.stringify(p));return true;}catch(e){return false;}}
   function enviar(p,etapa){
@@ -43,6 +43,32 @@
     social:async function(){const p=leer();if(!p||!p.alta||p.registrado)return;await visita();if(await enviar(p,"registro")){const actual=leer();if(actual&&actual.id===p.id){actual.registrado=true;guardar(actual);}}}
   };
   visita();document.addEventListener("visibilitychange",visita);window.addEventListener("online",visita);
+})();
+</script>
+<script>/* Publicidad «Ya tenés una consola» (06/12/2026, Gonzalo: «saber qué usuarios entran por la nueva publicidad»):
+   cuenta quién llega con el link ?probar=1 o desde Instagram/Facebook desde el 05/12, qué juego prueba y quién se
+   registra (con su nombre). Grupo gya_ranking «promo_consola_20261205»: v_<id> visita, p_<id> probó, r_<id> registro. */
+(function(){
+  const K="promo_consola_20261205",G="promo_consola_20261205";
+  const q=new URLSearchParams(location.search),ua=navigator.userAgent||"",ref=document.referrer||"",utm=(q.get("utm_source")||"").toLowerCase();
+  const meta=/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/(^|[./])(instagram|facebook)\.com(?:[/:]|$)/i.test(ref)||/^(ig|instagram|fb|facebook)$/.test(utm)||q.has("fbclid");
+  const llega=(q.get("probar")==="1"||(meta&&!q.has("cap")&&q.get("rosa")!=="1"))&&Date.now()>=Date.parse("2026-12-05T13:00:00-03:00");
+  const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||"null");}catch(e){return null;}};
+  const guardar=p=>{try{localStorage.setItem(K,JSON.stringify(p));return true;}catch(e){return false;}};
+  const enviar=(p,etapa,extra)=>{const key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
+    return fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,
+      headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
+      body:JSON.stringify({grupo:G,apodo:({visita:"v_",probo:"p_",registro:"r_"}[etapa]||"x_")+p.id+(etapa==="probo"&&extra&&extra.juego?"_"+extra.juego:""),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,
+        estado_juego:Object.assign({etapa,link:p.link,t:Date.now()},extra||{}),actualizado_en:new Date().toISOString()})}).then(r=>r.ok).catch(()=>false);};
+  async function visita(){if(document.visibilityState!=="visible")return;let p=leer();
+    if(llega&&!p){let existente=false;try{existente=!!localStorage.getItem("gya_nombre");}catch(e){}
+      p={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),nuevo:!existente,link:q.get("probar")==="1"?"probar":"instagram"};if(!guardar(p))return;}
+    if(p&&!p.visita&&await enviar(p,"visita")){const a=leer();if(a&&a.id===p.id){a.visita=true;guardar(a);}}}
+  window.GyaPromoConsola={
+    probo:function(juego){const p=leer();if(!p)return;p.juegos=p.juegos||[];if(!p.juegos.includes(juego))p.juegos.push(juego);guardar(p);enviar(p,"probo",{juego});},
+    registro:async function(nombre){const p=leer();if(!p||!p.nuevo||p.registrado||Date.now()-p.t>14*86400000)return;
+      if(await enviar(p,"registro",{nombre:String(nombre||"").slice(0,20),juegos:p.juegos||[]})){const a=leer();if(a&&a.id===p.id){a.registrado=true;guardar(a);}}}};
+  visita();document.addEventListener("visibilitychange",visita);
 })();
 </script>
 <script>/* Doña Rosa (08/11/2026): el que viene del anuncio (o de ?rosa=1) va primero a rosa.html, una página liviana
@@ -5180,7 +5206,7 @@ async function empujarUsuario(){
   if(usrSyncEstado.ok===false){reportarFallaRegistro(usrSyncEstado.msg);
     /* Si falló (internet que se cortó, servidor lento), se reintenta solo. */
     if((empujarUsuario.fallos=(empujarUsuario.fallos||0)+1)<=10)setTimeout(empujarUsuario,20000);}
-  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();}
+  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();try{window.GyaPromoConsola?.registro(perfil&&perfil.nombre);}catch(e){}}
 }
 /* Respaldo cifrado del registro por los servidores de las salas (MQTT).
    Testers de Pakistán con perfil completo nunca llegaron a Supabase (su
@@ -5759,24 +5785,18 @@ async function usrCargarLista(){
   {const n=(data&&data.length)||0,t=$("usrTotal");if(t){t.textContent=n;t.hidden=!n;}$("usrEstado").textContent=n?"":"Todavía no hay usuarios.";}
   {const e=$("usrPaises");if(e){e.hidden=!esGonzalo()||!(deAR+deUY);e.textContent="🇦🇷 "+deAR+" de Argentina · 🇺🇾 "+deUY+" de Uruguay";}}
   {const e=$("usrDelAnuncio");if(e){e.hidden=!esGonzalo()||!delAnuncio;e.textContent="👥 Con perfil que vinieron del anuncio de Doña Rosa: "+delAnuncio+" (se registraron por cualquier lado, en este navegador)";}}
+  /* 06/12/2026 (Gonzalo): se sacaron los cuadros de Doña Rosa y de la promo del 02/12; queda la publicidad nueva. */
+  {const v1=$("usrEmbudo");if(v1)v1.hidden=true;const v2=$("usrDelAnuncio");if(v2)v2.hidden=true;}
   if(esGonzalo()){
-    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando promoción Instagram…";
-      try{const contar=etapa=>supa.from("gya_ranking").select("apodo",{count:"exact",head:true}).eq("grupo","promo_ig_20261202").eq("estado_juego->>etapa",etapa);
-        const [v,r]=await Promise.all([contar("visita"),contar("registro")]);if(v.error||r.error)throw Error("Error de consulta");
-        e.textContent="📣 Promoción Instagram · 02/12/2026 (atribución estimada con enlace genérico): "+v.count+" navegadores llegaron · "+r.count+" nuevos registros en Social"+(v.count?" · "+Math.round(100*r.count/v.count)+"% conversión":"");
-      }catch(err){e.textContent="⚠️ No se pudo actualizar la promoción de Instagram.";}
+    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando la publicidad nueva…";
+      try{const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","promo_consola_20261205").limit(5000);if(r.error)throw r.error;
+        const filas=r.data||[],de=k=>filas.filter(f=>String(f.apodo).startsWith(k));
+        const vis=de("v_"),proF=de("p_"),reg=de("r_"),cuenta={};proF.forEach(f=>{const j=(f.estado_juego||{}).juego;if(j)cuenta[j]=(cuenta[j]||0)+1;});const pro=[...new Set(proF.map(f=>String(f.apodo).slice(2,38)))];
+        const NOM={"tutti-frutti":"Tutti Frutti","palabra-secreta":"Palabra Secreta","rosco-rioplatense":"Rosco","ahorcado-rioplatense":"Ahorcado"};
+        const nombres=reg.map(f=>(f.estado_juego||{}).nombre).filter(Boolean);
+        e.innerHTML="📣 <b>Publicidad «Ya tenés una consola»</b> (desde 05/12): "+vis.length+" llegaron · "+pro.length+" probaron un juego"+(pro.length?" ("+Object.entries(cuenta).map(([k,n])=>(NOM[k]||k)+" "+n).join(", ")+")":"")+" · <b>"+reg.length+" se registraron</b>"+(vis.length?" · "+Math.round(100*reg.length/vis.length)+"% conversión":"")+(nombres.length?"<br>👤 "+nombres.map(n=>String(n).replace(/[<>&]/g,"")).join(", "):"");
+      }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad nueva.";}
     }
-  }
-  /* Embudo del anuncio de Doña Rosa (rosa.js), solo para Gonzalo.
-     Esperar su respuesta antes de dar por terminado el botón Actualizar. */
-  if(esGonzalo()&&window.DonaRosa){
-    const e=$("usrEmbudo");if(e){e.hidden=false;e.textContent="Actualizando capítulo 3…";}
-    try{
-      const c=await DonaRosa.resumen();
-      if(e)e.textContent=c
-        ?"📣 Anuncio Doña Rosa · Capítulo 3: "+c.llego+" llegaron · "+c.jugo+" jugaron · "+c.pista+" pidieron pista · "+c.gano+" la sacaron · "+c.quiere+" quieren seguir · "+c.play+" fueron a Google Play · "+c.registro+" se registraron · "+c.palabra+" entraron a Palabra Secreta · "+c.ps_jugo+" jugaron Palabra Secreta · "+c.reg_ofrecido+" vieron «Guardá tu partida»"
-        :"⚠️ No se pudieron actualizar las estadísticas de Doña Rosa. Probá nuevamente.";
-    }catch(err){if(e)e.textContent="⚠️ No se pudieron actualizar las estadísticas de Doña Rosa. Probá nuevamente.";}
   }
   /* Si yo tengo perfil pero no aparezco, me registro de nuevo y recargo
      una vez; si falla, se muestra el motivo para poder arreglarlo. */
@@ -12529,7 +12549,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=3">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=4"></script>
-<script src="tele.js?v=180"></script>
+<script src="tele.js?v=181"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */

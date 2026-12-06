@@ -293,6 +293,7 @@
   function leerPrueba(){try{return JSON.parse(localStorage.getItem(K_PRUEBA)||"null");}catch(e){return null;}}
   function probarJuegoTele(id,nuevo){const j=PRUEBA_TELE.find(x=>x.id===id);if(!j||!window.Extensiones)return;
     let pr=leerPrueba();if(nuevo||!pr||pr.id!==id)pr={id,nivel:1};else pr.nivel=(pr.nivel||1)+1;pr.t=Date.now();try{localStorage.setItem(K_PRUEBA,JSON.stringify(pr));}catch(e){}
+    try{window.GyaPromoConsola?.probo(id);}catch(e){}
     /* Mientras prueba, que no le salte encima el cartel de Google Play (sale en otra visita). */
     try{sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}
     Extensiones.abrirJuego(id);

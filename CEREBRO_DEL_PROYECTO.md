@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Social: medición de la publicidad nueva «Ya tenés una consola».** Script GyaPromoConsola (index.html, grupo gya_ranking «promo_consola_20261205»): cuenta quién llega con ?probar=1 o desde Instagram/Facebook desde el 05/12 13:00 (v_), qué juego prueba desde el popup de la tele (p_<id>_<juego>) y quién se registra con su nombre (r_, al subir a Social por primera vez). En Social (solo Gonzalo) se sacaron los cuadros de Doña Rosa y de la promo del 02/12 y quedó uno nuevo: llegaron · probaron (por juego) · se registraron + nombres. La promo del 02/12 dejó de sumar visitas desde el 05/12.
+
 - **06/12/2026 — Niveles en la tele: solo = nivel del celular, varios = mezcla (v180).** El celular manda sus niveles en el «hola» (niv: rosco nivelMax, sopa nivelMax, palabra nivel) y la tele, jugando SOLO, arranca desde ese nivel y al ganar le manda {t:"nivel"} para subirlo en el celular (helpers nivelSoloTele/subirNivelCel). De a VARIOS no cambia el nivel de nadie: Palabra Secreta saca cada palabra de un nivel al azar (🎲 MEZCLA), Sopa Fugaz cada ronda un tablero de un nivel al azar, El Rosco (modo con rivales) es completo con todo el abecedario (24 letras, K incluida) y definiciones de todos los niveles. En el Rosco «solo» es el modo «Solo yo». Pendiente: Rueda de Letras, Silabario, Frases en Giro, Memoria en Giro y Memoria del Guardián.
 
 - **05/12/2026 — El Sapo: más recorrido de la mira por inclinación (v179).** Con el celu todo a la izquierda llegaba al 30%: en El Sapo el movimiento a los costados se multiplica ×1,7 y arriba/abajo ×1,3.
