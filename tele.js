@@ -637,6 +637,11 @@
     const img=(file)=>{const i=new Image();i.src=BASE+file+".webp";return i;};
     const backgrounds=TIRO_NIVELES.map(l=>img(l.f)),archer=img("arquero-poses"),discs=img("dianas-sprites");
     const valid=i=>i.complete&&i.naturalWidth>0;
+    /* 06/12: algunos celulares (Xiaomi) convierten el joystick en un puntero de mouse y no le pasan los ejes al juego:
+       con «control» elegido, la mira sigue a ese puntero. */
+    const alMouse=e=>{if(ctl!=="joy"||e.pointerType==="touch"||!canvas)return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*k)/2,oy=r.top+(r.height-H*k)/2;
+      input={x:tiroLim((e.clientX-ox)/(W*k),.025,.975),y:tiroLim((e.clientY-oy)/(H*k),.13,.88)};gpAt=performance.now();lastInput=gpAt;};
+    window.addEventListener("pointermove",alMouse,true);window.addEventListener("mousemove",alMouse,true);
     function hayControl(){try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
     function spawn(now){
@@ -684,18 +689,18 @@
         for(const g of lista){if(!gpBase[g.index])gpBase[g.index]=[...g.axes];if((g.buttons||[]).some(b=>b&&b.pressed))gpUlt=g.index;}
         const gp=lista.find(g=>g.index===gpUlt)||lista.find(g=>g.mapping==="standard")||lista.find(g=>/054c|sony|dualshock|wireless|playstation/i.test(g.id))||null;
         if(gp&&!gpAviso){gpAviso=true;notify("🎮 Control conectado · joystick apunta · X dispara",3500);}
-        if(gp){const base=gpBase[gp.index]||[],eje=i=>{const v=(gp.axes[i]||0)-(Math.abs(base[i]||0)>.5?base[i]:0);return Math.max(-1,Math.min(1,v));},
+        if(gp){const base=gpBase[gp.index]||[],eje=i=>{const v=(gp.axes[i]||0)-(gpBase.cero?gpBase.cero[i]||0:(Math.abs(base[i]||0)>.5?base[i]:0));return Math.max(-1,Math.min(1,v));},
           dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,B=i=>!!(gp.buttons&&gp.buttons[i]&&gp.buttons[i].pressed);
           /* Joystick izquierdo, o el derecho, o la cruz: lo que se mueva. */
           let ax=dz(eje(0)),ay=dz(eje(1));if(!ax&&!ay){ax=dz(eje(2));ay=dz(eje(3));}
           if(!ax&&!ay){ax=(B(15)?1:0)-(B(14)?1:0);ay=(B(13)?1:0)-(B(12)?1:0);if(ax||ay){ax*=.6;ay*=.6;}}
           let aprieta=B(0)||B(5)||!!(gp.buttons&&gp.buttons[7]&&gp.buttons[7].value>.3);
           /* 06/12 (idea de Gonzalo): antes de arrancar se elige cómo jugar. X = con el control, ⭕ = moviendo el celu. */
-          if(fase==="calibrar"&&!ctl){if(B(1)){ctl="cel";notify("📱 Jugás moviendo el celu",1800);}else if(aprieta&&!gpCarga){ctl="joy";input={x:.5,y:.5};gpAt=now;gpCarga=-1;}}
+          if(fase==="calibrar"&&!ctl){if(B(1)){ctl="cel";notify("📱 Jugás moviendo el celu",1800);}else if(aprieta&&!gpCarga){ctl="joy";input={x:.5,y:.5};gpAt=now;gpCarga=-1;gpBase.cero=[...gp.axes];/* reposo real de este control (algunos clones quedan corridos) */}}
           if(gpCarga===-1){if(!aprieta)gpCarga=0;aprieta=false;}
           if(ctl==="cel"){ax=ay=0;aprieta=false;gpCarga=0;}
           if(B(9)&&!gpBase.o9){gpBase.dg=!gpBase.dg;}gpBase.o9=B(9);
-          if(gpBase.dg)notify("🎮 "+lista.length+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(2)).join(" ")+" · mira "+input.x.toFixed(2)+","+input.y.toFixed(2),300);
+          if(gpBase.dg)notify("🎮 "+lista.length+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(2)).join(" ")+" · btn "+(gp.buttons||[]).map((b,i)=>b&&b.pressed?i:null).filter(v=>v!==null).join(",")+" · mira "+input.x.toFixed(2),300);
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
           /* 06/12: como en la Play — velocidad suave y pareja (cruza la pantalla en ~2,5 s a fondo), curva para apuntar fino. */
           if(ax||ay){const v=dt/1000*.42,cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
@@ -757,6 +762,7 @@
         txt("🎯 Apuntale a la diana del medio y disparale",960,150,54,"#ffe14d");txt("Así queda calibrado y arranca el juego",960,215,34);}
         if(lastInput){const x=(aim.x+asis.x)*W,y=(aim.y+asis.y)*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();}
         else if(ctl!=="joy")txt("En el celular tocá «🎯 Calibrar»",960,H/2+190,40,"#e9dcff");
+        if(now<noticeUntil)txt(notice,960,H-80,36,"#ffe14d");
         if(ctl==="joy"&&!lastInput)lastInput=1;
       }
       if(fase==="juego"){
@@ -793,7 +799,7 @@
       if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
     }
     function cel(){return{pantalla:"tiro",fase,token,nivel,score,combo,resta:Math.ceil(resta),aciertos,tiros,mejor};}
-    function fin(){dead=true;cancelAnimationFrame(raf);raf=0;target=arrow=null;canvas=ctx=null;}
+    function fin(){dead=true;window.removeEventListener("pointermove",alMouse,true);window.removeEventListener("mousemove",alMouse,true);cancelAnimationFrame(raf);raf=0;target=arrow=null;canvas=ctx=null;}
     return{pintar,accion,cel,fin};
   }
   function crearTiroCel(raiz,enviar){
