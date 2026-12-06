@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="es-UY">
 <head>
+<script>
+/* Prueba temporal: acceso desde el perfil local Gonzalo. */
+(function(){
+  let permitido=false;
+  try{permitido=(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";}catch(e){}
+  if(!permitido){document.documentElement.style.display="none";location.replace("./");}
+})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#130922" />
