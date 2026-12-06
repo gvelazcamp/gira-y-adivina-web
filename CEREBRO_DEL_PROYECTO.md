@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — ¿Qué número soy?: la voz espera al sonido de acierto (numero-voz.js v5, que-numero-soy.js v17).** Al acertar, la pregunta siguiente se lee 1,4 s después (SND.esperaOk) para no pisar el festejo; ese tiempo no se descuenta del reloj. En la tele no cambia (sin esperaOk).
+
 - **06/12/2026 — ¿Qué número soy?: se nota el acierto y el error (que-numero-soy.js v16).** Jugando por voz solo cambiaba el número y no se sabía si había embocado. Ahora: acierto = cartel verde ✔ gigante + 3 tonos fuertes + festejo (1,3 s); error = cartel rojo ✖ + tono grave + sonido de error. Vibración igual que antes.
 
 - **06/12/2026 — ¿Qué número soy?: botón «⌂ Volver al inicio» (que-numero-soy.js v15, numero-voz.css v4).** En el menú ⋯ de la partida, junto a Paso / Lo dijo bien / Pausar; pide confirmación y vuelve a la pantalla de inicio del juego.

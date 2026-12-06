@@ -30,8 +30,8 @@ window.NumeroVoz=(()=>{
     function stopTurn(){if(dead)return;cancelRead();remaining=0;deadline=0;phase='turnEnd';notice='¡Tiempo!';SND.tiempo();changed();}
     function checkClock(){if(deadline&&['reading','playing','arming'].includes(phase)){remaining=Math.max(0,deadline-performance.now());if(!remaining){stopTurn();return false;}}return true;}
     function listen(){if(dead)return;reading=null;clearTimeout(timer);timer=null;if(!started&&!manual){phase='arming';arming=0;notice='Preparando micrófono';}else{phase='playing';notice=manual?'Escuchá al jugador':'Respondé hablando';if(!started){started=true;deadline=performance.now()+remaining;}}changed();}
-    function read(){
-      cancelRead();phase='reading';if(started&&!deadline)deadline=performance.now()+remaining;notice='Escuchá la pregunta';changed();const gen=generation;
+    function read(espera=0){
+      cancelRead();phase='reading';if(started&&!deadline)deadline=performance.now()+remaining;if(espera&&deadline)deadline+=espera;notice='Escuchá la pregunta';changed();const gen=generation;
       timer=setTimeout(()=>{
         if(dead||gen!==generation||phase!=='reading')return;
         if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||(typeof window.sonidoPermitido==='function'&&!sonidoPermitido())){notice='Leé la pregunta en voz alta';listen();return;}
@@ -39,17 +39,17 @@ window.NumeroVoz=(()=>{
         try{const voice=window.obtenerVozMasculina?.();if(voice)u.voice=voice;}catch(e){}
         const done=()=>{if(!dead&&reading===u&&gen===generation)listen();};u.onend=done;u.onerror=done;
         try{speechSynthesis.speak(u);timer=setTimeout(()=>{if(reading===u){cancelRead();listen();}},14000);}catch(e){done();}
-      },350);
+      },350+espera);/* espera: deja terminar el sonido de acierto antes de leer (06/12) */
     }
-    function next(){
+    function next(espera=0){
       const all=window.NUMERO_VOZ_DATOS||[];if(!all.length){notice='No se pudieron cargar las preguntas';phase='paused';changed();return;}
       let pool=window.Vistas?Vistas.filtrar('numero_voz_preguntas',all,q=>q.id):all;pool=pool.filter(q=>!used.has(q.id));
       if(!pool.length){used.clear();pool=all;}
       current=(!used.size&&pool.find(q=>q.id==='guerra-1939'))||pool[Math.floor(Math.random()*pool.length)];used.add(current.id);
-      window.Vistas?.marcar('numero_voz_preguntas',current.id);serial++;last='';read();
+      window.Vistas?.marcar('numero_voz_preguntas',current.id);serial++;last='';read(espera);
     }
     function ready(){cancelRead();current=null;remaining=30000;deadline=0;started=false;manual=false;phase='ready';notice='De espaldas a la tele';changed();}
-    function score(){players[turn].pts++;SND.ok();next();}
+    function score(){players[turn].pts++;SND.ok();next(SND.esperaOk||0);}
     function pause(reason){if(!['playing','reading','arming'].includes(phase)||!checkClock())return;cancelRead();deadline=0;phase='paused';notice=reason||'En pausa';changed();}
     function accion(m){
       if(dead)return;checkClock();const moderator=m.pid===T.mando,active=m.pid===mic(),spectator=T.jug.some(j=>j.pid===m.pid)&&!active;
