@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Truco en el celu sin deslizar (truco-uruguayo.html).** En vertical: mesa 27dvh (menú 19dvh), se oculta el título repetido del panel, personajes/botones/cartas medidos en dvh. Probado a 390×800 y 390×700: menú y partida entran enteros.
+
 - **06/12/2026 — PayPal: aviso automático (webhook).** Registrado en la app PayPal LIVE de GoStoreUY (id 7YM12957DJ367505B) → `.../functions/v1/gya-paypal/webhook`. Eventos: orden aprobada (el servidor cobra aunque el jugador no vuelva), cobro completado, devuelto/revertido (marca `devuelto`). Firma verificada con PayPal; órdenes que no están en `gya_pagos` (GoStoreUY) se ignoran. El juego entrega al abrirse con la misma cuenta. Verificado: registro 201, sin firma 401.
 
 - **06/12/2026 — PayPal: aclaraciones antes de pagar.** En el navegador el pase muestra «31 / 366 días · pago único, no se renueva» (antes decía «se renueva cada mes», que solo vale para Play). Antes de ir a PayPal se confirma producto + precio en US$.

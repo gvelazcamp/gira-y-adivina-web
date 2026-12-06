@@ -2,4 +2,19 @@
 .tr-muestra img{width:62px!important;max-height:90px!important}.tr-ultima{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffda42}.tr-ultima img{width:55px;max-height:76px!important}
 @media(max-width:800px){
 html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}header{padding:4px 8px;font-size:13px;flex:none}main{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px;gap:4px;overflow:hidden}main{align-items:stretch}#trucoMesa{flex:none;width:100%;aspect-ratio:16/9;max-height:36dvh}#trucoPanel{flex:1;min-height:0;max-height:none;overflow:auto}#trucoPanel .tl-cel-caja{min-height:100%}#trucoPanel .tl-cel-caja{padding:5px 7px;gap:4px;border-radius:12px;font-size:13px}#trucoPanel .tl-cel-caja h2{font-size:18px}#trucoPanel .tl-cel-caja p{font-size:12px!important;line-height:1.15;margin:0!important}#trucoPanel .tl-boton{font-size:15px!important;padding:9px 8px!important;min-height:40px;margin:0!important}#trucoPanel [data-tr-carta] img{height:clamp(110px,25dvh,230px);width:100%;object-fit:contain}#trucoPanel [data-tr-pj] img{height:clamp(35px,8dvh,65px)!important}#trucoPanel [data-tr-pj]{padding:2px!important}#trucoPanel .tr-muestra img{width:54px!important;max-height:65px!important}#trucoPanel .tr-ultima{gap:5px}#trucoPanel .tr-ultima{font-size:16px;font-weight:800}#trucoPanel .tr-ultima img{width:auto;height:clamp(70px,12dvh,110px);max-height:none!important}body[data-tr-fase="config"] #trucoMesa{flex:1;min-height:45px}body[data-tr-fase="config"] #trucoPanel{max-height:85dvh}body[data-tr-fase="config"] #trucoPanel .tl-cel-caja{gap:6px} }
+/* 06/12/2026 (Gonzalo): en el celu todo entra sin deslizar. Medidas en dvh para que se acomode a cada pantalla. */
+@media(max-width:800px) and (orientation:portrait){
+#trucoMesa{max-height:27dvh}
+body[data-tr-fase="config"] #trucoMesa{flex:none;max-height:19dvh}
+body[data-tr-fase="config"] #trucoPanel{max-height:none}
+body[data-tr-fase="config"] #trucoPanel .tl-cel-caja>h2:first-child{display:none}
+#trucoPanel [data-tr-pj] img{height:clamp(30px,6.2dvh,58px)!important}
+#trucoPanel [data-tr-pj]{font-size:11px!important;line-height:1.05}
+#trucoPanel .tl-boton{font-size:clamp(12px,1.8dvh,15px)!important;padding:clamp(4px,.8dvh,8px) 6px!important;min-height:clamp(30px,4.6dvh,40px)}
+#trucoPanel .tl-cel-caja{gap:clamp(2px,.5dvh,5px)}
+#trucoPanel .tr-ultima{font-size:clamp(13px,2dvh,16px)}
+#trucoPanel .tr-ultima img{height:clamp(54px,9dvh,100px)}
+#trucoPanel .tr-muestra img{width:auto!important;height:clamp(44px,7dvh,64px)!important}
+#trucoPanel [data-tr-carta] img{height:clamp(80px,15.5dvh,190px)}
+}
 </style><script src="gya-ads-live.js?v=8"></script></head><body><header><a href="index.html">← Volver a Girá y Adiviná</a></header><main><div id="trucoMesa"></div><div id="trucoPanel">Cargando Truco Uruguayo…</div></main><script>if(!new URLSearchParams(location.search).has("trucoSolo"))history.replaceState(null,"","?trucoSolo=1");</script><script src="tele.js?v=150"></script></body></html>
