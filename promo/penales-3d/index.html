@@ -12,7 +12,7 @@ canvas{display:block}
 #nota{position:fixed;top:8px;left:10px;font:600 12px system-ui;opacity:.7}
 </style></head><body>
 <div id="carga">Cargando estadio…</div><div id="msg"></div>
-<div id="nota">Prueba 3D · el arquero es el mismo muñeco pintado de verde hasta tener el suyo</div>
+<div id="nota">Prueba 3D · solo Gonzalo</div>
 <div id="ui"><button data-d="-1,1">↖</button><button data-d="0,1">⬆</button><button data-d="1,1">↗</button><button data-d="-1,0">↙</button><button data-d="0,0">⬇ Medio</button><button data-d="1,0">↘</button></div>
 <script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js"}}</script>
 <script type="module">
@@ -60,8 +60,8 @@ const base=new Map();
 function pose(h,nombre,x=0,y=0,z=0){const b=h[nombre];if(!b)return;if(!base.has(b))base.set(b,b.quaternion.clone());const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));b.quaternion.copy(base.get(b)).multiply(q);}
 new GLTFLoader().load('jugador.glb',gl=>{
   jug=gl.scene;jug.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});S.add(jug);H=huesos(jug);
-  arq=cloneSk(gl.scene);arq.traverse(n=>{if(n.isMesh){n.material=n.material.clone();n.material.color=new THREE.Color(0x7dff4a);n.castShadow=true;n.frustumCulled=false;}});S.add(arq);HA=huesos(arq);
-  document.getElementById('carga').remove();reset();requestAnimationFrame(loop);window.listo=1;
+  new GLTFLoader().load('golero.glb',ga=>{arq=ga.scene;arq.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;}});S.add(arq);HA=huesos(arq);
+  document.getElementById('carga').remove();reset();requestAnimationFrame(loop);window.listo=1;});
 },undefined,e=>{document.getElementById('carga').textContent='No cargó el modelo';});
 /* Estado del tiro */
 let t0=-1,dest=new THREE.Vector3(),tirada=0,gol=false;const msg=document.getElementById('msg');
