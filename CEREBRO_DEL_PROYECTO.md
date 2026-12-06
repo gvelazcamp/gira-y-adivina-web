@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Tiro al blanco: dianas de 10 y 25 más lentas y todas cruzan la pantalla (tele.js v194).** Se quitó la trayectoria corta que aparecía y desaparecía en el medio. Las de 10/25 ahora van a 330/300 px/s (+6 % por nivel, mín. 3,6 s) en vez de durar ~2,5 s en el último nivel.
+
 - **06/12/2026 — Tiro al blanco sin potencia + sensibilidad del control más fina (tele.js v193).** Se sacó la barra de POTENCIA: cada disparo sale a fondo (celu: tocar DISPARAR; control: apretar ✖ tira al instante). Sensibilidad del control de −5 a 10 (nueva clave gya_tiro_sens_ctl2, arranca en 1 = 0,36 pantalla/s, ×1,25 por punto; 0 y negativos más lentos).
 
 - **06/12/2026 — Tiro al blanco modo control: sensibilidad propia y flechas parejas (tele.js v192, pantalla.html).** Con «control» elegido, el − / + de la pantalla ajusta la sensibilidad del control (arranca en 1, guardada en gya_tiro_sens_ctl; 0,45 pantalla/s × 1,28^(sens−1)). Cruz del control, flechas de teclado y flechas de la pantalla mueven la mira a la misma velocidad en los cuatro lados (antes se sumaban cruz y teclas y un lado iba distinto; las de pantalla en modo control no movían nada).

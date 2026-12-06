@@ -656,7 +656,7 @@
       const vals=[10,25,50,100],k=Math.random()<.16?3:Math.floor(Math.random()*3),points=vals[k];
       const radius=[94,81,82,72][k];
       let life=(3600-420*k)/TIRO_NIVELES[nivel].v;
-      const side=Math.floor(Math.random()*5), ry=190+Math.random()*585, rx=330+Math.random()*1280;
+      const side=Math.floor(Math.random()*4),/* 06/12: todas cruzan la pantalla entera (antes algunas aparecían y se iban en el medio) */ ry=190+Math.random()*585, rx=330+Math.random()*1280;
       let a,b;
       if(side===0){a={x:-radius,y:ry};b={x:W+radius,y:tiroLim(ry+Math.random()*260-130,180,830)};}
       else if(side===1){a={x:W+radius,y:ry};b={x:-radius,y:tiroLim(ry+Math.random()*260-130,180,830)};}
@@ -665,6 +665,8 @@
       else {a={x:rx,y:ry+90};b={x:rx+Math.random()*100-50,y:ry-50};}
       // Las dianas de 50 y 100 se equilibran para jugadores con mando por movimiento.
       if(k>=2){const velocidad=(k===2?250:215)*(1+nivel*.03);life=Math.max(k===2?4500:5000,Math.hypot(b.x-a.x,b.y-a.y)/velocidad*1000);}
+      /* 06/12 (Gonzalo): las de 10 y 25 iban demasiado rápido en los últimos niveles para apuntarles con el control. */
+      else{const velocidad=(k===0?330:300)*(1+nivel*.06);life=Math.max(3600,Math.hypot(b.x-a.x,b.y-a.y)/velocidad*1000);}
       target={k,points,r:radius,a,b,start:now,life,x:a.x,y:a.y};
     }
     function targetAt(t,now){
