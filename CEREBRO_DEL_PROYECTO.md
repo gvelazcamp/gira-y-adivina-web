@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Truco celu: muestra grande y fija al lado de la carta tirada (tele.js v196).** Con ?trucoSolo=1: fila de dos cartas iguales «⭐ Muestra» (fija) y «X tiró» (o «En la mesa» vacía). Pantallas bajas (<760px): mesa 23dvh. Probado 390×845/800/700/650 sin deslizar.
+
 - **06/12/2026 — Truco en el celu sin deslizar (truco-uruguayo.html).** En vertical: mesa 27dvh (menú 19dvh), se oculta el título repetido del panel, personajes/botones/cartas medidos en dvh. Probado a 390×800 y 390×700: menú y partida entran enteros.
 
 - **06/12/2026 — PayPal: aviso automático (webhook).** Registrado en la app PayPal LIVE de GoStoreUY (id 7YM12957DJ367505B) → `.../functions/v1/gya-paypal/webhook`. Eventos: orden aprobada (el servidor cobra aunque el jugador no vuelva), cobro completado, devuelto/revertido (marca `devuelto`). Firma verificada con PayPal; órdenes que no están en `gya_pagos` (GoStoreUY) se ignoran. El juego entrega al abrirse con la misma cuenta. Verificado: registro 201, sin firma 401.

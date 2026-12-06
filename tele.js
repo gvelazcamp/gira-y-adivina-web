@@ -1577,8 +1577,12 @@
         const fl1=c.pend&&c.pend.tipo==="flor"&&c.pend.largo===1;
         const resp=op.includes("quiero")?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+B('data-tr-resp="quiero"',fl1?"✅ Con flor quiero":"✅ Quiero","tl-oro")+B('data-tr-resp="noquiero"',fl1?"❌ Con flor me achico":"❌ No quiero")+'</div>':"";
         const tantos=op.includes("tantos")?'<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="number" inputmode="numeric" min="1" max="30" value="'+(trN||5)+'" data-tr-n style="width:64px;font-size:20px;padding:6px;border-radius:10px;border:2px solid #c9a25a;text-align:center"><button type="button" class="tl-boton" data-tr-tantos style="flex:1;padding:10px;font-size:15px;margin:0">'+(c.pend&&c.pend.tipo==="flor"?"🌸 Tantos de flor":"Tantos de envido")+'</button></div>':"";
-        h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+marca+'<span class="tr-muestra" style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px">Muestra <img src="'+trImg(c.muestra)+'" style="width:42px;border-radius:4px"></span></div>'
-          +(P.get("trucoSolo")==="1"&&c.ultimaCarta?'<div class="tr-ultima"><b>'+esc(c.ultimaCarta.n)+' tiró</b><img src="'+trImg(c.ultimaCarta.c)+'" alt="Carta jugada"></div>':"")+'<p>'+est+'</p>'+resp
+        /* Truco en el celu (06/12/2026, Gonzalo): la muestra queda fija y al mismo tamaño que la carta que se va tirando, lado a lado. */
+        const solo=P.get("trucoSolo")==="1";
+        h=(solo?'<div style="display:flex;justify-content:center;align-items:center;gap:8px">'+marca+'</div>'
+            +'<div class="tr-par"><div><b>⭐ Muestra</b><img src="'+trImg(c.muestra)+'" alt="Muestra"></div><div>'+(c.ultimaCarta?'<b>'+esc(c.ultimaCarta.n)+' tiró</b><img src="'+trImg(c.ultimaCarta.c)+'" alt="Carta jugada">':'<b>En la mesa</b><span class="tr-vacia">—</span>')+'</div></div>'
+          :'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+marca+'<span class="tr-muestra" style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px">Muestra <img src="'+trImg(c.muestra)+'" style="width:42px;border-radius:4px"></span></div>')
+          +'<p>'+est+'</p>'+resp
           +'<p style="font-size:13px;opacity:.8">'+((c.flor||{})[yo]?"🌸 Tenés flor ("+c.flor[yo]+")":"Tu envido: "+((c.env||{})[yo]||0))+(c.truco>1?" · 🔥 vale "+c.truco:"")+(c.mano===yo?" · sos mano":"")+(compa?" · compañero: "+esc(compa.n):"")+'</p>'
           +(cantos.length?'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'+cantos.join("")+'</div>':"")+tantos
           +(op.includes("mazo")?B("data-tr-mazo","🏳️ Me voy al mazo","tl-chico"):"")+'<p style="font-size:13px;opacity:.75;margin-top:6px">Tus cartas (solo las ves vos)</p>'+cartas+menuB;
