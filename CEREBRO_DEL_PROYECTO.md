@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Prueba Penales 3D (promo/penales-3d/, no está en el juego).** Jugador de ChatGPT → 3D gratis con TRELLIS en el puente (workflow propio `trellis-penales-20261206.yml` + `herramientas/trellis-3d/penales_una_vista.py`, porque el general elige mal el personaje con checkout superficial y falla con una sola imagen) → esqueleto en Blender (`penales-riggear-20261206.yml`). Escena Three.js (lib/three/ local, v0.160): cancha, arco con red, tribuna, carrera + patada animando huesos, arquero provisorio = mismo muñeco verde. Higgsfield sin créditos. Falta el golero propio.
+
 - **06/12/2026 — Cartel amarillo de versión (solo Gonzalo) con ✕.** Lo cierra hasta que haya una revisión nueva publicada (gya_version_cerrada = versión cargada; si se detecta una distinta, vuelve a aparecer con «Aplicar actualización»).
 
 - **06/12/2026 — Short de YouTube de Tutti Frutti (promo/reel-tutti.html).** Gancho nuevo de Gonzalo: «¿Te animás a jugar al Tutti Frutti contra tus amigos o la máquina?» con la letra girando hasta caer en U. Exportado a 1080×1920, 34 s, con reel-tutti-musica.mp3 (cuadro a cuadro con Playwright + ffmpeg). No se publicó en ninguna red.
