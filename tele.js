@@ -684,9 +684,14 @@
         const gp=lista.find(g=>g.index===gpUlt)||lista.find(g=>g.mapping==="standard")||lista.find(g=>/054c|sony|dualshock|wireless|playstation/i.test(g.id))||null;
         if(gp&&!gpAviso){gpAviso=true;notify("🎮 Control conectado · joystick apunta · X dispara",3500);}
         if(gp){const base=gpBase[gp.index]||[],eje=i=>{const v=(gp.axes[i]||0)-(Math.abs(base[i]||0)>.5?base[i]:0);return Math.max(-1,Math.min(1,v));},
-          dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,ax=dz(eje(0)),ay=dz(eje(1));
-          if(gp.buttons&&gp.buttons[9]&&gp.buttons[9].pressed&&now-(gpBase.diag||0)>1500){gpBase.diag=now;notify("🎮 "+lista.length+" control(es) · "+gp.id.slice(0,28)+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(1)).join(" "),6000);}
-          const bt=gp.buttons||[],aprieta=!!((bt[0]&&bt[0].pressed)||(bt[7]&&bt[7].value>.3)||(bt[5]&&bt[5].pressed));
+          dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,B=i=>!!(gp.buttons&&gp.buttons[i]&&gp.buttons[i].pressed);
+          /* Joystick izquierdo, o el derecho, o la cruz: lo que se mueva. */
+          let ax=dz(eje(0)),ay=dz(eje(1));if(!ax&&!ay){ax=dz(eje(2));ay=dz(eje(3));}
+          if(!ax&&!ay){ax=(B(15)?1:0)-(B(14)?1:0);ay=(B(13)?1:0)-(B(12)?1:0);if(ax||ay){ax*=.6;ay*=.6;}}
+          if(gpUlt>=0&&!gpBase.centrado){gpBase.centrado=1;input={x:.5,y:.5};gpAt=now;}
+          const aprieta=B(0)||B(5)||!!(gp.buttons&&gp.buttons[7]&&gp.buttons[7].value>.3);
+          if(B(9)&&!gpBase.o9){gpBase.dg=!gpBase.dg;}gpBase.o9=B(9);
+          if(gpBase.dg)notify("🎮 "+lista.length+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(2)).join(" ")+" · mira "+input.x.toFixed(2)+","+input.y.toFixed(2),300);
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
           /* 06/12: como en la Play — velocidad suave y pareja (cruza la pantalla en ~2,5 s a fondo), curva para apuntar fino. */
           if(ax||ay){const v=dt/1000*.42,cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
@@ -771,7 +776,7 @@
       if(fase==="calibrar"&&m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
       if(fase!=="juego")return;
       /* Con el control de Play en uso, la inclinación del celular no mueve la mira (si no, al soltar el joystick la mira se iba sola). */
-      if(m.a==="tiro_aim"&&performance.now()-gpAt<30000)return;
+      if(m.a==="tiro_aim"&&(gpUlt>=0||performance.now()-gpAt<30000))return;
       if(m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};power=tiroLim(m.p,0,1);}
       if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
     }
