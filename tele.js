@@ -409,6 +409,7 @@
            (celular que se reconectó con otra sesión), el viejo se saca solo. */
         if(!j){const viejo=T.jug.find(x=>x.n===n&&Date.now()-(x.visto||0)>12000);if(viejo){T.jug=T.jug.filter(x=>x!==viejo);if(T.mando===viejo.pid)T.mando=null;cambio=true;}}
         if(!j){if(T.jug.length>=8)return;j={pid:m.pid,n};T.jug.push(j);sonar(880,.12,"triangle",.06);cambio=true;}
+        if(m.niv&&typeof m.niv==="object")j.niv=m.niv;
         if(j.n!==n){j.n=n;cambio=true;}const pruebaTiro=m.pruebaTiro===true&&sinTilde(n)==="VALE";if(!!j.pruebaTiro!==pruebaTiro){j.pruebaTiro=pruebaTiro;cambio=true;}if(!!j.espejo!==(m.espejo===true)){j.espejo=m.espejo===true;cambio=true;}if(m.pj==="hombre"||m.pj==="mujer")j.pj=m.pj;if(/^avatar-\d{2}$/.test(m.av||""))j.av=m.av;if(Array.isArray(m.vr))j.vr=new Set(m.vr.slice(-3000).map(String));j.visto=Date.now();if(!T.mando||!T.jug.some(x=>x.pid===T.mando)){T.mando=m.pid;cambio=true;}
         if(soloVale(T.juego)&&!puedeTiro()){volverMenu();return;}if(cambio){pintar();difundir();}return;
       }
@@ -2151,16 +2152,28 @@
     const imgs=giroCargadas.filter(x=>x instanceof HTMLImageElement);
     return Promise.race([Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(ok=>{i.addEventListener("load",ok,{once:true});i.addEventListener("error",ok,{once:true});}))),new Promise(ok=>setTimeout(ok,6000))]);
   }
+  /* Niveles en la tele (06/12/2026, Gonzalo): jugando SOLO se sigue el nivel del celular de ese jugador y lo que gane
+     sube su nivel del celular; jugando de a VARIOS es otra cosa: todo mezclado, cualquier palabra/tablero de cualquier
+     nivel, y no cambia el nivel de nadie. */
+  const humanosTele=T=>T.jug.filter(j=>!j.espejo);
+  const nivelSoloTele=(T,juego)=>{const h=humanosTele(T);if(h.length!==1)return null;const v=Number((h[0].niv||{})[juego]);return v>=1?Math.floor(v):1;};
+  const subirNivelCel=(T,juego,n,pid)=>{const h=pid?T.jug.filter(j=>j.pid===pid):humanosTele(T);if(h.length!==1)return;h[0].niv=h[0].niv||{};h[0].niv[juego]=Math.max(Number(h[0].niv[juego])||1,n);
+    for(let k=0;k<3;k++)setTimeout(()=>{try{if(red)red.mandar({t:"nivel",para:h[0].pid,juego,n});}catch(e){}},k*400);};
   function juegoRosco(T,actualizar){
     /* Niveles como el Rosco del celular (29/11/2026, Vale): nivel 1 = 12 letras, 2 = 16, 3 = 20, 4 = 24 y desde ahí
        24 con menos tiempo (6 s por letra × margen 1,6 / 1,4 / 1,2 / 1, después baja 5 % por nivel hasta 0,75).
        Se sube de nivel acertando el 70 % (en el de varios, alcanza con que lo logre uno). Nivel guardado en la tele. */
     const RNIV={1:{letras:12,margen:1.6},2:{letras:16,margen:1.4},3:{letras:20,margen:1.2},4:{letras:24,margen:1}};
-    let rnivel=1;try{rnivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem("gya_tele_rosco")||"{}").nivel,10)||1);}catch(e){}
-    const rcfg=RNIV[rnivel]||{letras:24,margen:Math.max(.75,1-(rnivel-4)*.05)};
-    const CANT=rcfg.letras,SEGUNDOS=Math.round(rcfg.letras*6*rcfg.margen),LETRAS="ABCDEFGHIJLMNOPQRSTUVYZ";
+    /* 06/12/2026: solo = nivel del celular del jugador; de a varios = rosco completo con todo el abecedario
+       (todas las letras que tienen definiciones, K incluida) y definiciones de todos los niveles mezcladas. */
+    /* En el Rosco «solo» es el modo «Solo yo» (aunque haya otros mirando): se usa el nivel del celular del que juega. */
+    const VARIOS=!!(T.roscoModo&&T.roscoModo.dos),jm=T.jug.find(j=>j.pid===T.mando)||{};
+    let rnivel=VARIOS?1:Math.max(1,Math.floor(Number((jm.niv||{}).rosco)||1));
+    const rcfg=VARIOS?{letras:99,margen:1}:(RNIV[rnivel]||{letras:24,margen:Math.max(.75,1-(rnivel-4)*.05)});
+    const LETRAS=VARIOS?"ABCDEFGHIJKLMNOPQRSTUVYZ":"ABCDEFGHIJLMNOPQRSTUVYZ";
+    const CANT=Math.min(rcfg.letras,LETRAS.length),SEGUNDOS=Math.round(CANT*6*rcfg.margen);
     let nivelSubido=false;
-    const subirNivel=lista=>{if(nivelSubido)return;nivelSubido=true;if(lista.some(e=>e.filter(s=>s==="ok").length>=Math.ceil(e.length*.7))){try{localStorage.setItem("gya_tele_rosco",JSON.stringify({nivel:rnivel+1}));}catch(e){}}};
+    const subirNivel=lista=>{if(nivelSubido||VARIOS)return;nivelSubido=true;if(lista.some(e=>e.filter(s=>s==="ok").length>=Math.ceil(e.length*.7)))subirNivelCel(T,"rosco",rnivel+1,T.mando);};
     const norm=s=>sinTilde(s).replace(/\s+/g,"");
     /* Singular o plural cuenta igual (31/10/2026, Gonzalo: "uñas" por UÑA, "departamentos" por DEPARTAMENTO):
        +S, +ES y Z→CES (lápiz/lápices), en las dos direcciones. */
@@ -2193,7 +2206,7 @@
       const items=letras.map(l=>{const b=banco.filter(d=>d.letra===l);let libres=b.filter(d=>!vistas.has(d.palabra)&&!suyas.has(d.palabra));
         if(!libres.length)libres=b.filter(d=>!suyas.has(d.palabra));
         if(!libres.length){b.forEach(d=>{vistas.delete(d.palabra);suyas.delete(d.palabra);});libres=b;}
-        const pref=libres.filter(d=>d.nivel<=2);const d=mezclar(pref.length?pref:libres)[0];vistas.add(d.palabra);suyas.add(d.palabra);return d;});
+        const pref=VARIOS?libres:libres.filter(d=>d.nivel<=2);const d=mezclar(pref.length?pref:libres)[0];vistas.add(d.palabra);suyas.add(d.palabra);return d;});
       try{if(typeof roscoConContiene==="function")roscoConContiene(items,new Set([...vistas,...suyas]),(viejo,nuevo)=>{vistas.delete(viejo.palabra);suyas.delete(viejo.palabra);vistas.add(nuevo.palabra);suyas.add(nuevo.palabra);});}catch(e){}
       Vistas.guardar("rosco",vistas);try{T.avisarVistas&&T.avisarVistas(pid,items.map(d=>d.palabra));}catch(e){}return items;
     }
@@ -2579,8 +2592,12 @@
       return{n:forma?14:Math.min(14,10+Math.floor((k-1)/6)),p:Math.min(12,6+Math.floor((k-1)/4)),d:k<=2?2:k<=4?4:8,
         m:Math.max(4,14-Math.floor((k-1)/4)-(experto?2:0)),t:Math.max(.72,1.2-k*.009-(experto?.05:0)),forma,dib,experto};};
     const nivelCfg=k=>nivelCfgCel(k)||nivelCfgViejo(k);
-    const nivelGuardado=()=>{try{return Math.max(1,parseInt(localStorage.getItem(CLAVE_NIV),10)||1);}catch(e){return 1;}};
-    const guardarNivel=k=>{try{localStorage.setItem(CLAVE_NIV,String(Math.max(1,k)));}catch(e){}};
+    /* 06/12/2026: solo = nivel del celular del jugador (y lo que gane sube su nivel del celu); de a varios = cada
+       ronda un tablero de un nivel al azar (simple, con forma o con dibujos) y no cambia el nivel de nadie. */
+    const soloNivS=nivelSoloTele(T,"sopa"),VARIOS=soloNivS===null;
+    const nivelGuardado=()=>VARIOS?1:Math.max(1,soloNivS||1);
+    const guardarNivel=k=>{if(!VARIOS&&k>(soloNivS||1))subirNivelCel(T,"sopa",k);};
+    let nivAct=1;
     let prox=1,conDib=new Set();
     let N=10,PAL=6,MUDA=14000,mask=null,forma=null,dibujos=false,DIRS=[[0,1],[1,0]];
     const TODAS_DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
@@ -2623,7 +2640,7 @@
       return null;
     }
     function nueva(){
-      ronda++;const L=nivelCfg(ronda);guardarNivel(ronda);jugados++;
+      ronda++;nivAct=VARIOS?1+Math.floor(Math.random()*40):ronda;const L=nivelCfg(nivAct);guardarNivel(ronda);jugados++;
       N=L.n;PAL=L.p;MUDA=L.m*1000;DIRS=L.d===2?TODAS_DIRS.slice(0,2):L.d===4?TODAS_DIRS.slice(0,4):TODAS_DIRS;dibujos=!!L.dib;
       forma=null;mask=null;
       if(L.formaObj){forma=L.formaObj;mask=forma.mascara.slice(0,14).map(r=>r.padEnd(14,".").slice(0,14));N=14;}
@@ -2640,7 +2657,7 @@
       try{Vistas.marcar("sopa_tele",objetivos);}catch(e){}
       {const con=objetivos.filter(w=>DIB[w]);conDib=new Set(L.dib==="todo"||L.dib===true?con:L.dib==="mezcla"?mezclar(con).slice(0,3):[]);}
       grid=g||Array(N*N).fill(0).map((_,k)=>libre(k)?"A":".");gen++;cambioGen=Date.now();mudo=false;
-      restante=L.formaObj!==undefined&&nivelCfgCel(ronda)?Math.round(objetivos.reduce((s,w)=>s+6+1.3*w.length,0)*L.t*1000):Math.round(objetivos.reduce((s,w)=>s+7+1.3*w.length,0)*(giratoria?1:.87)*L.t*(L.dib?1.15:1)*1000)+20000;durRonda=restante;proxMuda=MUDA;fase="jugando";
+      restante=L.formaObj!==undefined&&nivelCfgCel(nivAct)?Math.round(objetivos.reduce((s,w)=>s+6+1.3*w.length,0)*L.t*1000):Math.round(objetivos.reduce((s,w)=>s+7+1.3*w.length,0)*(giratoria?1:.87)*L.t*(L.dib?1.15:1)*1000)+20000;durRonda=restante;proxMuda=MUDA;fase="jugando";
       if(ronda>1)SND.turno();actualizar();
     }
     function mudar(){
@@ -2650,13 +2667,13 @@
     }
     function revelar(saltar){if(fase!=="jugando")return;const completa=objetivos.every(x=>halladas[x]);
       if(completa){const bonus=Math.ceil(restante/1000)*5,ultimo=Object.values(halladas).sort((a,b)=>(b.t||0)-(a.t||0))[0];if(bonus&&ultimo&&ultimo.pid in puntos)puntos[ultimo.pid]+=bonus;}
-      prox=completa?ronda+1:saltar?ronda:1;guardarNivel(prox);
+      prox=VARIOS?ronda+1:completa?ronda+1:saltar?ronda:1;guardarNivel(prox);
       fase="revela";actualizar();clearTimeout(timer);
       timer=setTimeout(()=>{if(muerto)return;ronda=prox-1;nueva();},5500);}
     function terminar(){fase="fin";clearTimeout(timer);
       const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
       podioTele({juego:"SOPA FUGAZ",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
-        sub:"Llegaron al nivel "+ronda+" · 100 puntos por palabra",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});
+        sub:(VARIOS?"Jugaron "+ronda+" rondas":"Llegaron al nivel "+ronda)+" · 100 puntos por palabra",equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});
       actualizar();}
     function marcar(m){
       if(fase!=="jugando")return;const pid=m.pid;
@@ -2699,19 +2716,19 @@
       /* Si se repinta durante el giro, sigue desde donde iba (no vuelve a empezar). */
       const giro=Date.now()-cambioGen,gira=mudo&&giro<1100;
       const celdas=grid.map((l,k)=>{if(l===".")return`<span class="tl-sp-vacia"></span>`;const c=marca[k];return`<span class="${c==="falta"?"tl-sp-falta":c?"tl-sp-h":""}"${c&&c!=="falta"?` style="--c:${c}"`:""}>${esc(l)}</span>`;}).join("");
-      const L=nivelCfg(ronda||1),sig=nivelCfg(prox||1);
+      const L=nivelCfg(VARIOS?nivAct:(ronda||1)),sig=nivelCfg(VARIOS?nivAct:(prox||1));
       const verPal=w=>conDib.has(w)&&DIB[w]?`<i class="tl-sp-dib">${DIB[w]}</i>`:esc(w);
       const extras=[L.experto?"🔥 EXPERTO":"",forma?"🧩 Forma: "+esc(forma.nombre):"",dibujos?"🖼️ Con dibujos":"",L.d===2?"➡️⬇️ Derecho y para abajo":L.d===4?"↘️ También en diagonal":"↔️ 8 direcciones"].filter(Boolean).join(" · ");
       const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
       raiz.innerHTML=`<div class="tl-sp"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>🔎 SOPA FUGAZ${giratoria?" 🌀":""}${cooperativo?" · 🤝 DE A DOS":""}</span><span>NIVEL ${ronda}</span><span class="tl-or-reloj" id="tlSpReloj">${Math.ceil(restante/1000)}</span></div>
+        <div class="tl-or-top"><span>🔎 SOPA FUGAZ${giratoria?" 🌀":""}${cooperativo?" · 🤝 DE A DOS":""}</span><span>${VARIOS?"🎲 MEZCLA · RONDA "+ronda:"NIVEL "+ronda}</span><span class="tl-or-reloj" id="tlSpReloj">${Math.ceil(restante/1000)}</span></div>
         <div class="tl-sp-cuerpo">
           <div class="tl-sp-tablero${gira?" tl-sp-gira":""}${mask?" tl-sp-forma":""}" style="--n:${N}${gira?";animation-delay:-"+giro+"ms":""}">${celdas}</div>
           <aside class="tl-sp-panel"><small>TEMA</small><div class="tl-sp-tema">${esc(tema.nombre)}</div><div class="tl-sp-extra">${extras}</div>
             ${rev?`<div class="tl-sp-fin">${objetivos.every(w=>halladas[w])?"🎉 ¡Encontraron todas!":"⏱ ¡Tiempo! En rojo, las que faltaron"}</div>`:!giratoria?"":`<div class="tl-sp-muda"><i id="tlSpMuda" style="width:${(100*proxMuda/MUDA).toFixed(1)}%"></i><em>🌀 Las letras se mudan</em></div>`}
             <div class="tl-sp-lista">${objetivos.map(w=>{const h=halladas[w];return h?`<span class="tl-sp-ok" style="--c:${color[h.pid]}">${esc(w)}<small>${esc(nombreDe(T,h.pid))}</small></span>`:`<span class="${rev?"tl-sp-falto":""}">${rev?esc(w):verPal(w)}</span>`;}).join("")}</div>
             <div class="tl-sp-rank">${ranking}</div></aside></div>
-        <p class="tl-or-ayuda">${rev?`${objetivos.every(x=>halladas[x])?"🎉 ¡Completa! ":prox===1&&ronda>1?"⏱ ¡Tiempo! Vuelven al nivel 1 · ":""}⏳ Ya viene el nivel ${prox}: ${sig.p} palabras${sig.forma?" · tablero con forma":""}${sig.dib?" · con dibujos":""}${giratoria?" · se mudan cada "+sig.m+" s":""}`:"📱 En tu celular: deslizá el dedo sobre la palabra"+(dibujos?" · 🖼️ el dibujo es la pista":"")}</p></div>`;
+        <p class="tl-or-ayuda">${rev?`${objetivos.every(x=>halladas[x])?"🎉 ¡Completa! ":!VARIOS&&prox===1&&ronda>1?"⏱ ¡Tiempo! Vuelven al nivel 1 · ":""}⏳ Ya viene ${VARIOS?"la ronda "+prox:"el nivel "+prox}: ${sig.p} palabras${sig.forma?" · tablero con forma":""}${sig.dib?" · con dibujos":""}${giratoria?" · se mudan cada "+sig.m+" s":""}`:"📱 En tu celular: deslizá el dedo sobre la palabra"+(dibujos?" · 🖼️ el dibujo es la pista":"")}</p></div>`;
       if(gira){const t=raiz.querySelector(".tl-sp-tablero");setTimeout(()=>{if(t)t.classList.remove("tl-sp-gira");},Math.max(0,1150-giro));}
     }
     function cel(){
@@ -2759,8 +2776,10 @@
     function letrasRepetidas(){const obj=cuentas(objetivo),max={},rep=new Set();
       for(const j of intentos){if(!j.w)continue;const f={};for(let i=0;i<j.w.length;i++)if(j.c[i]!=="ausente"){const l=j.w[i];f[l]=(f[l]||0)+1;max[l]=Math.max(max[l]||0,f[l]);}}
       for(const l in max)if((obj[l]||0)>max[l])rep.add(l);return rep;}
-    let nivel=1;try{nivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1);}catch(e){}
-    const guardarNivel=()=>{try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(e){}};
+    /* 06/12/2026: solo = nivel del celular; de a varios = cada palabra de un nivel al azar (cualquier largo y reglas). */
+    const soloNivP=nivelSoloTele(T,"palabra"),VARIOS=soloNivP===null;
+    let nivel=soloNivP||1;const nivelReal=()=>nivel;
+    const guardarNivel=()=>{if(!VARIOS)subirNivelCel(T,"palabra",nivel);};
     let objetivo="",max=MAX,reps=0,reloj=false,pistas=[],pistaUsada=false,intentos=[],fase="jugando",timer=null,muerto=false,ult={},ganador=null,validando=false;
     let relojResto=0,relojFila=-1,palabrasJugadas=0,sacadas=0,nivelInicial=nivel;
     const L=()=>objetivo.length||5;
@@ -2768,6 +2787,7 @@
     /* Letras fijas en cada fila: la 1.ª en contrarreloj y las de la 💡 pista. */
     const fijas=()=>{const f=new Set(pistas);if(reloj)f.add(0);return[...f].sort((a,b)=>a-b);};
     function nueva(){
+      if(VARIOS)nivel=1+Math.floor(Math.random()*30);
       const l=largoDelNivel(nivel),banco=bancoDe(l);let libres=banco;try{libres=Vistas.filtrar("palabra_tele",banco,x=>x);}catch(e){}
       objetivo=libres[Math.floor(Math.random()*libres.length)]||banco[0];try{Vistas.marcar("palabra_tele",objetivo);}catch(e){}
       reps=repeticionesDelNivel(nivel);reloj=!reps&&relojDelNivel(nivel);
@@ -2778,7 +2798,7 @@
     function terminar(){fase="fin";clearTimeout(timer);
       const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
       podioTele({juego:"PALABRA SECRETA",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
-        sub:"Sacaron "+sacadas+" palabra"+(sacadas===1?"":"s")+" · llegaron al nivel "+nivel,equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});actualizar();}
+        sub:"Sacaron "+sacadas+" palabra"+(sacadas===1?"":"s")+(VARIOS?"":" · llegaron al nivel "+nivel),equipo:f.length<2,filas:f.map(x=>({n:x.n,av:x.av,pts:x.v+" pts"}))});actualizar();}
     function aviso(pid,ok,txt){ult[pid]={ok,t:Date.now(),txt};}
     async function intento(m){
       if(fase!=="jugando"||validando)return;const pid=m.pid;
@@ -2829,9 +2849,9 @@
       const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
       const tot=segReloj()*1000,rr=relojFila===intentos.length?Math.max(0,relojResto):tot;
       raiz.innerHTML=`<div class="tl-ps tl-ps-l${n}"><img class="tl-or-fondo" src="presentacion-y-locucion-extensiones/Giro/estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>🟩 PALABRA SECRETA</span><span>NIVEL ${nivel-(ganador?1:0)}${n>5?" · "+n+" LETRAS":""}</span><span>${Math.max(0,max-intentos.length)} intento${max-intentos.length===1?"":"s"}</span></div>
+        <div class="tl-or-top"><span>🟩 PALABRA SECRETA</span><span>${VARIOS?"🎲 MEZCLA":"NIVEL "+(nivel-(ganador?1:0))}${n>5?" · "+n+" LETRAS":""}</span><span>${Math.max(0,max-intentos.length)} intento${max-intentos.length===1?"":"s"}</span></div>
         <div class="tl-ps-cuerpo"><div class="tl-ps-tablero">${reloj&&fase==="jugando"?`<div class="tl-ps-reloj${rr<=5000?" tl-ps-apurado":""}"><i style="width:${rr/tot*100}%"></i><b>⏱ ${Math.ceil(rr/1000)} s</b></div>`:""}${filas}</div>
-          <aside class="tl-ps-panel">${rev?`<div class="tl-ps-fin">${ganador?`🎉 ¡La descubrió <b>${esc(nombreDe(T,ganador))}</b>!<br><small>¡Pasan al nivel ${nivel}!</small>`:"😮 ¡Nadie la sacó!<br><small>Otra palabra del mismo nivel</small>"}<div class="tl-ps-sol">${objetivo.split("").map(l=>`<span>${l}</span>`).join("")}</div></div>`
+          <aside class="tl-ps-panel">${rev?`<div class="tl-ps-fin">${ganador?`🎉 ¡La descubrió <b>${esc(nombreDe(T,ganador))}</b>!${VARIOS?"":`<br><small>¡Pasan al nivel ${nivel}!</small>`}`:"😮 ¡Nadie la sacó!<br><small>Otra palabra del mismo nivel</small>"}<div class="tl-ps-sol">${objetivo.split("").map(l=>`<span>${l}</span>`).join("")}</div></div>`
             :`<p class="tl-ps-ayuda">📱 Escribí o decí una palabra de <b>${n} letras</b> en tu celular</p>${reto()?`<p class="tl-ps-reto">${reto()}</p>`:""}${pistas.length?`<p class="tl-ps-reto">💡 Pista: ${fx.length?Array.from({length:n},(_,i)=>fx.includes(i)?objetivo[i]:"_").join(" "):""}</p>`:""}`}
             <div class="tl-ps-teclado">${["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"].map(f=>`<div>${[...f].map(l=>`<span class="tl-ps-t-${te[l]||"nada"}${rep.has(l)?" tl-ps-raya":""}">${l}</span>`).join("")}</div>`).join("")}</div>
             <div class="tl-sp-rank">${ranking}</div></aside></div>
@@ -3452,12 +3472,15 @@
     }
     function entrar(){
       raiz.innerHTML=`<div class="tl-cel-caja"><h2>Conectando con la tele…</h2><p>Código <b>${codCel}</b></p></div>`;
-      conectar(codCel,()=>{conectado=true;const h=()=>{let pj="";try{pj=localStorage.getItem("gya_giro_personaje")||"";}catch(e){}let av="";try{av=localStorage.getItem("gya_avatar")||localStorage.getItem("gya_tele_avatar")||"";}catch(e){}let vr;if(holaN++%6===0)try{vr=[...Vistas.cargar("rosco")].slice(-3000);}catch(e){}let re=0;try{re=Number(sessionStorage.getItem("gya_tele_reingreso"))||0;}catch(e){}let pruebaTiro=false;try{pruebaTiro=sinTilde((localStorage.getItem("gya_nombre")||"").trim())==="VALE"&&sinTilde(nombre)==="VALE";}catch(e){}mandar({t:"hola",n:nombre,pj,av,vr,pruebaTiro,...(Date.now()<re?{reingreso:true}:{}),...(P.get("teleespejo")==="1"?{espejo:true}:{})});};h();hola=setInterval(h,4000);
+      conectar(codCel,()=>{conectado=true;const h=()=>{let pj="";try{pj=localStorage.getItem("gya_giro_personaje")||"";}catch(e){}let av="";try{av=localStorage.getItem("gya_avatar")||localStorage.getItem("gya_tele_avatar")||"";}catch(e){}let vr;if(holaN++%6===0)try{vr=[...Vistas.cargar("rosco")].slice(-3000);}catch(e){}let re=0;try{re=Number(sessionStorage.getItem("gya_tele_reingreso"))||0;}catch(e){}let pruebaTiro=false;try{pruebaTiro=sinTilde((localStorage.getItem("gya_nombre")||"").trim())==="VALE"&&sinTilde(nombre)==="VALE";}catch(e){}let niv={};try{const L=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{};}catch(e){return{};}};niv={rosco:L("gya_rosco_rioplatense").nivelMax||1,sopa:L("gya_sopa_fugaz").nivelMax||1,palabra:L("gya_palabra_secreta").nivel||1};}catch(e){}mandar({t:"hola",n:nombre,pj,av,vr,niv,pruebaTiro,...(Date.now()<re?{reingreso:true}:{}),...(P.get("teleespejo")==="1"?{espejo:true}:{})});};h();hola=setInterval(h,4000);
         setTimeout(()=>{if(!ultimo)raiz.innerHTML=`<div class="tl-cel-caja"><h2>No encuentro la tele 🤔</h2><p>Revisá que el código <b>${codCel}</b> sea el que muestra la tele y que la tele siga abierta.</p><button type="button" class="tl-boton" onclick="location.reload()">Probar de nuevo</button><a class="tl-boton tl-chico" href="tele/?cambiar=1">Usar otra tele</a></div>`;},12000);},
         ()=>{raiz.innerHTML=`<div class="tl-cel-caja"><h2>Sin conexión</h2><p>No se pudo conectar (${esc(window.gyaFalloConexion||"sin respuesta")}). Probá con datos del celular.</p><button type="button" class="tl-boton" onclick="location.reload()">Reintentar</button></div>`;},
         m=>{if(m.t==="ruleta_sala"&&m.cod===codCel&&/^[0-9A-Z]{4,6}$/.test(String(m.sala||""))){irRuleta(String(m.sala),nombre);return;}
           if(m.t==="vistas"&&m.cod===codCel&&m.para===yo&&m.j==="rosco"&&Array.isArray(m.l)){try{Vistas.marcar("rosco",m.l.slice(0,40).map(String));}catch(e){}return;}
           if(m.t==="echado"&&m.cod===codCel&&m.para===yo){echado();return;}
+          /* La tele avisa que subiste de nivel jugando solo: se guarda en el juego del celular (06/12/2026). */
+          if(m.t==="nivel"&&m.para===yo&&Number(m.n)>=1){const K={rosco:["gya_rosco_rioplatense","nivelMax"],sopa:["gya_sopa_fugaz","nivelMax"],palabra:["gya_palabra_secreta","nivel"]}[m.juego];
+            if(K){try{const d=JSON.parse(localStorage.getItem(K[0])||"{}")||{};if(!(Number(d[K[1]])>=Number(m.n))){d[K[1]]=Number(m.n);localStorage.setItem(K[0],JSON.stringify(d));}}catch(e){}}return;}
           if(m.t==="cerrada"&&m.cod===codCel){if(ultimo&&(ultimo.cel||{}).pantalla==="ruleta")return;teleCaida("cerrada");return;}
           if(m.t==="estado"&&m.cod===codCel&&fueraDeSala)return;
           if(m.t==="estado"&&m.cod===codCel){ultimo=m;visto=Date.now();try{localStorage.setItem("gya_tele_vinculada",codCel);}catch(e){}pintar();}});

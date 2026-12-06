@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Niveles en la tele: solo = nivel del celular, varios = mezcla (v180).** El celular manda sus niveles en el «hola» (niv: rosco nivelMax, sopa nivelMax, palabra nivel) y la tele, jugando SOLO, arranca desde ese nivel y al ganar le manda {t:"nivel"} para subirlo en el celular (helpers nivelSoloTele/subirNivelCel). De a VARIOS no cambia el nivel de nadie: Palabra Secreta saca cada palabra de un nivel al azar (🎲 MEZCLA), Sopa Fugaz cada ronda un tablero de un nivel al azar, El Rosco (modo con rivales) es completo con todo el abecedario (24 letras, K incluida) y definiciones de todos los niveles. En el Rosco «solo» es el modo «Solo yo». Pendiente: Rueda de Letras, Silabario, Frases en Giro, Memoria en Giro y Memoria del Guardián.
+
 - **05/12/2026 — El Sapo: más recorrido de la mira por inclinación (v179).** Con el celu todo a la izquierda llegaba al 30%: en El Sapo el movimiento a los costados se multiplica ×1,7 y arriba/abajo ×1,3.
 
 - **05/12/2026 — El Sapo: la mira con el sensor arranca aunque no haya llegado la orientación al empezar (v178).** Sin calibración, `cal` podía quedar vacío y la mira no se movía («sin datos del sensor»). Ahora el centro es la posición actual; si los sensores no se activaron al empezar, se reintenta en el primer turno. El 🔧 también muestra datos en El Sapo.
