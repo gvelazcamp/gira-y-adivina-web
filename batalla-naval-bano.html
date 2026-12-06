@@ -20,7 +20,16 @@ const app=document.getElementById("app"),N=10,L="ABCDEFGHIJ",sizes=[5,4,3,2,1],A
 let allowed=false;try{allowed=(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo"}catch(e){}
 document.getElementById("back").onclick=()=>{location.href="./?ext=batalla-naval-bano"};
 let sound=true,ctx=null;
-document.getElementById("sound").onclick=()=>{sound=!sound;document.getElementById("sound").textContent=sound?"🔊":"🔇";};
+const music=new Audio("assets/batalla-bano/pee-vs-poop-tema.mp3");
+music.loop=true;music.volume=.23;music.preload="none";
+let musicStarted=false;
+function startMusic(){if(!allowed)return;musicStarted=true;if(sound)music.play().catch(()=>{});}
+document.addEventListener("pointerdown",()=>{if(!musicStarted||music.paused)startMusic();});
+document.addEventListener("keydown",()=>{if(!musicStarted||music.paused)startMusic();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)music.pause();else if(musicStarted&&sound)music.play().catch(()=>{});});
+window.addEventListener("pagehide",()=>music.pause());
+
+document.getElementById("sound").onclick=()=>{sound=!sound;document.getElementById("sound").textContent=sound?"🔊":"🔇";if(sound)startMusic();else music.pause();};
 // Efectos sugeridos por Gemini, con ruido filtrado real para el chorro y envolventes.
 function noiseFx(at,duration,frequency,q,volume,kind="bandpass"){
   const count=Math.ceil(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);
