@@ -51,9 +51,11 @@ const QueNumeroSoy=(()=>{
       motor.pintar(pantalla);
       ajustarNumero();
       const acciones=document.createElement('details');acciones.className='nv-local-actions';acciones.open=herramientasAbiertas;
-      acciones.innerHTML=`<summary aria-label="Controles de la partida">⋯</summary><div class="nv-local-actions-panel"><button type="button" data-qns-pass ${c.fase!=='playing'?'disabled':''}>Paso</button><button type="button" data-qns-ok ${c.fase!=='playing'?'disabled':''}>Lo dijo bien</button><button type="button" data-qns-pause>Ⅱ Pausar</button></div>`;
+      acciones.innerHTML=`<summary aria-label="Controles de la partida">⋯</summary><div class="nv-local-actions-panel"><button type="button" data-qns-pass ${c.fase!=='playing'?'disabled':''}>Paso</button><button type="button" data-qns-ok ${c.fase!=='playing'?'disabled':''}>Lo dijo bien</button><button type="button" data-qns-pause>Ⅱ Pausar</button><button type="button" data-qns-inicio>⌂ Volver al inicio</button></div>`;
       pantalla.append(acciones);acciones.querySelector('summary').onclick=()=>{herramientasAbiertas=!acciones.open;};
       acciones.querySelector('[data-qns-pass]').onclick=()=>{herramientasAbiertas=false;enviar('nv_paso',{token:c.token});};acciones.querySelector('[data-qns-ok]').onclick=()=>{herramientasAbiertas=false;enviar('nv_ok',{token:c.token});};acciones.querySelector('[data-qns-pause]').onclick=()=>{herramientasAbiertas=false;pausar();};
+      /* 06/12 (Gonzalo): volver al inicio del juego por si quieren salir. */
+      PantallaFija.confirmar(acciones.querySelector('[data-qns-inicio]'),()=>{herramientasAbiertas=false;iniciar();},'¿Volver al inicio del juego?');
     }
     micro.pintar(c,'<div class="nv-local-brand"><img src="assets/que-numero-soy/logo.webp" alt="¿Qué número soy?"><p>Adiviná el número · Preguntas por voz</p></div>',true);
     if(c.fase==='config'&&!controles.querySelector('[data-qns-tv]')){

@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — ¿Qué número soy?: botón «⌂ Volver al inicio» (que-numero-soy.js v15, numero-voz.css v4).** En el menú ⋯ de la partida, junto a Paso / Lo dijo bien / Pausar; pide confirmación y vuelve a la pantalla de inicio del juego.
+
 - **06/12/2026 — El Sapo con control de Play (tele.js v195).** En el turno de cada uno: joystick / cruz / flechas (teclado o pantalla) / flechita de mouse (solo si hay control conectado) mueven la mira; ✖ (o R1/R2) tira al instante con la fuerza justa (±2 %), sin barra de potencia. Si en ese turno se usó el control, la inclinación del celu no mueve la mira (se reinicia en cada turno). En «preparación», ✖ arranca. Usa la misma sensibilidad del control que Tiro (gya_tiro_sens_ctl2, − / + de la pantalla). Penales sin control (Gonzalo).
 
 - **06/12/2026 — Tiro al blanco: dianas de 10 y 25 más lentas y todas cruzan la pantalla (tele.js v194).** Se quitó la trayectoria corta que aparecía y desaparecía en el medio. Las de 10/25 ahora van a 330/300 px/s (+6 % por nivel, mín. 3,6 s) en vez de durar ~2,5 s en el último nivel.
