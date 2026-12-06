@@ -646,9 +646,9 @@
     /* Si el celu manda la cruz del control como flechas del teclado, también mueven la mira. */
     const teclas={};window.gyaTiroTecla=(k,v,pant)=>{teclas[k]=v;if(!pant)vioCtl=true;};
     /* Sensibilidad propia del control (06/12, Gonzalo: arranca en 1 y se ajusta con el − / + de la pantalla). */
-    let ctlSens=1;try{ctlSens=Math.max(1,Math.min(10,+localStorage.getItem("gya_tiro_sens_ctl")||1));}catch(_){}
-    window.gyaTiroCtl={modo:()=>ctl,sens:{get:()=>ctlSens,set:v=>{ctlSens=Math.max(1,Math.min(10,Math.round(v)));try{localStorage.setItem("gya_tiro_sens_ctl",ctlSens);}catch(_){}return ctlSens;}}};
-    const velCtl=()=>.45*Math.pow(1.28,ctlSens-1);
+    let ctlSens=1;try{const g=localStorage.getItem("gya_tiro_sens_ctl2");if(g!==null&&isFinite(+g))ctlSens=Math.max(-5,Math.min(10,+g));}catch(_){}
+    window.gyaTiroCtl={modo:()=>ctl,sens:{get:()=>ctlSens,set:v=>{ctlSens=Math.max(-5,Math.min(10,Math.round(v)));try{localStorage.setItem("gya_tiro_sens_ctl2",ctlSens);}catch(_){}return ctlSens;}}};
+    const velCtl=()=>.36*Math.pow(1.25,ctlSens-1);/* 1 = 0,36 pantalla/s; 0 y negativos más lentos (hasta −5) */
     const alTecla=e=>{if(/^Arrow/.test(e.key))window.gyaTiroTecla(e.key,e.type==="keydown");};let vioCtl=false;addEventListener("keydown",alTecla,true);addEventListener("keyup",alTecla,true);
     function hayControl(){if(vioCtl)return true;try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
@@ -674,7 +674,7 @@
     function startLevel(now){fase="juego";startAt=now;resta=DUR;target=null;arrow=null;power=0;combo=0;nextAt=now+450;lastSync=-1;notify("Nivel "+(nivel+1)+" · "+TIRO_NIVELES[nivel].n,1700);actualizar();}
     function start(){if(!T.mando)return;token++;lastInput=0;nivel=0;score=combo=mejor=aciertos=tiros=0;prevSeq=-1;lastShot=-1;lastFire=0;owner=T.mando;input={x:.5,y:.5};aim={x:.5,y:.5};ctl="";gpCarga=0;fase="calibrar";actualizar();}
     function fire(now,x,y,p){
-      if(fase!=="juego"||now-lastFire<330||arrow||p<.24)return;
+      /* 06/12 (Gonzalo): sin potencia, siempre tira a fondo. */p=1;if(fase!=="juego"||now-lastFire<330||arrow)return;
       x=tiroLim(x+asis.x,0,1);y=tiroLim(y+asis.y,0,1);
       lastFire=now;tiros++;power=0;releaseUntil=now+300;
       // Para 50/100, un disparo bien apuntado al salir no se pierde por el tiempo de vuelo.
@@ -712,9 +712,9 @@
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
           /* 06/12: como en la Play — velocidad suave y pareja (cruza la pantalla en ~2,5 s a fondo), curva para apuntar fino. */
           if(ax||ay){const v=dt/1000*velCtl(),cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
-          if(aprieta&&!gpCarga){gpCarga=now;}
+          if(aprieta&&!gpCarga){gpCarga=now;if(fase==="juego"){fire(now,input.x,input.y,1);gpCarga=-1;}}
           if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
-          if(!aprieta&&gpCarga>0){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
+          if(!aprieta&&gpCarga>0){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}}}}
       if(ctl==="joy"){/* Cruz del control o flechas (teclado / pantalla): misma velocidad para los cuatro lados. */const kx=Math.sign(((teclas.ArrowRight||gpCruz.x>0)?1:0)-((teclas.ArrowLeft||gpCruz.x<0)?1:0)),ky=Math.sign(((teclas.ArrowDown||gpCruz.y>0)?1:0)-((teclas.ArrowUp||gpCruz.y<0)?1:0));if(kx||ky){const v=dt/1000*velCtl();input={x:tiroLim(input.x+kx*v,.025,.975),y:tiroLim(input.y+ky*v*16/9,.13,.88)};lastInput=gpAt=now;}}
       if(now-lastInput>1300)power=0;
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
@@ -778,7 +778,6 @@
       if(fase==="juego"){
         const x=(aim.x+asis.x)*W,y=(aim.y+asis.y)*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();
         chip(42,24,440,"NIVEL "+(nivel+1)+" / 4");chip(510,24,420,"PUNTOS "+score);chip(958,24,360,"TIEMPO "+Math.ceil(resta));chip(1346,24,525,"COMBO "+combo);
-        ctx.fillStyle="#21113ce8";ctx.fillRect(600,983,720,65);ctx.fillStyle="#ffc92a";ctx.fillRect(610,993,700*power,45);txt("POTENCIA",960,1016,30);
         if(now<noticeUntil)txt(notice,960,150,50,"#ffe14d");
       }
     }
@@ -821,7 +820,7 @@
     function tx(force=false){const now=performance.now();if(!active)return;if(!force&&now-lastSend<60){if(!txTimer)txTimer=setTimeout(()=>{txTimer=0;tx(true);},60-(now-lastSend));return;}lastSend=now;enviar("tiro_aim",{token,x,y,p,q:++seq});}
     function status(t){sensorNote=t;const el=raiz.querySelector("[data-tiro-status]");if(el)el.textContent=t;}
     function meter(){const el=raiz.querySelector("[data-tiro-power]");if(el)el.value=p;const dot=raiz.querySelector("[data-tiro-dot]");if(dot){dot.style.left=(x*100)+"%";dot.style.top=(y*100)+"%";}}
-    function shot(){if(active&&phase==="calibrar"&&mode==="motion"&&lastOri){calibrarYa();return;}if(!active||phase!=="juego"||p<.24||performance.now()-lastFire<500)return;lastFire=performance.now();enviar("tiro_fire",{token,x,y,p,q:++seq});p=0;armed=false;chargeAt=0;tx(true);meter();try{navigator.vibrate?.(55);}catch(e){}status(mode==="motion"?"Apuntá y volvé a cargar":"Arrastrá para apuntar y mantené CARGAR");}
+    function shot(){if(active&&phase==="calibrar"&&mode==="motion"&&lastOri){calibrarYa();return;}if(!active||phase!=="juego"||performance.now()-lastFire<500)return;lastFire=performance.now();p=1;enviar("tiro_fire",{token,x,y,p,q:++seq});p=0;armed=false;chargeAt=0;tx(true);meter();try{navigator.vibrate?.(55);}catch(e){}status(mode==="motion"?"Apuntá y volvé a cargar":"Arrastrá para apuntar y mantené CARGAR");}
     function orient(e){
       if(!active||mode!=="motion")return;
       if(![e.alpha,e.beta].every(tiroNum))return;
