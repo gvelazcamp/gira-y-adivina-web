@@ -633,7 +633,7 @@
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
-    let asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
+    let gpAt=-1e9,gpCarga=0,gpAviso=false,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
     const img=(file)=>{const i=new Image();i.src=BASE+file+".webp";return i;};
     const backgrounds=TIRO_NIVELES.map(l=>img(l.f)),archer=img("arquero-poses"),discs=img("dianas-sprites");
     const valid=i=>i.complete&&i.naturalWidth>0;
@@ -674,6 +674,17 @@
       if(dead)return;
       const dt=Math.min(60,last?now-last:16);last=now;
       if(owner!==T.mando){owner=T.mando;prevSeq=lastShot=-1;power=0;lastInput=0;}
+      /* Control de consola (06/12/2026, Gonzalo tiene un control de PlayStation): joystick izquierdo mueve la mira,
+         X / R2 cargan mientras están apretados y al soltar dispara. Mientras se usa, la mira del celular no la pisa. */
+      {const gp=[...((navigator.getGamepads&&navigator.getGamepads())||[])].find(g=>g&&g.connected);
+        if(gp&&!gpAviso){gpAviso=true;notify("🎮 Control conectado · joystick apunta · X dispara",3500);}
+        if(gp){const dz=v=>Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85,ax=dz(gp.axes[0]||0),ay=dz(gp.axes[1]||0);
+          const bt=gp.buttons||[],aprieta=!!((bt[0]&&bt[0].pressed)||(bt[7]&&bt[7].value>.3)||(bt[5]&&bt[5].pressed));
+          if(ax||ay||aprieta){gpAt=now;lastInput=now;}
+          if(ax||ay){const v=dt/1100*(1+Math.hypot(ax,ay));input={x:tiroLim(input.x+ax*Math.abs(ax)*v*1.4,.025,.975),y:tiroLim(input.y+ay*Math.abs(ay)*v*1.4,.13,.88)};}
+          if(aprieta&&!gpCarga){gpCarga=now;}
+          if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
+          if(!aprieta&&gpCarga){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
       if(now-lastInput>1300)power=0;
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       /* Asistencia de puntería como en consola (04/12/2026, Gonzalo: niveles 3 y 4 imposibles): cerca de la diana la
@@ -751,6 +762,7 @@
       if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){startLevel(performance.now());SND.arranca();return;}
       if(fase==="calibrar"&&m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
       if(fase!=="juego")return;
+      if(m.a==="tiro_aim"&&performance.now()-gpAt<1500)return;
       if(m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};power=tiroLim(m.p,0,1);}
       if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
     }

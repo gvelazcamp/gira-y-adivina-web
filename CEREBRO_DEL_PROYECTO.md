@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Tiro al blanco con control de consola (v183, prueba).** En la tele (Gamepad API): joystick izquierdo mueve la mira, X/R1/R2 cargan y al soltar dispara (en calibrar, arranca el nivel). Mientras se usa el control, la mira del celular no la pisa (1,5 s). Aviso «🎮 Control conectado». Gonzalo lo prueba con un control de PlayStation.
+
 - **06/12/2026 — Penales con el celular como tele: elegir sin que se vea (v182).** Cuando toca elegir zona, tele/pantalla.html no abre los controles: pone 8 zonas invisibles sobre el arco de la tele (#penOculto) y un aviso «🤫 Tocá el arco donde querés · nadie ve dónde»; el toque se pasa al botón de la zona del control. En la tele el cartel «⚽ Patea X · 🧤 Ataja Y» es más grande.
 
 - **06/12/2026 — SEO (Gonzalo: «que lo busquen y lo encuentren»).** robots.txt y sitemap.xml nuevos; inicio con título y descripción con palabras clave, canonical, datos estructurados (WebSite, Organization, VideoGame) y enlaces <noscript> a /juegos/. Sección /juegos/ con una página liviana por juego (17 + «Juegos en la tele»), cada una con texto propio, «Cómo se juega», botón «Jugar gratis» (/?ext=<id>), migas y JSON-LD. Pendiente de Gonzalo: verificar el sitio en Google Search Console y enviar el sitemap.
