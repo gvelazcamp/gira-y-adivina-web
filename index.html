@@ -3,8 +3,8 @@
 <head>
 <script src="gya-ads-live.js?v=8"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="AdMob v9 · rayos">
-<meta name="gya-web-change" content="Prueba Gonzalo: recuperar un rayo al perder Palabra Secreta">
+<meta name="gya-web-release" content="Contacto v1">
+<meta name="gya-web-change" content="Contactanos y bandeja privada de mensajes">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -1558,12 +1558,13 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <!-- Sin deslizar (08/11/2026, Gonzalo): la imagen se achica para que entren el texto y los dos botones. -->
     <!-- Imagen nueva (09/11/2026); tocar el logo de Instagram abre @girayadivina. -->
     <div style="position:relative;width:fit-content;max-width:100%;margin:0 auto 12px">
-    <img src="assets/social/promo-redes-v2.webp" alt="Girá y Adiviná Rioplatense en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 300px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" loading="lazy">
+    <img src="assets/social/promo-redes-v2.webp" alt="Girá y Adiviná Rioplatense en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 355px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" loading="lazy">
       <a id="socialIg" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener" aria-label="Instagram de Girá y Adiviná" style="position:absolute;left:41%;top:79%;width:17.5%;height:10%;border-radius:22%"></a>
     </div>
     <p class="sub" id="socialCiudadInfo" style="margin:0 0 8px"></p>
     <button class="btn-grande" id="socialAmigos" style="margin-bottom:10px">Seguir ›</button>
     <button class="btn-grande" id="socialContinuar" style="margin-bottom:10px">Ver el avance de los jugadores</button>
+    <button class="no" id="socialContacto" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:8px">💬 Contactanos</button>
     <button class="no" id="socialCerrar" style="width:100%;border-radius:12px;padding:13px;font-weight:700">Volver</button>
   </div>
 </div>
@@ -2149,12 +2150,34 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <button class="btn-grande sec" id="bRoscoPalabras"><span class="btn-ico">🔤</span><span class="btn-txt">Palabras del Rosco</span></button>
     <button class="btn-grande sec" id="bCompartirJuego"><span class="btn-ico">📤</span><span class="btn-txt">Compartir el juego</span></button>
     <button class="btn-grande sec" id="bIdioma"><span class="btn-ico">🌐</span><span class="btn-txt" id="bIdiomaTxt">Idioma / Language</span></button>
+    <button class="btn-grande sec" id="bMensajesContacto" style="display:none"><span class="btn-ico">✉️</span><span class="btn-txt">Mensajes <small id="contactoPendientes"></small></span></button>
     <button class="btn-grande sec" id="bPruebas" style="display:none"><span class="btn-ico">🧪</span><span class="btn-txt">Pruebas</span></button>
     <button class="btn-grande" id="bInstalar" style="display:none"><span class="btn-ico">📲</span><span class="btn-txt">Instalar app en el celular</span></button>
   </div>
   <button class="no" id="masCerrar" style="width:100%;border-radius:14px;padding:13px;font-weight:700;margin-top:10px">Cerrar</button>
 </div></div>
 
+<div class="capa" id="capaContacto"><div class="caja rk-caja">
+<h2>💬 Contactanos</h2><p class="sub">¡Tu opinión nos ayuda a mejorar!</p>
+<div id="contactoTipos" class="setup-menu">
+<button class="btn-grande sec" data-contacto="juego">🎮 Sugerir un juego</button>
+<button class="btn-grande sec" data-contacto="bug">🐞 Reportar un error</button>
+<button class="btn-grande sec" data-contacto="contacto">✉️ Mensaje de contacto</button>
+</div>
+<form id="contactoForm" hidden style="text-align:left;margin:12px 0">
+<label for="contactoTexto" id="contactoPregunta" style="display:block;font-weight:700;margin:8px 0"></label>
+<textarea id="contactoTexto" required minlength="5" maxlength="2000" rows="5" style="box-sizing:border-box;width:100%;resize:vertical;border:1px solid #ffffff40;border-radius:12px;background:#ffffff12;color:#fff;padding:12px;font:inherit"></textarea>
+<p class="sub" style="font-size:.78rem">Tu mensaje y nombre de perfil se enviarán al equipo del juego. No incluyas contraseñas ni datos sensibles.</p>
+<button class="btn-grande" id="contactoEnviar" type="submit" style="width:100%">Enviar mensaje</button>
+</form><p id="contactoEstado" role="status" style="font-size:.9rem"></p>
+<button class="no" id="contactoVolver" style="width:100%;padding:12px;border-radius:12px">Volver</button>
+</div></div>
+<div class="capa" id="capaMensajesContacto"><div class="caja rk-caja">
+<h2>✉️ Mensajes recibidos</h2><p id="mensajesEstado" role="status" class="sub"></p>
+<div id="mensajesLista" style="max-height:55dvh;overflow:auto;text-align:left"></div>
+<button class="no" id="mensajesActualizar" style="width:100%;padding:12px;border-radius:12px;margin-top:8px">↻ Actualizar</button>
+<button class="no" id="mensajesCerrar" style="width:100%;padding:12px;border-radius:12px;margin-top:8px">Volver</button>
+</div></div>
 <div class="capa" id="capaRoscoPal"><div class="caja rk-caja">
   <h2>🔤 Palabras del Rosco</h2>
   <p class="sub" id="rpResumen" style="margin:4px 0 10px"></p>
@@ -12772,6 +12795,28 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&admin()&&menu())comprobar();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar,{once:true});else iniciar();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const adminId="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
+const el=id=>document.getElementById(id);
+const tipos={juego:["Sugerencia de juego","¿Qué juego te gustaría que agregáramos?"],bug:["Error","Contanos qué te pasó, en qué juego y qué estabas haciendo."],contacto:["Contacto","¿Qué nos querés contar?"]};
+let tipo="",enviando=false,cargando=false,offset=0;
+async function admin(){try{const s=obtenerSupa();if(!s)return false;const r=await s.auth.getUser();return r.data?.user?.id===adminId;}catch(_){return false;}}
+function abrirContacto(){tipo="";el("contactoTipos").hidden=false;el("contactoForm").hidden=true;el("contactoTexto").value="";el("contactoEstado").textContent="";el("capaSocial").classList.remove("ver");el("capaContacto").classList.add("ver");}
+el("socialContacto").onclick=abrirContacto;
+el("contactoTipos").onclick=e=>{const b=e.target.closest("[data-contacto]");if(!b||!tipos[b.dataset.contacto])return;tipo=b.dataset.contacto;el("contactoPregunta").textContent=tipos[tipo][1];el("contactoTipos").hidden=true;el("contactoForm").hidden=false;el("contactoEstado").textContent="";el("contactoTexto").focus();};
+el("contactoVolver").onclick=()=>{if(enviando)return;if(tipo){tipo="";el("contactoForm").hidden=true;el("contactoTipos").hidden=false;el("contactoEstado").textContent="";return;}el("capaContacto").classList.remove("ver");el("capaSocial").classList.add("ver");};
+el("contactoForm").onsubmit=async e=>{e.preventDefault();if(enviando||!tipos[tipo])return;const mensaje=el("contactoTexto").value.trim();if(mensaje.length<5||mensaje.length>2000){el("contactoEstado").textContent="Escribí entre 5 y 2000 caracteres.";return;}enviando=true;el("contactoEnviar").disabled=true;try{const sb=obtenerSupa();if(!sb)throw Error("sin conexión");const nombre=String(typeof perfil!=="undefined"?perfil?.nombre||"Invitado":"Invitado").trim().slice(0,80)||"Invitado";const revision_web=document.querySelector('meta[name="gya-web-release"]')?.content||"";const r=await sb.from("gya_contactos").insert({tipo,nombre,mensaje,revision_web:revision_web.slice(0,120)});if(r.error)throw r.error;tipo="";el("contactoTexto").value="";el("contactoForm").hidden=true;el("contactoTipos").hidden=false;el("contactoEstado").textContent="¡Gracias! Recibimos tu mensaje."; }catch(_){el("contactoEstado").textContent="No pudimos enviarlo. Revisá tu conexión y volvé a intentar.";}finally{enviando=false;el("contactoEnviar").disabled=false;}};
+async function contador(){const b=el("bMensajesContacto");b.style.display="none";if(!await admin())return;b.style.display="";const r=await obtenerSupa().from("gya_contactos").select("id",{count:"exact",head:true}).eq("leido",false);el("contactoPendientes").textContent=!r.error&&r.count?"("+r.count+" nuevos)":"";}
+function texto(tag,t){const x=document.createElement(tag);x.textContent=t;return x;}
+async function cargar(mas=false){if(cargando)return;cargando=true;try{if(!await admin()){el("mensajesLista").replaceChildren();el("mensajesEstado").textContent="Acceso privado.";return;}const lista=el("mensajesLista");if(!mas){offset=0;lista.replaceChildren();}el("mensajesEstado").textContent="Cargando…";const r=await obtenerSupa().from("gya_contactos").select("id,tipo,nombre,mensaje,revision_web,creado_en,leido").order("creado_en",{ascending:false}).order("id",{ascending:false}).range(offset,offset+49);if(r.error)throw r.error;el("mensajesEstado").textContent=r.data.length||offset?"Mensajes privados del juego":"Todavía no hay mensajes.";const viejo=el("mensajesMas");if(viejo)viejo.remove();for(const m of r.data){const c=document.createElement("article");c.style.cssText="background:#ffffff12;padding:12px;margin:8px 0;border-radius:12px;overflow-wrap:anywhere";c.append(texto("strong",(m.leido?"":"● ")+(tipos[m.tipo]?.[0]||m.tipo)+" · "+m.nombre),texto("p",new Date(m.creado_en).toLocaleString("es-UY")),texto("p",m.mensaje),texto("small",m.revision_web||""));c.children[2].style.whiteSpace="pre-wrap";if(!m.leido){const b=texto("button","Marcar como leído");b.type="button";b.className="no";b.style.cssText="display:block;margin-top:8px;padding:8px;border-radius:8px";b.onclick=async()=>{b.disabled=true;try{const q=await obtenerSupa().from("gya_contactos").update({leido:true}).eq("id",m.id).select("id").single();if(q.error)throw q.error;c.firstChild.textContent=(tipos[m.tipo]?.[0]||m.tipo)+" · "+m.nombre;b.remove();contador();}catch(_){b.disabled=false;el("mensajesEstado").textContent="No se pudo marcar como leído.";}};c.append(b);}lista.append(c);}offset+=r.data.length;if(r.data.length===50){const b=texto("button","Ver más");b.id="mensajesMas";b.className="no";b.onclick=()=>cargar(true);lista.append(b);}}catch(_){el("mensajesEstado").textContent="No se pudieron cargar los mensajes.";}finally{cargando=false;}}
+el("bMasOpciones").addEventListener("click",()=>{void contador();});
+el("bMensajesContacto").onclick=async()=>{if(!await admin())return;el("capaMas").classList.remove("ver");el("capaMensajesContacto").classList.add("ver");cargar();};
+el("mensajesActualizar").onclick=()=>cargar();
+el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
 </body>
