@@ -4656,9 +4656,23 @@ window.GyaPaypal=(()=>{
     $("confirmCompraNo").onclick=()=>{$("confirmCompra").style.display="none";};
     $("confirmCompraSi").onclick=async()=>{$("confirmCompra").style.display="none";try{const s=obtenerSupa();await s.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"?comprar="+encodeURIComponent(sku)}});}catch(e){mostrarToast("⚠️","No se pudo abrir Google");}};
   }
+  const NOMBRE={monedas_500:"500 monedas",monedas_1350:"1350 monedas",monedas_3500:"3500 monedas",monedas_8500:"8500 monedas",vidas_llenas:"Vidas llenas",vidas_infinitas_30min:"Vidas infinitas 30 min",vidas_infinitas_24h:"Vidas infinitas 24 h",sin_publicidad:"Sin publicidad (para siempre)",pase_extensiones:"Pase de extensiones · 31 días, pago único, NO se renueva",pase_extensiones_anual:"Pase de extensiones · 366 días, pago único, NO se renueva"};
+  const PRECIO={monedas_500:"0,99",monedas_1350:"1,99",monedas_3500:"4,99",monedas_8500:"9,99",vidas_llenas:"0,99",vidas_infinitas_30min:"3,49",vidas_infinitas_24h:"5,99",sin_publicidad:"2,99",pase_extensiones:"2,99",pase_extensiones_anual:"14,99"};
+  /* En el navegador el pase es un pago único (PayPal no renueva solo): se aclara antes de pagar. */
+  function textosWeb(){if(!disponible())return;
+    document.querySelectorAll('.pase-btn[data-producto="pase_extensiones"] small').forEach(e=>e.textContent="31 días · pago único, no se renueva");
+    document.querySelectorAll('.pase-btn[data-producto="pase_extensiones"] b').forEach(e=>{e.firstChild&&(e.firstChild.textContent="31 días · ");});
+    document.querySelectorAll('.pase-btn[data-producto="pase_extensiones_anual"] small').forEach(e=>e.textContent="366 días · pago único, no se renueva");
+    document.querySelectorAll('.pase-btn[data-producto="pase_extensiones_anual"] b').forEach(e=>{e.firstChild&&(e.firstChild.textContent="366 días · ");});
+    document.querySelectorAll('.tn-comprar-real[data-producto^="pase_extensiones"]').forEach(btn=>{const i=btn.parentNode.querySelector(".tn-card-info");if(!i)return;const an=btn.dataset.producto.endsWith("anual");
+      i.querySelector("b").textContent="Pase de extensiones · "+(an?"366":"31")+" días";i.querySelector("span").textContent="Pago único con PayPal · no se renueva";});}
+  setTimeout(textosWeb,800);
   async function comprar(sku){
     if(!TN_PRODUCTOS_REALES[sku])return;
     if(!await token()){pedirCuenta(sku);return;}
+    const ok=await new Promise(res=>{$("confirmCompraTxt").textContent="¿Comprar "+NOMBRE[sku]+" por US$ "+PRECIO[sku]+" con PayPal?";$("confirmCompraSi").textContent="Pagar con PayPal";$("confirmCompra").style.display="flex";
+      $("confirmCompraSi").onclick=()=>{$("confirmCompra").style.display="none";res(true);};$("confirmCompraNo").onclick=()=>{$("confirmCompra").style.display="none";res(false);};});
+    if(!ok)return;
     mostrarToast("💳","Abriendo PayPal…");
     try{const j=await llamar({accion:"crear",sku,ruta:location.pathname});
       if(!j.aprobar)throw Error("sin link");
