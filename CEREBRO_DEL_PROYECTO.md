@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Control de Play con celu como tele (tele.js v190, tele/pantalla.html).** El diagnóstico mostró control «standard» con ejes en 0 al mover: el Xiaomi convierte el joystick en flechita de mouse y no le pasa los ejes al navegador. Ahora pantalla.html pasa la posición de esa flechita (esté sobre los botones o la tele) a la mira, y las flechas de teclado (cruz) también la mueven, solo con «control» elegido.
+
 - **06/12/2026 — Tiro al blanco: «¿Cómo querés jugar?» siempre (tele.js v189).** No aparecía porque el navegador recién detecta el control cuando se aprieta un botón; ahora se muestra siempre (✖ control · ⭕ o «Calibrar» en el celu).
 
 - **06/12/2026 — Control de Play en el Xiaomi (tele.js v188).** En el video la mira quedaba a la derecha y se veía un puntero de mouse moviéndose: el celular convierte el joystick en mouse y/o el control (clon) tiene el eje corrido. Ahora: al elegir ✖ se toma el reposo real de cada eje y se descuenta; y con «control» elegido la mira sigue al puntero del mouse si aparece. Options muestra ejes, botones y mira también en la calibración.

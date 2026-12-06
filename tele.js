@@ -642,6 +642,10 @@
     const alMouse=e=>{if(ctl!=="joy"||e.pointerType==="touch"||!canvas)return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*k)/2,oy=r.top+(r.height-H*k)/2;
       input={x:tiroLim((e.clientX-ox)/(W*k),.025,.975),y:tiroLim((e.clientY-oy)/(H*k),.13,.88)};gpAt=performance.now();lastInput=gpAt;};
     window.addEventListener("pointermove",alMouse,true);window.addEventListener("mousemove",alMouse,true);
+    window.gyaTiroPuntero=(x,y)=>alMouse({clientX:x,clientY:y,pointerType:"mouse"});
+    /* Si el celu manda la cruz del control como flechas del teclado, también mueven la mira. */
+    const teclas={};window.gyaTiroTecla=(k,v)=>{teclas[k]=v;};
+    const alTecla=e=>{if(/^Arrow/.test(e.key))window.gyaTiroTecla(e.key,e.type==="keydown");};addEventListener("keydown",alTecla,true);addEventListener("keyup",alTecla,true);
     function hayControl(){try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
     function spawn(now){
@@ -707,6 +711,7 @@
           if(aprieta&&!gpCarga){gpCarga=now;}
           if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
           if(!aprieta&&gpCarga>0){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
+      if(ctl==="joy"){const kx=(teclas.ArrowRight?1:0)-(teclas.ArrowLeft?1:0),ky=(teclas.ArrowDown?1:0)-(teclas.ArrowUp?1:0);if(kx||ky){const v=dt/1000*.3;input={x:tiroLim(input.x+kx*v,.025,.975),y:tiroLim(input.y+ky*v*16/9,.13,.88)};lastInput=gpAt=now;}}
       if(now-lastInput>1300)power=0;
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       /* Asistencia de puntería como en consola (04/12/2026, Gonzalo: niveles 3 y 4 imposibles): cerca de la diana la
@@ -800,7 +805,7 @@
       if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
     }
     function cel(){return{pantalla:"tiro",fase,token,nivel,score,combo,resta:Math.ceil(resta),aciertos,tiros,mejor};}
-    function fin(){dead=true;window.removeEventListener("pointermove",alMouse,true);window.removeEventListener("mousemove",alMouse,true);cancelAnimationFrame(raf);raf=0;target=arrow=null;canvas=ctx=null;}
+    function fin(){dead=true;removeEventListener("keydown",alTecla,true);removeEventListener("keyup",alTecla,true);window.removeEventListener("pointermove",alMouse,true);window.removeEventListener("mousemove",alMouse,true);cancelAnimationFrame(raf);raf=0;target=arrow=null;canvas=ctx=null;}
     return{pintar,accion,cel,fin};
   }
   function crearTiroCel(raiz,enviar){

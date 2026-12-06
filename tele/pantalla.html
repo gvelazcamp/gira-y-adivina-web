@@ -196,6 +196,14 @@ body.pen-oculto #jugarTambien{display:none}
   const botonJugar=document.getElementById('jugarTambien');
   const panelControles=document.getElementById('panelControles');
   const controlJugador=document.getElementById('controlJugador');
+  /* 06/12: el Xiaomi convierte el joystick del control de Play en una flechita de mouse. Esté donde esté la
+     flechita (sobre los botones o el panel), se le pasa su posición a la tele para mover la mira. */
+  const puntero=(e,doc)=>{if(e.pointerType==='touch')return;const W=marco.contentWindow;if(!W||!W.gyaTiroPuntero)return;
+    let x=e.clientX,y=e.clientY;if(doc){const r0=controlJugador.getBoundingClientRect();x+=r0.left;y+=r0.top;}
+    const r=marco.getBoundingClientRect();W.gyaTiroPuntero((x-r.left)/r.width*1280,(y-r.top)/r.height*720);};
+  const tecla=e=>{if(!/^Arrow/.test(e.key))return;try{marco.contentWindow.gyaTiroTecla?.(e.key,e.type==='keydown');}catch(_){}};addEventListener('keydown',tecla,true);addEventListener('keyup',tecla,true);
+  addEventListener('pointermove',e=>puntero(e,false),true);addEventListener('mousemove',e=>puntero(e,false),true);
+  controlJugador.addEventListener('load',()=>{try{const w=controlJugador.contentWindow;w.addEventListener('pointermove',e=>puntero(e,true),true);w.addEventListener('keydown',tecla,true);w.addEventListener('keyup',tecla,true);w.addEventListener('mousemove',e=>puntero(e,true),true);}catch(_){}});
   const volverTV=document.getElementById('volverTV');
   const registro=document.getElementById('registro');
   const formRegistro=document.getElementById('registroForm');
