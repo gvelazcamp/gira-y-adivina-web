@@ -21,7 +21,28 @@ let allowed=false;try{allowed=(localStorage.getItem("gya_nombre")||"").trim().to
 document.getElementById("back").onclick=()=>{location.href="./?ext=batalla-naval-bano"};
 let sound=true,ctx=null;
 document.getElementById("sound").onclick=()=>{sound=!sound;document.getElementById("sound").textContent=sound?"🔊":"🔇";};
-function tone(hit){if(!sound)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=hit?"triangle":"sine";osc.frequency.setValueAtTime(hit?440:220,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(hit?110:120,ctx.currentTime+.25);gain.gain.setValueAtTime(.12,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.31)}catch(e){}}
+// Efectos sugeridos por Gemini, con ruido filtrado real para el chorro y envolventes.
+function noiseFx(at,duration,frequency,q,volume,kind="bandpass"){
+  const count=Math.ceil(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<count;i++)data[i]=(Math.random()*2-1)*(.72+.28*Math.sin(i/ctx.sampleRate*2*Math.PI*27));
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;
+  filter.type=kind;filter.frequency.setValueAtTime(frequency,at);filter.Q.value=q;
+  gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(volume,at+.025);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  source.connect(filter).connect(gain).connect(ctx.destination);source.start(at);source.stop(at+duration);
+}
+function pitchFx(at,duration,start,end,volume,type="sine"){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(start,at);osc.frequency.exponentialRampToValueAtTime(end,at+duration);
+  gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(volume,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  osc.connect(gain).connect(ctx.destination);osc.start(at);osc.stop(at+duration);
+}
+function tone(result){if(!sound)return;try{
+  ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
+  const t=ctx.currentTime+.22,impact=t+.58;
+  noiseFx(t,1.02,1750,.65,.22);noiseFx(t+.02,.98,500,.7,.10);
+  if(result==="miss"){noiseFx(impact,.35,1150,.8,.25);pitchFx(impact,.20,340,100,.08);}
+  else{pitchFx(impact,.26,185,48,.23,"triangle");noiseFx(impact+.07,.22,720,1.7,.15);pitchFx(impact+.12,.18,310,110,.1);}
+  if(result==="sunk"){noiseFx(impact+.25,.40,950,1,.13);[523,659,784].forEach((hz,j)=>pitchFx(impact+.25+j*.10,.20,hz,hz*1.025,.075,"triangle"));}
+}catch(e){}}
 const coord=i=>L[Math.floor(i/N)]+(i%N+1),neighbors=i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].filter(v=>v>=0&&v<N*N);
 const blank=()=>({ships:[],shots:new Map()});
 function cellsAt(i,len,vertical){if(i<0||i>=N*N)return [];const r=Math.floor(i/N),c=i%N;if(vertical?r+len>N:c+len>N)return [];return Array.from({length:len},(_,k)=>i+k*(vertical?N:1));}
@@ -54,9 +75,9 @@ function playFx(name,i){
   setTimeout(()=>scene.remove(),1450);
 }
 function report(who,i,result){return who+" "+coord(i)+" · "+({miss:"¡Agua!",hit:"¡Tocado! Volvé a disparar.",sunk:"¡Raspado! Una caca menos."}[result]);}
-function playerFire(){if(phase!=="battle"||turn!=="player"||busy||selected===null||enemy.shots.has(selected))return;const i=selected,token=epoch;busy=true;shots++;const result=fire(enemy,i);message=report("Disparaste a",i,result);selected=null;tone(result!=="miss");renderBattle();playFx("enemy",i);botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle")return;busy=false;if(sunk(enemy)===sizes.length){end(true);return;}if(result==="miss"){turn="bot";view="own";message="La compu está apuntando…";renderBattle();scheduleBot();}else renderBattle();},1500);}
+function playerFire(){if(phase!=="battle"||turn!=="player"||busy||selected===null||enemy.shots.has(selected))return;const i=selected,token=epoch;busy=true;shots++;const result=fire(enemy,i);message=report("Disparaste a",i,result);selected=null;tone(result);renderBattle();playFx("enemy",i);botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle")return;busy=false;if(sunk(enemy)===sizes.length){end(true);return;}if(result==="miss"){turn="bot";view="own";message="La compu está apuntando…";renderBattle();scheduleBot();}else renderBattle();},1500);}
 function chooseBot(){let possible=Array.from({length:100},(_,i)=>i).filter(i=>!own.shots.has(i));if(!possible.length)return null;if(difficulty!=="facil"){const hit=Array.from(own.shots).filter(x=>x[1]==="hit").map(x=>x[0]);let near=[...new Set(hit.flatMap(neighbors))].filter(i=>!own.shots.has(i));if(near.length){if(difficulty==="dificil"&&hit.length>1){const line=near.filter(i=>hit.some(j=>neighbors(i).includes(j)&&hit.some(k=>k!==j&&((Math.floor(k/10)===Math.floor(j/10)&&Math.floor(i/10)===Math.floor(j/10))||(k%10===j%10&&i%10===j%10)))));if(line.length)near=line;}return near[Math.floor(Math.random()*near.length)];}if(difficulty==="dificil"){const checker=possible.filter(i=>(Math.floor(i/10)+i%10)%2===0);if(checker.length)possible=checker;}}return possible[Math.floor(Math.random()*possible.length)];}
-function scheduleBot(){const token=epoch;botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle"||turn!=="bot")return;const i=chooseBot();if(i===null)return;const result=fire(own,i);message=report("La compu tiró a",i,result);tone(result!=="miss");renderBattle();playFx("own",i);botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle")return;if(sunk(own)===sizes.length){end(false);return;}if(result==="miss"){turn="player";view="enemy";message+=" Tu turno.";renderBattle();}else scheduleBot();},1500);},700);}
+function scheduleBot(){const token=epoch;botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle"||turn!=="bot")return;const i=chooseBot();if(i===null)return;const result=fire(own,i);message=report("La compu tiró a",i,result);tone(result);renderBattle();playFx("own",i);botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle")return;if(sunk(own)===sizes.length){end(false);return;}if(result==="miss"){turn="player";view="enemy";message+=" Tu turno.";renderBattle();}else scheduleBot();},1500);},700);}
 function end(win){cancel();phase="end";app.innerHTML='<section class="panel hero center"><div class="endtext">'+(win?"¡VICTORIA!":"¡DERROTA!")+'</div><img class="endart" id="endart" alt="" hidden><div class="heroart fallback" id="endfallback"></div><h2>'+(win?"¡Inodoro impecable! ✨":"¡Todavía queda trabajo! 💩")+'</h2><p>Disparos: '+shots+' · Cacas limpiadas: '+sunk(enemy)+'/5</p>'+button("again","Volver a jugar","green")+button("menu","Menú principal")+'</section>';const img=document.getElementById("endart");img.onload=()=>{img.hidden=false;document.getElementById("endfallback").hidden=true};img.src=A+(win?"victoria.webp":"derrota.webp");bind("again",setup);bind("menu",home);}
 document.addEventListener("keydown",e=>{if(phase!=="battle"||turn!=="player"||busy||!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Enter"].includes(e.key)||e.target.tagName==="BUTTON")return;e.preventDefault();if(e.key==="Enter"){playerFire();return;}let i=selected===null?0:selected;let r=Math.floor(i/10),c=i%10;if(e.key==="ArrowUp")r=Math.max(0,r-1);if(e.key==="ArrowDown")r=Math.min(9,r+1);if(e.key==="ArrowLeft")c=Math.max(0,c-1);if(e.key==="ArrowRight")c=Math.min(9,c+1);selected=r*10+c;view="enemy";renderBattle();});
 if(!allowed){app.innerHTML='<section class="panel hero center"><h2>Juego en prueba privada</h2><p>No disponible para este perfil.</p></section>';document.getElementById("sound").hidden=true;}else{const img=new Image();img.onload=()=>document.body.classList.add("has-caca");img.src=A+"caca.webp";home();}
