@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Penales con el celular como tele: elegir sin que se vea (v182).** Cuando toca elegir zona, tele/pantalla.html no abre los controles: pone 8 zonas invisibles sobre el arco de la tele (#penOculto) y un aviso «🤫 Tocá el arco donde querés · nadie ve dónde»; el toque se pasa al botón de la zona del control. En la tele el cartel «⚽ Patea X · 🧤 Ataja Y» es más grande.
+
 - **06/12/2026 — SEO (Gonzalo: «que lo busquen y lo encuentren»).** robots.txt y sitemap.xml nuevos; inicio con título y descripción con palabras clave, canonical, datos estructurados (WebSite, Organization, VideoGame) y enlaces <noscript> a /juegos/. Sección /juegos/ con una página liviana por juego (17 + «Juegos en la tele»), cada una con texto propio, «Cómo se juega», botón «Jugar gratis» (/?ext=<id>), migas y JSON-LD. Pendiente de Gonzalo: verificar el sitio en Google Search Console y enviar el sitemap.
 
 - **06/12/2026 — Social: medición de la publicidad nueva «Ya tenés una consola».** Script GyaPromoConsola (index.html, grupo gya_ranking «promo_consola_20261205»): cuenta quién llega con ?probar=1 o desde Instagram/Facebook desde el 05/12 13:00 (v_), qué juego prueba desde el popup de la tele (p_<id>_<juego>) y quién se registra con su nombre (r_, al subir a Social por primera vez). En Social (solo Gonzalo) se sacaron los cuadros de Doña Rosa y de la promo del 02/12 y quedó uno nuevo: llegaron · probaron (por juego) · se registraron + nombres. La promo del 02/12 dejó de sumar visitas desde el 05/12.

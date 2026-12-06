@@ -1140,7 +1140,7 @@
         spr(pf,px,pb,PS);
         if(anim&&now-anim.t0>1500){const k2=cl((now-anim.t0-1500)/200,0,1),t=anim.r==="gol"?"¡GOOOL!":anim.r==="atajo"?"¡ATAJÓ!":anim.r==="palo"?"¡AL PALO!":"¡AFUERA!";
           ctx.save();ctx.translate(960,175);ctx.scale(.6+.4*k2,.6+.4*k2);txt(t,0,0,140,anim.r==="gol"?"#ffe14d":"#ff7b7b");ctx.restore();}
-        if(pick){txt("Patea "+pat.n+" · ataja "+gol.n,960,225,46,"#ffe14d");
+        if(pick){txt("⚽ Patea "+pat.n+"  ·  🧤 Ataja "+gol.n,960,222,60,"#ffe14d");
           txt((elegidos.pat!==undefined?"✅":"🤫")+" Pateador   "+(elegidos.gol!==undefined?"✅":"🤫")+" Golero   ⏱ "+Math.ceil(resta),960,660,46);}
       }
       if(jug.length===2&&(fase==="tanda"||fase==="fin")){
