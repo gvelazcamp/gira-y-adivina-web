@@ -915,12 +915,38 @@
     const HOLES=[[.17,.30,75],[.83,.30,75],[.30,.52,100],[.70,.52,100],[.14,.62,50],[.86,.62,50],[.30,.80,25],[.50,.86,25],[.70,.80,25],[.12,.90,10],[.88,.90,10]].map(([u,v,p])=>({...P(u,v),p,r:46}));
     const MOL={...P(.5,.56),p:150,r:48},SAPO={x:960,y:P(.5,.17).y-150,r:40,p:500};
     const req=y=>cl((M.yN+40-y)/(M.yN+40-(SAPO.y-20)),.12,1);
-    let fase="config",token=0,jug=[],turno=0,aim={x:960,y:620},input={x:.5,y:.5},power=0,vuelo=null,caidas=[],aviso=null,conf=[],sapoAbre=0,wig=0,prevSeq=-1,lastShot=-1,turnoDesde=0,pasarEn=0,lastInput=0,raf=0,canvas=null,ctx=null,dead=false,last=0;
+    let ctlTurno=false,gpPrev=false,gpBase0=null,fase="config",token=0,jug=[],turno=0,aim={x:960,y:620},input={x:.5,y:.5},power=0,vuelo=null,caidas=[],aviso=null,conf=[],sapoAbre=0,wig=0,prevSeq=-1,lastShot=-1,turnoDesde=0,pasarEn=0,lastInput=0,raf=0,canvas=null,ctx=null,dead=false,last=0;
     const presente=j=>!!j&&T.jug.some(x=>x.pid===j.pid);
+    /* Control de Play (06/12/2026, Gonzalo): en el turno de cada uno, joystick / cruz / flechas / flechita de mouse
+       mueven la mira y ✖ tira al instante con la fuerza justa. Si en ese turno se usó el control, el celu no la pisa. */
+    const sTeclas={};let sSens=1;try{const g=localStorage.getItem("gya_tiro_sens_ctl2");if(g!==null&&isFinite(+g))sSens=Math.max(-5,Math.min(10,+g));}catch(_){}
+    const sVel=()=>.36*Math.pow(1.25,sSens-1);
+    const usaCtl=()=>{if(fase==="juego"&&!vuelo&&!pasarEn){ctlTurno=true;lastInput=performance.now();}};
+    const hayGp=()=>{try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}};
+    const sMouse=e=>{if(e.pointerType==="touch"||!canvas||fase!=="juego"||vuelo||pasarEn||!hayGp())return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*k)/2,oy=r.top+(r.height-H*k)/2,X=(e.clientX-ox)/k,Y=(e.clientY-oy)/k;
+      input={x:cl((X-320)/1280,0,1),y:cl((Y-(SAPO.y-60))/(M.yN+20-(SAPO.y-60)),0,1)};usaCtl();};
+    const sTecla=e=>{if(/^Arrow/.test(e.key))sTeclas[e.key]=e.type==="keydown";};
+    addEventListener("pointermove",sMouse,true);addEventListener("mousemove",sMouse,true);addEventListener("keydown",sTecla,true);addEventListener("keyup",sTecla,true);
+    window.gyaTiroPuntero=(x,y)=>sMouse({clientX:x,clientY:y,pointerType:"mouse"});
+    window.gyaTiroTecla=(k,v)=>{sTeclas[k]=v;};
+    window.gyaTiroCtl={modo:()=>ctlTurno?"joy":"",sens:{get:()=>sSens,set:v=>{sSens=Math.max(-5,Math.min(10,Math.round(v)));try{localStorage.setItem("gya_tiro_sens_ctl2",sSens);}catch(_){}return sSens;}}};
+    function controlSapo(now,dt){
+      let gp=null;try{gp=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(g=>g&&g.connected).find(g=>g.mapping==="standard")||null;}catch(_){}
+      let ax=0,ay=0,aprieta=false,cx=0,cy=0;
+      if(gp){if(!gpBase0)gpBase0=[...gp.axes];const B=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,e=i=>(gp.axes[i]||0)-(Math.abs(gpBase0[i]||0)>.5?gpBase0[i]:0);
+        ax=dz(e(0));ay=dz(e(1));if(!ax&&!ay){ax=dz(e(2));ay=dz(e(3));}aprieta=B(0)||B(5)||B(7);cx=(B(15)?1:0)-(B(14)?1:0);cy=(B(13)?1:0)-(B(12)?1:0);}
+      cx=Math.sign(cx+((sTeclas.ArrowRight?1:0)-(sTeclas.ArrowLeft?1:0)));cy=Math.sign(cy+((sTeclas.ArrowDown?1:0)-(sTeclas.ArrowUp?1:0)));
+      if(!ax&&!ay&&(cx||cy)){ax=cx;ay=cy;}
+      const nuevo=aprieta&&!gpPrev;gpPrev=aprieta;
+      if(fase==="calibrar"&&nuevo){empezar();return;}
+      if(fase!=="juego"||vuelo||pasarEn)return;
+      if(ax||ay){const v=dt/1000*sVel(),k=1280/(M.yN+20-(SAPO.y-60));input={x:cl(input.x+ax*Math.sqrt(Math.abs(ax))*v,0,1),y:cl(input.y+ay*Math.sqrt(Math.abs(ay))*v*k*.6,0,1)};usaCtl();}
+      if(nuevo){usaCtl();aim.x=320+input.x*1280;aim.y=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));tirar(cl(req(aim.y)+(Math.random()-.5)*.04,0,1));}
+    }
     function start(){const lista=T.jug.slice(0,4);if(!lista.length)return;token++;jug=lista.map((j,i)=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12),c:COL[i],pts:0,tir:0,listo:false}));turno=0;caidas=[];conf=[];aviso=null;vuelo=null;pasarEn=0;power=0;fase="calibrar";actualizar();}
     function empezar(){fase="juego";turno=-1;siguiente(true);SND.arranca();}
     function siguiente(primero){
-      for(let k=1;k<=jug.length;k++){const i=((primero?-1:turno)+k+jug.length)%jug.length,j=jug[i];if(j.tir<FICHAS&&presente(j)){turno=i;turnoDesde=performance.now();prevSeq=lastShot=-1;power=0;input={x:.5,y:.5};lastInput=0;SND.turno();actualizar();return;}}
+      for(let k=1;k<=jug.length;k++){const i=((primero?-1:turno)+k+jug.length)%jug.length,j=jug[i];if(j.tir<FICHAS&&presente(j)){turno=i;turnoDesde=performance.now();prevSeq=lastShot=-1;power=0;input={x:.5,y:.5};lastInput=0;ctlTurno=false;SND.turno();actualizar();return;}}
       fase="fin";SND.ok();setTimeout(()=>SND.ok(),260);actualizar();
     }
     function tirar(p){const r=req(aim.y),err=r-p;const to={x:aim.x+(Math.random()-.5)*28,y:aim.y+err*420+(Math.random()-.5)*16};vuelo={t0:performance.now(),dur:650,from:{x:960,y:1120},to,peak:260+p*120};power=0;sonar(520,.1,"sine",.06);}
@@ -965,11 +991,12 @@
         txt(j.n+"  "+j.pts,X+w/2,62,40,presente(j)?j.c:"#8a7aa8");for(let k=0;k<FICHAS;k++){ctx.globalAlpha=k<FICHAS-j.tir?1:.2;ficha(X+w/2-145+k*58,108,16,j.c);}ctx.globalAlpha=1;});
       if(fase!=="juego"||!jug[turno])return;
       txt("Turno de "+jug[turno].n,960,170,46,jug[turno].c);
-      const r=req(aim.y);ctx.fillStyle="#21113ce8";ctx.fillRect(600,983,720,65);ctx.fillStyle="#7CFF6B66";ctx.fillRect(610+700*(r-.06),993,700*.12,45);ctx.fillStyle="#ffc92a";ctx.fillRect(610,993,700*power,45);txt("POTENCIA",960,1016,30);
+      if(!ctlTurno){const r=req(aim.y);ctx.fillStyle="#21113ce8";ctx.fillRect(600,983,720,65);ctx.fillStyle="#7CFF6B66";ctx.fillRect(610+700*(r-.06),993,700*.12,45);ctx.fillStyle="#ffc92a";ctx.fillRect(610,993,700*power,45);txt("POTENCIA",960,1016,30);}else txt("🎮 ✖ tira",960,1016,36,"#ffe14d");
       const quedan=Math.ceil(30-(now-turnoDesde)/1000);if(quedan<=10&&!vuelo&&!pasarEn)txt(quedan+" s",1680,1016,40,"#ffb3b3");}
     function frame(now){
       if(dead)return;const dt=Math.min(60,last?now-last:16);last=now;
-      if(now-lastInput>1300)power=0;
+      controlSapo(now,dt);
+      if(now-lastInput>1300&&!ctlTurno)power=0;
       const f=1-Math.exp(-dt/110),tx=320+input.x*1280,ty=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));aim.x+=(tx-aim.x)*f;aim.y+=(ty-aim.y)*f;
       if(fase==="juego"){
         const j=jug[turno];
@@ -1008,11 +1035,11 @@
       if(m.a==="sapo_ready"&&fase==="calibrar"){const j=jug.find(x=>x.pid===m.pid);if(j&&!j.listo){j.listo=true;SND.tic();if(jug.every(x=>x.listo||!presente(x)))empezar();else actualizar();}return;}
       if(m.a==="sapo_go"&&fase==="calibrar"&&m.pid===T.mando){empezar();return;}
       const j=jug[turno];if(fase!=="juego"||!j||m.pid!==j.pid||vuelo||pasarEn)return;
-      if(m.a==="sapo_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:cl(m.x,0,1),y:cl(m.y,0,1)};power=cl(m.p,0,1);}
+      if(m.a==="sapo_aim"&&!ctlTurno&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:cl(m.x,0,1),y:cl(m.y,0,1)};power=cl(m.p,0,1);}
       if(m.a==="sapo_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&m.p>=.08){lastShot=m.q;input={x:cl(m.x,0,1),y:cl(m.y,0,1)};aim.x=320+input.x*1280;aim.y=(SAPO.y-60)+input.y*(M.yN+20-(SAPO.y-60));tirar(cl(m.p,0,1));}
     }
     function cel(){return{pantalla:"sapo",fase,token,turno:fase==="juego"&&jug[turno]?jug[turno].pid:"",jug:jug.map(j=>({pid:j.pid,n:j.n,pts:j.pts,q:FICHAS-j.tir,listo:j.listo}))};}
-    function fin(){dead=true;cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
+    function fin(){dead=true;removeEventListener("pointermove",sMouse,true);removeEventListener("mousemove",sMouse,true);removeEventListener("keydown",sTecla,true);removeEventListener("keyup",sTecla,true);cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
     return{pintar,accion,cel,fin};
   }
   function crearSapoCel(raiz,enviar,yo){
