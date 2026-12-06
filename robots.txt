@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /test-lodo.html
+Disallow: /migrar.html
+Disallow: /ps.html
+Disallow: /promo/
+Disallow: /tests/
+Disallow: /android-v20/
+
+Sitemap: https://girayadivina.com/sitemap.xml
