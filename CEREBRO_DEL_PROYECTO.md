@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — ¿Qué número soy?: se nota el acierto y el error (que-numero-soy.js v16).** Jugando por voz solo cambiaba el número y no se sabía si había embocado. Ahora: acierto = cartel verde ✔ gigante + 3 tonos fuertes + festejo (1,3 s); error = cartel rojo ✖ + tono grave + sonido de error. Vibración igual que antes.
+
 - **06/12/2026 — ¿Qué número soy?: botón «⌂ Volver al inicio» (que-numero-soy.js v15, numero-voz.css v4).** En el menú ⋯ de la partida, junto a Paso / Lo dijo bien / Pausar; pide confirmación y vuelve a la pantalla de inicio del juego.
 
 - **06/12/2026 — El Sapo con control de Play (tele.js v195).** En el turno de cada uno: joystick / cruz / flechas (teclado o pantalla) / flechita de mouse (solo si hay control conectado) mueven la mira; ✖ (o R1/R2) tira al instante con la fuerza justa (±2 %), sin barra de potencia. Si en ese turno se usó el control, la inclinación del celu no mueve la mira (se reinicia en cada turno). En «preparación», ✖ arranca. Usa la misma sensibilidad del control que Tiro (gya_tiro_sens_ctl2, − / + de la pantalla). Penales sin control (Gonzalo).

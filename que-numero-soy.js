@@ -10,7 +10,12 @@ const QueNumeroSoy=(()=>{
   }
   function guardar(){try{const d=JSON.parse(localStorage.getItem(CLAVE))||{};localStorage.setItem(CLAVE,JSON.stringify({...d,rondas,nombres}));}catch(e){}}
   const tono=(f,d,t='sine')=>{try{window.bip?.(f,d,t,.06);}catch(e){}};
-  const sonido={ok(){tono(880,.14);try{window.vibrar?.(60);}catch(e){}},mal(){tono(170,.22,'triangle');try{window.vibrar?.([40,30,40]);}catch(e){}},tiempo(){tono(220,.5);try{window.vibrar?.([100,60,100]);}catch(e){}},turno(){tono(550,.08);}};
+  /* 06/12 (Gonzalo): jugando por voz no se escuchaba si embocaste o no. Sonido fuerte (archivo + tonos más altos)
+     y un cartel grande ✔ / ✖ en pantalla, por si el micrófono baja el volumen. */
+  const archivo=(src,max)=>{try{if(typeof window.sonidoPermitido==='function'&&!sonidoPermitido())return;const a=new Audio(src);a.volume=1;a.play().catch(()=>{});if(max)setTimeout(()=>{try{a.pause();}catch(e){}},max);}catch(e){}};
+  const fuerte=(f,d,t='sine')=>{try{window.bip?.(f,d,t,.22);}catch(e){}};
+  function cartel(ok){try{const el=document.createElement('div');el.textContent=ok?'✔':'✖';el.style.cssText='position:fixed;inset:0;display:grid;place-items:center;font:900 40vmin/1 system-ui;color:'+(ok?'#4dff88':'#ff5a6e')+';background:'+(ok?'#0a4a2299':'#5a0a1699')+';z-index:2147483000;pointer-events:none;transition:opacity .35s';document.body.append(el);setTimeout(()=>{el.style.opacity='0';},650);setTimeout(()=>el.remove(),1050);}catch(e){}}
+  const sonido={ok(){cartel(true);fuerte(660,.12);setTimeout(()=>fuerte(880,.12),110);setTimeout(()=>fuerte(1320,.25),220);archivo('assets/audio/festejo-frase.mp3',1300);try{window.vibrar?.(60);}catch(e){}},mal(){cartel(false);fuerte(170,.35,'square');archivo('assets/audio/error-extensiones.mp3');try{window.vibrar?.([40,30,40]);}catch(e){}},tiempo(){tono(220,.5);try{window.vibrar?.([100,60,100]);}catch(e){}},turno(){tono(550,.08);}};
   function limpiarToque(){clearTimeout(toque);toque=null;toqueToken='';ultimoToque=0;}
   function fijar(valor){if(valor===bloqueado)return;bloqueado=valor;if(valor)PantallaFija.activar({orientacion:'landscape'});else PantallaFija.desactivar();}
   function ajustarNumero(){const n=pantalla?.querySelector('.nv-answer');if(n)n.style.fontSize=Math.min(pantalla.clientWidth*1.5/n.textContent.length,pantalla.clientHeight*.82)+'px';}
