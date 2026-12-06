@@ -17,13 +17,13 @@
 <script>
 "use strict";
 const app=document.getElementById("app"),N=10,L="ABCDEFGHIJ",sizes=[5,4,3,2,1],A="assets/batalla-bano/";
-let allowed=false;try{allowed=(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo"}catch(e){}
+
 document.getElementById("back").onclick=()=>{location.href="./?ext=batalla-naval-bano"};
 let sound=true,ctx=null;
 const music=new Audio("assets/batalla-bano/pee-vs-poop-tema.mp3");
 music.loop=true;music.volume=.23;music.preload="none";
 let musicStarted=false;
-function startMusic(){if(!allowed)return;musicStarted=true;if(sound)music.play().catch(()=>{});}
+function startMusic(){musicStarted=true;if(sound)music.play().catch(()=>{});}
 document.addEventListener("pointerdown",()=>{if(!musicStarted||music.paused)startMusic();});
 document.addEventListener("keydown",()=>{if(!musicStarted||music.paused)startMusic();});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)music.pause();else if(musicStarted&&sound)music.play().catch(()=>{});});
@@ -89,6 +89,6 @@ function chooseBot(){let possible=Array.from({length:100},(_,i)=>i).filter(i=>!o
 function scheduleBot(){const token=epoch;botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle"||turn!=="bot")return;const i=chooseBot();if(i===null)return;const result=fire(own,i);message=report("La compu tiró a",i,result);tone(result);renderBattle();playFx("own",i);botTimer=setTimeout(()=>{if(token!==epoch||phase!=="battle")return;if(sunk(own)===sizes.length){end(false);return;}if(result==="miss"){turn="player";view="enemy";message+=" Tu turno.";renderBattle();}else scheduleBot();},1500);},700);}
 function end(win){cancel();phase="end";app.innerHTML='<section class="panel hero center"><div class="endtext">'+(win?"¡VICTORIA!":"¡DERROTA!")+'</div><img class="endart" id="endart" alt="" hidden><div class="heroart fallback" id="endfallback"></div><h2>'+(win?"¡Inodoro impecable! ✨":"¡Todavía queda trabajo! 💩")+'</h2><p>Disparos: '+shots+' · Cacas limpiadas: '+sunk(enemy)+'/5</p>'+button("again","Volver a jugar","green")+button("menu","Menú principal")+'</section>';const img=document.getElementById("endart");img.onload=()=>{img.hidden=false;document.getElementById("endfallback").hidden=true};img.src=A+(win?"victoria.webp":"derrota.webp");bind("again",setup);bind("menu",home);}
 document.addEventListener("keydown",e=>{if(phase!=="battle"||turn!=="player"||busy||!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Enter"].includes(e.key)||e.target.tagName==="BUTTON")return;e.preventDefault();if(e.key==="Enter"){playerFire();return;}let i=selected===null?0:selected;let r=Math.floor(i/10),c=i%10;if(e.key==="ArrowUp")r=Math.max(0,r-1);if(e.key==="ArrowDown")r=Math.min(9,r+1);if(e.key==="ArrowLeft")c=Math.max(0,c-1);if(e.key==="ArrowRight")c=Math.min(9,c+1);selected=r*10+c;view="enemy";renderBattle();});
-if(!allowed){app.innerHTML='<section class="panel hero center"><h2>Juego en prueba privada</h2><p>No disponible para este perfil.</p></section>';document.getElementById("sound").hidden=true;}else{const img=new Image();img.onload=()=>document.body.classList.add("has-caca");img.src=A+"caca.webp";home();}
+const img=new Image();img.onload=()=>document.body.classList.add("has-caca");img.src=A+"caca.webp";home();
 document.getElementById("back").onclick=()=>{cancel();location.href="./";};
 </script></body></html>
