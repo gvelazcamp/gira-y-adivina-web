@@ -678,10 +678,11 @@
          X / R2 cargan mientras están apretados y al soltar dispara. Mientras se usa, la mira del celular no la pisa. */
       {const gp=[...((navigator.getGamepads&&navigator.getGamepads())||[])].find(g=>g&&g.connected);
         if(gp&&!gpAviso){gpAviso=true;notify("🎮 Control conectado · joystick apunta · X dispara",3500);}
-        if(gp){const dz=v=>Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85,ax=dz(gp.axes[0]||0),ay=dz(gp.axes[1]||0);
+        if(gp){const dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,ax=dz(gp.axes[0]||0),ay=dz(gp.axes[1]||0);
           const bt=gp.buttons||[],aprieta=!!((bt[0]&&bt[0].pressed)||(bt[7]&&bt[7].value>.3)||(bt[5]&&bt[5].pressed));
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
-          if(ax||ay){const v=dt/1100*(1+Math.hypot(ax,ay));input={x:tiroLim(input.x+ax*Math.abs(ax)*v*1.4,.025,.975),y:tiroLim(input.y+ay*Math.abs(ay)*v*1.4,.13,.88)};}
+          /* 06/12: como en la Play — velocidad suave y pareja (cruza la pantalla en ~2,5 s a fondo), curva para apuntar fino. */
+          if(ax||ay){const v=dt/1000*.42,cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
           if(aprieta&&!gpCarga){gpCarga=now;}
           if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
           if(!aprieta&&gpCarga){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
@@ -762,7 +763,8 @@
       if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){startLevel(performance.now());SND.arranca();return;}
       if(fase==="calibrar"&&m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
       if(fase!=="juego")return;
-      if(m.a==="tiro_aim"&&performance.now()-gpAt<1500)return;
+      /* Con el control de Play en uso, la inclinación del celular no mueve la mira (si no, al soltar el joystick la mira se iba sola). */
+      if(m.a==="tiro_aim"&&performance.now()-gpAt<30000)return;
       if(m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};power=tiroLim(m.p,0,1);}
       if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
     }

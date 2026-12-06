@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Tiro al blanco con control de Play, mira como consola (tele.js v184).** El joystick movía la mira demasiado rápido (2,5 pantallas/seg) y al soltarlo la inclinación del celular la volvía a llevar a un costado. Ahora: velocidad máx ~0,42 pantalla/seg con curva para apuntar fino, zona muerta 0,22, y mientras se usa el control (30 s desde el último toque) la mira del celular se ignora.
+
 - **06/12/2026 — Tiro al blanco con control de consola (v183, prueba).** En la tele (Gamepad API): joystick izquierdo mueve la mira, X/R1/R2 cargan y al soltar dispara (en calibrar, arranca el nivel). Mientras se usa el control, la mira del celular no la pisa (1,5 s). Aviso «🎮 Control conectado». Gonzalo lo prueba con un control de PlayStation.
 
 - **06/12/2026 — Penales con el celular como tele: elegir sin que se vea (v182).** Cuando toca elegir zona, tele/pantalla.html no abre los controles: pone 8 zonas invisibles sobre el arco de la tele (#penOculto) y un aviso «🤫 Tocá el arco donde querés · nadie ve dónde»; el toque se pasa al botón de la zona del control. En la tele el cartel «⚽ Patea X · 🧤 Ataja Y» es más grande.
