@@ -633,10 +633,11 @@
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
-    let gpAt=-1e9,gpCarga=0,gpAviso=false,gpBase={},gpUlt=-1,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
+    let ctl="",gpAt=-1e9,gpCarga=0,gpAviso=false,gpBase={},gpUlt=-1,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
     const img=(file)=>{const i=new Image();i.src=BASE+file+".webp";return i;};
     const backgrounds=TIRO_NIVELES.map(l=>img(l.f)),archer=img("arquero-poses"),discs=img("dianas-sprites");
     const valid=i=>i.complete&&i.naturalWidth>0;
+    function hayControl(){try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
     function spawn(now){
       const vals=[10,25,50,100],k=Math.random()<.16?3:Math.floor(Math.random()*3),points=vals[k];
@@ -658,7 +659,7 @@
       return {x:t.a.x+(t.b.x-t.a.x)*u,y:t.a.y+(t.b.y-t.a.y)*u+Math.sin(u*Math.PI*2)*18};
     }
     function startLevel(now){fase="juego";startAt=now;resta=DUR;target=null;arrow=null;power=0;combo=0;nextAt=now+450;lastSync=-1;notify("Nivel "+(nivel+1)+" · "+TIRO_NIVELES[nivel].n,1700);actualizar();}
-    function start(){if(!T.mando)return;token++;lastInput=0;nivel=0;score=combo=mejor=aciertos=tiros=0;prevSeq=-1;lastShot=-1;lastFire=0;owner=T.mando;input={x:.5,y:.5};aim={x:.5,y:.5};fase="calibrar";actualizar();}
+    function start(){if(!T.mando)return;token++;lastInput=0;nivel=0;score=combo=mejor=aciertos=tiros=0;prevSeq=-1;lastShot=-1;lastFire=0;owner=T.mando;input={x:.5,y:.5};aim={x:.5,y:.5};ctl="";gpCarga=0;fase="calibrar";actualizar();}
     function fire(now,x,y,p){
       if(fase!=="juego"||now-lastFire<330||arrow||p<.24)return;
       x=tiroLim(x+asis.x,0,1);y=tiroLim(y+asis.y,0,1);
@@ -688,8 +689,11 @@
           /* Joystick izquierdo, o el derecho, o la cruz: lo que se mueva. */
           let ax=dz(eje(0)),ay=dz(eje(1));if(!ax&&!ay){ax=dz(eje(2));ay=dz(eje(3));}
           if(!ax&&!ay){ax=(B(15)?1:0)-(B(14)?1:0);ay=(B(13)?1:0)-(B(12)?1:0);if(ax||ay){ax*=.6;ay*=.6;}}
-          if(gpUlt>=0&&!gpBase.centrado){gpBase.centrado=1;input={x:.5,y:.5};gpAt=now;}
-          const aprieta=B(0)||B(5)||!!(gp.buttons&&gp.buttons[7]&&gp.buttons[7].value>.3);
+          let aprieta=B(0)||B(5)||!!(gp.buttons&&gp.buttons[7]&&gp.buttons[7].value>.3);
+          /* 06/12 (idea de Gonzalo): antes de arrancar se elige cómo jugar. X = con el control, ⭕ = moviendo el celu. */
+          if(fase==="calibrar"&&!ctl){if(B(1)){ctl="cel";notify("📱 Jugás moviendo el celu",1800);}else if(aprieta&&!gpCarga){ctl="joy";input={x:.5,y:.5};gpAt=now;gpCarga=-1;}}
+          if(gpCarga===-1){if(!aprieta)gpCarga=0;aprieta=false;}
+          if(ctl==="cel"){ax=ay=0;aprieta=false;gpCarga=0;}
           if(B(9)&&!gpBase.o9){gpBase.dg=!gpBase.dg;}gpBase.o9=B(9);
           if(gpBase.dg)notify("🎮 "+lista.length+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(2)).join(" ")+" · mira "+input.x.toFixed(2)+","+input.y.toFixed(2),300);
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
@@ -697,7 +701,7 @@
           if(ax||ay){const v=dt/1000*.42,cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
           if(aprieta&&!gpCarga){gpCarga=now;}
           if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
-          if(!aprieta&&gpCarga){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
+          if(!aprieta&&gpCarga>0){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
       if(now-lastInput>1300)power=0;
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       /* Asistencia de puntería como en consola (04/12/2026, Gonzalo: niveles 3 y 4 imposibles): cerca de la diana la
@@ -744,9 +748,16 @@
         const cx=W/2,cy=H/2,r=110;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
         if(valid(discs)){const z=discs.naturalWidth/2,h=discs.naturalHeight/2;ctx.drawImage(discs,z+8,h+8,z-16,h-16,cx-r,cy-r,r*2,r*2);}else{ctx.fillStyle="#e73542";ctx.fillRect(cx-r,cy-r,r*2,r*2);}
         ctx.restore();if(!valid(discs))txt("100",cx,cy,60);
-        txt("🎯 Apuntale a la diana del medio y disparale",960,150,54,"#ffe14d");txt("Así queda calibrado y arranca el juego",960,215,34);
+        if(!ctl&&hayControl()){ctx.fillStyle="#120a24ee";ctx.fillRect(0,0,W,H);txt("¿Cómo querés jugar?",960,300,92,"#ffe14d");
+          ctx.fillStyle="#2a1650";ctx.fillRect(260,430,640,300);ctx.fillRect(1020,430,640,300);
+          txt("🎮",580,520,90);txt("Con el control",580,620,52);txt("Apretá  ✖",580,690,40,"#9fd0ff");
+          txt("📱",1340,520,90);txt("Moviendo el celu",1340,620,52);txt("Apretá  ⭕",1340,690,40,"#ff9f9f");
+          txt("(o tocá «Calibrar» en el celu)",960,820,36,"#e9dcff");return;}
+        if(ctl==="joy"){txt("🎮 Movés la mira con el joystick",960,150,54,"#ffe14d");txt("Apuntale a la diana y soltá ✖ para disparar",960,215,34);}else{
+        txt("🎯 Apuntale a la diana del medio y disparale",960,150,54,"#ffe14d");txt("Así queda calibrado y arranca el juego",960,215,34);}
         if(lastInput){const x=(aim.x+asis.x)*W,y=(aim.y+asis.y)*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();}
-        else txt("En el celular tocá «🎯 Calibrar»",960,H/2+190,40,"#e9dcff");
+        else if(ctl!=="joy")txt("En el celular tocá «🎯 Calibrar»",960,H/2+190,40,"#e9dcff");
+        if(ctl==="joy"&&!lastInput)lastInput=1;
       }
       if(fase==="juego"){
         const x=(aim.x+asis.x)*W,y=(aim.y+asis.y)*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();
@@ -772,11 +783,12 @@
       if(m.pid!==T.mando)return;
       if(m.a==="tiro_start"&&(fase==="config"||fase==="fin")){start();return;}
       if(m.token!==token)return;
-      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){startLevel(performance.now());SND.arranca();return;}
-      if(fase==="calibrar"&&m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
+      if(ctl==="joy"&&(m.a==="tiro_aim"||m.a==="tiro_ready"||m.a==="tiro_fire"))return;
+      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){ctl="cel";startLevel(performance.now());SND.arranca();return;}
+      if(fase==="calibrar"&&m.a==="tiro_aim"&&ctl!=="joy"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
       if(fase!=="juego")return;
       /* Con el control de Play en uso, la inclinación del celular no mueve la mira (si no, al soltar el joystick la mira se iba sola). */
-      if(m.a==="tiro_aim"&&(gpUlt>=0||performance.now()-gpAt<30000))return;
+      
       if(m.a==="tiro_aim"&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};power=tiroLim(m.p,0,1);}
       if(m.a==="tiro_fire"&&Number.isSafeInteger(m.q)&&m.q>lastShot&&tiroNum(m.x)&&tiroNum(m.y)&&tiroNum(m.p)){lastShot=m.q;fire(performance.now(),tiroLim(m.x,.025,.975),tiroLim(m.y,.13,.88),tiroLim(m.p,0,1));}
     }

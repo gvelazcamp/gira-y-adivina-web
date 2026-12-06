@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Tiro al blanco: «¿Cómo querés jugar?» (tele.js v187, idea de Gonzalo).** Si hay un control conectado, antes de arrancar la tele pregunta: ✖ = con el control (el celu deja de mover la mira por completo) · ⭕ o «Calibrar» en el celu = moviendo el celu (el control se ignora). Sin control, todo sigue igual.
+
 - **06/12/2026 — Control de Play (tele.js v186).** Mira quedaba abajo a la derecha con ejes en 0: la inclinación del celular la empujaba. Ahora, en cuanto el control aprieta un botón, la mira se centra y el celular deja de moverla del todo. Apunta con joystick izq., der. o la cruz. Options prende/apaga un diagnóstico en vivo (ejes y mira).
 
 - **06/12/2026 — Control de Play: mira trabada abajo a la derecha (tele.js v185).** En el celular aparecían «controles» falsos con ejes en 1. Ahora se elige el control real (el último que apretó un botón / mapeo estándar / Sony) y los ejes trabados al conectar se descuentan. Botón Options muestra un diagnóstico (id, mapeo, ejes).
