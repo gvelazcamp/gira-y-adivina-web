@@ -753,7 +753,8 @@
         const cx=W/2,cy=H/2,r=110;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
         if(valid(discs)){const z=discs.naturalWidth/2,h=discs.naturalHeight/2;ctx.drawImage(discs,z+8,h+8,z-16,h-16,cx-r,cy-r,r*2,r*2);}else{ctx.fillStyle="#e73542";ctx.fillRect(cx-r,cy-r,r*2,r*2);}
         ctx.restore();if(!valid(discs))txt("100",cx,cy,60);
-        if(!ctl&&hayControl()){ctx.fillStyle="#120a24ee";ctx.fillRect(0,0,W,H);txt("¿Cómo querés jugar?",960,300,92,"#ffe14d");
+        /* Siempre se pregunta: el navegador recién «ve» el control cuando se aprieta un botón. */
+        if(!ctl){ctx.fillStyle="#120a24ee";ctx.fillRect(0,0,W,H);txt("¿Cómo querés jugar?",960,300,92,"#ffe14d");
           ctx.fillStyle="#2a1650";ctx.fillRect(260,430,640,300);ctx.fillRect(1020,430,640,300);
           txt("🎮",580,520,90);txt("Con el control",580,620,52);txt("Apretá  ✖",580,690,40,"#9fd0ff");
           txt("📱",1340,520,90);txt("Moviendo el celu",1340,620,52);txt("Apretá  ⭕",1340,690,40,"#ff9f9f");
