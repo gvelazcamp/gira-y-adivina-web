@@ -5731,6 +5731,12 @@ async function usrCargarLista(){
   const AHORA=Date.now(),VENTANA_ONLINE_MS=3*60*1000;
   const rkPerfil=cargarRkPerfil();
   const misClaves=[normApodo(perfil.nombre),rkPerfil&&rkPerfil.apodo?normApodo(rkPerfil.apodo):null];
+  /* 06/12/2026 (Gonzalo): ordenados por cuándo jugaron por última vez, primero los que jugaron hace menos
+     («jugó hace 2 días» va antes que «hace 10 días»). Si no hay «Último juego», se usa la última señal. */
+  {const cuando=f=>{let e=f.estado_juego;if(typeof e==="string"){try{e=JSON.parse(e);}catch(_){e=null;}}
+      let u=null;try{u=JSON.parse(e?.localStorage?.gya_ultimo_juego||"null");}catch(_){}
+      return Math.max(Number(u&&u.t)||0,f.actualizado_en?new Date(f.actualizado_en).getTime()||0:0);};
+    (data||[]).sort((a,b)=>cuando(b)-cuando(a));}
   let delAnuncio=0,deAR=0,deUY=0;
   (data||[]).forEach(f=>{
     let estado=f.estado_juego;if(typeof estado==="string"){try{estado=JSON.parse(estado);}catch(e){estado=null;}}
