@@ -111,11 +111,11 @@ body.limpio #ctrl,body.limpio #escenas{display:none}
   <!-- 0 · Gancho -->
   <section class="esc" id="e0">
     <div class="capa" style="inset:0;background:radial-gradient(ellipse at 50% 35%,#4a1450 0%,#120618 70%)"></div>
-    <div class="titulo" id="e0a" style="top:10cqw;font-size:7.6cqw">ELEGÍ TUS<br><span class="oro">CATEGORÍAS</span>…</div>
-    <div class="ficha capa" id="e0ficha" style="left:39cqw;top:29cqw;width:22cqw"><img src="../assets/tutti/ficha.webp"><b style="font-size:12cqw">U</b></div>
+    <div class="titulo" id="e0a" style="top:9cqw;font-size:7.2cqw">¿TE ANIMÁS A JUGAR<br>AL <span class="mag">TUTTI FRUTTI</span>?</div>
+    <div class="ficha capa" id="e0ficha" style="left:39cqw;top:30cqw;width:22cqw"><img src="../assets/tutti/ficha.webp"><b id="e0letra" style="font-size:12cqw">U</b></div>
     <div id="e0filas" class="abs" style="inset:0"></div>
     <div class="titulo oro" id="e0num" style="top:124cqw;font-size:22cqw"></div>
-    <div class="titulo" id="e0b" style="top:146cqw;font-size:6.8cqw">¿LAS COMPLETÁS<br><span class="oro">ANTES QUE TODOS</span>?</div>
+    <div class="titulo" id="e0b" style="top:146cqw;font-size:6.8cqw">CONTRA TUS <span class="tur">AMIGOS</span><br>O LA <span class="oro">MÁQUINA</span> 🤖</div>
     <img class="capa" id="e0basta" src="../assets/tutti/basta.webp" style="left:27cqw;top:124cqw;width:46cqw">
   </section>
   <!-- 1 · Papelito → online -->
@@ -268,6 +268,7 @@ escena("e0","Gancho",3.2,t=>{
   set("e0a",{o:1,s:t<.25?lerp(.92,1,eOut(pr(t,0,.25))):1});
   set("e0ficha",{o:1,r:t<2.45?Math.sin(t*14)*6:0,s:t<2.45?1+.05*Math.sin(t*22):lerp(1.3,1,eOut(pr(t,2.45,2.7)))});
   set("e0num",{o:0});
+  $("e0letra").textContent=t<1.7?"ABCDEFGHIJLMNOPRSTUV"[Math.floor(t*14)%20]:"U";/* la letra gira y cae en U */
   golpe("e0b",t,.25,2.3);
   document.querySelectorAll("#e0filas .tfila").forEach((f,i)=>{const w=GANCHO[i][2],a=1.9+i*.09;f.querySelector("em").textContent=escribir(w,t,a,.18);f.classList.toggle("ok",t>=a+.22);const e=pr(t,i*.08,i*.08+.18);f.style.opacity=e;f.style.translate=`${lerp(-12,0,eOut(e))}cqw 0`;
     f.style.transform=t>=2.45&&t<2.75?`translate(${Math.sin(t*90)*1}cqw,0)`:"";});
