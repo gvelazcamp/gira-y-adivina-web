@@ -12722,7 +12722,11 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     info=document.createElement("div");info.textContent="Comprobando versión publicada…";info.setAttribute("aria-live","polite");info.style.fontSize="10px";
     button=document.createElement("button");button.type="button";button.textContent="↻ Buscar / actualizar";button.style.cssText="margin-top:3px;background:#3a2b05;color:#fff;padding:4px 8px;border:0;border-radius:5px;font:700 10px system-ui;min-height:24px";
     button.onclick=()=>comprobar(true);
-    box.append(title,desc,info,button);document.body.appendChild(box);
+    /* ✕ (06/12/2026, Gonzalo): cierra el cartel hasta que se publique una versión nueva. */
+    const cerrar=document.createElement("button");cerrar.type="button";cerrar.textContent="✕";cerrar.setAttribute("aria-label","Cerrar");
+    cerrar.style.cssText="position:absolute;top:2px;right:3px;background:none;border:0;color:#2d2100;font:800 15px/1 system-ui;padding:4px 6px;cursor:pointer";
+    cerrar.onclick=()=>{try{localStorage.setItem("gya_version_cerrada",version);}catch(_){}box.hidden=true;};
+    box.style.paddingRight="26px";box.append(cerrar,title,desc,info,button);document.body.appendChild(box);
   }
   function urlRed(path){const u=new URL(path,location.origin);u.searchParams.set("gyaCheck",Date.now().toString());return u;}
   async function pedir(path){const r=await fetch(urlRed(path),{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("HTTP "+r.status);return r;}
@@ -12740,6 +12744,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
       try{const t=await(await pedir("/sw.js")).text();swRed=t.match(/gya-cache-v\d+/)?.[0]||"";}catch(_){}
       try{const worker=navigator.serviceWorker?.controller;if(worker){swActual=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve("");},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.cache||"");};worker.postMessage({type:"GYA_VERSION_QUERY"},[ch.port2]);});}}catch(_){}
       const distinta=nueva!==version||(swRed&&swActual&&swRed!==swActual);
+      if(distinta){try{localStorage.removeItem("gya_version_cerrada");}catch(_){}}
       pintar((distinta?"Nueva revisión: "+nueva+" · "+detalle:"Última revisión web cargada")+" · "+permiso+(swRed?" · caché "+(swActual||"sin confirmar")+"/"+swRed:""));
       if(button)button.textContent=distinta?"↻ Aplicar actualización":"↻ Volver a comprobar";
       if(!distinta&&!forzar)return;
@@ -12755,7 +12760,8 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   function actualizarVisibilidad(){
     const a=admin();
     if(a&&!box)crear();
-    if(box)box.hidden=!a||!menu();
+    let cerrada=false;try{cerrada=localStorage.getItem("gya_version_cerrada")===version;}catch(_){}
+    if(box)box.hidden=!a||!menu()||cerrada;
     if(a&&!ultimoPerfil){comprobar();clearInterval(intervalo);intervalo=setInterval(()=>{if(menu()&&!document.hidden)comprobar();},45000);}
     if(!a&&ultimoPerfil)clearInterval(intervalo);
     ultimoPerfil=a;
