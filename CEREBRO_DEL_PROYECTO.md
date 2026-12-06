@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Control de Play: mira trabada abajo a la derecha (tele.js v185).** En el celular aparecían «controles» falsos con ejes en 1. Ahora se elige el control real (el último que apretó un botón / mapeo estándar / Sony) y los ejes trabados al conectar se descuentan. Botón Options muestra un diagnóstico (id, mapeo, ejes).
+
 - **06/12/2026 — Tiro al blanco con control de Play, mira como consola (tele.js v184).** El joystick movía la mira demasiado rápido (2,5 pantallas/seg) y al soltarlo la inclinación del celular la volvía a llevar a un costado. Ahora: velocidad máx ~0,42 pantalla/seg con curva para apuntar fino, zona muerta 0,22, y mientras se usa el control (30 s desde el último toque) la mira del celular se ignora.
 
 - **06/12/2026 — Tiro al blanco con control de consola (v183, prueba).** En la tele (Gamepad API): joystick izquierdo mueve la mira, X/R1/R2 cargan y al soltar dispara (en calibrar, arranca el nivel). Mientras se usa el control, la mira del celular no la pisa (1,5 s). Aviso «🎮 Control conectado». Gonzalo lo prueba con un control de PlayStation.

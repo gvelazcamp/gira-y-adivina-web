@@ -633,7 +633,7 @@
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
-    let gpAt=-1e9,gpCarga=0,gpAviso=false,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
+    let gpAt=-1e9,gpCarga=0,gpAviso=false,gpBase={},gpUlt=-1,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
     const img=(file)=>{const i=new Image();i.src=BASE+file+".webp";return i;};
     const backgrounds=TIRO_NIVELES.map(l=>img(l.f)),archer=img("arquero-poses"),discs=img("dianas-sprites");
     const valid=i=>i.complete&&i.naturalWidth>0;
@@ -676,9 +676,16 @@
       if(owner!==T.mando){owner=T.mando;prevSeq=lastShot=-1;power=0;lastInput=0;}
       /* Control de consola (06/12/2026, Gonzalo tiene un control de PlayStation): joystick izquierdo mueve la mira,
          X / R2 cargan mientras están apretados y al soltar dispara. Mientras se usa, la mira del celular no la pisa. */
-      {const gp=[...((navigator.getGamepads&&navigator.getGamepads())||[])].find(g=>g&&g.connected);
+      {/* 06/12: el celular puede tener otros «controles» falsos (la app de mirror, sensores) con ejes trabados en 1:
+           se elige el control de verdad (mapeo estándar / Sony / el último que apretó un botón) y los ejes se miden
+           respecto a cómo estaban en reposo al conectarlo, así nunca queda la mira pegada en una esquina. */
+        const lista=[...((navigator.getGamepads&&navigator.getGamepads())||[])].filter(g=>g&&g.connected);
+        for(const g of lista){if(!gpBase[g.index])gpBase[g.index]=[...g.axes];if((g.buttons||[]).some(b=>b&&b.pressed))gpUlt=g.index;}
+        const gp=lista.find(g=>g.index===gpUlt)||lista.find(g=>g.mapping==="standard")||lista.find(g=>/054c|sony|dualshock|wireless|playstation/i.test(g.id))||null;
         if(gp&&!gpAviso){gpAviso=true;notify("🎮 Control conectado · joystick apunta · X dispara",3500);}
-        if(gp){const dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,ax=dz(gp.axes[0]||0),ay=dz(gp.axes[1]||0);
+        if(gp){const base=gpBase[gp.index]||[],eje=i=>{const v=(gp.axes[i]||0)-(Math.abs(base[i]||0)>.5?base[i]:0);return Math.max(-1,Math.min(1,v));},
+          dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,ax=dz(eje(0)),ay=dz(eje(1));
+          if(gp.buttons&&gp.buttons[9]&&gp.buttons[9].pressed&&now-(gpBase.diag||0)>1500){gpBase.diag=now;notify("🎮 "+lista.length+" control(es) · "+gp.id.slice(0,28)+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(1)).join(" "),6000);}
           const bt=gp.buttons||[],aprieta=!!((bt[0]&&bt[0].pressed)||(bt[7]&&bt[7].value>.3)||(bt[5]&&bt[5].pressed));
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
           /* 06/12: como en la Play — velocidad suave y pareja (cruza la pantalla en ~2,5 s a fondo), curva para apuntar fino. */
