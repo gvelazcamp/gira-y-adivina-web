@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Tiro al blanco modo control: sensibilidad propia y flechas parejas (tele.js v192, pantalla.html).** Con «control» elegido, el − / + de la pantalla ajusta la sensibilidad del control (arranca en 1, guardada en gya_tiro_sens_ctl; 0,45 pantalla/s × 1,28^(sens−1)). Cruz del control, flechas de teclado y flechas de la pantalla mueven la mira a la misma velocidad en los cuatro lados (antes se sumaban cruz y teclas y un lado iba distinto; las de pantalla en modo control no movían nada).
+
 - **06/12/2026 — Tiro al blanco: pregunta control/celu y flechas (tele.js v191, pantalla.html).** La pregunta no aparecía porque el celu-tele aprieta «Jugar» solo y eso elegía «celu»; ahora, si se vio un control (botón, flechas o flechita de mouse), el «Jugar» del celu no la saltea: se elige con ✖ o ⭕. Flechas de pantalla más rápidas (0,008→0,018 por paso) y parejas a izquierda/derecha (el límite de corrección del sensor era ±0,5 y frenaba un lado; ahora ±1,5). Cruz del control más rápida.
 
 - **06/12/2026 — Control de Play con celu como tele (tele.js v190, tele/pantalla.html).** El diagnóstico mostró control «standard» con ejes en 0 al mover: el Xiaomi convierte el joystick en flechita de mouse y no le pasa los ejes al navegador. Ahora pantalla.html pasa la posición de esa flechita (esté sobre los botones o la tele) a la mira, y las flechas de teclado (cruz) también la mueven, solo con «control» elegido.

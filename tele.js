@@ -633,7 +633,7 @@
   function juegoTiroTV(T,actualizar){
     const W=1920,H=1080,BASE="assets/tiro-tv/",DUR=25;
     let fase="config",nivel=0,score=0,combo=0,mejor=0,aciertos=0,tiros=0,resta=DUR,token=0,owner=T.mando;
-    let ctl="",gpAt=-1e9,gpCarga=0,gpAviso=false,gpBase={},gpUlt=-1,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
+    let gpCruz={x:0,y:0},ctl="",gpAt=-1e9,gpCarga=0,gpAviso=false,gpBase={},gpUlt=-1,asis={x:0,y:0},aim={x:.5,y:.5},input={x:.5,y:.5},power=0,prevSeq=-1,lastShot=-1,lastFire=0,raf=0,canvas=null,ctx=null,root=null,last=0,startAt=0,nextAt=0,transitionAt=0,noticeUntil=0,notice="",target=null,arrow=null,releaseUntil=0,dead=false,lastSync=-1,lastInput=0;
     const img=(file)=>{const i=new Image();i.src=BASE+file+".webp";return i;};
     const backgrounds=TIRO_NIVELES.map(l=>img(l.f)),archer=img("arquero-poses"),discs=img("dianas-sprites");
     const valid=i=>i.complete&&i.naturalWidth>0;
@@ -644,7 +644,11 @@
     window.addEventListener("pointermove",alMouse,true);window.addEventListener("mousemove",alMouse,true);
     window.gyaTiroPuntero=(x,y)=>alMouse({clientX:x,clientY:y,pointerType:"mouse"});
     /* Si el celu manda la cruz del control como flechas del teclado, también mueven la mira. */
-    const teclas={};window.gyaTiroTecla=(k,v)=>{teclas[k]=v;vioCtl=true;};
+    const teclas={};window.gyaTiroTecla=(k,v,pant)=>{teclas[k]=v;if(!pant)vioCtl=true;};
+    /* Sensibilidad propia del control (06/12, Gonzalo: arranca en 1 y se ajusta con el − / + de la pantalla). */
+    let ctlSens=1;try{ctlSens=Math.max(1,Math.min(10,+localStorage.getItem("gya_tiro_sens_ctl")||1));}catch(_){}
+    window.gyaTiroCtl={modo:()=>ctl,sens:{get:()=>ctlSens,set:v=>{ctlSens=Math.max(1,Math.min(10,Math.round(v)));try{localStorage.setItem("gya_tiro_sens_ctl",ctlSens);}catch(_){}return ctlSens;}}};
+    const velCtl=()=>.45*Math.pow(1.28,ctlSens-1);
     const alTecla=e=>{if(/^Arrow/.test(e.key))window.gyaTiroTecla(e.key,e.type==="keydown");};let vioCtl=false;addEventListener("keydown",alTecla,true);addEventListener("keyup",alTecla,true);
     function hayControl(){if(vioCtl)return true;try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
@@ -697,7 +701,7 @@
           dz=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78,B=i=>!!(gp.buttons&&gp.buttons[i]&&gp.buttons[i].pressed);
           /* Joystick izquierdo, o el derecho, o la cruz: lo que se mueva. */
           let ax=dz(eje(0)),ay=dz(eje(1));if(!ax&&!ay){ax=dz(eje(2));ay=dz(eje(3));}
-          if(!ax&&!ay){ax=(B(15)?1:0)-(B(14)?1:0);ay=(B(13)?1:0)-(B(12)?1:0);if(ax||ay){ax*=.6;ay*=.6;}}
+          if(!ax&&!ay){gpCruz={x:(B(15)?1:0)-(B(14)?1:0),y:(B(13)?1:0)-(B(12)?1:0)};}else gpCruz={x:0,y:0};
           let aprieta=B(0)||B(5)||!!(gp.buttons&&gp.buttons[7]&&gp.buttons[7].value>.3);
           /* 06/12 (idea de Gonzalo): antes de arrancar se elige cómo jugar. X = con el control, ⭕ = moviendo el celu. */
           if(fase==="calibrar"&&!ctl){if(B(1)){ctl="cel";notify("📱 Jugás moviendo el celu",1800);}else if(aprieta&&!gpCarga){ctl="joy";input={x:.5,y:.5};gpAt=now;gpCarga=-1;gpBase.cero=[...gp.axes];/* reposo real de este control (algunos clones quedan corridos) */}}
@@ -707,11 +711,11 @@
           if(gpBase.dg)notify("🎮 "+lista.length+" · "+gp.mapping+" · ejes "+[...gp.axes].map(v=>v.toFixed(2)).join(" ")+" · btn "+(gp.buttons||[]).map((b,i)=>b&&b.pressed?i:null).filter(v=>v!==null).join(",")+" · mira "+input.x.toFixed(2),300);
           if(ax||ay||aprieta){gpAt=now;lastInput=now;}
           /* 06/12: como en la Play — velocidad suave y pareja (cruza la pantalla en ~2,5 s a fondo), curva para apuntar fino. */
-          if(ax||ay){const v=dt/1000*.42,cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
+          if(ax||ay){const v=dt/1000*velCtl(),cx=ax*ax*Math.abs(ax)*.6+ax*.4,cy=ay*ay*Math.abs(ay)*.6+ay*.4;input={x:tiroLim(input.x+cx*v,.025,.975),y:tiroLim(input.y+cy*v*16/9,.13,.88)};}
           if(aprieta&&!gpCarga){gpCarga=now;}
           if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
           if(!aprieta&&gpCarga>0){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
-      if(ctl==="joy"){const kx=(teclas.ArrowRight?1:0)-(teclas.ArrowLeft?1:0),ky=(teclas.ArrowDown?1:0)-(teclas.ArrowUp?1:0);if(kx||ky){const v=dt/1000*.55;input={x:tiroLim(input.x+kx*v,.025,.975),y:tiroLim(input.y+ky*v*16/9,.13,.88)};lastInput=gpAt=now;}}
+      if(ctl==="joy"){/* Cruz del control o flechas (teclado / pantalla): misma velocidad para los cuatro lados. */const kx=Math.sign(((teclas.ArrowRight||gpCruz.x>0)?1:0)-((teclas.ArrowLeft||gpCruz.x<0)?1:0)),ky=Math.sign(((teclas.ArrowDown||gpCruz.y>0)?1:0)-((teclas.ArrowUp||gpCruz.y<0)?1:0));if(kx||ky){const v=dt/1000*velCtl();input={x:tiroLim(input.x+kx*v,.025,.975),y:tiroLim(input.y+ky*v*16/9,.13,.88)};lastInput=gpAt=now;}}
       if(now-lastInput>1300)power=0;
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       /* Asistencia de puntería como en consola (04/12/2026, Gonzalo: niveles 3 y 4 imposibles): cerca de la diana la

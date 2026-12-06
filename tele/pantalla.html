@@ -256,10 +256,11 @@ body.pen-oculto #jugarTambien{display:none}
   /* Flechas para mover la mira con el dedo (05/12/2026, Gonzalo: el joystick se iba para todos lados): mantené una
      flecha y la mira va para ese lado a velocidad pareja; mientras tanto el sensor no la mueve. */
   let flT=0,fdx=0,fdy=0;const flechas=document.getElementById('miniFlechas');
-  flechas.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();[fdx,fdy]=b.dataset.f.split(',').map(Number);b.classList.add('on');
+  const teclaTV=(on)=>{try{const T=marco.contentWindow;if(!T.gyaTiroTecla)return;T.gyaTiroTecla('ArrowLeft',on&&fdx<0,1);T.gyaTiroTecla('ArrowRight',on&&fdx>0,1);T.gyaTiroTecla('ArrowUp',on&&fdy<0,1);T.gyaTiroTecla('ArrowDown',on&&fdy>0,1);}catch(_){}};
+  flechas.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();[fdx,fdy]=b.dataset.f.split(',').map(Number);b.classList.add('on');teclaTV(true);
     clearInterval(flT);let t0=performance.now();flT=setInterval(()=>{let W=null;try{W=controlJugador.contentWindow;}catch(_){}if(!W||!W.gyaTiroNudge)return;W.gyaDedo=Date.now();/* 06/12: más rápidas (Gonzalo) */const vel=performance.now()-t0>450?.018:.008;W.gyaTiroNudge(fdx*vel,fdy*vel);},30);});
   document.getElementById('centrarMira').addEventListener('click',()=>{try{controlJugador.contentWindow.gyaTiroCentrar?.();}catch(_){}});
-  const flSoltar=()=>{clearInterval(flT);fdx=fdy=0;flechas.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));};
+  const flSoltar=()=>{teclaTV(false);clearInterval(flT);fdx=fdy=0;flechas.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));};
   flechas.addEventListener('pointerup',flSoltar);flechas.addEventListener('pointercancel',flSoltar);flechas.addEventListener('pointerleave',flSoltar);flechas.addEventListener('contextmenu',e=>e.preventDefault());
   /* 🔧 Diagnóstico del sensor: muestra lo que mide el celular para encontrar por qué izquierda/derecha no anda. */
   const diag=document.getElementById('diagCaja');let diagT=0;
@@ -268,7 +269,7 @@ body.pen-oculto #jugarTambien{display:none}
     diagT=setInterval(()=>{let D=null;try{D=controlJugador.contentWindow.gyaTiroDiag;}catch(_){}if(!D){diag.textContent='sin datos del sensor';return;}if(D.modo){diag.textContent='modo: '+D.modo+'\ngrav '+D.gr.map(f).join('')+'\nvolante'+f(D.vol)+'°  sens '+D.sens+'\nmira x'+f((D.x||0)*100)+'%  y'+f((D.y||0)*100)+'%\ncálculo'+f((D.mx||0)*100)+'%  corrido'+f((D.ox||0)*100)+'%';return;}
       diag.textContent='giro  a'+f(D.rr[0])+' b'+f(D.rr[1])+' g'+f(D.rr[2])+'\ngrav '+(D.gr?D.gr.map(f).join(''):' sin gravedad')+'\narriba'+D.u.map(f).join('')+'\nhoriz'+f(D.yaw)+'  vert'+f(D.pitch)+'\npantalla '+D.ang+'°';},150);});
   const miniSens=document.getElementById('miniSens');
-  const sensCtl=()=>{try{return controlJugador.contentWindow.gyaTiroSens;}catch(_){return null;}};
+  const sensCtl=()=>{try{const C=marco.contentWindow.gyaTiroCtl;if(C&&C.modo()==='joy')return C.sens;return controlJugador.contentWindow.gyaTiroSens;}catch(_){return null;}};
   miniSens.addEventListener('click',e=>{const b=e.target.closest('[data-d]');const S=sensCtl();if(!b||!S)return;miniSens.querySelector('b').textContent=S.set(S.get()+(+b.dataset.d));});
   setInterval(()=>{const S=sensCtl();if(S)miniSens.querySelector('b').textContent=S.get();},1000);
   miniCal.addEventListener('click',()=>{const b=docCtl()?.querySelector('[data-tiro-tuto] [data-tt-cal],[data-sapo-tuto] [data-tt-cal]');if(b){calibrando=true;b.click();}});
