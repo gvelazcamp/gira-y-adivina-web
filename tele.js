@@ -639,14 +639,14 @@
     const valid=i=>i.complete&&i.naturalWidth>0;
     /* 06/12: algunos celulares (Xiaomi) convierten el joystick en un puntero de mouse y no le pasan los ejes al juego:
        con «control» elegido, la mira sigue a ese puntero. */
-    const alMouse=e=>{if(ctl!=="joy"||e.pointerType==="touch"||!canvas)return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*k)/2,oy=r.top+(r.height-H*k)/2;
+    const alMouse=e=>{if(e.pointerType==="touch")return;vioCtl=true;if(ctl!=="joy"||!canvas)return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*k)/2,oy=r.top+(r.height-H*k)/2;
       input={x:tiroLim((e.clientX-ox)/(W*k),.025,.975),y:tiroLim((e.clientY-oy)/(H*k),.13,.88)};gpAt=performance.now();lastInput=gpAt;};
     window.addEventListener("pointermove",alMouse,true);window.addEventListener("mousemove",alMouse,true);
     window.gyaTiroPuntero=(x,y)=>alMouse({clientX:x,clientY:y,pointerType:"mouse"});
     /* Si el celu manda la cruz del control como flechas del teclado, también mueven la mira. */
-    const teclas={};window.gyaTiroTecla=(k,v)=>{teclas[k]=v;};
-    const alTecla=e=>{if(/^Arrow/.test(e.key))window.gyaTiroTecla(e.key,e.type==="keydown");};addEventListener("keydown",alTecla,true);addEventListener("keyup",alTecla,true);
-    function hayControl(){try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
+    const teclas={};window.gyaTiroTecla=(k,v)=>{teclas[k]=v;vioCtl=true;};
+    const alTecla=e=>{if(/^Arrow/.test(e.key))window.gyaTiroTecla(e.key,e.type==="keydown");};let vioCtl=false;addEventListener("keydown",alTecla,true);addEventListener("keyup",alTecla,true);
+    function hayControl(){if(vioCtl)return true;try{return[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected);}catch(_){return false;}}
     function notify(msg,t=850){notice=msg;noticeUntil=performance.now()+t;}
     function spawn(now){
       const vals=[10,25,50,100],k=Math.random()<.16?3:Math.floor(Math.random()*3),points=vals[k];
@@ -711,7 +711,7 @@
           if(aprieta&&!gpCarga){gpCarga=now;}
           if(aprieta&&fase==="juego")power=tiroLim(.3+(now-gpCarga)/750,.3,1);
           if(!aprieta&&gpCarga>0){gpCarga=0;if(fase==="calibrar"){startLevel(now);SND.arranca();}else if(fase==="juego")fire(now,input.x,input.y,Math.max(.3,power));}}}
-      if(ctl==="joy"){const kx=(teclas.ArrowRight?1:0)-(teclas.ArrowLeft?1:0),ky=(teclas.ArrowDown?1:0)-(teclas.ArrowUp?1:0);if(kx||ky){const v=dt/1000*.3;input={x:tiroLim(input.x+kx*v,.025,.975),y:tiroLim(input.y+ky*v*16/9,.13,.88)};lastInput=gpAt=now;}}
+      if(ctl==="joy"){const kx=(teclas.ArrowRight?1:0)-(teclas.ArrowLeft?1:0),ky=(teclas.ArrowDown?1:0)-(teclas.ArrowUp?1:0);if(kx||ky){const v=dt/1000*.55;input={x:tiroLim(input.x+kx*v,.025,.975),y:tiroLim(input.y+ky*v*16/9,.13,.88)};lastInput=gpAt=now;}}
       if(now-lastInput>1300)power=0;
       const f=1-Math.exp(-dt/55);aim.x+=(input.x-aim.x)*f;aim.y+=(input.y-aim.y)*f;
       /* Asistencia de puntería como en consola (04/12/2026, Gonzalo: niveles 3 y 4 imposibles): cerca de la diana la
@@ -796,7 +796,7 @@
       if(m.a==="tiro_start"&&(fase==="config"||fase==="fin")){start();return;}
       if(m.token!==token)return;
       if(ctl==="joy"&&(m.a==="tiro_aim"||m.a==="tiro_ready"||m.a==="tiro_fire"))return;
-      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){ctl="cel";startLevel(performance.now());SND.arranca();return;}
+      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){/* Con control conectado no se saltea la pregunta. */if(!ctl&&hayControl())return;ctl="cel";startLevel(performance.now());SND.arranca();return;}
       if(fase==="calibrar"&&m.a==="tiro_aim"&&ctl!=="joy"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
       if(fase!=="juego")return;
       /* Con el control de Play en uso, la inclinación del celular no mueve la mira (si no, al soltar el joystick la mira se iba sola). */
@@ -871,7 +871,7 @@
       /* Mover la mira con el dedo desde el celular-tele (joystick de tele/pantalla.html). */
       /* ⊙ Centrar (05/12/2026): la posición actual del celu pasa a ser el centro y se borra el corrimiento. */
       window.gyaTiroCentrar=()=>{if(!active)return;tiroFiltro.s=null;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
-      window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-.5,.5);off.y=clamp(off.y+dy,-.5,.5);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
+      window.gyaTiroNudge=(dx,dy)=>{if(!active)return;if(tiltOk){off.x=clamp(off.x+dx,-1.5,1.5);off.y=clamp(off.y+dy,-1.5,1.5);x=clamp(x+dx,.025,.975);y=clamp(y+dy,.13,.88);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,.025,.975);vy=clamp(vy+dy,.13,.88);x=vx;y=vy;tx();meter();};
       const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,.025,.975);y=clamp((e.clientY-b.top)/b.height,.13,.88);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
       let finger=null,holding=null,interval=0;
       pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;pad.setPointerCapture(finger);point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
@@ -1065,7 +1065,7 @@
         const mn=raiz.querySelector("[data-sapo-menu]");if(mn)mn.onclick=()=>{parar();enviar("menu");};
         const pad=raiz.querySelector("[data-sapo-pad]"),hold=raiz.querySelector("[data-sapo-hold]");
         window.gyaTiroCentrar=()=>{if(!on)return;tiroFiltro.s=null;if(lastG)calG=lastG;if(lastOri)cal=lastOri;calRef=cal;off={x:0,y:0};vx=null;x=y=.5;tx(true);meter();};
-        window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-.5,.5);off.y=clamp(off.y+dy,-.5,.5);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
+        window.gyaTiroNudge=(dx,dy)=>{if(!on)return;if(tiltOk){off.x=clamp(off.x+dx,-1.5,1.5);off.y=clamp(off.y+dy,-1.5,1.5);x=clamp(x+dx,0,1);y=clamp(y+dy,0,1);tx();meter();return;}if(vx===null){vx=x;vy=y;}vx=clamp(vx+dx,0,1);vy=clamp(vy+dy,0,1);x=vx;y=vy;tx();meter();};
         const point=e=>{const b=pad.getBoundingClientRect();if(mode!=="motion")mode="touch";armed=false;x=clamp((e.clientX-b.left)/b.width,0,1);y=clamp((e.clientY-b.top)/b.height,0,1);vx=null;if(mode==="motion"&&cal&&lastOri&&!gyroOk){const m=tiroMira(lastOri,cal);off={x:x-m.x,y:y-m.y};}tx();meter();};
         pad.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;try{pad.setPointerCapture(finger);}catch(_){}point(e);};pad.onpointermove=e=>{if(e.pointerId===finger)point(e);};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===finger)finger=null;};
         hold.onpointerdown=e=>{if(!miTurno||holding!==null)return;holding=e.pointerId;try{hold.setPointerCapture(holding);}catch(_){}armed=false;p=.08;chargeAt=performance.now();tx(true);meter();clearInterval(iv);iv=setInterval(()=>{p=clamp(.08+(performance.now()-chargeAt)/1100,.08,1);tx();meter();},60);};

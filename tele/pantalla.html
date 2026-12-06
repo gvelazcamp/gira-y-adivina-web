@@ -257,7 +257,7 @@ body.pen-oculto #jugarTambien{display:none}
      flecha y la mira va para ese lado a velocidad pareja; mientras tanto el sensor no la mueve. */
   let flT=0,fdx=0,fdy=0;const flechas=document.getElementById('miniFlechas');
   flechas.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();[fdx,fdy]=b.dataset.f.split(',').map(Number);b.classList.add('on');
-    clearInterval(flT);let t0=performance.now();flT=setInterval(()=>{let W=null;try{W=controlJugador.contentWindow;}catch(_){}if(!W||!W.gyaTiroNudge)return;W.gyaDedo=Date.now();const vel=performance.now()-t0>700?.009:.004;W.gyaTiroNudge(fdx*vel,fdy*vel);},30);});
+    clearInterval(flT);let t0=performance.now();flT=setInterval(()=>{let W=null;try{W=controlJugador.contentWindow;}catch(_){}if(!W||!W.gyaTiroNudge)return;W.gyaDedo=Date.now();/* 06/12: más rápidas (Gonzalo) */const vel=performance.now()-t0>450?.018:.008;W.gyaTiroNudge(fdx*vel,fdy*vel);},30);});
   document.getElementById('centrarMira').addEventListener('click',()=>{try{controlJugador.contentWindow.gyaTiroCentrar?.();}catch(_){}});
   const flSoltar=()=>{clearInterval(flT);fdx=fdy=0;flechas.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));};
   flechas.addEventListener('pointerup',flSoltar);flechas.addEventListener('pointercancel',flSoltar);flechas.addEventListener('pointerleave',flSoltar);flechas.addEventListener('contextmenu',e=>e.preventDefault());

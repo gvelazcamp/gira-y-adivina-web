@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **06/12/2026 — Tiro al blanco: pregunta control/celu y flechas (tele.js v191, pantalla.html).** La pregunta no aparecía porque el celu-tele aprieta «Jugar» solo y eso elegía «celu»; ahora, si se vio un control (botón, flechas o flechita de mouse), el «Jugar» del celu no la saltea: se elige con ✖ o ⭕. Flechas de pantalla más rápidas (0,008→0,018 por paso) y parejas a izquierda/derecha (el límite de corrección del sensor era ±0,5 y frenaba un lado; ahora ±1,5). Cruz del control más rápida.
+
 - **06/12/2026 — Control de Play con celu como tele (tele.js v190, tele/pantalla.html).** El diagnóstico mostró control «standard» con ejes en 0 al mover: el Xiaomi convierte el joystick en flechita de mouse y no le pasa los ejes al navegador. Ahora pantalla.html pasa la posición de esa flechita (esté sobre los botones o la tele) a la mira, y las flechas de teclado (cruz) también la mueven, solo con «control» elegido.
 
 - **06/12/2026 — Tiro al blanco: «¿Cómo querés jugar?» siempre (tele.js v189).** No aparecía porque el navegador recién detecta el control cuando se aprieta un botón; ahora se muestra siempre (✖ control · ⭕ o «Calibrar» en el celu).
