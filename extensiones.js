@@ -211,6 +211,7 @@ const Fichas=(()=>{
     if(d.n>0){d.n--;if(!d.prox)d.prox=Date.now()+MS;guardar();pintarChip();
       const ch=document.getElementById("extFichas");if(ch){ch.classList.remove("gasto");void ch.offsetWidth;ch.classList.add("gasto");}
       return true;}
+    if(window.GyaLigaRewards?.spend()===true){pintarChip();return true;}
     sinFichas(id,reintentar);return false;
   }
   function recargar(id){
@@ -232,7 +233,7 @@ const Fichas=(()=>{
       (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 '+gyaT('Probá','Try')+' <b>'+nombre(otro[0])+'</b> · '+gyaT('tiene','has')+' '+"⚡".repeat(otro[1])+'</button>':"")+
       '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
     (document.getElementById("extShell")||document.body).appendChild(c);
-    const tic=()=>{const ms=falta(id),el=c.querySelector("#fxReloj");if(el)el.textContent=reloj(ms);if(de(id).n>0){cerrarC();if(typeof reintentar==="function")reintentar();}};
+    const tic=()=>{const ms=falta(id),el=c.querySelector("#fxReloj");if(el)el.textContent=reloj(ms);if(de(id).n>0||window.GyaLigaRewards?.available()>0){cerrarC();if(typeof reintentar==="function")reintentar();}};
     const cerrarC=()=>{clearInterval(timerCartel);c.remove();};
     tic();timerCartel=setInterval(tic,1000);
     c.querySelector("#fxRecargar").onclick=()=>{if(recargar(id)){cerrarC();if(typeof reintentar==="function")reintentar();}};
@@ -248,11 +249,11 @@ const Fichas=(()=>{
     if(!cobra(vistaActual)){ch.hidden=true;return;}
     if(creador()){ch.hidden=false;ch.innerHTML='<span>⚡⚡⚡</span>';return;}
     const d=de(vistaActual),ms=falta(vistaActual);ch.hidden=false;
-    ch.innerHTML='<span>'+"⚡".repeat(d.n)+'<i>'+"⚡".repeat(MAX-d.n)+'</i></span>'+(ms?'<small>+1 '+gyaT('en','in')+' '+reloj(ms)+'</small>':"");
+    ch.innerHTML='<span>'+"⚡".repeat(d.n)+'<i>'+"⚡".repeat(MAX-d.n)+'</i></span>'+(ms?'<small>+1 '+gyaT('en','in')+' '+reloj(ms)+'</small>':"")+(window.GyaLigaRewards?.available()>0?'<small title="Vidas compartidas de Liga">+ '+window.GyaLigaRewards.available()+' ⚡ Liga</small>':"");
   }
   function enJuego(id){vistaActual=id||"";clearInterval(timerChip);pintarChip();if(cobra(vistaActual)&&!creador())timerChip=setInterval(pintarChip,1000);}
   /* Texto para la tarjeta del juego en la lista de Extensiones. */
-  function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 '+gyaT('en','in')+' '+reloj(ms):""):gyaT("⚡ 0 · vuelve en ","⚡ 0 · back in ")+reloj(ms);}
+  function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return (d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 '+gyaT('en','in')+' '+reloj(ms):""):gyaT("⚡ 0 · vuelve en ","⚡ 0 · back in ")+reloj(ms))+(window.GyaLigaRewards?.available()>0?" · +"+window.GyaLigaRewards.available()+" ⚡ Liga":"");}
   return{usar,enJuego,etiqueta,cobra,de,libre:()=>!activo()};
 })();
 window.Fichas=Fichas;
