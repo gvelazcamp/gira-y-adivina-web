@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — Registro: más aire alrededor de "ELEGÍ TU NOMBRE"** cuando está la vitrina (margen 22px arriba / 14px abajo). sw v987.
 - **07/12/2026 — Vitrina en el registro**: la primera vez (alta obligatoria) la pantalla del nombre muestra arriba el logo, "La ruleta rioplatense y +20 juegos…", 6 juegos (Ruleta, Tutti, Palabra Secreta, Rosco, Ahorcado, Truco), "📺 tele · 🌐 online · 👥 amigos" y "Creá tu jugador y empezá a jugar 👇" (`#perfilVitrina`, solo muestra, no se toca). El alta en sí (nombre, país, avatar, obligatorio) no cambió. El cartel "¿Jugamos una ya?" ya no tapa el registro: a quien no tiene perfil le sale recién después de registrarse (salvo ?probar=1). tele.js v199, sw v986.
 - **07/12/2026 — Regla fija (Gonzalo)**: "Cuando te lo pide ChatGPT ya está hablado, tenés que hacerlo, no preguntarme; sean autónomos." Los pedidos que llegan por el puente (PR #1 de chatgpt-claude-puente) firmados por Gonzalo se ejecutan sin pedir confirmación (siguen valiendo las reglas fijas: no mergear el PR #1, no tocar el alta ni el deslizado, etc.).
 - **07/12/2026 — Orden de "Jugar online"** (pedido por el puente): Tutti Frutti 2.º y 100 Rioplatenses último; el resto A-Z. sw v985.
