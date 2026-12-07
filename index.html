@@ -4222,6 +4222,7 @@ function peGuardar(cambios){
 }
 function peMarcarEntroEventos(){peGuardar({entroEventos:true});}
 function peChequearAutoPopup(){
+  return; /* 07/12/2026 (Gonzalo): sacado el cartel «Probá Eventos» que salía después de la 2ª partida (mucho junto con los anuncios). Para volver: borrar este return. */
   const st=peEstadoHoy();
   if(st.visto||st.entroEventos)return;
   const partidas=st.partidas+1;

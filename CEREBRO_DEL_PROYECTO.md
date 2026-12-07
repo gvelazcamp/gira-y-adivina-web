@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **07/12/2026 — Sacado el cartel «Probá Eventos» de después de la 2ª partida** (`peChequearAutoPopup` con `return` al principio). Queda: «¿Jugamos una ya?» al abrir (1/día), Partida Diaria (1/día), «Bajate la app» (web, 1 vez).
+
 - **07/12/2026 — Menú del celu: Ruleta / Ranking / Objetivos / Logros en la primera pantalla.** Bloque CSS antes de </head> (vertical ≤520px): tarjetas del menú más compactas, sin la flechita «›», botones «Jugar ahora» y «Jugá más juegos» más bajos, títulos decorativos más chicos. La fila de abajo termina en 658px (entra en 390×720). No se tocó el deslizado.
 
 - **07/12/2026 — Mejorar la conversión de la publicidad (9 %) + carga.** Auditoría (Instagram Android, 4G, CPU×4, gzip): primer dibujo 3,4 s, cartel 6 s; la música del menú (4,7 MB) se bajaba sin tocar nada → ahora espera el primer toque (`navigator.userActivation`). Cartel de entrada (tele.js v197, `popupNovedadTele`): arriba «🎮 ¿Jugamos una ya?» con botón grande «▶ Jugar ya · Tutti Frutti contra la máquina», debajo los otros 3 juegos y la tele en un recuadro chico (video chico que se baja 1,5 s después). Al volver del juego de prueba sin perfil: «🎉 ¡Buena partida! ¿Guardamos tu progreso?» (una vez por visita). Embudo nuevo en Social (desde 07/12): vieron el cartel (pv_), volvieron del juego (fv_), se les pidió perfil (rv_). El video de la publicidad de Instagram no se tocó.
