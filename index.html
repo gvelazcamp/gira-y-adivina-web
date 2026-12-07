@@ -129,7 +129,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=7"></script>
+<script src="i18n.js?v=8"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1706,14 +1706,20 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 
 <div class="capa" id="capaModoOnline"><div class="caja">
   <h2>🌐 Jugar online</h2>
-  <p class="sub" style="margin:2px 0 14px">Elegí la modalidad de la partida:</p>
-  <div class="setup-menu">
-    <button class="btn-grande" id="bModoNormal"><span class="btn-ico">🎯</span><span class="btn-txt">Normal</span></button>
-    <button class="btn-grande sec" id="bModoVelocidad"><span class="btn-ico">⚡</span><span class="btn-txt">Poné a prueba tu velocidad</span></button>
-  </div>
-  <p class="sub" style="margin:2px 0 0;font-size:.82rem">En "Poné a prueba tu velocidad" las letras van apareciendo solas: resolvé la frase antes que se acabe el tiempo.</p>
+  <p class="sub" style="margin:2px 0 10px">Elegí un juego:</p>
+  <div id="onlineLista" class="online-lista"></div>
   <button class="no" id="modoOnlineCerrar" style="width:100%;border-radius:14px;padding:13px;font-weight:700;margin-top:10px">Cancelar</button>
 </div></div>
+<style>/* 07/12/2026 (Gonzalo): "Jugar online" muestra todos los juegos en lista A-Z. */
+#capaModoOnline .online-lista{max-height:min(58vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+#capaModoOnline .online-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 12px;color:#fff;font:inherit;cursor:pointer}
+#capaModoOnline .online-item:active{transform:scale(.98)}
+#capaModoOnline .online-item img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:10px}
+#capaModoOnline .online-item b{display:block;font-size:1rem}
+#capaModoOnline .online-item small{display:block;font-size:.78rem;opacity:.75;line-height:1.25}
+#capaModoOnline .online-item.rival{border-color:#ffc928}
+#capaModoOnline .online-item em{margin-left:auto;font-style:normal;font-size:.7rem;background:#ffc928;color:#2a1600;border-radius:999px;padding:3px 8px;font-weight:800;white-space:nowrap}
+</style>
 
 <div class="capa" id="capaBuscando"><div class="caja" style="max-width:320px">
   <div class="buscando-spinner"></div>
@@ -8804,12 +8810,27 @@ function jugarOnlineFalso(velocidad){
     },900);
   },1500+Math.random()*900);
 }
+/* 07/12/2026 (Gonzalo): "Jugar online" lista todos los juegos de la A a la Z. La Ruleta (normal y velocidad)
+   y el Tutti Frutti buscan rival como antes; los demás se abren normal (solos o con un amigo). */
+function abrirModoOnline(){
+  const L=[{n:"Girá y Adiviná · Ruleta",d:"Girá, resolvé y recorré Uruguay y Argentina",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(false)},
+    {n:"Girá y Adiviná · Velocidad",d:"Las letras aparecen solas: resolvé antes que se acabe el tiempo",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(true)}];
+  try{(window.EXTENSIONES||[]).forEach(x=>{if(x.estado!=="disponible"||(typeof extensionVisible==="function"&&!extensionVisible(x)))return;
+    L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:x.id==="tutti-frutti",go:()=>{Extensiones.abrirJuego(x.id);
+      if(x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}}});});}catch(e){}
+  const clave=n=>n.replace(/^100\b/,"Cien").replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,"");
+  L.sort((a,b)=>clave(a.n).localeCompare(clave(b.n),"es"));
+  const c=$("onlineLista");c.innerHTML="";
+  L.forEach(j=>{const b=document.createElement("button");b.type="button";b.className="online-item"+(j.rival?" rival":"");
+    b.innerHTML='<img loading="lazy" alt=""><span><b></b><small></small></span>'+(j.rival?"<em>🌐 Rival online</em>":"");
+    b.querySelector("img").src=j.i||"assets/logo.webp";b.querySelector("b").textContent=j.n;b.querySelector("small").textContent=j.d;
+    b.onclick=()=>{$("capaModoOnline").classList.remove("ver");j.go();};c.appendChild(b);});
+  c.scrollTop=0;$("capaModoOnline").classList.add("ver");
+}
 $("bOnline").onclick=()=>{
-  if(!perfilExiste()){abrirPerfil(()=>$("capaModoOnline").classList.add("ver"));return;}
-  $("capaModoOnline").classList.add("ver");
+  if(!perfilExiste()){abrirPerfil(()=>abrirModoOnline());return;}
+  abrirModoOnline();
 };
-$("bModoNormal").onclick=()=>{$("capaModoOnline").classList.remove("ver");jugarOnlineFalso(false);};
-$("bModoVelocidad").onclick=()=>{$("capaModoOnline").classList.remove("ver");jugarOnlineFalso(true);};
 $("modoOnlineCerrar").onclick=()=>$("capaModoOnline").classList.remove("ver");
 
 function candidatos(){
@@ -12394,7 +12415,7 @@ $("fMapa").onclick=()=>{
     if(dCur&&CIUDAD_RICA[dCur.id]&&!ganados.has(dCur.id))abrirCiudadRica(destino);
     else if(vinoDeJugarOnline){vinoDeJugarOnline=false;
       $("juego").style.display="none";$("setup").style.display="block";
-      $("capaModoOnline").classList.add("ver");}
+      abrirModoOnline();}
     else verMundo();
   };
   const seguir=()=>videoExtTalVez(continuar);

@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — "Jugar online" con todos los juegos**: el cartel ya no tiene "Normal / Poné a prueba tu velocidad"; muestra una lista A-Z de todos los juegos visibles (`abrirModoOnline()` en index.html, toma `EXTENSIONES` + `extensionVisible`). Ruleta (Normal y Velocidad, `jugarOnlineFalso`) y Tutti Frutti (abre y toca "Jugar online" con bots) llevan la marca "🌐 Rival online"; el resto se abre normal (solo o con amigo). sw gya-cache-v977, i18n v8.
 - **07/12/2026 — Botón "Jugá más juegos"**: el subtítulo pasa de "Más juegos para descubrir" a "Tutti Frutti, El Rosco, Ahorcado y más" (con traducción en i18n.js).
 - **07/12/2026 — Regla fija**: el alta obligatoria al entrar por primera vez (nombre + avatar + país) no se toca nunca. Gonzalo: "de eso depende el juego, cómo se registran el país y todo". Anotada también en CLAUDE.md.
 - **07/12/2026 — Tutorial de la ruleta al tocar "Jugar"**: el cartel "Aprendé en 30 segundos" (capaBienvenida) ya no sale al abrir el juego; sale la primera vez que se toca "Jugar" del juego principal (bBot). "Ver tutorial" hace el tutorial como siempre; "Jugar" sigue al mapa (o pide perfil si no tiene). Nombre y avatar obligatorios al entrar por primera vez: igual que antes (solo se movió el tutorial). Misma marca `gya_bienvenida_vista`. sw gya-cache-v975.
