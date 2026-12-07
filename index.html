@@ -859,6 +859,16 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .perfil-pais-botones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .perfil-pais-btn{border:1px solid #FFFFFF22;background:#2A1A3C;color:var(--crema);border-radius:16px;padding:12px 8px;font-weight:900;box-shadow:0 4px 0 #150C1F}
 .perfil-pais-btn.elegido{background:var(--agua);color:var(--tinta);border-color:var(--agua);box-shadow:0 4px 0 #16796D}
+#perfilPaisesPiloto[hidden],#perfilMapaPiloto[hidden]{display:none!important}
+#perfilPaisesPiloto .paises-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#perfilPaisesPiloto .perfil-pais-btn{display:flex;align-items:center;flex-direction:column;gap:3px;font-size:.75rem;min-width:0;padding:7px 3px;overflow-wrap:anywhere}
+#perfilPaisesPiloto .perfil-pais-btn span{font-size:1.65rem;line-height:1.2}
+#perfilPaisesPiloto details{margin-top:7px;border:1px solid #ffffff22;border-radius:12px;padding:7px}
+#perfilPaisesPiloto summary{cursor:pointer;font-weight:700;padding:4px}
+#perfilPaisesPiloto input{width:100%;margin:10px 0;box-sizing:border-box;border-radius:12px;padding:9px;background:#2a1a3c;color:#f6efe2;border:1px solid #ffffff44}
+#perfilMapaPiloto .mapas-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#perfilMapaPiloto .mapa-piloto{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;border:2px solid #ffffff33;background:#2a1a3c;color:#f6efe2;font-weight:900;cursor:pointer}
+#perfilMapaPiloto svg{height:70%;width:80%;max-height:180px}
 .perfil-pais-ayuda{display:block;color:#B49FCE;font-size:.78rem;line-height:1.25;margin:8px 6px 0}
 .perfil-traer{display:block;width:100%;margin-top:14px;background:#2A1A3C;border:1px dashed #F5B30199;color:#F6EFE2;border-radius:14px;padding:12px;font:600 .9rem system-ui;line-height:1.35;cursor:pointer}.perfil-traer b{color:#F5B301}
 .perfil-ciudad{margin:12px 0 6px;text-align:left;flex-direction:column;align-items:stretch}.perfil-ciudad input{width:100%;flex:auto}.perfil-ciudad-ayuda{display:block;color:#B49FCE;font-size:.76rem;line-height:1.3;margin:5px 6px 0}
@@ -1718,6 +1728,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
         <button class="perfil-pais-btn" type="button" data-pais="uruguay">🇺🇾 Uruguay</button>
         <button class="perfil-pais-btn" type="button" data-pais="argentina">🇦🇷 Argentina</button>
       </div>
+      <div id="perfilPaisesPiloto" hidden></div>
       <small class="perfil-pais-ayuda" id="perfilPaisAyuda">Elegí tu país para habilitar el perfil. La expansión sugerida queda cruzada al otro lado del Río de la Plata.</small>
     </div>
     <input id="perfilCiudad" type="hidden">
@@ -1729,6 +1740,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <div class="avatar-grid" id="avatarGrid"></div>
     <button class="btn-grande" id="perfilContinuar" disabled>CONTINUAR</button>
   </div>
+  <div id="perfilMapaPiloto" hidden></div>
   <button class="btn-grande sec" id="perfilCerrar" style="margin-top:10px">Cerrar</button>
 </section>
 
@@ -8677,7 +8689,59 @@ function renderAvatarGrid(){
   });
 }
 function perfilPaisBloqueado(){return paisPerfilValido(perfil.pais)&&!previsualizandoPerfil;}
+
+// Piloto visual aislado: utiliza el registro de prueba existente y nunca escribe la partida.
+const paisesPilotoRegiones=[
+["América del Sur","AR BO BR CL CO EC FK GF GY PY PE SR UY VE"],
+["América del Norte","CA US MX GL BM PM"],
+["América Central y Caribe","AG AI AW BB BL BQ BS BZ CR CU CW DM DO GD GP GT HN HT JM KN KY LC MF MQ MS NI PA PR SV SX TC TT VC VG VI"],
+["Europa","AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK"],
+["Asia","AE AF AM AZ BD BH BN BT CN GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE"],
+["África","AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG YT ZA ZM ZW"],
+["Oceanía","AS AU CC CK CX FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV UM VU WF WS"],
+["Otros territorios","AQ BV GS HM IO TF"]
+];
+const paisesPilotoFavoritos="UY AR BR CL CO EC PE US CA".split(" ");
+const paisesPilotoTodos=new Set(paisesPilotoRegiones.flatMap(x=>x[1].split(" ")));
+function pilotoIdioma(){return document.documentElement.lang==="en"||localStorage.getItem("gya_idioma")==="en"?"en":"es";}
+function pilotoNombrePais(c){try{return new Intl.DisplayNames([pilotoIdioma()],{type:"region"}).of(c);}catch(e){return c;}}
+function pilotoBandera(c){return [...c].map(x=>String.fromCodePoint(127397+x.charCodeAt(0))).join("");}
+function pilotoNormalizar(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+function renderPaisesPiloto(){
+ const host=$("perfilPaisesPiloto");if(!host)return;
+ const original=$("perfilPaisWrap").querySelector(".perfil-pais-botones"),ayuda=$("perfilPaisAyuda"),titulo=$("perfilPaisWrap").querySelector(".perfil-pais-titulo");
+ host.hidden=!previsualizandoPerfil;original.hidden=previsualizandoPerfil;original.style.display=previsualizandoPerfil?"none":"";
+ ayuda.style.display=previsualizandoPerfil?"none":"";
+ titulo.textContent=previsualizandoPerfil?(pilotoIdioma()==="en"?"Where are you from?":"¿De qué país sos?"):"País de origen";
+ if(!previsualizandoPerfil){host.replaceChildren();return;}
+ if(host.childElementCount)return;
+ const grid=codes=>{const g=document.createElement("div");g.className="paises-grid";codes.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="perfil-pais-btn";b.dataset.pais=c;const f=document.createElement("span");f.textContent=pilotoBandera(c);const n=document.createElement("b");n.textContent=pilotoNombrePais(c);b.append(f,n);b.onclick=()=>{paisElegido=c;actualizarBotonPerfil();};g.append(b);});return g;};
+ const fav=grid(paisesPilotoFavoritos);host.append(fav);
+ const search=document.createElement("input");search.type="search";search.placeholder=pilotoIdioma()==="en"?"Search country…":"Buscar país…";search.setAttribute("aria-label",search.placeholder);host.append(search);
+ const more=document.createElement("details");const sum=document.createElement("summary");sum.textContent=pilotoIdioma()==="en"?"More countries":"Ver más países";more.append(sum);
+ const regions=document.createElement("div");more.append(regions);host.append(more);
+ const results=document.createElement("div");results.hidden=true;host.append(results);
+ const regionEN=["South America","North America","Central America & Caribbean","Europe","Asia","Africa","Oceania","Other territories"];
+ paisesPilotoRegiones.forEach(([region,codes],i)=>{const d=document.createElement("details"),t=document.createElement("summary");t.textContent=pilotoIdioma()==="en"?regionEN[i]:region;d.append(t,grid(codes.split(" ").sort((a,b)=>pilotoNombrePais(a).localeCompare(pilotoNombrePais(b),pilotoIdioma()))));regions.append(d);});
+ search.oninput=()=>{const q=pilotoNormalizar(search.value.trim());results.hidden=!q;fav.hidden=!!q;fav.style.display=q?"none":"";more.hidden=!!q;results.replaceChildren();if(q){const codes=[...paisesPilotoTodos].filter(c=>pilotoNormalizar(pilotoNombrePais(c)).includes(q)||c.toLowerCase()===q).sort((a,b)=>pilotoNombrePais(a).localeCompare(pilotoNombrePais(b),pilotoIdioma()));if(codes.length)results.append(grid(codes));else results.textContent=pilotoIdioma()==="en"?"No results":"Sin resultados";}actualizarBotonPerfil();};
+}
+function finalizarPerfilPiloto(){
+ previsualizandoPerfil=false;perfilObligatorio=false;tutOcultarSpotlight();
+ $("perfilMapaPiloto").hidden=true;$("perfilMapaPiloto").replaceChildren();$("pantPerfil").style.display="none";$("perfilCerrar").style.display="";$("setup").style.display="block";
+ renderPaisesPiloto();mostrarToast("✅",pilotoIdioma()==="en"?"Preview finished. Your profile was not changed.":"Prueba terminada. No se modificó tu perfil.");
+}
+function mostrarMapasPiloto(){
+ $("perfilPasoNombre").style.display="none";$("perfilPasoAvatar").style.display="none";
+ $("perfilTitulo").textContent=pilotoIdioma()==="en"?"CHOOSE A COUNTRY TO EXPLORE":"ELEGÍ EL PAÍS QUE QUERÉS RECORRER";
+ const host=$("perfilMapaPiloto");host.hidden=false;host.replaceChildren();
+ const g=document.createElement("div");g.className="mapas-grid";
+ const mapas=[["UY","M38 12 L48 16 60 25 74 25 86 40 82 57 70 74 51 88 35 87 23 74 14 57 17 39 28 30 29 19 Z","#60c4ed"],["AR","M46 5 L62 9 65 20 81 17 86 29 72 40 71 51 61 57 62 68 52 76 54 89 45 95 41 87 37 78 37 68 30 60 32 49 25 38 33 25 36 12 Z M46 97 L55 96 53 100 Z","#87d5f3"]];
+ mapas.forEach(([c,path,color])=>{const b=document.createElement("button");b.type="button";b.className="mapa-piloto";b.innerHTML='<svg viewBox="0 0 100 105" aria-hidden="true"><path d="'+path+'" fill="'+color+'" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';const n=document.createElement("span");n.textContent=pilotoBandera(c)+" "+pilotoNombrePais(c);b.append(n);b.onclick=finalizarPerfilPiloto;g.append(b);});host.append(g);
+ const back=document.createElement("button");back.type="button";back.className="btn-grande sec";back.style.marginTop="12px";back.textContent=pilotoIdioma()==="en"?"Back":"Volver";back.onclick=()=>{host.hidden=true;perfilMostrarPaso("avatar");};host.append(back);
+}
+
 function renderPaisPerfil(){
+  renderPaisesPiloto();
   if(perfilPaisBloqueado())paisElegido=perfil.pais;
   const wrap=$("perfilPaisWrap");
   if(wrap)wrap.style.display=perfilPaisBloqueado()?"none":"";
@@ -8687,7 +8751,7 @@ function renderPaisPerfil(){
 }
 function actualizarBotonPerfil(){
   const nombre=nombrePerfilPersonal($("perfilNombre").value.slice(0,12));
-  const paisOk=paisPerfilValido(paisElegido);
+  const paisOk=previsualizandoPerfil?paisesPilotoTodos.has(paisElegido):paisPerfilValido(paisElegido);
   $("perfilNombreOk").disabled=!(nombre&&paisOk);
   $("perfilContinuar").disabled=!(nombre&&paisOk&&avatarElegido);
   renderPaisPerfil();
@@ -8721,6 +8785,7 @@ function abrirPerfil(callback,obligatorio=false){
 }
 function previsualizarPerfilVacio(){
   previsualizandoPerfil=true;perfilCallback=null;perfilObligatorio=true;perfilEdicionDirecta=false;
+  $("perfilPaisesPiloto").replaceChildren();$("perfilMapaPiloto").hidden=true;
   $("perfilNombre").value="";$("perfilCiudad").value="";avatarElegido=null;paisElegido=null;
   $("setup").style.display="none";$("mundo").style.display="none";$("pantDurazno").style.display="none";
   $("pantPerfil").style.display="block";
@@ -8732,9 +8797,9 @@ document.querySelectorAll(".perfil-pais-btn").forEach(b=>b.onclick=()=>{if(perfi
 $("perfilNombre").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("perfilNombreOk").disabled)$("perfilNombreOk").click();});
 $("perfilNombreOk").onclick=async()=>{
   const n=$("perfilNombre").value.trim().slice(0,12);
-  if(!n||!paisPerfilValido(paisElegido))return;
+  if(!n||!(previsualizandoPerfil?paisesPilotoTodos.has(paisElegido):paisPerfilValido(paisElegido)))return;
   if(nombrePerfilAutomatico(n)){mostrarToast("👤","Elegí un nombre propio, distinto de "+n+".");return;}
-  if(nombrePerfilPersonal(perfil.nombre).toLowerCase()!==n.toLowerCase()){
+  if(!previsualizandoPerfil&&nombrePerfilPersonal(perfil.nombre).toLowerCase()!==n.toLowerCase()){
     $("perfilNombreOk").disabled=true;
     const disponible=await nombrePerfilDisponible(n);
     $("perfilNombreOk").disabled=!nombrePerfilPersonal($("perfilNombre").value.slice(0,12));
@@ -8747,9 +8812,8 @@ $("perfilNombreOk").onclick=async()=>{
 $("perfilCambiarNombre").onclick=()=>perfilMostrarPaso("nombre");
 $("perfilContinuar").onclick=async()=>{
   if(previsualizandoPerfil){
-    previsualizandoPerfil=false;perfilObligatorio=false;tutOcultarSpotlight();
-    $("pantPerfil").style.display="none";$("perfilCerrar").style.display="";$("setup").style.display="block";
-    mostrarToast("✅","Prueba terminada: el usuario ya podría entrar con su perfil.");return;
+    if(!paisesPilotoTodos.has(paisElegido)||!avatarElegido)return;
+    if(paisElegido==="UY"||paisElegido==="AR")finalizarPerfilPiloto();else mostrarMapasPiloto();return;
   }
   const n=$("perfilNombre").value.trim().slice(0,12);
   if(!n||!avatarElegido||!paisPerfilValido(paisElegido))return;
