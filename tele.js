@@ -241,21 +241,55 @@
   }
   /* Gonzalo (02/12/2026): popup de inicio con video "Ahora se juega en la tele" (promo/video-tele-inicio.html).
      Reemplaza a los dos popups diarios del inicio: sale una vez por día (gya_popup_tele_dia), cuando se ve el inicio. */
+  let inicioPopupTimer=0;
   function popupNovedadTele(){
-    const hoy=String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000));
-    /* 06/12/2026: no mostrar el video de inicio al usuario Gonzalo; los demás conservan el aviso diario. */
-    const excluido=()=> (typeof esGonzalo==="function"&&esGonzalo()) ||
-      (typeof esGonzaloGuardado==="function"&&esGonzaloGuardado());
-    if(excluido())return;
+    const dia=()=>String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000));
+    const sinVideo=()=> (typeof esGonzalo==="function"&&esGonzalo()) ||
+      (typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()) ||
+      !!localStorage.getItem("gya_tele_vinculada");
     const probar=P.get("probar")==="1";
-    try{if(!probar&&localStorage.getItem("gya_popup_tele_dia")===hoy)return;}catch(e){return;}
-    let n=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");
-      if(excluido()||++n>120){clearInterval(t);return;}
-      const pp=document.getElementById("pantPerfil");/* 07/12/2026: no tapar la pantalla del registro (la vitrina ya está ahí). */
-      if(!b||b.offsetParent===null||document.hidden||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa"))return;
-      clearInterval(t);mostrar();},probar?300:1000);
+    try{if(!probar&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
+    if(inicioPopupTimer||document.getElementById("popTeleNov"))return;
+    let n=0;const t=inicioPopupTimer=setInterval(()=>{const b=document.getElementById("btnTeleCast");
+      const stop=()=>{clearInterval(t);inicioPopupTimer=0;};
+      if(++n>120){stop();return;}
+      const pp=document.getElementById("pantPerfil");
+      if(!b||b.offsetParent===null||document.hidden||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa,#popTeleNov"))return;
+      try{
+        const hoy=dia(),anterior=localStorage.getItem("gya_popup_tele_dia");
+        if(!probar&&anterior===hoy){stop();return;}
+        const alta=typeof esMismoDiaDeAlta==="function"&&esMismoDiaDeAlta();
+        const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
+        const tipo=sinVideo()||(!probar&&ultimo==="tele")?"regreso":"tele";
+        if(alta&&tipo==="regreso"&&!probar){stop();return;}
+        stop();
+        localStorage.setItem("gya_popup_tele_dia",hoy);
+        localStorage.setItem("gya_popup_inicio_tipo",tipo);
+        if(tipo==="regreso")mostrarRegreso();else mostrar();
+      }catch(e){stop();}
+    },probar?300:1000);
+    function mostrarRegreso(){
+      const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
+      const pendiente=typeof pdEstadoHoy==="function"&&["pendiente","pospuesto"].includes(pdEstadoHoy());
+      const c=document.createElement("div");c.id="popTeleNov";
+      c.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px";
+      c.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${tr("Bienvenida","Welcome back")}" style="position:relative;width:min(380px,100%);max-height:95dvh;overflow:auto;background:linear-gradient(#30204d,#160b24);border:2px solid #F5B30188;border-radius:24px;padding:23px 18px 16px;text-align:center;color:#fff;box-shadow:0 18px 50px #000c">
+        <button type="button" data-cerrar aria-label="${tr("Cerrar","Close")}" style="position:absolute;right:8px;top:8px;width:34px;height:34px;border:0;border-radius:50%;background:#0006;color:#fff">✕</button>
+        <img src="assets/logo.webp" alt="Girá y Adiviná" style="width:min(160px,48%);max-height:72px;object-fit:contain;margin-bottom:9px">
+        <h2 style="color:#F5B301;font-size:1.4rem;margin:5px 0 10px">${tr("¡Qué bueno tenerte de vuelta!","Great to have you back!")}</h2>
+        <strong style="display:block;font-size:1.1rem;margin-bottom:8px">${tr("Continuá tu racha en Girá y Adiviná","Keep your streak going in Girá y Adiviná")}</strong>
+        <p style="color:#e4d8eb;margin:0 0 12px">${tr("Tu próxima partida te está esperando.","Your next game is waiting for you.")}</p>
+        ${pendiente?`<div style="border:1px solid #f5b30155;background:#f5b30114;border-radius:14px;padding:10px;margin-bottom:12px;color:#ffe08a">🪙 ${tr("¡Canjeá tus monedas de la Partida Diaria!","Claim your Daily Game coins!")}</div>`:""}
+        <button type="button" data-jugar style="display:block;width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(#ff3d96,#e5197c);color:white;font-size:1rem;font-weight:800;box-shadow:0 4px 0 #8a0f4b">${pendiente?tr("Jugar Partida Diaria","Play Daily Game"):tr("Seguir jugando","Keep playing")}</button>
+        <button type="button" data-no style="margin-top:10px;border:0;background:none;color:#cbbfd8;padding:8px">${tr("Ahora no","Not now")}</button>
+      </div>`;
+      const cerrar=()=>c.remove();
+      c.querySelector("[data-cerrar]").onclick=cerrar;c.querySelector("[data-no]").onclick=cerrar;
+      c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector("[data-jugar]").onclick=()=>{cerrar();if(pendiente&&typeof pdEstadoHoy==="function"&&["pendiente","pospuesto"].includes(pdEstadoHoy())&&typeof iniciarPartidaDiaria==="function")iniciarPartidaDiaria();};
+      document.body.appendChild(c);
+    }
     function mostrar(){
-      try{localStorage.setItem("gya_popup_tele_dia",hoy);}catch(e){}
       const c=document.createElement("div");c.id="popTeleNov";
       /* 07/12/2026 (Gonzalo, mejorar el 9 %): primero jugar ya en el celu con un toque; la tele abajo y más chica.
          El video es chico y se baja recién después de mostrar el cartel. */
@@ -343,7 +377,7 @@
       a.style.cssText="position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;max-width:92vw;padding:8px 14px 8px 8px;border:2px solid #F5B301;border-radius:16px;background:#2a1745;color:#fff;font:700 .9rem system-ui,sans-serif;text-align:left;box-shadow:0 8px 24px #000a";
       a.querySelector("img").style.cssText="width:44px;height:44px;object-fit:contain";a.querySelector("i").style.cssText="font-style:normal;opacity:.7;margin-left:6px;padding:4px";
       a.onclick=e=>{a.remove();if(e.target.tagName==="I")return;probarJuegoTele(pr.id,false);};document.body.appendChild(a);setTimeout(()=>a.remove(),20000);},1000);}
-  window.Tele={abrir,salir,compartirPantalla,_podio:podioTele};
+  window.Tele={abrir,salir,compartirPantalla,_podio:podioTele,mostrarInicio:popupNovedadTele};
   if(!esTele&&!esCel&&P.get("tvhost")==="1"&&P.get("avisar"))avisarRuleta(String(P.get("avisar")).toUpperCase());
   if(P.get("trucoSolo")!=="1"&&!esTele&&!esCel){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",prepararBotonCast);else prepararBotonCast();return;}
   silenciarApp();
