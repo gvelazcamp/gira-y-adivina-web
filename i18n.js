@@ -21,7 +21,7 @@
   "Aceptar":"OK","Cancelar":"Cancel","Entendido":"Got it","Genial":"Great","Vamos":"Let's go","Ahora no":"Not now","Más tarde":"Later",
   "No, gracias":"No, thanks","Compartir":"Share","Comprar":"Buy","Usar":"Use","Enviar":"Send","Responder":"Reply","Revancha":"Rematch",
   "Abandonar":"Quit","Abandonar partida":"Quit match","Entrar":"Enter","Elegí":"Choose","Siguiente →":"Next →","Aviso":"Notice",
-  "Jugá más juegos de Girá y Adiviná":"Play more Girá y Adiviná games","Más juegos para descubrir":"More games to discover",
+  "Jugá más juegos de Girá y Adiviná":"Play more Girá y Adiviná games","Más juegos para descubrir":"More games to discover","Tutti Frutti, El Rosco, Ahorcado y más":"Tutti Frutti, El Rosco, Hangman and more",
   "Pantallas":"Screens","Jugá en modo TV":"Play in TV mode","Usar modo TV":"Use TV mode",
   "Los juegos se adaptan al formato horizontal para aprovechar mejor la pantalla.":"Games adapt to a horizontal layout to make better use of the screen.",
   "En los juegos que permiten hablar, te recomendamos activar el micrófono. Si preferís escribir, podés usar el teclado adaptado del juego.":"For games with voice input, we recommend turning on the microphone. If you prefer to type, you can use the game's adapted keyboard.",
