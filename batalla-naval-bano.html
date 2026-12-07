@@ -31,8 +31,30 @@
 .art-cover.failed .art-play .visually-hidden{position:static;width:auto;height:auto;clip-path:none}
 @media(orientation:portrait){.art-screen{margin:3vh auto 0;gap:16px}.art-cover{width:100%;border-radius:12px}.art-controls{font-size:15px}.art-controls button{min-height:44px}}
 @media(max-height:500px) and (orientation:landscape){.art-screen{gap:4px}.art-cover{width:min(100%,960px,calc((100dvh - 104px) * 1.777));border-radius:10px}.art-controls{font-size:12px;gap:6px}.art-controls select,.art-controls button{padding:3px 10px;min-height:26px}.art-summary{font-size:12px}}
+
+/* Portada vertical: el arte incluye los rótulos; los controles reales se
+   superponen a sus zonas. La portada horizontal y las partidas no cambian. */
+#startcover picture{display:block;width:100%;height:100%}
+@media(orientation:portrait){
+  body:has(#startcover:not(.failed)){--cover-width:min(100vw,calc(100dvh * .65));overflow:hidden}
+  body:has(#startcover:not(.failed)) main{width:var(--cover-width);max-width:none;padding:0;margin:0 auto}
+  body:has(#startcover:not(.failed)) .art-screen{position:relative;width:100%;height:100dvh;max-width:none;margin:0;padding:0;gap:0}
+  #startcover:not(.failed){width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none}
+  #startcover:not(.failed) img{object-fit:fill}
+  #startcover:not(.failed) .art-play{left:15%;top:75.5%;width:70%;height:14%;border-radius:100px}
+  body:has(#startcover:not(.failed)) .art-controls{position:absolute;z-index:1;left:48.5%;top:53.3%;width:34%;height:5.4%;display:block}
+  body:has(#startcover:not(.failed)) .art-controls label{width:100%;height:100%;font-size:0;display:block}
+  body:has(#startcover:not(.failed)) .art-controls select{display:block;width:100%;height:100%;padding:0 5px;text-align:center;font-size:clamp(14px,4.5vw,27px);font-weight:800;background:#06447c;border:2px solid #ffdb42;border-radius:22px;box-shadow:none}
+  body:has(#startcover:not(.failed)) .art-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body:has(#startcover:not(.failed)) header{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);width:var(--cover-width);max-width:none;height:100dvh;display:block;padding:0;pointer-events:none}
+  body:has(#startcover:not(.failed)) header h1{display:none}
+  body:has(#startcover:not(.failed)) header button{position:absolute;pointer-events:auto;top:2.4%;height:5.5%;padding:0;border:0;background:transparent;box-shadow:none;color:transparent;font-size:0}
+  body:has(#startcover:not(.failed)) #back{left:2%;width:24%}
+  body:has(#startcover:not(.failed)) #sound{left:83%;width:15%}
+  body:has(#startcover:not(.failed)) #sound[aria-pressed="true"]{color:#fff;background:#0856a8;border:1px solid #81ddff;font-size:clamp(16px,5vw,30px)}
+}
 </style></head><body>
-<header><button id="back">← Volver</button><h1>PEE <span>VS POOP</span></h1><button id="sound" aria-label="Sonido">🔊</button></header>
+<header><button id="back">← Volver</button><h1>PEE <span>VS POOP</span></h1><button id="sound" aria-label="Silenciar sonido" aria-pressed="false">🔊</button></header>
 <main id="app"></main>
 <script>
 "use strict";
@@ -49,7 +71,7 @@ document.addEventListener("keydown",()=>{if(!musicStarted||music.paused)startMus
 document.addEventListener("visibilitychange",()=>{if(document.hidden)music.pause();else if(musicStarted&&sound)music.play().catch(()=>{});});
 window.addEventListener("pagehide",()=>music.pause());
 
-document.getElementById("sound").onclick=()=>{sound=!sound;document.getElementById("sound").textContent=sound?"🔊":"🔇";if(sound)startMusic();else music.pause();};
+document.getElementById("sound").onclick=()=>{sound=!sound;document.getElementById("sound").textContent=sound?"🔊":"🔇";document.getElementById("sound").setAttribute("aria-pressed",String(!sound));if(sound)startMusic();else music.pause();};
 // Efectos sugeridos por Gemini, con ruido filtrado real para el chorro y envolventes.
 function noiseFx(at,duration,frequency,q,volume,kind="bandpass"){
   const count=Math.ceil(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);
@@ -83,7 +105,7 @@ let own=blank(),enemy=blank(),phase="home",vertical=false,selected=null,turn="pl
 function cancel(){epoch++;clearTimeout(botTimer);botTimer=null;busy=false;}
 function button(id,label,cls=""){return '<button id="'+id+'" class="'+cls+'">'+label+'</button>'}
 function bind(id,fn){const el=document.getElementById(id);if(el)el.onclick=fn;}
-function home(){cancel();phase="home";app.innerHTML='<section class="art-screen center"><div class="art-cover" id="startcover"><img id="startart" src="'+A+'inicio.png" alt="Pee vs Pop — Jugar"><h2 class="art-fallback">Pee vs Poop</h2><button id="play" class="art-play" aria-label="Jugar"><span class="visually-hidden">▶ Jugar</span></button></div><div class="art-controls"><label>Dificultad: <select id="difficulty"><option value="facil">Fácil</option><option value="medio">Media</option><option value="dificil">Difícil</option></select></label></div><p class="art-summary">Escondé tus cinco cacas y encontrá las de la compu. Si acertás, seguís jugando.</p></section>';const img=document.getElementById("startart"),cover=document.getElementById("startcover");img.onerror=()=>cover.classList.add("failed");if(img.complete&&!img.naturalWidth)cover.classList.add("failed");document.getElementById("difficulty").value=difficulty;bind("play",()=>{difficulty=document.getElementById("difficulty").value;setup();});}
+function home(){cancel();phase="home";app.innerHTML='<section class="art-screen center"><div class="art-cover" id="startcover"><picture><source media="(orientation: portrait)" srcset="'+A+'inicio-vertical.png"><img id="startart" src="'+A+'inicio.png" alt="Pee vs Pop — Jugar"></picture><h2 class="art-fallback">Pee vs Poop</h2><button id="play" class="art-play" aria-label="Jugar"><span class="visually-hidden">▶ Jugar</span></button></div><div class="art-controls"><label>Dificultad: <select id="difficulty"><option value="facil">Fácil</option><option value="medio">Media</option><option value="dificil">Difícil</option></select></label></div><p class="art-summary">Escondé tus cinco cacas y encontrá las de la compu. Si acertás, seguís jugando.</p></section>';const img=document.getElementById("startart"),cover=document.getElementById("startcover");img.onerror=()=>cover.classList.add("failed");if(img.complete&&!img.naturalWidth)cover.classList.add("failed");document.getElementById("difficulty").value=difficulty;bind("play",()=>{difficulty=document.getElementById("difficulty").value;setup();});}
 function setup(){cancel();phase="setup";own=blank();enemy=randomBoard();vertical=false;selected=null;shots=0;renderSetup();}
 function boardHtml(b,name,show,interactive,placing=false){let s='<div class="board" id="board-'+name+'"><div class="toilet"></div><div class="grid"><span></span>';for(let c=1;c<=N;c++)s+='<span class="axis">'+c+'</span>';let preview=[];if(placing&&selected!==null)preview=cellsAt(selected,sizes[b.ships.length],vertical);for(let r=0;r<N;r++){s+='<span class="axis">'+L[r]+'</span>';for(let c=0;c<N;c++){const i=r*N+c,st=b.shots.get(i),ship=b.ships.some(x=>x.cells.includes(i)),shown=ship&&(show||st==="hit"),active=selected===i&&(placing||name==="enemy"),cls=[st||"",shown&&!st?"ship":"",active?"selected":"",preview.includes(i)?(canPlace(b,preview)?"preview":"invalid"):""].join(" ");let icon=st==="miss"?"💦":st==="sunk"?"":shown?'<span class="poop" aria-hidden="true"></span>':"";s+='<button class="cell '+cls+'" data-cell="'+i+'" aria-label="'+coord(i)+(st?", "+({miss:"agua",hit:"acierto",sunk:"limpio"}[st]):"")+'" '+(!interactive||st?"disabled":"")+'>'+icon+'</button>';}}return s+"</div></div>";}
 function bindGrid(name,fn){document.querySelectorAll("#board-"+name+" .cell:not(:disabled)").forEach(b=>b.onclick=()=>fn(+b.dataset.cell));}
