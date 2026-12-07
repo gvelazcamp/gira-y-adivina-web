@@ -173,9 +173,9 @@ function connectionScreen(title){phase="connecting";app.innerHTML='<section clas
 async function openOnline(id,create=false){
   if(!uuidOk(id))return;
   leaveOnline();cancel();const saved=savedKey(id),o={id,key:uuidOk(saved)?saved:crypto.randomUUID(),state:null,seq:-1};
-  online=o;onlineWorking=true;connectionScreen(create?"Creando partida":"Entrando a la partida");
-  try{const st=await roomRequest(o,create?"create":saved?"state":"join");if(online!==o)return;storeRoom(o);history.replaceState(null,"",roomURL(id));onlineWorking=false;o.state=st;
-  if(st.ready){onlineApply(o,st);if(phase!=="battle"&&phase!=="end")lobby(true);}else if(create){lobby();}else{setup();}
+  online=o;storeRoom(o);history.replaceState(null,"",roomURL(id));onlineWorking=true;connectionScreen(create?"Creando partida":"Entrando a la partida");
+  try{const st=await roomRequest(o,create?"create":"join");if(online!==o)return;storeRoom(o);history.replaceState(null,"",roomURL(id));onlineWorking=false;o.state=st;
+  if(st.ready){onlineApply(o,st);if(phase!=="battle"&&phase!=="end")lobby(true);}else if(st.side==="host"){lobby();}else{setup();}
   pollOnline(o);
   }catch(e){if(online!==o)return;onlineWorking=false;connectionScreen("No se pudo entrar");showRoomError(onlineError(e));const retry=document.createElement("button");retry.textContent="Reintentar";retry.onclick=()=>openOnline(id,create);app.querySelector(".online-lobby").appendChild(retry);}
 }
@@ -185,7 +185,7 @@ function syncBoards(st){own={ships:(st.board||[]).map(cells=>({cells})),shots:fr
 function onlineApply(o,st){
   if(online!==o||st.seq<o.seq)return;
   const previous=o.seq,oldTurn=turn;o.state=st;o.seq=st.seq;
-  if(!st.ready||!st.opponent_ready){if(phase==="lobby"||phase==="waiting")updateRoomStatus();return;}
+  if(!st.ready||!st.opponent_ready){if(st.ready&&phase==="setup"){lobby(true);}else if(phase==="lobby"||phase==="waiting")updateRoomStatus();return;}
   if(phase==="end")return;
   const entering=phase!=="battle";if(!entering&&previous===st.seq)return;
   syncBoards(st);turn=st.turn===st.side?"player":"bot";phase="battle";selected=null;
@@ -202,9 +202,9 @@ function pollOnline(o){
  pollTimer=setTimeout(async()=>{if(online!==o)return;try{if(!onlineWorking&&!onlineAnimating){const st=await roomRequest(o,"state");if(online===o&&!onlineWorking&&!onlineAnimating)onlineApply(o,st);}}catch(e){if(online===o)showRoomError("Conexión interrumpida. Reconectando…");}finally{if(online===o)pollOnline(o);}},document.hidden?3500:1100);
 }
 async function readyOnline(){
- if(!online||onlineWorking)return;const o=online;onlineWorking=true;const b=document.getElementById("start");if(b){b.disabled=true;b.textContent="Guardando…";}
+ if(!online||onlineWorking)return;const o=online;onlineWorking=true;phase="saving";app.querySelectorAll("button").forEach(b=>b.disabled=true);const b=document.getElementById("start");if(b)b.textContent="Guardando…";
  try{const st=await roomRequest(o,"ready",{board:own.ships.map(s=>s.cells)});if(online!==o)return;onlineWorking=false;o.state=st;if(!st.opponent_ready)lobby(true);onlineApply(o,st);}
- catch(e){if(online!==o)return;onlineWorking=false;renderSetup();const status=document.querySelector(".placement-message");if(status){status.classList.add("bad");status.textContent=onlineError(e);}}
+ catch(e){if(online!==o)return;onlineWorking=false;phase="setup";renderSetup();const status=document.querySelector(".placement-message");if(status){status.classList.add("bad");status.textContent=onlineError(e);}}
 }
 async function fireOnline(){
  if(!online||onlineWorking||onlineAnimating||selected===null||turn!=="player"||enemy.shots.has(selected))return;
