@@ -1,19 +1,22 @@
 /* Crucigramas clásicos: cada cruce es una única casilla compartida. */
 window.PalabrasCruzadas=(()=>{
-  const CLAVE="gya_palabras_cruzadas",AYUDAS=3;
-  const banco=()=>window.PALABRAS_CRUZADAS_DATOS||[];
+  const AYUDAS=3;
+  const idiomaUI=()=>window.GYA_IDIOMA==="en"?"en":"es";let idiomaPC=idiomaUI();
+  const claveDatos=()=>idiomaPC==="en"?"gya_palabras_cruzadas_en":"gya_palabras_cruzadas";
+  const banco=()=>((idiomaPC==="en"&&window.PALABRAS_CRUZADAS_DATOS_EN)||window.PALABRAS_CRUZADAS_DATOS)||[];
+  const bancoTodos=()=>[...(window.PALABRAS_CRUZADAS_DATOS||[]),...(window.PALABRAS_CRUZADAS_DATOS_EN||[])];
   const normalizar=s=>String(s||"").toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u0001/g,"Ñ").replace(/[^A-ZÑ]/g,"");
   const clave=(f,c)=>f+","+c;
   let raiz=null,crucigrama=null,palabras=[],celdas=new Map(),seleccion=0,cursor=null,errores=new Set(),mensajeActual="";
   let datos=cargar(),observador=null,paginaPistas=0,direccionPistas="H",paginaGuia=0,vistaCompleta=false,firmaVista="";
   function cargar(){
     try{
-      const d=JSON.parse(localStorage.getItem(CLAVE)||"null");
+      const d=JSON.parse(localStorage.getItem(claveDatos())||"null");
       if(d&&d.version===1)return{version:1,actual:typeof d.actual==="string"?d.actual:"pc-1",letras:d.letras&&typeof d.letras==="object"&&!Array.isArray(d.letras)?d.letras:{},ayudas:Array.isArray(d.ayudas)?d.ayudas:[],revisadas:Array.isArray(d.revisadas)?d.revisadas:[],guiaVista:d.guiaVista===true,resueltos:Array.isArray(d.resueltos)?d.resueltos.filter(x=>typeof x==="string"):[],total:Number.isSafeInteger(d.total)&&d.total>=0?d.total:0,seleccion:Number.isInteger(d.seleccion)?d.seleccion:0};
     }catch(e){}
     return{version:1,actual:"pc-1",letras:{},ayudas:[],revisadas:[],guiaVista:false,resueltos:[],total:0,seleccion:0};
   }
-  function guardar(){datos.seleccion=seleccion;if(equipo){enviarCambios();if(!equipo.host)return;}try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}}
+  function guardar(){datos.seleccion=seleccion;if(equipo){enviarCambios();if(!equipo.host)return;}try{localStorage.setItem(claveDatos(),JSON.stringify(datos));}catch(e){}}
   /* En equipo: el mismo crucigrama en los dos celulares; cada letra que pone uno aparece en el otro.
      El anfitrión guarda el progreso (es su crucigrama); el invitado no toca su partida guardada. */
   let equipo=null;
@@ -37,7 +40,7 @@ window.PalabrasCruzadas=(()=>{
     for(const k of p.ayudas||[])if(celdas.has(k)&&!datos.ayudas.includes(k)){datos.ayudas.push(k);datos.letras[k]=celdas.get(k).letra;}
     for(const k of p.revisadas||[])if(celdas.has(k)&&!datos.revisadas.includes(k))datos.revisadas.push(k);
     equipo.visto=foto();equipo.aplicando=false;
-    if(equipo.host)try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}
+    if(equipo.host)try{localStorage.setItem(claveDatos(),JSON.stringify(datos));}catch(e){}
     pintar();if(terminado())verificarFinal();
   }
   /* Cada casilla lleva un número de versión (reloj de Lamport): gana el cambio más nuevo y,
@@ -46,7 +49,7 @@ window.PalabrasCruzadas=(()=>{
   const gana=(rt,k)=>{const lt=equipo.ts[k]||0;return rt>lt||(rt===lt&&!equipo.host);};
   function sincronizar(){if(!equipo||!raiz)return;try{Duelo.enviarProgreso({tipo:"pc-sync",h:equipo.host?1:0,id:datos.actual,letras:datos.letras,ts:equipo.ts,ayudas:datos.ayudas,revisadas:datos.revisadas});}catch(e){}}
   function recibirSync(p){
-    if(p.id!==datos.actual){if(!equipo.host&&p.h&&banco().some(c=>c.id===p.id)){recibirInicio({tipo:"pc-inicio",id:p.id,letras:p.letras,ayudas:p.ayudas,revisadas:p.revisadas});equipo.ts={...(p.ts||{})};equipo.reloj=Math.max(equipo.reloj,...Object.values(equipo.ts).map(Number).filter(Number.isFinite),0);}return;}
+    if(p.id!==datos.actual){if(!equipo.host&&p.h&&bancoTodos().some(c=>c.id===p.id)){recibirInicio({tipo:"pc-inicio",id:p.id,letras:p.letras,ayudas:p.ayudas,revisadas:p.revisadas});equipo.ts={...(p.ts||{})};equipo.reloj=Math.max(equipo.reloj,...Object.values(equipo.ts).map(Number).filter(Number.isFinite),0);}return;}
     let cambio=false;equipo.aplicando=true;
     const L=p.letras||{},T=p.ts||{};
     for(const k of new Set([...Object.keys(L),...Object.keys(T)])){
@@ -62,14 +65,14 @@ window.PalabrasCruzadas=(()=>{
     for(const k of p.revisadas||[])if(celdas.has(k)&&!datos.revisadas.includes(k)){datos.revisadas.push(k);cambio=true;}
     equipo.visto=foto();equipo.aplicando=false;
     if(!cambio)return;
-    if(equipo.host)try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}
+    if(equipo.host)try{localStorage.setItem(claveDatos(),JSON.stringify(datos));}catch(e){}
     pintar();if(terminado())verificarFinal();
   }
   function enviarInicio(){equipo.ts={};try{Duelo.guardarPartida({id:datos.actual});}catch(e){}Duelo.enviarRonda({tipo:"pc-inicio",id:datos.actual,...foto()});equipo.visto=foto();}
   function recibirInicio(d){
-    if(!equipo||!raiz||!d||d.tipo!=="pc-inicio"||!banco().some(c=>c.id===d.id))return;
+    if(!equipo||!raiz||!d||d.tipo!=="pc-inicio"||!bancoTodos().some(c=>c.id===d.id))return;
     raiz.querySelector("#pcFinal")?.close();
-    datos.actual=d.id;datos.letras=d.letras||{};datos.ayudas=d.ayudas||[];datos.revisadas=d.revisadas||[];datos.seleccion=0;equipo.ts={};
+    if(!equipo.host)idiomaPC=d.id.startsWith("pc-en-")?"en":"es";datos.actual=d.id;datos.letras=d.letras||{};datos.ayudas=d.ayudas||[];datos.revisadas=d.revisadas||[];datos.seleccion=0;equipo.ts={};
     try{Duelo.guardarPartida({id:d.id,invitado:1});}catch(e){}
     equipo.aplicando=true;preparar();equipo.visto=foto();equipo.aplicando=false;pintar();pintarEquipo();
   }
@@ -80,11 +83,11 @@ window.PalabrasCruzadas=(()=>{
   function iniciarEquipo(){
     if(equipo){salirEquipo();return;}
     if(typeof Duelo==="undefined")return;
-    const respaldo=localStorage.getItem(CLAVE);
+    const respaldo=localStorage.getItem(claveDatos()),idiomaRespaldo=idiomaPC;
     Duelo.mostrarLobby("Palabras Cruzadas","cruzadas-colab",{titulo:"Jugar en equipo",sub:"Un crucigrama · Entre los dos",frase:"te invita a completar un crucigrama juntos en",
       detalle:"Creá una sala para completar <b>tu crucigrama</b> entre dos, o unite al de otra persona. Cada letra que pone uno <b>aparece en el otro celular</b>.",
       onListo:soyHost=>{
-        if(!raiz)return;document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());raiz.querySelector("#pcAyuda")?.close?.();if(equipo)clearInterval(equipo.sync);equipo={host:soyHost,respaldo,visto:foto(),aplicando:false,n:0,ts:{},reloj:0};equipo.sync=setInterval(sincronizar,4000);
+        if(!raiz)return;document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());raiz.querySelector("#pcAyuda")?.close?.();if(equipo)clearInterval(equipo.sync);equipo={host:soyHost,respaldo,idiomaRespaldo,visto:foto(),aplicando:false,n:0,ts:{},reloj:0};equipo.sync=setInterval(sincronizar,4000);
         Duelo.mostrarBadge();Duelo.activarChat();Duelo.onProgresoRival(recibirCambios);
         Duelo.onRivalSeFue(()=>{mensajeActual=(((Duelo.rivalActual()||{}).nombre)||"Tu compañero")+" salió del equipo.";pintar();});
         if(soyHost)enviarInicio();else Duelo.onRondaRecibida(recibirInicio);
@@ -93,7 +96,7 @@ window.PalabrasCruzadas=(()=>{
   }
   function salirEquipo(){
     const e=equipo;if(e)clearInterval(e.sync);equipo=null;try{Duelo.salir();}catch(err){}
-    if(e&&!e.host){datos=cargar();if(e.respaldo!=null)try{localStorage.setItem(CLAVE,e.respaldo);}catch(err){}datos=cargar();preparar();}
+    if(e&&!e.host){idiomaPC=e.idiomaRespaldo||idiomaUI();datos=cargar();if(e.respaldo!=null)try{localStorage.setItem(claveDatos(),e.respaldo);}catch(err){}datos=cargar();preparar();}
     if(raiz){raiz.querySelectorAll("#pcSiguiente,#pcSiguienteFinal").forEach(x=>{x.disabled=false;x.textContent="Siguiente crucigrama";});pintar();pintarEquipo();}
   }
   const completa=p=>p.casillas.every(k=>datos.letras[k]===celdas.get(k).letra);
@@ -234,7 +237,7 @@ window.PalabrasCruzadas=(()=>{
     raiz.querySelector("#pcProxima").onclick=()=>elegir((seleccion+1)%palabras.length);
     raiz.querySelector("#pcComprobar").onclick=comprobar;raiz.querySelector("#pcRevelar").onclick=revelar;
     const teclado=raiz.querySelector("#pcTeclado");
-    for(const fila of ["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"]){
+    for(const fila of ["QWERTYUIOP",idiomaUI()==="en"?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
       const row=document.createElement("div");row.className="pc-teclas";
       for(const letra of fila){const b=document.createElement("button");b.type="button";b.textContent=letra;b.setAttribute("aria-label","Letra "+letra);b.onclick=()=>tecla(letra);row.appendChild(b);}
       if(fila==="ZXCVBNM"){const b=document.createElement("button");b.type="button";b.textContent="⌫";b.setAttribute("aria-label","Borrar letra");b.onclick=()=>tecla("Backspace");row.appendChild(b);}
@@ -354,7 +357,7 @@ window.PalabrasCruzadas=(()=>{
   }
   function mostrarResultado(){
     if(!raiz||!terminado())return;
-    raiz.querySelector("#pcResumen").textContent="Resolviste las "+palabras.length+" palabras de «"+crucigrama.titulo+"»"+(datos.ayudas.length?" con "+datos.ayudas.length+(datos.ayudas.length===1?" letra de ayuda.":" letras de ayuda."):" sin revelar letras. ¡Bien ahí!");
+    raiz.querySelector("#pcResumen").textContent=gyaT("Resolviste las ","You solved all ")+palabras.length+gyaT(" palabras de «"," words in “")+crucigrama.titulo+gyaT("»","”")+(datos.ayudas.length?gyaT(" con "," with ")+datos.ayudas.length+(datos.ayudas.length===1?gyaT(" letra de ayuda."," revealed letter."):gyaT(" letras de ayuda."," revealed letters.")):gyaT(" sin revelar letras. ¡Bien ahí!"," without revealing letters. Well done!"));
     const d=raiz.querySelector("#pcFinal");
     if(window.CompartirResultado&&!d.querySelector(".cr-boton")){const ref=d.querySelector("#pcRevisar");ref.before(CompartirResultado.boton(()=>({juego:"Palabras Cruzadas",logo:"assets/palabras-cruzadas/logo-v2.webp",archivo:"palabras-cruzadas",
       titulo:"¡CRUCIGRAMA COMPLETO!",sub:"«"+crucigrama.titulo+"»",
@@ -383,7 +386,7 @@ window.PalabrasCruzadas=(()=>{
     if(equipo){enviarInicio();guardar();pintarEquipo();}
   }
   function abrir(contenedor){
-    salir();raiz=contenedor;raiz.closest(".ext-shell")?.classList.add("pc-abierta");
+    salir();idiomaPC=idiomaUI();datos=cargar();raiz=contenedor;raiz.closest(".ext-shell")?.classList.add("pc-abierta");
     if(!preparar()){raiz.textContent="No se pudo cargar Palabras Cruzadas. Recargá el juego.";return;}
     estructura();pintar();
     window.addEventListener("resize",ajustarPantalla);window.visualViewport?.addEventListener("resize",ajustarPantalla);window.visualViewport?.addEventListener("scroll",ajustarPantalla);
