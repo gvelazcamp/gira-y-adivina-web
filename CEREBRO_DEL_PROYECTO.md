@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — Google Search Console**: verificación por archivo HTML (`google506a9586b82d83fe.html` en la raíz; NO borrarlo, Google lo revisa). Propiedad «Prefijo de la URL» https://girayadivina.com/. Pendiente de Gonzalo: tocar Verificar y enviar https://girayadivina.com/sitemap.xml en «Sitemaps». Pendiente mío: sumar al sitemap las páginas de juegos nuevos (Pee vs Poop, Girá y encajá, Palabras Cruzadas, Línea del tiempo, Canta la Canción, ¿Qué número soy?) y sacar Duelo de Conocimiento (oculto). sw v991.
 - **07/12/2026 — Cartel amarillo de versión (regla, Gonzalo: "no sacar nunca el cartel amarillo a mi usuario con lo que actualizás")**: en CADA publicación actualizar `gya-web-release` (fecha/hora + revisión) y `gya-web-change` (qué cambió) en index.html, además de sw y ?v= (regla ya escrita en CLAUDE.md del 04/12; el 07/12 se pasó por alto en varias publicaciones y se corrigió). sw v990.
 - **07/12/2026 — Registro: "ELEGÍ TU NOMBRE" sin sombra doble** (con la vitrina la sombra pasa de 6px a 2px, se veía como dos palabras). sw v989.
 - **07/12/2026 — Registro: más interlineado en la vitrina** (lema 1.5, más margen entre juegos, tele y "Creá tu jugador"). sw v988.
