@@ -176,8 +176,8 @@ const FrasesEnGiro=(()=>{
       Duelo.mostrarResultado({valor:puntos},{etiqueta:gano?"puntos · ganó la frase":"puntos · no llegó a armarla",onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});
       return;
     }
-    if(gano){nivel++;panel("¡Frase armada!","“"+frase.texto+"” · "+puntos+" puntos · mejor: "+datos.mejor,"Siguiente nivel",comenzar,null,"armada");}
-    else panel("Perdiste esta frase",(motivo==="intentos"?"Agotaste los 3 intentos.":"Se terminó el tiempo.")+" La frase era: “"+frase.texto+"”. Se cortó tu racha"+(puntosPerdidos?" y perdiste "+puntosPerdidos+" puntos de esta partida":"")+". Mejor marca: "+datos.mejor+".","Otra frase del nivel "+nivel,comenzar,null,"perdio");
+    if(gano){nivel++;panel(gyaT("¡Frase armada!","Sentence complete!"),"“"+frase.texto+"” · "+puntos+gyaT(" puntos · mejor: "," points · best: ")+datos.mejor,gyaT("Siguiente nivel","Next level"),comenzar,null,"armada");}
+    else panel(gyaT("Perdiste esta frase","You lost this sentence"),(motivo==="intentos"?gyaT("Agotaste los 3 intentos.","You used all 3 attempts."):gyaT("Se terminó el tiempo.","Time’s up."))+gyaT(" La frase era: “"," The sentence was: “")+frase.texto+gyaT("”. Se cortó tu racha","”. Your streak ended")+(puntosPerdidos?gyaT(" y perdiste "," and you lost ")+puntosPerdidos+gyaT(" puntos de esta partida"," points from this match"):"")+gyaT(". Mejor marca: ",". Best: ")+datos.mejor+".",gyaT("Otra frase del nivel ","Another sentence at level ")+nivel,comenzar,null,"perdio");
     if(window.CompartirResultado){const nv=gano?nivel-1:nivel,palabras=frase.texto.split(" ");raiz.querySelector("#fgPanel .fg-panel-acciones")?.appendChild(CompartirResultado.boton(()=>({juego:"Frases en Giro",logo:ARTE("logo"),archivo:"frases-en-giro",
       titulo:gano?"¡FRASE ARMADA!":"ESTA SE ME ESCAPÓ",sub:"Nivel "+nv+" · "+puntos+" puntos"+(racha>1?" · racha x"+racha:""),
       cifras:[["⭐",puntos,"puntos"],["🔥",racha,"racha"],["🏆",datos.mejor,"mejor"]],

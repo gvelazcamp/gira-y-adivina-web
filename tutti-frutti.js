@@ -12,7 +12,9 @@ const TuttiFrutti=(()=>{
   /* Nombre que se MUESTRA de cada categoría (por dentro sigue siendo
      "Animal" y "Famoso", así no se rompen partidas con celulares viejos). */
   const ETIQ={"Animal":"Animal / especie","Famoso":"Famoso / banda"};
-  const etiq=c=>ETIQ[c]||c;
+  const ETIQ_EN={"Nombre":"First name","Apellido":"Last name","País o ciudad":"Country or city","Comida":"Food","Animal":"Animal / species","Color":"Color","Marca":"Brand","Fruta o verdura":"Fruit or vegetable","Cosa":"Object","Profesión":"Occupation","Famoso":"Celebrity / band","Película o serie":"Movie or series"};
+  const enUI=()=>window.GYA_IDIOMA==="en";
+  const etiq=c=>enUI()?(ETIQ_EN[c]||c):(ETIQ[c]||c);
   /* Dibujos en assets/tutti/ (hoja de ChatGPT recortada): logo, ficha de la letra, ¡BASTA!, trofeo y un ícono por categoría. */
   const ARTE=n=>"assets/tutti/"+n+".webp";
   const ICONO={"Nombre":"c_nombre","Apellido":"c_apellido","País o ciudad":"c_pais","Comida":"c_comida","Animal":"c_animal","Color":"c_color","Marca":"c_marca","Fruta o verdura":"c_fruta","Cosa":"c_cosa","Profesión":"c_profesion","Famoso":"c_famoso","Película o serie":"c_pelicula"};
@@ -33,7 +35,7 @@ const TuttiFrutti=(()=>{
   /* Nombre corto en la tarjeta (entra en una línea aunque la tarjeta sea chica). */
   const CORTO={"País o ciudad":"País / ciudad","Animal":"Animal","Fruta o verdura":"Fruta/verdura","Famoso":"Famoso","Película o serie":"Peli / serie"};
   const ajustesHtml=(extra="")=>`<div class="tf-cab"><div class="qs-sub">🗂️ Categorías · <b id="tfCuenta"></b></div>${extra}</div>
-      <div class="tf-tarjetas" id="tfCats">${CATEGORIAS.map(c=>`<button type="button" class="tf-tarjeta" data-c="${esc(c)}" style="background-image:url(${tarjeta(c)})" aria-label="${esc(etiq(c))}"><i>✓</i><span>${esc(CORTO[c]||etiq(c))}</span></button>`).join("")}</div>
+      <div class="tf-tarjetas" id="tfCats">${CATEGORIAS.map(c=>`<button type="button" class="tf-tarjeta" data-c="${esc(c)}" style="background-image:url(${tarjeta(c)})" aria-label="${esc(etiq(c))}"><i>✓</i><span>${esc(enUI()?etiq(c):CORTO[c]||etiq(c))}</span></button>`).join("")}</div>
       <div class="tf-tiempo"><div class="qs-sub">⏱️ Tiempo</div><div class="qns-rangos" id="tfT">${TIEMPOS.map(t=>`<button type="button" data-v="${t}">${t} s</button>`).join("")}</div></div>`;
   function ajustesEventos(){
     const pintar=()=>{raiz.querySelectorAll("#tfT button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.v)===tiempo));raiz.querySelectorAll("#tfCats button").forEach(b=>b.classList.toggle("tf-on",cats.includes(b.dataset.c)));const n=q("tfCuenta");if(n)n.textContent=cats.length+" de "+CATEGORIAS.length;};pintar();
@@ -135,7 +137,7 @@ const TuttiFrutti=(()=>{
     if(!Recon){pararMicrofono(true);micAviso="Este navegador no admite respuestas por voz.";const msg=q("tfMsg");if(msg)msg.textContent=micAviso;return;}
     let r;try{r=new Recon();}catch(e){pararMicrofono(true);micAviso="No pude abrir el reconocimiento de voz. Usá el teclado o tocá Activar micrófono para reintentar.";const msg=q("tfMsg");if(msg)msg.textContent=micAviso;return;}
     const token=micToken,inicio=performance.now();micRecon=r;
-    r.lang="es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
+    r.lang=enUI()?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
     r.onstart=()=>{if(micRecon!==r||!micActivo)return;micEscuchando=true;pintarMicrofono();const msg=q("tfMsg");if(msg&&!msg.textContent)msg.textContent="Escuchando. Decí una palabra con "+on.letra+".";};
     r.onresult=e=>{
       if(!micActivo||micRecon!==r||token!==micToken||!q("tfInput"))return;
@@ -146,9 +148,9 @@ const TuttiFrutti=(()=>{
         if(!opciones.length)continue;
         if(!resultado.isFinal){if(!q("tfEdit")?.hidden){q("tfInput").value=opciones[0].slice(0,30);q("tfMsg").textContent="Escuchando: «"+opciones[0]+"»";}continue;}
         const frase=opciones.find(v=>valida(v))||opciones[0],orden=N(frase);
-        if(orden==="SIGUIENTE"){confirmarCampo();continue;}
-        if(orden==="ANTERIOR"){q("tfAnt")?.click();continue;}
-        if(orden==="BASTA"){q("tfBasta")?.click();continue;}
+        if(orden==="SIGUIENTE"||enUI()&&orden==="NEXT"){confirmarCampo();continue;}
+        if(orden==="ANTERIOR"||enUI()&&orden==="PREVIOUS"){q("tfAnt")?.click();continue;}
+        if(orden==="BASTA"||enUI()&&orden==="STOP"){q("tfBasta")?.click();continue;}
         if(q("tfEdit")?.hidden)continue;
         q("tfInput").value=frase.slice(0,30);
         if(!valida(frase)){q("tfMsg").textContent="Escuché «"+frase+"». Tiene que empezar con "+on.letra+". Probá de nuevo.";continue;}
@@ -210,7 +212,7 @@ const TuttiFrutti=(()=>{
   function crearTeclado(){
     const panel=q("tfTeclado");if(!panel)return;
     panel.replaceChildren();
-    for(const letras of ["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"]){
+    for(const letras of ["QWERTYUIOP",enUI()?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
       const fila=document.createElement("div");fila.className="tf-teclas-fila";
       for(const letra of letras){
         const boton=document.createElement("button");boton.type="button";boton.className="tf-tecla";boton.textContent=letra;
