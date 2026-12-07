@@ -1485,3 +1485,23 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
 @keyframes dlCae{to{top:105%;transform:translateX(30px) rotate(540deg)}}
 @keyframes dlHero{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes dlLatir{50%{transform:scale(1.12)}}
+
+/* Ahorcado en vertical (07/12/2026): ruleta grande al girar; al frenar queda la categoría como título sobre el ahorcado. */
+.ah-game .ah-cat-titulo{display:none}
+@media (orientation:portrait){
+  .ah-game.ah-girando .ah-figura,.ah-game.ah-girando .ah-duo{display:none}
+  .ah-game.ah-girando .ah-top{margin:24px 0 10px}
+  .ah-game.ah-girando .ah-rueda-wrap{width:min(84vw,48svh,360px)}
+  .ah-game.ah-girando .ah-rueda-wrap:before{font-size:26px;top:-22px}
+  .ah-game.ah-girando .ah-cat{font:800 clamp(11px,3.6vw,15px)/1.15 system-ui}
+  .ah-game.ah-parada .ah-rueda{box-shadow:0 0 0 4px #F5B301,0 8px 26px #000a}
+  .ah-game.ah-jugando .ah-rueda-wrap{display:none}
+  .ah-game.ah-jugando .ah-pregunta{display:none}
+  .ah-game.ah-jugando .ah-cat-titulo{display:block;text-align:center;margin:8px 0 0;font-weight:900;font-size:1.35rem;color:#FFC928;text-shadow:0 3px 0 #0008}
+  .ah-game.ah-jugando .ah-cat-titulo .ah-ico-tema{width:34px;height:34px}
+  .ah-game.ah-jugando .ah-cat-titulo .ah-ico-emoji{font-size:30px;width:auto;height:auto}
+  .ah-game.ah-jugando .ah-figura{width:min(54vw,34svh,230px)}
+}
+@media (orientation:portrait){
+  .ah-game.ah-jugando .ah-cat-titulo>*{display:inline-block;vertical-align:middle;margin:0 6px}
+}

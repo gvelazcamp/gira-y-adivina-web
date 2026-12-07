@@ -128,14 +128,21 @@ const AhorcadoRioplatense=(()=>{
     if(turnos){turnoDe=n%2===1?"host":"guest";erroresDuo={host:0,guest:0};}$("#ahSiguiente").hidden=true;$("#ahFeedback").textContent="";
     document.querySelectorAll(".ah-figura g>*").forEach(e=>e.classList.remove("on"));$("#ahFigura").classList.remove("perdida");
     resetTeclado();$("#ahPalabra").innerHTML="";$("#ahPregunta").innerHTML="<small>"+gyaT("Girando…","Spinning…")+"</small>";hud();
+    /* 07/12/2026 (Gonzalo): en vertical primero gira la ruleta GRANDE y sola; al frenar, desaparece y la categoría queda como título sobre el ahorcado. */
+    raiz.classList.remove("ah-jugando","ah-parada");raiz.classList.add("ah-girando");{const t=$("#ahCatTitulo");if(t)t.innerHTML="";}
     if(duelo){palabra=palabrasDuelo[n-1];}else{palabra=elegirPalabra(usadas);usadas.push(palabra);}
     armarRueda(palabra.categoria);
     const indice=Math.max(0,RUEDA.findIndex(c=>c.id===palabra.categoria));
     girarA(indice,()=>{
       const cat=RUEDA[indice];
-      $("#ahPregunta").innerHTML=`<small>${enIdioma()?"Category":"Categoría"}</small>${icoTema(cat)} ${cat.nombre} · ${palabra.palabra.length} ${enIdioma()?"letters":"letras"}`;
-      dibujarPalabra(false);fase="jugando";
-      if(turnos){avisoTurno();pintarMinis();const cola=colaRemota;colaRemota=[];cola.forEach(letraRemota);}
+      const detalleCat=`${cat.nombre} · ${palabra.palabra.length} ${enIdioma()?"letters":"letras"}`;
+      $("#ahPregunta").innerHTML=`<small>${enIdioma()?"Category":"Categoría"}</small>${icoTema(cat)} ${detalleCat}`;
+      {const t=$("#ahCatTitulo");if(t)t.innerHTML=`${icoTema(cat)}<span>${detalleCat}</span>`;}
+      const rz=raiz;rz.classList.add("ah-parada");
+      const seguir=()=>{if(raiz!==rz)return;rz.classList.remove("ah-girando","ah-parada");rz.classList.add("ah-jugando");
+        dibujarPalabra(false);fase="jugando";
+        if(turnos){avisoTurno();pintarMinis();const cola=colaRemota;colaRemota=[];cola.forEach(letraRemota);}};
+      setTimeout(seguir,matchMedia("(prefers-reduced-motion: reduce)").matches?0:1000);
     });
   }
   function sonido(acierto){
@@ -272,6 +279,7 @@ const AhorcadoRioplatense=(()=>{
     raiz.innerHTML='<button type="button" class="ext-volver" id="ahVolver">⟵ Extensiones</button>'
       +'<div class="ah-titulo ah-titulo-arte"><h2 class="ah-logo-h"><img class="ah-logo" src="'+ARTE("logo")+'" alt="Ahorcado Rioplatense" draggable="false"></h2><p>La ruleta elige la categoría, vos adiviná la palabra.</p></div>'
       +'<div class="sf-hud"><div><small>'+gyaT("Palabra","Word")+'</small><b id="ahN">0/'+AHORCADO_CONFIG.palabras+'</b></div><div><small>'+gyaT("Puntos","Points")+'</small><b id="ahPt">0</b></div><div><small>'+gyaT("Mejor","Best")+'</small><b id="ahMejor">'+datos.mejor+'</b></div></div>'
+      +'<div class="ah-cat-titulo" id="ahCatTitulo"></div>'
       +'<div class="ah-top"><div class="ah-rueda-wrap" id="ahRuedaWrap"><div class="ah-rueda" id="ahRueda"></div><div class="ah-hub"></div></div>'
       +'<div class="ah-figura" id="ahFigura" role="img" aria-label="'+gyaT("Muñeco del ahorcado","Hangman figure")+'"><img src="'+ARTE("horca")+'" alt="" draggable="false"><svg viewBox="0 0 315 309" aria-hidden="true"><path d="M245 50V76" stroke="#C99A5B" stroke-width="7" stroke-linecap="round"/><g stroke="#F5B301" stroke-width="9" stroke-linecap="round" fill="none"><circle id="p0" cx="245" cy="98" r="22"/><path id="p1" d="M245 120V185"/><path id="p2" d="M245 138L210 168"/><path id="p3" d="M245 138L280 168"/><path id="p4" d="M245 185L215 235"/><path id="p5" d="M245 185L275 235"/></g></svg></div>'
       +'<div class="ah-duo" id="ahDuo" hidden><div class="ah-mini" id="ahMiniYo"><small>Vos</small>'+miniSVG("#F5B301")+'</div><div class="ah-mini" id="ahMiniRival"><small>Rival</small>'+miniSVG("#E5197C")+'</div></div></div>'
