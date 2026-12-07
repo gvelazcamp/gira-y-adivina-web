@@ -160,6 +160,7 @@ No se corrigieron estos documentos en este trabajo: se registran las diferencias
 | **Dominio propio en vez de gvelazcamp.github.io** (Gonzalo, 19/10/2026) | Después de que Play apruebe. Gonzalo compra el dominio en sered.net. Plan: GitHub Pages con dominio propio (archivo CNAME + DNS en sered: 4 registros A a 185.199.108/109/110/111.153 y www CNAME a gvelazcamp.github.io; activar "Enforce HTTPS"). ⚠️ Cambia el origen: (1) la app de Android (TWA) apunta a github.io → hace falta AAB nuevo con el dominio nuevo y `.well-known/assetlinks.json` servido en el dominio nuevo; (2) el localStorage es por dominio → los jugadores arrancarían de cero: migrar el progreso (respaldo de Supabase / pase de datos desde github.io) ANTES de mover a nadie; (3) mantener github.io andando (redirección con migración) para quien tenga la app vieja. |
 | **Juego nuevo «El Trato Sucio»** (Gonzalo, 30/10/2026) | Idea de juego de previa (TV + celulares, Giro conduce, cartas LEAL/SABOTEADOR, soborno anónimo, acusación). Reglas corregidas con Gonzalo en `IDEA_TRATO_SUCIO.md`. Ya existe una versión de prueba contra bots (solo Gonzalo, `trato-sucio.js`); falta la versión real con la tele y un celular por jugador (Juegos en la tele). |
 | **Serie de Instagram/TikTok «El almacén de Doña Rosa»** (Gonzalo, 06/11/2026) | Plan completo, cómo se arma cada capítulo y la escena en `promo/serie-dona-rosa/` (README.md + capitulo-1.html). Capítulo 1 listo (clave TERMO). Sigue: capítulo 2 «¡Era TERMO!», luego cada página de la libreta es un deudor (apodo/oficio), cobra, junta plata y los seguidores votan qué remodelar del almacén. |
+| **Traducir al inglés el contenido de los juegos** (Gonzalo, 07/12/2026) | «Pueden jugar cualquiera; en inglés me gustaría traducir las cosas del juego después». Hoy i18n.js traduce solo menús/botones; faltan frases, palabras, definiciones y preguntas de cada `*-datos.js` (y las reglas de no repetir palabras valen también en inglés). No implementar hasta que lo pida. |
 | Inicio de Mahjong | Comentario de `extensiones.js`: mantenerlo oculto hasta corregir el inicio. |
 | Segunda app y popup promocional | `IDEAS.md`: propuestas que no deben activarse sin pedido y definición de Gonzalo. |
 | Marcos de ciudad y Pack Pescera/Acuario | `IDEAS.md` los menciona como pendientes/futuros. Antes de actuar, volver a contrastar catálogo y assets actuales. |
@@ -420,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+
+- **07/12/2026 — Pendiente anotado:** traducir al inglés el contenido de los juegos (ver «Pendientes que sí tienen fuente»).
 
 - **07/12/2026 — Banderas de idioma en el inicio.** 🇪🇸 / 🇺🇸 a la derecha del nombre (`#idiomasChip`); la activa se resalta; tocar la otra llama a `gyaCambiarIdioma` (i18n.js: guarda gya_idioma y recarga).
 
