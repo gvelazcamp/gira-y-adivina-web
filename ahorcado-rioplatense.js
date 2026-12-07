@@ -105,6 +105,46 @@ const AhorcadoRioplatense=(()=>{
     const elegida=opciones[Math.floor(Math.random()*opciones.length)];
     Vistas.marcar("ahorcado",elegida.palabra);return elegida;
   }
+  /* Carrera de Liga: la réplica del rival sólo recibe bits de posiciones
+     acertadas y contadores. Ni la palabra ni las teclas pulsadas se envían
+     en estos mensajes; por turnos y partidas normales conservan su lógica. */
+  let ligaAhRival=null;
+  const vistaAhActiva=()=>duelo&&!turnos&&!!Duelo.esLigaReal?.();
+  function limpiarVistaLigaAH(){
+    raiz?.querySelector(".lg-ah-rival")?.remove();raiz?.classList.remove("lg-ah-compartida");ligaAhRival=null;
+  }
+  function estadoLigaAH(p){
+    if(!p||typeof p!=="object")return null;
+    const ronda=Number(p.n),fallos=Number(p.errores),pt=Number(p.puntos),mask=p.casillas,estado=p.estado;
+    if(!Number.isInteger(ronda)||ronda<1||ronda>AHORCADO_CONFIG.palabras||!Number.isInteger(fallos)||fallos<0||fallos>AHORCADO_CONFIG.vidas||!Number.isInteger(pt)||pt<0||pt>AHORCADO_CONFIG.palabras*(AHORCADO_CONFIG.ptsPalabra+AHORCADO_CONFIG.ptsVida*AHORCADO_CONFIG.vidas)||!Array.isArray(mask)||mask.length<1||mask.length>48||!mask.every(b=>b===0||b===1)||!["jugando","ganada","perdida"].includes(estado))return null;
+    if(estado==="ganada"&&!mask.every(b=>b===1)||estado==="perdida"&&fallos!==AHORCADO_CONFIG.vidas)return null;
+    return {n:ronda,errores:fallos,puntos:pt,casillas:mask.slice(),estado};
+  }
+  function progresoLigaAH(estado="jugando"){
+    if(!vistaAhActiva()||!palabra)return;
+    Duelo.enviarProgreso({n,errores,puntos,estado,casillas:[...palabra.palabra].map(c=>adivinadas.has(c)?1:0)});
+  }
+  function vistaLigaAH(){
+    if(!raiz||!vistaAhActiva())return;
+    let panel=raiz.querySelector(".lg-ah-rival");
+    if(!panel){
+      raiz.classList.add("lg-ah-compartida");
+      panel=document.createElement("section");panel.className="lg-ah-rival";
+      panel.innerHTML='<b class="lg-oculto-titulo"></b><small class="lg-ah-ronda"></small><div class="lg-ah-muneco">'+miniSVG("#F5B301")+'</div><div class="lg-ah-casillas" aria-hidden="true"></div><small class="lg-oculto-estado" role="status"></small>';
+      panel.setAttribute("aria-label",gyaT("Ahorcado del rival, letras ocultas","Opponent hangman, hidden letters"));
+      panel.querySelector("b").textContent=String(nombreRival()).slice(0,40);
+      raiz.querySelector(".ah-top").appendChild(panel);
+    }
+    const r=ligaAhRival;
+    panel.querySelector(".lg-ah-ronda").textContent=r?gyaT("Palabra ","Word ")+r.n+"/"+AHORCADO_CONFIG.palabras+" · "+r.puntos+" pts":gyaT("Esperando…","Waiting…");
+    panel.querySelectorAll(".lg-ah-muneco g>*").forEach((e,i)=>e.classList.toggle("on",i<(r?.errores||0)));
+    panel.classList.toggle("perdida",r?.estado==="perdida");
+    const casillas=panel.querySelector(".lg-ah-casillas"),frag=document.createDocumentFragment();
+    for(const bit of r?.casillas||[]){const c=document.createElement("span");c.className="lg-ah-celda"+(bit?" ok":"");frag.appendChild(c);}
+    casillas.replaceChildren(frag);
+    const aciertos=r?.casillas.reduce((a,b)=>a+b,0)||0;
+    panel.querySelector(".lg-oculto-estado").textContent=!r?gyaT("Letras ocultas","Hidden letters"):r.estado==="ganada"?gyaT("¡Palabra descubierta!","Word found!"):r.estado==="perdida"?gyaT("Palabra perdida","Word lost"):gyaT(aciertos+"/"+r.casillas.length+" · "+r.errores+"/6 errores",aciertos+"/"+r.casillas.length+" · "+r.errores+"/6 misses");
+  }
   function dibujarPalabra(revelar){
     $("#ahPalabra").innerHTML=palabra.palabra.split("").map(c=>{
       const vista=adivinadas.has(c);
@@ -140,7 +180,7 @@ const AhorcadoRioplatense=(()=>{
       {const t=$("#ahCatTitulo");if(t)t.innerHTML=`${icoTema(cat)}<span>${detalleCat}</span>`;}
       const rz=raiz;rz.classList.add("ah-parada");
       const seguir=()=>{if(raiz!==rz)return;rz.classList.remove("ah-girando","ah-parada");rz.classList.add("ah-jugando");
-        dibujarPalabra(false);fase="jugando";
+        dibujarPalabra(false);fase="jugando";if(vistaAhActiva()){vistaLigaAH();progresoLigaAH();}
         if(turnos){avisoTurno();pintarMinis();const cola=colaRemota;colaRemota=[];cola.forEach(letraRemota);}};
       setTimeout(seguir,matchMedia("(prefers-reduced-motion: reduce)").matches?0:1000);
     });
@@ -181,6 +221,7 @@ const AhorcadoRioplatense=(()=>{
       if(b)b.className="ok";sonido(true);dibujarPalabra(false);
       if(palabra.palabra.split("").every(c=>adivinadas.has(c)))terminarPalabra(true,quien);
     }else{if(b)b.className="no";sonido(false);marcarError();}
+    if(fase==="jugando")progresoLigaAH();
     avisoTurno();
   }
   // Letra jugada por el rival: se aplican, en orden, las que falten.
@@ -214,7 +255,7 @@ const AhorcadoRioplatense=(()=>{
       f.textContent=(enIdioma()?"It was ":"Era ")+palabra.palabra;f.style.color="#FF9DA7";
     }
     hud();
-    if(duelo)Duelo.enviarProgreso({puntos,n});
+    if(duelo){if(vistaAhActiva())progresoLigaAH(gano?"ganada":"perdida");else Duelo.enviarProgreso({puntos,n});}
     if(n<AHORCADO_CONFIG.palabras)setTimeout(()=>{$("#ahSiguiente").hidden=false;},AHORCADO_CONFIG.pausaMs);
     else setTimeout(terminar,1200);
   }
@@ -226,11 +267,15 @@ const AhorcadoRioplatense=(()=>{
     const etiqueta=gyaEn()?(modo==="turnos"?"Hangman (turn by turn)":"Hangman (race)"):(modo==="turnos"?"Ahorcado Rioplatense (por turnos)":"Ahorcado Rioplatense (carrera)");
     Duelo.mostrarLobby(etiqueta,"ahorcado",{detalle:EXPLICA[modo==="turnos"?"turnos":"carrera"],onListo:(soyHost)=>{
       duelo=true;yo=soyHost?"host":"guest";ptsRival=0;colaRemota=[];Duelo.mostrarBadge();Duelo.actualizarBadge("0");
-      Duelo.onProgresoRival(p=>{if(turnos)letraRemota(p);else Duelo.actualizarBadge(String(p.puntos));});
+      Duelo.onProgresoRival(p=>{if(turnos){letraRemota(p);return;}if(!vistaAhActiva()){Duelo.actualizarBadge(String(p?.puntos??0));return;}
+        const r=estadoLigaAH(p);if(!r)return;const ant=ligaAhRival;
+        if(ant&&(r.n<ant.n||r.n===ant.n&&(ant.estado!=="jugando"||r.errores<ant.errores||r.casillas.length!==ant.casillas.length||ant.casillas.some((b,i)=>b===1&&r.casillas[i]!==1))))return;
+        ligaAhRival=r;Duelo.actualizarBadge(String(r.puntos));vistaLigaAH();
+      });
       const arrancar=(lista,m)=>{
-        turnos=m==="turnos";erroresDuo={host:0,guest:0};ganadas={host:0,guest:0};
+        limpiarVistaLigaAH();turnos=m==="turnos";erroresDuo={host:0,guest:0};ganadas={host:0,guest:0};
         $("#ahDuo").hidden=!turnos;$("#ahFigura").style.display=turnos?"none":"";if(turnos)Duelo.actualizarBadge("🏆 0");
-        palabrasDuelo=lista;n=0;puntos=0;ptsRival=0;usadas=[];fase="girando";$("#ahPanel").hidden=true;siguientePalabra();};
+        palabrasDuelo=lista;n=0;puntos=0;ptsRival=0;usadas=[];fase="girando";$("#ahPanel").hidden=true;vistaLigaAH();siguientePalabra();};
       if(soyHost){
         const lista=[];for(let i=0;i<AHORCADO_CONFIG.palabras;i++)lista.push(elegirPalabra(lista));
         const m=modo==="turnos"?"turnos":"carrera";Duelo.enviarRonda({palabras:lista,modo:m});arrancar(lista,m);
@@ -301,6 +346,7 @@ const AhorcadoRioplatense=(()=>{
       [["Jugar",iniciar],...OPCIONES_AMIGO],"personaje");
   }
   function salir(){
+    limpiarVistaLigaAH();
     removeEventListener("resize",posicionarRueda);
     document.removeEventListener("visibilitychange",visibilidad);detenerMusicaJuego();
     if(typeof Duelo!=="undefined")Duelo.salir();

@@ -644,7 +644,49 @@ const PalabraSecreta=(()=>{
   const filasColores=()=>partida.intentos.map(x=>x.colores.map(c=>c[0]).join(""));
   const filaOk=f=>typeof f==="string"&&/^[epa]{4,7}$/.test(f);
   const miniFila=f=>'<i class="ps-mini">'+[...f].map(c=>'<i class="ps-m-'+c+'"></i>').join("")+'</i>';
+  /* Liga 1 vs 1: duplicar sólo la geometría y los colores, nunca las letras,
+     las palabras escritas ni el teclado del rival. Los mensajes ya existentes
+     llevan únicamente los estados e/p/a de cada casilla confirmada. */
+  let ligaPsRival=null;
+  function limpiarVistaLigaPS(){
+    const wrap=raiz?.querySelector(".lg-ps-compartida"),propio=raiz?.querySelector("#psTablero");
+    if(wrap&&propio){wrap.before(propio);wrap.remove();}
+    ligaPsRival=null;
+  }
+  function vistaLigaPS(){
+    if(!raiz||!duelo||!Duelo.esLigaReal?.())return;
+    const propio=raiz.querySelector("#psTablero");if(!propio)return;
+    let wrap=raiz.querySelector(".lg-ps-compartida");
+    if(!wrap){
+      wrap=document.createElement("div");wrap.className="lg-ps-compartida";
+      wrap.innerHTML='<section class="lg-ps-propio"><b class="lg-oculto-titulo"></b></section><section class="lg-ps-rival"><b class="lg-oculto-titulo"></b><div class="lg-ps-cuadricula" aria-hidden="true"></div><small class="lg-oculto-estado" role="status"></small></section>';
+      propio.before(wrap);wrap.firstElementChild.appendChild(propio);
+      wrap.firstElementChild.querySelector("b").textContent=gyaT("Vos","You");
+      const rival=wrap.querySelector(".lg-ps-rival");
+      rival.querySelector("b").textContent=String(Duelo.rivalActual()?.nombre||gyaT("Rival","Opponent")).slice(0,40);
+      rival.setAttribute("aria-label",gyaT("Tablero del rival, letras ocultas","Opponent board, hidden letters"));
+    }
+    const rival=wrap.querySelector(".lg-ps-rival"),grid=rival.querySelector(".lg-ps-cuadricula");
+    const filas=ligaPsRival?.filas||[],n=ligaPsRival?.n||0;
+    const frag=document.createDocumentFragment(),color={e:"exacta",p:"presente",a:"ausente"};
+    for(let j=0;j<6;j++){const row=document.createElement("div");row.className="lg-ps-fila";for(let i=0;i<5;i++){
+      const celda=document.createElement("span");celda.className="ps-celda"+(filas[j]?.[i]?" "+color[filas[j][i]]:"");row.appendChild(celda);
+    }frag.appendChild(row);}
+    grid.replaceChildren(frag);
+    const estado=ligaPsRival?.gano?gyaT("¡Encontró la palabra!","Word found!"):n===6?gyaT("Sin intentos","Out of tries"):gyaT(n+"/6 intentos",n+"/6 tries");
+    rival.querySelector("small").textContent=estado;
+  }
+  function estadoLigaPS(p){
+    const n=Number(p?.n);if(!Number.isInteger(n)||n<0||n>6)return null;
+    const fs=Array.isArray(p.filas)?p.filas.slice(0,6):[];
+    if(fs.length!==n||fs.some(f=>typeof f!=="string"||!/^[epa]{5}$/.test(f)))return null;
+    return {n,gano:p.gano===true&&n>0&&fs[n-1]==="eeeee",filas:fs};
+  }
   function badgeRival(p){
+    if(Duelo.esLigaReal?.()){
+      const estado=estadoLigaPS(p);if(!estado||estado.n<(ligaPsRival?.n||0))return;
+      ligaPsRival=estado;Duelo.actualizarBadge((estado.gano?"✓ ":"")+estado.n+"/6");vistaLigaPS();return;
+    }
     Duelo.actualizarBadge((p.gano?"✓ ":"")+(Number(p.n)||0)+"/6");
     const b=document.getElementById("dlBadgeValor"),fs=Array.isArray(p.filas)?p.filas.filter(filaOk):[];
     if(b&&fs.length)b.insertAdjacentHTML("beforeend",miniFila(fs[fs.length-1]));
@@ -660,14 +702,14 @@ const PalabraSecreta=(()=>{
     Duelo.enviarProgreso({n:partida.intentos.length,gano:partida.gano,filas:filasColores()});
     if(partida.terminada){
       Duelo.enviarFinal({valor:ptsDuelo(),n:partida.intentos.length,filas:filasColores()});
-      setTimeout(()=>Duelo.mostrarResultado({valor:ptsDuelo()},{etiqueta:gyaT("puntos: 7 − intentos (0 si no la encontrás)","points: 7 − tries (0 if you don't find it)"),extra:tablerosDuelo,onVolver:()=>{duelo=false;if(raiz){iniciarNivel();tablero();mensaje("");}}}),900);
+      setTimeout(()=>Duelo.mostrarResultado({valor:ptsDuelo()},{etiqueta:gyaT("puntos: 7 − intentos (0 si no la encontrás)","points: 7 − tries (0 if you don't find it)"),extra:tablerosDuelo,onVolver:()=>{duelo=false;if(raiz){limpiarVistaLigaPS();iniciarNivel();tablero();mensaje("");}}}),900);
     }
   }
   function iniciarDuelo(){
     if(colaborativo||colaborativoLobby)return;especial=null;
     if(typeof Duelo==="undefined")return;
     Duelo.mostrarLobby(gyaT("Palabra Secreta","Secret Word"),"palabra",{detalle:gyaT("Los dos adivinan la <b>misma palabra</b>, cada uno en su tablero. Gana el que la descubre en <b>menos intentos</b>.","You both guess the <b>same word</b>, each on your own board. Whoever finds it in <b>fewer tries</b> wins."),onListo:soyHost=>{
-      const arrancar=w=>{duelo=true;partida=nueva(w);borrador="";cursor=null;Duelo.mostrarBadge();Duelo.actualizarBadge("0/6");if(raiz){raiz.querySelector("#psAyudaPanel").hidden=true;tablero();mensaje("👥 Duelo: misma palabra para los dos.");}};
+      const arrancar=w=>{if(!raiz)return;limpiarVistaLigaPS();duelo=true;partida=nueva(w);borrador="";cursor=null;Duelo.mostrarBadge();Duelo.actualizarBadge("0/6");raiz.querySelector("#psAyudaPanel").hidden=true;tablero();vistaLigaPS();mensaje(gyaT("👥 Duelo: misma palabra para los dos.","👥 Duel: same word for both players."));};
       Duelo.onProgresoRival(p=>{if(p&&typeof p==="object")badgeRival(p);});
       if(soyHost){const w=elegirPalabra();Duelo.enviarRonda({palabra:w});arrancar(w);}
       else Duelo.onRondaRecibida(d=>{if(typeof d.palabra==="string"&&d.palabra.length===5)arrancar(d.palabra.toUpperCase());});
@@ -698,7 +740,7 @@ const PalabraSecreta=(()=>{
       },350);
     }catch(e){}
   }
-  function salir(){const avisar=!!(raiz&&partida&&!duelo&&!colaborativo&&!especial);especial=null;clearInterval(relojInt);relojInt=null;detenerEquipo();pararMicrofono();token++;animando=false;if((duelo||colaborativoLobby)&&typeof Duelo!=="undefined")Duelo.salir();duelo=false;colaborativoLobby=false;document.removeEventListener("visibilitychange",alVisibilidad);window.removeEventListener("resize",revisarHorizontal);detenerMusicaJuego();raiz=null;partida=null;borrador="";cursor=null;if(avisar)avisoSalida();}
+  function salir(){limpiarVistaLigaPS();const avisar=!!(raiz&&partida&&!duelo&&!colaborativo&&!especial);especial=null;clearInterval(relojInt);relojInt=null;detenerEquipo();pararMicrofono();token++;animando=false;if((duelo||colaborativoLobby)&&typeof Duelo!=="undefined")Duelo.salir();duelo=false;colaborativoLobby=false;document.removeEventListener("visibilitychange",alVisibilidad);window.removeEventListener("resize",revisarHorizontal);detenerMusicaJuego();raiz=null;partida=null;borrador="";cursor=null;if(avisar)avisoSalida();}
   /* Doña Rosa (rosa.js): el que viene del anuncio y la sacó arranca en el nivel 2 si todavía no jugó acá. */
   function empezarEnNivel(n){if(datos.nivel>=n||datos.jugadas)return false;datos.nivel=n;datos.partidaNivel=null;datos.ganadas=Math.max(1,datos.ganadas);datos.jugadas=Math.max(1,datos.jugadas);datos.racha=Math.max(1,datos.racha);datos.mejorRacha=Math.max(1,datos.mejorRacha);guardar();return true;}
   return{duelo:iniciarDuelo,abrir,salir,tecla,indiceDia,palabraDia,evaluar,rachaActual,empezarEnNivel,nivelActual:()=>datos.nivel,estadisticasGuardadas:()=>({...datos}),textoCompartir};

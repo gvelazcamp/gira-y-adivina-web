@@ -1515,3 +1515,37 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
   .ah-game.ah-girando .ah-cat .ah-ico-tema{display:block;margin:0 auto 2px;width:28px;height:28px}
   .ah-game.ah-girando .ah-cat .ah-ico-emoji{font-size:24px;width:auto;height:auto}
 }
+
+/* Liga competitiva: tablero privado propio + réplica censurada del rival.
+   Se aplica únicamente al entrar en la carrera de Liga de estos dos juegos. */
+.lg-oculto-titulo{display:block;color:#F5B301;font-weight:900;font-size:clamp(.7rem,3vw,.96rem);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.lg-oculto-estado{display:block;color:#D7C8E5;font-weight:800;font-size:clamp(.58rem,2.5vw,.75rem);line-height:1.2;text-align:center;min-height:1.2em}
+.ps-game .lg-ps-compartida{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;width:min(100%,390px);margin:0 auto;align-items:start}
+.ps-game .lg-ps-compartida>section{min-width:0;box-sizing:border-box;border:1px solid #FFFFFF24;border-radius:12px;background:#29193D77;padding:5px;display:grid;gap:4px;align-content:start}
+.ps-game .lg-ps-compartida .lg-ps-rival{border-color:#37D6C066;background:#17383144}
+.ps-game .lg-ps-compartida #psTablero,.ps-game .lg-ps-cuadricula{display:grid;gap:3px;width:100%;max-width:none!important;margin:0}
+.ps-game .lg-ps-compartida .ps-fila,.ps-game .lg-ps-fila{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.ps-game .lg-ps-compartida .ps-celda{min-width:0;font-size:clamp(.7rem,4vw,1.2rem);border-radius:5px}
+.ps-game .lg-ps-cuadricula .ps-celda{pointer-events:none;user-select:none}
+.ah-game.lg-ah-compartida .ah-top{gap:8px;align-items:center}
+.ah-game.lg-ah-compartida .ah-top>.ah-figura{flex:0 1 47%;width:min(42vw,28svh,190px);min-width:0}
+.ah-game .lg-ah-rival{flex:0 1 48%;min-width:0;max-width:220px;box-sizing:border-box;padding:5px 7px;display:grid;gap:4px;background:#17383144;border:1px solid #37D6C066;border-radius:12px;text-align:center}
+.ah-game .lg-ah-ronda{color:#D7C8E5;font-size:clamp(.58rem,2.4vw,.76rem);font-weight:800;line-height:1.1}
+.ah-game .lg-ah-muneco{width:min(19vw,10svh,78px);margin:0 auto}
+.ah-game .lg-ah-muneco svg{display:block;width:100%;height:auto}
+.ah-game .lg-ah-muneco g>*{opacity:0;transition:opacity .2s}
+.ah-game .lg-ah-muneco g>.on{opacity:1}
+.ah-game .lg-ah-rival.perdida .lg-ah-muneco g{stroke:#FF7E8B}
+.ah-game .lg-ah-casillas{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:15px}
+.ah-game .lg-ah-celda{display:block;width:clamp(10px,3vw,19px);aspect-ratio:1;border-radius:4px;border:1px solid #725987;background:#29193D}
+.ah-game .lg-ah-celda.ok{background:#37D6C0;border-color:#37D6C0;box-shadow:0 0 5px #37D6C044}
+.ah-game.ah-girando .lg-ah-rival{display:none}
+@media(orientation:landscape) and (max-height:650px){
+ .ps-game .lg-ps-compartida{width:min(100%,82dvh)}
+ .ps-game .lg-ps-compartida .ps-celda{font-size:clamp(.65rem,3.4dvh,1rem)}
+ .ps-game .lg-ps-compartida>section{padding:3px;gap:3px}
+ .ah-game.lg-ah-compartida .ah-top{flex-wrap:wrap}
+ .ah-game.lg-ah-compartida .ah-top>.ah-figura{width:min(25dvh,105px)}
+ .ah-game .lg-ah-rival{padding:4px;min-width:90px;gap:3px}
+ .ah-game .lg-ah-muneco{width:min(18dvh,66px)}
+}
