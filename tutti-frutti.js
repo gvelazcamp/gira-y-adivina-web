@@ -102,7 +102,7 @@ const TuttiFrutti=(()=>{
          pantalla completa se pide al cerrarlo: así el aviso de Chrome
          ("Para salir de la pantalla completa…") no tapa el botón ¡A jugar!. */
       if(bienvPendiente){bienvPendiente=false;bienv.hidden=false;}else PantallaFija.entrar({completa:false}); }
-    q("tfCrear").onclick=crearSala;
+    q("tfCrear").onclick=()=>crearSala();
     q("tfBots").onclick=elegirModoOnline;
     q("tfUnirse").onclick=()=>{const c=(q("tfCodigo").value||"").toUpperCase().trim();if(/^[A-HJ-NP-Z2-9]{4}$/.test(c))unirse(c);else estado("Escribí el código de 4 letras que te pasaron.");};
   }
