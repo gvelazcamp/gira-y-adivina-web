@@ -270,24 +270,48 @@
     },probar?300:1000);
     function mostrarRegreso(){
       const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
-      const pendiente=typeof pdEstadoHoy==="function"&&["pendiente","pospuesto"].includes(pdEstadoHoy());
-      const c=document.createElement("div");c.id="popTeleNov";
-      c.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px";
-      c.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${tr("Bienvenida","Welcome back")}" style="position:relative;width:min(380px,100%);max-height:95dvh;overflow:auto;background:linear-gradient(#30204d,#160b24);border:2px solid #F5B30188;border-radius:24px;padding:23px 18px 16px;text-align:center;color:#fff;box-shadow:0 18px 50px #000c">
-        <button type="button" data-cerrar aria-label="${tr("Cerrar","Close")}" style="position:absolute;right:8px;top:8px;width:34px;height:34px;border:0;border-radius:50%;background:#0006;color:#fff">✕</button>
-        <img src="assets/logo.webp" alt="Girá y Adiviná" style="width:min(160px,48%);max-height:72px;object-fit:contain;margin-bottom:9px">
-        <h2 style="color:#F5B301;font-size:1.4rem;margin:5px 0 10px">${tr("¡Qué bueno tenerte de vuelta!","Great to have you back!")}</h2>
-        <strong style="display:block;font-size:1.1rem;margin-bottom:8px">${tr("Continuá tu racha en Girá y Adiviná","Keep your streak going in Girá y Adiviná")}</strong>
-        <p style="color:#e4d8eb;margin:0 0 12px">${tr("Tu próxima partida te está esperando.","Your next game is waiting for you.")}</p>
-        ${pendiente?`<div style="border:1px solid #f5b30155;background:#f5b30114;border-radius:14px;padding:10px;margin-bottom:12px;color:#ffe08a">🪙 ${tr("¡Canjeá tus monedas de la Partida Diaria!","Claim your Daily Game coins!")}</div>`:""}
-        <button type="button" data-jugar style="display:block;width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(#ff3d96,#e5197c);color:white;font-size:1rem;font-weight:800;box-shadow:0 4px 0 #8a0f4b">${pendiente?tr("Jugar Partida Diaria","Play Daily Game"):tr("Seguir jugando","Keep playing")}</button>
-        <button type="button" data-no style="margin-top:10px;border:0;background:none;color:#cbbfd8;padding:8px">${tr("Ahora no","Not now")}</button>
+      let ultimo="";try{const raw=JSON.parse(localStorage.getItem("gya_ultimo_juego")||"null");ultimo=typeof raw==="string"?raw:raw?.n||"";}catch(e){}
+      const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const key=norm(ultimo);
+      const ext=(window.EXTENSIONES||[]).find(x=>(norm(x.nombre)===key||norm(x.id)===key)&&x.estado==="disponible"&&(typeof extensionVisible!=="function"?!x.soloGonzalo&&!x.soloUsuarios:extensionVisible(x)));
+      const principal=key===norm("Girá y Adiviná")?"bBot":key===norm("Girá y Adiviná con amigos")?"bJugarOnline":key===norm("Sala TV")?"bTV":"";
+      const nombre=ext?(typeof gyaTraducir==="function"?gyaTraducir(ext.nombre):ext.nombre):principal?ultimo:"";
+      const arte=ext?.icono||(principal==="bTV"?"assets/social/tv-familia-icono.webp":principal==="bJugarOnline"?"assets/social/amigos-icono.webp":"assets/logo-inicio.webp");
+      const c=document.createElement("div");c.id="popTeleNov";c.className="gya-regreso";
+      const st=document.createElement("style");st.textContent=`
+#popTeleNov.gya-regreso{position:fixed;inset:0;z-index:99999;background:#10051bce;display:grid;place-items:center;padding:12px;box-sizing:border-box}
+#popTeleNov.gya-regreso .gr-card{position:relative;isolation:isolate;box-sizing:border-box;width:min(390px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:2px solid #a765e8;border-radius:26px;background:radial-gradient(ellipse at 50% 32%,#643393 0%,#2d174c 44%,#170e2c 86%);box-shadow:0 0 32px #a246d34d,inset 0 0 0 3px #fff1,0 18px 50px #000b;padding:16px 18px 12px;text-align:center;color:white}
+#popTeleNov.gya-regreso .gr-close{position:absolute;z-index:2;right:9px;top:9px;border:1px solid #c89aff66;background:#200d40aa;color:white;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+#popTeleNov.gya-regreso .gr-title{font-size:clamp(21px,6vw,29px)!important;line-height:1.08;font-weight:950;margin:8px 12px 0!important;color:#ffdc64;letter-spacing:-.5px;text-shadow:0 3px #743718,0 0 16px #f6ad4166}
+#popTeleNov.gya-regreso .gr-art{height:clamp(126px,26dvh,205px);position:relative;display:grid;place-items:center;margin:4px auto 0;max-width:330px}
+#popTeleNov.gya-regreso .gr-glow{position:absolute;inset:5% 10%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#f8baff20 0deg 10deg,transparent 10deg 25deg);mask-image:radial-gradient(ellipse,#000,transparent 72%)}
+#popTeleNov.gya-regreso .gr-game{position:relative;width:52%;height:82%;object-fit:contain;z-index:1;filter:drop-shadow(0 8px 8px #10041b) drop-shadow(0 0 14px #d2a4ff66)}
+#popTeleNov.gya-regreso .gr-trophy,#popTeleNov.gya-regreso .gr-coins{position:absolute;bottom:5%;width:25%;height:49%;object-fit:contain;filter:drop-shadow(0 6px 5px #120821);z-index:2}
+#popTeleNov.gya-regreso .gr-trophy{left:2%;transform:rotate(-10deg)}#popTeleNov.gya-regreso .gr-coins{right:2%;transform:rotate(9deg)}
+#popTeleNov.gya-regreso .gr-star{position:absolute;color:#ffd952;font-size:25px;text-shadow:0 0 14px #ffb928;line-height:1}#popTeleNov.gya-regreso .gr-s1{left:12%;top:10%}#popTeleNov.gya-regreso .gr-s2{right:12%;top:6%}#popTeleNov.gya-regreso .gr-s3{right:28%;top:0%;font-size:15px}
+#popTeleNov.gya-regreso .gr-streak{font-size:clamp(15px,4.5vw,19px);font-weight:800;margin:3px 0 2px;color:#e5d0ff}
+#popTeleNov.gya-regreso .gr-name{font-size:clamp(22px,6vw,30px);font-weight:950;color:#ffdf70;line-height:1.12;margin:0 0 10px;text-shadow:0 2px #6e3113}
+#popTeleNov.gya-regreso .gr-copy{font-size:.96rem!important;color:#f3e9ff;margin:0 0 16px!important;line-height:1.25}
+#popTeleNov.gya-regreso .gr-play{display:block;width:100%;border:1px solid #ff87cc;border-radius:16px;background:linear-gradient(#ff4ea7,#df127a);box-shadow:0 5px 0 #7e1256,0 0 18px #fa329744;padding:14px 10px;color:#fff;font-size:1.04rem;font-weight:900;cursor:pointer}
+#popTeleNov.gya-regreso .gr-no{border:0;background:transparent;color:#cebbdf;font-size:.92rem;margin:13px 0 0;padding:4px 14px;cursor:pointer}
+@media(max-height:480px){#popTeleNov.gya-regreso .gr-art{height:105px}#popTeleNov.gya-regreso .gr-card{padding:10px 14px}#popTeleNov.gya-regreso .gr-title{font-size:20px!important}#popTeleNov.gya-regreso .gr-copy{margin-bottom:8px!important}#popTeleNov.gya-regreso .gr-play{padding:8px}}
+`;
+      c.innerHTML=`<div class="gr-card" role="dialog" aria-modal="true" aria-labelledby="gr-titulo">
+        <button type="button" class="gr-close" data-cerrar aria-label="${tr("Cerrar","Close")}">✕</button>
+        <h2 id="gr-titulo" class="gr-title">${tr("¡Qué bueno tenerte de vuelta!","Great to have you back!")}</h2>
+        <div class="gr-art" aria-hidden="true"><div class="gr-glow"></div><span class="gr-star gr-s1">✦</span><span class="gr-star gr-s2">✧</span><span class="gr-star gr-s3">✦</span>
+          <img class="gr-game" alt=""><img class="gr-trophy" src="assets/quien-soy/trofeo.webp" alt=""><img class="gr-coins" src="assets/mini/shop/monedas-3.webp" alt=""></div>
+        <div class="gr-streak">${nombre?tr("Continuá tu racha en","Keep your streak going in"):tr("Continuá tu racha","Keep your streak going")}</div>
+        <div class="gr-name"></div><p class="gr-copy">${tr("Tu próxima partida te está esperando.","Your next game is waiting for you.")}</p>
+        <button type="button" class="gr-play" data-jugar></button><button type="button" class="gr-no" data-no>${tr("Ahora no","Not now")}</button>
       </div>`;
-      const cerrar=()=>c.remove();
-      c.querySelector("[data-cerrar]").onclick=cerrar;c.querySelector("[data-no]").onclick=cerrar;
-      c.onclick=e=>{if(e.target===c)cerrar();};
-      c.querySelector("[data-jugar]").onclick=()=>{cerrar();if(pendiente&&typeof pdEstadoHoy==="function"&&["pendiente","pospuesto"].includes(pdEstadoHoy())&&typeof iniciarPartidaDiaria==="function")iniciarPartidaDiaria();};
-      document.body.appendChild(c);
+      c.querySelector(".gr-game").src=arte;
+      c.querySelector(".gr-name").textContent=nombre||"Girá y Adiviná";
+      c.querySelector("[data-jugar]").textContent=nombre?tr("▶ Jugar "+nombre,"▶ Play "+nombre):tr("▶ Elegir un juego","▶ Pick a game");
+      const cerrar=()=>{c.remove();st.remove();};
+      c.querySelector("[data-cerrar]").onclick=cerrar;c.querySelector("[data-no]").onclick=cerrar;c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector("[data-jugar]").onclick=()=>{cerrar();if(ext&&window.Extensiones)window.Extensiones.abrirJuego(ext.id);else if(principal)document.getElementById(principal)?.click();else window.Extensiones?.abrirLobby();};
+      document.head.appendChild(st);document.body.appendChild(c);
     }
     function mostrar(){
       const c=document.createElement("div");c.id="popTeleNov";
