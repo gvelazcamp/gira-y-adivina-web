@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **07/12/2026 — El inicio del celu termina en la fila Ruleta/Ranking/Objetivos/Logros.** Se ocultan el lema «Cultura. Amigos…» y la ola de abajo en vertical; #setup sin margen inferior; separaciones con clamp(dvh) para que se achiquen solas. Sin deslizar en pantallas de 800px o más (en 740px sobran ~24px). No se tocó overflow/scroll.
+
 - **07/12/2026 — «Probá otro» cada 2 partidas (extensiones.js v156).** Gonzalo lo quiere así: sale en la 2ª, 4ª, 6ª… partida terminada del mismo juego, sin tope por día (sigue esperando a que no haya otro cartel abierto).
 
 - **07/12/2026 — «Probá otro» en Extensiones (extensiones.js v155).** Tras la 2ª partida terminada del mismo juego (se engancha a GYAAds.complete; en el navegador se deja un GYAAds vacío para contar), aparece abajo «¿Te gusta X? Probá Y» con «▶ Jugar Y» / «Seguir con X». Parejas en `PARECIDO` (Palabra Secreta↔Tutti Frutti, Rosco↔Silabario, Sopa↔Crucigrama, 100 Rioplatenses↔Ahora Caigo, Mímica↔¿Quién soy?, Impostor↔Bomba, etc.). Una vez por juego por día, máx. 2 por día, espera a que no haya otro cartel abierto.

@@ -245,20 +245,22 @@ html{background:#160B24}
 <link rel="preload" as="style" href="sala-tv.css?v=2" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="sala-tv.css?v=2"></noscript>
 <style>/* 07/12/2026 (Gonzalo): en el celu, la fila de Ruleta / Ranking / Objetivos / Logros entra en la primera pantalla sin bajar. Solo achica tamaños. */
 @media (max-width:520px) and (orientation:portrait){
-#setup .menu-grid{gap:16px;margin:16px 0 4px}
-#setup .menu-card{padding:13px 10px;min-height:0}
+#setup .menu-grid{gap:clamp(8px,2dvh,16px);margin:clamp(6px,2dvh,16px) 0 4px}
+#setup .menu-card{padding:clamp(7px,1.6dvh,13px) 10px;min-height:0}
 #setup .menu-card .mc-ico{width:40px;height:40px}
 #setup .menu-card .mc-tit{font-size:1.02rem;line-height:1.1}
 #setup .menu-card .mc-sub{font-size:.74rem;line-height:1.15}
-#setup #bBot{padding-top:12px;padding-bottom:12px;min-height:0}
-#setup #bExtensiones{padding-top:10px;padding-bottom:10px;min-height:0;margin-top:18px}
+#setup #bBot{padding-top:clamp(7px,1.5dvh,12px);padding-bottom:clamp(7px,1.5dvh,12px);min-height:0}
+#setup #bExtensiones{padding-top:clamp(6px,1.2dvh,10px);padding-bottom:clamp(6px,1.2dvh,10px);min-height:0;margin-top:clamp(8px,2.2dvh,18px)}
 #setup #bExtensiones .cta-play{width:44px;height:44px;font-size:1.3rem}
-#setup .mini-tit-fila{margin:18px 0 8px}
+#setup .mini-tit-fila{margin:clamp(6px,2.2dvh,18px) 0 clamp(3px,1dvh,8px)}
 #setup .mini-tit-fila img{height:19px}
-#setup #rondas{margin-bottom:16px}
+#setup #rondas{margin-bottom:clamp(8px,2dvh,16px)}
 #setup .mini-card{padding-top:8px;padding-bottom:7px}
 #setup .menu-card .mc-flecha{display:none}
-#setup .deco-tagline{margin-top:34px}
+/* 07/12/2026 (Gonzalo): el inicio termina en la fila de Ruleta/Ranking/Objetivos/Logros. */
+#setup .deco-tagline,#setup .setup-ola{display:none}
+#setup{padding-bottom:12px!important;min-height:0!important;margin-bottom:0!important}
 #setup .menu-card{gap:8px}
 }
 </style>
