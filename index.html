@@ -860,12 +860,21 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .perfil-pais-btn{border:1px solid #FFFFFF22;background:#2A1A3C;color:var(--crema);border-radius:16px;padding:12px 8px;font-weight:900;box-shadow:0 4px 0 #150C1F}
 .perfil-pais-btn.elegido{background:var(--agua);color:var(--tinta);border-color:var(--agua);box-shadow:0 4px 0 #16796D}
 #perfilPaisesPiloto[hidden],#perfilMapaPiloto[hidden]{display:none!important}
-#perfilPaisesPiloto .paises-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#perfilPaisesPiloto .perfil-pais-btn{display:flex;align-items:center;flex-direction:column;gap:3px;font-size:.75rem;min-width:0;padding:7px 3px;overflow-wrap:anywhere}
-#perfilPaisesPiloto .perfil-pais-btn span{font-size:1.65rem;line-height:1.2}
-#perfilPaisesPiloto details{margin-top:7px;border:1px solid #ffffff22;border-radius:12px;padding:7px}
-#perfilPaisesPiloto summary{cursor:pointer;font-weight:700;padding:4px}
-#perfilPaisesPiloto input{width:100%;margin:10px 0;box-sizing:border-box;border-radius:12px;padding:9px;background:#2a1a3c;color:#f6efe2;border:1px solid #ffffff44}
+#perfilPaisesPiloto .paises-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#perfilPaisesPiloto .perfil-pais-btn{display:flex;align-items:center;justify-content:center;flex-direction:row;gap:5px;font-size:.72rem;line-height:1.15;min-width:0;min-height:34px;padding:4px 3px;border-radius:9px;box-shadow:none;overflow-wrap:anywhere}
+#perfilPaisesPiloto .perfil-pais-btn span{font-size:1.12rem;line-height:1;flex-shrink:0}
+#perfilPaisesPiloto details{margin-top:4px;border:1px solid #ffffff22;border-radius:9px;padding:4px}
+#perfilPaisesPiloto summary{cursor:pointer;font-weight:700;font-size:.82rem;padding:3px}
+#perfilPaisesPiloto input{width:100%;margin:6px 0 3px;box-sizing:border-box;border-radius:9px;padding:6px 8px;background:#2a1a3c;color:#f6efe2;border:1px solid #ffffff44}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])){margin:8px auto}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .pv-lema{margin:4px 4px 8px}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .pv-tele{margin:7px 0 2px}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .pv-empeza{margin:4px 0 0}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .pv-vitrina:not([hidden])~#perfilTitulo{margin:9px 0 7px!important}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .perfil-nombre-campo{margin:4px 0}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .perfil-pais{margin:7px 0 3px}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .perfil-pais-titulo{margin-bottom:4px}
+#pantPerfil:has(#perfilPaisesPiloto:not([hidden])) .perfil-traer{margin-top:7px;padding:7px;font-size:.8rem}
 #perfilMapaPiloto .mapas-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #perfilMapaPiloto .mapa-piloto{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;border:2px solid #ffffff33;background:#2a1a3c;color:#f6efe2;font-weight:900;cursor:pointer}
 #perfilMapaPiloto svg{height:70%;width:80%;max-height:180px}
