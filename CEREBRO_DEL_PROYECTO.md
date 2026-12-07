@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **07/12/2026 — Banderas de idioma en el inicio.** 🇪🇸 / 🇺🇸 a la derecha del nombre (`#idiomasChip`); la activa se resalta; tocar la otra llama a `gyaCambiarIdioma` (i18n.js: guarda gya_idioma y recarga).
+
 - **07/12/2026 — El inicio del celu termina en la fila Ruleta/Ranking/Objetivos/Logros.** Se ocultan el lema «Cultura. Amigos…» y la ola de abajo en vertical; #setup sin margen inferior; separaciones con clamp(dvh) para que se achiquen solas. Sin deslizar en pantallas de 800px o más (en 740px sobran ~24px). No se tocó overflow/scroll.
 
 - **07/12/2026 — «Probá otro» cada 2 partidas (extensiones.js v156).** Gonzalo lo quiere así: sale en la 2ª, 4ª, 6ª… partida terminada del mismo juego, sin tope por día (sigue esperando a que no haya otro cartel abierto).
