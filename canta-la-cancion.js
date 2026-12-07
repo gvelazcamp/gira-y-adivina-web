@@ -28,20 +28,20 @@ const CantaLaCancion=(()=>{
   const src=n=>"assets/canta/"+n+".webp";
   const img=(n,c)=>`<img class="${c}" src="${src(n)}" alt="" draggable="false">`;
   function abrir(contenedor){salir();cargar();raiz=document.createElement("section");raiz.className="kar";contenedor.appendChild(raiz);
-    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Canta la Canción",items:[["🎤","Sale una palabra: <b>cantá un pedacito</b> de una canción que la tenga."],["⏱️","Cantás hasta que termina el <b>tiempo</b> o tocás <b>Terminé</b>."],["👍","El <b>jurado</b> (los demás) vota si valió. Empate vale."],["🏆","Gana el que suma <b>más puntos</b>."]]});
+    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Canta la Canción",items:[["🎤",gyaT("Sale una palabra: <b>cantá un pedacito</b> de una canción que la tenga.","A word comes up: <b>sing a bit</b> of a song that has it.")],["⏱️",gyaT("Cantás hasta que termina el <b>tiempo</b> o tocás <b>Terminé</b>.","You sing until <b>time</b> runs out or you tap <b>Done</b>.")],["👍",gyaT("El <b>jurado</b> (los demás) vota si valió. Empate vale.","The <b>jury</b> (everyone else) votes on whether it counts. A tie counts.")],["🏆",gyaT("Gana el que suma <b>más puntos</b>.","Whoever scores the <b>most points</b> wins.")]]});
     ["micro","fondo","jurado","arriba","abajo","parlante","vale","novale","trofeo","crono"].forEach(n=>{const i=new Image();i.src=src(n);});
     configurar();}
   function configurar(){
     parar();PantallaFija.desactivar();
     raiz.innerHTML=`<div class="mg-panel imp-panel kar-panel">${img("como","kar-como")}
-      <p>Sale una palabra y tenés que <b>cantar un pedacito de una canción</b> que la tenga. Cuando termina el tiempo, <b>el jurado</b> (los demás) vota si valió.${GRABA?" Se graba lo que cantás para que el jurado lo escuche de nuevo.":""}</p>
-      <div class="qs-sub">👥 Jugadores</div><div id="ctaJug"></div>
-      <div class="qs-sub">${img("crono","kar-ico")} Tiempo para cantar</div>
+      <p>${gyaT("Sale una palabra y tenés que <b>cantar un pedacito de una canción</b> que la tenga. Cuando termina el tiempo, <b>el jurado</b> (los demás) vota si valió.","A word comes up and you have to <b>sing a bit of a song</b> that has it. When time is up, <b>the jury</b> (everyone else) votes on whether it counts.")}${GRABA?gyaT(" Se graba lo que cantás para que el jurado lo escuche de nuevo."," What you sing is recorded so the jury can listen again."):""}</p>
+      <div class="qs-sub">👥 ${gyaT("Jugadores","Players")}</div><div id="ctaJug"></div>
+      <div class="qs-sub">${img("crono","kar-ico")} ${gyaT("Tiempo para cantar","Time to sing")}</div>
       <div class="qns-rangos" id="ctaT">${TIEMPOS.map(t=>`<button type="button" data-v="${t}">${t} s</button>`).join("")}</div>
-      <div class="qs-sub">🔁 Vueltas</div>
-      <div class="qns-rangos" id="ctaV">${VUELTAS.map(t=>`<button type="button" data-v="${t}">${t} vueltas</button>`).join("")}</div>
-      <button type="button" class="mg-principal" id="ctaEmpezar">🎤 Empezar</button>
-      <button type="button" id="ctaWpp">💬 Invitar por WhatsApp</button></div>`;
+      <div class="qs-sub">🔁 ${gyaT("Vueltas","Rounds")}</div>
+      <div class="qns-rangos" id="ctaV">${VUELTAS.map(t=>`<button type="button" data-v="${t}">${t} ${gyaT("vueltas","rounds")}</button>`).join("")}</div>
+      <button type="button" class="mg-principal" id="ctaEmpezar">🎤 ${gyaT("Empezar","Start")}</button>
+      <button type="button" id="ctaWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button></div>`;
     PantallaFija.editorJugadores(q("ctaJug"),est,{min:2,max:12,alCambiar:guardar});
     const pintar=()=>{
       raiz.querySelectorAll("#ctaT button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.v)===tiempo));
@@ -58,16 +58,16 @@ const CantaLaCancion=(()=>{
     pts=Array(est.cant).fill(0);turno=0;jugados=0;
     PantallaFija.activar();previa();
   }
-  function pantalla(html,clase=""){raiz.innerHTML=`<div class="qns-pantalla kar-escena ${clase}"><button type="button" class="pf-salir" id="ctaSalir">✕ Salir</button>${html}</div>`;PantallaFija.confirmar(q("ctaSalir"),configurar);}
+  function pantalla(html,clase=""){raiz.innerHTML=`<div class="qns-pantalla kar-escena ${clase}"><button type="button" class="pf-salir" id="ctaSalir">✕ ${gyaT("Salir","Exit")}</button>${html}</div>`;PantallaFija.confirmar(q("ctaSalir"),configurar);}
   const marcador=()=>`<div class="kar-marcador">${pts.map((_,i)=>ficha(i,i===turno?"activa":"")).join("")}</div>`;
   function previa(){
     const vuelta=Math.floor(jugados/est.cant)+1;
     pantalla(`<div class="kar-centro">
-      <div class="kar-vuelta">Vuelta ${vuelta} de ${vueltas}</div>
+      <div class="kar-vuelta">${gyaT("Vuelta "+vuelta+" de "+vueltas,"Round "+vuelta+" of "+vueltas)}</div>
       <div class="kar-turno" style="--c:${COLORES[turno%COLORES.length]}"><i>${esc(iniciales(turno))}</i></div>
-      <div class="kar-le">Le toca cantar a</div><div class="kar-nombre">${esc(nom(turno))}</div>
-      <p class="kar-ayuda">Tocá el micrófono y cantá un pedacito de una canción con la palabra. Tenés <b>${tiempo} s</b>; si terminás antes, tocá <b>Terminé</b>.</p>
-      <button type="button" class="kar-mic" id="ctaListo" aria-label="Empezar a cantar">${img("micro","kar-mic-img")}</button>
+      <div class="kar-le">${gyaT("Le toca cantar a","Up to sing:")}</div><div class="kar-nombre">${esc(nom(turno))}</div>
+      <p class="kar-ayuda">${gyaT("Tocá el micrófono y cantá un pedacito de una canción con la palabra. Tenés <b>"+tiempo+" s</b>; si terminás antes, tocá <b>Terminé</b>.","Tap the microphone and sing a bit of a song with the word. You have <b>"+tiempo+" s</b>; if you finish early, tap <b>Done</b>.")}</p>
+      <button type="button" class="kar-mic" id="ctaListo" aria-label="${gyaT("Empezar a cantar","Start singing")}">${img("micro","kar-mic-img")}</button>
       ${marcador()}</div>`);
     q("ctaListo").onclick=jugar;
   }
@@ -75,12 +75,12 @@ const CantaLaCancion=(()=>{
     palabra=mazo[idx%mazo.length];idx++;Vistas.marcar("canta",palabra);jugando=true;bloqueo=Date.now()+700;
     const C=2*Math.PI*54;
     pantalla(`<div class="kar-centro">
-      <div class="kar-le">🎤 ${esc(nom(turno))} · cantá una canción con</div>
+      <div class="kar-le">🎤 ${esc(nom(turno))} · ${gyaT("cantá una canción con","sing a song with")}</div>
       <div class="kar-cartel"><span>${esc(palabra)}</span></div>
       <div class="kar-reloj">${img("crono","kar-crono")}<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="kar-aro"/><circle cx="60" cy="60" r="54" class="kar-avance" id="ctaAro" style="stroke-dasharray:${C};stroke-dashoffset:0"/></svg><b id="ctaReloj">${tiempo}</b></div>
       <div class="kar-eq" id="ctaEq"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="kar-oido" id="ctaOido">${GRABA?"🔴 Grabando… cantá tranquilo hasta el final":"Cantá tranquilo hasta el final"}</div>
-      <button type="button" class="bb-pasar imp-gris kar-termine" id="ctaFin">✋ Terminé</button></div>`,"cantando");
+      <div class="kar-oido" id="ctaOido">${GRABA?gyaT("🔴 Grabando… cantá tranquilo hasta el final","🔴 Recording… sing calmly until the end"):gyaT("Cantá tranquilo hasta el final","Sing calmly until the end")}</div>
+      <button type="button" class="bb-pasar imp-gris kar-termine" id="ctaFin">✋ ${gyaT("Terminé","Done")}</button></div>`,"cantando");
     q("ctaFin").addEventListener("pointerdown",e=>{e.preventDefault();if(Date.now()>=bloqueo)terminar();});
     fin=Date.now()+tiempo*1000;
     audioURL&&URL.revokeObjectURL(audioURL);audioURL="";ronda++;
@@ -102,7 +102,7 @@ const CantaLaCancion=(()=>{
         const b=raiz&&raiz.querySelector("#ctaOir");if(b)b.hidden=false;
       };
       grab.start();
-    }).catch(()=>{const o=raiz&&raiz.querySelector("#ctaOido");if(o)o.textContent="🎤 Sin permiso de micrófono: el jurado decide igual";});
+    }).catch(()=>{const o=raiz&&raiz.querySelector("#ctaOido");if(o)o.textContent=gyaT("🎤 Sin permiso de micrófono: el jurado decide igual","🎤 No microphone permission: the jury decides anyway");});
   }
   /* Si otra app se quedó con el micrófono la grabación sale muda: se mide el
      volumen para no ofrecer un audio vacío. */
@@ -133,13 +133,13 @@ const CantaLaCancion=(()=>{
     votos={};
     const jueces=pts.map((_,i)=>i).filter(i=>i!==turno);
     pantalla(`<div class="kar-centro">
-      <div class="kar-vuelta">Vuelta ${Math.floor(jugados/est.cant)+1} de ${vueltas} · canta ${turno+1} de ${est.cant}</div>
-      ${img("jurado","kar-jurado-img")}<div class="kar-veredicto">¿Vale?</div>
-      <div class="kar-le">${esc(nom(turno))} tenía que cantar</div><div class="kar-cartel chico"><span>${esc(palabra)}</span></div>
-      <button type="button" class="kar-oir" id="ctaOir" ${audioURL?"":"hidden"}>${img("parlante","kar-ico")} Escuchar de nuevo</button>
-      <div class="kar-le">Jurado: ¿era una canción con la palabra?</div>
-      <div class="kar-jurado">${jueces.map(i=>`<div class="kar-juez" data-i="${i}" style="--c:${COLORES[i%COLORES.length]}"><i>${esc(iniciales(i))}</i><b>${esc(nom(i))}</b><button type="button" data-v="1" aria-label="Vale">${img("arriba","kar-voto")}</button><button type="button" data-v="0" aria-label="No vale">${img("abajo","kar-voto")}</button></div>`).join("")}</div>
-      <p class="kar-ayuda">Cada uno del jurado toca 👍 o 👎. Cuando votan todos, sigue el juego (gana la mayoría; empate vale).</p>
+      <div class="kar-vuelta">${gyaT("Vuelta "+(Math.floor(jugados/est.cant)+1)+" de "+vueltas+" · canta "+(turno+1)+" de "+est.cant,"Round "+(Math.floor(jugados/est.cant)+1)+" of "+vueltas+" · singer "+(turno+1)+" of "+est.cant)}</div>
+      ${img("jurado","kar-jurado-img")}<div class="kar-veredicto">${gyaT("¿Vale?","Does it count?")}</div>
+      <div class="kar-le">${gyaT(esc(nom(turno))+" tenía que cantar",esc(nom(turno))+" had to sing")}</div><div class="kar-cartel chico"><span>${esc(palabra)}</span></div>
+      <button type="button" class="kar-oir" id="ctaOir" ${audioURL?"":"hidden"}>${img("parlante","kar-ico")} ${gyaT("Escuchar de nuevo","Listen again")}</button>
+      <div class="kar-le">${gyaT("Jurado: ¿era una canción con la palabra?","Jury: was it a song with the word?")}</div>
+      <div class="kar-jurado">${jueces.map(i=>`<div class="kar-juez" data-i="${i}" style="--c:${COLORES[i%COLORES.length]}"><i>${esc(iniciales(i))}</i><b>${esc(nom(i))}</b><button type="button" data-v="1" aria-label="${gyaT("Vale","Counts")}">${img("arriba","kar-voto")}</button><button type="button" data-v="0" aria-label="${gyaT("No vale","Doesn't count")}">${img("abajo","kar-voto")}</button></div>`).join("")}</div>
+      <p class="kar-ayuda">${gyaT("Cada uno del jurado toca 👍 o 👎. Cuando votan todos, sigue el juego (gana la mayoría; empate vale).","Each juror taps 👍 or 👎. When everyone has voted the game goes on (majority wins; a tie counts).")}</p>
       ${marcador()}</div>`);
     q("ctaOir").onclick=()=>{if(!audioURL)return;if(audio){audio.pause();}audio=new Audio(audioURL);audio.play().catch(()=>{});};
     raiz.querySelectorAll(".kar-juez button").forEach(b=>b.onclick=()=>{
@@ -156,11 +156,11 @@ const CantaLaCancion=(()=>{
     jugados++;
     const ultimo=jugados>=est.cant*vueltas;
     pantalla(`<div class="kar-centro">
-      ${img(ok?"vale":"novale","kar-resultado")}<div class="kar-veredicto ${ok?"bien":"mal"}">${ok?"¡Vale!":"No vale"}</div>
-      <div class="kar-le">El jurado votó ${si} 👍 · ${v.length-si} 👎</div><div class="kar-cartel chico"><span>${esc(palabra)}</span></div>
-      <p class="kar-ayuda"><b>${esc(nom(turno))}</b> ${ok?"suma 1 punto.":"no suma."}</p>
+      ${img(ok?"vale":"novale","kar-resultado")}<div class="kar-veredicto ${ok?"bien":"mal"}">${ok?gyaT("¡Vale!","It counts!"):gyaT("No vale","Doesn't count")}</div>
+      <div class="kar-le">${gyaT("El jurado votó","The jury voted")} ${si} 👍 · ${v.length-si} 👎</div><div class="kar-cartel chico"><span>${esc(palabra)}</span></div>
+      <p class="kar-ayuda"><b>${esc(nom(turno))}</b> ${ok?gyaT("suma 1 punto.","scores 1 point."):gyaT("no suma.","doesn't score.")}</p>
       ${marcador()}
-      <button type="button" class="bb-pasar" id="ctaSig">${ultimo?"🏆 Ver ganador":"Siguiente ➜"}</button></div>`,ok?"festeja":"");
+      <button type="button" class="bb-pasar" id="ctaSig">${ultimo?gyaT("🏆 Ver ganador","🏆 See winner"):gyaT("Siguiente ➜","Next ➜")}</button></div>`,ok?"festeja":"");
     q("ctaSig").onclick=()=>{if(ultimo){ganador();return;}turno=(turno+1)%est.cant;previa();};
   }
   function ganador(){
@@ -169,11 +169,11 @@ const CantaLaCancion=(()=>{
     const top=orden[0][1],ganan=orden.filter(o=>o[1]===top).map(o=>nom(o[0]));
     [523,659,784,1047].forEach((f,i)=>setTimeout(()=>sonar(f,.22,"triangle",.05),i*140));
     pantalla(`<div class="kar-centro">
-      ${img("trofeo","kar-resultado")}<div class="kar-veredicto bien">${ganan.length>1?"¡Empate!":"¡Ganó!"}</div>
-      <div class="kar-nombre">${esc(ganan.join(" y "))}</div>
-      <ol class="kar-podio">${orden.map(([i,p],k)=>`<li style="--c:${COLORES[i%COLORES.length]}"><span>${k+1}</span><i>${esc(iniciales(i))}</i><b>${esc(nom(i))}</b><em>${p} ${p===1?"punto":"puntos"}</em></li>`).join("")}</ol>
-      <button type="button" class="bb-pasar" id="ctaRevancha">🔄 Revancha</button>
-      <button type="button" class="bb-pasar imp-gris" id="ctaCambiar">⚙️ Cambiar jugadores</button></div>`,"festeja");
+      ${img("trofeo","kar-resultado")}<div class="kar-veredicto bien">${ganan.length>1?gyaT("¡Empate!","It's a tie!"):gyaT("¡Ganó!","Winner!")}</div>
+      <div class="kar-nombre">${esc(ganan.join(gyaT(" y "," and ")))}</div>
+      <ol class="kar-podio">${orden.map(([i,p],k)=>`<li style="--c:${COLORES[i%COLORES.length]}"><span>${k+1}</span><i>${esc(iniciales(i))}</i><b>${esc(nom(i))}</b><em>${p} ${gyaT(p===1?"punto":"puntos",p===1?"point":"points")}</em></li>`).join("")}</ol>
+      <button type="button" class="bb-pasar" id="ctaRevancha">🔄 ${gyaT("Revancha","Rematch")}</button>
+      <button type="button" class="bb-pasar imp-gris" id="ctaCambiar">⚙️ ${gyaT("Cambiar jugadores","Change players")}</button></div>`,"festeja");
     q("ctaRevancha").onclick=empezar;q("ctaCambiar").onclick=configurar;
   }
   function parar(){jugando=false;clearTimeout(timer);pararGrabacion();if(audio){audio.pause();audio=null;}}

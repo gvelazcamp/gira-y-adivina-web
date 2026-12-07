@@ -234,6 +234,9 @@
   });
   /* Nombres, descripciones y secciones de las extensiones (07/12/2026): van acá, al final, para ganar sobre cualquier duplicado. */
   Object.assign(EN,{
+  "Que nadie más mire la pantalla":"Make sure nobody else sees the screen","👁 Ver mi palabra":"👁 See my word","Tu palabra es":"Your word is","Disimulá: escuchá a los demás y decí algo que encaje.":"Blend in: listen to the others and say something that fits.","No la digas: decí algo relacionado.":"Don't say it: say something related.","🗳️ Ir a votar":"🗳️ Go vote","Pónganse de acuerdo y toquen al más votado":"Agree and tap the most voted","Última chance: el impostor dice en voz alta cuál cree que es la palabra.":"Last chance: the impostor says out loud what they think the word is.","❌ No adivinó":"❌ Didn't guess","✔ Adivinó":"✔ Guessed it","🏆 Puntos":"🏆 Points","🔄 Otra ronda":"🔄 Another round","👥 Cambiar jugadores":"👥 Change players","✕ Salir":"✕ Exit","Modo TV, horizontal opcional":"TV mode, optional landscape","Mezcla":"Mix","Impostor":"Impostor","Mímica rioplatense":"Charades","Canta la Canción":"Sing the Song","¿Quién soy?":"Who am I?","Bomba":"Bomb","Jugadores":"Players","Invitar":"Invite"
+  });
+  Object.assign(EN,{
   "Pee vs Poop":"Pee vs Poop","Escondé tus cacas y limpiá las del rival por coordenadas":"Hide your poops and clean up your rival's by coordinates",
   "Truco Uruguayo":"Uruguayan Truco","Muestra, flor, envido y truco contra la computadora":"Muestra, flor, envido and truco against the computer",
   "Cada uno con su celular: letra al azar y ¡BASTA!":"Each on their own phone: random letter and STOP!",

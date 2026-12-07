@@ -23,20 +23,20 @@ const QuienSoy=(()=>{
     salir();cargar();
     raiz=document.createElement("section");raiz.className="qs";
     contenedor.appendChild(raiz);
-    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"¿Quién soy?",items:[["📱","Ponete el celular en la <b>frente</b> sin mirar la pantalla."],["🗣️","Tus amigos te <b>describen</b> la palabra sin decirla."],["👆","<b>Un toque</b> si acertaste · <b>dos toques rápidos</b> para pasar."],["⏱️","Adiviná todas las que puedas antes de que se termine el <b>tiempo</b>."]]});
+    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"¿Quién soy?",items:[["📱",gyaT("Ponete el celular en la <b>frente</b> sin mirar la pantalla.","Hold the phone on your <b>forehead</b> without looking at the screen.")],["🗣️",gyaT("Tus amigos te <b>describen</b> la palabra sin decirla.","Your friends <b>describe</b> the word without saying it.")],["👆",gyaT("<b>Un toque</b> si acertaste · <b>dos toques rápidos</b> para pasar.","<b>One tap</b> if you got it · <b>two quick taps</b> to skip.")],["⏱️",gyaT("Adiviná todas las que puedas antes de que se termine el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")]]});
     ARTE.forEach(n=>{const i=new Image();i.src=src(n);});
     inicio();
   }
   function inicio(){
     const cats=window.QUIEN_SOY_CATEGORIAS||[];
     raiz.innerHTML=`<div class="mg-panel qs-panel">${ico("como","qs-como")}
-      <p>Ponete el celular en la frente. Los demás te describen la palabra sin decirla y vos adiviná.</p>
-      <div class="qns-nota qs-gestos"><span>${ico("ok")}<span><b>Un toque</b> en cualquier lado si acertaste</span></span><span>${ico("paso")}<span><b>Dos toques rápidos</b> para pasar</span></span></div>
-      <div class="qs-sub">${ico("reloj")} Tiempo</div>
+      <p>${gyaT("Ponete el celular en la frente. Los demás te describen la palabra sin decirla y vos adiviná.","Hold the phone on your forehead. The others describe the word without saying it and you guess.")}</p>
+      <div class="qns-nota qs-gestos"><span>${ico("ok")}<span>${gyaT("<b>Un toque</b> en cualquier lado si acertaste","<b>One tap</b> anywhere if you got it")}</span></span><span>${ico("paso")}<span>${gyaT("<b>Dos toques rápidos</b> para pasar","<b>Two quick taps</b> to skip")}</span></span></div>
+      <div class="qs-sub">${ico("reloj")} ${gyaT("Tiempo","Time")}</div>
       <div class="qns-rangos" id="qsTiempos">${TIEMPOS.map(t=>`<button type="button" data-t="${t}">${t} s</button>`).join("")}</div>
-      <div class="qs-sub">Elegí la categoría para empezar</div>
-      <div class="qs-cats qs-tarjetas">${cats.map(c=>tarjeta(c.id,CORTO[c.id]||c.nombre)).join("")}${tarjeta("mezcla","Mezcla")}</div>
-      <button type="button" id="qsWpp">💬 Invitar por WhatsApp</button>
+      <div class="qs-sub">${gyaT("Elegí la categoría para empezar","Pick a category to start")}</div>
+      <div class="qs-cats qs-tarjetas">${cats.map(c=>tarjeta(c.id,(gyaEn()?{casa:"Home"}:CORTO)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
+      <button type="button" id="qsWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button>
     </div>`;
     const pintarT=()=>raiz.querySelectorAll("#qsTiempos button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.t)===tiempo));pintarT();
     q("qsTiempos").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;tiempo=Number(b.dataset.t);guardar();pintarT();};
@@ -53,11 +53,11 @@ const QuienSoy=(()=>{
   }
   function empezar(id){
     const cats=window.QUIEN_SOY_CATEGORIAS||[];
-    cat=id==="mezcla"?{id:"mezcla",nombre:"Mezcla",emoji:"🎲"}:cats.find(c=>c.id===id);if(!cat)return;
+    cat=id==="mezcla"?{id:"mezcla",nombre:gyaT("Mezcla","Mix"),emoji:"🎲"}:cats.find(c=>c.id===id);if(!cat)return;
     palabras=elegirPalabras(id);idx=0;resultados=[];
     raiz.innerHTML=`<div class="qns-pantalla qs-juego" id="qsJuego">
-      <div class="qs-tope"><span id="qsCat">${cat.emoji} ${esc(cat.nombre)}</span><span class="qs-crono">${ico("reloj")}<b id="qsReloj">${tiempo}</b></span><button type="button" class="pf-salir" id="qsSalir">✕ Salir</button></div>
-      <div class="qs-zona qs-toda"><span>${ico("ok")} 1 toque = ¡Acerté!</span><span>${ico("paso")} 2 toques = Paso</span></div>
+      <div class="qs-tope"><span id="qsCat">${cat.emoji} ${esc(cat.nombre)}</span><span class="qs-crono">${ico("reloj")}<b id="qsReloj">${tiempo}</b></span><button type="button" class="pf-salir" id="qsSalir">✕ ${gyaT("Salir","Exit")}</button></div>
+      <div class="qs-zona qs-toda"><span>${ico("ok")} ${gyaT("1 toque = ¡Acerté!","1 tap = Got it!")}</span><span>${ico("paso")} ${gyaT("2 toques = Paso","2 taps = Skip")}</span></div>
       ${ico("frente","qs-frente")}
       <img class="qs-marca" id="qsMarca" alt="" draggable="false">
       <div class="qs-palabra" id="qsPalabra"></div>
@@ -73,7 +73,7 @@ const QuienSoy=(()=>{
       toqueEspera=setTimeout(()=>{toqueEspera=0;responder(true);},320);});
     PantallaFija.confirmar(q("qsSalir"),terminar);
     /* Cuenta regresiva para llegar a ponérselo en la frente. */
-    let n=3;jugando=false;const pal=q("qsPalabra");pal.classList.add("qns-cuenta");q("qsPie").textContent="Ponete el celular en la frente";q("qsPie").hidden=false;
+    let n=3;jugando=false;const pal=q("qsPalabra");pal.classList.add("qns-cuenta");q("qsPie").textContent=gyaT("Ponete el celular en la frente","Hold the phone on your forehead");q("qsPie").hidden=false;
     const paso=()=>{if(!raiz)return;if(n>0){pal.textContent=n;if(typeof bip==="function")bip(520,.08);n--;cuenta=setTimeout(paso,1000);return;}
       pal.classList.remove("qns-cuenta");q("qsPie").hidden=true;q("qsJuego").classList.add("en-juego");jugando=true;fin=Date.now()+tiempo*1000;mostrar();reloj();};
     paso();
@@ -107,11 +107,11 @@ const QuienSoy=(()=>{
     if(!habiaJugado){inicio();return;}
     const aciertos=resultados.filter(r=>r.ok).length;partidas++;window.GYAAds?.complete("quien-soy");
     const record=aciertos>mejor;if(record)mejor=aciertos;guardar();
-    raiz.innerHTML=`<div class="mg-panel qs-panel">${ico(record&&aciertos?"trofeo":"tiempo","qs-final")}<h3 class="qs-final-t">${record&&aciertos?"¡Récord!":"¡Tiempo!"}</h3>
-      <div class="qs-total"><b>${aciertos}</b> acierto${aciertos===1?"":"s"}</div>
+    raiz.innerHTML=`<div class="mg-panel qs-panel">${ico(record&&aciertos?"trofeo":"tiempo","qs-final")}<h3 class="qs-final-t">${record&&aciertos?gyaT("¡Récord!","New record!"):gyaT("¡Tiempo!","Time's up!")}</h3>
+      <div class="qs-total"><b>${aciertos}</b> ${gyaT("acierto"+(aciertos===1?"":"s"),"correct")}</div>
       <ul class="qs-lista">${resultados.map(r=>`<li class="${r.ok?"ok":"no"}">${r.ok?"✔":"✘"} ${esc(r.w)}</li>`).join("")}</ul>
-      <button type="button" class="mg-principal" id="qsOtra">🔄 Otra ronda</button>
-      <button type="button" id="qsCambiar">Cambiar categoría</button>
+      <button type="button" class="mg-principal" id="qsOtra">🔄 ${gyaT("Otra ronda","Another round")}</button>
+      <button type="button" id="qsCambiar">${gyaT("Cambiar categoría","Change category")}</button>
     </div>`;
     q("qsOtra").onclick=()=>empezar(cat.id);q("qsCambiar").onclick=inicio;
     if(typeof bip==="function"){bip(523,.15);setTimeout(()=>bip(784,.25),160);}

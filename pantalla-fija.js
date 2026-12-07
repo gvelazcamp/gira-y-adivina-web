@@ -67,19 +67,19 @@ const PantallaFija=(()=>{
       (o.logo?'<img class="pf-bienv-logo" src="'+o.logo+'" alt="'+(o.alt||"")+'" draggable="false">':'<h2 class="pf-bienv-titulo">'+(o.titulo||o.alt||"")+'</h2>')+
       (o.dibujo?'<img class="pf-bienv-dibujo" src="'+o.dibujo+'" alt="" draggable="false">':'')+
       '<ul>'+o.items.map(([e,t])=>'<li><span>'+e+'</span><em>'+t+'</em></li>').join("")+'</ul>'+
-      '<button type="button" class="pf-bienv-ok">¡A jugar!</button></div>';
+      '<button type="button" class="pf-bienv-ok">'+gyaT("¡A jugar!","Let\'s play!")+'</button></div>';
     const cerrar=()=>{c.remove();if(o.sinFija){if(o.alCerrar)o.alCerrar();}else entrar();};
     c.querySelector(".pf-bienv-ok").onclick=cerrar;c.querySelector(".pf-bienv-x").onclick=cerrar;
     c.addEventListener("click",e=>{if(e.target===c)cerrar();});
     (contenedor||document.body).appendChild(c);
   }
   /* Botón ✕ Salir: pregunta "¿Terminar la partida?" con Sí / No. */
-  function confirmar(el,cb,texto="¿Terminar la partida?"){
+  function confirmar(el,cb,texto=gyaT("¿Terminar la partida?","End the game?")){
     el.addEventListener("click",e=>{
       e.preventDefault();e.stopPropagation();
       if(document.querySelector(".pf-confirmar"))return;
       const c=document.createElement("div");c.className="pf-confirmar";
-      c.innerHTML='<div class="mg-panel pf-caja"><h3></h3><button type="button" class="mg-principal" data-r="si">Sí, terminar</button><button type="button" data-r="no">No, seguir jugando</button></div>';
+      c.innerHTML='<div class="mg-panel pf-caja"><h3></h3><button type="button" class="mg-principal" data-r="si">'+gyaT("Sí, terminar","Yes, end it")+'</button><button type="button" data-r="no">'+gyaT("No, seguir jugando","No, keep playing")+'</button></div>';
       c.querySelector("h3").textContent=texto;
       ["pointerdown","touchstart"].forEach(t=>c.addEventListener(t,ev=>ev.stopPropagation()));
       c.addEventListener("click",ev=>{ev.stopPropagation();const r=ev.target.closest("button[data-r]");if(!r&&ev.target!==c)return;c.remove();if(r&&r.dataset.r==="si")cb();});
@@ -89,7 +89,7 @@ const PantallaFija=(()=>{
   /* Invitación por WhatsApp a un juego de previa (link ?ext=<id>). */
   function invitar(id,nombre){
     let base="";try{base=location.origin+location.pathname;}catch(e){}
-    const texto="¿Jugamos a "+nombre+" en Girá y Adiviná? Entrá acá: "+base+"?ext="+id;
+    const texto=gyaT("¿Jugamos a "+nombre+" en Girá y Adiviná? Entrá acá: ","Shall we play "+nombre+" in Girá y Adiviná? Join here: ")+base+"?ext="+id;
     try{window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");}catch(e){}
   }
   /* Editor de jugadores compartido (− N + y un campo de nombre por jugador).
@@ -99,12 +99,12 @@ const PantallaFija=(()=>{
     const pintar=()=>{
       cont.querySelector("b").textContent=estado.cant;
       const lista=cont.querySelector(".imp-nombres");lista.innerHTML="";
-      for(let i=0;i<estado.cant;i++){const inp=document.createElement("input");inp.type="text";inp.maxLength=14;inp.placeholder="Jugador "+(i+1);inp.value=estado.nombres[i]||"";inp.oninput=()=>{estado.nombres[i]=inp.value;alCambiar();};lista.appendChild(inp);}
+      for(let i=0;i<estado.cant;i++){const inp=document.createElement("input");inp.type="text";inp.maxLength=14;inp.placeholder=gyaT("Jugador ","Player ")+(i+1);inp.value=estado.nombres[i]||"";inp.oninput=()=>{estado.nombres[i]=inp.value;alCambiar();};lista.appendChild(inp);}
     };
     cont.querySelector(".imp-cant").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;const n=estado.cant+Number(b.dataset.d);if(n<min||n>max)return;estado.cant=n;pintar();alCambiar();};
     pintar();
   }
-  const nombreJugador=(estado,i)=>(estado.nombres[i]||"").trim()||"Jugador "+(i+1);
+  const nombreJugador=(estado,i)=>(estado.nombres[i]||"").trim()||gyaT("Jugador ","Player ")+(i+1);
   return{entrar,activar,desactivar,prender,salir,confirmar,invitar,bienvenida,editorJugadores,nombreJugador,activo:()=>activo};
 })();
 window.PantallaFija=PantallaFija;
