@@ -300,11 +300,11 @@ const Duelo=(()=>{
     let m;try{m=JSON.parse(pl.toString());}catch(e){return;}
     ultimoRival=Date.now();if(badgeEl&&badgeEl.classList.contains("dl-off"))pintarConexion();
     /* El anfitrión volvió a abrir la sala y el compañero sigue en la partida: le pide que se presente. */
-    if(m.tipo!=="hola"&&soyHost&&cbRivalListo&&Date.now()-(recibir.pidio||0)>1500){recibir.pidio=Date.now();mandar({tipo:"hola",pedir:1,idioma:idiomaLocalDuelo(),bilingue:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});}
-    if(m.tipo==="hola"&&m.pedir&&!soyHost&&!cbRivalListo)mandar({tipo:"hola",idioma:idiomaLocalDuelo(),bilingue:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
+    if(m.tipo!=="hola"&&soyHost&&cbRivalListo&&Date.now()-(recibir.pidio||0)>1500){recibir.pidio=Date.now();mandar({tipo:"hola",pedir:1,idioma:idiomaLocalDuelo(),bilingue:1,lineaBanco:window.LINEA_TIEMPO_DATOS?.temas?.length>=11?2:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});}
+    if(m.tipo==="hola"&&m.pedir&&!soyHost&&!cbRivalListo)mandar({tipo:"hola",idioma:idiomaLocalDuelo(),bilingue:1,lineaBanco:window.LINEA_TIEMPO_DATOS?.temas?.length>=11?2:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
     if(m.tipo==="hola"){
-      rival={nombre:m.nombre,avatar:m.avatar,frame:m.frame,idioma:m.idioma==="en"?"en":"es",bilingue:m.bilingue===1};
-      if(soyHost)mandar({tipo:"hola",idioma:idiomaLocalDuelo(),bilingue:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
+      rival={nombre:m.nombre,avatar:m.avatar,frame:m.frame,idioma:m.idioma==="en"?"en":"es",bilingue:m.bilingue===1,lineaBanco:m.lineaBanco===2?2:1};
+      if(soyHost)mandar({tipo:"hola",idioma:idiomaLocalDuelo(),bilingue:1,lineaBanco:window.LINEA_TIEMPO_DATOS?.temas?.length>=11?2:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
       if(!soyHost&&holaTimer){clearInterval(holaTimer);holaTimer=null;}
       if(cbRivalListo){const f=cbRivalListo;cbRivalListo=null;f(rival);}
     }else if(m.tipo==="ronda"){if(cbRonda)cbRonda(m.datos);else rondaPendiente=m.datos;}
@@ -387,7 +387,7 @@ const Duelo=(()=>{
       conectarSala(()=>{
         cliente.subscribe(temaIn());cliente.on("message",recibir);estado(gyaT("Buscando la sala ","Looking for room ")+sala+"…");
         cbRivalListo=r=>{estado("");cerrarCapa();if(!ligaReal)recordarSala(sala,r);if(onListo)onListo(false,r);};
-        const hola=()=>mandar({tipo:"hola",idioma:idiomaLocalDuelo(),bilingue:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
+        const hola=()=>mandar({tipo:"hola",idioma:idiomaLocalDuelo(),bilingue:1,lineaBanco:window.LINEA_TIEMPO_DATOS?.temas?.length>=11?2:1,nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
         hola();holaTimer=setInterval(hola,2000);
       },()=>{
         uniendose=false;c.querySelector("#dlEntrar").disabled=false;c.querySelector("#dlEntrarZona").hidden=false;
