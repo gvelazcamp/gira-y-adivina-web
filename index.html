@@ -8836,6 +8836,9 @@ function abrirModoOnline(){
       if(x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}}});});}catch(e){}
   const clave=n=>n.replace(/^100\b/,"Cien").replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,"");
   L.sort((a,b)=>clave(a.n).localeCompare(clave(b.n),"es"));
+  /* 07/12/2026 (pedido por el puente, Gonzalo): Tutti Frutti va 2.º (donde estaba 100 Rioplatenses) y 100 Rioplatenses al final; el resto A-Z. */
+  {const iT=L.findIndex(j=>j.n==="Tutti Frutti"),iC=L.findIndex(j=>/^100 Rioplatenses/.test(j.n));
+    if(iT>=0&&iC>=0){const t=L.splice(iT,1)[0];const c=L.splice(L.indexOf(L.find(j=>/^100 Rioplatenses/.test(j.n))),1)[0];L.splice(1,0,t);L.push(c);}}
   const c=$("onlineLista");c.innerHTML="";
   L.forEach(j=>{const b=document.createElement("button");b.type="button";b.className="online-item"+(j.rival?" rival":"");
     b.innerHTML='<img loading="lazy" alt=""><span><b></b><small></small></span>'+(j.rival?"<em>🌐 Rival online</em>":"");
