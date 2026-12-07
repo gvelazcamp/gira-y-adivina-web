@@ -11,11 +11,12 @@
    que suene más grave de entrada, pase lo que pase con la voz que el
    celular tenga disponible. Si ningún celular del grupo tiene una voz
    realmente masculina instalada, no hay forma de forzarla desde acá. */
-function obtenerVozMasculina(){
+function obtenerVozMasculina(idioma=window.GYA_IDIOMA==="en"?"en-US":"es-UY"){
   if(!("speechSynthesis" in window))return null;
   const voces=speechSynthesis.getVoices();if(!voces.length)return null;
-  const es=voces.filter(v=>/^es/i.test(v.lang));
-  const pool=es.length?es:voces;
+  const en=/^en/i.test(idioma);
+  const es=voces.filter(v=>en?/^en/i.test(v.lang):/^es/i.test(v.lang));
+  const pool=es.length?es:en?[]:voces;
   /* Android (motor de Google) a veces marca el género en el nombre: "…#male_1-local". */
   const porMarca=pool.find(v=>/#male/i.test(v.name+" "+(v.voiceURI||"")));
   if(porMarca)return porMarca;
@@ -23,7 +24,7 @@ function obtenerVozMasculina(){
   const porNombre=pool.find(v=>/\b(male|hombre|var[oó]n|jorge|diego|carlos|pablo|juan|miguel|enrique|pedro|andr[eé]s|[aá]lvaro|ra[uú]l|mateo|tom[aá]s|gonzalo|alonso|gerardo|sergio|emilio|lorenzo|federico|eddy|reed|rocko|grandpa|monte)\b/i.test(v.name));
   if(porNombre)return porNombre;
   const esSufijoMasculino=v=>/-(?:Standard|Wavenet|Neural2)-[BD]$/i.test(v.name)||/-(?:Standard|Wavenet|Neural2)-[BD]$/i.test(v.voiceURI||"");
-  return pool.find(esSufijoMasculino)||null;
+  return pool.find(esSufijoMasculino)||(en?pool.find(v=>v.lang.toLowerCase()==="en-us")||pool[0]:null)||null;
 }
 /* Si no se dejó elegir una voz masculina real, igual bajamos el tono para
    que no quede una voz aguda — no cambia el género percibido del todo,
@@ -47,7 +48,7 @@ function hablar(texto,audioExtra){
     if(typeof detenerMusica==="function")detenerMusica();
     if(audioExtra&&!audioExtra.paused)audioExtra.pause();
     const u=new SpeechSynthesisUtterance(texto);
-    u.lang="es-UY";u.rate=.97;
+    u.lang=window.GYA_IDIOMA==="en"?"en-US":"es-UY";u.rate=.97;
     const voz=obtenerVozMasculina();
     u.pitch=voz?.75:.6;
     if(voz)u.voice=voz;

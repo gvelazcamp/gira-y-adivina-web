@@ -435,7 +435,7 @@
       return T.g.cel();
     }
     T.avisarVistas=(para,l)=>{const f=()=>mandar({t:"vistas",cod,para,j:"rosco",l});f();setTimeout(f,2500);setTimeout(f,7000);};
-    function difundir(){mandar({t:"estado",cod,fase:T.fase,juego:T.juego,jug:T.jug.map(j=>({pid:j.pid,n:j.n})),mando:T.mando,cel:estadoCel()});}
+    function difundir(){mandar({t:"estado",cod,idioma:window.GYA_IDIOMA==="en"?"en":"es",fase:T.fase,juego:T.juego,jug:T.jug.map(j=>({pid:j.pid,n:j.n})),mando:T.mando,cel:estadoCel()});}
     function recibir(m){
       if(m.t==="hola"){
         /* Sacado desde la tele con ✕: no vuelve a entrar solo; solo si toca «Volver a entrar» en su celular. */
@@ -2222,7 +2222,7 @@
     if(window.GiroRoscoPiloto){cb(true);return;}
     if(!document.querySelector('link[data-giro-rosco]')){const l=document.createElement("link");l.rel="stylesheet";l.href="giro-rosco-piloto.css?v=23";l.dataset.giroRosco="1";document.head.appendChild(l);}
     let sc=document.querySelector('script[data-giro-rosco]');
-    if(!sc){sc=document.createElement("script");sc.src="giro-rosco-piloto.js?v=42";sc.async=true;sc.dataset.giroRosco="1";document.head.appendChild(sc);}
+    if(!sc){sc=document.createElement("script");sc.src="giro-rosco-piloto.js?v=43";sc.async=true;sc.dataset.giroRosco="1";document.head.appendChild(sc);}
     let listo=false;const fin=ok=>{if(listo)return;listo=true;cb(ok&&!!window.GiroRoscoPiloto);};
     sc.addEventListener("load",()=>fin(true),{once:true});sc.addEventListener("error",()=>fin(false),{once:true});setTimeout(()=>fin(!!window.GiroRoscoPiloto),8000);
   }
@@ -2301,7 +2301,8 @@
     const VARIOS=!!(T.roscoModo&&T.roscoModo.dos),jm=T.jug.find(j=>j.pid===T.mando)||{};
     let rnivel=VARIOS?1:Math.max(1,Math.floor(Number((jm.niv||{}).rosco)||1));
     const rcfg=VARIOS?{letras:99,margen:1}:(RNIV[rnivel]||{letras:24,margen:Math.max(.75,1-(rnivel-4)*.05)});
-    const LETRAS=VARIOS?"ABCDEFGHIJKLMNOPQRSTUVYZ":"ABCDEFGHIJLMNOPQRSTUVYZ";
+    const roscoEn=window.GYA_IDIOMA==="en"&&typeof ROSCO_EN_DATOS!=="undefined";
+    const LETRAS=roscoEn?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":VARIOS?"ABCDEFGHIJKLMNOPQRSTUVYZ":"ABCDEFGHIJLMNOPQRSTUVYZ";
     const CANT=Math.min(rcfg.letras,LETRAS.length),SEGUNDOS=Math.round(CANT*6*rcfg.margen);
     let nivelSubido=false;
     const subirNivel=lista=>{if(nivelSubido||VARIOS)return;nivelSubido=true;if(lista.some(e=>e.filter(s=>s==="ok").length>=Math.ceil(e.length*.7)))subirNivelCel(T,"rosco",rnivel+1,T.mando);};
@@ -2331,14 +2332,14 @@
     /* Y por persona (31/10/2026): el celular le pasa a la tele las palabras que esa persona ya vio (su memoria del Rosco,
        que también va en su respaldo) y la tele le devuelve las de este rosco para que no le vuelvan a salir. */
     function armar(pid){
-      const banco=typeof ROSCO_DATOS!=="undefined"?ROSCO_DATOS:[],vistas=Vistas.cargar("rosco");
+      const banco=roscoEn?ROSCO_EN_DATOS:typeof ROSCO_DATOS!=="undefined"?ROSCO_DATOS:[],vistas=Vistas.cargar("rosco");
       const jj=T.jug.find(x=>x.pid===pid)||{},suyas=jj.vr instanceof Set?jj.vr:(jj.vr=new Set());
       const letras=mezclar([...LETRAS].filter(l=>banco.some(d=>d.letra===l))).slice(0,CANT).sort();
       const items=letras.map(l=>{const b=banco.filter(d=>d.letra===l);let libres=b.filter(d=>!vistas.has(d.palabra)&&!suyas.has(d.palabra));
         if(!libres.length)libres=b.filter(d=>!suyas.has(d.palabra));
         if(!libres.length){b.forEach(d=>{vistas.delete(d.palabra);suyas.delete(d.palabra);});libres=b;}
         const pref=VARIOS?libres:libres.filter(d=>d.nivel<=2);const d=mezclar(pref.length?pref:libres)[0];vistas.add(d.palabra);suyas.add(d.palabra);return d;});
-      try{if(typeof roscoConContiene==="function")roscoConContiene(items,new Set([...vistas,...suyas]),(viejo,nuevo)=>{vistas.delete(viejo.palabra);suyas.delete(viejo.palabra);vistas.add(nuevo.palabra);suyas.add(nuevo.palabra);});}catch(e){}
+      try{if(!roscoEn&&typeof roscoConContiene==="function")roscoConContiene(items,new Set([...vistas,...suyas]),(viejo,nuevo)=>{vistas.delete(viejo.palabra);suyas.delete(viejo.palabra);vistas.add(nuevo.palabra);suyas.add(nuevo.palabra);});}catch(e){}
       Vistas.guardar("rosco",vistas);try{T.avisarVistas&&T.avisarVistas(pid,items.map(d=>d.palabra));}catch(e){}return items;
     }
     /* Rosco de a dos (31/10/2026): cada uno con su rosco, su reloj y su puntaje; juega uno por vez y el turno
@@ -2447,8 +2448,8 @@
       const d=items[actual];
       if(!d||!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){abrirMic(id);return;}
       const texto=regla(d)+". "+d.definicion;
-      try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang="es-UY";u.rate=.97;
-        const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm){u.voice=vm;u.pitch=.9;}else u.pitch=.8;
+      try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang=roscoEn?"en-US":"es-UY";u.rate=.97;
+        const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm){u.voice=vm;u.pitch=.9;}else u.pitch=.8;
         u.onend=u.onerror=()=>{if(id===vozBloqueoId)setTimeout(()=>abrirMic(id),250);};
         leyendo=true;actualizar();speechSynthesis.speak(u);
         /* Si la tele no avisa que terminó de hablar, el micrófono se abre igual. */
@@ -2550,10 +2551,10 @@
       for(const res of lista.slice(0,5)){
         const alts=(Array.isArray(res&&res.alts)?res.alts:[]).slice(0,5).map(x=>limpio(String(x||"").replace(/[¿¡!?,.;:]+$/g,""),60)).filter(Boolean);if(!alts.length)continue;
         const oi=document.querySelector("#tlOi");if(oi)oi.textContent="🎙 Oí: «"+alts[0]+"»";
-        if(alts.some(t=>["PASAPALABRA","PASAR","PASO","PASA"].includes(sinTilde(t).replace(/[^A-Z]/g,"")))){if(res.isFinal||sinTilde(alts[0]).replace(/[^A-Z]/g,"")==="PASAR"){pasarLetra();return;}continue;}
-        const d=items[actual],cands=alts.flatMap(t=>{const a=t.replace(INTRO,"");return[t,a,a.replace(/^(?:el|la|los|las|un|una)\s+/i,"")];});
+        if(alts.some(t=>(roscoEn?["PASS","SKIP","NEXT"]:["PASAPALABRA","PASAR","PASO","PASA"]).includes(sinTilde(t).replace(/[^A-Z]/g,"")))){if(res.isFinal||sinTilde(alts[0]).replace(/[^A-Z]/g,"")===(roscoEn?"PASS":"PASAR")){pasarLetra();return;}continue;}
+        const d=items[actual],cands=alts.flatMap(t=>{const a=t.replace(roscoEn?/^(?:(?:the |my )?answer is|i think (?:it is|it’s|it\x27s)|it is|it\x27s|i say)\s+/i:INTRO,"");return[t,a,a.replace(roscoEn?/^(?:the|a|an)\s+/i:/^(?:el|la|los|las|un|una)\s+/i,"")];});
         const buena=cands.find(t=>vale(d,norm(t)));if(buena){responder(buena);return;}
-        const parecida=cands.find(t=>suenaIgual(d,t));if(parecida){responder(parecida,true);return;}
+        const parecida=roscoEn?null:cands.find(t=>suenaIgual(d,t));if(parecida){responder(parecida,true);return;}
         if(alts.every(t=>ecoGiro.has(sinTilde(t).replace(/[^A-Z]/g,"")))){
           if(oi)oi.textContent="🔇 Giro habló; no cuenta como respuesta";
           continue;
@@ -2575,7 +2576,7 @@
         if(DOS){const q=J().pid;J().fin=true;guardarJ();if(cambiarTurno()){avisoFin(q);vozRonda++;pausarPorGiro("pasar");return;}}terminar();return;}
       const r=T.g&&document.querySelector("#tlReloj");if(r)r.textContent=reloj(tiempo);}
     const reloj=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
-    const regla=d=>(norm(d.palabra)[0]===d.letra?"Empieza con la ":"Contiene la ")+d.letra;
+    const regla=d=>(norm(d.palabra)[0]===d.letra?(roscoEn?"Starts with ":"Empieza con la "):(roscoEn?"Contains ":"Contiene la "))+d.letra;
     /* Marcador de a dos (31/10/2026): ranking en vivo como en el Tutti Frutti. */
     const cuenta=(j,e)=>j.est.filter(s=>s===e).length;
     function tablaDos(){const f=P.map((j,k)=>({j,k,ok:cuenta(j,"ok"),mal:cuenta(j,"mal"),q:cuenta(j,"pendiente")})).sort((a,b)=>b.ok-a.ok||a.mal-b.mal);
@@ -2644,7 +2645,7 @@
       if(fase==="show"||fase==="cierre")return{pantalla:"rosco_show",fase};
       if(fase==="fin")return{pantalla:"fin",juego:"rosco",resumen:DOS?P.map(j=>nombrePid(j.pid)+": "+j.est.filter(s=>s==="ok").length+" ✓").join(" · "):est.filter(s=>s==="ok").length+" aciertos",
         rosco:{dos:DOS,ver:verFin,jug:P.map((j,k)=>({pid:j.pid,n:nombrePid(j.pid),err:j.est.map((x,i)=>apelable(k,i)?{i,l:j.items[i].letra,p:j.items[i].palabra,d:j.resp[i]}:null).filter(Boolean)}))},apel:apelCel()};
-      return{pantalla:"rosco",letra:items[actual].letra,regla:regla(items[actual]),escucha:fase==="jugando"&&!vozBloqueada?J().pid:null,puede:!vozBloqueada,turno:vozRonda,i:actual+(DOS?turno*100:0),
+      return{pantalla:"rosco",idioma:roscoEn?"en":"es",letra:items[actual].letra,regla:regla(items[actual]),escucha:fase==="jugando"&&!vozBloqueada?J().pid:null,puede:!vozBloqueada,turno:vozRonda,i:actual+(DOS?turno*100:0),
         festejo:festejo?{dueno:festejo.pid,n:festejo.n,ok:festejo.ok,mal:festejo.mal,perfecto:festejo.perfecto}:null,terminados:P.filter(j=>j.fin).map(j=>j.pid),apel:apelCel(),pausa,rev:revision?{dueno:P[revision.k].pid,n:nombrePid(P[revision.k].pid),l:P[revision.k].items[revision.i].letra,d:P[revision.k].resp[revision.i],sig:nombrePid(J().pid),t:revision.t,solo:!DOS}:null,pids:P.map(j=>j.pid),apelables:P.map((j,k)=>j.ultErr!=null&&apelable(k,j.ultErr)?{pid:j.pid,k,i:j.ultErr,l:j.items[j.ultErr].letra,d:j.resp[j.ultErr]}:null).filter(Boolean),
         dos:DOS,activo:J().pid,nombreActivo:nombrePid(J().pid),marcador:DOS?tablaDos().f.map(x=>({n:nombrePid(x.j.pid),ok:x.ok,mal:x.mal,juega:x.k===turno,fin:!!x.j.fin,pos:x.pos,empata:x.empata})):null};}};
   }
@@ -3823,7 +3824,7 @@
       if(!debe){if(dcRec)mandar({t:"accion",a:"mic",on:0});dcOyendo=false;clearTimeout(dcParcialT);dcParcial=null;dcUltimo="";if(dcRec){const r=dcRec;dcRec=null;try{r.abort();}catch(e){}}return;}
       if(dcRec||!dcPermiso)return;
       const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Ctor)return;
-      const r=new Ctor();dcRec=r;r.lang="es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+      const r=new Ctor();dcRec=r;r.lang=ultimo?.cel?.pantalla==="rosco"&&ultimo.cel.idioma==="en"?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
       r.onaudiostart=()=>{if(dcRec!==r)return;dcOyendo=true;mandar({t:"accion",a:"dc_listo"});mandar({t:"accion",a:"mic",on:1});const el=raiz.querySelector("#tlDcMic");if(el)el.textContent="🎙 Te escucho · respondé";};
       r.onresult=e=>{if(dcRec!==r)return;const l=[];let hayFinal=false;
         for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];l.push({alts:Array.from(x).map(a=>String(a.transcript||"")),isFinal:!!x.isFinal});if(x.isFinal)hayFinal=true;}
@@ -3914,7 +3915,7 @@
     const mayus=s=>String(s||"").toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\u0001/g,"Ñ");
     /* Hablar una vez: el celular escucha y devuelve lo que entendió. */
     function escucharUnaVez(cb){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Este celular no permite hablar acá. Escribila.");cb([]);return;}
-      let r;try{r=new R();}catch(e){cb([]);return;}r.lang="es-UY";r.interimResults=false;r.maxAlternatives=5;let listo=false;
+      let r;try{r=new R();}catch(e){cb([]);return;}r.lang=ultimo?.idioma==="en"?"en-US":"es-UY";r.interimResults=false;r.maxAlternatives=5;let listo=false;
       const micOff=()=>mandar({t:"accion",a:"mic",on:0});mandar({t:"accion",a:"mic",on:1});
       r.onresult=e=>{listo=true;micOff();cb([...e.results[0]].map(x=>x.transcript));};r.onerror=()=>{micOff();if(!listo){listo=true;cb([]);}};r.onend=()=>{micOff();if(!listo){listo=true;cb([]);}};
       try{r.start();}catch(e){micOff();cb([]);}}

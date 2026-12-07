@@ -51,3 +51,256 @@ window.NUMERO_VOZ_DATOS=[
   ['balon','¿Cuántos minutos reglamentarios tiene un partido de fútbol, sin descuentos ni alargue?',90],
   ['minutos-semana','¿Cuántos minutos suman los siete días de una semana?',10080]
 ].map(([id,pregunta,respuesta])=>({id,pregunta,respuesta}));
+
+window.NUMERO_VOZ_DATOS_EN=[
+  {
+    "id": "guerra-1939",
+    "pregunta": "In what year did World War II begin in Europe?",
+    "respuesta": 1939
+  },
+  {
+    "id": "uruguay-1825",
+    "pregunta": "In what year did Uruguay declare independence?",
+    "respuesta": 1825
+  },
+  {
+    "id": "constitucion-1830",
+    "pregunta": "In what year was Uruguay's first constitution sworn in?",
+    "respuesta": 1830
+  },
+  {
+    "id": "argentina-1816",
+    "pregunta": "In what year was Argentina's independence declared in Tucumán?",
+    "respuesta": 1816
+  },
+  {
+    "id": "guerra-1914",
+    "pregunta": "In what year did World War I begin?",
+    "respuesta": 1914
+  },
+  {
+    "id": "luna-1969",
+    "pregunta": "In what year did humans first land on the Moon?",
+    "respuesta": 1969
+  },
+  {
+    "id": "berlin-1989",
+    "pregunta": "In what year did the Berlin Wall fall?",
+    "respuesta": 1989
+  },
+  {
+    "id": "mundial-1930",
+    "pregunta": "In what year was the first men's FIFA World Cup held?",
+    "respuesta": 1930
+  },
+  {
+    "id": "departamentos",
+    "pregunta": "How many departments does Uruguay have?",
+    "respuesta": 19
+  },
+  {
+    "id": "planetas",
+    "pregunta": "According to the current classification, how many planets are in the solar system?",
+    "respuesta": 8
+  },
+  {
+    "id": "futbol",
+    "pregunta": "Excluding substitutes, how many soccer players are on the field for a full team?",
+    "respuesta": 11
+  },
+  {
+    "id": "basquet",
+    "pregunta": "How many players from one team are on a basketball court at a time?",
+    "respuesta": 5
+  },
+  {
+    "id": "tenis",
+    "pregunta": "How many tournaments make up the tennis Grand Slam each year?",
+    "respuesta": 4
+  },
+  {
+    "id": "ajedrez",
+    "pregunta": "How many squares are on a standard chessboard?",
+    "respuesta": 64
+  },
+  {
+    "id": "piano",
+    "pregunta": "How many keys does a standard modern piano have?",
+    "respuesta": 88
+  },
+  {
+    "id": "guitarra",
+    "pregunta": "How many strings does a conventional classical guitar have?",
+    "respuesta": 6
+  },
+  {
+    "id": "piezas",
+    "pregunta": "How many pieces does each player start with in chess?",
+    "respuesta": 16
+  },
+  {
+    "id": "domino",
+    "pregunta": "How many tiles are in a complete double-six domino set?",
+    "respuesta": 28
+  },
+  {
+    "id": "blackjack",
+    "pregunta": "In blackjack, what number do you aim to reach without going over?",
+    "respuesta": 21
+  },
+  {
+    "id": "francesa",
+    "pregunta": "Excluding jokers, how many cards are in a standard deck?",
+    "respuesta": 52
+  },
+  {
+    "id": "truco",
+    "pregunta": "How many cards are in the Spanish deck used to play Truco?",
+    "respuesta": 40
+  },
+  {
+    "id": "heptagono",
+    "pregunta": "How many sides does a heptagon have?",
+    "respuesta": 7
+  },
+  {
+    "id": "dodecagono",
+    "pregunta": "How many sides does a dodecagon have?",
+    "respuesta": 12
+  },
+  {
+    "id": "decada",
+    "pregunta": "How many years are in a decade?",
+    "respuesta": 10
+  },
+  {
+    "id": "cuarto",
+    "pregunta": "How many minutes are in a quarter of an hour?",
+    "respuesta": 15
+  },
+  {
+    "id": "dos-dias",
+    "pregunta": "How many hours are in two full days?",
+    "respuesta": 48
+  },
+  {
+    "id": "semana",
+    "pregunta": "How many days are in a week?",
+    "respuesta": 7
+  },
+  {
+    "id": "vuelta",
+    "pregunta": "How many degrees are in a full rotation?",
+    "respuesta": 360
+  },
+  {
+    "id": "angulo",
+    "pregunta": "How many degrees are in a right angle?",
+    "respuesta": 90
+  },
+  {
+    "id": "media-vuelta",
+    "pregunta": "How many degrees are in half a rotation?",
+    "respuesta": 180
+  },
+  {
+    "id": "centimetros",
+    "pregunta": "How many centimeters are in a meter?",
+    "respuesta": 100
+  },
+  {
+    "id": "kilometro",
+    "pregunta": "How many meters are in a kilometer?",
+    "respuesta": 1000
+  },
+  {
+    "id": "medio-metro",
+    "pregunta": "How many centimeters are in half a meter?",
+    "respuesta": 50
+  },
+  {
+    "id": "agua-hierve",
+    "pregunta": "At sea level, at how many degrees Celsius does pure water boil?",
+    "respuesta": 100
+  },
+  {
+    "id": "agua-hielo",
+    "pregunta": "Under normal conditions, at how many degrees Celsius does pure water freeze?",
+    "respuesta": 0
+  },
+  {
+    "id": "dia",
+    "pregunta": "How many hours are in a conventional day?",
+    "respuesta": 24
+  },
+  {
+    "id": "comun",
+    "pregunta": "How many days are in a non-leap year?",
+    "respuesta": 365
+  },
+  {
+    "id": "bisiesto",
+    "pregunta": "How many days are in a leap year?",
+    "respuesta": 366
+  },
+  {
+    "id": "meses",
+    "pregunta": "How many months are in a year?",
+    "respuesta": 12
+  },
+  {
+    "id": "pentagrama",
+    "pregunta": "How many lines are on a musical staff?",
+    "respuesta": 5
+  },
+  {
+    "id": "byte",
+    "pregunta": "How many bits are in a byte?",
+    "respuesta": 8
+  },
+  {
+    "id": "milenio",
+    "pregunta": "How many years are in a millennium?",
+    "respuesta": 1000
+  },
+  {
+    "id": "siglo",
+    "pregunta": "How many years are in a century?",
+    "respuesta": 100
+  },
+  {
+    "id": "segundos",
+    "pregunta": "How many seconds are in a minute?",
+    "respuesta": 60
+  },
+  {
+    "id": "cubo",
+    "pregunta": "What is three cubed?",
+    "respuesta": 27
+  },
+  {
+    "id": "nueve",
+    "pregunta": "What is nine times nine?",
+    "respuesta": 81
+  },
+  {
+    "id": "potencia",
+    "pregunta": "What is two to the tenth power?",
+    "respuesta": 1024
+  },
+  {
+    "id": "dados",
+    "pregunta": "What is the sum of all the faces of a standard six-sided die?",
+    "respuesta": 21
+  },
+  {
+    "id": "balon",
+    "pregunta": "How many regulation minutes are in a soccer match, excluding stoppage time and extra time?",
+    "respuesta": 90
+  },
+  {
+    "id": "minutos-semana",
+    "pregunta": "How many minutes are in seven days?",
+    "respuesta": 10080
+  }
+];
