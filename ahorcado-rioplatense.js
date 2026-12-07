@@ -4,6 +4,7 @@
    pista. 6 errores = se pierde esa palabra y se dibuja el muñeco completo. */
 const AHORCADO_CONFIG={palabras:5,vidas:6,ptsPalabra:150,ptsVida:20,giroMs:1800,pausaMs:900};
 const AHORCADO_LETRAS="ABCDEFGHIJKLMNOPQRSTUVYZ";
+const AHORCADO_LETRAS_EN="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const AhorcadoRioplatense=(()=>{
   const CLAVE="gya_ahorcado_rioplatense";
   const $=s=>raiz?.querySelector(s);
@@ -39,9 +40,20 @@ const AhorcadoRioplatense=(()=>{
   const CON_ARTE=new Set(["comida","carnaval","futbol","costumbres","lunfardo","ciudades","animales","casa","escuela","musica","playa","viajes"]);
   const icoTema=c=>CON_ARTE.has(c.id)?'<img class="ah-ico-tema" src="assets/cien/c_'+c.id+'.webp" alt="" draggable="false">':'<span class="ah-ico-tema ah-ico-emoji">'+(c.emoji||"❓")+'</span>';
   /* La ruleta muestra 8 categorías por vez (son muchas): la de la palabra y 7 al azar. */
+  /* Inglés (07/12/2026, Gonzalo): con el idioma en English el juego usa ahorcado-rioplatense-datos-en.js (se baja al abrirlo)
+     y el teclado A-Z completo. Todo se lee en cada uso, así sigue el idioma activo. */
+  const enIdioma=()=>{try{return localStorage.getItem("gya_idioma")==="en";}catch(e){return false;}};
+  const modoEn=()=>enIdioma()&&typeof AHORCADO_DATOS_EN!=="undefined";
+  let datosEnPromesa=null;
+  function cargarEn(){if(typeof AHORCADO_DATOS_EN!=="undefined")return Promise.resolve(true);
+    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src="ahorcado-rioplatense-datos-en.js?v=1";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
+    return datosEnPromesa;}
+  const CATS=()=>modoEn()?AHORCADO_CATEGORIAS_EN:AHORCADO_CATEGORIAS;
+  const DATOS=()=>modoEn()?AHORCADO_DATOS_EN:AHORCADO_DATOS;
+  const LETRAS=()=>modoEn()?AHORCADO_LETRAS_EN:AHORCADO_LETRAS;
   let RUEDA=AHORCADO_CATEGORIAS.slice(0,8);
-  function armarRueda(catId){const otras=AHORCADO_CATEGORIAS.filter(c=>c.id!==catId).sort(()=>Math.random()-.5).slice(0,7);
-    const propia=AHORCADO_CATEGORIAS.find(c=>c.id===catId);RUEDA=(propia?[propia]:[]).concat(otras).sort(()=>Math.random()-.5);construirRueda();}
+  function armarRueda(catId){const otras=CATS().filter(c=>c.id!==catId).sort(()=>Math.random()-.5).slice(0,7);
+    const propia=CATS().find(c=>c.id===catId);RUEDA=(propia?[propia]:[]).concat(otras).sort(()=>Math.random()-.5);construirRueda();}
   function iniciarMusicaJuego(){
     try{
       if(typeof sonidoPermitido==="function"&&!sonidoPermitido())return;
@@ -86,7 +98,7 @@ const AhorcadoRioplatense=(()=>{
     setTimeout(()=>{if(raiz===partida)cb();},reducido?30:AHORCADO_CONFIG.giroMs);
   }
   function elegirPalabra(excluir){
-    const libres=Vistas.filtrar("ahorcado",AHORCADO_DATOS.filter(d=>!excluir.some(u=>u.palabra===d.palabra)),d=>d.palabra);
+    const libres=Vistas.filtrar("ahorcado",DATOS().filter(d=>!excluir.some(u=>u.palabra===d.palabra)),d=>d.palabra);
     const cats=[...new Set(libres.map(d=>d.categoria))];
     const catId=cats[Math.floor(Math.random()*cats.length)];
     const opciones=libres.filter(d=>d.categoria===catId);
@@ -108,7 +120,7 @@ const AhorcadoRioplatense=(()=>{
     $("#ahTeclado").classList.toggle("ah-espera",!mio);
   }
   function construirTeclado(){
-    $("#ahTeclado").innerHTML=AHORCADO_LETRAS.split("").map(c=>`<button type="button" data-l="${c}">${c}</button>`).join("");
+    $("#ahTeclado").innerHTML=LETRAS().split("").map(c=>`<button type="button" data-l="${c}">${c}</button>`).join("");
   }
   function resetTeclado(){document.querySelectorAll("#ahTeclado button").forEach(b=>{b.className="";b.disabled=false;});}
   function siguientePalabra(){
@@ -121,7 +133,7 @@ const AhorcadoRioplatense=(()=>{
     const indice=Math.max(0,RUEDA.findIndex(c=>c.id===palabra.categoria));
     girarA(indice,()=>{
       const cat=RUEDA[indice];
-      $("#ahPregunta").innerHTML=`<small>Categoría</small>${icoTema(cat)} ${cat.nombre} · ${palabra.palabra.length} letras`;
+      $("#ahPregunta").innerHTML=`<small>${enIdioma()?"Category":"Categoría"}</small>${icoTema(cat)} ${cat.nombre} · ${palabra.palabra.length} ${enIdioma()?"letters":"letras"}`;
       dibujarPalabra(false);fase="jugando";
       if(turnos){avisoTurno();pintarMinis();const cola=colaRemota;colaRemota=[];cola.forEach(letraRemota);}
     });
@@ -168,7 +180,7 @@ const AhorcadoRioplatense=(()=>{
   function letraRemota(m){
     if(!turnos||!m||typeof m.letras!=="string")return;
     if(m.n!==n||fase==="girando"){if(m.n>=n)colaRemota.push(m);return;}
-    for(const L of m.letras.split("")){if(fase!=="jugando")break;if(!adivinadas.has(L)&&AHORCADO_LETRAS.includes(L))tocarLetra(L,true);}
+    for(const L of m.letras.split("")){if(fase!=="jugando")break;if(!adivinadas.has(L)&&LETRAS().includes(L))tocarLetra(L,true);}
   }
   function terminarPalabra(gano,quien,porAhorcado){
     if(fase!=="jugando")return;
@@ -189,10 +201,10 @@ const AhorcadoRioplatense=(()=>{
     resultadosAh.push({p:palabra.palabra,gano:!!gano});
     if(gano){
       const p=AHORCADO_CONFIG.ptsPalabra+AHORCADO_CONFIG.ptsVida*(AHORCADO_CONFIG.vidas-errores);
-      puntos+=p;f.textContent="¡Bien! +"+p+" 🧉";f.style.color="#37D6C0";
+      puntos+=p;f.textContent=(enIdioma()?"Nice! +":"¡Bien! +")+p+" 🧉";f.style.color="#37D6C0";
     }else{
       $("#ahFigura").classList.add("perdida");dibujarPalabra(true);
-      f.textContent="Era "+palabra.palabra;f.style.color="#FF9DA7";
+      f.textContent=(enIdioma()?"It was ":"Era ")+palabra.palabra;f.style.color="#FF9DA7";
     }
     hud();
     if(duelo)Duelo.enviarProgreso({puntos,n});
@@ -234,9 +246,9 @@ const AhorcadoRioplatense=(()=>{
     }
     const record=puntos>0&&puntos>datos.mejor;
     fase="fin";datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
-    panel("¡Se terminó!","Puntos: "+puntos+". Mejor: "+datos.mejor+".",[["Jugar de nuevo",iniciar],...OPCIONES_AMIGO],record?"record":puntos>0?"gano":"perdio");
+    panel(enIdioma()?"Game over!":"¡Se terminó!",enIdioma()?"Points: "+puntos+". Best: "+datos.mejor+".":"Puntos: "+puntos+". Mejor: "+datos.mejor+".",[[enIdioma()?"Play again":"Jugar de nuevo",iniciar],...OPCIONES_AMIGO],record?"record":puntos>0?"gano":"perdio");
     if(window.CompartirResultado){const ok=resultadosAh.filter(r=>r.gano).length;$("#ahPanel .sf-acciones").appendChild(CompartirResultado.boton(()=>({juego:"El Ahorcado",logo:ARTE("logo"),archivo:"el-ahorcado",
-      titulo:record?"¡NUEVO RÉCORD!":ok+" DE "+resultadosAh.length+" PALABRAS",sub:puntos+" puntos · Mejor: "+datos.mejor,
+      titulo:enIdioma()?(record?"NEW RECORD!":ok+" OF "+resultadosAh.length+" WORDS"):record?"¡NUEVO RÉCORD!":ok+" DE "+resultadosAh.length+" PALABRAS",sub:puntos+" puntos · Mejor: "+datos.mejor,
       captura:[{el:"#ahFigura",factor:2.2},{el:"#ahPregunta"},{el:"#ahPalabra",factor:1.15}],anchoTablero:620,
       ladoTitulo:"Las que tocaron",lado:resultadosAh.map(r=>({emoji:r.gano?"✅":"💀",texto:r.p,estado:r.gano?"ok":"mal"})),
       texto:"🪢 El Ahorcado · "+ok+" palabras · "+puntos+" puntos."})));}
@@ -246,14 +258,15 @@ const AhorcadoRioplatense=(()=>{
     if(!raiz||document.hidden||fase!=="jugando")return;
     if(evento&&(evento.ctrlKey||evento.metaKey||evento.altKey))return;
     const c=quitarTildes(key).toUpperCase();
-    if(c.length===1&&AHORCADO_LETRAS.includes(c))tocarLetra(c);
+    if(c.length===1&&LETRAS().includes(c))tocarLetra(c);
   }
   /* Todos los dibujos del juego se bajan y decodifican al abrir, y quedan guardados en memoria:
      antes la casilla con letra (casilla_ok) recién se pedía con el primer acierto y, después
      de mucho rato quieto, se veía vacía/oscura un momento hasta cargar. */
   const PRECARGA=["casilla","casilla_ok","horca","personaje","pista","vida","vida_perdida","gano","perdio","record","ruleta","logo"];let precargadas=[];
   function precargar(){if(precargadas.length)return;precargadas=PRECARGA.map(n=>{const i=new Image();i.decoding="async";i.src=ARTE(n);try{i.decode().catch(()=>{});}catch(e){}return i;});}
-  function abrir(contenedor){
+  function abrir(contenedor){if(enIdioma()&&typeof AHORCADO_DATOS_EN==="undefined"){cargarEn().then(()=>{if(contenedor.isConnected)abrirJuego(contenedor);});return;}abrirJuego(contenedor);}
+  function abrirJuego(contenedor){
     salir();fase="inicio";precargar();
     raiz=document.createElement("div");raiz.className="ah-game";
     raiz.innerHTML='<button type="button" class="ext-volver" id="ahVolver">⟵ Extensiones</button>'
@@ -276,7 +289,7 @@ const AhorcadoRioplatense=(()=>{
     addEventListener("resize",posicionarRueda);
     document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();
     hud();
-    panel("Ahorcado Rioplatense","La ruleta elige la categoría y vos adiviná la palabra antes de completar el muñeco. Mejor: "+datos.mejor+" puntos.",
+    panel(enIdioma()?"Hangman":"Ahorcado Rioplatense",enIdioma()?"The wheel picks the category and you guess the word before the figure is complete. Best: "+datos.mejor+" points.":"La ruleta elige la categoría y vos adiviná la palabra antes de completar el muñeco. Mejor: "+datos.mejor+" puntos.",
       [["Jugar",iniciar],...OPCIONES_AMIGO],"personaje");
   }
   function salir(){

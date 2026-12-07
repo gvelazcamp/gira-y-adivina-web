@@ -23,7 +23,11 @@
   "Abandonar":"Quit","Abandonar partida":"Quit match","Entrar":"Enter","Elegí":"Choose","Siguiente →":"Next →","Aviso":"Notice",
   "Jugá más juegos de Girá y Adiviná":"Play more Girá y Adiviná games","Más juegos para descubrir":"More games to discover",
   /* Palabra Secreta en inglés (07/12/2026) */
-  "Palabra Secreta":"Secret Word","PALABRA SECRETA":"SECRET WORD","💡 Tocá \"?\" para ver cómo se juega":"💡 Tap \"?\" to see how to play","🗓️ Del día":"🗓️ Daily","Nivel # · # intentos":"Level # · # tries",
+  
+  /* Ahorcado en inglés (07/12/2026) */
+  "Ahorcado Rioplatense":"Hangman","La ruleta elige la categoría, vos adiviná la palabra.":"The wheel picks the category, you guess the word.","Palabra":"Word","Puntos":"Points","Mejor":"Best","Jugar":"Play",
+  "Siguiente palabra ▶":"Next word ▶","👥 Con un amigo · Por turnos":"👥 With a friend · Turn by turn","👥 Con un amigo · Carrera":"👥 With a friend · Race","El Ahorcado":"Hangman","Girando…":"Spinning…",
+  "🎯 ¡Tu turno! Elegí una letra":"🎯 Your turn! Pick a letter","¡La completaste vos! Palabra para vos 🧉":"You completed it! The word is yours 🧉","Palabra Secreta":"Secret Word","PALABRA SECRETA":"SECRET WORD","💡 Tocá \"?\" para ver cómo se juega":"💡 Tap \"?\" to see how to play","🗓️ Del día":"🗓️ Daily","Nivel # · # intentos":"Level # · # tries",
   "Gris: no está o sobra":"Gray: not in the word, or extra","Amarillo: otro lugar":"Yellow: wrong spot","Verde: lugar correcto":"Green: right spot","Raya violeta: hay otra más":"Purple line: there's one more",
   "Borrar":"Delete","👥 Jugar con un amigo":"👥 Play with a friend","🤝 Jugar colaborativo":"🤝 Play co-op","¿Cómo se juega?":"How to play?","Cómo se juega":"How to play","Estadísticas":"Stats",
   "Adiviná la palabra secreta escribiendo palabras completas. Cada nivel tiene menos intentos.":"Guess the secret word by typing full words. Each level has fewer tries.",
