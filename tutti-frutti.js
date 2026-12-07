@@ -14,7 +14,8 @@ const TuttiFrutti=(()=>{
   const ETIQ={"Animal":"Animal / especie","Famoso":"Famoso / banda"};
   const ETIQ_EN={"Nombre":"First name","Apellido":"Last name","País o ciudad":"Country or city","Comida":"Food","Animal":"Animal / species","Color":"Color","Marca":"Brand","Fruta o verdura":"Fruit or vegetable","Cosa":"Object","Profesión":"Occupation","Famoso":"Celebrity / band","Película o serie":"Movie or series"};
   const enUI=()=>window.GYA_IDIOMA==="en";
-  const enPartida=()=>on?.idioma==="en"||(!on&&enUI());
+  const idiomaJugador=pid=>{const j=on?.jug?.find(x=>x.pid===pid);return j?.idioma==="en"?"en":j?.idioma==="es"?"es":on?.idioma||(enUI()?"en":"es");};
+  const enPartida=()=>idiomaJugador(on?.pid)==="en";
   const etiq=c=>enUI()?(ETIQ_EN[c]||c):(ETIQ[c]||c);
   /* Dibujos en assets/tutti/ (hoja de ChatGPT recortada): logo, ficha de la letra, ¡BASTA!, trofeo y un ícono por categoría. */
   const ARTE=n=>"assets/tutti/"+n+".webp";
@@ -263,16 +264,16 @@ const TuttiFrutti=(()=>{
      Se guardan también en el celular por si no hay internet. */
   const APROB="tutti_aprobadas";
   let aprobadas=new Set();try{aprobadas=new Set(JSON.parse(localStorage.getItem("gya_tf_aprobadas")||"[]"));}catch(e){}
-  const claveAprob=(cat,v)=>(enPartida()?"en:":"")+cat+"|"+NORM(v);
-  const aprobada=(cat,v)=>aprobadas.has(claveAprob(cat,v));
+  const claveAprob=(cat,v,lang=enPartida()?"en":"es")=>(lang==="en"?"en:":"")+cat+"|"+NORM(v);
+  const aprobada=(cat,v,lang)=>aprobadas.has(claveAprob(cat,v,lang));
   async function cargarAprobadas(){
     try{const supa=typeof obtenerSupa==="function"?obtenerSupa():null;if(!supa)return;
       const r=await supa.from("gya_ranking").select("apodo").eq("grupo",APROB).limit(5000);
       if(r&&r.data){r.data.forEach(x=>aprobadas.add(String(x.apodo)));try{localStorage.setItem("gya_tf_aprobadas",JSON.stringify([...aprobadas]));}catch(e){}}
     }catch(e){}
   }
-  async function aprobarPalabra(cat,palabra){
-    const k=claveAprob(cat,palabra);if(!NORM(palabra)||aprobadas.has(k))return;
+  async function aprobarPalabra(cat,palabra,lang){
+    const k=claveAprob(cat,palabra,lang);if(!NORM(palabra)||aprobadas.has(k))return;
     aprobadas.add(k);try{localStorage.setItem("gya_tf_aprobadas",JSON.stringify([...aprobadas]));}catch(e){}
     try{const supa=typeof obtenerSupa==="function"?obtenerSupa():null;if(!supa)return;
       await supa.from("gya_ranking").upsert({grupo:APROB,apodo:k.slice(0,90),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,
@@ -383,7 +384,7 @@ const TuttiFrutti=(()=>{
   }
   const englishCache=new Map();
   async function revisarEn(cat,valor){
-    const v=NORM(valor);if(!v)return false;if(aprobada(cat,valor)||enLocal(cat,valor))return true;
+    const v=NORM(valor);if(!v)return false;if(aprobada(cat,valor,"en")||enLocal(cat,valor))return true;
     const key=cat+"|"+v;if(englishCache.has(key))return englishCache.get(key);
     const check=(async()=>{
       try{
@@ -404,15 +405,15 @@ const TuttiFrutti=(()=>{
   }
 
   /* Devuelve true (✓), false (⚠️) o null (no se pudo revisar). */
-  async function revisar(cat,valor){
-    if(enPartida())return revisarEn(cat,valor);
+  async function revisar(cat,valor,lang=enPartida()?"en":"es"){
+    if(lang==="en")return revisarEn(cat,valor);
     const v=NORM(valor);if(!v)return null;
     const k=CLAVE_CAT[cat];
     /* Para buscar en Wikipedia se usa lo escrito con su ñ y tildes: "Nunez" no
        encuentra "Carlos Núñez" (la ñ no es una n para el buscador). */
     const q=String(valor).toLowerCase().replace(/[^\p{L}\p{N} ]+/gu," ").replace(/\s+/g," ").trim()||v;
     if(cat==="Famoso"&&COMUNES.has(v))return false;
-    if(aprobada(cat,v))return true;
+    if(aprobada(cat,v,"es"))return true;
     if(cat==="Marca"&&marcasSet().has(v))return true;
     if(cat==="Famoso"&&famSet().has(v))return true;
     if(cat==="Película o serie"&&(pelisSet().has(v)||pelisSet().has(v.replace(/^(el|la|los|las) /,""))))return true;
@@ -444,10 +445,10 @@ const TuttiFrutti=(()=>{
   /* Lo que está en las listas propias vale siempre, aunque el anfitrión tenga
      una versión vieja del juego (pasó con Enxuta/Columbia: las marcas las
      manda el anfitrión y si su celular no se había actualizado, salían ⚠️). */
-  function enListaPropia(cat,valor){
-    if(enPartida())return aprobada(cat,valor)||enLocal(cat,valor);
+  function enListaPropia(cat,valor,lang=enPartida()?"en":"es"){
+    if(lang==="en")return aprobada(cat,valor,"en")||enLocal(cat,valor);
     const v=NORM(valor),k=CLAVE_CAT[cat];if(!v)return false;
-    if(aprobada(cat,v))return true;
+    if(aprobada(cat,v,"es"))return true;
     if(cat==="Marca"&&marcasSet().has(v))return true;
     if(cat==="Famoso"&&famSet().has(v))return true;
     if(cat==="Película o serie"&&(pelisSet().has(v)||pelisSet().has(v.replace(/^(el|la|los|las) /,""))))return true;
@@ -457,7 +458,7 @@ const TuttiFrutti=(()=>{
   }
   function reforzarMarcas(){
     if(!on||!on.marcas)return;
-    Object.keys(on.resps||{}).forEach(a=>{const r=on.resps[a]||[],mk=on.marcas[a]=on.marcas[a]||[];on.cats.forEach((c,i)=>{if(r[i]&&!mk[i]&&enListaPropia(c,r[i]))mk[i]=true;});});
+    Object.keys(on.resps||{}).forEach(a=>{const r=on.resps[a]||[],mk=on.marcas[a]=on.marcas[a]||[];on.cats.forEach((c,i)=>{if(r[i]&&!mk[i]&&enListaPropia(c,r[i],idiomaJugador(a)))mk[i]=true;});});
   }
   const NOM_CAT={"Nombre":"nombre","Apellido":"apellido","País o ciudad":"país o ciudad","Animal":"animal o especie","Color":"color","Fruta o verdura":"fruta o verdura","Comida":"comida","Profesión":"profesión","Famoso":"famoso o banda","Película o serie":"película o serie","Marca":"marca","Cosa":"cosa"};
 
@@ -471,7 +472,7 @@ const TuttiFrutti=(()=>{
   function nuevaSala(host,sala){
     cerrarSala();
     on={cli:null,sala,host,idioma:enUI()?"en":"es",pid:Math.random().toString(36).slice(2,10),jug:[],ganadas:{},usadas:[],n:0,letra:"",cats:cats.slice(),tiempo,fase:"lobby",resps:{},ganador:null,basta:null,timers:[]};
-    if(host)on.jug=[{pid:on.pid,nombre:yo()}];
+    if(host)on.jug=[{pid:on.pid,nombre:yo(),idioma:on.idioma}];
   }
   function conectarSala(listo){
     const mio=on;if(!mio)return;
@@ -494,7 +495,7 @@ const TuttiFrutti=(()=>{
   function unirse(sala,de,liga=null){
     nuevaSala(false,sala);on.liga=liga;
     lobby(de);
-    conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo()});};hola();on.timers.push(setInterval(hola,2000));});
+    conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo(),idioma:enUI()?"en":"es",bilingue:1});};hola();on.timers.push(setInterval(hola,2000));});
   }
   function cerrarSala(){
     if(!on)return;on.reconectar=null;
@@ -709,7 +710,7 @@ const TuttiFrutti=(()=>{
       return;
     }
     if(m.t==="hola"&&on.host){
-      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14)});}
+      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14),idioma:m.bilingue===1?(m.idioma==="en"?"en":"es"):on.idioma});}
       difundirSala();pintarJugadores();
     }else if(m.t==="sala"&&!on.host){
       on.idioma=m.idioma==="en"?"en":"es";
@@ -931,7 +932,7 @@ const TuttiFrutti=(()=>{
     if(!on||!on.host||on.fase==="resultado"||on.calculando)return;
     on.calculando=true;
     const marcas={};
-    await Promise.all(on.jug.map(async j=>{const r=on.resps[j.pid]||[];marcas[j.pid]=await Promise.all(on.cats.map((c,i)=>r[i]?revisar(c,r[i]).then(x=>x===null?true:x).catch(()=>true):Promise.resolve(false)));}));
+    await Promise.all(on.jug.map(async j=>{const r=on.resps[j.pid]||[];marcas[j.pid]=await Promise.all(on.cats.map((c,i)=>r[i]?revisar(c,r[i],idiomaJugador(j.pid)).then(x=>x===null?true:x).catch(()=>true):Promise.resolve(false)));}));
     on.calculando=false;if(!on||on.fase==="resultado")return;
     on.fase="resultado";on.marcas=marcas;registrarDudas(marcas);
     mandar({t:"resultado",n:on.n,resps:on.resps,ganador:on.ganador,ganadas:on.ganadas,jug:on.jug,marcas});
@@ -981,7 +982,7 @@ const TuttiFrutti=(()=>{
     mandar({t:"extra",n:on.n,a,i,p});
     const palabra=(on.resps[a]||[])[i];
     if(p>0&&palabra&&typeof esGonzalo==="function"&&esGonzalo()){
-      aprobarPalabra(on.cats[i],palabra);
+      aprobarPalabra(on.cats[i],palabra,idiomaJugador(a));
       if(typeof mostrarToast==="function")mostrarToast("✅","«"+palabra+"» ya vale en "+on.cats[i]+" para las próximas partidas.");
     }
   }
@@ -1034,7 +1035,7 @@ const TuttiFrutti=(()=>{
       const f=e.target.closest(".tf-cel");if(!f||!f.dataset.a)return;const a=f.dataset.a,i=Number(f.dataset.i);
       const ap=e.target.closest(".tf-apelar");if(ap){if(on.bots){revisarMiRespuesta(i);return;}if(ap.disabled)return;ap.disabled=true;ap.textContent="🙋 Apelada";mandar({t:"apela",n:on.n,a:on.pid,i});if(typeof mostrarToast==="function")mostrarToast("🙋","Les avisamos a todos: ellos deciden si te suman puntos.","Apelaste");return;}
       const sb=e.target.closest(".tf-sum button");if(sb){if(!puedeSumar(a,i)){if(a!==on.pid&&typeof mostrarToast==="function")mostrarToast("🙋","Solo se suma si el que la escribió la apela.");return;}asignarPuntos(a,i,pasoSuma(extraDe(a,i)||0,Number(sb.dataset.d)));return;}
-      if(e.target.closest("[data-ver]"))explicar(on.cats[i],(on.resps[a]||[])[i]);
+      if(e.target.closest("[data-ver]"))explicar(on.cats[i],(on.resps[a]||[])[i],idiomaJugador(a));
     };
     q("tfAnular").onclick=elegirAnular;
     if(on.ganador===on.pid&&typeof bip==="function")[523,659,784].forEach((f,i)=>setTimeout(()=>bip(f,.2,"triangle",.05),i*130));
@@ -1128,14 +1129,14 @@ const TuttiFrutti=(()=>{
     for(const c of cand){if(c===v||Math.abs(c.length-v.length)>tope+1)continue;const df=lev(fv,fon(c));if(df>tope)continue;const p=df*10+lev(v,c);if(p<puntaje){puntaje=p;mejor=c;if(p<=1)break;}}
     return mejor?lindo(mejor):null;
   }
-  function explicar(cat,valor){
+  function explicar(cat,valor,lang=enPartida()?"en":"es"){
     if(!valor)return;
     const viejo=document.querySelector(".tf-pop");if(viejo)viejo.remove();
     const p=document.createElement("div");p.className="tf-pop";
     p.innerHTML=`<div class="tf-pop-caja"><div class="tf-pop-cab">⚠️ ${esc(etiq(cat))}</div><div class="tf-pop-mal">«${esc(valor)}»</div><div class="tf-pop-txt" id="tfPopTxt">Buscando la forma correcta…</div><button type="button" class="tf-pop-ok">Entendido</button></div>`;
     p.onclick=e=>{if(e.target===p||e.target.closest(".tf-pop-ok"))p.remove();};
     document.body.appendChild(p);
-    if(enPartida()){p.querySelector("#tfPopTxt").textContent=gyaT("No se pudo confirmar esta respuesta en la categoría. Podés apelar para que los jugadores la revisen.","This answer could not be confirmed in the category. You can appeal for other players to review it.");return;}
+    if(lang==="en"){p.querySelector("#tfPopTxt").textContent=gyaT("No se pudo confirmar esta respuesta en la categoría. Podés apelar para que los jugadores la revisen.","This answer could not be confirmed in the category. You can appeal for other players to review it.");return;}
     /* Si la "corrección" es la misma palabra (solo cambia un tilde), no está
        mal escrita: está bien, pero no es de esa categoría (Iglú no es marca). */
     if(cat==="Famoso"&&COMUNES.has(NORM(valor))){p.querySelector("#tfPopTxt").innerHTML=`<b>${esc(valor)}</b> es un apellido muy común: en Famoso va con nombre y apellido (ej. «Luis Suárez»).<br><small>Por eso vale 0.</small>`;return;}
@@ -1161,7 +1162,7 @@ const TuttiFrutti=(()=>{
       if(r.dataset.r!=="si"||!on||on.fase!=="resultado")return;
       const p=Math.max(10,extraDe(a,i)||0);mandar({t:"extra",n:on.n,a,i,p});
       /* Apelación aceptada por otra persona: la palabra queda válida para siempre. */
-      if(pal){aprobarPalabra(cat,pal);if(typeof mostrarToast==="function")mostrarToast("✅","«"+pal+"» ya vale en "+cat+" para las próximas partidas.");}});
+      if(pal){aprobarPalabra(cat,pal,idiomaJugador(a));if(typeof mostrarToast==="function")mostrarToast("✅","«"+pal+"» ya vale en "+cat+" para las próximas partidas.");}});
     document.body.appendChild(c);
   }
   function pintarVotos(){
