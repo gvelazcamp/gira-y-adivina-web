@@ -25,7 +25,8 @@ const SopaFugaz=(()=>{
   const CLAVE="gya_sopa_fugaz",VISTAS="sopa";
   const DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
   const COLORES=["#F5B301A6","#37D6C0A6","#E5197C8C","#7B3FE48C","#2ED18AA6","#FF8A3DA6","#3DA5FF99"];
-  const DIBUJOS=typeof SOPA_DIBUJOS==="object"?SOPA_DIBUJOS:{};
+  const en=()=>window.GYA_IDIOMA==="en"&&typeof SOPA_DATOS_EN!=="undefined";
+  const DIBUJOS={...(typeof SOPA_DIBUJOS==="object"?SOPA_DIBUJOS:{}),...(typeof SOPA_DIBUJOS_EN==="object"?SOPA_DIBUJOS_EN:{})};
   const azar=n=>Math.floor(Math.random()*n);
   /* Dibujos en assets/sopa/ (hoja de ChatGPT recortada). */
   const ARTE=n=>"assets/sopa/"+n+".webp";
@@ -68,7 +69,7 @@ const SopaFugaz=(()=>{
   function mezclar(lista){
     const a=[...lista];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;
   }
-  const temas=()=>[SOPA_DATOS.inicial,...SOPA_DATOS.categorias];
+  const temas=()=>{const d=en()?SOPA_DATOS_EN:SOPA_DATOS;return [d.inicial,...d.categorias]};
   const mascaraCuadrada=n=>Array.from({length:n},()=>"#".repeat(n));
   const dentro=(m,r,c)=>r>=0&&c>=0&&r<m.length&&c<m.length&&m[r][c]==="#";
   /* Lo más largo que entra en línea recta en la máscara. */
@@ -87,9 +88,9 @@ const SopaFugaz=(()=>{
     const elegidas=[],sumar=lista=>{for(const w of mezclar(lista.filter(sirve))){if(elegidas.length>=cuantas)break;if(elegidas.some(x=>x.includes(w)||w.includes(x)))continue;elegidas.push(w);}};
     todoDibujos=false;
     /* Nivel con dibujos: todas las palabras se muestran como dibujo. */
-    if(c.dibujos==="todo"){const pool=Object.keys(DIBUJOS).filter(sirve);
+    if(c.dibujos==="todo"){const pool=Object.keys(en()?SOPA_DIBUJOS_EN:SOPA_DIBUJOS).filter(sirve);
       if(pool.length>=cuantas){sumar(pool);if(elegidas.length>=cuantas){todoDibujos=true;categoria="Con dibujos 🖼️";return elegidas;}elegidas.length=0;}}
-    let fuente=c.forma&&temas().find(t=>t.nombre===c.forma.tema&&t.palabras.filter(sirve).length>=cuantas);
+    let fuente=c.forma&&temas().find(t=>t.nombre===(en()?({"corazon":"Friendship","mate":"Drinks","sol":"Beach","uruguay":"World cities","pelota":"Football","estrella":"Space"})[c.forma.id]:c.forma.tema)&&t.palabras.filter(sirve).length>=cuantas);
     if(!fuente){const opciones=temas().filter(t=>t.palabras.filter(sirve).length>=cuantas);fuente=opciones.length?opciones[azar(opciones.length)]:null;}
     if(fuente)sumar(fuente.palabras);
     if(elegidas.length<cuantas)sumar(todas);
@@ -134,7 +135,7 @@ const SopaFugaz=(()=>{
       if(k===lista.length)break;
     }
     if(forma&&mejor.k<lista.length*.75){forma=null;mascara=mascaraCuadrada(n);return construir(c,lista,cantEscaleras);}
-    const relleno=("AAAEEEIIOOUUBCDFGLMNPRSTVZ"+objetivos.join("")).split("");
+    const relleno=((en()?"AAAEEEEIIIIOOOUUBCDFGHJKLMNPQRSTVWXYZ":"AAAEEEIIOOUUBCDFGLMNPRSTVZ")+objetivos.join("")).split("");
     tablero=mejor.matriz.map((letra,k)=>dentro(mascara,Math.floor(k/n),k%n)?(letra||relleno[azar(relleno.length)]):"");
     ubicadas=mejor.pos;escaleras=mejor.esc;
   }
