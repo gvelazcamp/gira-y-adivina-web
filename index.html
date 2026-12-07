@@ -129,7 +129,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=20"></script>
+<script src="i18n.js?v=21"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4114,12 +4114,12 @@ function torneosActualizar(){
   torneoComprobarTemporada();
   const tickets=meta.ticketsTorneo||0,bypass=esGonzalo();
   const icoTk='<img class="ico-ticket" src="assets/eventos/ticket-icono.webp" alt="ticket">';
-  $("torneosTickets").innerHTML=icoTk+" Tenés "+tickets+" ticket"+(tickets===1?"":"s")+" de torneo"+(bypass?" · acceso de prueba (Gonzalo)":"");
+  $("torneosTickets").innerHTML=icoTk+gyaT(" Tenés "," You have ")+tickets+gyaT(" ticket"," tournament ticket")+(tickets===1?"":"s")+gyaT(" de torneo","")+(bypass?gyaT(" · acceso de prueba (Gonzalo)"," · test access (Gonzalo)"):"");
   $("torneosTemporada").textContent="⏳ Esta temporada termina en "+torneoTemporadaTexto();
   torneosRenderEscalera();
   const alcanza=bypass||tickets>=TORNEO_TICKETS_ENTRADA;
   $("torneosEntrar").disabled=!alcanza;
-  $("torneosEntrar").innerHTML=bypass?"Entrar (prueba, gratis)":(alcanza?"Entrar ("+TORNEO_TICKETS_ENTRADA+" "+icoTk+")":"Te faltan "+(TORNEO_TICKETS_ENTRADA-tickets)+" "+icoTk+" — jugá los Eventos");
+  $("torneosEntrar").innerHTML=bypass?"Entrar (prueba, gratis)":(alcanza?gyaT("Entrar (","Enter (")+TORNEO_TICKETS_ENTRADA+" "+icoTk+")":gyaT("Te faltan ","You need ")+(TORNEO_TICKETS_ENTRADA-tickets)+" "+icoTk+gyaT(" — jugá los Eventos"," — play Events"));
 }
 function torneoEntrar(){
   const bypass=esGonzalo();
@@ -4162,8 +4162,8 @@ function finalizarPartidaTorneo(g,detalle){
     torneoRacha=0;
     $("fCopa").textContent=g<0?"🤝":"😤";
     mostrarFin(g<0?"Empate — Torneo terminado":"Perdiste — Torneo terminado",
-      detalle+" Terminaste con "+rachaFinal+" victoria"+(rachaFinal===1?"":"s")+" seguida"+(rachaFinal===1?"":"s")+" en el torneo."+
-      (huboPremios?" Los premios que ya ganaste quedan tuyos.":" No llegaste a ganar ningún premio esta vez."));
+      detalle+gyaT(" Terminaste con "+rachaFinal+" victoria"+(rachaFinal===1?"":"s")+" seguida"+(rachaFinal===1?"":"s")+" en el torneo."," You finished with "+rachaFinal+" win"+(rachaFinal===1?"":"s")+" in a row in the tournament.")+
+      (huboPremios?gyaT(" Los premios que ya ganaste quedan tuyos."," You keep the rewards you already earned."):gyaT(" No llegaste a ganar ningún premio esta vez."," You didn’t earn any rewards this time.")));
     $("fSalir").style.display="block";$("fSalir").textContent="Volver a Torneos";
     $("fBoton").style.display="none";$("fBoton").textContent="Revancha";
   }
@@ -4228,23 +4228,23 @@ function premioVisualHTML(premio,cual){return premioConcretoVisualHTML(resolverP
 function otorgarPremioConcreto(premio){
   if(premio.tipo==="marco"){
     framesComprados.add(premio.id);guardarFramesComprados();
-    return "el marco de avatar "+premio.nombre;
+    return gyaT("el marco de avatar ","the avatar frame ")+gyaTexto(premio.nombre);
   }
   if(premio.tipo==="ficha"){
     fichasComprados.add(premio.id);guardarFichasComprados();
-    return "el marco de tablero "+premio.nombre;
+    return gyaT("el marco de tablero ","the board frame ")+gyaTexto(premio.nombre);
   }
   if(premio.tipo==="puntero"){
     punterosComprados.add(premio.id);guardarPunterosComprados();
-    return "el puntero "+premio.nombre;
+    return gyaT("el puntero ","the pointer ")+gyaTexto(premio.nombre);
   }
   if(premio.tipo==="coleccionable"){
     const cm=coleccionMeta[premio.cual];
     if(cm&&!cm.coleccionables.includes(premio.id)){cm.coleccionables.push(premio.id);guardarColeccionMeta();colVerificarCompletada(premio.cual);colActualizarBloqueDurazno();}
-    return "el coleccionable "+premio.nombre;
+    return gyaT("el coleccionable ","the collectible ")+gyaTexto(premio.nombre);
   }
   sumarMonedas(premio.valor||150);
-  return (premio.valor||150)+" monedas extra";
+  return (premio.valor||150)+gyaT(" monedas extra"," bonus coins");
 }
 function otorgarPremioRotativo(premio,cual){return otorgarPremioConcreto(resolverPremioRotativo(premio,cual));}
 function pdEstadoHoy(){
@@ -13036,7 +13036,7 @@ el("mensajesActualizar").onclick=()=>cargar();
 el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
-<script src="liga-competitiva.js?v=13"></script>
+<script src="liga-competitiva.js?v=14"></script>
 </body>
 </html>
 
