@@ -42,8 +42,10 @@ const AhorcadoRioplatense=(()=>{
   /* La ruleta muestra 8 categorías por vez (son muchas): la de la palabra y 7 al azar. */
   /* Inglés (07/12/2026, Gonzalo): con el idioma en English el juego usa ahorcado-rioplatense-datos-en.js (se baja al abrirlo)
      y el teclado A-Z completo. Todo se lee en cada uso, así sigue el idioma activo. */
-  const enIdioma=()=>{try{return localStorage.getItem("gya_idioma")==="en";}catch(e){return false;}};
-  const modoEn=()=>enIdioma()&&typeof AHORCADO_DATOS_EN!=="undefined";
+  const enIdioma=()=>window.GYA_IDIOMA==="en";
+  let idiomaAH=null;
+  const idiomaJuego=()=>idiomaAH||(enIdioma()?"en":"es");
+  const modoEn=()=>idiomaJuego()==="en"&&typeof AHORCADO_DATOS_EN!=="undefined";
   let datosEnPromesa=null;
   function cargarEn(){if(typeof AHORCADO_DATOS_EN!=="undefined")return Promise.resolve(true);
     if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src="ahorcado-rioplatense-datos-en.js?v=2";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
@@ -272,14 +274,21 @@ const AhorcadoRioplatense=(()=>{
         if(ant&&(r.n<ant.n||r.n===ant.n&&(ant.estado!=="jugando"||r.errores<ant.errores||r.casillas.length!==ant.casillas.length||ant.casillas.some((b,i)=>b===1&&r.casillas[i]!==1))))return;
         ligaAhRival=r;Duelo.actualizarBadge(String(r.puntos));vistaLigaAH();
       });
-      const arrancar=(lista,m)=>{
-        limpiarVistaLigaAH();turnos=m==="turnos";erroresDuo={host:0,guest:0};ganadas={host:0,guest:0};
+      const arrancar=(lista,m,lang)=>{
+        limpiarVistaLigaAH();idiomaAH=lang;construirTeclado();turnos=m==="turnos";erroresDuo={host:0,guest:0};ganadas={host:0,guest:0};
         $("#ahDuo").hidden=!turnos;$("#ahFigura").style.display=turnos?"none":"";if(turnos)Duelo.actualizarBadge("🏆 0");
         palabrasDuelo=lista;n=0;puntos=0;ptsRival=0;usadas=[];fase="girando";$("#ahPanel").hidden=true;vistaLigaAH();siguientePalabra();};
+      const local=enIdioma()?"en":"es",rival=Duelo.rivalActual?.(),m=modo==="turnos"?"turnos":"carrera";
+      const listaPar=(ix,lang)=>ix.map(i=>({categoria:AH_PARES_BILINGUES[i][0],palabra:AH_PARES_BILINGUES[i][lang==="en"?2:1]}));
+      const empezar=async(lista,modo,lang)=>{const rz=raiz;if(lang==="en"&&!await cargarEn()){if(raiz===rz)$("#ahFeedback").textContent=gyaT("No se pudo cargar el diccionario inglés.","Could not load the English dictionary.");return;}if(raiz===rz&&raiz)arrancar(lista,modo,lang);};
       if(soyHost){
-        const lista=[];for(let i=0;i<AHORCADO_CONFIG.palabras;i++)lista.push(elegirPalabra(lista));
-        const m=modo==="turnos"?"turnos":"carrera";Duelo.enviarRonda({palabras:lista,modo:m});arrancar(lista,m);
-      }else Duelo.onRondaRecibida(d=>arrancar(d.palabras,d.modo));
+        const bi=m==="carrera"&&rival?.bilingue&&rival.idioma!==local&&typeof AH_PARES_BILINGUES!=="undefined";
+        if(bi){const ix=AH_PARES_BILINGUES.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,AHORCADO_CONFIG.palabras),lista=listaPar(ix,local);Duelo.enviarRonda({palabras:lista,modo:m,idioma:local,bilingue:1,pares:ix});empezar(lista,m,local);}
+        else{const lista=[];for(let i=0;i<AHORCADO_CONFIG.palabras;i++)lista.push(elegirPalabra(lista));Duelo.enviarRonda({palabras:lista,modo:m,idioma:local});empezar(lista,m,local);}
+      }else Duelo.onRondaRecibida(d=>{
+        if(d?.bilingue===1&&d.modo==="carrera"&&Array.isArray(d.pares)&&d.pares.length===AHORCADO_CONFIG.palabras&&typeof AH_PARES_BILINGUES!=="undefined"&&d.pares.every(i=>Number.isInteger(i)&&AH_PARES_BILINGUES[i])){empezar(listaPar(d.pares,local),"carrera",local);return;}
+        if(Array.isArray(d?.palabras)&&d.palabras.length===AHORCADO_CONFIG.palabras)empezar(d.palabras,d.modo==="turnos"?"turnos":"carrera",d.idioma==="en"?"en":d.idioma==="es"?"es":local);
+      });
     }});
   }
   const EXPLICA={
@@ -350,8 +359,8 @@ const AhorcadoRioplatense=(()=>{
     removeEventListener("resize",posicionarRueda);
     document.removeEventListener("visibilitychange",visibilidad);detenerMusicaJuego();
     if(typeof Duelo!=="undefined")Duelo.salir();
-    duelo=false;turnos=false;colaRemota=[];palabrasDuelo=null;raiz=null;fase="inicio";
+    duelo=false;idiomaAH=null;turnos=false;colaRemota=[];palabrasDuelo=null;raiz=null;fase="inicio";
   }
-  return{duelo:()=>iniciarDuelo("carrera"),abrir,salir,tecla,mejorPuntaje:()=>cargar().mejor};
+  return{listoLiga:()=>!!raiz&&(!enIdioma()||typeof AHORCADO_DATOS_EN!=="undefined"),duelo:()=>iniciarDuelo("carrera"),abrir,salir,tecla,mejorPuntaje:()=>cargar().mejor};
 })();
 window.AhorcadoRioplatense=AhorcadoRioplatense;

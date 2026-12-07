@@ -53,7 +53,7 @@ const PalabraSecreta=(()=>{
      de repetir palabra (múltiplos de 3) siguen siendo de 5. Con palabra larga hay 1 intento más. */
   /* Inglés (07/12/2026, Gonzalo): con el idioma en English se usan las palabras de palabra-secreta-datos-en.js
      (se baja recién al abrir el juego en inglés). Los bancos se leen en cada uso, así que siguen el idioma activo. */
-  const enIdioma=()=>{try{return localStorage.getItem("gya_idioma")==="en";}catch(e){return false;}};
+  const enIdioma=()=>window.GYA_IDIOMA==="en";
   let idiomaDuelo=null;
   const idiomaJuego=()=>idiomaDuelo||(enIdioma()?"en":"es");
   const modoEn=()=>idiomaJuego()==="en"&&typeof PALABRA_SECRETAS_EN!=="undefined";
@@ -747,6 +747,6 @@ const PalabraSecreta=(()=>{
   function salir(){limpiarVistaLigaPS();const avisar=!!(raiz&&partida&&!duelo&&!colaborativo&&!especial);especial=null;clearInterval(relojInt);relojInt=null;detenerEquipo();pararMicrofono();token++;animando=false;if((duelo||colaborativoLobby)&&typeof Duelo!=="undefined")Duelo.salir();duelo=false;idiomaDuelo=null;colaborativoLobby=false;document.removeEventListener("visibilitychange",alVisibilidad);window.removeEventListener("resize",revisarHorizontal);detenerMusicaJuego();raiz=null;partida=null;borrador="";cursor=null;if(avisar)avisoSalida();}
   /* Doña Rosa (rosa.js): el que viene del anuncio y la sacó arranca en el nivel 2 si todavía no jugó acá. */
   function empezarEnNivel(n){if(datos.nivel>=n||datos.jugadas)return false;datos.nivel=n;datos.partidaNivel=null;datos.ganadas=Math.max(1,datos.ganadas);datos.jugadas=Math.max(1,datos.jugadas);datos.racha=Math.max(1,datos.racha);datos.mejorRacha=Math.max(1,datos.mejorRacha);guardar();return true;}
-  return{duelo:iniciarDuelo,abrir,salir,tecla,indiceDia,palabraDia,evaluar,rachaActual,empezarEnNivel,nivelActual:()=>datos.nivel,estadisticasGuardadas:()=>({...datos}),textoCompartir};
+  return{listoLiga:()=>!!raiz&&(!enIdioma()||typeof PALABRA_SECRETAS_EN!=="undefined"),duelo:iniciarDuelo,abrir,salir,tecla,indiceDia,palabraDia,evaluar,rachaActual,empezarEnNivel,nivelActual:()=>datos.nivel,estadisticasGuardadas:()=>({...datos}),textoCompartir};
 })();
 window.PalabraSecreta=PalabraSecreta;
