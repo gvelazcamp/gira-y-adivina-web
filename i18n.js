@@ -9,9 +9,6 @@
   let idioma="es";
   try{idioma=localStorage.getItem("gya_idioma")||(/^es\b/i.test(navigator.language||"es")?"es":"en");}catch(e){}
   window.GYA_IDIOMA=idioma;
-  window.gyaCambiarIdioma=function(nuevo){try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}location.reload();};
-  if(idioma!=="en")return;
-  try{document.documentElement.lang="en";}catch(e){}
 
   const EN={
   /* ---- Inicio / menú ---- */
@@ -211,6 +208,7 @@
   const MAPA=new Map();for(const k in EN)MAPA.set(norm(k),EN[k]);
   const PREFIJO_RE=/^[\s\p{Extended_Pictographic}️‍]+/u;
   function traducirTexto(t){
+    if(idioma!=="en")return null;
     if(!t||!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(t))return null;
     const ini=t.match(/^\s*/)[0],fin=t.match(/\s*$/)[0],n=norm(t);
     let r=MAPA.get(n);
@@ -221,14 +219,19 @@
     if(r===undefined)for(const [re,rep] of PREFIJOS)if(re.test(n)){r=n.replace(re,rep);break;}
     return r===undefined||r===n?null:ini+r+fin;
   }
+  /* 07/12/2026 (Gonzalo): el idioma cambia al instante, sin recargar. Se guarda el texto original en español de
+     cada nodo/atributo traducido para poder volver; si el juego cambia el texto, se toma el nuevo como original. */
   const SALTEAR="#frase,.chat-msg,script,style,textarea";
-  function attrs(el){for(const a of ["placeholder","title","aria-label"])if(el.hasAttribute(a)){const v=el.getAttribute(a),r=traducirTexto(v);if(r!==null&&r!==v)el.setAttribute(a,r);}
-    if(el.tagName==="INPUT"&&(el.type==="button"||el.type==="submit")){const r=traducirTexto(el.value);if(r!==null)el.value=r;}}
+  const ORIG=new Map(),PUESTO=new WeakMap(),ORIG_AT=new Map();
+  function ponerTexto(c){const v=c.nodeValue;if(PUESTO.get(c)===v)return;const r=traducirTexto(v);if(r!==null&&r!==v){ORIG.set(c,v);PUESTO.set(c,r);c.nodeValue=r;}else if(ORIG.has(c))ORIG.delete(c);}
+  function attrs(el){for(const a of ["placeholder","title","aria-label"])if(el.hasAttribute(a)){const v=el.getAttribute(a),k=el,m=ORIG_AT.get(k)||{};if(m["_"+a]===v)continue;const r=traducirTexto(v);if(r!==null&&r!==v){m[a]=v;m["_"+a]=r;ORIG_AT.set(k,m);el.setAttribute(a,r);}}
+    if(el.tagName==="INPUT"&&(el.type==="button"||el.type==="submit")){const m=ORIG_AT.get(el)||{};if(m._value!==el.value){const r=traducirTexto(el.value);if(r!==null){m.value=el.value;m._value=r;ORIG_AT.set(el,m);el.value=r;}}}}
   function recorrer(el){for(let c=el.firstChild;c;c=c.nextSibling){
-    if(c.nodeType===3){const r=traducirTexto(c.nodeValue);if(r!==null&&r!==c.nodeValue)c.nodeValue=r;}
+    if(c.nodeType===3)ponerTexto(c);
     else if(c.nodeType===1&&!c.matches(SALTEAR)){attrs(c);recorrer(c);}}}
   function nodo(n){
-    if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SALTEAR))return;const r=traducirTexto(n.nodeValue);if(r!==null&&r!==n.nodeValue)n.nodeValue=r;return;}
+    if(idioma!=="en")return;
+    if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SALTEAR))return;ponerTexto(n);return;}
     if(n.nodeType!==1||n.closest(SALTEAR))return;
     attrs(n);recorrer(n);
   }
@@ -246,9 +249,9 @@
    '.bv-en .bv-b1{position:absolute;left:6.5%;top:70.5%;width:87%;height:10%;border-radius:16px;background:linear-gradient(#FF4FA3,#E5197C);display:grid;place-items:center;font-weight:900;font-size:1.25rem;box-shadow:0 6px 0 #9C0F55}'+
    '.bv-en .bv-b2{position:absolute;left:12%;top:83%;width:76%;height:5.5%;border-radius:12px;border:1px solid #FFFFFF40;display:grid;place-items:center;font-weight:800;font-size:.85rem}'+
    '.bv-en .bv-pie{position:absolute;top:93.5%;left:0;right:0;font-size:.75rem;color:#FF8CC6}';
-  document.head.appendChild(css);
-  document.addEventListener("DOMContentLoaded",()=>{try{
-    const img=document.querySelector('#capaBienvenida img[src*="bienvenida"]');if(!img)return;
+  let imgBienvenida=null,tarjetaEn=null;
+  function bienvenidaEn(){try{
+    const img=imgBienvenida||document.querySelector('#capaBienvenida img[src*="bienvenida"]');if(!img||!img.isConnected)return;imgBienvenida=img;
     const d=document.createElement("div");d.className="bv-en";
     d.innerHTML='<span class="bv-x">✕</span><h3>Learn in<b>30 seconds</b><small>This is how you play</small></h3>'+
       '<div class="bv-pasos"><div class="bv-paso"><i>🎡</i><b>Spin the wheel</b><span>Find prizes or avoid losing your turn.</span></div>'+
@@ -256,15 +259,25 @@
       '<div class="bv-paso"><i>🏆</i><b>Guess and win</b><span>Solve it before your rival to earn coins.</span></div></div>'+
       '<div class="bv-cinta">⚡ Fun phrases, rivalry and lots of coins. Ready to play?</div>'+
       '<div class="bv-b1">▶ Start tutorial</div><div class="bv-b2">Play without tutorial</div><div class="bv-pie">See you at the wheel! ♡</div>';
-    img.replaceWith(d);
-  }catch(e){}});
+    img.replaceWith(d);tarjetaEn=d;
+  }catch(e){}}
   window.gyaTraducir=t=>traducirTexto(String(t))??String(t);
   /* Cartelitos del navegador (alert/confirm/prompt). */
-  for(const f of ["alert","confirm","prompt"]){const orig=window[f];if(typeof orig==="function")window[f]=function(msg,...r){return orig.call(window,msg==null?msg:String(msg).split("\n").map(l=>traducirTexto(l)??l).join("\n"),...r);};}
+  for(const f of ["alert","confirm","prompt"]){const orig=window[f];if(typeof orig==="function")window[f]=function(msg,...r){if(idioma!=="en")return orig.call(window,msg,...r);return orig.call(window,msg==null?msg:String(msg).split("\n").map(l=>traducirTexto(l)??l).join("\n"),...r);};}
   const obs=new MutationObserver(lista=>{for(const m of lista){
     if(m.type==="characterData")nodo(m.target);
     else if(m.type==="attributes")nodo(m.target);
     else m.addedNodes.forEach(nodo);}});
-  obs.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});
-  document.addEventListener("DOMContentLoaded",()=>{if(document.body)nodo(document.body);});
+  const OPC={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]};
+  function activar(){try{document.documentElement.lang="en";}catch(e){}if(!css.isConnected)(document.head||document.documentElement).appendChild(css);
+    obs.observe(document.documentElement,OPC);const ir=()=>{bienvenidaEn();if(document.body)nodo(document.body);};
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ir,{once:true});else ir();}
+  function desactivar(){obs.disconnect();try{document.documentElement.lang="es";}catch(e){}css.remove();
+    for(const [n,v] of ORIG){if(n.isConnected&&PUESTO.get(n)===n.nodeValue)n.nodeValue=v;}ORIG.clear();
+    for(const [el,m] of ORIG_AT){for(const a of ["placeholder","title","aria-label"])if(a in m&&el.getAttribute(a)===m["_"+a])el.setAttribute(a,m[a]);if("value" in m&&el.value===m._value)el.value=m.value;}ORIG_AT.clear();
+    if(tarjetaEn&&tarjetaEn.isConnected&&imgBienvenida)tarjetaEn.replaceWith(imgBienvenida);tarjetaEn=null;}
+  window.gyaCambiarIdioma=function(nuevo){nuevo=nuevo==="en"?"en":"es";try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
+    if(nuevo===idioma)return;idioma=nuevo;window.GYA_IDIOMA=nuevo;if(nuevo==="en")activar();else desactivar();
+    try{document.dispatchEvent(new CustomEvent("gya-idioma",{detail:nuevo}));}catch(e){}};
+  if(idioma==="en")activar();
 })();

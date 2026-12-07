@@ -422,6 +422,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **07/12/2026 — Cambio de idioma al instante, sin recargar (i18n.js v6).** `gyaCambiarIdioma` ya no hace `location.reload()`: activa/desactiva la traducción en vivo; guarda el texto original de cada nodo/atributo traducido para volver al español; avisa con el evento `gya-idioma` (las banderas y el texto de Ajustes se repintan). Probado ES→EN→ES→EN sin recargas.
+
 - **07/12/2026 — Pendiente anotado:** traducir al inglés el contenido de los juegos (ver «Pendientes que sí tienen fuente»).
 
 - **07/12/2026 — Banderas de idioma en el inicio.** 🇪🇸 / 🇺🇸 a la derecha del nombre (`#idiomasChip`); la activa se resalta; tocar la otra llama a `gyaCambiarIdioma` (i18n.js: guarda gya_idioma y recarga).
