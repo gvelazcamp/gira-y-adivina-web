@@ -129,7 +129,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=23"></script>
+<script src="i18n.js?v=24"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1730,6 +1730,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <p class="pv-empeza">Creá tu jugador y empezá a jugar 👇</p>
   </div>
   <h1 class="titulo" id="perfilTitulo" style="font-size:2.1rem">ELEGÍ TU NOMBRE</h1>
+  <div id="perfilIdiomas" style="display:flex;justify-content:center;gap:10px;margin:0 0 8px"><button type="button" class="perfil-pais-btn" data-perfil-idioma="es" aria-label="Español">🇪🇸</button><button type="button" class="perfil-pais-btn" data-perfil-idioma="en" aria-label="English">🇺🇸</button></div>
   <div id="perfilPasoNombre">
     <div class="campo perfil-nombre-campo"><span>Nombre</span><input id="perfilNombre" placeholder="escribí tu nombre" maxlength="12" autocomplete="off"><button id="perfilNombreOk" type="button" aria-label="Confirmar nombre" disabled>✓</button></div>
     <div class="perfil-pais" id="perfilPaisWrap">
@@ -8661,9 +8662,10 @@ async function nombrePerfilDisponible(nombre,soloRanking){
     return !(r.data&&r.data.length);
   }catch(e){return true;}
 }
-function guardarPerfil(nombre,avatar,pais,ciudad){
+function guardarPerfil(nombre,avatar,pais,ciudad,origen){
   if(!perfilExiste()){
-    window.gyaAplicarIdiomaInicial?.(pais);
+    if(origen)try{localStorage.setItem("gya_pais_origen",origen);}catch(e){}
+    window.gyaAplicarIdiomaInicial?.(origen||pais);
     window.GyaPromoIG?.alta();
   }
   ciudad=normalizarCiudad(ciudad);
@@ -8717,6 +8719,14 @@ const paisesPilotoRegiones=[
 const paisesPilotoFavoritos="UY AR BR CL CO EC PE US CA".split(" ");
 const paisesPilotoTodos=new Set(paisesPilotoRegiones.flatMap(x=>x[1].split(" ")));
 let idiomaAntesPiloto=null;
+let idiomaManualPiloto=false;
+function pintarBanderasRegistro(){document.querySelectorAll("[data-perfil-idioma]").forEach(b=>{const activo=b.dataset.perfilIdioma===(window.GYA_IDIOMA||"es");b.classList.toggle("elegido",activo);b.setAttribute("aria-pressed",String(activo));});}
+document.querySelectorAll("[data-perfil-idioma]").forEach(b=>b.onclick=()=>{if(previsualizandoPerfil)idiomaManualPiloto=true;window.gyaCambiarIdioma?.(b.dataset.perfilIdioma,!previsualizandoPerfil);$("perfilPaisesPiloto").replaceChildren();actualizarBotonPerfil();if(!$("perfilMapaPiloto").hidden)mostrarMapasPiloto();});
+document.addEventListener("gya-idioma",pintarBanderasRegistro);pintarBanderasRegistro();
+let mapaRegistroElegido=null;
+function registroInternacional(){return previsualizandoPerfil||!perfilExiste();}
+function origenRegistroValido(pais){return registroInternacional()?paisesPilotoTodos.has(pais):paisPerfilValido(pais);}
+function mapaInicialRegistro(pais){return pais==="UY"?"uruguay":pais==="AR"?"argentina":null;}
 function pilotoIdioma(){return window.GYA_IDIOMA==="en"?"en":"es";}
 function pilotoNombrePais(c){try{return new Intl.DisplayNames([pilotoIdioma()],{type:"region"}).of(c);}catch(e){return c;}}
 function pilotoBandera(c){return [...c].map(x=>String.fromCodePoint(127397+x.charCodeAt(0))).join("");}
@@ -8724,12 +8734,14 @@ function pilotoNormalizar(s){return String(s).normalize("NFD").replace(/[\u0300-
 function renderPaisesPiloto(){
  const host=$("perfilPaisesPiloto");if(!host)return;
  const original=$("perfilPaisWrap").querySelector(".perfil-pais-botones"),ayuda=$("perfilPaisAyuda"),titulo=$("perfilPaisWrap").querySelector(".perfil-pais-titulo");
- host.hidden=!previsualizandoPerfil;original.hidden=previsualizandoPerfil;original.style.display=previsualizandoPerfil?"none":"";
- ayuda.style.display=previsualizandoPerfil?"none":"";
- titulo.textContent=previsualizandoPerfil?(pilotoIdioma()==="en"?"Where are you from?":"¿De qué país sos?"):"País de origen";
- if(!previsualizandoPerfil){host.replaceChildren();return;}
- if(host.childElementCount)return;
- const grid=codes=>{const g=document.createElement("div");g.className="paises-grid";codes.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="perfil-pais-btn";b.dataset.pais=c;const f=document.createElement("span");f.textContent=pilotoBandera(c);const n=document.createElement("b");n.textContent=pilotoNombrePais(c);b.append(f,n);b.onclick=()=>{paisElegido=c;actualizarBotonPerfil();};g.append(b);});return g;};
+ const internacional=registroInternacional();
+ host.hidden=!internacional;original.hidden=internacional;original.style.display=internacional?"none":"";
+ ayuda.style.display=internacional?"none":"";
+ titulo.textContent=internacional?(pilotoIdioma()==="en"?"Where are you from?":"¿De qué país sos?"):"País de origen";
+ if(!internacional){host.replaceChildren();return;}
+ if(host.childElementCount&&host.dataset.idioma===pilotoIdioma())return;
+ host.replaceChildren();host.dataset.idioma=pilotoIdioma();
+ const grid=codes=>{const g=document.createElement("div");g.className="paises-grid";codes.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="perfil-pais-btn";b.dataset.pais=c;const f=document.createElement("span");f.textContent=pilotoBandera(c);const n=document.createElement("b");n.textContent=pilotoNombrePais(c);b.append(f,n);b.onclick=()=>{paisElegido=c;mapaRegistroElegido=null;actualizarBotonPerfil();};g.append(b);});return g;};
  const fav=grid(paisesPilotoFavoritos);host.append(fav);
  const search=document.createElement("input");search.type="search";search.placeholder=pilotoIdioma()==="en"?"Search country…":"Buscar país…";search.setAttribute("aria-label",search.placeholder);host.append(search);
  const more=document.createElement("details");const sum=document.createElement("summary");sum.textContent=pilotoIdioma()==="en"?"More countries":"Ver más países";more.append(sum);
@@ -8752,7 +8764,7 @@ function mostrarMapasPiloto(){
  const host=$("perfilMapaPiloto");host.hidden=false;host.replaceChildren();
  const g=document.createElement("div");g.className="mapas-grid";
  const mapas=[["UY","M38 12 L48 16 60 25 74 25 86 40 82 57 70 74 51 88 35 87 23 74 14 57 17 39 28 30 29 19 Z","#60c4ed"],["AR","M46 5 L62 9 65 20 81 17 86 29 72 40 71 51 61 57 62 68 52 76 54 89 45 95 41 87 37 78 37 68 30 60 32 49 25 38 33 25 36 12 Z M46 97 L55 96 53 100 Z","#87d5f3"]];
- mapas.forEach(([c,path,color])=>{const b=document.createElement("button");b.type="button";b.className="mapa-piloto";b.innerHTML='<svg viewBox="0 0 100 105" aria-hidden="true"><path d="'+path+'" fill="'+color+'" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';const n=document.createElement("span");n.textContent=pilotoBandera(c)+" "+pilotoNombrePais(c);b.append(n);b.onclick=finalizarPerfilPiloto;g.append(b);});host.append(g);
+ mapas.forEach(([c,path,color])=>{const b=document.createElement("button");b.type="button";b.className="mapa-piloto";b.innerHTML='<svg viewBox="0 0 100 105" aria-hidden="true"><path d="'+path+'" fill="'+color+'" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';const n=document.createElement("span");n.textContent=pilotoBandera(c)+" "+pilotoNombrePais(c);b.append(n);b.onclick=()=>{if(previsualizandoPerfil){finalizarPerfilPiloto();return;}mapaRegistroElegido=mapaInicialRegistro(c);host.hidden=true;perfilMostrarPaso("avatar");$("perfilContinuar").click();};g.append(b);});host.append(g);
  const back=document.createElement("button");back.type="button";back.className="btn-grande sec";back.style.marginTop="12px";back.textContent=pilotoIdioma()==="en"?"Back":"Volver";back.onclick=()=>{host.hidden=true;perfilMostrarPaso("avatar");};host.append(back);
 }
 
@@ -8767,7 +8779,7 @@ function renderPaisPerfil(){
 }
 function actualizarBotonPerfil(){
   const nombre=nombrePerfilPersonal($("perfilNombre").value.slice(0,12));
-  const paisOk=previsualizandoPerfil?paisesPilotoTodos.has(paisElegido):paisPerfilValido(paisElegido);
+  const paisOk=origenRegistroValido(paisElegido);
   $("perfilNombreOk").disabled=!(nombre&&paisOk);
   $("perfilContinuar").disabled=!(nombre&&paisOk&&avatarElegido);
   renderPaisPerfil();
@@ -8792,7 +8804,8 @@ function abrirPerfil(callback,obligatorio=false){
   perfilCallback=callback||null;perfilObligatorio=!!obligatorio;perfilEdicionDirecta=!perfilObligatorio&&!perfilCallback&&perfilExiste();
   $("perfilNombre").value=nombrePerfilPersonal(perfil.nombre)||nombrePerfilPersonal($("miNombre").value)||"";
   $("perfilCiudad").value=perfil.ciudad||"";
-  avatarElegido=perfil.avatar||null;paisElegido=paisPerfilValido(perfil.pais)?perfil.pais:null;
+  avatarElegido=perfil.avatar||null;paisElegido=perfilExiste()?perfil.pais:null;mapaRegistroElegido=null;
+  $("perfilMapaPiloto").hidden=true;$("perfilPaisesPiloto").replaceChildren();
   $("setup").style.display="none";$("mundo").style.display="none";$("pantDurazno").style.display="none";
   $("pantPerfil").style.display="block";
   $("perfilCerrar").style.display=perfilObligatorio?"none":"";
@@ -8800,11 +8813,11 @@ function abrirPerfil(callback,obligatorio=false){
   renderAvatarGrid();actualizarBotonPerfil();perfilMostrarPaso(perfilEdicionDirecta?"todo":"nombre");
 }
 function previsualizarPerfilVacio(){
-  if(!previsualizandoPerfil)idiomaAntesPiloto=window.GYA_IDIOMA||"es";
+  if(!previsualizandoPerfil){idiomaAntesPiloto=window.GYA_IDIOMA||"es";idiomaManualPiloto=false;}
   previsualizandoPerfil=true;perfilCallback=null;perfilObligatorio=true;perfilEdicionDirecta=false;
   $("perfilPaisesPiloto").replaceChildren();$("perfilMapaPiloto").hidden=true;
   $("perfilVitrina").hidden=false;
-  $("perfilNombre").value="";$("perfilCiudad").value="";avatarElegido=null;paisElegido=null;
+  $("perfilNombre").value="";$("perfilCiudad").value="";avatarElegido=null;paisElegido=null;mapaRegistroElegido=null;
   $("setup").style.display="none";$("mundo").style.display="none";$("pantDurazno").style.display="none";
   $("pantPerfil").style.display="block";
   $("perfilCerrar").style.display="none";
@@ -8815,7 +8828,7 @@ document.querySelectorAll(".perfil-pais-btn").forEach(b=>b.onclick=()=>{if(perfi
 $("perfilNombre").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("perfilNombreOk").disabled)$("perfilNombreOk").click();});
 $("perfilNombreOk").onclick=async()=>{
   const n=$("perfilNombre").value.trim().slice(0,12);
-  if(!n||!(previsualizandoPerfil?paisesPilotoTodos.has(paisElegido):paisPerfilValido(paisElegido)))return;
+  if(!n||!origenRegistroValido(paisElegido))return;
   if(nombrePerfilAutomatico(n)){mostrarToast("👤","Elegí un nombre propio, distinto de "+n+".");return;}
   if(!previsualizandoPerfil&&nombrePerfilPersonal(perfil.nombre).toLowerCase()!==n.toLowerCase()){
     $("perfilNombreOk").disabled=true;
@@ -8824,7 +8837,7 @@ $("perfilNombreOk").onclick=async()=>{
     if(!disponible){if(!perfilExiste()){const fila=await filaPartidaGuardada(n);if(fila&&avatarDeFila(fila)){mostrarRecuperar(fila);return;}}mostrarToast("👤","Ese nombre ya lo usa otro jugador. Probá otro, por ej. "+n+"2.");return;}
   }
   $("perfilNombre").value=n;
-  if(previsualizandoPerfil){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}
+  if(previsualizandoPerfil&&!idiomaManualPiloto){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}
   else if(!perfilExiste()&&!localStorage.getItem("gya_idioma")){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}
   renderAvatarGrid();
   perfilMostrarPaso("avatar");actualizarBotonPerfil();
@@ -8836,7 +8849,10 @@ $("perfilContinuar").onclick=async()=>{
     if(paisElegido==="UY"||paisElegido==="AR")finalizarPerfilPiloto();else mostrarMapasPiloto();return;
   }
   const n=$("perfilNombre").value.trim().slice(0,12);
-  if(!n||!avatarElegido||!paisPerfilValido(paisElegido))return;
+  if(!n||!avatarElegido||!origenRegistroValido(paisElegido))return;
+  const nuevo=!perfilExiste();
+  const mapaInicial=nuevo?(mapaInicialRegistro(paisElegido)||mapaRegistroElegido):perfil.pais;
+  if(nuevo&&!mapaInicial){mostrarMapasPiloto();return;}
   if(nombrePerfilAutomatico(n)){mostrarToast("👤","Elegí un nombre propio, distinto de "+n+".");return;}
   if(avatarElegido===AVATAR_EXCLUSIVO.id&&n.toLowerCase()!==AVATAR_EXCLUSIVO.nombre)return;
   if(nombrePerfilPersonal(perfil.nombre).toLowerCase()!==n.toLowerCase()){
@@ -8845,9 +8861,9 @@ $("perfilContinuar").onclick=async()=>{
     actualizarBotonPerfil();
     if(!disponible){if(!perfilExiste()){const fila=await filaPartidaGuardada(n);if(fila&&avatarDeFila(fila)){mostrarRecuperar(fila);return;}}mostrarToast("👤","Ese nombre ya lo usa otro jugador. Probá otro, por ej. "+n+"2.");return;}
   }
-  guardarPerfil(n,avatarElegido,paisElegido,$("perfilCiudad").value);
+  guardarPerfil(n,avatarElegido,mapaInicial,$("perfilCiudad").value,nuevo?paisElegido:null);
   mapaPaisForzado=null;sincronizarMundoActivo();
-  perfilObligatorio=false;$("perfilCerrar").style.display="";
+  perfilObligatorio=false;$("perfilCerrar").style.display="";$("perfilMapaPiloto").hidden=true;
   tutOcultarSpotlight();
   $("pantPerfil").style.display="none";
   if(perfilCallback){const cb=perfilCallback;perfilCallback=null;cb();}
