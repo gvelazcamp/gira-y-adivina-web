@@ -8,7 +8,7 @@ const title=btn.querySelector(".mc-tit"),sub=btn.querySelector(".mc-sub"),origin
 const oldTitle="Eventos",oldSub="Volvé cada día por algo nuevo";
 const testerProfile=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()}catch(_){return false}};
 function syncMenu(){const show=testerProfile()||sessionUser===admin;title.textContent=show?"Liga competitiva online":oldTitle;sub.textContent=show?"Competí y ascendé · PRUEBA":oldSub;btn.onclick=show?open:original;return show}
-let permitted=false,checking=false,sessionUser=null,panel=null,busy=false,refreshing=false,visible=false,tab="online",lastBeat=0,lastAuth=0,match=null,st=null,notice="",error="",timer=0,consentDraft=null,consentSettings=false,accessError="",trial=null,picker=null;
+let permitted=false,checking=false,sessionUser=null,panel=null,busy=false,refreshing=false,visible=false,tab="online",lastBeat=0,lastAuth=0,match=null,st=null,notice="",error="",timer=0,consentDraft=null,consentSettings=false,accessError="",trial=null,picker=null,pickerQuery="";
 const css=document.createElement("style");
 css.textContent=`
 #gyaLigaDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,650px);max-width:94vw;max-height:92dvh;padding:0;border:1px solid #9a78db88;border-radius:24px;background:#1b102d;color:#fff;box-shadow:0 16px 65px #000a;overflow:hidden;z-index:100000;font-family:inherit;text-align:left}
@@ -36,6 +36,19 @@ css.textContent=`
 #gyaLigaDialog .lg-error{color:#ffb6b6;font-size:13px;margin:8px 0}
 #gyaLigaDialog .lg-good{color:#a6e9b7;font-size:13px;margin:8px 0}
 #gyaLigaDialog .lg-online{color:#a6e9b7}
+#gyaLigaDialog .lg-game-search{width:100%;box-sizing:border-box;margin:10px 0;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px;outline:none;text-transform:none!important;text-align:left!important;letter-spacing:normal!important}
+#gyaLigaDialog .lg-game-search:focus{border-color:#ffc928}
+#gyaLigaDialog .lg-game-search::placeholder{color:rgba(255,255,255,.55)}
+#gyaLigaDialog .lg-game-list{max-height:min(58dvh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px;overscroll-behavior:contain}
+#gyaLigaDialog .lg-game-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid #ffc928;border-radius:14px;padding:9px 12px;color:#fff;cursor:pointer;font:inherit;flex-shrink:0}
+#gyaLigaDialog .lg-game-item[hidden]{display:none!important}
+#gyaLigaDialog .lg-game-item:active{transform:scale(.98)}
+#gyaLigaDialog .lg-game-item img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:10px}
+#gyaLigaDialog .lg-game-item span{min-width:0;flex:1}
+#gyaLigaDialog .lg-game-item b{display:block;font-size:1rem}
+#gyaLigaDialog .lg-game-item small{display:block;font-size:.78rem;opacity:.85;line-height:1.25;font-weight:400}
+#gyaLigaDialog .lg-game-item em{margin-left:auto;font-style:normal;font-size:.7rem;background:#ffc928;color:#2a1600;border-radius:999px;padding:3px 8px;font-weight:800;white-space:nowrap}
+@media(max-width:420px){#gyaLigaDialog .lg-game-item{gap:9px;padding:9px}#gyaLigaDialog .lg-game-item em{font-size:10px;padding:3px 6px}}
 @media(max-width:420px){#gyaLigaDialog .lg-body{padding:12px}#gyaLigaDialog .lg-section{padding:11px}}
 `;
 document.head.append(css);
@@ -47,6 +60,22 @@ const api=(op,p)=>rpc("gya_liga_pilot",op,p),ext=(op,p)=>rpc("gya_liga_extension
 const bots={mate:{nombre:"Fabri_Paysandu",avatar:"avatar-03"},pibe:{nombre:"CamiMdeo",avatar:"avatar-08"},campeon:{nombre:"Bruno.Salto",avatar:"avatar-13"}};
 const games=[["rosco","El Rosco","rosco-rioplatense","RoscoRioplatense"],["tutti","Tutti Frutti","tutti-frutti","TuttiFrutti"],["palabra","Palabra Secreta","palabra-secreta","PalabraSecreta"],["ahorcado","Ahorcado","ahorcado-rioplatense","AhorcadoRioplatense"],["silabario","Silabario","silabario-rioplatense","SilabarioRioplatense"],["sopa","Sopa Fugaz","sopa-fugaz","SopaFugaz"],["rueda","Rueda de Letras","rueda-de-letras","RuedaDeLetras"],["memoria","Memoria en Giro","memoria-en-giro","MemoriaEnGiro"],["frases","Frases en Giro","frases-en-giro","FrasesEnGiro"],["linea","Línea del tiempo","linea-tiempo","LineaTiempo"],["cien","100 Rioplatenses","cien-rioplatenses","CienRioplatenses"]];
 const available=()=>games.filter(g=>{const x=(window.EXTENSIONES||[]).find(x=>x.id===g[2]);return x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x))});
+const fold=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function pickerGames(){
+ const rows=available().map(g=>{const x=(window.EXTENSIONES||[]).find(x=>x.id===g[2]);return {id:g[0],name:x?.nombre||g[1],desc:x?.descripcion||"",icon:x?.icono||"assets/logo.webp"}});
+ rows.sort((a,b)=>a.name.localeCompare(b.name,"es"));
+ const tutti=rows.findIndex(g=>g.id==="tutti");if(tutti>=0)rows.splice(1,0,rows.splice(tutti,1)[0]);
+ const cien=rows.findIndex(g=>g.id==="cien");if(cien>=0)rows.push(rows.splice(cien,1)[0]);
+ return rows;
+}
+function filterPicker(){const body=panel?.firstElementChild,list=body?.querySelector(".lg-game-list");if(!list)return;let n=0;const q=fold(pickerQuery.trim());list.querySelectorAll(".lg-game-item").forEach(el=>{const ok=fold(el.dataset.search).includes(q);el.hidden=!ok;if(ok)n++});const empty=body.querySelector("#lgGameEmpty");if(empty)empty.hidden=n>0;list.scrollTop=0}
+function renderPicker(body){
+ const r=bots[picker],rows=pickerGames(),key=JSON.stringify([picker,busy,error,rows]);
+ if(body.dataset.pickerKey===key&&body.querySelector("#lgGameSearch"))return;
+ body.dataset.pickerKey=key;
+ body.innerHTML='<div class="lg-header"><div><small>GIRÁ Y ADIVINÁ</small><h2>🏆 Elegí un juego</h2></div><button data-act="cancelpicker" aria-label="Volver">✕</button></div><p class="lg-muted">Desafiá a <b>'+esc(r.nombre)+'</b> en la liga competitiva.</p>'+(error?'<p class="lg-error" role="alert">'+esc(error)+'</p>':'')+'<input id="lgGameSearch" class="lg-game-search" type="search" placeholder="🔍 Buscar juego…" autocomplete="off" enterkeyhint="search" aria-label="Buscar juego" value="'+esc(pickerQuery)+'"><div class="lg-game-list">'+rows.map(g=>'<button type="button" class="lg-game-item" data-act="choosegame" data-id="'+esc(g.id)+'" data-search="'+esc(g.name+" "+g.desc)+'" '+(busy?"disabled":"")+'><img src="'+esc(g.icon)+'" alt="" loading="lazy"><span><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+'</small></span><em>Competir</em></button>').join("")+'</div><p id="lgGameEmpty" class="lg-muted" style="padding:12px 0" hidden>No encontramos juegos.</p><button data-act="cancelpicker" style="width:100%;margin-top:10px">Cancelar</button>';
+ filterPicker();body.scrollTop=0;
+}
 function launch(gameId,rivalId){action(async()=>{const g=available().find(x=>x[0]===gameId),r=bots[rivalId];if(!g||!r)throw Error("Juego no disponible");const a=await ext("start",{game:gameId,rival:rivalId});if(!a?.allowed||!a.id)throw Error("No se pudo iniciar");const ticket=a.id;const ctx={game:gameId,rival:rivalId,...r,resultado:async(score,rival_score,outcome)=>{const x=await ext("finish",{id:ticket,score,rival_score,outcome});if(!x?.allowed)throw Error("No se pudo guardar");trial=await ext("state");return x},volver:()=>{picker=null;open();}};picker=null;close();Extensiones.abrirJuego(g[2]);let tries=0;const timer=setInterval(()=>{const m=window[g[3]];if(++tries>20){clearInterval(timer);error="No se pudo abrir el juego.";open();return}if(!m||typeof (gameId==="tutti"?m.jugarLiga:m.duelo)!=="function")return;clearInterval(timer);try{if(gameId==="tutti")m.jugarLiga(ctx);else{Duelo.prepararBotLiga(ctx);m.duelo()}}catch(e){error=e.message;open()}},450)})}
 function close(){if(panel?.open)panel.close()}
 function restore(){permitted=false;visible=false;st=null;match=null;consentDraft=null;consentSettings=false;trial=null;picker=null;if(!syncMenu())close();else render()}
@@ -63,15 +92,15 @@ async function auth(force=false){
  }catch(e){accessError="No pudimos comprobar tu sesión. Probá nuevamente.";if(!permitted)restore();else if(panel?.open){error=accessError;render()}}
  finally{checking=false;syncMenu()}
 }
-function createPanel(){if(panel)return;panel=document.createElement("dialog");panel.id="gyaLigaDialog";panel.setAttribute("aria-label","Liga competitiva online");panel.innerHTML='<div class="lg-body"></div>';document.body.append(panel);panel.addEventListener("click",click);panel.addEventListener("change",change);panel.addEventListener("close",()=>{error="";notice=""});}
-function open(){if(!syncMenu())return;consentSettings=false;consentDraft=null;createPanel();if(!panel.open)panel.showModal();render();if(permitted)refresh(true);else auth(true)}
+function createPanel(){if(panel)return;panel=document.createElement("dialog");panel.id="gyaLigaDialog";panel.setAttribute("aria-label","Liga competitiva online");panel.innerHTML='<div class="lg-body"></div>';document.body.append(panel);panel.addEventListener("click",click);panel.addEventListener("change",change);panel.addEventListener("input",e=>{if(e.target.id==="lgGameSearch"){pickerQuery=e.target.value;filterPicker()}});panel.addEventListener("close",()=>{error="";notice=""});}
+function open(){if(!syncMenu())return;picker=null;pickerQuery="";consentSettings=false;consentDraft=null;createPanel();if(!panel.open)panel.showModal();render();if(permitted)refresh(true);else auth(true)}
 function render(){
  if(!panel?.open)return;
- const body=panel.firstElementChild;if(!permitted){body.innerHTML='<div class="lg-header"><h2>🏆 Liga competitiva online</h2><button data-act="close" aria-label="Cerrar">✕</button></div><section class="lg-section"><p class="lg-muted">'+esc(accessError||"Comprobando tu acceso…")+'</p><button class="lg-primary" data-act="retry" style="margin-top:12px">Reintentar conexión</button></section>';return}const me=trial||{},n=Number(me.points)||0,t=tier(n),prog=t[2]===t[1]?100:Math.max(0,Math.min(100,(n-t[1])*100/(t[2]-t[1])));
+ const body=panel.firstElementChild;if(permitted&&picker&&bots[picker]){renderPicker(body);return}delete body.dataset.pickerKey;if(!permitted){body.innerHTML='<div class="lg-header"><h2>🏆 Liga competitiva online</h2><button data-act="close" aria-label="Cerrar">✕</button></div><section class="lg-section"><p class="lg-muted">'+esc(accessError||"Comprobando tu acceso…")+'</p><button class="lg-primary" data-act="retry" style="margin-top:12px">Reintentar conexión</button></section>';return}const me=trial||{},n=Number(me.points)||0,t=tier(n),prog=t[2]===t[1]?100:Math.max(0,Math.min(100,(n-t[1])*100/(t[2]-t[1])));
  let html='<div class="lg-header"><div><small>GIRÁ Y ADIVINÁ · PRUEBA PRIVADA</small><h2>🏆 Liga competitiva online</h2></div><button data-act="close" aria-label="Cerrar">✕</button></div>';
  html+='<section class="lg-section lg-rank"><span class="lg-shield">'+t[3]+'</span><div style="flex:1;min-width:0"><h3>'+t[0]+' · '+n+' puntos</h3><div class="lg-progress"><i style="width:'+prog+'%"></i></div><small>'+ (t[0]==="Leyenda"?"Categoría máxima":(t[2]-n)+" puntos para ascender")+' · '+(me.wins||0)+' ganadas · '+(me.losses||0)+' perdidas · Puntos de prueba</small></div></section>';
  if(error)html+='<p class="lg-error" role="alert">'+esc(error)+'</p>';if(notice)html+='<p class="lg-good" role="status">'+esc(notice)+'</p>';
- if(picker){const r=bots[picker];html+='<section class="lg-section"><h3>Elegí un juego contra '+esc(r.nombre)+'</h3>'+available().map(g=>'<button class="lg-opt" data-act="choosegame" data-id="'+esc(g[0])+'" '+(busy?"disabled":"")+'>'+esc(g[1])+'</button>').join("")+'<button data-act="cancelpicker">Cancelar</button></section>';}
+
  if(st&&(st.me?.consent_decided!==true||consentSettings)){html+='<section class="lg-section"><h3>¿Aceptás estar visible online?</h3><p class="lg-muted">Otros usuarios habilitados podrán encontrarte e invitarte a jugar. Podés cambiar tu decisión cuando quieras.</p><label class="lg-check" style="margin:12px 0"><input type="checkbox" id="lgConsent" '+((consentDraft??visible)?"checked ":"")+(busy?"disabled":"")+'><span>Acepto aparecer online y recibir invitaciones.</span></label><div class="lg-row"><button class="lg-primary" data-act="consentaccept" '+(busy||!(consentDraft??visible)?"disabled":"")+'>Aceptar</button><button data-act="consentdecline" '+(busy?"disabled":"")+'>No, prefiero estar invisible</button></div></section>'}
  
  html+='<div class="lg-tabs">'+[["online","En línea"],["rank","Categorías"],["history","Historial"]].map(([id,label])=>'<button data-act="tab" data-tab="'+id+'" class="'+(tab===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div>';
@@ -97,7 +126,7 @@ async function refresh(force=false){if(!permitted||busy||refreshing)return;refre
 async function action(fn){if(busy||!permitted)return;busy=true;error="";notice="";render();try{await fn()}catch(e){error=e.message}finally{busy=false;render();if(!error)refresh(true)}}
 function change(e){if(e.target.id!=="lgConsent")return;consentDraft=e.target.checked;render()}
 function confirmConsent(v){action(async()=>{const r=await api("consent",{visible:v});if(!r?.ok)throw Error("No se pudo guardar la decisión.");visible=v;lastBeat=Date.now();if(st){st.me={...st.me,visible:v,consent_decided:true};if(!v){st.online=[];st.invites=[]}}consentSettings=false;consentDraft=null;notice="";if(panel?.firstElementChild)panel.firstElementChild.scrollTop=0})}
-function click(e){const b=e.target.closest("button[data-act]");if(!b||!panel?.contains(b))return;const a=b.dataset.act;if(a==="close"){close();return}if(a==="retry"){auth(true);return}if(!permitted)return;if(a==="privacy"){consentDraft=visible;consentSettings=true;render();panel.firstElementChild.scrollTop=0;return}if(a==="consentaccept"){if(consentDraft??visible)confirmConsent(true);return}if(a==="consentdecline"){confirmConsent(false);return}if(a==="tab"){tab=b.dataset.tab;render();refresh(true);return}if(a==="refresh"){refresh(true);return}if(a==="dismiss"){dismissed=match?.id;match=null;render();return}if(a==="bot"){picker=b.dataset.id;render();panel.firstElementChild.scrollTop=0;return}if(a==="cancelpicker"){picker=null;render();return}if(a==="choosegame"&&picker){launch(b.dataset.id,picker);return}if(a==="invite"||a==="accepted"){notice="Las partidas entre personas se habilitarán cuando se valide la competición real.";render();return}if(a==="declined")action(async()=>{await api("respond",{id:b.dataset.id,response:"declined"});notice="Invitación rechazada."})}
+function click(e){const b=e.target.closest("button[data-act]");if(!b||!panel?.contains(b))return;const a=b.dataset.act;if(a==="close"){close();return}if(a==="retry"){auth(true);return}if(!permitted)return;if(a==="privacy"){consentDraft=visible;consentSettings=true;render();panel.firstElementChild.scrollTop=0;return}if(a==="consentaccept"){if(consentDraft??visible)confirmConsent(true);return}if(a==="consentdecline"){confirmConsent(false);return}if(a==="tab"){tab=b.dataset.tab;render();refresh(true);return}if(a==="refresh"){refresh(true);return}if(a==="dismiss"){dismissed=match?.id;match=null;render();return}if(a==="bot"){picker=b.dataset.id;pickerQuery="";error="";render();panel.firstElementChild.scrollTop=0;return}if(a==="cancelpicker"){if(busy)return;picker=null;pickerQuery="";render();return}if(a==="choosegame"&&picker){launch(b.dataset.id,picker);return}if(a==="invite"||a==="accepted"){notice="Las partidas entre personas se habilitarán cuando se valide la competición real.";render();return}if(a==="declined")action(async()=>{await api("respond",{id:b.dataset.id,response:"declined"});notice="Invitación rechazada."})}
 
 async function tick(){syncMenu();await auth();if(!permitted)return;if(panel?.open||visible)await refresh()}
 setInterval(tick,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){auth(true).then(()=>refresh(true))}});window.addEventListener("focus",()=>{syncMenu();auth(true)});syncMenu();auth(true);
