@@ -12227,7 +12227,7 @@ $("fSalir").onclick=()=>{
     const pedirPerfil=tutorialUsuarioNuevo&&!perfilExiste();
     tutRecienTerminado=false;tutorialUsuarioNuevo=false;
     if(pedirPerfil){abrirPerfil(()=>{$("setup").style.display="block";},true);return;}
-    if(!esMismoDiaDeAlta()&&pdEstadoHoy()==="pendiente")setTimeout(()=>{/* (02/12/2026) sin popup del pase: lo reemplaza el video de la tele */pdActualizarTimer();$("capaPartidaDiaria").classList.add("ver");},600);
+    if(!esMismoDiaDeAlta())window.Tele?.mostrarInicio?.();
   }
 };
 $("bAbandonarPartida").onclick=()=>{
@@ -12743,14 +12743,9 @@ function pdActualizarTimer(){
   if($("pdPremioVisual"))$("pdPremioVisual").innerHTML=premioVisualHTML(eventoPremioDeHoy(0));
 }
 function pdChequearAutoPopup(){
-  /* El día que alguien recién ve el tutorial, no le mostramos ni la
-     Partida Diaria ni el video de la tienda arriba — solo el tutorial.
-     Arranca todo lo demás con normalidad desde el día siguiente. */
-  if(esMismoDiaDeAlta())return;
-  /* Gonzalo (02/12/2026): los dos popups del inicio de la Tienda (Escudos, ptChequearAutoPopup) y del pase
-     mensual/anual (capaPase) se cambiaron por el video "Ahora se juega en la tele" (tele.js popupNovedadTele).
-     La Partida Diaria sigue igual. Para volver atrás: restaurar paseOfrecerHoy()→capaPase y la llamada a ptChequearAutoPopup(). */
-  if(pdEstadoHoy()==="pendiente")setTimeout(()=>{pdActualizarTimer();$("capaPartidaDiaria").classList.add("ver");},900);
+  /* El recordatorio diario ahora forma parte del cartel de regreso alternado con TV.
+     La Partida Diaria sigue accesible desde sus accesos habituales. */
+  if(!esMismoDiaDeAlta())window.Tele?.mostrarInicio?.();
 }
 let ptPopupTimer=null;
 function ptChequearAutoPopup(){
@@ -12900,7 +12895,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=2"></script>
 <script src="numero-voz.js?v=6"></script>
-<script src="tele.js?v=207"></script>
+<script src="tele.js?v=208"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
