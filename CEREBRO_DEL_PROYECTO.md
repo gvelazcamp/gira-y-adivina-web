@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — Registro: "ELEGÍ TU NOMBRE" sin sombra doble** (con la vitrina la sombra pasa de 6px a 2px, se veía como dos palabras). sw v989.
 - **07/12/2026 — Registro: más interlineado en la vitrina** (lema 1.5, más margen entre juegos, tele y "Creá tu jugador"). sw v988.
 - **07/12/2026 — Registro: más aire alrededor de "ELEGÍ TU NOMBRE"** cuando está la vitrina (margen 22px arriba / 14px abajo). sw v987.
 - **07/12/2026 — Vitrina en el registro**: la primera vez (alta obligatoria) la pantalla del nombre muestra arriba el logo, "La ruleta rioplatense y +20 juegos…", 6 juegos (Ruleta, Tutti, Palabra Secreta, Rosco, Ahorcado, Truco), "📺 tele · 🌐 online · 👥 amigos" y "Creá tu jugador y empezá a jugar 👇" (`#perfilVitrina`, solo muestra, no se toca). El alta en sí (nombre, país, avatar, obligatorio) no cambió. El cartel "¿Jugamos una ya?" ya no tapa el registro: a quien no tiene perfil le sale recién después de registrarse (salvo ?probar=1). tele.js v199, sw v986.
