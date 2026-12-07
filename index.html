@@ -2243,6 +2243,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <button class="btn-grande sec" id="bCompartirJuego"><span class="btn-ico">📤</span><span class="btn-txt">Compartir el juego</span></button>
     <button class="btn-grande sec" id="bIdioma"><span class="btn-ico">🌐</span><span class="btn-txt" id="bIdiomaTxt">Idioma / Language</span></button>
     <button class="btn-grande sec" id="bMensajesContacto" style="display:none"><span class="btn-ico">✉️</span><span class="btn-txt">Mensajes <small id="contactoPendientes"></small></span></button>
+    <button class="btn-grande sec" id="bEstadisticasAdmin" type="button" style="display:none"><span class="btn-ico">📊</span><span class="btn-txt">Estadísticas</span></button>
     <button class="btn-grande sec" id="bPruebas" style="display:none"><span class="btn-ico">🧪</span><span class="btn-txt">Pruebas</span></button>
     <button class="btn-grande" id="bInstalar" style="display:none"><span class="btn-ico">📲</span><span class="btn-txt">Instalar app en el celular</span></button>
   </div>
@@ -7044,7 +7045,15 @@ function pintarIdioma(){document.querySelectorAll("#idiomasChip [data-idioma]").
 document.querySelectorAll("#idiomasChip [data-idioma]").forEach(b=>{b.onclick=()=>{if((window.GYA_IDIOMA||"es")===b.dataset.idioma)return;if(typeof window.gyaCambiarIdioma==="function")window.gyaCambiarIdioma(b.dataset.idioma);};});
 document.addEventListener("gya-idioma",pintarIdioma);pintarIdioma();
 $("bIdioma").onclick=()=>{if(typeof gyaCambiarIdioma==="function")gyaCambiarIdioma(window.GYA_IDIOMA==="en"?"es":"en");};
-$("bMasOpciones").onclick=()=>{actualizarAccesoPruebas();$("capaMas").classList.add("ver");};
+/* Panel privado: la función de Supabase vuelve a validar la identidad del dueño. */
+async function actualizarAccesoEstadisticas(){
+  const b=$("bEstadisticasAdmin");b.style.display="none";
+  try{const supa=obtenerSupa();if(!supa)return;const {data,error}=await supa.auth.getSession();
+    if(!error&&data?.session?.user?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a")b.style.display="";
+  }catch(e){}
+}
+$("bEstadisticasAdmin").onclick=async()=>{await actualizarAccesoEstadisticas();if($("bEstadisticasAdmin").style.display!=="none")location.href="/estadisticas.html";};
+$("bMasOpciones").onclick=()=>{actualizarAccesoPruebas();$("capaMas").classList.add("ver");void actualizarAccesoEstadisticas();};
 $("bPruebas").onclick=()=>{$("capaPruebas").classList.add("ver");const e=$("pruebasAnuncio");if(e&&window.DonaRosa)DonaRosa.resumen().then(c=>{if(!c)return;e.textContent="Cap. 3 · Jugaron: "+c.anuncio.jugo+" · llegaron: "+c.anuncio.llego;});};
 $("bPruebaAnuncio").onclick=()=>{if(!esGonzalo())return;verAnuncioRosa();};
 /* 📣 Anuncio Doña Rosa: cuántos vinieron de la publicidad y qué palabras pusieron (con nombre si se hicieron perfil). */
