@@ -223,12 +223,12 @@ const Fichas=(()=>{
     document.querySelectorAll(".fx-capa").forEach(x=>x.remove());clearInterval(timerCartel);
     const otro=JUEGOS.filter(x=>x!==id&&EXTENSIONES.some(e=>e.id===x&&e.estado==="disponible")).map(x=>[x,de(x).n]).sort((a,b)=>b[1]-a[1])[0];
     const c=document.createElement("div");c.className="fx-capa";
-    c.innerHTML='<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>¡Te quedaste sin fichas!</h3>'+
-      '<p>En <b>'+nombre(id)+'</b> usaste tus '+MAX+' fichas.</p><div class="fx-reloj">La próxima vuelve en <b id="fxReloj"></b></div>'+
-      '<button type="button" class="fx-principal" id="fxRecargar">⚡ Recargar '+MAX+' fichas · 🪙 '+PRECIO+'</button>'+
-      (typeof window.paseExtDisponible==="function"&&window.paseExtDisponible()?'<button type="button" class="fx-otro" id="fxPase">🔓 <b>Pase de extensiones</b>: jugá todo sin fichas</button>':"")+
-      (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 Probá <b>'+nombre(otro[0])+'</b> · tiene '+"⚡".repeat(otro[1])+'</button>':"")+
-      '<button type="button" class="fx-volver" id="fxVolver">Esperar</button></div>';
+    c.innerHTML='<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin fichas!','You\'re out of tokens!')+'</h3>'+
+      '<p>'+gyaT('En <b>'+nombre(id)+'</b> usaste tus '+MAX+' fichas.','In <b>'+nombre(id)+'</b> you used your '+MAX+' tokens.')+'</p><div class="fx-reloj">'+gyaT('La próxima vuelve en','The next one is back in')+' <b id="fxReloj"></b></div>'+
+      '<button type="button" class="fx-principal" id="fxRecargar">⚡ '+gyaT('Recargar '+MAX+' fichas','Refill '+MAX+' tokens')+' · 🪙 '+PRECIO+'</button>'+
+      (typeof window.paseExtDisponible==="function"&&window.paseExtDisponible()?'<button type="button" class="fx-otro" id="fxPase">🔓 <b>'+gyaT('Pase de extensiones','Extensions pass')+'</b>: '+gyaT('jugá todo sin fichas','play everything without tokens')+'</button>':"")+
+      (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 '+gyaT('Probá','Try')+' <b>'+nombre(otro[0])+'</b> · '+gyaT('tiene','has')+' '+"⚡".repeat(otro[1])+'</button>':"")+
+      '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
     (document.getElementById("extShell")||document.body).appendChild(c);
     const tic=()=>{const ms=falta(id),el=c.querySelector("#fxReloj");if(el)el.textContent=reloj(ms);if(de(id).n>0){cerrarC();if(typeof reintentar==="function")reintentar();}};
     const cerrarC=()=>{clearInterval(timerCartel);c.remove();};
@@ -246,11 +246,11 @@ const Fichas=(()=>{
     if(!cobra(vistaActual)){ch.hidden=true;return;}
     if(creador()){ch.hidden=false;ch.innerHTML='<span>⚡⚡⚡</span>';return;}
     const d=de(vistaActual),ms=falta(vistaActual);ch.hidden=false;
-    ch.innerHTML='<span>'+"⚡".repeat(d.n)+'<i>'+"⚡".repeat(MAX-d.n)+'</i></span>'+(ms?'<small>+1 en '+reloj(ms)+'</small>':"");
+    ch.innerHTML='<span>'+"⚡".repeat(d.n)+'<i>'+"⚡".repeat(MAX-d.n)+'</i></span>'+(ms?'<small>+1 '+gyaT('en','in')+' '+reloj(ms)+'</small>':"");
   }
   function enJuego(id){vistaActual=id||"";clearInterval(timerChip);pintarChip();if(cobra(vistaActual)&&!creador())timerChip=setInterval(pintarChip,1000);}
   /* Texto para la tarjeta del juego en la lista de Extensiones. */
-  function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 en '+reloj(ms):""):"⚡ 0 · vuelve en "+reloj(ms);}
+  function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 '+gyaT('en','in')+' '+reloj(ms):""):gyaT("⚡ 0 · vuelve en ","⚡ 0 · back in ")+reloj(ms);}
   return{usar,enJuego,etiqueta,cobra,de,libre:()=>!activo()};
 })();
 window.Fichas=Fichas;
