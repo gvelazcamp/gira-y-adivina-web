@@ -532,16 +532,21 @@
       if(T.fase==="rosco_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/rosco/logo.webp" alt="" onerror="this.src='assets/logo.webp'"><h1>¿Rosco solo o de a dos?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
       if(T.fase==="intro"){raiz.innerHTML=`<div class="tl-centro tl-rosco tl-estudio"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Preparando el estudio…</h1></div>`;return;}
       if(T.fase==="ruleta"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Abriendo la Ruleta…</h1><p>Los celulares de esta sala entran solos en unos segundos 📱</p></div>`;return;}
+      const idiomaFoco=document.activeElement?.dataset?.tvIdioma;
       const qr=qrSala(cod);if(!qr)cargarQR(pintar);
       const jug=T.jug.length?T.jug.map(j=>`<li class="${j.pid===T.mando?"tl-mando":""}">${j.pid===T.mando?"🎮 ":""}${esc(j.n)}<button type="button" class="tl-sacar" data-sacar="${esc(j.pid)}" aria-label="Sacar a ${esc(j.n)}">✕</button></li>`).join(""):"<li class='tl-vacio'>Esperando celulares…</li>";
       raiz.innerHTML=`<div class="tl-menu${puedeTiro()?" tl-menu-tiro":""}">
-        <section class="tl-sala"><img class="tl-logo" src="assets/logo.webp" alt="Girá y Adiviná">
+        <section class="tl-sala"><div class="tl-idiomas" role="group" aria-label="Idioma / Language" style="display:flex;justify-content:flex-end;gap:.6vw;width:100%;flex-shrink:0"><button type="button" data-tv-idioma="es" aria-label="Español" style="font:inherit;font-size:2.6vh;line-height:1.15;padding:.35vh .75vw;border-radius:.65vw;border:2px solid #ffffff33;background:#2a1a3c;color:white;cursor:pointer">🇪🇸</button><button type="button" data-tv-idioma="en" aria-label="English" style="font:inherit;font-size:2.6vh;line-height:1.15;padding:.35vh .75vw;border-radius:.65vw;border:2px solid #ffffff33;background:#2a1a3c;color:white;cursor:pointer">🇺🇸</button></div><img class="tl-logo" src="assets/logo.webp" alt="Girá y Adiviná">
           ${qr?`<div class="tl-qr" role="img" aria-label="Código QR para unirse">${qr}</div><p class="tl-paso tl-qr-txt">📷 Escaneá con la cámara del celular</p><p class="tl-paso">o entrá a <b class="tl-url-chica">girayadivina.com/tele</b> con el código</p>`:`<p class="tl-paso">En el celular entrá a</p><p class="tl-url">girayadivina.com/tele</p>
           <p class="tl-paso">y poné el código</p>`}<div class="tl-codigo">${cod}</div>
           <ul class="tl-jugadores">${jug}</ul>
           ${T.mando?`<p class="tl-ayuda">🎮 ${esc(nombreMando())} elige el juego desde su celular (o con el control remoto).</p>`:""}
           ${navigator.userActivation&&!navigator.userActivation.hasBeenActive?`<p class="tl-ayuda tl-sonido">🔊 Para que suene la música y la voz de Giro: tocá la tele o apretá OK en el control una vez.</p>`:""}</section>
         <section class="tl-juegos">${juegosSala().map((j,i)=>`<button type="button" class="tl-tarjeta${j.ok?"":" tl-pronto"}" data-j="${j.id}" ${j.ok?"":"disabled"}><img src="${j.icono}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}</section></div>`;
+      const banderas=[...raiz.querySelectorAll("[data-tv-idioma]")];
+      const marcarIdioma=()=>banderas.forEach(b=>{const activo=b.dataset.tvIdioma===(window.GYA_IDIOMA||"es");b.setAttribute("aria-pressed",String(activo));b.style.borderColor=activo?"#F5B301":"#ffffff33";b.style.opacity=activo?"1":".65";});
+      marcarIdioma();banderas.forEach(b=>{b.onclick=()=>{if(typeof window.gyaCambiarIdioma==="function")window.gyaCambiarIdioma(b.dataset.tvIdioma);marcarIdioma();};});
+      if(idiomaFoco)banderas.find(b=>b.dataset.tvIdioma===idiomaFoco)?.focus({preventScroll:true});
       raiz.querySelectorAll("[data-sacar]").forEach(b=>b.onclick=()=>{const pid=b.dataset.sacar;
         if(b.dataset.armado&&Date.now()-Number(b.dataset.armado)<4000){sacarJugador(pid);return;}
         b.dataset.armado=String(Date.now());b.textContent="¿Sacar? OK";b.classList.add("tl-sacar-armado");
