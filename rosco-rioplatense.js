@@ -518,8 +518,8 @@ const RoscoRioplatense=(()=>{
     const p=pendientes();if(!p.length){terminar();return;}
     const opciones=p.length>1?p.filter(i=>i!==actual):p;
     destino=opciones[Math.floor(Math.random()*opciones.length)];actual=-1;fase="giro";
-    $("#rrGrande").textContent="✦";$("#rrRegla").textContent="La rueda está girando";
-    $("#rrDefinicion").textContent="El reloj está en pausa. Prepará tu próxima respuesta.";mensaje("");
+    $("#rrGrande").textContent="✦";$("#rrRegla").textContent=ingles()?"The wheel is spinning":"La rueda está girando";
+    $("#rrDefinicion").textContent=ingles()?"The clock is paused. Get ready for your next answer.":"El reloj está en pausa. Prepará tu próxima respuesta.";mensaje("");
     const reducido=matchMedia("(prefers-reduced-motion: reduce)").matches;
     espera=reducido?0:ROSCO_CONFIG.giroMs;
     const ajuste=((-destino*360/items.length-angulo)%360+360)%360;
@@ -610,8 +610,8 @@ const RoscoRioplatense=(()=>{
       estados[i]="error";respuestas[i]=crudo;fase="respuesta";espera=ROSCO_CONFIG.pausaMs;
       if(raiz.classList.contains("rr-estudio"))window.GiroRoscoPiloto?.reaccion?.("error");
       mensaje(texto||"Era "+d.palabra,"error");if(typeof objSumar==="function")objSumar("roscoLetras",1);hud();};
-    panel("❌ ¡Uy, no era!","El micrófono escuchó «"+crudo+"». El reloj está en pausa. ¿Qué pasó?",[
-      ["🔊 Fue ruido: volver a preguntar",()=>{cerrar();if(!raiz||fase!=="revision")return;
+    panel(ingles()?"❌ Oops, not quite!":"❌ ¡Uy, no era!",ingles()?"The microphone heard “"+crudo+"”. The clock is paused. What happened?":"El micrófono escuchó «"+crudo+"». El reloj está en pausa. ¿Qué pasó?",[
+      [ingles()?"🔊 It was noise: repeat the clue":"🔊 Fue ruido: volver a preguntar",()=>{cerrar();if(!raiz||fase!=="revision")return;
         estados[i]="pendiente";respuestas[i]="";destino=i;mensaje("🔁 Otra vez la "+d.letra);detenerGiro();}],
       /* «Lo dije bien» (11/11/2026, prueba Claude–ChatGPT: valía cualquier cosa, hasta «zapallo»):
          solo aparece si lo que oyó se parece a la respuesta, y antes de valer muestra la palabra
@@ -623,7 +623,7 @@ const RoscoRioplatense=(()=>{
             if(raiz.classList.contains("rr-estudio"))window.GiroRoscoPiloto?.reaccion?.("acierto");
             mensaje("✅ Apelada · +100 puntos · "+d.palabra,"acierto");if(typeof objSumar==="function")objSumar("roscoLetras",1);hud();}],
           ["❌ No, me equivoqué",()=>seguirConError()]]);}]]:[]),
-      ["Seguir",()=>seguirConError()]]);
+      [ingles()?"Continue":"Seguir",()=>seguirConError()]]);
   }
   function pasar(){
     if(!raiz||fase!=="resolver"||document.hidden)return;
