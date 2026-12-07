@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — "Jugar online" sin juegos de previa ni Duelo**: se sacan todos los `grupo:"previa"` (Impostor, Mímica, Bomba, Canta la Canción, ¿Quién soy?, ¿Qué número soy?, Contra Reloj) y Duelo de Conocimiento. Siguen en "Jugá más juegos". sw v980.
 - **07/12/2026 — Contra Reloj fuera de "Jugar online"** (Gonzalo: "obviamente online no"). sw v979.
 - **07/12/2026 — Buscador en "Jugar online"**: campo "🔍 Buscar juego…" arriba de la lista (filtra por nombre, sin importar tildes). sw v978, i18n v9.
 - **07/12/2026 — "Jugar online" con todos los juegos**: el cartel ya no tiene "Normal / Poné a prueba tu velocidad"; muestra una lista A-Z de todos los juegos visibles (`abrirModoOnline()` en index.html, toma `EXTENSIONES` + `extensionVisible`). Ruleta (Normal y Velocidad, `jugarOnlineFalso`) y Tutti Frutti (abre y toca "Jugar online" con bots) llevan la marca "🌐 Rival online"; el resto se abre normal (solo o con amigo). sw gya-cache-v977, i18n v8.

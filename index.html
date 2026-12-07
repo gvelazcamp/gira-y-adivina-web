@@ -8820,7 +8820,7 @@ function jugarOnlineFalso(velocidad){
 function abrirModoOnline(){
   const L=[{n:"Girá y Adiviná · Ruleta",d:"Girá, resolvé y recorré Uruguay y Argentina",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(false)},
     {n:"Girá y Adiviná · Velocidad",d:"Las letras aparecen solas: resolvé antes que se acabe el tiempo",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(true)}];
-  try{(window.EXTENSIONES||[]).forEach(x=>{if(x.estado!=="disponible"||x.id==="contra-reloj-rioplatense"/* Gonzalo 07/12: no va en online */||(typeof extensionVisible==="function"&&!extensionVisible(x)))return;
+  try{(window.EXTENSIONES||[]).forEach(x=>{if(x.estado!=="disponible"||x.grupo==="previa"||x.id==="duelo-conocimiento"/* Gonzalo 07/12: los de previa (un solo celular), Contra Reloj y Duelo no van en online */||(typeof extensionVisible==="function"&&!extensionVisible(x)))return;
     L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:x.id==="tutti-frutti",go:()=>{Extensiones.abrirJuego(x.id);
       if(x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}}});});}catch(e){}
   const clave=n=>n.replace(/^100\b/,"Cien").replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,"");
