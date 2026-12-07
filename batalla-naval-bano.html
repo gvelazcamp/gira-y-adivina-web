@@ -61,7 +61,36 @@
 .setup .placement-message{min-height:1.35em}
 .setup .placement-message.bad{color:#ffb0a9}
 #inviteOnline{min-height:36px;background:linear-gradient(#1ebd82,#087747);border-color:#8fffc7;box-shadow:0 3px #034b35;white-space:nowrap}
-@media(orientation:portrait){body:has(#startcover:not(.failed)) #inviteOnline{position:absolute;z-index:3;left:15%;width:70%;top:90%;height:7%;padding:3px 6px;font-size:clamp(12px,4.3vw,22px);border-radius:30px}}
+/* Reservar espacio real para la invitación: no poner el botón encima del
+   último porcentaje de una portada que ya ocupa toda la altura. */
+@media(orientation:portrait){
+  body:has(#startcover:not(.failed)){
+    --pee-visible:min(100svh,var(--pee-measured-height,100dvh));
+    --pee-bottom:max(12px,env(safe-area-inset-bottom));
+    --pee-art-height:calc(var(--pee-visible) - 64px - var(--pee-bottom));
+    --cover-width:min(100vw,calc(var(--pee-visible) * .65));
+    overflow:hidden;
+  }
+  body:has(#startcover:not(.failed)) .art-screen{
+    height:var(--pee-visible);max-height:var(--pee-visible);
+    display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+    gap:8px;padding:0 0 var(--pee-bottom);
+  }
+  #startcover:not(.failed){
+    flex:0 0 var(--pee-art-height);height:var(--pee-art-height);
+    min-height:0;width:100%;margin:0;
+  }
+  body:has(#startcover:not(.failed)) .art-controls{
+    top:calc(var(--pee-art-height) * .533);height:calc(var(--pee-art-height) * .054);
+  }
+  body:has(#startcover:not(.failed)) header{height:var(--pee-art-height)}
+  body:has(#startcover:not(.failed)) #inviteOnline{
+    position:relative;inset:auto;z-index:3;flex:0 0 44px;
+    width:82%;height:44px;min-height:44px;margin:0 auto;
+    padding:3px 10px;font-size:clamp(14px,4.3vw,22px);border-radius:30px;
+    touch-action:manipulation;
+  }
+}
 .online-lobby{max-width:500px;margin:3vh auto 0;display:grid;gap:14px}.online-lobby h2,.online-lobby p{margin:0}.online-lobby .actions{justify-content:center}.online-lobby input{width:100%;padding:10px;background:#082942;color:white;border:1px solid #63d6ef;border-radius:8px;font:inherit}.online-note{font-size:13px;color:#a9e9ff;margin:4px 0}.online-error{color:#ffc3ac}
 </style></head><body>
 <header><button id="back">← Volver</button><h1>PEE <span>VS POOP</span></h1><button id="sound" aria-label="Silenciar sonido" aria-pressed="false">🔊</button></header>
@@ -69,6 +98,13 @@
 <script>
 "use strict";
 const app=document.getElementById("app"),N=10,L="ABCDEFGHIJ",sizes=[5,4,3,2,1],A="assets/batalla-bano/";
+function measurePeeViewport(){
+  const h=Math.floor(Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight));
+  if(h>0)document.documentElement.style.setProperty("--pee-measured-height",h+"px");
+}
+measurePeeViewport();
+window.addEventListener("resize",measurePeeViewport);
+window.visualViewport?.addEventListener("resize",measurePeeViewport);
 
 document.getElementById("back").onclick=()=>{location.href="./?ext=batalla-naval-bano"};
 let sound=true,ctx=null;
