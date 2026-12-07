@@ -14,6 +14,7 @@ const TuttiFrutti=(()=>{
   const ETIQ={"Animal":"Animal / especie","Famoso":"Famoso / banda"};
   const ETIQ_EN={"Nombre":"First name","Apellido":"Last name","País o ciudad":"Country or city","Comida":"Food","Animal":"Animal / species","Color":"Color","Marca":"Brand","Fruta o verdura":"Fruit or vegetable","Cosa":"Object","Profesión":"Occupation","Famoso":"Celebrity / band","Película o serie":"Movie or series"};
   const enUI=()=>window.GYA_IDIOMA==="en";
+  const enPartida=()=>on?.idioma==="en"||(!on&&enUI());
   const etiq=c=>enUI()?(ETIQ_EN[c]||c):(ETIQ[c]||c);
   /* Dibujos en assets/tutti/ (hoja de ChatGPT recortada): logo, ficha de la letra, ¡BASTA!, trofeo y un ícono por categoría. */
   const ARTE=n=>"assets/tutti/"+n+".webp";
@@ -137,7 +138,7 @@ const TuttiFrutti=(()=>{
     if(!Recon){pararMicrofono(true);micAviso="Este navegador no admite respuestas por voz.";const msg=q("tfMsg");if(msg)msg.textContent=micAviso;return;}
     let r;try{r=new Recon();}catch(e){pararMicrofono(true);micAviso="No pude abrir el reconocimiento de voz. Usá el teclado o tocá Activar micrófono para reintentar.";const msg=q("tfMsg");if(msg)msg.textContent=micAviso;return;}
     const token=micToken,inicio=performance.now();micRecon=r;
-    r.lang=enUI()?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
+    r.lang=enPartida()?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
     r.onstart=()=>{if(micRecon!==r||!micActivo)return;micEscuchando=true;pintarMicrofono();const msg=q("tfMsg");if(msg&&!msg.textContent)msg.textContent="Escuchando. Decí una palabra con "+on.letra+".";};
     r.onresult=e=>{
       if(!micActivo||micRecon!==r||token!==micToken||!q("tfInput"))return;
@@ -262,7 +263,7 @@ const TuttiFrutti=(()=>{
      Se guardan también en el celular por si no hay internet. */
   const APROB="tutti_aprobadas";
   let aprobadas=new Set();try{aprobadas=new Set(JSON.parse(localStorage.getItem("gya_tf_aprobadas")||"[]"));}catch(e){}
-  const claveAprob=(cat,v)=>cat+"|"+NORM(v);
+  const claveAprob=(cat,v)=>(enPartida()?"en:":"")+cat+"|"+NORM(v);
   const aprobada=(cat,v)=>aprobadas.has(claveAprob(cat,v));
   async function cargarAprobadas(){
     try{const supa=typeof obtenerSupa==="function"?obtenerSupa():null;if(!supa)return;
@@ -353,8 +354,58 @@ const TuttiFrutti=(()=>{
     }catch(e){return null;}})();
     cacheWiki.set(ck,pr);return pr;
   }
+
+  const EN_TIPOS={
+    "Nombre":/\b(given name|first name|forename|personal name)\b/i,
+    "Apellido":/\b(surname|family name|last name)\b/i,
+    "País o ciudad":/\b(city|country|town|village|capital|municipality|nation|republic|kingdom|island nation)\b/i,
+    "Animal":/\b(species|animal|mammal|bird|fish|reptile|insect|amphibian|genus|crustacean|arachnid|mollusc|mollusk)\b/i,
+    "Color":/\b(color|colour|shade|hue|pigment)\b/i,
+    "Comida":/\b(food|dish|meal|fruit|vegetable|dessert|bread|cheese|soup|sauce|pastry|cake|cuisine|edible|drink|beverage|confection)\b/i,
+    "Fruta o verdura":/\b(fruit|vegetable|edible plant|cultivar|berry|root vegetable)\b/i,
+    "Profesión":/\b(profession|occupation|professional|person who|specialist|worker|job|practitioner)\b/i,
+    "Famoso":/\b(actor|actress|singer|musician|player|athlete|politician|writer|author|artist|director|comedian|performer|band|rapper|presenter|journalist|scientist|businessperson|composer|model|producer)\b/i,
+    "Marca":/\b(brand|company|corporation|manufacturer|retailer|trademark|business|automaker|fashion house|software company)\b/i,
+    "Película o serie":/\b(film|movie|television series|tv series|sitcom|miniseries|animated series|documentary|television show)\b/i
+  };
+  function enForms(value){
+    const v=NORM(value),forms=new Set([v,v.replace(/^(a|an|the) /,"")]);for(const x of [...forms]){if(x.endsWith("ies")&&x.length>4)forms.add(x.slice(0,-3)+"y");if(x.endsWith("es")&&x.length>3)forms.add(x.slice(0,-2));if(x.endsWith("s")&&x.length>3)forms.add(x.slice(0,-1));}return [...forms];
+  }
+  const englishLists=new Map();
+  function enWords(cat){
+    if(!englishLists.has(cat))englishLists.set(cat,(window.TUTTI_EN?.[cat]||[]).map(String));
+    return englishLists.get(cat);
+  }
+  function enLocal(cat,value){
+    if(!NORM(value))return false;
+    const forms=enForms(value),list=cat==="Comida"?enWords(cat).concat(enWords("Fruta o verdura")):enWords(cat);
+    return list.some(w=>enForms(w).some(v=>forms.includes(v)));
+  }
+  const englishCache=new Map();
+  async function revisarEn(cat,valor){
+    const v=NORM(valor);if(!v)return false;if(aprobada(cat,valor)||enLocal(cat,valor))return true;
+    const key=cat+"|"+v;if(englishCache.has(key))return englishCache.get(key);
+    const check=(async()=>{
+      try{
+        if(cat==="Cosa"){
+          const ctrl=typeof AbortController!=="undefined"?new AbortController():null,t=setTimeout(()=>ctrl?.abort(),4500);
+          try{const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(v),ctrl?{signal:ctrl.signal}:{});if(r.ok){const d=await r.json();return Array.isArray(d)&&d.some(e=>e.meanings?.some(m=>m.partOfSpeech==="noun"));}}finally{clearTimeout(t)}
+          return false;
+        }
+        const re=EN_TIPOS[cat];if(!re)return false;
+        const query=String(valor).trim(),api="https://en.wikipedia.org/w/api.php?format=json&origin=*&";
+        const search=await pedirWiki(api+"action=opensearch&limit=8&namespace=0&search="+encodeURIComponent(query));
+        const forms=enForms(v);
+        const titles=[...new Set([query,...((search&&search[1])||[]).filter(x=>{const n=NORM(x.split("(")[0]);return forms.some(f=>n===f||(cat==="Famoso"&&n.endsWith(" "+f)));})])].slice(0,6);
+        const result=await pedirWiki(api+"action=query&redirects=1&prop=extracts|description&exintro=1&explaintext=1&exchars=450&titles="+encodeURIComponent(titles.join("|")));
+        return Object.values(result?.query?.pages||{}).some(page=>{if("missing" in page)return false;const raw=(page.description||"")+" "+(page.extract||"");if(/\b(may refer to|disambiguation)\b/i.test(raw)&&!re.test(page.description||""))return false;if(cat==="Famoso"&&/\b(fictional character|given name|surname)\b/i.test(page.description||""))return false;return re.test(raw);});
+      }catch(e){return false;}
+    })();englishCache.set(key,check);const answer=await check;if(!answer)englishCache.delete(key);return answer;
+  }
+
   /* Devuelve true (✓), false (⚠️) o null (no se pudo revisar). */
   async function revisar(cat,valor){
+    if(enPartida())return revisarEn(cat,valor);
     const v=NORM(valor);if(!v)return null;
     const k=CLAVE_CAT[cat];
     /* Para buscar en Wikipedia se usa lo escrito con su ñ y tildes: "Nunez" no
@@ -394,6 +445,7 @@ const TuttiFrutti=(()=>{
      una versión vieja del juego (pasó con Enxuta/Columbia: las marcas las
      manda el anfitrión y si su celular no se había actualizado, salían ⚠️). */
   function enListaPropia(cat,valor){
+    if(enPartida())return aprobada(cat,valor)||enLocal(cat,valor);
     const v=NORM(valor),k=CLAVE_CAT[cat];if(!v)return false;
     if(aprobada(cat,v))return true;
     if(cat==="Marca"&&marcasSet().has(v))return true;
@@ -418,7 +470,7 @@ const TuttiFrutti=(()=>{
   function mandar(m){m.pid=on.pid;try{on.cli&&on.cli.connected&&on.cli.publish(tema(),JSON.stringify(m));}catch(e){}manejar(m);}
   function nuevaSala(host,sala){
     cerrarSala();
-    on={cli:null,sala,host,pid:Math.random().toString(36).slice(2,10),jug:[],ganadas:{},usadas:[],n:0,letra:"",cats:cats.slice(),tiempo,fase:"lobby",resps:{},ganador:null,basta:null,timers:[]};
+    on={cli:null,sala,host,idioma:enUI()?"en":"es",pid:Math.random().toString(36).slice(2,10),jug:[],ganadas:{},usadas:[],n:0,letra:"",cats:cats.slice(),tiempo,fase:"lobby",resps:{},ganador:null,basta:null,timers:[]};
     if(host)on.jug=[{pid:on.pid,nombre:yo()}];
   }
   function conectarSala(listo){
@@ -451,7 +503,7 @@ const TuttiFrutti=(()=>{
     const c=on.cli;on=null;if(c)setTimeout(()=>{try{c.end(true);}catch(e){}},300);
     actualizarChat();
   }
-  function difundirSala(){mandar({t:"sala",jug:on.jug,ganadas:on.ganadas,rg:on.rg||{},re:on.re||{},cats:on.cats,tiempo:on.tiempo,fase:on.fase});}
+  function difundirSala(){mandar({t:"sala",idioma:on.idioma,jug:on.jug,ganadas:on.ganadas,rg:on.rg||{},re:on.re||{},cats:on.cats,tiempo:on.tiempo,fase:on.fase});}
   function textoInvitacion(){return "¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: "+linkInvitacion()+" (código "+on.sala+")";}
   function copiarInvitacion(){
     const t=textoInvitacion(),ok=()=>estado("✅ Invitación copiada. Pegala en el chat.");
@@ -561,6 +613,7 @@ const TuttiFrutti=(()=>{
   }
   function respuestaBot(cat,letra,hab){
     if(Math.random()>hab)return "";
+    if(enPartida()){const opts=enWords(cat).filter(w=>NORM(w)[0]===String(letra).toLowerCase());return opts.length?opts[Math.floor(Math.random()*opts.length)]:"";}
     const k=CLAVE_CAT[cat],B=window.TUTTI_BOTS||{},L=window.TUTTI_LISTAS||{};
     /* Famoso/Marca/Película: también las listas grandes, así no ponen todos lo mismo (Puma, Pablo Picasso…). */
     const W=window,src=k==="wiki"?(cat==="Famoso"?B.famoso+","+(W.TUTTI_FAMOSOS||""):cat==="Marca"?B.marca+","+(W.TUTTI_MARCAS||""):B.pelicula+","+(W.TUTTI_PELICULAS||"")):k==="dic"?B.cosa:L[k];
@@ -602,13 +655,13 @@ const TuttiFrutti=(()=>{
        (no solo en la sala): así no se repiten en la revancha aunque la sala
        se haya vuelto a crear o la app se haya recargado. Recién cuando
        salieron las 20 se empieza de nuevo. */
-    let guardadas=[];try{guardadas=JSON.parse(localStorage.getItem("gya_tf_letras_usadas")||"[]");}catch(e){}
+    let guardadas=[];try{guardadas=JSON.parse(localStorage.getItem(enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas")||"[]");}catch(e){}
     on.usadas=[...new Set([...(on.usadas||[]),...(Array.isArray(guardadas)?guardadas:[])])].filter(l=>LETRAS.includes(l));
     let libres=LETRAS.filter(l=>!on.usadas.includes(l));if(!libres.length){on.usadas=[];libres=LETRAS.slice();}
     const l=libres[Math.floor(Math.random()*libres.length)];on.usadas.push(l);
-    try{localStorage.setItem("gya_tf_letras_usadas",JSON.stringify(on.usadas));}catch(e){}
+    try{localStorage.setItem(enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas",JSON.stringify(on.usadas));}catch(e){}
     on.rj=(on.rj||0)+1;on.tot=on.tot||RONDAS;
-    mandar({t:"ronda",n:on.n+1,rj:on.rj,tot:on.tot,letra:l,cats:on.cats,tiempo:on.tiempo,usadas:on.usadas.slice()});
+    mandar({t:"ronda",idioma:on.idioma,n:on.n+1,rj:on.rj,tot:on.tot,letra:l,cats:on.cats,tiempo:on.tiempo,usadas:on.usadas.slice()});
   }
   /* Chat de la sala: los mensajes viajan por la misma sala ({t:"chat"}). */
   let chatBtn=null,chatPanel=null,noLeidos=0;
@@ -659,6 +712,7 @@ const TuttiFrutti=(()=>{
       if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14)});}
       difundirSala();pintarJugadores();
     }else if(m.t==="sala"&&!on.host){
+      on.idioma=m.idioma==="en"?"en":"es";
       on.jug=Array.isArray(m.jug)?m.jug:[];on.ganadas=m.ganadas||{};on.rg=m.rg||{};on.re=m.re||{};on.cats=m.cats||on.cats;on.tiempo=m.tiempo||on.tiempo;pintarJugadores();
     }else if(m.t==="chau"){
       const eraHost=!on.host&&on.jug[0]&&on.jug[0].pid===m.pid,quien=(on.jug.find(j=>j.pid===m.pid)||{}).nombre;
@@ -672,7 +726,7 @@ const TuttiFrutti=(()=>{
          o en una posterior, se ignora. Antes volvía a sortear la letra en
          pantalla y borraba lo que el jugador había escrito. */
       if(Number(m.n)<=Number(on.n||0)&&on.fase!=="lobby")return;
-      on.n=m.n;if(Array.isArray(m.usadas))on.usadas=m.usadas.slice();on.rj=m.rj||on.rj;on.tot=m.tot||on.tot||RONDAS;on.letra=m.letra;on.cats=m.cats;on.tiempo=m.tiempo;on.fase="jugando";on.resps={};on.extra={};on.apeladas={};on.anuladas={};on.salidas={};on.avisoSalida=0;on.salidaPend=false;on.ganador=null;on.basta=null;on.mias=Array(on.cats.length).fill("");on.envie=false;
+      on.idioma=m.idioma==="en"?"en":"es";on.n=m.n;if(Array.isArray(m.usadas))on.usadas=m.usadas.slice();on.rj=m.rj||on.rj;on.tot=m.tot||on.tot||RONDAS;on.letra=m.letra;on.cats=m.cats;on.tiempo=m.tiempo;on.fase="jugando";on.resps={};on.extra={};on.apeladas={};on.anuladas={};on.salidas={};on.avisoSalida=0;on.salidaPend=false;on.ganador=null;on.basta=null;on.mias=Array(on.cats.length).fill("");on.envie=false;
       jugarOnline();
     }else if(m.t==="basta"&&m.n===on.n){
       if(!on.basta){on.basta=m.pid;if(on.host)on.ganador=m.pid;}
@@ -1045,6 +1099,7 @@ const TuttiFrutti=(()=>{
   const lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 99;let prev=Array.from({length:n+1},(_,k)=>k);for(let x=1;x<=m;x++){const cur=[x];for(let y=1;y<=n;y++)cur[y]=Math.min(prev[y]+1,cur[y-1]+1,prev[y-1]+(a[x-1]===b[y-1]?0:1));prev=cur;}return prev[n];};
   const lindo=t=>t.replace(/\b\w/g,c=>c.toUpperCase());
   async function sugerir(cat,valor){
+    if(enPartida())return null;
     const v=NORM(valor),k=CLAVE_CAT[cat];if(!v)return null;
     const fv=fon(v),tope=v.length<=4?1:v.length<=8?2:3;
     /* La más parecida "como suena" de una lista (null si ninguna se parece). */
@@ -1080,6 +1135,7 @@ const TuttiFrutti=(()=>{
     p.innerHTML=`<div class="tf-pop-caja"><div class="tf-pop-cab">⚠️ ${esc(etiq(cat))}</div><div class="tf-pop-mal">«${esc(valor)}»</div><div class="tf-pop-txt" id="tfPopTxt">Buscando la forma correcta…</div><button type="button" class="tf-pop-ok">Entendido</button></div>`;
     p.onclick=e=>{if(e.target===p||e.target.closest(".tf-pop-ok"))p.remove();};
     document.body.appendChild(p);
+    if(enPartida()){p.querySelector("#tfPopTxt").textContent=gyaT("No se pudo confirmar esta respuesta en la categoría. Podés apelar para que los jugadores la revisen.","This answer could not be confirmed in the category. You can appeal for other players to review it.");return;}
     /* Si la "corrección" es la misma palabra (solo cambia un tilde), no está
        mal escrita: está bien, pero no es de esa categoría (Iglú no es marca). */
     if(cat==="Famoso"&&COMUNES.has(NORM(valor))){p.querySelector("#tfPopTxt").innerHTML=`<b>${esc(valor)}</b> es un apellido muy común: en Famoso va con nombre y apellido (ej. «Luis Suárez»).<br><small>Por eso vale 0.</small>`;return;}
