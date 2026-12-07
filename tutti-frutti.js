@@ -518,7 +518,7 @@ const TuttiFrutti=(()=>{
   const azar=(a,b)=>a+Math.random()*(b-a);
   const avatarImg=a=>a?`<img class="tf-av" src="assets/avatars/${esc(a)}.webp" alt="">`:`<span class="tf-av">🙂</span>`;
   function elegirBots(n,modo){
-    const M=MODOS_BOT[modo]||MODOS_BOT.normal;
+    const M=modo==="liga"?{seg:[3.2,4.7],hab:[.94,.99]}:(MODOS_BOT[modo]||MODOS_BOT.normal);
     let pool=modo==="mayor"?BOT_MAYORES.slice():(typeof NOMBRES_ONLINE!=="undefined"?NOMBRES_ONLINE.slice():BOT_NOMBRES.map(x=>({n:x,g:Math.random()<.5?"m":"f"})));
     pool=pool.filter(p=>p.n.toLowerCase()!==yo().toLowerCase());
     const out=[];
@@ -545,7 +545,7 @@ const TuttiFrutti=(()=>{
     const bots=liga?[{...elegirBots(1,modo)[0],nombre:liga.nombre,avatar:liga.avatar}]:elegirBots(2+Math.floor(Math.random()*2),modo),miAv=typeof perfil!=="undefined"&&perfil&&perfil.avatar;
     PantallaFija.activar({completa:false});
     pantalla(`<div class="imp-centro"><div class="buscando-spinner"></div><div class="imp-quien" id="tfBusca">🌐 Buscando jugadores online…</div>
-      <p class="imp-ayuda">${esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
+      <p class="imp-ayuda">${liga?"Liga competitiva online":esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
       <ul class="tf-online" id="tfOnline"><li>${avatarImg(miAv)}<b>${esc(yo())} (vos)</b><em>✔ listo</em></li></ul></div>`);
     let t=1200;
     bots.forEach((b,k)=>{t+=700+Math.random()*1100;on.timers.push(setTimeout(()=>{
@@ -1212,6 +1212,6 @@ const TuttiFrutti=(()=>{
     Extensiones.abrirJuego("tutti-frutti");
     setTimeout(()=>{if(!raiz)return;crearSala();if(cb&&on)cb(on.sala);},300);
   }
-  return{abrir,salir,jugarLiga:liga=>jugarBots(({mate:"mayor",pibe:"normal",campeon:"dificil"})[liga.rival]||"normal",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
+  return{abrir,salir,jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.TuttiFrutti=TuttiFrutti;

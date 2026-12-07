@@ -281,7 +281,7 @@ const Duelo=(()=>{
   }
   /* Resultado del bot: casi difícil (gana ~58 %), coherente con lo que fue mostrando. */
   function botFinal(mio){
-    const V=Math.max(0,Number(mio.valor)||0),gana=Math.random()<(bot?.liga?({mate:.35,pibe:.50,campeon:.72}[bot.liga.rival]||.58):.58),m=bot&&bot.mio||{};
+    const V=Math.max(0,Number(mio.valor)||0),gana=Math.random()<.58,m=bot&&bot.mio||{};
     if(bot&&bot.juego==="palabra"){const v=gana?Math.min(6,V+1+Math.floor(Math.random()*2)):Math.max(0,V-1-Math.floor(Math.random()*2));return{valor:v,n:v>0?7-v:6,filas:[]};}
     const tope=typeof m.total==="number"&&["rosco","silabario"].includes(bot&&bot.juego)?m.total:Infinity;
     const clave=CONTADORES.find(k=>typeof m[k]==="number")||(typeof m.puntos==="number"?"puntos":null);
