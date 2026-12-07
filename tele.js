@@ -504,7 +504,10 @@
         giroListo().then(()=>{
           if(!sigue())return;
           const t=GIRO_INTROS[id];
-          if(!G.presentarJuego({...t,rotulo:"GIRÁ Y ADIVINÁ · "+j.nombre.toUpperCase(),audio:GIRO_B+"voz/tele/giro-intro-"+(id==="memoria"?"memoria-guardian":id)+".mp3",despues:()=>{if(sigue())despues();}})){despues();return;}
+          const introEn=window.GYA_IDIOMA==="en"&&id==="tutti";
+          const vozIntro=introEn?GIRO_B+"voz/en/tele/giro-intro-tutti.mp3":GIRO_B+"voz/tele/giro-intro-"+(id==="memoria"?"memoria-guardian":id)+".mp3";
+          const intro=introEn?{...t,titulo:"Welcome to Tutti Frutti!",descripcion:"A letter appears and everyone fills in the categories.",locucion:"Welcome to Tutti Frutti! A letter appears, and each player fills in the categories on their phone. The first one to finish shouts, Stop! Are you ready?"}:t;
+          if(!G.presentarJuego({...intro,rotulo:"GIRÁ Y ADIVINÁ · "+j.nombre.toUpperCase(),audio:vozIntro,despues:()=>{if(sigue())despues();}})){despues();return;}
           /* Si nadie toca «Siguiente», Giro termina de presentar y arranca solo. */
           let prev="",acc=0;timerJuego=setInterval(()=>{if(!sigue()){clearInterval(timerJuego);return;}const e=G.etapa();if(e!==prev){prev=e;acc=0;}else acc+=500;if(e==="giro"&&acc>16000){acc=-1e9;G.avanzar();}},500);
         });
