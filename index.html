@@ -129,7 +129,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=8"></script>
+<script src="i18n.js?v=9"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1707,10 +1707,15 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 <div class="capa" id="capaModoOnline"><div class="caja">
   <h2>🌐 Jugar online</h2>
   <p class="sub" style="margin:2px 0 10px">Elegí un juego:</p>
+  <input id="onlineBuscar" class="online-buscar" type="search" placeholder="🔍 Buscar juego…" autocomplete="off" enterkeyhint="search">
   <div id="onlineLista" class="online-lista"></div>
+  <p id="onlineNada" class="sub" style="display:none;margin:10px 0 0">No hay juegos con ese nombre.</p>
   <button class="no" id="modoOnlineCerrar" style="width:100%;border-radius:14px;padding:13px;font-weight:700;margin-top:10px">Cancelar</button>
 </div></div>
 <style>/* 07/12/2026 (Gonzalo): "Jugar online" muestra todos los juegos en lista A-Z. */
+#capaModoOnline .online-buscar{width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px;outline:none;text-transform:none!important;text-align:left!important;letter-spacing:normal!important}
+#capaModoOnline .online-buscar:focus{border-color:#ffc928}
+#capaModoOnline .online-buscar::placeholder{color:rgba(255,255,255,.55)}
 #capaModoOnline .online-lista{max-height:min(58vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
 #capaModoOnline .online-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 12px;color:#fff;font:inherit;cursor:pointer}
 #capaModoOnline .online-item:active{transform:scale(.98)}
@@ -8825,6 +8830,11 @@ function abrirModoOnline(){
     b.innerHTML='<img loading="lazy" alt=""><span><b></b><small></small></span>'+(j.rival?"<em>🌐 Rival online</em>":"");
     b.querySelector("img").src=j.i||"assets/logo.webp";b.querySelector("b").textContent=j.n;b.querySelector("small").textContent=j.d;
     b.onclick=()=>{$("capaModoOnline").classList.remove("ver");j.go();};c.appendChild(b);});
+  const q=$("onlineBuscar"),sin=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  q.value="";$("onlineNada").style.display="none";
+  q.oninput=()=>{const v=sin(q.value.trim());let n=0;
+    c.querySelectorAll(".online-item").forEach(b=>{const ok=!v||sin(b.querySelector("b").textContent).includes(v);b.style.display=ok?"":"none";if(ok)n++;});
+    $("onlineNada").style.display=n?"none":"block";c.scrollTop=0;};
   c.scrollTop=0;$("capaModoOnline").classList.add("ver");
 }
 $("bOnline").onclick=()=>{
