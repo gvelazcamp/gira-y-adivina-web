@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **07/12/2026 — «Probá otro» cada 2 partidas (extensiones.js v156).** Gonzalo lo quiere así: sale en la 2ª, 4ª, 6ª… partida terminada del mismo juego, sin tope por día (sigue esperando a que no haya otro cartel abierto).
+
 - **07/12/2026 — «Probá otro» en Extensiones (extensiones.js v155).** Tras la 2ª partida terminada del mismo juego (se engancha a GYAAds.complete; en el navegador se deja un GYAAds vacío para contar), aparece abajo «¿Te gusta X? Probá Y» con «▶ Jugar Y» / «Seguir con X». Parejas en `PARECIDO` (Palabra Secreta↔Tutti Frutti, Rosco↔Silabario, Sopa↔Crucigrama, 100 Rioplatenses↔Ahora Caigo, Mímica↔¿Quién soy?, Impostor↔Bomba, etc.). Una vez por juego por día, máx. 2 por día, espera a que no haya otro cartel abierto.
 
 - **07/12/2026 — Sacado el cartel «Probá Eventos» de después de la 2ª partida** (`peChequearAutoPopup` con `return` al principio). Queda: «¿Jugamos una ya?» al abrir (1/día), Partida Diaria (1/día), «Bajate la app» (web, 1 vez).

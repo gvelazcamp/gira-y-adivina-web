@@ -511,7 +511,7 @@ const Extensiones=(()=>{
 })();
 window.Extensiones=Extensiones;
 /* «Probá otro» (07/12/2026, Gonzalo): después de 2 partidas terminadas del mismo juego, se sugiere uno parecido
-   («¿Te gusta Palabra Secreta? Probá Tutti Frutti»). Una vez por juego por día y como mucho 2 por día.
+   («¿Te gusta Palabra Secreta? Probá Tutti Frutti»). Sale cada 2 partidas del mismo juego (pedido de Gonzalo).
    Se engancha al aviso de fin de partida que ya mandan todos los juegos (GYAAds.complete). */
 (function(){
   const PARECIDO={"palabra-secreta":"tutti-frutti","tutti-frutti":"palabra-secreta","rosco-rioplatense":"silabario-rioplatense","silabario-rioplatense":"rosco-rioplatense",
@@ -529,7 +529,7 @@ window.Extensiones=Extensiones;
     const dest=PARECIDO[origen];if(!dest)return;
     const ext=(window.EXTENSIONES||[]).find(x=>x.id===dest&&x.estado==="disponible");const de=(window.EXTENSIONES||[]).find(x=>x.id===origen);
     if(!ext||!de||(ext.soloGonzalo&&!(typeof esGonzalo==="function"&&esGonzalo())))return;
-    const d=leer();if(d.hechos.includes(origen)||d.hechos.length>=2)return;d.hechos.push(origen);try{localStorage.setItem("gya_proba_otro",JSON.stringify(d));}catch(e){}
+    /* 07/12/2026 (Gonzalo): cada 2 partidas del mismo juego, sin tope por día. */
     /* Espera a que no haya otro cartel abierto (máx. 30 s) para no encimarse. */
     let intentos=0;const libre=()=>!document.querySelector(".capa.ver,dialog[open],#popTeleNov,#popGuardar,#popProbaOtro,#rosaCapa");
     const probar=()=>{if(!libre()){if(++intentos<15)setTimeout(probar,2000);return;}mostrarPO();};setTimeout(probar,2200);
@@ -546,7 +546,7 @@ window.Extensiones=Extensiones;
     }
   }
   function enganchar(){const o=window.GYAAds;if(!o||o.__probaOtro)return false;
-    window.GYAAds=Object.freeze({...o,__probaOtro:true,complete:(g,k)=>{try{if(g){cuenta[g]=(cuenta[g]||0)+1;if(cuenta[g]===2)sugerir(g);}}catch(e){}return o.complete(g,k);}});return true;}
+    window.GYAAds=Object.freeze({...o,__probaOtro:true,complete:(g,k)=>{try{if(g){cuenta[g]=(cuenta[g]||0)+1;if(cuenta[g]%2===0)sugerir(g);}}catch(e){}return o.complete(g,k);}});return true;}
   /* En el navegador no hay anuncios (solo en la app de Play): se deja un aviso vacío para poder contar las partidas. */
   if(!window.GYAAds&&!window.GYAAdsNativeProvider)window.GYAAds=Object.freeze({complete:()=>false,ready:()=>false,reward:()=>Promise.resolve(false)});
   if(!enganchar()){let n=0;const t=setInterval(()=>{if(enganchar()||++n>60)clearInterval(t);},1000);}
