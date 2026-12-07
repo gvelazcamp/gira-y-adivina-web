@@ -24,3 +24,8 @@ La lista de intentos válidos y parte de las palabras secretas de Palabra Secret
 > CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 > TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 > SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+# Vocabulario en inglés de Palabra Secreta (07/12/2026)
+
+Las palabras secretas en inglés se tomaron de [SCOWL](http://wordlist.aspell.net/) (vía el paquete wordlist-english, MIT; texto en `assets/diccionario/LICENSE-scowl-english.txt`) y se ordenaron por frecuencia de uso con [popular-english-words](https://github.com/tkoop/popular-english-words) (licencia ISC). Los intentos válidos de 5 letras suman además [an-array-of-english-words](https://github.com/words/an-array-of-english-words) (MIT; `assets/diccionario/LICENSE-an-array-of-english-words.txt`). Se quitaron plurales y conjugaciones simples, nombres propios y palabras ofensivas.
