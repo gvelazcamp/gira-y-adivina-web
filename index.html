@@ -3498,11 +3498,14 @@ $("peIrEventos").onclick=()=>{$("capaPromoEventos").classList.remove("ver");peGu
 $("peMasTarde").onclick=()=>{$("capaPromoEventos").classList.remove("ver");peGuardar({visto:true});};
 /* Usuario nuevo: primero nombre + avatar + país (así queda registrado en
    Social aunque cierre la app a mitad del tutorial) y después el tutorial. */
-$("bienvenidaTutorial").onclick=()=>{$("capaBienvenida").classList.remove("ver");
+$("bienvenidaTutorial").onclick=()=>{$("capaBienvenida").classList.remove("ver");bienvenidaDesdeJugar=false;
   if(!perfilExiste()){abrirPerfil(()=>iniciarTutorial(true),true);return;}
   iniciarTutorial();};
+let bienvenidaDesdeJugar=false;
+function tutRuletaPendiente(){try{return localStorage.getItem("gya_bienvenida_vista")!=="1";}catch(e){return false;}}
 function bienvenidaContinuarSinTutorial(){
   $("capaBienvenida").classList.remove("ver");
+  if(bienvenidaDesdeJugar){bienvenidaDesdeJugar=false;if(!perfilExiste()){abrirPerfil(()=>verMundo());return;}verMundo();return;}
   if(!perfilExiste()){
     abrirPerfil(()=>{$("setup").style.display="block";pdChequearAutoPopup();empujarRanking();},true);
     return;
@@ -3720,9 +3723,11 @@ function tutChequearBienvenida(){
   /* ?probar=1 (anuncio de la tele, 05/12/2026): sin bienvenida; va directo a elegir un juego para probar. */
   try{if(new URLSearchParams(location.search).get("probar")==="1")return;}catch(e){}
   if(avisoPlayWeb(tutChequearBienvenida))return;
+  /* 07/12/2026 (Gonzalo): el cartel "Aprendé en 30 segundos" de la ruleta ya no sale al abrir;
+     sale la primera vez que toca "Jugar" del juego principal (así no confunde al que viene a una extensión).
+     El que entra por primera vez ve el inicio limpio. */
   if(tutEsPrimeraVez()){
-    tutMarcarBienvenidaVista();
-    setTimeout(()=>{$("capaBienvenida").classList.add("ver");},900);
+    try{if(!localStorage.getItem("gya_dia_alta"))localStorage.setItem("gya_dia_alta",fechaHoy());}catch(e){}
     return;
   }
   /* Si cerró el tutorial con "Más tarde" o abandonó el alta y volvió a
@@ -8749,6 +8754,7 @@ if(perfilExiste())$("miNombre").value=perfil.nombre;
 
 $("bBot").onclick=()=>{
   vinoDeJugarOnline=false;
+  if(tutRuletaPendiente()){tutMarcarBienvenidaVista();bienvenidaDesdeJugar=true;$("capaBienvenida").classList.add("ver");return;}
   if(!perfilExiste()){abrirPerfil(()=>verMundo());return;}
   verMundo();
 };
