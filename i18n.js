@@ -6,8 +6,20 @@
    ("🪙 120 monedas" → "# monedas" → "# coins"). Se elige en
    ⚙️ Más opciones; si nunca se eligió, sale del idioma del celular. */
 (function(){
+  // País de origen: no depende del mapa que recorre el jugador.
+  const paisesES=new Set("AR BO CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV UY VE GQ".split(" "));
+  const nombresES=new Set("argentina bolivia chile colombia costarica cuba republicadominicana ecuador espana guatemala honduras mexico nicaragua panama peru puertorico paraguay elsalvador uruguay venezuela guineaecuatorial".split(" "));
+  window.gyaIdiomaPorPais=function(pais){
+    const p=String(pais||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/gi,"");
+    if(!p)return null;
+    return paisesES.has(p.toUpperCase())||nombresES.has(p.toLowerCase())?"es":"en";
+  };
   let idioma="es";
-  try{idioma=localStorage.getItem("gya_idioma")||(/^es\b/i.test(navigator.language||"es")?"es":"en");}catch(e){}
+  try{
+    const guardado=localStorage.getItem("gya_idioma");
+    const origen=localStorage.getItem("gya_pais_origen")||localStorage.getItem("gya_pais");
+    idioma=guardado==="es"||guardado==="en"?guardado:window.gyaIdiomaPorPais(origen)||(/^es\b/i.test(navigator.language||"es")?"es":"en");
+  }catch(e){}
   window.GYA_IDIOMA=idioma;
 
   const EN={
@@ -1024,8 +1036,16 @@
   window.gyaEn=function(){return window.GYA_IDIOMA==="en";};
   window.gyaT=function(es,en){return window.GYA_IDIOMA==="en"?en:es;};
   window.gyaTexto=function(es){return window.GYA_IDIOMA==="en"&&EN[es]?EN[es]:es;};
-  window.gyaCambiarIdioma=function(nuevo){nuevo=nuevo==="en"?"en":"es";try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
+  window.gyaCambiarIdioma=function(nuevo,persistir=true){nuevo=nuevo==="en"?"en":"es";if(persistir)try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
     if(nuevo===idioma)return;idioma=nuevo;window.GYA_IDIOMA=nuevo;if(nuevo==="en")activar();else desactivar();
     try{document.dispatchEvent(new CustomEvent("gya-idioma",{detail:nuevo}));}catch(e){}};
+  // Se invoca en el alta, una vez elegido el país. Una bandera elegida expresamente tiene prioridad.
+  window.gyaAplicarIdiomaInicial=function(pais){
+    let manual=null;try{manual=localStorage.getItem("gya_idioma");}catch(e){}
+    if(manual==="es"||manual==="en")return manual;
+    const inicial=window.gyaIdiomaPorPais(pais);
+    if(inicial)window.gyaCambiarIdioma(inicial);
+    return inicial;
+  };
   if(idioma==="en")activar();
 })();
