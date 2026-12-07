@@ -421,7 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
-- **07/12/2026 — Tutorial de la ruleta al tocar "Jugar"**: el cartel "Aprendé en 30 segundos" (capaBienvenida) ya no sale al abrir el juego; sale la primera vez que se toca "Jugar" del juego principal (bBot). "Ver tutorial" hace el tutorial como siempre; "Jugar" sigue al mapa (o pide perfil si no tiene). El que abre por primera vez ve el inicio limpio (no se le pide perfil al abrir). Misma marca `gya_bienvenida_vista`. sw gya-cache-v974.
+- **07/12/2026 — Tutorial de la ruleta al tocar "Jugar"**: el cartel "Aprendé en 30 segundos" (capaBienvenida) ya no sale al abrir el juego; sale la primera vez que se toca "Jugar" del juego principal (bBot). "Ver tutorial" hace el tutorial como siempre; "Jugar" sigue al mapa (o pide perfil si no tiene). Nombre y avatar obligatorios al entrar por primera vez: igual que antes (solo se movió el tutorial). Misma marca `gya_bienvenida_vista`. sw gya-cache-v975.
 
 - **07/12/2026 — Cambio de idioma al instante, sin recargar (i18n.js v6).** `gyaCambiarIdioma` ya no hace `location.reload()`: activa/desactiva la traducción en vivo; guarda el texto original de cada nodo/atributo traducido para volver al español; avisa con el evento `gya-idioma` (las banderas y el texto de Ajustes se repintan). Probado ES→EN→ES→EN sin recargas.
 

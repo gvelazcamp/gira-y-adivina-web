@@ -3725,10 +3725,9 @@ function tutChequearBienvenida(){
   if(avisoPlayWeb(tutChequearBienvenida))return;
   /* 07/12/2026 (Gonzalo): el cartel "Aprendé en 30 segundos" de la ruleta ya no sale al abrir;
      sale la primera vez que toca "Jugar" del juego principal (así no confunde al que viene a una extensión).
-     El que entra por primera vez ve el inicio limpio. */
+     El nombre y avatar obligatorios al entrar por primera vez siguen igual que antes. */
   if(tutEsPrimeraVez()){
     try{if(!localStorage.getItem("gya_dia_alta"))localStorage.setItem("gya_dia_alta",fechaHoy());}catch(e){}
-    return;
   }
   /* Si cerró el tutorial con "Más tarde" o abandonó el alta y volvió a
      cargar, retomamos directamente nombre + avatar. Nunca queda varado
