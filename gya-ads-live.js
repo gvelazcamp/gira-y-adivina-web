@@ -90,7 +90,7 @@ function save(){try{sessionStorage.setItem(STORE,JSON.stringify(state));}catch(_
 let busy=false,queued=false;const seen=new WeakSet(),lastGame=new Map();
 function ready(prueba=false){return eligible(prueba)&&provider.ready()===true&&!busy;}
 async function show(kind,prueba=false){
-  if(!ready(prueba)||document.hidden)return false;
+  if(!ready(prueba)||document.hidden||(kind==="interstitial"&&!prueba&&window.GyaLigaRewards?.noAds()))return false;
   busy=true;let music=false;
   try{if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
   catch(_){return false;}
@@ -119,7 +119,7 @@ function pruebaGonzalo(game){
 }
 function complete(game,key){
   if(pruebaGonzalo(game))return true;
-  if(!ready()||document.hidden||!game)return false;
+  if(!ready()||document.hidden||!game||window.GyaLigaRewards?.noAds())return false;
   const now=Date.now();
   if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
   else if(lastGame.get(game)&&now-lastGame.get(game)<1500)return false;
