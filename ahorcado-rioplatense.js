@@ -112,11 +112,11 @@ const AhorcadoRioplatense=(()=>{
     }).join("");
   }
   function hud(){$("#ahN").textContent=n+"/"+AHORCADO_CONFIG.palabras;$("#ahPt").textContent=puntos;$("#ahMejor").textContent=datos.mejor;}
-  const nombreRival=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual()?.nombre)||"tu rival";
+  const nombreRival=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual()?.nombre)||gyaT("tu rival","your opponent");
   function avisoTurno(){
     if(!turnos||fase!=="jugando")return;
     const mio=turnoDe===yo,f=$("#ahFeedback");
-    f.textContent=mio?"🎯 ¡Tu turno! Elegí una letra":"⏳ Turno de "+nombreRival()+"…";f.style.color=mio?"#F5B301":"#CBB8DB";
+    f.textContent=mio?gyaT("🎯 ¡Tu turno! Elegí una letra","🎯 Your turn! Pick a letter"):gyaT("⏳ Turno de "+nombreRival()+"…","⏳ "+nombreRival()+"'s turn…");f.style.color=mio?"#F5B301":"#CBB8DB";
     $("#ahTeclado").classList.toggle("ah-espera",!mio);
   }
   function construirTeclado(){
@@ -127,7 +127,7 @@ const AhorcadoRioplatense=(()=>{
     n++;errores=0;adivinadas=new Set();ordenLetras=[];fase="girando";$("#ahTeclado").classList.remove("ah-espera");
     if(turnos){turnoDe=n%2===1?"host":"guest";erroresDuo={host:0,guest:0};}$("#ahSiguiente").hidden=true;$("#ahFeedback").textContent="";
     document.querySelectorAll(".ah-figura g>*").forEach(e=>e.classList.remove("on"));$("#ahFigura").classList.remove("perdida");
-    resetTeclado();$("#ahPalabra").innerHTML="";$("#ahPregunta").innerHTML="<small>Girando…</small>";hud();
+    resetTeclado();$("#ahPalabra").innerHTML="";$("#ahPregunta").innerHTML="<small>"+gyaT("Girando…","Spinning…")+"</small>";hud();
     if(duelo){palabra=palabrasDuelo[n-1];}else{palabra=elegirPalabra(usadas);usadas.push(palabra);}
     armarRueda(palabra.categoria);
     const indice=Math.max(0,RUEDA.findIndex(c=>c.id===palabra.categoria));
@@ -190,10 +190,10 @@ const AhorcadoRioplatense=(()=>{
       if(quien===yo)puntos+=TURNO_PTS_COMPLETAR;else ptsRival+=TURNO_PTS_COMPLETAR;
       if(porAhorcado){
         dibujarPalabra(true);
-        if(quien===yo){f.textContent="¡"+nombreRival()+" se ahorcó! La palabra es tuya 🎉";f.style.color="#37D6C0";}
-        else{f.textContent="¡Te ahorcaste! La palabra es para "+nombreRival()+" ("+palabra.palabra+")";f.style.color="#FF9DA7";}
-      }else if(quien===yo){f.textContent="¡La completaste vos! Palabra para vos 🧉";f.style.color="#37D6C0";}
-      else{f.textContent="La completó "+nombreRival()+": palabra para "+nombreRival();f.style.color="#FF9DA7";}
+        if(quien===yo){f.textContent=gyaT("¡"+nombreRival()+" se ahorcó! La palabra es tuya 🎉",nombreRival()+" got hanged! The word is yours 🎉");f.style.color="#37D6C0";}
+        else{f.textContent=gyaT("¡Te ahorcaste! La palabra es para "+nombreRival()+" ("+palabra.palabra+")","You got hanged! The word goes to "+nombreRival()+" ("+palabra.palabra+")");f.style.color="#FF9DA7";}
+      }else if(quien===yo){f.textContent=gyaT("¡La completaste vos! Palabra para vos 🧉","You completed it! The word is yours 🧉");f.style.color="#37D6C0";}
+      else{f.textContent=gyaT("La completó "+nombreRival()+": palabra para "+nombreRival(),nombreRival()+" completed it: the word goes to "+nombreRival());f.style.color="#FF9DA7";}
       hud();pintarMinis();Duelo.actualizarBadge("🏆 "+ganadas[otro(yo)]);
       setTimeout(()=>{if(!raiz||!duelo)return;if(n<AHORCADO_CONFIG.palabras)siguientePalabra();else terminar();},AHORCADO_CONFIG.pausaMs+1300);
       return;
@@ -216,7 +216,7 @@ const AhorcadoRioplatense=(()=>{
   // (mismas palabras, cada uno en su tablero). Lo decide quien crea la sala.
   function iniciarDuelo(modo){
     if(typeof Duelo==="undefined")return;
-    const etiqueta=modo==="turnos"?"Ahorcado Rioplatense (por turnos)":"Ahorcado Rioplatense (carrera)";
+    const etiqueta=gyaEn()?(modo==="turnos"?"Hangman (turn by turn)":"Hangman (race)"):(modo==="turnos"?"Ahorcado Rioplatense (por turnos)":"Ahorcado Rioplatense (carrera)");
     Duelo.mostrarLobby(etiqueta,"ahorcado",{detalle:EXPLICA[modo==="turnos"?"turnos":"carrera"],onListo:(soyHost)=>{
       duelo=true;yo=soyHost?"host":"guest";ptsRival=0;colaRemota=[];Duelo.mostrarBadge();Duelo.actualizarBadge("0");
       Duelo.onProgresoRival(p=>{if(turnos)letraRemota(p);else Duelo.actualizarBadge(String(p.puntos));});
@@ -231,8 +231,8 @@ const AhorcadoRioplatense=(()=>{
     }});
   }
   const EXPLICA={
-    turnos:"🔄 <b>POR TURNOS</b>: los dos juegan la <b>misma palabra</b>, de a una letra. <b>Cada uno tiene su ahorcado</b>: si errás, se dibuja una parte en el tuyo y juega el otro. El que completa la palabra se la lleva; si a uno se le completa el muñeco, la palabra es para el otro. Gana el que se lleve <b>más palabras</b> de las 5.",
-    carrera:"🏁 <b>CARRERA</b>: los dos reciben las <b>mismas 5 palabras</b>, pero cada uno juega en <b>su propio tablero</b> sin ver las letras del otro. Gana el que suma más puntos."
+    get turnos(){return gyaEn()?"🔄 <b>TURN BY TURN</b>: you both play the <b>same word</b>, one letter at a time. <b>Each of you has your own hangman</b>: if you miss, a piece is drawn on yours and the other player goes. Whoever completes the word takes it; if someone's figure is completed, the word goes to the other. Whoever wins <b>more words</b> out of 5 wins.":"🔄 <b>POR TURNOS</b>: los dos juegan la <b>misma palabra</b>, de a una letra. <b>Cada uno tiene su ahorcado</b>: si errás, se dibuja una parte en el tuyo y juega el otro. El que completa la palabra se la lleva; si a uno se le completa el muñeco, la palabra es para el otro. Gana el que se lleve <b>más palabras</b> de las 5.";},
+    get carrera(){return gyaEn()?"🏁 <b>RACE</b>: you both get the <b>same 5 words</b>, but each plays on <b>their own board</b> without seeing the other's letters. Whoever scores more points wins.":"🏁 <b>CARRERA</b>: los dos reciben las <b>mismas 5 palabras</b>, pero cada uno juega en <b>su propio tablero</b> sin ver las letras del otro. Gana el que suma más puntos.";}
   };
   const OPCIONES_AMIGO=[["👥 Con un amigo · Por turnos",()=>iniciarDuelo("turnos")],["👥 Con un amigo · Carrera",()=>iniciarDuelo("carrera")]];
   function terminar(){
@@ -241,17 +241,17 @@ const AhorcadoRioplatense=(()=>{
       datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
       const valor=turnos?ganadas[yo]:puntos;
       Duelo.enviarFinal({valor});
-      Duelo.mostrarResultado({valor},{etiqueta:turnos?"palabras ganadas (de "+AHORCADO_CONFIG.palabras+")":"puntos de la partida",onVolver:()=>{duelo=false;turnos=false;abrir(raiz.parentElement);}});
+      Duelo.mostrarResultado({valor},{etiqueta:gyaEn()?(turnos?"words won (out of "+AHORCADO_CONFIG.palabras+")":"game points"):(turnos?"palabras ganadas (de "+AHORCADO_CONFIG.palabras+")":"puntos de la partida"),onVolver:()=>{duelo=false;turnos=false;abrir(raiz.parentElement);}});
       return;
     }
     const record=puntos>0&&puntos>datos.mejor;
     fase="fin";datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
     panel(enIdioma()?"Game over!":"¡Se terminó!",enIdioma()?"Points: "+puntos+". Best: "+datos.mejor+".":"Puntos: "+puntos+". Mejor: "+datos.mejor+".",[[enIdioma()?"Play again":"Jugar de nuevo",iniciar],...OPCIONES_AMIGO],record?"record":puntos>0?"gano":"perdio");
-    if(window.CompartirResultado){const ok=resultadosAh.filter(r=>r.gano).length;$("#ahPanel .sf-acciones").appendChild(CompartirResultado.boton(()=>({juego:"El Ahorcado",logo:ARTE("logo"),archivo:"el-ahorcado",
-      titulo:enIdioma()?(record?"NEW RECORD!":ok+" OF "+resultadosAh.length+" WORDS"):record?"¡NUEVO RÉCORD!":ok+" DE "+resultadosAh.length+" PALABRAS",sub:puntos+" puntos · Mejor: "+datos.mejor,
+    if(window.CompartirResultado){const ok=resultadosAh.filter(r=>r.gano).length;$("#ahPanel .sf-acciones").appendChild(CompartirResultado.boton(()=>({juego:gyaT("El Ahorcado","Hangman"),logo:ARTE("logo"),archivo:"el-ahorcado",
+      titulo:enIdioma()?(record?"NEW RECORD!":ok+" OF "+resultadosAh.length+" WORDS"):record?"¡NUEVO RÉCORD!":ok+" DE "+resultadosAh.length+" PALABRAS",sub:puntos+gyaT(" puntos · Mejor: "," points · Best: ")+datos.mejor,
       captura:[{el:"#ahFigura",factor:2.2},{el:"#ahPregunta"},{el:"#ahPalabra",factor:1.15}],anchoTablero:620,
-      ladoTitulo:"Las que tocaron",lado:resultadosAh.map(r=>({emoji:r.gano?"✅":"💀",texto:r.p,estado:r.gano?"ok":"mal"})),
-      texto:"🪢 El Ahorcado · "+ok+" palabras · "+puntos+" puntos."})));}
+      ladoTitulo:gyaT("Las que tocaron","Your words"),lado:resultadosAh.map(r=>({emoji:r.gano?"✅":"💀",texto:r.p,estado:r.gano?"ok":"mal"})),
+      texto:gyaEn()?"🪢 Hangman · "+ok+" words · "+puntos+" points.":"🪢 El Ahorcado · "+ok+" palabras · "+puntos+" puntos."})));}
   }
   function quitarTildes(s){return s.normalize("NFD").split("").filter(ch=>{const n=ch.charCodeAt(0);return n<0x300||n>0x36f;}).join("");}
   function tecla(key,evento){
@@ -271,9 +271,9 @@ const AhorcadoRioplatense=(()=>{
     raiz=document.createElement("div");raiz.className="ah-game";
     raiz.innerHTML='<button type="button" class="ext-volver" id="ahVolver">⟵ Extensiones</button>'
       +'<div class="ah-titulo ah-titulo-arte"><h2 class="ah-logo-h"><img class="ah-logo" src="'+ARTE("logo")+'" alt="Ahorcado Rioplatense" draggable="false"></h2><p>La ruleta elige la categoría, vos adiviná la palabra.</p></div>'
-      +'<div class="sf-hud"><div><small>Palabra</small><b id="ahN">0/'+AHORCADO_CONFIG.palabras+'</b></div><div><small>Puntos</small><b id="ahPt">0</b></div><div><small>Mejor</small><b id="ahMejor">'+datos.mejor+'</b></div></div>'
+      +'<div class="sf-hud"><div><small>'+gyaT("Palabra","Word")+'</small><b id="ahN">0/'+AHORCADO_CONFIG.palabras+'</b></div><div><small>'+gyaT("Puntos","Points")+'</small><b id="ahPt">0</b></div><div><small>'+gyaT("Mejor","Best")+'</small><b id="ahMejor">'+datos.mejor+'</b></div></div>'
       +'<div class="ah-top"><div class="ah-rueda-wrap" id="ahRuedaWrap"><div class="ah-rueda" id="ahRueda"></div><div class="ah-hub"></div></div>'
-      +'<div class="ah-figura" id="ahFigura" role="img" aria-label="Muñeco del ahorcado"><img src="'+ARTE("horca")+'" alt="" draggable="false"><svg viewBox="0 0 315 309" aria-hidden="true"><path d="M245 50V76" stroke="#C99A5B" stroke-width="7" stroke-linecap="round"/><g stroke="#F5B301" stroke-width="9" stroke-linecap="round" fill="none"><circle id="p0" cx="245" cy="98" r="22"/><path id="p1" d="M245 120V185"/><path id="p2" d="M245 138L210 168"/><path id="p3" d="M245 138L280 168"/><path id="p4" d="M245 185L215 235"/><path id="p5" d="M245 185L275 235"/></g></svg></div>'
+      +'<div class="ah-figura" id="ahFigura" role="img" aria-label="'+gyaT("Muñeco del ahorcado","Hangman figure")+'"><img src="'+ARTE("horca")+'" alt="" draggable="false"><svg viewBox="0 0 315 309" aria-hidden="true"><path d="M245 50V76" stroke="#C99A5B" stroke-width="7" stroke-linecap="round"/><g stroke="#F5B301" stroke-width="9" stroke-linecap="round" fill="none"><circle id="p0" cx="245" cy="98" r="22"/><path id="p1" d="M245 120V185"/><path id="p2" d="M245 138L210 168"/><path id="p3" d="M245 138L280 168"/><path id="p4" d="M245 185L215 235"/><path id="p5" d="M245 185L275 235"/></g></svg></div>'
       +'<div class="ah-duo" id="ahDuo" hidden><div class="ah-mini" id="ahMiniYo"><small>Vos</small>'+miniSVG("#F5B301")+'</div><div class="ah-mini" id="ahMiniRival"><small>Rival</small>'+miniSVG("#E5197C")+'</div></div></div>'
       +'<div class="ah-pregunta" id="ahPregunta"></div>'
       +'<div class="ah-palabra" id="ahPalabra"></div>'

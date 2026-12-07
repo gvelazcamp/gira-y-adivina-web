@@ -122,12 +122,12 @@ const PalabraSecreta=(()=>{
     raiz.querySelector("#psVozCerrar").onclick=rechazarMicrofono;
     raiz.querySelector("#psVozSi").onclick=async()=>{
       const aviso=raiz.querySelector("#psMicAviso"),si=raiz.querySelector("#psVozSi"),no=raiz.querySelector("#psVozNo");
-      si.disabled=true;no.disabled=true;raiz.querySelector("#psVozPermiso").textContent="Solicitando permiso para el micrófono…";
+      si.disabled=true;no.disabled=true;raiz.querySelector("#psVozPermiso").textContent=gyaT("Solicitando permiso para el micrófono…","Requesting microphone permission…");
       const ok=await activarMicrofono();
       if(!raiz||!aviso.isConnected||aviso.hidden)return;
       aviso.hidden=true;
       si.disabled=false;no.disabled=false;
-      if(!ok)mensaje("No se pudo activar el micrófono. Usá el teclado o tocá Activar micrófono para reintentar.");
+      if(!ok)mensaje(gyaT("No se pudo activar el micrófono. Usá el teclado o tocá Activar micrófono para reintentar.","Couldn't turn on the microphone. Use the keyboard or tap Turn on microphone to retry."));
     };
     colocarMarcadores();
   }
@@ -150,7 +150,7 @@ const PalabraSecreta=(()=>{
     const b=raiz?.querySelector("#psMic");if(!b)return;
     b.classList.toggle("ps-mic-activo",micActivo);b.disabled=micPidiendo;
     b.setAttribute("aria-pressed",String(micActivo));
-    b.textContent=micPidiendo?"🎙️ Permiso…":!micActivo?"🎙️ Micrófono apagado · Activar":micEscuchando?"🎙️ Escuchando…":"🎙️ Conectando…";
+    b.textContent=micPidiendo?gyaT("🎙️ Permiso…","🎙️ Permission…"):!micActivo?gyaT("🎙️ Micrófono apagado · Activar","🎙️ Microphone off · Turn on"):micEscuchando?gyaT("🎙️ Escuchando…","🎙️ Listening…"):gyaT("🎙️ Conectando…","🎙️ Connecting…");
   }
   function pararMicrofono(){
     micActivo=false;micPidiendo=false;micEscuchando=false;micToken++;
@@ -164,11 +164,11 @@ const PalabraSecreta=(()=>{
   function escucharMicrofono(){
     if(!micActivo||!raiz||partida?.terminada||document.hidden||!horizontal())return;
     const Recon=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!Recon){pararMicrofono();mensaje("Este navegador no admite respuestas por voz.");return;}
-    let r;try{r=new Recon();}catch(e){pararMicrofono();mensaje("No pude abrir el reconocimiento de voz.");return;}
+    if(!Recon){pararMicrofono();mensaje(gyaT("Este navegador no admite respuestas por voz.","This browser doesn't support voice answers."));return;}
+    let r;try{r=new Recon();}catch(e){pararMicrofono();mensaje(gyaT("No pude abrir el reconocimiento de voz.","Couldn't open voice recognition."));return;}
     const sesion=micToken,inicio=performance.now();micRecon=r;
     r.lang="es-UY";r.continuous=true;r.interimResults=false;r.maxAlternatives=4;
-    r.onstart=()=>{if(micRecon!==r)return;micEscuchando=true;pintarMicrofono();mensaje("Escuchando. Decí una palabra de "+NUM[L()]+" letras.");};
+    r.onstart=()=>{if(micRecon!==r)return;micEscuchando=true;pintarMicrofono();mensaje(gyaEn()?"Listening. Say a "+L()+"-letter word.":"Escuchando. Decí una palabra de "+NUM[L()]+" letras.");};
     r.onresult=e=>{
       if(micRecon!==r||!micActivo||partida?.terminada||animando)return;
       for(let i=e.resultIndex||0;i<e.results.length;i++){
@@ -176,7 +176,7 @@ const PalabraSecreta=(()=>{
         const palabras=Array.from(resultado).map(x=>String(x.transcript||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"")).filter(Boolean);
         const palabra=palabras.find(v=>v.length===L()&&(L()>5||VALIDAS().has(v)||S5().includes(v)))||palabras.find(v=>v.length===L())||palabras[0];
         if(!palabra)continue;
-        if(palabra.length!==L()){mensaje("Escuché «"+palabra+"». Decí una palabra de "+NUM[L()]+" letras.");continue;}
+        if(palabra.length!==L()){mensaje(gyaEn()?"I heard “"+palabra+"”. Say a "+L()+"-letter word.":"Escuché «"+palabra+"». Decí una palabra de "+NUM[L()]+" letras.");continue;}
         if(L()===5&&!VALIDAS().has(palabra)&&!S5().includes(palabra)){mensaje("«"+palabra+"» no está en el diccionario. Probá otra palabra.");continue;}
         if(!puedoEscribir())continue;
         borrador=palabra;tablero();if(colaborativo)accionColaborativa("enviar");else enviar();
@@ -186,15 +186,15 @@ const PalabraSecreta=(()=>{
     };
     r.onerror=e=>{if(micRecon!==r)return;
       if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)){
-        pararMicrofono();mensaje("No pude usar el micrófono ("+e.error+"). Revisá el permiso o la conexión.");
-      }else if(e.error==="no-speech")mensaje("No te escuché. Repetí la palabra.");
+        pararMicrofono();mensaje(gyaEn()?"Couldn't use the microphone ("+e.error+"). Check the permission or your connection.":"No pude usar el micrófono ("+e.error+"). Revisá el permiso o la conexión.");
+      }else if(e.error==="no-speech")mensaje(gyaT("No te escuché. Repetí la palabra.","I didn't hear you. Say the word again."));
     };
     r.onend=()=>{if(micRecon!==r)return;micRecon=null;micEscuchando=false;pintarMicrofono();
       if(micActivo&&sesion===micToken&&!partida?.terminada){
         clearTimeout(micTimer);micTimer=setTimeout(escucharMicrofono,performance.now()-inicio<1200?900:350);
       }
     };
-    try{r.start();}catch(e){micRecon=null;pararMicrofono();mensaje("No pude iniciar el micrófono. Tocá Activar micrófono para reintentar.");}
+    try{r.start();}catch(e){micRecon=null;pararMicrofono();mensaje(gyaT("No pude iniciar el micrófono. Tocá Activar micrófono para reintentar.","Couldn't start the microphone. Tap Turn on microphone to retry."));}
   }
   async function activarMicrofono(){
     if(micActivo||micPidiendo)return micActivo;
@@ -207,7 +207,7 @@ const PalabraSecreta=(()=>{
       }
       if(sesion!==micToken||!raiz||partida?.terminada||!horizontal()){if(stream)for(const t of stream.getTracks())t.stop();return false;}
       micStream=stream;micPidiendo=false;micActivo=true;detenerMusicaJuego();pintarMicrofono();escucharMicrofono();return true;
-    }catch(e){if(sesion!==micToken)return false;micPidiendo=false;pintarMicrofono();mensaje("Permití el micrófono en Chrome o en la app para jugar hablando.");return false;}
+    }catch(e){if(sesion!==micToken)return false;micPidiendo=false;pintarMicrofono();mensaje(gyaT("Permití el micrófono en Chrome o en la app para jugar hablando.","Allow the microphone in Chrome or the app to play by speaking."));return false;}
   }
   function ayuda(){const p=raiz.querySelector("#psAyudaPanel");const f=(l,c,t,raya)=>'<div class="ps-ejemplo"><span class="'+c+(raya?' ps-repetida':'')+'">'+l+'</span></div><span>'+t+'</span>';p.innerHTML='<div class="sf-panel ps-ayuda-corta"><img class="ps-panel-dibujo" src="'+ARTE("personaje")+'" alt="" draggable="false"><h3>¿Cómo se juega?</h3><p>Adiviná la palabra secreta escribiendo palabras completas. Cada nivel tiene menos intentos.</p><div class="ps-ayuda-ley">'+f("T","exacta","<b>Verde:</b> va en ese lugar")+f("A","presente","<b>Amarillo:</b> está, pero en otro lugar")+f("S","ausente","<b>Gris:</b> no está")+f("O","exacta","<b>Raya violeta:</b> hay otra O más",1)+'</div><p class="ps-ayuda-retos">⭐ Algunos niveles traen retos: repetir una palabra o ⏱ contrarreloj.</p><div class="sf-acciones"><button type="button" class="sf-principal">Entendido</button></div></div>';p.hidden=false;p.querySelector("button").onclick=()=>{p.hidden=true;datos.ayudaVista=true;guardar();revisarHorizontal();revisarRacha();};}
   /* Salvavidas de racha (Gonzalo, 11/11/2026): la racha cuenta los días seguidos sacando al menos una
@@ -220,23 +220,23 @@ const PalabraSecreta=(()=>{
     if(datos.racha>0&&datos.ultimoGanado===hoy-2&&datos.salvavidasOfrecido!==hoy&&p){
       datos.salvavidasOfrecido=hoy;guardar();
       const usado=datos.salvavidasSemana===semanaDe(hoy);
-      p.innerHTML='<div class="sf-panel"><h3>🛟 ¡Se cortó tu racha!</h3><p>Ayer no sacaste ninguna palabra y se cortó tu racha de <b>'+datos.racha+' día'+(datos.racha===1?'':'s')+'</b>.</p><p class="ps-salva-txt">'+(usado?'Ya usaste el salvavidas de esta semana: la racha vuelve a empezar.':'¿La salvás con un salvavidas por <b>'+SALVAVIDAS_PRECIO+' 🪙</b>? Hay uno por semana.')+'</p><div class="sf-acciones">'+(usado?'<button type="button" class="sf-principal" data-r="no">Entendido</button>':'<button type="button" class="sf-principal" data-r="si">🛟 Salvarla · '+SALVAVIDAS_PRECIO+' 🪙</button><button type="button" data-r="no" style="background:#3A2650;border:1px solid #FFFFFF22">No, empezar de nuevo</button>')+'</div></div>';
+      p.innerHTML=gyaEn()?'<div class="sf-panel"><h3>🛟 Your streak was broken!</h3><p>You didn\'t solve any word yesterday and your <b>'+datos.racha+'-day</b> streak was broken.</p><p class="ps-salva-txt">'+(usado?'You already used this week\'s lifesaver: the streak starts over.':'Save it with a lifesaver for <b>'+SALVAVIDAS_PRECIO+' 🪙</b>? There\'s one per week.')+'</p><div class="sf-acciones">'+(usado?'<button type="button" class="sf-principal" data-r="no">Got it</button>':'<button type="button" class="sf-principal" data-r="si">🛟 Save it · '+SALVAVIDAS_PRECIO+' 🪙</button><button type="button" data-r="no" style="background:#3A2650;border:1px solid #FFFFFF22">No, start over</button>')+'</div></div>':'<div class="sf-panel"><h3>🛟 ¡Se cortó tu racha!</h3><p>Ayer no sacaste ninguna palabra y se cortó tu racha de <b>'+datos.racha+' día'+(datos.racha===1?'':'s')+'</b>.</p><p class="ps-salva-txt">'+(usado?'Ya usaste el salvavidas de esta semana: la racha vuelve a empezar.':'¿La salvás con un salvavidas por <b>'+SALVAVIDAS_PRECIO+' 🪙</b>? Hay uno por semana.')+'</p><div class="sf-acciones">'+(usado?'<button type="button" class="sf-principal" data-r="no">Entendido</button>':'<button type="button" class="sf-principal" data-r="si">🛟 Salvarla · '+SALVAVIDAS_PRECIO+' 🪙</button><button type="button" data-r="no" style="background:#3A2650;border:1px solid #FFFFFF22">No, empezar de nuevo</button>')+'</div></div>';
       p.hidden=false;
       p.querySelector(".sf-acciones").onclick=e=>{const b=e.target.closest("button[data-r]");if(!b)return;
         if(b.dataset.r==="si"){
           let monedas=0,infinitas=false;try{monedas=meta.monedas;infinitas=recursosInfinitosGonzalo();}catch(x){}
-          if(!infinitas&&monedas<SALVAVIDAS_PRECIO){p.querySelector(".ps-salva-txt").textContent="No te alcanzan las monedas: el salvavidas cuesta "+SALVAVIDAS_PRECIO+" 🪙.";return;}
+          if(!infinitas&&monedas<SALVAVIDAS_PRECIO){p.querySelector(".ps-salva-txt").textContent=gyaT("No te alcanzan las monedas: el salvavidas cuesta "+SALVAVIDAS_PRECIO+" 🪙.","Not enough coins: the lifesaver costs "+SALVAVIDAS_PRECIO+" 🪙.");return;}
           try{gastarMonedas(SALVAVIDAS_PRECIO);}catch(x){}
           datos.ultimoGanado=hoy-1;datos.salvavidasSemana=semanaDe(hoy);guardar();p.hidden=true;estadisticas();
-          mensaje("🛟 ¡Racha salvada! Sacá una palabra hoy para que siga: "+datos.racha+" día"+(datos.racha===1?"":"s")+".");return;}
+          mensaje(gyaEn()?"🛟 Streak saved! Solve a word today to keep it going: "+datos.racha+" day"+(datos.racha===1?"":"s")+".":"🛟 ¡Racha salvada! Sacá una palabra hoy para que siga: "+datos.racha+" día"+(datos.racha===1?"":"s")+".");return;}
         p.hidden=true;estadisticas();};
       return;
     }
-    if(datos.racha>0&&datos.ultimoGanado===hoy-1)mensaje("🔥 Tu racha de "+datos.racha+" día"+(datos.racha===1?"":"s")+" se corta hoy: sacá una palabra para que siga.");
+    if(datos.racha>0&&datos.ultimoGanado===hoy-1)mensaje(gyaEn()?"🔥 Your "+datos.racha+"-day streak ends today: solve a word to keep it going.":"🔥 Tu racha de "+datos.racha+" día"+(datos.racha===1?"":"s")+" se corta hoy: sacá una palabra para que siga.");
   }
-  function mostrarEstadisticas(){const p=raiz.querySelector("#psAyudaPanel");p.innerHTML='<div class="sf-panel"><img class="ps-panel-dibujo ps-chico" src="'+ARTE("stats")+'" alt="" draggable="false"><h3>Estadísticas</h3><p id="psResumen"></p><div id="psDistribucion" class="ps-distribucion"></div><div class="sf-acciones"><button type="button" class="sf-principal">Cerrar</button></div></div>';p.querySelector("#psResumen").textContent=`Jugadas: ${datos.jugadas} · Ganadas: ${datos.ganadas} · Racha: ${rachaActual()} · Mejor: ${datos.mejorRacha}`;const d=p.querySelector("#psDistribucion");for(let i=0;i<6;i++){const fila=document.createElement("div");fila.textContent=`${i+1} intento${i?"s":""}: ${datos.distribucion[i]||0}`;d.appendChild(fila);}p.hidden=false;p.querySelector("button").onclick=()=>p.hidden=true;}
+  function mostrarEstadisticas(){const p=raiz.querySelector("#psAyudaPanel");p.innerHTML='<div class="sf-panel"><img class="ps-panel-dibujo ps-chico" src="'+ARTE("stats")+'" alt="" draggable="false"><h3>'+gyaT("Estadísticas","Stats")+'</h3><p id="psResumen"></p><div id="psDistribucion" class="ps-distribucion"></div><div class="sf-acciones"><button type="button" class="sf-principal">Cerrar</button></div></div>';p.querySelector("#psResumen").textContent=gyaEn()?`Played: ${datos.jugadas} · Won: ${datos.ganadas} · Streak: ${rachaActual()} · Best: ${datos.mejorRacha}`:`Jugadas: ${datos.jugadas} · Ganadas: ${datos.ganadas} · Racha: ${rachaActual()} · Mejor: ${datos.mejorRacha}`;const d=p.querySelector("#psDistribucion");for(let i=0;i<6;i++){const fila=document.createElement("div");fila.textContent=gyaEn()?`${i+1} ${i?"tries":"try"}: ${datos.distribucion[i]||0}`:`${i+1} intento${i?"s":""}: ${datos.distribucion[i]||0}`;d.appendChild(fila);}p.hidden=false;p.querySelector("button").onclick=()=>p.hidden=true;}
   function mensaje(txt){if(raiz)raiz.querySelector("#psMensaje").textContent=txt;}
-  function estadisticas(){const s=raiz.querySelector("#psStats");const bd=raiz.querySelector("#psDia");if(bd){const hecho=datos.dia&&datos.dia.dia===indiceDia()&&datos.dia.partida.terminada;bd.textContent=hecho?"🗓️ "+(datos.dia.partida.gano?"✅ "+datos.dia.partida.intentos.length+"/6":"❌ hoy"):"🗓️ Del día";bd.classList.toggle("ps-dia-hecho",!!hecho);}s.innerHTML=`${ico("racha")}Racha: ${rachaActual()}${datos.racha>0&&datos.ultimoGanado===indiceDia()-1?" · ⚠️ ¡se corta hoy!":""} · Mejor: ${datos.mejorRacha} · Ganadas: ${datos.ganadas}`;const r=raiz.querySelector("#psReto"),n=partida.intentos.length,reps=partida.repeticiones||0;r.textContent=especial?(especial.tipo==="dia"?"🗓️ Palabra del día · igual para todos · 6 intentos":"🤝 Desafío de "+especial.de+" · 6 intentos"):duelo?"👥 Duelo · 6 intentos":reps?`Nivel ${partida.nivel} · Reto: ${n<reps?`${n?`Repetí ${partida.intentos[0].palabra}`:"Escribí la primera palabra que pensás"} ${reps-n} ${reps-n===1?"vez":"veces"} · después quedan ${partida.max-reps} intentos`:`Ahora adiviná · te quedan ${partida.max-n} intentos`}`:conReloj()?`Nivel ${partida.nivel} · ⏱ Contrarreloj: primera letra de regalo · ${segReloj()} s por intento · ${partida.max} intentos`:`Nivel ${partida.nivel} · ${L()>5?"✨ "+L()+" letras · ":""}${partida.max} intentos`;raiz.querySelector("#psTablero").setAttribute("aria-label",`Tablero de ${partida.max} intentos`);}
+  function estadisticas(){const s=raiz.querySelector("#psStats");const bd=raiz.querySelector("#psDia");if(bd){const hecho=datos.dia&&datos.dia.dia===indiceDia()&&datos.dia.partida.terminada;bd.textContent=hecho?"🗓️ "+(datos.dia.partida.gano?"✅ "+datos.dia.partida.intentos.length+"/6":gyaT("❌ hoy","❌ today")):gyaT("🗓️ Del día","🗓️ Daily");bd.classList.toggle("ps-dia-hecho",!!hecho);}s.innerHTML=gyaEn()?`${ico("racha")}Streak: ${rachaActual()}${datos.racha>0&&datos.ultimoGanado===indiceDia()-1?" · ⚠️ ends today!":""} · Best: ${datos.mejorRacha} · Won: ${datos.ganadas}`:`${ico("racha")}Racha: ${rachaActual()}${datos.racha>0&&datos.ultimoGanado===indiceDia()-1?" · ⚠️ ¡se corta hoy!":""} · Mejor: ${datos.mejorRacha} · Ganadas: ${datos.ganadas}`;const r=raiz.querySelector("#psReto"),n=partida.intentos.length,reps=partida.repeticiones||0;r.textContent=gyaEn()?(especial?(especial.tipo==="dia"?"🗓️ Word of the day · same for everyone · 6 tries":"🤝 Challenge from "+especial.de+" · 6 tries"):duelo?"👥 Duel · 6 tries":reps?`Level ${partida.nivel} · Challenge: ${n<reps?`${n?`Repeat ${partida.intentos[0].palabra}`:"Type the first word you think of"} ${reps-n} ${reps-n===1?"time":"times"} · then ${partida.max-reps} tries left`:`Now guess · you have ${partida.max-n} tries left`}`:conReloj()?`Level ${partida.nivel} · ⏱ Beat the clock: free first letter · ${segReloj()} s per try · ${partida.max} tries`:`Level ${partida.nivel} · ${L()>5?"✨ "+L()+" letters · ":""}${partida.max} tries`):especial?(especial.tipo==="dia"?"🗓️ Palabra del día · igual para todos · 6 intentos":"🤝 Desafío de "+especial.de+" · 6 intentos"):duelo?"👥 Duelo · 6 intentos":reps?`Nivel ${partida.nivel} · Reto: ${n<reps?`${n?`Repetí ${partida.intentos[0].palabra}`:"Escribí la primera palabra que pensás"} ${reps-n} ${reps-n===1?"vez":"veces"} · después quedan ${partida.max-reps} intentos`:`Ahora adiviná · te quedan ${partida.max-n} intentos`}`:conReloj()?`Nivel ${partida.nivel} · ⏱ Contrarreloj: primera letra de regalo · ${segReloj()} s por intento · ${partida.max} intentos`:`Nivel ${partida.nivel} · ${L()>5?"✨ "+L()+" letras · ":""}${partida.max} intentos`;raiz.querySelector("#psTablero").setAttribute("aria-label",gyaEn()?`Board of ${partida.max} tries`:`Tablero de ${partida.max} intentos`);}
   function teclado(repetidas){const t=raiz.querySelector("#psTeclado");t.replaceChildren();const estado={};for(const x of partida.intentos)for(let i=0;i<x.palabra.length;i++){const k=x.palabra[i],e=x.colores[i];if(!estado[k]||({ausente:0,presente:1,exacta:2})[e]>({ausente:0,presente:1,exacta:2})[estado[k]])estado[k]=e;}for(const fila of ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"]){const d=document.createElement("div");d.className="ps-teclado-fila";for(const l of fila){const b=document.createElement("button");b.type="button";b.textContent=l;b.className=(estado[l]||"")+(repetidas.has(l)?" ps-repetida":"");b.setAttribute("aria-label","Letra "+l);if(repetidas.has(l)){b.title="Hay otra "+l+" más en la palabra";b.setAttribute("aria-description",b.title);}b.onclick=()=>tecla(l);d.appendChild(b);}t.appendChild(d);}}
   function tablero(){if(conReloj()&&!partida.terminada){const a=filaArr();if(a[0]!==partida.objetivo[0]){a[0]=partida.objetivo[0];fijar(a);}if(cursor===0)cursor=null;}fijarPistas();pintarPista();const repetidas=letrasRepetidas(partida.intentos,partida.objetivo),t=raiz.querySelector("#psTablero");t.replaceChildren();t.style.maxWidth=L()>5?(L()===6?"318px":"360px"):"";t.classList.toggle("ps-largo",L()>5);for(let fila=0;fila<partida.max;fila++){const d=document.createElement("div");d.className="ps-fila";if(L()!==5)d.style.gridTemplateColumns="repeat("+L()+",1fr)";const jugada=partida.intentos[fila],texto=jugada?.palabra||(fila===partida.intentos.length&&!partida.terminada?borrador:"");const actual=!jugada&&fila===partida.intentos.length&&!partida.terminada,arr=actual?filaArr():null,marca=actual?(cursor!=null?cursor:arr.indexOf(" ")):-1;
           for(let i=0;i<L();i++){const celda=document.createElement("span");celda.className="ps-celda"+(jugada?" "+jugada.colores[i]:"")+(actual&&i===marca?" ps-cursor":"");celda.textContent=jugada?.tiempo?(i===0?"⏱":""):(texto[i]||"").trim();if(actual&&((i===0&&conReloj())||esPista(i)))celda.classList.add("ps-regalada");
@@ -265,26 +265,26 @@ const PalabraSecreta=(()=>{
   const linkCon=extra=>linkJuego()+"&"+extra;
   function compartirTexto(txt){try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return;}}catch(e){}try{window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");}catch(e){}}
   function textoReto(){const n=partida.gano?partida.intentos.length:0;
-    return "🤝 Te desafío en Palabra Secreta: "+(n?"la saqué en "+n+" intento"+(n===1?"":"s"):"no la pude sacar")+". ¿Me ganás con la misma palabra?\n"+filasEmoji(partida)+"\n👉 "+linkCon("reto="+codigoReto(partida.objetivo,n));}
-  function textoDia(){const d=new Date();return "🗓️ Palabra del día "+d.getDate()+"/"+(d.getMonth()+1)+" · "+(partida.gano?partida.intentos.length+"/6":"X/6")+"\n"+filasEmoji(partida)+"\n¿Me ganás? 👉 "+linkCon("dia=1");}
+    return gyaT("🤝 Te desafío en Palabra Secreta: "+(n?"la saqué en "+n+" intento"+(n===1?"":"s"):"no la pude sacar")+". ¿Me ganás con la misma palabra?\n","🤝 I challenge you at Secret Word: "+(n?"I got it in "+n+" "+(n===1?"try":"tries"):"I couldn't get it")+". Can you beat me with the same word?\n")+filasEmoji(partida)+"\n👉 "+linkCon("reto="+codigoReto(partida.objetivo,n));}
+  function textoDia(){const d=new Date();return "🗓️ Palabra del día "+d.getDate()+"/"+(d.getMonth()+1)+" · "+(partida.gano?partida.intentos.length+"/6":"X/6")+"\n"+filasEmoji(partida)+gyaT("\n¿Me ganás? 👉 ","\nCan you beat me? 👉 ")+linkCon("dia=1");}
   function empezarEspecial(tipo,w,extra){
     if(!raiz||duelo||colaborativo||colaborativoLobby)return;
     especial={tipo,...(extra||{})};
     if(tipo==="dia"){const hoy=indiceDia();if(!(datos.dia&&datos.dia.dia===hoy&&datos.dia.partida&&datos.dia.partida.objetivo===w))datos.dia={dia:hoy,partida:nueva(w)};partida=datos.dia.partida;guardar();}
     else partida=nueva(w);
     borrador="";cursor=null;const ay=raiz.querySelector("#psAyudaPanel");if(ay)ay.hidden=true;tablero();
-    if(!partida.terminada)mensaje(tipo==="dia"?"🗓️ Palabra del día: hoy es la misma para todos. ¡Suerte!":"🤝 "+especial.de+" te desafió: "+(especial.n?"la sacó en "+especial.n+" intento"+(especial.n===1?"":"s")+". ¿Le ganás?":"no la pudo sacar. ¿Vos sí?"));
+    if(!partida.terminada)mensaje(gyaEn()?(tipo==="dia"?"🗓️ Word of the day: it's the same for everyone today. Good luck!":"🤝 "+especial.de+" challenged you: "+(especial.n?"got it in "+especial.n+" "+(especial.n===1?"try":"tries")+". Can you beat them?":"couldn't get it. Can you?")):(tipo==="dia"?"🗓️ Palabra del día: hoy es la misma para todos. ¡Suerte!":"🤝 "+especial.de+" te desafió: "+(especial.n?"la sacó en "+especial.n+" intento"+(especial.n===1?"":"s")+". ¿Le ganás?":"no la pudo sacar. ¿Vos sí?")));
   }
   function salirEspecial(){especial=null;iniciarNivel();tablero();mensaje("");}
   function finalEspecial(c,p,ocultar){
     const n=partida.intentos.length,mio=partida.gano?n:0;
-    if(especial.tipo==="dia")p.textContent=partida.gano?"🗓️ ¡Sacaste la palabra del día en "+n+" intento"+(n===1?"":"s")+"!":"🗓️ Hoy no salió. La palabra del día era "+partida.objetivo+".";
-    else{const suyo=especial.n,res=mio&&(!suyo||mio<suyo)?"¡Le ganaste a "+especial.de+"! 🏆":mio&&mio===suyo?"¡Empataron con "+especial.de+"!":suyo?especial.de+" te ganó esta vez.":"Ninguno de los dos la sacó.";
-      p.textContent=(partida.gano?"La sacaste en "+n+" intento"+(n===1?"":"s"):"No la sacaste: era "+partida.objetivo)+" · "+especial.de+": "+(suyo?suyo+" intento"+(suyo===1?"":"s"):"no la sacó")+". "+res;}
+    if(especial.tipo==="dia")p.textContent=gyaEn()?(partida.gano?"🗓️ You solved the word of the day in "+n+" "+(n===1?"try":"tries")+"!":"🗓️ Not today. The word of the day was "+partida.objetivo+"."):(partida.gano?"🗓️ ¡Sacaste la palabra del día en "+n+" intento"+(n===1?"":"s")+"!":"🗓️ Hoy no salió. La palabra del día era "+partida.objetivo+".");
+    else{const suyo=especial.n,res=gyaEn()?(mio&&(!suyo||mio<suyo)?"You beat "+especial.de+"! 🏆":mio&&mio===suyo?"You tied with "+especial.de+"!":suyo?especial.de+" beat you this time.":"Neither of you got it."):(mio&&(!suyo||mio<suyo)?"¡Le ganaste a "+especial.de+"! 🏆":mio&&mio===suyo?"¡Empataron con "+especial.de+"!":suyo?especial.de+" te ganó esta vez.":"Ninguno de los dos la sacó.");
+      p.textContent=gyaEn()?(partida.gano?"You got it in "+n+" "+(n===1?"try":"tries"):"You missed it: it was "+partida.objetivo)+" · "+especial.de+": "+(suyo?suyo+" "+(suyo===1?"try":"tries"):"didn't get it")+". "+res:(partida.gano?"La sacaste en "+n+" intento"+(n===1?"":"s"):"No la sacaste: era "+partida.objetivo)+" · "+especial.de+": "+(suyo?suyo+" intento"+(suyo===1?"":"s"):"no la sacó")+". "+res;}
     const cerrar=document.createElement("button");cerrar.type="button";cerrar.className="ps-final-x";cerrar.setAttribute("aria-label","Ver el tablero");cerrar.textContent="✕";cerrar.onclick=ocultar;c.appendChild(cerrar);
     const comp=document.createElement("button");comp.type="button";comp.className="ps-foto-compartir";
-    comp.textContent=especial.tipo==="dia"?"📲 Compartir la del día":"🤝 Desafiá a otro amigo";comp.onclick=()=>compartirTexto(especial.tipo==="dia"?textoDia():textoReto());c.appendChild(comp);
-    const volver=document.createElement("button");volver.type="button";volver.innerHTML=ico("extra")+"Volver a mi nivel "+datos.nivel;volver.onclick=salirEspecial;c.appendChild(volver);
+    comp.textContent=especial.tipo==="dia"?gyaT("📲 Compartir la del día","📲 Share today's word"):gyaT("🤝 Desafiá a otro amigo","🤝 Challenge another friend");comp.onclick=()=>compartirTexto(especial.tipo==="dia"?textoDia():textoReto());c.appendChild(comp);
+    const volver=document.createElement("button");volver.type="button";volver.innerHTML=ico("extra")+gyaT("Volver a mi nivel ","Back to my level ")+datos.nivel;volver.onclick=salirEspecial;c.appendChild(volver);
   }
   /* Prueba privada de un anuncio recompensado: rayitos ficticios, no toca Fichas ni meta. */
   const pruebaRayoClave="gya_prueba_rayo_gonzalo_20261205_v1",pruebaRayoPartidas=new WeakMap();
@@ -353,8 +353,8 @@ const PalabraSecreta=(()=>{
     if(duelo)return;
     if(colaborativo){
       const cerrar=document.createElement("button");cerrar.type="button";cerrar.textContent="Ver el tablero";cerrar.onclick=ocultar;c.appendChild(cerrar);
-      if(colaborativo.host){const otra=document.createElement("button");otra.type="button";otra.className="ps-continuar";otra.textContent="Otra palabra juntos";otra.onclick=()=>{colaborativo.ronda++;colaborativo.editor="host";colaborativo.control++;colaborativo.revision++;colaborativo.pendiente=null;iniciarNivel();mensaje("");tablero();publicarEquipo("");};c.appendChild(otra);}
-      else{const aviso=document.createElement("p");aviso.textContent="Tu compañero puede iniciar otra palabra juntos.";c.appendChild(aviso);}
+      if(colaborativo.host){const otra=document.createElement("button");otra.type="button";otra.className="ps-continuar";otra.textContent=gyaT("Otra palabra juntos","Another word together");otra.onclick=()=>{colaborativo.ronda++;colaborativo.editor="host";colaborativo.control++;colaborativo.revision++;colaborativo.pendiente=null;iniciarNivel();mensaje("");tablero();publicarEquipo("");};c.appendChild(otra);}
+      else{const aviso=document.createElement("p");aviso.textContent=gyaT("Tu compañero puede iniciar otra palabra juntos.","Your partner can start another word together.");c.appendChild(aviso);}
       const salir=document.createElement("button");salir.type="button";salir.textContent="Salir del colaborativo";salir.onclick=salirColaborativo;c.appendChild(salir);return;
     }
     /* Vista del tablero final tal cual quedó, con sus casillas y colores originales. */
@@ -388,16 +388,16 @@ const PalabraSecreta=(()=>{
     const conocidas=new Set(partida.pistas||[]);if(conReloj())conocidas.add(0);
     partida.intentos.forEach(j=>(j.colores||[]).forEach((c,i)=>{if(c==="exacta")conocidas.add(i);}));
     const libres=[...Array(L()).keys()].filter(i=>!conocidas.has(i));
-    if(!libres.length){mensaje("💡 Ya tenés todas las letras en su lugar.");return;}
+    if(!libres.length){mensaje(gyaT("💡 Ya tenés todas las letras en su lugar.","💡 You already have all the letters in place."));return;}
     if((partida.pistas||[]).length){
       let monedas=0,infinitas=false;try{monedas=meta.monedas;infinitas=recursosInfinitosGonzalo();}catch(e){}
       if(!infinitas&&monedas<PISTA_PRECIO){mensaje("💡 Otra pista cuesta "+PISTA_PRECIO+" monedas y no te alcanzan.");return;}
-      if(!confirm("¿Usar otra pista por "+PISTA_PRECIO+" monedas?"))return;
+      if(!confirm(gyaT("¿Usar otra pista por "+PISTA_PRECIO+" monedas?","Use another hint for "+PISTA_PRECIO+" coins?")))return;
       try{gastarMonedas(PISTA_PRECIO);}catch(e){}
     }
     const i=libres[Math.floor(Math.random()*libres.length)];
     partida.pistas=(partida.pistas||[]).concat(i);guardar();
-    tablero();mensaje("💡 La letra "+(i+1)+" es "+partida.objetivo[i]+".");
+    tablero();mensaje(gyaEn()?"💡 Letter "+(i+1)+" is "+partida.objetivo[i]+".":"💡 La letra "+(i+1)+" es "+partida.objetivo[i]+".");
   }
   const filaArr=()=>[...borrador.padEnd(L()," ")].slice(0,L());
   const fijar=arr=>{borrador=arr.join("").replace(/\s+$/,"");};
@@ -411,7 +411,7 @@ const PalabraSecreta=(()=>{
     if(L()>5&&ya!==true&&ya!=="equipo-validado"){const w=borrador,sesion=colaborativo,validada=partida;validando=true;mensaje("Buscando en el diccionario…");valeLarga(w).then(ok=>{if(!raiz||partida!==validada||colaborativo!==sesion)return;validando=false;if(borrador!==w)return;if(!ok){mensaje("Esa palabra no está en el diccionario.");if(colaborativo)publicarEquipo("Esa palabra no está en el diccionario.");return;}mensaje("");enviar(colaborativo?"equipo-validado":true);if(colaborativo)publicarEquipo(raiz.querySelector("#psMensaje").textContent);});return;}
     if(L()===5&&!VALIDAS().has(borrador)&&!S5().includes(borrador)){mensaje("Esa palabra no está en el diccionario.");return;}if(!duelo&&partida.repeticiones&&partida.intentos.length>0&&partida.intentos.length<partida.repeticiones&&borrador!==partida.intentos[0].palabra){mensaje(`Tenés que repetir ${partida.intentos[0].palabra} ${partida.repeticiones-partida.intentos.length} ${partida.repeticiones-partida.intentos.length===1?"vez":"veces"} más.`);return;}/* Cada palabra gasta 1 ficha al primer intento; los duelos, la del día y los desafíos no gastan. */if(!duelo&&!especial&&!partida.cobrada){const actual=partida,equipo=colaborativo,palabra=borrador;if(window.Fichas&&!Fichas.usar("palabra-secreta",()=>{if(raiz&&partida===actual&&colaborativo===equipo&&borrador===palabra)enviar(equipo?"equipo":undefined);})){if(equipo)mensaje("Se necesita una ficha de quien creó la sala para enviar la palabra.");return;}partida.cobrada=true;guardar();}const colores=evaluar(borrador,partida.objetivo);const jugada={palabra:borrador,colores};partida.intentos.push(jugada);borrador="";cursor=null;partida.gano=jugada.palabra===partida.objetivo;partida.terminada=partida.gano||partida.intentos.length>=partida.max;if(partida.terminada&&!duelo)anuncioFinPalabra();if(partida.terminada&&especial&&especial.tipo==="dia"&&partida.gano){/* La del día cuenta para la racha (no para el nivel). */const hoy=indiceDia();datos.racha=datos.ultimoGanado===hoy?datos.racha:datos.ultimoGanado===hoy-1?datos.racha+1:1;datos.mejorRacha=Math.max(datos.mejorRacha,datos.racha);datos.ultimoGanado=hoy;}if(partida.terminada&&!duelo&&!especial){datos.jugadas++;if(partida.gano){datos.ganadas++;datos.distribucion[partida.intentos.length-1]=(datos.distribucion[partida.intentos.length-1]||0)+1;const hoy=indiceDia();datos.racha=datos.ultimoGanado===hoy?datos.racha:datos.ultimoGanado===hoy-1?datos.racha+1:1;datos.mejorRacha=Math.max(datos.mejorRacha,datos.racha);datos.ultimoGanado=hoy;datos.nivel=partida.nivel+1;if(typeof objSumar==="function")objSumar("palabraDiaria",1);if(typeof logroDesbloquear==="function"){logroDesbloquear("palabraPrimera");if(partida.intentos.length<=2)logroDesbloquear("palabraRapida");if(datos.racha>=7)logroDesbloquear("palabraRacha");}}else datos.racha=0;}if(!duelo)guardar();if(typeof bip==="function")bip(partida.gano?900:500,.09);mensaje("");tablero();if(colaborativo){colaborativo.revision++;publicarEquipo("");}if(partida.terminada&&micActivo)pararMicrofono();if(duelo)progresoDuelo();const ultima=raiz.querySelectorAll(".ps-fila")[partida.intentos.length-1];if(!matchMedia("(prefers-reduced-motion: reduce)").matches){animando=true;ultima.querySelectorAll(".ps-celda").forEach((c,i)=>{c.style.animationDelay=i*.12+"s";c.classList.add("voltear");});const t=++token;setTimeout(()=>{if(t===token)animando=false;},850);}try{if(typeof vibrar==="function")vibrar(20);}catch(e){}}
   function textoCompartir(){/* Sin revelar la palabra: WhatsApp muestra la tarjeta del juego. */return`🟩 Palabra Secreta ${duelo?"duelo":"nivel "+partida.nivel}: ${partida.gano?"la saqué en "+partida.intentos.length+"/"+partida.max+" ✅":"no la saqué ❌"}`;}
-  async function compartirResultado(){const txt=textoCompartir()+"\n¿Me ganás? 👉 "+linkJuego();try{await navigator.clipboard.writeText(txt);mensaje("Resultado copiado. ¡Compartilo!");}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();mensaje(ok?"Resultado copiado. ¡Compartilo!":"No se pudo copiar el resultado.");}}
+  async function compartirResultado(){const txt=textoCompartir()+gyaT("\n¿Me ganás? 👉 ","\nCan you beat me? 👉 ")+linkJuego();try{await navigator.clipboard.writeText(txt);mensaje(gyaT("Resultado copiado. ¡Compartilo!","Result copied. Share it!"));}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();mensaje(ok?gyaT("Resultado copiado. ¡Compartilo!","Result copied. Share it!"):gyaT("No se pudo copiar el resultado.","Couldn't copy the result."));}}
   /* Link corto (ps.html): WhatsApp muestra una tarjeta chica de Palabra Secreta y abre el juego directo. */
   function linkJuego(){try{return location.origin+location.pathname.replace(/[^/]*$/,"")+"ps.html?v=2";}catch(e){return"https://girayadivina.com/ps.html?v=2";}}
   /* Foto final: reproduce todas las filas, letras y colores (5, 6 o 7 letras) usando las mismas casillas del juego. */
@@ -450,9 +450,9 @@ const PalabraSecreta=(()=>{
         }
       }
     }
-    g.fillStyle="#F5B301";g.font='800 51px "Archivo Black",sans-serif';g.fillText("La palabra era: "+juego.objetivo,540,inicioY+altoTablero+71);
-    g.fillStyle="#F6EFE2";g.font="600 32px system-ui,sans-serif";g.fillText("Girá y Adiviná · Palabra Secreta",540,inicioY+altoTablero+137);
-    if(juego.intentos.some(j=>rayasFila(j,juego.objetivo).size)){g.fillStyle="#E3BDFF";g.font="600 24px system-ui,sans-serif";g.fillText("Raya violeta: hay otra más de esa letra",540,inicioY+altoTablero+175);}
+    g.fillStyle="#F5B301";g.font='800 51px "Archivo Black",sans-serif';g.fillText(gyaT("La palabra era: ","The word was: ")+juego.objetivo,540,inicioY+altoTablero+71);
+    g.fillStyle="#F6EFE2";g.font="600 32px system-ui,sans-serif";g.fillText(gyaT("Girá y Adiviná · Palabra Secreta","Girá y Adiviná · Secret Word"),540,inicioY+altoTablero+137);
+    if(juego.intentos.some(j=>rayasFila(j,juego.objetivo).size)){g.fillStyle="#E3BDFF";g.font="600 24px system-ui,sans-serif";g.fillText(gyaT("Raya violeta: hay otra más de esa letra","Purple line: there's one more of that letter"),540,inicioY+altoTablero+175);}
     return new Promise(resolve=>lienzo.toBlob(resolve,"image/png"));
   }
   function fotoParaCompartir(){
@@ -464,7 +464,7 @@ const PalabraSecreta=(()=>{
     const boton=raiz?.querySelector("#psFinal .ps-final-caja button.ps-foto-compartir");
     try{
       const foto=await fotoParaCompartir();if(!foto)throw new Error("No se pudo generar la imagen");
-      const texto=textoCompartir()+"\n¿Me ganás? 👉 "+linkJuego();
+      const texto=textoCompartir()+gyaT("\n¿Me ganás? 👉 ","\nCan you beat me? 👉 ")+linkJuego();
       if(typeof File==="function"&&typeof navigator.share==="function"){
         const archivo=new File([foto],"palabra-secreta.png",{type:"image/png"});
         try{
@@ -476,7 +476,7 @@ const PalabraSecreta=(()=>{
       a.href=url;a.download="palabra-secreta.png";document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       if(boton)boton.textContent="Foto guardada · adjuntala en WhatsApp";
-    }catch(e){if(boton)boton.textContent="No se pudo crear la foto";}
+    }catch(e){if(boton)boton.textContent=gyaT("No se pudo crear la foto","Couldn't create the photo");}
   }
   /* Una sala cooperativa continúa la partida del anfitrión. El anfitrión valida
      las jugadas y guarda su progreso; el invitado conserva su partida individual.
@@ -495,7 +495,7 @@ const PalabraSecreta=(()=>{
     if(!c)return;
     const conectado=!c.salio&&Date.now()-c.recibido<12000;
     const nombre=String(Duelo.rivalActual()?.nombre||"Tu compañero").slice(0,30);
-    raiz.querySelector("#psEquipoEstado").textContent=c.salio?nombre+" salió. Podés salir del colaborativo y seguir tu partida.":!c.listo?"Recibiendo el tablero de tu compañero…":!conectado?"Esperando conexión con "+nombre+"…":partida.terminada?"🤝 Partida compartida con "+nombre:c.editor===ladoEquipo()?"🤝 Con "+nombre+" · Vos tenés el teclado. Ambos ven lo que escribís.":"🤝 "+nombre+" tiene el teclado. Podés tomarlo para ayudar.";
+    raiz.querySelector("#psEquipoEstado").textContent=gyaEn()?(c.salio?nombre+" left. You can leave co-op and continue your own game.":!c.listo?"Receiving your partner's board…":!conectado?"Waiting for connection with "+nombre+"…":partida.terminada?"🤝 Game shared with "+nombre:c.editor===ladoEquipo()?"🤝 With "+nombre+" · You have the keyboard. You both see what you type.":"🤝 "+nombre+" has the keyboard. You can take it to help."):(c.salio?nombre+" salió. Podés salir del colaborativo y seguir tu partida.":!c.listo?"Recibiendo el tablero de tu compañero…":!conectado?"Esperando conexión con "+nombre+"…":partida.terminada?"🤝 Partida compartida con "+nombre:c.editor===ladoEquipo()?"🤝 Con "+nombre+" · Vos tenés el teclado. Ambos ven lo que escribís.":"🤝 "+nombre+" tiene el teclado. Podés tomarlo para ayudar.");
     const tomar=raiz.querySelector("#psTomarTeclado");
     tomar.hidden=c.editor===ladoEquipo()||partida.terminada;
     tomar.disabled=!c.listo||!conectado||c.esperando||validando;
@@ -555,7 +555,7 @@ const PalabraSecreta=(()=>{
     if(!["borrador","enviar"].includes(m.accion)||typeof m.texto!=="string"||m.texto.length>L()||!/^[A-Z ]*$/.test(m.texto)){publicarEquipo();return;}
     borrador=m.texto;
     if(m.accion==="borrador"){mensaje("");tablero();publicarEquipo("");return;}
-    if(animando){publicarEquipo("Esperá a que termine de mostrarse la jugada.");return;}
+    if(animando){publicarEquipo(gyaT("Esperá a que termine de mostrarse la jugada.","Wait for the move to finish showing."));return;}
     enviar("equipo");
     publicarEquipo(raiz.querySelector("#psMensaje").textContent);
   }
@@ -605,14 +605,14 @@ const PalabraSecreta=(()=>{
     if(!eraHost){iniciarNivel();borrador=previo;}
     cursor=null;
     raiz.querySelector("#psEnviar").disabled=false;raiz.querySelector("#psBorrar").disabled=false;
-    tablero();mensaje("Saliste del colaborativo. Podés seguir tu partida individual.");
+    tablero();mensaje(gyaT("Saliste del colaborativo. Podés seguir tu partida individual.","You left co-op. You can continue your own game."));
   }
   function iniciarColaborativo(){
     if(duelo||colaborativo||colaborativoLobby||typeof Duelo==="undefined")return;if(especial){especial=null;iniciarNivel();}
     pararMicrofono();const borradorSolo=borrador;colaborativoLobby=true;
     Duelo.mostrarLobby("Palabra Secreta","palabra-colaborativa",{
-      titulo:"Jugar colaborativo",sub:"Una palabra · Un tablero · Entre los dos",
-      frase:"te invita a ayudarle en",detalle:"Creá una sala para pedir ayuda con <b>tu partida actual</b>, o unite a la de otra persona. Comparten las letras, los colores y los intentos. Pueden pasarse el teclado para completar y enviar la palabra.",
+      titulo:gyaT("Jugar colaborativo","Play co-op"),sub:gyaT("Una palabra · Un tablero · Entre los dos","One word · One board · Between you two"),
+      frase:gyaT("te invita a ayudarle en","invites you to help them in"),detalle:gyaT("Creá una sala para pedir ayuda con <b>tu partida actual</b>, o unite a la de otra persona. Comparten las letras, los colores y los intentos. Pueden pasarse el teclado para completar y enviar la palabra.","Create a room to ask for help with <b>your current game</b>, or join someone else's. You share the letters, colors and tries. You can pass the keyboard to complete and send the word."),
       onCancelar:()=>{colaborativoLobby=false;Duelo.salir();},
       onListo:host=>{
         if(!raiz)return;
@@ -628,7 +628,7 @@ const PalabraSecreta=(()=>{
             else if(m.sesion===colaborativo.sesion){colaborativo.recibido=Date.now();aplicarAccionEquipo(m,"guest");}
           }
         });
-        Duelo.onRivalSeFue(()=>{if(colaborativo){colaborativo.salio=true;pararMicrofono();pintarEquipo();mensaje("Tu compañero salió de la sala.");}});
+        Duelo.onRivalSeFue(()=>{if(colaborativo){colaborativo.salio=true;pararMicrofono();pintarEquipo();mensaje(gyaT("Tu compañero salió de la sala.","Your partner left the room."));}});
         colaborativo.timer=setInterval(pulsoEquipo,2000);
         Duelo.activarChat();Duelo.actualizarBadge("🤝 en equipo");Duelo.onVoto(votoRecibido);
         tablero();pulsoEquipo();
@@ -651,7 +651,7 @@ const PalabraSecreta=(()=>{
   }
   /* Tarjeta final: los dos tableros de colores lado a lado y en cuántos intentos la sacó cada uno. */
   function tablerosDuelo(fr){
-    const col=(quien,gano,n,filas)=>'<div class="ps-dl-col"><b>'+quien+'</b><small>'+(gano?"en "+n+" intento"+(n===1?"":"s"):"no la encontró")+'</small>'+filas.map(miniFila).join("")+'</div>';
+    const col=(quien,gano,n,filas)=>'<div class="ps-dl-col"><b>'+quien+'</b><small>'+(gano?gyaEn()?"in "+n+" "+(n===1?"try":"tries"):"en "+n+" intento"+(n===1?"":"s"):gyaT("no la encontró","didn't find it"))+'</small>'+filas.map(miniFila).join("")+'</div>';
     const r=Duelo.rivalActual&&Duelo.rivalActual(),nom=String((r&&r.nombre)||"Rival").replace(/[&<>"]/g,"");
     const suyo=fr?col(nom,fr.valor>0,Number(fr.n)||(fr.valor>0?7-fr.valor:6),Array.isArray(fr.filas)?fr.filas.filter(filaOk):[]):'<div class="ps-dl-col"><b>'+nom+'</b><small>jugando…</small></div>';
     return '<div class="ps-dl-tabs">'+col("Vos",partida.gano,partida.intentos.length,filasColores())+suyo+'</div>';
@@ -660,13 +660,13 @@ const PalabraSecreta=(()=>{
     Duelo.enviarProgreso({n:partida.intentos.length,gano:partida.gano,filas:filasColores()});
     if(partida.terminada){
       Duelo.enviarFinal({valor:ptsDuelo(),n:partida.intentos.length,filas:filasColores()});
-      setTimeout(()=>Duelo.mostrarResultado({valor:ptsDuelo()},{etiqueta:"puntos: 7 − intentos (0 si no la encontrás)",extra:tablerosDuelo,onVolver:()=>{duelo=false;if(raiz){iniciarNivel();tablero();mensaje("");}}}),900);
+      setTimeout(()=>Duelo.mostrarResultado({valor:ptsDuelo()},{etiqueta:gyaT("puntos: 7 − intentos (0 si no la encontrás)","points: 7 − tries (0 if you don't find it)"),extra:tablerosDuelo,onVolver:()=>{duelo=false;if(raiz){iniciarNivel();tablero();mensaje("");}}}),900);
     }
   }
   function iniciarDuelo(){
     if(colaborativo||colaborativoLobby)return;especial=null;
     if(typeof Duelo==="undefined")return;
-    Duelo.mostrarLobby("Palabra Secreta","palabra",{detalle:"Los dos adivinan la <b>misma palabra</b>, cada uno en su tablero. Gana el que la descubre en <b>menos intentos</b>.",onListo:soyHost=>{
+    Duelo.mostrarLobby(gyaT("Palabra Secreta","Secret Word"),"palabra",{detalle:gyaT("Los dos adivinan la <b>misma palabra</b>, cada uno en su tablero. Gana el que la descubre en <b>menos intentos</b>.","You both guess the <b>same word</b>, each on your own board. Whoever finds it in <b>fewer tries</b> wins."),onListo:soyHost=>{
       const arrancar=w=>{duelo=true;partida=nueva(w);borrador="";cursor=null;Duelo.mostrarBadge();Duelo.actualizarBadge("0/6");if(raiz){raiz.querySelector("#psAyudaPanel").hidden=true;tablero();mensaje("👥 Duelo: misma palabra para los dos.");}};
       Duelo.onProgresoRival(p=>{if(p&&typeof p==="object")badgeRival(p);});
       if(soyHost){const w=elegirPalabra();Duelo.enviarRonda({palabra:w});arrancar(w);}
@@ -688,10 +688,10 @@ const PalabraSecreta=(()=>{
         const sh=document.getElementById("extShell"),tit=document.getElementById("extTitulo");
         if(sh&&!sh.hidden&&tit&&!/^Jugá más juegos/.test(tit.textContent))return; // abrió otro juego
         datos.avisoSalida=hoy;guardar();
-        const dias=k=>k+" día"+(k===1?"":"s");
+        const dias=k=>gyaEn()?k+" day"+(k===1?"":"s"):k+" día"+(k===1?"":"s");
         const c=document.createElement("div");c.className="ps-salida";c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");
-        c.innerHTML='<div class="ps-salida-caja"><img src="'+ARTE("racha")+'" alt="" draggable="false"><h3>'+(gano?"🔥 ¡Nos vemos mañana!":"⚠️ ¡No pierdas la racha!")+'</h3><p>'+(gano?"Llevás <b>"+dias(n)+"</b> de racha. Volvé mañana para llegar al día <b>"+(n+1)+"</b>.":"Tu racha de <b>"+dias(n)+"</b> se corta hoy si no sacás una palabra.")+'</p>'+
-          '<button type="button" class="ps-salida-si" data-r="'+(gano?"ok":"jugar")+'">'+(gano?"Aceptar":"🎮 Volver a jugar")+'</button><button type="button" class="ps-salida-no" data-r="'+(gano?"jugar":"ok")+'">'+(gano?"🎮 Jugar otra palabra":"Salir igual")+'</button></div>';
+        c.innerHTML='<div class="ps-salida-caja"><img src="'+ARTE("racha")+'" alt="" draggable="false"><h3>'+(gano?gyaT("🔥 ¡Nos vemos mañana!","🔥 See you tomorrow!"):gyaT("⚠️ ¡No pierdas la racha!","⚠️ Don\'t lose your streak!"))+'</h3><p>'+(gyaEn()?(gano?"You have a <b>"+dias(n)+"</b> streak. Come back tomorrow to reach day <b>"+(n+1)+"</b>.":"Your <b>"+dias(n)+"</b> streak ends today if you don\'t solve a word."):(gano?"Llevás <b>"+dias(n)+"</b> de racha. Volvé mañana para llegar al día <b>"+(n+1)+"</b>.":"Tu racha de <b>"+dias(n)+"</b> se corta hoy si no sacás una palabra."))+'</p>'+
+          '<button type="button" class="ps-salida-si" data-r="'+(gano?"ok":"jugar")+'">'+(gano?gyaT("Aceptar","OK"):gyaT("🎮 Volver a jugar","🎮 Play again"))+'</button><button type="button" class="ps-salida-no" data-r="'+(gano?"jugar":"ok")+'">'+(gano?gyaT("🎮 Jugar otra palabra","🎮 Play another word"):gyaT("Salir igual","Leave anyway"))+'</button></div>';
         c.addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;c.remove();
           if(b.dataset.r==="jugar"&&window.Extensiones)Extensiones.abrirJuego("palabra-secreta");});
         document.body.appendChild(c);c.querySelector(".ps-salida-si").focus({preventScroll:true});

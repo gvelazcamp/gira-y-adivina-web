@@ -189,7 +189,7 @@ const Duelo=(()=>{
   function salasDueloHtml(j){
     const l=salasDe(j);if(!l.length)return "";
     const esc=t=>String(t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-    return '<div id="dlFijas" class="dl-fijas"><p>Tus salas</p>'+l.map(x=>'<button type="button" data-sala-dl="'+x.codigo+'" data-rol="'+x.rol+'" data-con="'+esc(x.con)+'">'+(hayEstado(j,x.codigo)?'▶ Seguir partida':'🔁')+' '+(x.con?'con <b>'+esc(x.con)+'</b>':'Sala <b>'+x.codigo+'</b>')+' <small>'+x.codigo+'</small></button>').join("")+'</div>';
+    return '<div id="dlFijas" class="dl-fijas"><p>'+gyaT('Tus salas','Your rooms')+'</p>'+l.map(x=>'<button type="button" data-sala-dl="'+x.codigo+'" data-rol="'+x.rol+'" data-con="'+esc(x.con)+'">'+(hayEstado(j,x.codigo)?'▶ '+gyaT('Seguir partida','Resume game'):'🔁')+' '+(x.con?gyaT('con','with')+' <b>'+esc(x.con)+'</b>':gyaT('Sala','Room')+' <b>'+x.codigo+'</b>')+' <small>'+x.codigo+'</small></button>').join("")+'</div>';
   }
   /* Latido: cada 3 s se avisa "sigo acá"; si el compañero no da señales en 10 s el globito lo muestra desconectado. */
   let latidoTimer=null,ultimoRival=0;
@@ -205,7 +205,7 @@ const Duelo=(()=>{
   function salasFijasHtml(){
     const l=salasFijas().slice(0,4);if(!l.length)return "";
     const esc=t=>String(t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-    return '<div id="dlFijas" class="dl-fijas"><p>Tus salas</p>'+l.map(x=>'<button type="button" data-sala-fija="'+x.codigo+'">🔁 <b>'+x.codigo+'</b>'+(x.con?' · con '+esc(x.con):'')+'</button>').join("")+'</div>';
+    return '<div id="dlFijas" class="dl-fijas"><p>'+gyaT('Tus salas','Your rooms')+'</p>'+l.map(x=>'<button type="button" data-sala-fija="'+x.codigo+'">🔁 <b>'+x.codigo+'</b>'+(x.con?' · con '+esc(x.con):'')+'</button>').join("")+'</div>';
   }
   function avatarHtml(av,frame){
     return '<span class="dl-avatar"><img src="assets/avatars/'+(av||"avatar-01")+'.webp" alt="">'+
@@ -231,11 +231,11 @@ const Duelo=(()=>{
     const liga=botLigaPendiente?.game===idJuego?botLigaPendiente:null;botLigaPendiente=null;
     onListoJuego=onListo||null;soyHost=true;sala="BOT";
     const c=activaCapa();let cancelado=false;
-    c.innerHTML='<div class="dl-tarjeta"><h3>🌐 Jugar online</h3><p class="dl-sub">'+String(nombreActual).replace(/[<>&]/g,"")+' · 1 vs 1</p><div class="buscando-spinner" style="margin:14px auto"></div><p id="dlEstado" class="dl-estado" role="status">Buscando rival…</p><button type="button" id="dlCancelar" class="dl-cerrar">Cancelar</button></div>';
+    c.innerHTML='<div class="dl-tarjeta"><h3>🌐 '+gyaT("Jugar online","Play online")+'</h3><p class="dl-sub">'+String(nombreActual).replace(/[<>&]/g,"")+' · 1 vs 1</p><div class="buscando-spinner" style="margin:14px auto"></div><p id="dlEstado" class="dl-estado" role="status">'+gyaT("Buscando rival…","Looking for an opponent…")+'</p><button type="button" id="dlCancelar" class="dl-cerrar">'+gyaT("Cancelar","Cancel")+'</button></div>';
     c.querySelector("#dlCancelar").onclick=()=>{cancelado=true;cerrarCapa();if(onCancelar)onCancelar();};
     setTimeout(()=>{if(cancelado||!capa)return;
       rival=liga?{nombre:liga.nombre,avatar:liga.avatar,frame:null}:rivalBot();
-      c.querySelector("#dlEstado").innerHTML="✅ ¡Rival encontrado! <b>"+String(rival.nombre).replace(/[<>&]/g,"")+"</b>";
+      c.querySelector("#dlEstado").innerHTML=gyaT("✅ ¡Rival encontrado! <b>","✅ Opponent found! <b>")+String(rival.nombre).replace(/[<>&]/g,"")+"</b>";
       try{if(typeof bip==="function")bip(784,.12);}catch(e){}
       setTimeout(()=>{if(cancelado||!capa)return;cerrarCapa();
         bot={juego:idJuego,timer:null,liga};botReiniciar();
@@ -327,7 +327,7 @@ const Duelo=(()=>{
   function cerrarCapa(){if(capa){capa.remove();capa=null;}}
   /* --- Lobby: elegir crear o unirse, mostrar código, esperar rival --- */
   let nombreActual="";
-  function mostrarLobby(nombreJuego,idJuego,{onListo,onCancelar,detalle,sub,frase,titulo="Jugar con un amigo"}){
+  function mostrarLobby(nombreJuego,idJuego,{onListo,onCancelar,detalle,sub,frase,titulo=gyaT("Jugar con un amigo","Play with a friend")}){
     nombreActual=nombreJuego;onListoJuego=onListo||null;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;
     juego=idJuego;activo=false;rival=null;finalRival=null;
     if(botPedido&&Date.now()-botPedido<8000&&BOT_JUEGOS.includes(idJuego)){botPedido=0;lobbyBot(idJuego,onListo,onCancelar);return;}
@@ -336,13 +336,13 @@ const Duelo=(()=>{
     let uniendose=false,yaDecidido=false;
     const c=activaCapa();
     c.innerHTML='<div class="dl-tarjeta"><h3>'+titulo+'</h3><p class="dl-sub">'+(sub||nombreJuego+' · 1 vs 1')+'</p>'+(detalle?'<p class="dl-detalle">'+detalle+'</p>':'')+
-      (idJuego==="palabra-colaborativa"?salasFijasHtml():salasDueloHtml(idJuego))+'<div id="dlElegir" class="dl-fila"><button type="button" id="dlCrear" class="dl-principal">Crear sala</button><button type="button" id="dlUnirse">Unirme con código</button></div>'+
-      '<div id="dlCodigoZona" hidden><button type="button" id="dlWpp" class="dl-wpp">📲 Invitar por WhatsApp</button><p>o pasale este código:</p><div class="dl-codigo" id="dlCodigo"></div>'+
-      '<div class="dl-fila"><button type="button" id="dlCopiar">Copiar invitación</button></div></div>'+
+      (idJuego==="palabra-colaborativa"?salasFijasHtml():salasDueloHtml(idJuego))+'<div id="dlElegir" class="dl-fila"><button type="button" id="dlCrear" class="dl-principal">'+gyaT('Crear sala','Create room')+'</button><button type="button" id="dlUnirse">'+gyaT('Unirme con código','Join with a code')+'</button></div>'+
+      '<div id="dlCodigoZona" hidden><button type="button" id="dlWpp" class="dl-wpp">📲 '+gyaT('Invitar por WhatsApp','Invite on WhatsApp')+'</button><p>'+gyaT('o pasale este código:','or share this code:')+'</p><div class="dl-codigo" id="dlCodigo"></div>'+
+      '<div class="dl-fila"><button type="button" id="dlCopiar">'+gyaT('Copiar invitación','Copy invitation')+'</button></div></div>'+
       '<button type="button" id="dlAvisar" class="dl-wpp" hidden>📲 Avisarle por WhatsApp</button>'+
       '<div id="dlEntrarZona" hidden><label class="dl-sr" for="dlInput">Código</label><input id="dlInput" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters"><button type="button" id="dlEntrar" class="dl-principal">Unirme</button></div>'+
       '<p id="dlEstado" class="dl-estado" role="status"></p>'+
-      '<button type="button" id="dlCancelar" class="dl-cerrar">Cancelar</button></div>';
+      '<button type="button" id="dlCancelar" class="dl-cerrar">'+gyaT('Cancelar','Cancel')+'</button></div>';
     const estado=t=>{c.querySelector("#dlEstado").textContent=t;};
     const salirLobby=()=>{cerrarCliente();cerrarCapa();if(onCancelar)onCancelar();};
     c.querySelector("#dlCancelar").onclick=salirLobby;
@@ -351,16 +351,16 @@ const Duelo=(()=>{
       c.querySelector("#dlCodigo").textContent=sala;estado("Conectando…");
       c.querySelector("#dlWpp").disabled=true;c.querySelector("#dlCopiar").disabled=true;
       conectarSala(()=>{
-        cliente.subscribe(temaIn());cliente.on("message",recibir);estado("Sala lista. Esperando al otro jugador…");
+        cliente.subscribe(temaIn());cliente.on("message",recibir);estado(gyaT("Sala lista. Esperando al otro jugador…","Room ready. Waiting for the other player…"));
         c.querySelector("#dlWpp").disabled=false;c.querySelector("#dlCopiar").disabled=false;
         cbRivalListo=r=>{estado("");cerrarCapa();recordarSala(sala,r);if(onListo)onListo(true,r);};
-      },()=>estado("No se pudo conectar ("+(window.gyaFalloConexion||"sin respuesta")+"). Probá con otra red (datos del celular)."),cl=>{cliente=cl;});
+      },()=>estado(gyaT("No se pudo conectar (","Couldn't connect (")+(window.gyaFalloConexion||gyaT("sin respuesta","no response"))+gyaT("). Probá con otra red (datos del celular).","). Try another network (mobile data).")),cl=>{cliente=cl;});
       const quien=(perfil&&perfil.nombre)||"Un amigo";
-      const texto="¡"+quien+" "+(frase||"te desafía a")+" "+nombreJuego+" en Girá y Adiviná! 👥 "+(entradaDirecta?"Tocá el link para entrar directamente a la sala: ":"Tocá el link y apretá UNIRME: ")+linkInvitacion()+" (código "+sala+")";
+      const texto=gyaT("¡"+quien+" "+(frase||"te desafía a")+" "+nombreJuego+" en Girá y Adiviná! 👥 "+(entradaDirecta?"Tocá el link para entrar directamente a la sala: ":"Tocá el link y apretá UNIRME: ")+linkInvitacion()+" (código "+sala+")",quien+" "+(frase||"challenges you to")+" "+nombreJuego+" on Girá y Adiviná! 👥 "+(entradaDirecta?"Tap the link to go straight into the room: ":"Tap the link and press JOIN: ")+linkInvitacion()+" (code "+sala+")");
       c.querySelector("#dlWpp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");
       c.querySelector("#dlCopiar").onclick=async()=>{
         try{await navigator.clipboard.writeText(texto);}catch(e){}
-        const b=c.querySelector("#dlCopiar");b.textContent="¡Copiada!";setTimeout(()=>b.textContent="Copiar invitación",1500);
+        const b=c.querySelector("#dlCopiar");b.textContent=gyaT("¡Copiada!","Copied!");setTimeout(()=>b.textContent=gyaT("Copiar invitación","Copy invitation"),1500);
       };
     };
     c.querySelector("#dlCrear").onclick=()=>crearSala(codigoNuevo());
@@ -370,28 +370,28 @@ const Duelo=(()=>{
     const entrar=()=>{
       if(uniendose)return;
       const cod=c.querySelector("#dlInput").value.trim().toUpperCase();
-      if(!/^[A-HJ-NP-Z2-9]{4}$/.test(cod)){estado("El código tiene 4 letras o números. Revisalo y probá otra vez.");return;}
+      if(!/^[A-HJ-NP-Z2-9]{4}$/.test(cod)){estado(gyaT("El código tiene 4 letras o números. Revisalo y probá otra vez.","The code has 4 letters or numbers. Check it and try again."));return;}
       uniendose=true;c.querySelector("#dlEntrar").disabled=true;
       if(idJuego==="palabra-colaborativa"&&window.SalaPalabra&&!yaDecidido){
-        estado("Buscando la sala "+cod+"…");c.querySelector("#dlFijas")?.remove();
+        estado(gyaT("Buscando la sala ","Looking for room ")+cod+"…");c.querySelector("#dlFijas")?.remove();
         SalaPalabra.hostActivo(cod).then(hay=>{
           if(!capa)return;
           if(hay!==false){yaDecidido=true;uniendose=false;entrar();}
-          else{uniendose=false;c.querySelector("#dlElegir").hidden=true;c.querySelector("#dlEntrarZona").hidden=true;crearSala(cod);estado("Abriste la sala "+cod+" con tu partida actual. Esperando a tu compañero…");}
+          else{uniendose=false;c.querySelector("#dlElegir").hidden=true;c.querySelector("#dlEntrarZona").hidden=true;crearSala(cod);estado(gyaT("Abriste la sala "+cod+" con tu partida actual. Esperando a tu compañero…","You opened room "+cod+" with your current game. Waiting for your partner…"));}
         });
         return;
       }
       yaDecidido=false;
       soyHost=false;sala=cod;estado("Conectando…");
       conectarSala(()=>{
-        cliente.subscribe(temaIn());cliente.on("message",recibir);estado("Buscando la sala "+sala+"…");
+        cliente.subscribe(temaIn());cliente.on("message",recibir);estado(gyaT("Buscando la sala ","Looking for room ")+sala+"…");
         cbRivalListo=r=>{estado("");cerrarCapa();recordarSala(sala,r);if(onListo)onListo(false,r);};
         const hola=()=>mandar({tipo:"hola",nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
         hola();holaTimer=setInterval(hola,2000);
       },()=>{
         uniendose=false;c.querySelector("#dlEntrar").disabled=false;c.querySelector("#dlEntrarZona").hidden=false;
-        c.querySelector("#dlEntrar").textContent="Reintentar conexión";
-        estado("No se pudo conectar ("+(window.gyaFalloConexion||"sin respuesta")+"). Probá de nuevo o con otra red (datos del celular).");
+        c.querySelector("#dlEntrar").textContent=gyaT("Reintentar conexión","Retry connection");
+        estado(gyaT("No se pudo conectar (","Couldn't connect (")+(window.gyaFalloConexion||gyaT("sin respuesta","no response"))+gyaT("). Probá de nuevo o con otra red (datos del celular).","). Try again or use another network (mobile data)."));
       },cl=>{cliente=cl;});
     };
     c.querySelector("#dlEntrar").onclick=entrar;
@@ -402,9 +402,9 @@ const Duelo=(()=>{
       c.querySelector("#dlFijas")?.remove();c.querySelector("#dlElegir").hidden=true;c.querySelector("#dlInput").value=cod;entrar();
       const av=c.querySelector("#dlAvisar");av.hidden=false;
       av.onclick=()=>{let base="";try{base=location.origin+location.pathname;}catch(e){}
-        const texto="¡"+(((perfil&&perfil.nombre)||"Tu amigo"))+" te espera en su sala de "+nombreJuego+" en Girá y Adiviná! 👥 Tocá el link para entrar: "+base+"?duelo="+juego+"&sala="+cod+"&anfitrion=1";
+        const texto=gyaT("¡"+(((perfil&&perfil.nombre)||"Tu amigo"))+" te espera en su sala de "+nombreJuego+" en Girá y Adiviná! 👥 Tocá el link para entrar: ",(((perfil&&perfil.nombre)||"Your friend"))+" is waiting for you in their "+nombreJuego+" room on Girá y Adiviná! 👥 Tap the link to join: ")+base+"?duelo="+juego+"&sala="+cod+"&anfitrion=1";
         window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");};
-      setTimeout(()=>{if(capa&&!activo&&cbRivalListo)estado("Esperando a "+con+"… Avisale que entre a la sala.");},2500);
+      setTimeout(()=>{if(capa&&!activo&&cbRivalListo)estado(gyaT("Esperando a "+con+"… Avisale que entre a la sala.","Waiting for "+con+"… Tell them to enter the room."));},2500);
     });
     c.querySelector("#dlInput").onkeydown=e=>{if(e.key==="Enter")entrar();};
     if(invitacion&&invitacion.juego===idJuego){
@@ -416,7 +416,7 @@ const Duelo=(()=>{
       if(entradaDirecta){
         c.querySelector("#dlEntrarZona").hidden=true;c.querySelector("#dlInput").readOnly=true;
         entrar();
-      }else estado((inv.de?inv.de+" te invitó":"Te invitaron")+" a la sala "+inv.sala+". Tocá UNIRME.");
+      }else estado(gyaT((inv.de?inv.de+" te invitó":"Te invitaron")+" a la sala "+inv.sala+". Tocá UNIRME.",(inv.de?inv.de+" invited you":"You were invited")+" to room "+inv.sala+". Tap JOIN."));
     }
   }
   /* --- Durante la partida: progreso propio/rival y badge flotante --- */
@@ -447,24 +447,24 @@ const Duelo=(()=>{
     const pintar=()=>{
       if(finalRival&&!rivalSeFue)window.GYAAds?.complete("duelo-extensiones",miResultado);
       const gano=finalRival?(miResultado.valor>finalRival.valor?"vos":miResultado.valor<finalRival.valor?"rival":"empate"):null;
-      if(liga&&finalRival&&!liga.reportando){liga.reportando=true;ligaEstado="Guardando puntos de prueba…";Promise.resolve(liga.resultado(miResultado.valor,finalRival.valor)).then(r=>{ligaEstado=(r.delta>0?"+":"")+r.delta+" puntos · Total "+r.total;if(capa===c)pintar();}).catch(()=>{liga.reportando=false;ligaEstado="No se guardó el resultado.";if(capa===c){const e=c.querySelector("[data-liga-estado]");if(e)e.textContent=ligaEstado;}});}
+      if(liga&&finalRival&&!liga.reportando){liga.reportando=true;ligaEstado=gyaT("Guardando puntos de prueba…","Saving test points…");Promise.resolve(liga.resultado(miResultado.valor,finalRival.valor)).then(r=>{ligaEstado=(r.delta>0?"+":"")+r.delta+gyaT(" puntos · Total "," points · Total ")+r.total;if(capa===c)pintar();}).catch(()=>{liga.reportando=false;ligaEstado=gyaT("No se guardó el resultado.","The result wasn't saved.");if(capa===c){const e=c.querySelector("[data-liga-estado]");if(e)e.textContent=ligaEstado;}});}
       /* Popup de ganador (07/12/2026, Gonzalo: "un popup lindo de ganador en todas las partidas"). */
-      const nomR=String((rival&&rival.nombre)||"tu rival").replace(/[<>&]/g,"");
+      const nomR=String((rival&&rival.nombre)||gyaT("tu rival","your rival")).replace(/[<>&]/g,"");
       const hero=!finalRival?'<div class="dl-hero dl-hero-espera">⏳</div>':gano==="vos"?'<div class="dl-hero dl-hero-gano">🏆</div>':gano==="rival"?'<div class="dl-hero">🥈</div>':'<div class="dl-hero">🤝</div>';
-      const titulo=!finalRival?"Esperando a "+nomR+"…":gano==="vos"?"¡GANASTE!":gano==="rival"?"Ganó "+nomR:"¡Empataron!";
-      const frase=!finalRival?"Todavía está jugando":gano==="vos"?"¡Le ganaste a "+nomR+"! 🎉":gano==="rival"?"¡Estuvo cerca! Pedí la revancha 🔥":"Nadie se lleva la partida";
+      const titulo=!finalRival?gyaT("Esperando a ","Waiting for ")+nomR+"…":gano==="vos"?gyaT("¡GANASTE!","YOU WON!"):gano==="rival"?(gyaEn()?nomR+" won":"Ganó "+nomR):gyaT("¡Empataron!","It's a tie!");
+      const frase=!finalRival?gyaT("Todavía está jugando","Still playing"):gano==="vos"?gyaT("¡Le ganaste a "+nomR+"! 🎉","You beat "+nomR+"! 🎉"):gano==="rival"?gyaT("¡Estuvo cerca! Pedí la revancha 🔥","So close! Ask for a rematch 🔥"):gyaT("Nadie se lleva la partida","Nobody takes the game");
       c.innerHTML='<div class="dl-tarjeta dl-resultado'+(gano==="vos"?" dl-res-gano":gano==="rival"?" dl-res-perdio":"")+'">'+hero+'<h3>'+titulo+'</h3><p class="dl-frase">'+frase+'</p>'+
         '<div class="dl-vs">'+
-        '<div class="dl-vsjugador'+(gano==="vos"?" dl-gano":"")+'">'+avatarHtml(perfil&&perfil.avatar,typeof frameEquipado!=="undefined"?frameEquipado:null)+'<small>Vos</small><b>'+miResultado.valor+'</b></div>'+
+        '<div class="dl-vsjugador'+(gano==="vos"?" dl-gano":"")+'">'+avatarHtml(perfil&&perfil.avatar,typeof frameEquipado!=="undefined"?frameEquipado:null)+'<small>'+gyaT('Vos','You')+'</small><b>'+miResultado.valor+'</b></div>'+
         '<span class="dl-vsversus">VS</span>'+
-        '<div class="dl-vsjugador'+(gano==="rival"?" dl-gano":"")+'">'+avatarHtml(rival&&rival.avatar,rival&&rival.frame)+'<small>'+((rival&&rival.nombre)||"Rival")+'</small><b>'+(finalRival?finalRival.valor:"…")+'</b></div>'+
-        '</div><p class="dl-sub">'+etiqueta+(finalRival?"":" · todavía está jugando")+'</p>'+
+        '<div class="dl-vsjugador'+(gano==="rival"?" dl-gano":"")+'">'+avatarHtml(rival&&rival.avatar,rival&&rival.frame)+'<small>'+((rival&&rival.nombre)||gyaT('Rival','Rival'))+'</small><b>'+(finalRival?finalRival.valor:"…")+'</b></div>'+
+        '</div><p class="dl-sub">'+etiqueta+(finalRival?"":gyaT(" · todavía está jugando"," · still playing"))+'</p>'+
         (extra?'<div class="dl-extra">'+extra(finalRival)+'</div>':'')+
-        (finalRival&&!rivalSeFue&&!liga?(revancha.rival&&!revancha.yo?'<p class="dl-revancha-aviso">🔥 '+((rival&&rival.nombre)||"Tu rival")+' quiere la revancha</p>':'')+
-          (revancha.yo?'<p class="dl-revancha-aviso">⏳ Esperando que '+((rival&&rival.nombre)||"tu rival")+' acepte la revancha…</p>':'<button type="button" id="dlRevancha" class="dl-principal dl-revancha">🔄 '+(revancha.rival?"¡Dale, revancha!":"Revancha")+'</button>'):'')+
-        (rivalSeFue?'<p class="dl-revancha-aviso">'+((rival&&rival.nombre)||"Tu rival")+' salió de la sala.</p>':'')+
-        (finalRival?'<button type="button" id="dlCompartir" class="dl-wpp">📲 Compartir por WhatsApp</button>':'')+
-        (liga?'<p class="dl-sub" data-liga-estado>'+ligaEstado+'</p>':"")+'<button type="button" id="dlVolver" class="dl-salir">'+(liga?"Volver a la liga":"Salir")+'</button></div>';
+        (finalRival&&!rivalSeFue&&!liga?(revancha.rival&&!revancha.yo?'<p class="dl-revancha-aviso">🔥 '+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' quiere la revancha',' wants a rematch')+'</p>':'')+
+          (revancha.yo?'<p class="dl-revancha-aviso">⏳ '+gyaT('Esperando que ','Waiting for ')+((rival&&rival.nombre)||gyaT('tu rival','your rival'))+gyaT(' acepte la revancha…',' to accept the rematch…')+'</p>':'<button type="button" id="dlRevancha" class="dl-principal dl-revancha">🔄 '+(revancha.rival?gyaT("¡Dale, revancha!","Rematch!"):gyaT("Revancha","Rematch"))+'</button>'):'')+
+        (rivalSeFue?'<p class="dl-revancha-aviso">'+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' salió de la sala.',' left the room.')+'</p>':'')+
+        (finalRival?'<button type="button" id="dlCompartir" class="dl-wpp">📲 '+gyaT('Compartir por WhatsApp','Share on WhatsApp')+'</button>':'')+
+        (liga?'<p class="dl-sub" data-liga-estado>'+ligaEstado+'</p>':"")+'<button type="button" id="dlVolver" class="dl-salir">'+(liga?gyaT("Volver a la liga","Back to the league"):gyaT("Salir","Leave"))+'</button></div>';
       if(finalRival&&!pintar.festejado){pintar.festejado=true;
         if(gano==="vos"){const cf=document.createElement("div");cf.className="dl-confeti";const col=["#FFC928","#FF4FA3","#3DDC84","#4FC3F7","#B388FF","#FF8A3D"];
           for(let k=0;k<46;k++){const i=document.createElement("i");i.style.left=Math.random()*100+"%";i.style.background=col[k%col.length];i.style.animationDelay=(Math.random()*1.2)+"s";i.style.animationDuration=(2.4+Math.random()*1.8)+"s";i.style.transform="rotate("+Math.round(Math.random()*360)+"deg)";cf.appendChild(i);}
@@ -476,9 +476,9 @@ const Duelo=(()=>{
       const comp=c.querySelector("#dlCompartir");
       if(comp)comp.onclick=()=>{
         let base="";try{base=location.origin+location.pathname;}catch(e){}
-        const rn=(rival&&rival.nombre)||"mi rival";
-        const frase=gano==="vos"?"¡Le gané a "+rn:gano==="rival"?"¡"+rn+" me ganó":"¡Empaté con "+rn;
-        const texto=frase+" en "+nombreActual+"! Yo "+miResultado.valor+" · "+rn+" "+finalRival.valor+" ("+etiqueta+"). ¿Te animás? Jugá gratis en Girá y Adiviná: "+base;
+        const rn=(rival&&rival.nombre)||gyaT("mi rival","my rival");
+        const frase=gyaEn()?(gano==="vos"?"I beat "+rn:gano==="rival"?rn+" beat me":"I tied with "+rn):(gano==="vos"?"¡Le gané a "+rn:gano==="rival"?"¡"+rn+" me ganó":"¡Empaté con "+rn);
+        const texto=gyaEn()?frase+" at "+nombreActual+"! Me "+miResultado.valor+" · "+rn+" "+finalRival.valor+" ("+etiqueta+"). Dare to try? Play free on Girá y Adiviná: "+base:frase+" en "+nombreActual+"! Yo "+miResultado.valor+" · "+rn+" "+finalRival.valor+" ("+etiqueta+"). ¿Te animás? Jugá gratis en Girá y Adiviná: "+base;
         try{window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");}catch(e){}
       };
       c.querySelector("#dlVolver").onclick=()=>{mandar({tipo:"chau"});repintar=null;onListoJuego=null;setTimeout(cerrarCliente,150);cerrarCapa();activo=false;if(onVolver)onVolver();if(liga)liga.volver();};
@@ -492,7 +492,7 @@ const Duelo=(()=>{
      y la conversación queda guardada por sala. Propuestas: un mensaje con prop muestra al otro una tarjeta
      "Juan propone CARTA · ✅ / ❌" y la respuesta llega al juego por onVoto. */
   let chat=null;
-  const FRASES_CHAT=["¡Dale! 👍","Esa no 😅","Esperá ⏳","¡Bien ahí! 🙌","¿Probamos otra? 🤔","Me voy, seguimos después 👋"];
+  const FRASES_CHAT=()=>gyaEn()?["Go for it! 👍","Not that one 😅","Wait ⏳","Nice one! 🙌","Shall we try another? 🤔","I'm off, see you later 👋"]:["¡Dale! 👍","Esa no 😅","Esperá ⏳","¡Bien ahí! 🙌","¿Probamos otra? 🤔","Me voy, seguimos después 👋"];
   const escChat=t=>String(t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   const miNombreChat=()=>String((perfil&&perfil.nombre)||"Yo").slice(0,20);
   const claveChat=()=>"gya_chat_"+juego+"_"+sala;
@@ -502,7 +502,7 @@ const Duelo=(()=>{
       chat={msgs:msgs.slice(-40),pend:new Map(),vistos:new Set(msgs.map(x=>x.id)),votadas:new Set(msgs.filter(x=>x.voto).map(x=>x.voto.id)),sinLeer:0,cbVoto:null};
       chat.timer=setInterval(()=>{chat&&chat.pend.forEach((v,id)=>{if(++v.n>15)chat.pend.delete(id);else mandar({tipo:"progreso",datos:v.m});});},2000);}
     const b=mostrarBadge();
-    if(!b.querySelector(".dl-chat-btn")){const x=document.createElement("button");x.type="button";x.className="dl-chat-btn";x.setAttribute("aria-label","Abrir el chat");x.innerHTML='💬<i hidden></i>';b.prepend(x);b.classList.add("dl-con-chat");b.onclick=abrirChat;}
+    if(!b.querySelector(".dl-chat-btn")){const x=document.createElement("button");x.type="button";x.className="dl-chat-btn";x.setAttribute("aria-label",gyaT("Abrir el chat","Open chat"));x.innerHTML='💬<i hidden></i>';b.prepend(x);b.classList.add("dl-con-chat");b.onclick=abrirChat;}
     pintarSinLeer();
   }
   function guardarChat(){try{localStorage.setItem(claveChat(),JSON.stringify(chat.msgs.slice(-40)));}catch(e){}}
@@ -519,7 +519,7 @@ const Duelo=(()=>{
     if(typeof d.id!=="string")return;
     mandar({tipo:"progreso",datos:{tipo:"dl-chat-ok",id:d.id}});
     if(chat.vistos.has(d.id))return;chat.vistos.add(d.id);
-    const m={id:d.id,de:String(d.de||"Compañero").slice(0,20),t:String(d.t||"").slice(0,200),ts:Number(d.ts)||Date.now()};
+    const m={id:d.id,de:String(d.de||gyaT("Compañero","Partner")).slice(0,20),t:String(d.t||"").slice(0,200),ts:Number(d.ts)||Date.now()};
     if(d.prop&&typeof d.prop.palabra==="string")m.prop={palabra:d.prop.palabra.slice(0,12),id:d.id};
     if(d.voto&&typeof d.voto.palabra==="string")m.voto={palabra:d.voto.palabra.slice(0,12),si:!!d.voto.si,id:String(d.voto.id||"")};
     chat.msgs.push(m);chat.msgs=chat.msgs.slice(-40);guardarChat();
@@ -537,24 +537,24 @@ const Duelo=(()=>{
   function votar(m,si){
     if(!chat||chat.votadas.has(m.prop.id))return;chat.votadas.add(m.prop.id);
     document.querySelector(".dl-propuesta")?.remove();
-    enviarChat(si?"✅ ¡Dale con "+m.prop.palabra+"!":"❌ "+m.prop.palabra+" no, probemos otra",{voto:{palabra:m.prop.palabra,si,id:m.prop.id}});
+    enviarChat(si?gyaT("✅ ¡Dale con "+m.prop.palabra+"!","✅ Let's go with "+m.prop.palabra+"!"):gyaT("❌ "+m.prop.palabra+" no, probemos otra","❌ Not "+m.prop.palabra+", let's try another"),{voto:{palabra:m.prop.palabra,si,id:m.prop.id}});
   }
   function mostrarPropuesta(m){
     document.querySelector(".dl-propuesta")?.remove();
     const c=document.createElement("div");c.className="dl-propuesta";c.setAttribute("role","alertdialog");
-    c.innerHTML='<p>💡 <b>'+escChat(m.de)+'</b> propone</p><div class="dl-prop-palabra">'+escChat(m.prop.palabra)+'</div><p class="dl-prop-preg">¿Le damos?</p><div class="dl-fila"><button type="button" class="dl-principal" data-v="1">✅ Sí</button><button type="button" data-v="0">❌ No</button></div><button type="button" class="dl-prop-chat">💬 Hablarlo en el chat</button>';
+    c.innerHTML='<p>💡 <b>'+escChat(m.de)+'</b> '+gyaT('propone','suggests')+'</p><div class="dl-prop-palabra">'+escChat(m.prop.palabra)+'</div><p class="dl-prop-preg">'+gyaT("¿Le damos?","Shall we?")+'</p><div class="dl-fila"><button type="button" class="dl-principal" data-v="1">✅ '+gyaT("Sí","Yes")+'</button><button type="button" data-v="0">❌ No</button></div><button type="button" class="dl-prop-chat">💬 '+gyaT('Hablarlo en el chat','Talk it over in the chat')+'</button>';
     c.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>votar(m,b.dataset.v==="1"));
     c.querySelector(".dl-prop-chat").onclick=()=>{c.remove();abrirChat();};
     document.body.appendChild(c);
   }
-  function proponer(palabra){enviarChat("💡 Propongo "+palabra,{prop:{palabra:String(palabra).slice(0,12)}});}
+  function proponer(palabra){enviarChat(gyaT("💡 Propongo ","💡 I suggest ")+palabra,{prop:{palabra:String(palabra).slice(0,12)}});}
   function abrirChat(){
     if(!chat)return;document.querySelector(".dl-chat-previa")?.remove();
     let p=document.querySelector(".dl-chat");
     if(!p){p=document.createElement("div");p.className="dl-chat";p.setAttribute("role","dialog");p.setAttribute("aria-label","Chat");
-      p.innerHTML='<div class="dl-chat-cab"><b>💬 Chat con '+escChat((rival&&rival.nombre)||"tu compañero")+'</b><button type="button" class="dl-chat-x" aria-label="Cerrar el chat">✕</button></div><div class="dl-chat-lista"></div>'+
-        '<div class="dl-chat-frases">'+FRASES_CHAT.map(f=>'<button type="button">'+escChat(f)+'</button>').join("")+'</div>'+
-        '<form class="dl-chat-form"><input type="text" maxlength="200" placeholder="Escribí un mensaje…" aria-label="Mensaje" autocomplete="off"><button type="submit" class="dl-principal">Enviar</button></form>';
+      p.innerHTML='<div class="dl-chat-cab"><b>💬 '+gyaT('Chat con ','Chat with ')+escChat((rival&&rival.nombre)||gyaT('tu compañero','your partner'))+'</b><button type="button" class="dl-chat-x" aria-label="Cerrar el chat">✕</button></div><div class="dl-chat-lista"></div>'+
+        '<div class="dl-chat-frases">'+FRASES_CHAT().map(f=>'<button type="button">'+escChat(f)+'</button>').join("")+'</div>'+
+        '<form class="dl-chat-form"><input type="text" maxlength="200" placeholder="'+gyaT('Escribí un mensaje…','Type a message…')+'" aria-label="'+gyaT('Mensaje','Message')+'" autocomplete="off"><button type="submit" class="dl-principal">'+gyaT('Enviar','Send')+'</button></form>';
       document.body.appendChild(p);
       p.querySelector(".dl-chat-x").onclick=()=>p.remove();
       p.querySelectorAll(".dl-chat-frases button").forEach(b=>b.onclick=()=>enviarChat(b.textContent));
@@ -567,7 +567,7 @@ const Duelo=(()=>{
     const p=document.querySelector(".dl-chat");if(!p||!chat)return;
     const l=p.querySelector(".dl-chat-lista");
     l.innerHTML=chat.msgs.length?chat.msgs.map(m=>'<div class="dl-msg'+(m.yo?" yo":"")+'">'+(m.yo?"":'<small>'+escChat(m.de)+'</small>')+'<span>'+escChat(m.t)+'</span>'+
-      (m.prop&&!m.yo&&!chat.votadas.has(m.prop.id)?'<div class="dl-fila"><button type="button" class="dl-principal" data-si="'+escChat(m.id)+'">✅ Sí</button><button type="button" data-no="'+escChat(m.id)+'">❌ No</button></div>':'')+'</div>').join(""):'<p class="dl-chat-vacio">Todavía no hay mensajes. ¡Saludá! 👋</p>';
+      (m.prop&&!m.yo&&!chat.votadas.has(m.prop.id)?'<div class="dl-fila"><button type="button" class="dl-principal" data-si="'+escChat(m.id)+'">✅ '+gyaT("Sí","Yes")+'</button><button type="button" data-no="'+escChat(m.id)+'">❌ No</button></div>':'')+'</div>').join(""):'<p class="dl-chat-vacio">'+gyaT('Todavía no hay mensajes. ¡Saludá! 👋','No messages yet. Say hi! 👋')+'</p>';
     l.querySelectorAll("[data-si],[data-no]").forEach(b=>b.onclick=()=>{const id=b.dataset.si||b.dataset.no,m=chat.msgs.find(x=>x.id===id);if(m)votar(m,!!b.dataset.si);pintarChat();});
     l.scrollTop=l.scrollHeight;
   }

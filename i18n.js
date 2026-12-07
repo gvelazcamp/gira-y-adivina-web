@@ -215,6 +215,57 @@
   "Resolvé la Palabra Secreta de hoy":"Solve today's Palabra Secreta","Respondé # letras del Rosco":"Answer # Rosco letters","Reclamar":"Claim",
   "⟵ Extensiones":"⟵ Extensions","Jugar con un amigo 👥":"Play with a friend 👥","Empezar":"Start","Nivel":"Level","Puntos":"Points","Mejor":"Best","Tiempo":"Time","Jugar otra":"Play another"
   };
+  /* Extensiones: lobby y records (07/12/2026) */
+  Object.assign(EN,{
+  "Jugar en la tele":"Play on TV","✦ MÁS JUEGOS, MÁS DESAFÍOS":"✦ MORE GAMES, MORE CHALLENGES","Extensiones":"Extensions","Elegí un juego del universo Girá y Adiviná. Jugá gratis, sin gastar vidas ni monedas.":"Pick a game from the Girá y Adiviná universe. Play free, without spending lives or coins.",
+  "Modo de pantalla":"Screen mode","Pantallas":"Screens","📱 Celular":"📱 Phone","📺 TV":"📺 TV","Próximamente":"Coming soon","Contra la compu":"Against the computer","BOT · Online · Voz":"BOT · Online · Voice",
+  "Mejor: # partidas":"Best: # games","Mejor: # partida":"Best: # game","Mejor: Nivel #":"Best: Level #","Mejor: # puntos":"Best: # points","Mejor: # armados":"Best: # built","Mejor: # resueltos":"Best: # solved","Mejor: # resuelto":"Best: # solved",
+  "Mejor: # rondas":"Best: # rounds","Mejor: # aciertos":"Best: # hits","Mejor: Contra la compu":"Best: Against the computer","Mejor: # pares":"Best: # pairs","Mejor: # palabras":"Best: # words","Mejor: # victorias":"Best: # wins","Mejor: # segundos":"Best: # seconds",
+  "Jugadas: # · Ganadas: # · Racha: # · Mejor: #":"Played: # · Won: # · Streak: # · Best: #","# intentos: #":"# tries: #","# intento: #":"# try: #","Muñeco del ahorcado":"Hangman figure","Español":"Español",
+  "Girá y Adiviná · Ruleta":"Girá y Adiviná · Wheel","Girá y Adiviná · Velocidad":"Girá y Adiviná · Speed","Girá, resolvé y recorré Uruguay y Argentina":"Spin, solve and tour Uruguay and Argentina","Las letras aparecen solas: resolvé antes que se acabe el tiempo":"Letters appear on their own: solve it before time runs out"
+  });
+  /* Palabra Secreta: textos fijos (07/12/2026) */
+  Object.assign(EN,{
+  "🎙️ Activar micrófono":"🎙️ Turn on microphone","🎙️ Micrófono para jugar":"🎙️ Microphone to play","En horizontal podés decir una palabra de cinco letras. Si está en el diccionario, se envía sola.":"In landscape you can say a five-letter word. If it's in the dictionary, it's sent automatically.",
+  "El micrófono seguirá activo durante la partida. Podés apagarlo o prenderlo con el botón del juego.":"The microphone will stay on during the game. You can turn it off or on with the game button.","No, usar teclado":"No, use keyboard","Sí, usar micrófono":"Yes, use microphone",
+  "Cerrar y jugar sin micrófono":"Close and play without microphone","Significado de los colores":"Color meaning","💡 Proponer":"💡 Suggest","Estadísticas":"Stats","Cómo se juega":"How to play","¿Cómo se juega?":"How to play?",
+  "Entendido":"Got it","Aceptar":"OK","Salir igual":"Leave anyway","🎮 Volver a jugar":"🎮 Play again","🎮 Jugar otra palabra":"🎮 Play another word","Cerrar":"Close","Salir":"Leave","Volver":"Back",
+  "Jugar con un amigo":"Play with a friend","Crear sala":"Create room","Unirme con código":"Join with a code","CÓDIGO":"CODE","Unirme":"Join","Código":"Code","Cancelar":"Cancel","Revancha":"Rematch","Enviar":"Send","Mensaje":"Message"
+  });
+  /* Nombres, descripciones y secciones de las extensiones (07/12/2026): van acá, al final, para ganar sobre cualquier duplicado. */
+  Object.assign(EN,{
+  "Pee vs Poop":"Pee vs Poop","Escondé tus cacas y limpiá las del rival por coordenadas":"Hide your poops and clean up your rival's by coordinates",
+  "Truco Uruguayo":"Uruguayan Truco","Muestra, flor, envido y truco contra la computadora":"Muestra, flor, envido and truco against the computer",
+  "Cada uno con su celular: letra al azar y ¡BASTA!":"Each on their own phone: random letter and STOP!",
+  "Armá rompecabezas de dibujos y ciudades":"Build jigsaw puzzles of drawings and cities",
+  "Adiviná palabras y subí de nivel: cada vez tenés menos intentos":"Guess words and level up: you get fewer tries each time",
+  "Palabras Cruzadas":"Crosswords","Crucigramas con pistas rioplatenses: completá horizontales y verticales":"Crosswords with Rio de la Plata clues: fill in across and down",
+  "Línea del tiempo":"Timeline","Ubicá cada hecho de Uruguay, Argentina y el mundo en su año":"Place each event from Uruguay, Argentina and the world in its year",
+  "Girá y encajá":"Spin & Fit","Clasificá las fichas que caen y giralas para entrar por el huequito":"Sort the falling tiles and spin them to fit through the gap",
+  "No te caigas":"Don't Fall","Sorteá un rival, descubrí las palabras y evitá la caída":"Draw a rival, uncover the words and avoid the fall",
+  "Frases en Giro":"Spinning Phrases","Ordená frases entre giros y señuelos":"Put phrases in order between spins and decoys",
+  "Memoria en Giro":"Spinning Memory","Encontrá los pares antes de que giren":"Find the pairs before they flip",
+  "El Rosco":"El Rosco","Girá, leé la pista y descubrí la palabra":"Spin, read the clue and find the word",
+  "Silabario Rioplatense":"Syllable Board","Armá la respuesta con las sílabas del tablero que gira":"Build the answer with the syllables on the spinning board",
+  "100 Rioplatenses Dicen":"100 Locals Say","Girá por un tema y descubrí el panel":"Spin for a topic and uncover the board",
+  "La ruleta elige la categoría, adiviná la palabra":"The wheel picks the category, you guess the word",
+  "Contra Reloj":"Against the Clock","Describí 5 palabras antes de que termine el tiempo · 4+ jugadores":"Describe 5 words before time runs out · 4+ players",
+  "Juegos en la tele":"TV games","La tele muestra el juego y respondés desde el celular":"The TV shows the game and you answer from your phone",
+  "El Trato Sucio":"The Dirty Deal","Pactos, sospechas y traiciones · prueba contra bots":"Pacts, suspicion and betrayal · test against bots",
+  "Impostor":"Impostor","Todos tienen la misma palabra… menos uno":"Everyone has the same word… except one",
+  "Mímica rioplatense":"Rioplatense Charades","Actuá sin hablar, tu equipo adivina":"Act without speaking, your team guesses",
+  "Canta la Canción":"Sing the Song","Cantá una canción con la palabra antes de que se acabe el tiempo":"Sing a song with the word before time runs out",
+  "Sopa Fugaz":"Word Search Rush","Sopa de letras gigante: tableros con forma y contra reloj":"Giant word search: shaped boards against the clock",
+  "¿Quién soy?":"Who am I?","Celular en la frente: adiviná la palabra":"Phone on your forehead: guess the word",
+  "Bomba":"Bomb","Decí una palabra y pasala antes de que explote":"Say a word and pass it before it explodes",
+  "¿Qué número soy?":"What number am I?","Preguntas por voz: da vuelta el celular y acertá en 30 segundos":"Voice questions: flip the phone and get it right in 30 seconds",
+  "Rueda de Letras":"Letter Wheel","Completá el crucigrama uniendo letras":"Complete the crossword by joining letters",
+  "Duelo de Conocimiento":"Knowledge Duel","Banderas, matemática, famosos y fútbol · Contra BOT u online con micrófono":"Flags, maths, celebrities and soccer · Against a BOT or online with microphone",
+  "🔥 Más populares":"🔥 Most popular","Los que más se juegan":"The most played","⚔️ Desafiá a un amigo":"⚔️ Challenge a friend","1 vs 1, cada uno en su celular":"1 vs 1, each on their own phone",
+  "🤝 Colaborativos":"🤝 Co-op","Jueguen juntos en el mismo tablero":"Play together on the same board","🏆 Desafíos":"🏆 Challenges","Superá tus récords":"Beat your records",
+  "🎉 Juegos de previa":"🎉 Party games","Para jugar en grupo con un solo celular":"To play in a group with a single phone","Todos":"All","🤝 En equipo":"🤝 Team","⚔️ Vs amigo":"⚔️ Vs friend","🎉 Previa":"🎉 Party",
+  "❤️ Mis favoritos":"❤️ My favorites","Tocá el corazón de un juego para tenerlo acá":"Tap a game's heart to keep it here","Palabra Secreta":"Secret Word","Ahorcado Rioplatense":"Hangman","Tutti Frutti":"Tutti Frutti"
+  });
   /* Frases que empiezan igual y siguen con un dato. */
   const PREFIJOS=[
     [/^Ronda (\d+) de (\d+)/,"Round $1 of $2"],[/^Hace (\d+) min/,"$1 min ago"],[/^hace (\d+) min/,"$1 min ago"],[/^hace (\d+) h/,"$1 h ago"],[/^hace (\d+) días/,"$1 days ago"],
@@ -292,6 +343,10 @@
     for(const [n,v] of ORIG){if(n.isConnected&&PUESTO.get(n)===n.nodeValue)n.nodeValue=v;}ORIG.clear();
     for(const [el,m] of ORIG_AT){for(const a of ["placeholder","title","aria-label"])if(a in m&&el.getAttribute(a)===m["_"+a])el.setAttribute(a,m[a]);if("value" in m&&el.value===m._value)el.value=m.value;}ORIG_AT.clear();
     if(tarjetaEn&&tarjetaEn.isConnected&&imgBienvenida)tarjetaEn.replaceWith(imgBienvenida);tarjetaEn=null;}
+  /* Ayudas para textos armados en el código (07/12/2026): gyaT("español","English") elige según el idioma activo en ese momento. */
+  window.gyaEn=function(){return window.GYA_IDIOMA==="en";};
+  window.gyaT=function(es,en){return window.GYA_IDIOMA==="en"?en:es;};
+  window.gyaTexto=function(es){return window.GYA_IDIOMA==="en"&&EN[es]?EN[es]:es;};
   window.gyaCambiarIdioma=function(nuevo){nuevo=nuevo==="en"?"en":"es";try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
     if(nuevo===idioma)return;idioma=nuevo;window.GYA_IDIOMA=nuevo;if(nuevo==="en")activar();else desactivar();
     try{document.dispatchEvent(new CustomEvent("gya-idioma",{detail:nuevo}));}catch(e){}};

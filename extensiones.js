@@ -435,7 +435,7 @@ const Extensiones=(()=>{
     if(!b.disabled){
       const es=favs.includes(ext.id),cor=document.createElement("span");
       cor.className="ext-fav"+(es?" on":"");cor.setAttribute("role","button");cor.tabIndex=0;cor.textContent=es?"❤️":"🤍";
-      cor.setAttribute("aria-label",(es?"Sacar de favoritos: ":"Agregar a favoritos: ")+ext.nombre);cor.setAttribute("aria-pressed",String(es));
+      cor.setAttribute("aria-label",(es?gyaT("Sacar de favoritos: ","Remove from favorites: "):gyaT("Agregar a favoritos: ","Add to favorites: "))+(typeof gyaT==="function"&&window.GYA_IDIOMA==="en"&&window.gyaTexto?window.gyaTexto(ext.nombre):ext.nombre));cor.setAttribute("aria-pressed",String(es));
       const tocar=ev=>{ev.preventDefault();ev.stopPropagation();alternarFavorito(ext.id,b);};
       cor.addEventListener("click",tocar);cor.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" ")tocar(ev);});
       b.appendChild(cor);
