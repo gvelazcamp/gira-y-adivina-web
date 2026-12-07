@@ -79,13 +79,13 @@ const AhorcadoRioplatense=(()=>{
   }
   function posicionarRueda(){
     const wrap=$("#ahRuedaWrap");if(!wrap)return;
-    const N=RUEDA.length,R=wrap.clientWidth*.31;
+    const N=RUEDA.length,R=wrap.clientWidth*(wrap.clientWidth>200?.335:.31);
     etiquetas.forEach((d,i)=>{const a=i*360/N+180/N;d.style.transform=`translate(-50%,-50%) rotate(${a}deg) translateY(${-R}px) rotate(${-a}deg) rotate(${-W}deg)`});
     $("#ahRueda").style.transform=`rotate(${W}deg)`;
   }
   function construirRueda(){
     const N=RUEDA.length,rueda=$("#ahRueda");
-    rueda.style.background="conic-gradient("+RUEDA.map((c,i)=>`${c.color} ${i*360/N}deg ${(i+1)*360/N}deg`).join(",")+")";
+    rueda.style.setProperty("--seg",360/N+"deg");rueda.style.background="conic-gradient("+RUEDA.map((c,i)=>`${c.color} ${i*360/N}deg ${(i+1)*360/N}deg`).join(",")+")";
     rueda.replaceChildren();etiquetas=[];
     RUEDA.forEach(c=>{const d=document.createElement("div");d.className="ah-cat";d.innerHTML=icoTema(c)+c.nombre;rueda.appendChild(d);etiquetas.push(d);});
     posicionarRueda();
