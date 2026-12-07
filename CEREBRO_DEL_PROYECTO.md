@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — En inglés NO se habilitan 100 Rioplatenses ni Silabario** (Gonzalo: sus contenidos son locales/de sílabas en español; todavía sin versión en inglés). `extensionVisible()` los oculta si `GYA_IDIOMA==="en"` (lobby, favoritos, «Jugar online»). En español siguen igual. Para habilitarlos en inglés: crear sus versiones en inglés y sacar el id de esa lista. sw v1005.
 - **07/12/2026 — Ruleta del Ahorcado ordenada**: separadores blancos entre categorías (`.ah-rueda:after` con `--seg`), etiquetas más grandes con el ícono arriba y centradas en su gajo (radio .335 en la ruleta grande), borde dorado al frenar. ahorcado v26, sw v1004.
 - **07/12/2026 — Ahorcado vertical: ruleta grande y categoría como título.** En portrait, al empezar cada palabra gira la ruleta GRANDE (84 % del ancho) sola; al frenar queda resaltada 1 s y desaparece; la categoría queda como título arriba del ahorcado («💬 Slang · 4 letters») y el ahorcado se ve más grande. Clases `ah-girando` / `ah-parada` / `ah-jugando` en la raíz del juego y `#ahCatTitulo`; el CSS nuevo va al final de extensiones.css solo para `(orientation:portrait)`; el horizontal no cambia. Funciona en español e inglés. ahorcado v25, extensiones.css v+1, sw v1003.
 - **07/12/2026 — Fichas ⚡ en inglés**: el contador («+1 in 29:56», «⚡ 0 · back in»), el cartel «You're out of tokens!» (recargar, pase, probar otro, esperar) usan gyaT. Se vio en la captura de la ruleta del Ahorcado EN. sw v1002.
