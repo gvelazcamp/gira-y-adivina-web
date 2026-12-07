@@ -244,7 +244,7 @@ const Duelo=(()=>{
   }
   /* Carrera contra el bot para juegos sin duelo propio (Girá y encajá, Palabras Cruzadas, Puzzle). */
   function carreraBot(nombreJuego,idJuego,onListo,onCancelar){
-    nombreActual=nombreJuego;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;juego=idJuego;activo=false;rival=null;finalRival=null;ligaReal=ligaPendiente?.game===idJuego?ligaPendiente:null;ligaPendiente=null;cbFinal=null;cbProgreso=null;botParar();
+    nombreActual=nombreJuego;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;juego=idJuego;activo=false;rival=null;finalRival=null;ligaReal=null;ligaPendiente=null;cbFinal=null;cbProgreso=null;botParar();
     lobbyBot(idJuego,onListo,onCancelar);
   }
   function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.tasa={};bot.n=0;bot.t0=Date.now();bot.tMio=0;bot.prox=Date.now()+azarEntre(20000,32000);bot.factor=azarEntre(1,1.16);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2300);}
@@ -329,7 +329,7 @@ const Duelo=(()=>{
   let nombreActual="";
   function mostrarLobby(nombreJuego,idJuego,{onListo,onCancelar,detalle,sub,frase,titulo=gyaT("Jugar con un amigo","Play with a friend")}){
     nombreActual=nombreJuego;onListoJuego=onListo||null;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;
-    juego=idJuego;activo=false;rival=null;finalRival=null;
+    juego=idJuego;activo=false;rival=null;finalRival=null;ligaReal=ligaPendiente?.game===idJuego?ligaPendiente:null;ligaPendiente=null;
     if(!ligaReal&&botPedido&&Date.now()-botPedido<8000&&BOT_JUEGOS.includes(idJuego)){botPedido=0;lobbyBot(idJuego,onListo,onCancelar);return;}
     botPedido=0;botParar();
     const entradaDirecta=idJuego==="palabra"||idJuego==="palabra-colaborativa"||idJuego==="linea"||/-colab$/.test(idJuego);
