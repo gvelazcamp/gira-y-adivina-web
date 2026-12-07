@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script src="gya-ads-live.js?v=8"></script>
+<script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
 <meta name="gya-web-release" content="07/12/2026 · Inglés: popups de ganador y resultados (sw v1008)">
 <meta name="gya-web-change" content="Los carteles de ganador y resultado de las partidas ahora también salen en inglés">
@@ -3324,7 +3324,9 @@ function recursosInfinitosGonzalo(){try{return esGonzalo();}catch(e){return fals
 function puedePagarMonedas(precio){return recursosInfinitosGonzalo()||meta.monedas>=precio;}
 function gastarMonedas(precio){if(!recursosInfinitosGonzalo())meta.monedas-=precio;guardarMeta();refrescarMonedas();}
 const vidasInfinitasActivas=()=>recursosInfinitosGonzalo()||meta.vidasInfinitasHasta>Date.now();
-const tieneVidas=()=>vidasInfinitasActivas()||meta.vidas>0;
+const vidasPremioLiga=()=>Math.max(0,Number(window.GyaLigaRewards?.available())||0);
+const vidasDisponibles=()=>meta.vidas+vidasPremioLiga();
+const tieneVidas=()=>vidasInfinitasActivas()||vidasDisponibles()>0;
 function textoVidasInfinitas(){
   if(recursosInfinitosGonzalo())return"tester Gonzalo";
   if(!vidasInfinitasActivas())return"";
@@ -3339,7 +3341,7 @@ function regenerarVidas(){
   if(meta.vidas>=VIDAS_MAX){meta.proxima=0;cambio=true;}
   if(cambio)guardarMeta();
 }
-function gastarVida(){regenerarVidas();if(vidasInfinitasActivas())return true;if(meta.vidas<=0)return false;
+function gastarVida(){regenerarVidas();if(vidasInfinitasActivas())return true;if(meta.vidas<=0)return window.GyaLigaRewards?.spend()===true;
   meta.vidas--;if(!meta.proxima)meta.proxima=Date.now()+VIDA_MS;guardarMeta();return true;}
 function recuperarVida(){meta.vidas=Math.min(VIDAS_MAX,meta.vidas+1);
   if(meta.vidas>=VIDAS_MAX)meta.proxima=0;guardarMeta();}
@@ -3556,11 +3558,11 @@ $("bienvenidaCerrar").onclick=bienvenidaContinuarSinTutorial;
 $("bienvenidaCerrarX").onclick=()=>$("bienvenidaCerrar").click();
 function mundoActualizarHud(){
   regenerarVidas();
-  const vidasTxt=vidasInfinitasActivas()?"❤️ ∞":"❤️ "+meta.vidas;
+  const vidasTxt=vidasInfinitasActivas()?"❤️ ∞":"❤️ "+meta.vidas+(vidasPremioLiga()?" + "+vidasPremioLiga()+" ⚡":"");
   if($("mhVidas"))$("mhVidas").textContent=vidasTxt;
   if($("mhMonedas"))$("mhMonedas").textContent="🪙 "+meta.monedas+" monedas";
   if($("jgMonedas"))$("jgMonedas").textContent="🪙 "+meta.monedas+" monedas";
-  if($("setupVidas")){$("setupVidas").innerHTML=vidasInfinitasActivas()?"❤️ <b>∞</b>":"❤️ <b>"+meta.vidas+"</b>";$("setupVidas").title=vidasInfinitasActivas()?"Vidas infinitas · "+textoVidasInfinitas():"";}
+  if($("setupVidas")){$("setupVidas").innerHTML=vidasInfinitasActivas()?"❤️ <b>∞</b>":"❤️ <b>"+meta.vidas+"</b>"+(vidasPremioLiga()?" + <b>"+vidasPremioLiga()+" ⚡</b>":"");$("setupVidas").title=vidasInfinitasActivas()?"Vidas infinitas · "+textoVidasInfinitas():vidasPremioLiga()?"Saldo de premio compartido con extensiones":"";}
   if($("setupMonedas"))$("setupMonedas").innerHTML="🪙 <b>"+meta.monedas+"</b><i class=\"txt-monedas\"> monedas</i>";
   if($("setupRacha"))$("setupRacha").innerHTML="🔥 <b>"+meta.diaRacha+"</b>";
   if($("bTorneosBadge")){
@@ -5919,6 +5921,7 @@ async function usrCargarLista(){
       return Math.max(Number(u&&u.t)||0,f.actualizado_en?new Date(f.actualizado_en).getTime()||0:0);};
     (data||[]).sort((a,b)=>cuando(b)-cuando(a));}
   let delAnuncio=0,deAR=0,deUY=0;
+  try{await window.GyaLigaRewards?.getDirectory();}catch(_){}
   (data||[]).forEach(f=>{
     let estado=f.estado_juego;if(typeof estado==="string"){try{estado=JSON.parse(estado);}catch(e){estado=null;}}
     /* Vino del anuncio de Doña Rosa: su respaldo trae el recorrido (gya_rosa_pasos) aunque se haya registrado por cualquier lado. */
@@ -5933,7 +5936,7 @@ async function usrCargarLista(){
     const d=document.createElement("div");
     d.className="rk-fila";
     d.innerHTML=(f.avatar?'<span class="rk-avatar-wrap"><img class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">'+(online?'<span class="rk-online-dot"></span>':'')+'</span>':'')+
-      '<div class="rk-info"><b>'+rkEsc(f.apodo)+(soyYo?" (vos)":"")+'</b>'+
+      '<div class="rk-info"><b>'+rkEsc(f.apodo)+(soyYo?" (vos)":"")+'</b>'+(window.GyaLigaRewards?.aliasBadges(f.apodo)||"")+
       '<span class="rk-ciudad">'+rkEsc(avance.texto)+'</span>'+
       '<span>🗺️ '+avance.ganadas+'/'+avance.total+' · 🏆 racha '+f.mejor_racha+' · 🏅 '+f.logros+'</span>'+
       (ultimo?'<span class="rk-ultimo">🎮 Último juego: '+rkEsc(ultimo.n)+(ultimo.t?' · '+haceCuanto(ultimo.t):'')+'</span>':'')+
@@ -8045,7 +8048,7 @@ function dzProgresoTxt(){
 }
 function dzActualizarHud(){
   regenerarVidas();
-  $("dzVidas").textContent=vidasInfinitasActivas()?"❤️ ∞":"❤️ "+meta.vidas;
+  $("dzVidas").textContent=vidasInfinitasActivas()?"❤️ ∞":"❤️ "+meta.vidas+(vidasPremioLiga()?" + "+vidasPremioLiga()+" ⚡":"");
   $("dzMonedasNum").textContent="🪙 "+meta.monedas;
   $("dzProxima").textContent=textoProxima();
   const jug=$("dzJugador");
@@ -12791,7 +12794,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="gira-encaja.css?v=7">
 <script src="gira-encaja-preguntas.js?v=1"></script>
 <script src="gira-encaja.js?v=16"></script>
-<script src="extensiones.js?v=159"></script>
+<script src="extensiones.js?v=160"></script>
 <script src="sala-tv.js?v=3"></script>
 <link rel="stylesheet" href="tele.css?v=63">
 <link rel="stylesheet" href="numero-voz.css?v=4">
@@ -13033,7 +13036,7 @@ el("mensajesActualizar").onclick=()=>cargar();
 el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
-<script src="liga-competitiva.js?v=11"></script>
+<script src="liga-competitiva.js?v=12"></script>
 </body>
 </html>
 
