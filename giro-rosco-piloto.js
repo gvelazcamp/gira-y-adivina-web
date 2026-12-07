@@ -442,8 +442,8 @@
       tipo:"inicio",
       titulo:"¡Bienvenidos al Rosco!",
       descripcion:"Giro presenta el desafío. Una letra, muchas categorías. Respondé las pistas, usá Pasar cuando lo necesites y completá la vuelta.",
-      locucion:"¡Bienvenidos a Girá y Adiviná Rioplatense! Soy Giro. Hoy jugamos al Rosco. Una letra, muchas categorías. ¿Estás preparado? ¡Arrancamos!",
-      audio:BASE+"voz/giro-rosco-inicio.mp3",
+      locucion:window.GYA_IDIOMA==="en"?"Welcome to Girá y Adiviná! I’m Giro. Today we’re playing the Rosco. One letter, many categories. Are you ready? Let’s get started!":"¡Bienvenidos a Girá y Adiviná Rioplatense! Soy Giro. Hoy jugamos al Rosco. Una letra, muchas categorías. ¿Estás preparado? ¡Arrancamos!",
+      audio:BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+"giro-rosco-inicio.mp3",
       imagen:"saludo"
     });
   }

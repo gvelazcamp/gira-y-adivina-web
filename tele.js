@@ -504,9 +504,10 @@
         giroListo().then(()=>{
           if(!sigue())return;
           const t=GIRO_INTROS[id];
-          const introEn=window.GYA_IDIOMA==="en"&&id==="tutti";
-          const vozIntro=introEn?GIRO_B+"voz/en/tele/giro-intro-tutti.mp3":GIRO_B+"voz/tele/giro-intro-"+(id==="memoria"?"memoria-guardian":id)+".mp3";
-          const intro=introEn?{...t,titulo:"Welcome to Tutti Frutti!",descripcion:"A letter appears and everyone fills in the categories.",locucion:"Welcome to Tutti Frutti! A letter appears, and each player fills in the categories on their phone. The first one to finish shouts, Stop! Are you ready?"}:t;
+          const introsEn={tutti:{titulo:"Welcome to Tutti Frutti!",descripcion:"A letter appears and everyone fills in the categories.",locucion:"Welcome to Tutti Frutti! A letter appears, and each player fills in the categories on their phone. The first one to finish shouts, Stop! Are you ready?"},silabario:{titulo:"Welcome to Syllables!",descripcion:"Read the clue and build the word from syllables on your phone.",locucion:"Welcome to Syllables! A clue and some mixed-up syllables appear on the TV. Everyone builds the word on their phone. The fastest player earns more points!"}};
+          const introEn=window.GYA_IDIOMA==="en"&&introsEn[id];
+          const vozIntro=GIRO_B+(introEn?"voz/en/tele/":"voz/tele/")+"giro-intro-"+(id==="memoria"?"memoria-guardian":id)+".mp3";
+          const intro=introEn?{...t,...introsEn[id]}:t;
           if(!G.presentarJuego({...intro,rotulo:"GIRÁ Y ADIVINÁ · "+j.nombre.toUpperCase(),audio:vozIntro,despues:()=>{if(sigue())despues();}})){despues();return;}
           /* Si nadie toca «Siguiente», Giro termina de presentar y arranca solo. */
           let prev="",acc=0;timerJuego=setInterval(()=>{if(!sigue()){clearInterval(timerJuego);return;}const e=G.etapa();if(e!==prev){prev=e;acc=0;}else acc+=500;if(e==="giro"&&acc>16000){acc=-1e9;G.avanzar();}},500);
@@ -2221,7 +2222,7 @@
     if(window.GiroRoscoPiloto){cb(true);return;}
     if(!document.querySelector('link[data-giro-rosco]')){const l=document.createElement("link");l.rel="stylesheet";l.href="giro-rosco-piloto.css?v=23";l.dataset.giroRosco="1";document.head.appendChild(l);}
     let sc=document.querySelector('script[data-giro-rosco]');
-    if(!sc){sc=document.createElement("script");sc.src="giro-rosco-piloto.js?v=41";sc.async=true;sc.dataset.giroRosco="1";document.head.appendChild(sc);}
+    if(!sc){sc=document.createElement("script");sc.src="giro-rosco-piloto.js?v=42";sc.async=true;sc.dataset.giroRosco="1";document.head.appendChild(sc);}
     let listo=false;const fin=ok=>{if(listo)return;listo=true;cb(ok&&!!window.GiroRoscoPiloto);};
     sc.addEventListener("load",()=>fin(true),{once:true});sc.addEventListener("error",()=>fin(false),{once:true});setTimeout(()=>fin(!!window.GiroRoscoPiloto),8000);
   }
