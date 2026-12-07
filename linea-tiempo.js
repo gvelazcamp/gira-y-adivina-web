@@ -4,7 +4,7 @@
 (function(){
   const KEY="gya_linea_tiempo_record",KEY_NIVEL="gya_linea_tiempo_nivel",MAX_NIVEL=5,CARTAS_DUELO=7;
   let raiz=null,estado=null,tema="mezcla",arrastre=null,reloj=null,equipo=null;
-  const D=()=>window.LINEA_TIEMPO_DATOS.temas;
+  const D=()=>((window.GYA_IDIOMA==='en'&&window.LINEA_TIEMPO_DATOS_EN)||window.LINEA_TIEMPO_DATOS).temas;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const leerNum=k=>{try{return Number(localStorage.getItem(k))||0;}catch(e){return 0;}};

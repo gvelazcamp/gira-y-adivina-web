@@ -60,7 +60,7 @@ const MemoriaEnGiro=(()=>{
     raiz.querySelector("#mgPuntos").textContent=puntos;
     raiz.querySelector("#mgTiempo").textContent=Math.max(0,Math.ceil(tiempoMs/1000));
     raiz.querySelector("#mgTiempoBarra").style.width=Math.max(0,tiempoMs/(config.segundos*1000)*100)+"%";
-    ponerHtml(raiz.querySelector("#mgFallas"),"Fallos: "+fallos+" · "+ico("giro")+girosRestantes+" giros con pista"+(racha>1?" · "+ico("racha")+racha+" pares seguidos":""));
+    ponerHtml(raiz.querySelector("#mgFallas"),gyaT("Fallos: ","Mistakes: ")+fallos+" · "+ico("giro")+girosRestantes+gyaT(" giros con pista"," hint spins")+(racha>1?" · "+ico("racha")+racha+gyaT(" pares seguidos"," pairs in a row"):""));
     const giroTexto=raiz.querySelector("#mgGiroTexto");
     if(fase==="vista")ponerHtml(giroTexto,ico("ojo")+"Memorizá: las cartas se tapan en "+Math.max(1,Math.ceil(vistaMs/1000))+" s");
     else if(fase==="giro")ponerHtml(giroTexto,ico("giro")+"¡Giran solo las cartas pendientes!");
@@ -138,12 +138,12 @@ const MemoriaEnGiro=(()=>{
       pintarCartas();
       if(duelo){Duelo.enviarFinal({valor:puntos});Duelo.mostrarResultado({valor:puntos},{etiqueta:"puntos · encontró todos los pares",onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});return;}
       nivel++;
-      panel("¡Todos los pares!","+"+bonus+" puntos por el tiempo que sobró. Total: "+puntos+" · mejor marca: "+datos.mejor+". Las cartas que encontraste quedaron a salvo en los giros.","Siguiente nivel",comenzar,null,"pares");
+      panel(gyaT("¡Todos los pares!","All pairs found!"),"+"+bonus+gyaT(" puntos por el tiempo que sobró. Total: "," points for time left. Total: ")+puntos+gyaT(" · mejor marca: "," · best: ")+datos.mejor+gyaT(". Las cartas que encontraste quedaron a salvo en los giros.",". Your matched cards stayed safe during spins."),gyaT("Siguiente nivel","Next level"),comenzar,null,"pares");
     }else{
       puntos=0;racha=0;if(typeof vibrar==="function")vibrar(85);
       pintarCartas();
       if(duelo){Duelo.enviarFinal({valor:puntos});Duelo.mostrarResultado({valor:puntos},{etiqueta:"puntos · "+pares+" de "+config.pares+" pares",onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});return;}
-      panel("Se terminó el tiempo","Encontraste "+pares+" de "+config.pares+" pares. Se cortó la racha"+(puntosPrevios?" y perdiste "+puntosPrevios+" puntos de esta partida":"")+". Mejor marca: "+datos.mejor+".","Otra ronda del nivel "+nivel,comenzar,null,"tiempo");
+      panel(gyaT("Se terminó el tiempo","Time’s up"),gyaT("Encontraste ","You found ")+pares+gyaT(" de "," of ")+config.pares+gyaT(" pares. Se cortó la racha"," pairs. Your streak ended")+(puntosPrevios?gyaT(" y perdiste "," and you lost ")+puntosPrevios+gyaT(" puntos de esta partida"," points from this match"):"")+gyaT(". Mejor marca: ",". Best: ")+datos.mejor+".",gyaT("Otra ronda del nivel ","Another round at level ")+nivel,comenzar,null,"tiempo");
     }
     if(window.CompartirResultado){const nv=gano?nivel-1:nivel,vistos=new Map();cartas.forEach(c=>{if(!vistos.has(c.par))vistos.set(c.par,c);});raiz.querySelector("#mgPanel .mg-panel")?.appendChild(CompartirResultado.boton(()=>({juego:"Memoria en Giro",logo:ARTE("logo"),archivo:"memoria-en-giro",
       titulo:gano?"¡TODOS LOS PARES!":pares+" DE "+config.pares+" PARES",sub:"Nivel "+nv+" · "+(gano?puntos+" puntos":"se terminó el tiempo"),
@@ -160,7 +160,7 @@ const MemoriaEnGiro=(()=>{
       cartas[primera].encontrada=true;cartas[segunda].encontrada=true;
       pares++;racha++;const premio=60+racha*15;puntos+=premio;
       primera=null;segunda=null;sonarPar();
-      avisar("¡Par encontrado! +"+premio+" puntos"+(racha>1?" · racha de "+racha:""));
+      avisar(gyaT("¡Par encontrado! +","Pair found! +")+premio+gyaT(" puntos"," points")+(racha>1?gyaT(" · racha de "," · streak of ")+racha:""));
       if(duelo)Duelo.enviarProgreso({pares,total:config.pares});
       if(pares===config.pares){terminar(true);return;}
       pintarCartas();
@@ -183,7 +183,7 @@ const MemoriaEnGiro=(()=>{
     if(nuevas.length>1&&nuevas.every((c,i)=>c.id===anteriores[i].id))nuevas.push(nuevas.shift());
     indices.forEach((i,j)=>{cartas[i]=nuevas[j];});
     giroMs=config.giro*1000;recuerdoMs=config.vistaGiro*1000;fase="recuerdo";
-    avisar("Mirá de nuevo dónde quedaron las cartas pendientes. Te quedan "+girosRestantes+" giros con pista.");
+    avisar(gyaT("Mirá de nuevo dónde quedaron las cartas pendientes. Te quedan ","Memorize the new positions of unmatched cards. You have ")+girosRestantes+gyaT(" giros con pista."," hint spins left."));
     dibujarTablero();
   }
   function tic(){
