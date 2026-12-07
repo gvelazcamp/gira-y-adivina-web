@@ -8731,6 +8731,7 @@ function finalizarPerfilPiloto(){
  renderPaisesPiloto();mostrarToast("✅",pilotoIdioma()==="en"?"Preview finished. Your profile was not changed.":"Prueba terminada. No se modificó tu perfil.");
 }
 function mostrarMapasPiloto(){
+ $("perfilVitrina").hidden=true;
  $("perfilPasoNombre").style.display="none";$("perfilPasoAvatar").style.display="none";
  $("perfilTitulo").textContent=pilotoIdioma()==="en"?"CHOOSE A COUNTRY TO EXPLORE":"ELEGÍ EL PAÍS QUE QUERÉS RECORRER";
  const host=$("perfilMapaPiloto");host.hidden=false;host.replaceChildren();
@@ -8786,6 +8787,7 @@ function abrirPerfil(callback,obligatorio=false){
 function previsualizarPerfilVacio(){
   previsualizandoPerfil=true;perfilCallback=null;perfilObligatorio=true;perfilEdicionDirecta=false;
   $("perfilPaisesPiloto").replaceChildren();$("perfilMapaPiloto").hidden=true;
+  $("perfilVitrina").hidden=false;
   $("perfilNombre").value="";$("perfilCiudad").value="";avatarElegido=null;paisElegido=null;
   $("setup").style.display="none";$("mundo").style.display="none";$("pantDurazno").style.display="none";
   $("pantPerfil").style.display="block";
