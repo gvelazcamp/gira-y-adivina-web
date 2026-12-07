@@ -510,6 +510,47 @@ const Extensiones=(()=>{
   return{abrirLobby,abrirJuego,cerrar,prepararDueloTV};
 })();
 window.Extensiones=Extensiones;
+/* «Probá otro» (07/12/2026, Gonzalo): después de 2 partidas terminadas del mismo juego, se sugiere uno parecido
+   («¿Te gusta Palabra Secreta? Probá Tutti Frutti»). Una vez por juego por día y como mucho 2 por día.
+   Se engancha al aviso de fin de partida que ya mandan todos los juegos (GYAAds.complete). */
+(function(){
+  const PARECIDO={"palabra-secreta":"tutti-frutti","tutti-frutti":"palabra-secreta","rosco-rioplatense":"silabario-rioplatense","silabario-rioplatense":"rosco-rioplatense",
+    "ahorcado-rioplatense":"palabra-secreta","sopa-fugaz":"palabras-cruzadas","palabras-cruzadas":"sopa-fugaz","rueda-de-letras":"ahorcado-rioplatense",
+    "cien-rioplatenses":"ahora-caigo","ahora-caigo":"cien-rioplatenses","memoria-en-giro":"sopa-fugaz","linea-tiempo":"cien-rioplatenses",
+    "quien-soy":"mimica","mimica":"quien-soy","canta-la-cancion":"mimica","impostor":"bomba","bomba":"impostor","que-numero-soy":"quien-soy",
+    "duelo-extensiones":"tutti-frutti","truco-uruguayo":"palabra-secreta"};
+  const FRASE={"tutti-frutti":"letra al azar y ¡BASTA!","palabra-secreta":"adiviná la palabra con pocos intentos","silabario-rioplatense":"armá palabras con sílabas","rosco-rioplatense":"de la A a la Z contra el reloj",
+    "palabras-cruzadas":"completá el crucigrama","sopa-fugaz":"encontrá las palabras escondidas","ahorcado-rioplatense":"salvá al muñeco letra por letra","ahora-caigo":"preguntas a toda velocidad",
+    "cien-rioplatenses":"adiviná lo que dijo la gente","mimica":"actuá sin hablar","quien-soy":"adiviná quién sos","bomba":"pasala antes de que explote","impostor":"descubrí quién miente"};
+  const hoy=()=>new Date().toISOString().slice(0,10);
+  const leer=()=>{try{const d=JSON.parse(localStorage.getItem("gya_proba_otro")||"{}");return d.dia===hoy()?d:{dia:hoy(),hechos:[]};}catch(e){return{dia:hoy(),hechos:[]};}};
+  const cuenta={};
+  function sugerir(origen){
+    const dest=PARECIDO[origen];if(!dest)return;
+    const ext=(window.EXTENSIONES||[]).find(x=>x.id===dest&&x.estado==="disponible");const de=(window.EXTENSIONES||[]).find(x=>x.id===origen);
+    if(!ext||!de||(ext.soloGonzalo&&!(typeof esGonzalo==="function"&&esGonzalo())))return;
+    const d=leer();if(d.hechos.includes(origen)||d.hechos.length>=2)return;d.hechos.push(origen);try{localStorage.setItem("gya_proba_otro",JSON.stringify(d));}catch(e){}
+    /* Espera a que no haya otro cartel abierto (máx. 30 s) para no encimarse. */
+    let intentos=0;const libre=()=>!document.querySelector(".capa.ver,dialog[open],#popTeleNov,#popGuardar,#popProbaOtro,#rosaCapa");
+    const probar=()=>{if(!libre()){if(++intentos<15)setTimeout(probar,2000);return;}mostrarPO();};setTimeout(probar,2200);
+    function mostrarPO(){const sh=document.getElementById("extShell");if(!sh||sh.hidden)return;
+      const c=document.createElement("div");c.id="popProbaOtro";
+      c.innerHTML='<div style="position:fixed;inset:0;z-index:99998;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:16px 14px calc(16px + env(safe-area-inset-bottom))"><div style="width:min(380px,100%);background:linear-gradient(#2a1745,#160B24);border:2px solid #F5B301;border-radius:22px;padding:16px;color:#fff;text-align:center;box-shadow:0 10px 30px #000a;animation:poIn .25s ease-out">'
+        +'<p style="margin:0 0 8px;color:#E4D8EB;font-size:.95rem">¿Te gusta <b>'+de.nombre+'</b>? 😎</p>'
+        +'<div style="display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:12px"><img src="'+ext.icono+'" alt="" style="width:64px;height:64px;border-radius:16px;background:#fff1;object-fit:contain"><div><b style="font-size:1.25rem;color:#F5B301">Probá '+ext.nombre+'</b><div style="font-size:.9rem;color:#E4D8EB">'+(FRASE[dest]||ext.descripcion||"")+'</div></div></div>'
+        +'<button type="button" data-si style="display:block;width:100%;border:0;border-radius:14px;padding:12px;font:800 1.05rem inherit;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 4px 0 #8a0f4b">▶ Jugar '+ext.nombre+'</button>'
+        +'<button type="button" data-no style="margin-top:8px;border:0;background:none;color:#cbbfd8;font-size:.95rem;padding:6px">Seguir con '+de.nombre+'</button></div></div><style>@keyframes poIn{from{transform:translateY(30px);opacity:0}}</style>';
+      document.body.appendChild(c);
+      c.querySelector("[data-no]").onclick=()=>c.remove();
+      c.querySelector("[data-si]").onclick=()=>{c.remove();try{window.Extensiones.abrirJuego(dest);}catch(e){}};
+    }
+  }
+  function enganchar(){const o=window.GYAAds;if(!o||o.__probaOtro)return false;
+    window.GYAAds=Object.freeze({...o,__probaOtro:true,complete:(g,k)=>{try{if(g){cuenta[g]=(cuenta[g]||0)+1;if(cuenta[g]===2)sugerir(g);}}catch(e){}return o.complete(g,k);}});return true;}
+  /* En el navegador no hay anuncios (solo en la app de Play): se deja un aviso vacío para poder contar las partidas. */
+  if(!window.GYAAds&&!window.GYAAdsNativeProvider)window.GYAAds=Object.freeze({complete:()=>false,ready:()=>false,reward:()=>Promise.resolve(false)});
+  if(!enganchar()){let n=0;const t=setInterval(()=>{if(enganchar()||++n>60)clearInterval(t);},1000);}
+})();
 const botonExtensiones=document.getElementById("bExtensiones");
 if(botonExtensiones){
   botonExtensiones.hidden=!EXTENSIONES_HABILITADAS;
