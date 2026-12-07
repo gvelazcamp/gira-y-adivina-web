@@ -28,6 +28,7 @@ css.textContent=`
 #gyaLigaDialog .lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0;flex-wrap:wrap}
 #gyaLigaDialog .lg-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 #gyaLigaDialog button{cursor:pointer;border:1px solid #ffffff25;border-radius:11px;padding:9px 12px;color:#fff;background:#ffffff12;font:inherit;font-size:13px;font-weight:700;min-height:40px;white-space:normal}
+#gyaLigaDialog .lg-tabs>button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:9px 2px;font-size:clamp(10px,3vw,13px);letter-spacing:normal}
 #gyaLigaDialog button:disabled{opacity:.45;cursor:default}
 #gyaLigaDialog .lg-primary,#gyaLigaDialog .lg-active{background:#7045bc;border-color:#a47ae4}
 #gyaLigaDialog .lg-opt{display:block;width:100%;text-align:left;margin:7px 0;padding:12px}
