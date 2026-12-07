@@ -320,6 +320,6 @@ const CienRioplatenses=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;preguntasDuelo=null;
   }
-  return{abrir,salir,enviar,mejorPuntaje:()=>cargar().mejor,_final:()=>fin};
+  return{duelo:iniciarDuelo,abrir,salir,enviar,mejorPuntaje:()=>cargar().mejor,_final:()=>fin};
 })();
 window.CienRioplatenses=CienRioplatenses;

@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — Rival bot "online" en 10 juegos**: desde "Jugar online" del inicio, Ahorcado (carrera), 100 Rioplatenses, El Rosco, Frases en Giro, Línea del tiempo, Memoria en Giro, Palabra Secreta, Rueda de Letras, Silabario y Sopa Fugaz arrancan su duelo 1 vs 1 contra un bot: "Buscando rival…", aparece un jugador (NOMBRES_ONLINE/AVATARES), el juego corre como anfitrión y lo que mandaría por MQTT lo contesta el bot (progreso parecido al tuyo, final ganando ~47%; revancha acepta). Todo en duelo-extensiones.js (`Duelo.prepararBot()`, `BOT_JUEGOS`, `lobbyBot`, `botRecibe/botTic/botFinal`); cada juego exporta `duelo` (su iniciarDuelo). Los duelos con amigo por código no cambian. Sin bot todavía: Girá y encajá, Pee vs Poop, Puzzle, Palabras Cruzadas, Truco. sw v981.
 - **07/12/2026 — "Jugar online" sin juegos de previa ni Duelo**: se sacan todos los `grupo:"previa"` (Impostor, Mímica, Bomba, Canta la Canción, ¿Quién soy?, ¿Qué número soy?, Contra Reloj) y Duelo de Conocimiento. Siguen en "Jugá más juegos". sw v980.
 - **07/12/2026 — Contra Reloj fuera de "Jugar online"** (Gonzalo: "obviamente online no"). sw v979.
 - **07/12/2026 — Buscador en "Jugar online"**: campo "🔍 Buscar juego…" arriba de la lista (filtra por nombre, sin importar tildes). sw v978, i18n v9.

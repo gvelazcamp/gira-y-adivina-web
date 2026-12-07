@@ -154,14 +154,14 @@ const Duelo=(()=>{
   function chequearRevancha(){
     if(!(revancha.yo&&revancha.rival)||!onListoJuego)return;
     revancha={yo:false,rival:false};finalRival=null;cbFinal=null;cbRonda=null;cbProgreso=null;repintar=null;
-    cerrarCapa();activo=true;
+    cerrarCapa();activo=true;if(bot)botReiniciar();
     onListoJuego(soyHost,rival);
   }
   let cbChau=null,cbRivalListo=null,cbRonda=null,cbProgreso=null,cbFinal=null,finalRival=null,holaTimer=null,capa=null;
   function codigoNuevo(){return Array.from({length:4},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");}
   function temaOut(){return "gyaduelo/"+juego+"/"+sala+"/"+(soyHost?"host":"guest");}
   function temaIn(){return "gyaduelo/"+juego+"/"+sala+"/"+(soyHost?"guest":"host");}
-  function mandar(msg){try{cliente&&cliente.connected&&cliente.publish(temaOut(),JSON.stringify(msg));}catch(e){}}
+  function mandar(msg){if(bot){botRecibe(msg);return;}try{cliente&&cliente.connected&&cliente.publish(temaOut(),JSON.stringify(msg));}catch(e){}}
   function conectarSala(listo,fallo,asignar){
     if(juego==="palabra-colaborativa"&&window.SalaPalabra)return SalaPalabra.conectar(sala,soyHost,listo,fallo,asignar);
     return MultiBroker.conectar(listo,fallo,asignar);
@@ -211,6 +211,72 @@ const Duelo=(()=>{
     return '<span class="dl-avatar"><img src="assets/avatars/'+(av||"avatar-01")+'.webp" alt="">'+
       (frame?'<img class="dl-marco" src="assets/frames/frame-'+frame+'.png" alt="">':"")+'</span>';
   }
+  /* ===== Rival bot "online" (07/12/2026, Gonzalo: "que sean bot online") =====
+     Desde «Jugar online» del inicio: en vez de la sala con código, se simula que se busca un rival y aparece
+     un jugador (nombre y avatar al azar, como en la Ruleta y el Tutti). El juego no se entera: arranca como
+     anfitrión, y lo que mandaría por internet lo recibe el bot, que contesta con su progreso (parecido al tuyo,
+     a veces un poco mejor, a veces peor) y con su resultado final. Solo juegos de carrera (no los colaborativos). */
+  const BOT_JUEGOS=["rosco","silabario","sopa","rueda","memoria","cien","frases","ahorcado","palabra","linea"];
+  let bot=null,botPedido=0;
+  const azarEntre=(a,b)=>a+Math.random()*(b-a);
+  function rivalBot(){
+    const yo=String((perfil&&perfil.nombre)||"").trim().toLowerCase();
+    let L=[];try{L=(typeof NOMBRES_ONLINE!=="undefined"?NOMBRES_ONLINE:[]).filter(x=>x.n.toLowerCase()!==yo);}catch(e){}
+    if(!L.length)L=[{n:"Fede_UY",g:"m"},{n:"Vale_Punta",g:"f"},{n:"Tomi_ARG",g:"m"},{n:"CamiMdeo",g:"f"}];
+    const c=L[Math.floor(Math.random()*L.length)];
+    let av=[];try{av=c.g==="m"?AVATARES_M:AVATARES_F;}catch(e){}
+    return{nombre:c.n,avatar:av.length?av[Math.floor(Math.random()*av.length)]:null,frame:null};
+  }
+  function lobbyBot(idJuego,onListo,onCancelar){
+    onListoJuego=onListo||null;soyHost=true;sala="BOT";
+    const c=activaCapa();let cancelado=false;
+    c.innerHTML='<div class="dl-tarjeta"><h3>🌐 Jugar online</h3><p class="dl-sub">'+String(nombreActual).replace(/[<>&]/g,"")+' · 1 vs 1</p><div class="buscando-spinner" style="margin:14px auto"></div><p id="dlEstado" class="dl-estado" role="status">Buscando rival…</p><button type="button" id="dlCancelar" class="dl-cerrar">Cancelar</button></div>';
+    c.querySelector("#dlCancelar").onclick=()=>{cancelado=true;cerrarCapa();if(onCancelar)onCancelar();};
+    setTimeout(()=>{if(cancelado||!capa)return;
+      rival=rivalBot();
+      c.querySelector("#dlEstado").innerHTML="✅ ¡Rival encontrado! <b>"+String(rival.nombre).replace(/[<>&]/g,"")+"</b>";
+      try{if(typeof bip==="function")bip(784,.12);}catch(e){}
+      setTimeout(()=>{if(cancelado||!capa)return;cerrarCapa();
+        bot={juego:idJuego,factor:azarEntre(.82,1.12),mio:null,prog:{},n:0,timer:null};botReiniciar();
+        if(onListo)onListo(true,rival);},1100);
+    },1600+Math.random()*1800);
+  }
+  function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.n=0;bot.factor=azarEntre(.82,1.12);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2600);}
+  function botParar(){if(bot){clearInterval(bot.timer);bot=null;}}
+  function botRecibe(msg){
+    if(!bot||!msg)return;
+    if(msg.tipo==="progreso"){const d=msg.datos;if(!d||typeof d!=="object"||d.tipo)return;bot.mio=d;}
+    else if(msg.tipo==="final"&&!bot.finalMandado){bot.finalMandado=true;const mio=msg.datos||{};
+      setTimeout(()=>{if(!bot)return;finalRival=botFinal(mio);if(cbFinal)cbFinal(finalRival);else if(repintar)repintar();},1200+Math.random()*2800);}
+    else if(msg.tipo==="revancha"){setTimeout(()=>{if(!bot)return;revancha.rival=true;rivalSeFue=false;if(repintar)repintar();chequearRevancha();},1200+Math.random()*1500);}
+    else if(msg.tipo==="chau"){botParar();}
+  }
+  const CONTADORES=["aciertos","hechas","halladas","pares"];
+  function botTic(){
+    if(!bot)return;ultimoRival=Date.now();pintarConexion();
+    if(!bot.mio||bot.finalMandado||finalRival||!cbProgreso)return;
+    const m=bot.mio,out={};let cambio=false;
+    if(bot.juego==="palabra"){
+      if(Math.random()<.32&&bot.n<6){bot.n++;cambio=true;}
+      if(cambio)cbProgreso({n:bot.n,gano:false,filas:[]});return;
+    }
+    for(const k in m){const v=m[k];
+      if(k==="total"||k==="s"||typeof v!=="number"){out[k]=v;continue;}
+      const meta=Math.max(0,v*bot.factor),act=bot.prog[k]||0;let nv=act;
+      if(meta>act&&Math.random()<.75)nv=act+Math.max(1,Math.round((meta-act)*azarEntre(.35,.85)));
+      if(CONTADORES.includes(k)&&typeof m.total==="number")nv=Math.min(nv,m.total);
+      if(nv!==act)cambio=true;bot.prog[k]=nv;out[k]=nv;}
+    if(cambio)cbProgreso(out);
+  }
+  function botFinal(mio){
+    const base=Math.max(0,Number(mio.valor)||0),gana=Math.random()<.47;
+    const tope=bot&&bot.mio&&typeof bot.mio.total==="number"&&["rosco","silabario"].includes(bot.juego)?bot.mio.total:Infinity;
+    let v;
+    if(bot&&bot.juego==="palabra"){v=gana?Math.min(6,base+1+Math.floor(Math.random()*2)):Math.max(0,base-1-Math.floor(Math.random()*2));return{valor:v,n:v>0?7-v:6,filas:[]};}
+    const paso=Math.max(1,Math.round(base*azarEntre(.05,.25)));
+    v=gana?base+paso:Math.max(0,base-paso);
+    return{valor:Math.min(v,tope)};
+  }
   function recibir(t,pl){
     if(t!==temaIn())return;
     let m;try{m=JSON.parse(pl.toString());}catch(e){return;}
@@ -231,6 +297,7 @@ const Duelo=(()=>{
     else if(m.tipo==="final"){finalRival=m.datos;if(cbFinal)cbFinal(m.datos);}
   }
   function cerrarCliente(){
+    botParar();
     clearInterval(latidoTimer);latidoTimer=null;
     if(holaTimer){clearInterval(holaTimer);holaTimer=null;}
     if(cliente){try{cliente.end(true);}catch(e){}cliente=null;}
@@ -246,6 +313,8 @@ const Duelo=(()=>{
   function mostrarLobby(nombreJuego,idJuego,{onListo,onCancelar,detalle,sub,frase,titulo="Jugar con un amigo"}){
     nombreActual=nombreJuego;onListoJuego=onListo||null;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;
     juego=idJuego;activo=false;rival=null;finalRival=null;
+    if(botPedido&&Date.now()-botPedido<8000&&BOT_JUEGOS.includes(idJuego)){botPedido=0;lobbyBot(idJuego,onListo,onCancelar);return;}
+    botPedido=0;botParar();
     const entradaDirecta=idJuego==="palabra"||idJuego==="palabra-colaborativa"||idJuego==="linea"||/-colab$/.test(idJuego);
     let uniendose=false,yaDecidido=false;
     const c=activaCapa();
@@ -482,6 +551,6 @@ const Duelo=(()=>{
   function salir(){cerrarChat();cbChau=null;if(cliente&&cliente.connected)mandar({tipo:"chau"});repintar=null;onListoJuego=null;rondaPendiente=null;cerrarCliente();cerrarCapa();quitarBadge();activo=false;rival=null;finalRival=null;cbRivalListo=null;cbRonda=null;cbProgreso=null;cbFinal=null;}
   /* Invitación desde «Mis amigos» (09/11): abre el juego y entra directo a la sala elegida, como anfitrión o invitado. */
   function invitarCon(j,cod,host,de){if(!DUELO_EXT[j]||!/^[A-HJ-NP-Z2-9]{4}$/.test(cod))return false;invitacion={juego:j,sala:cod,de:String(de||"").slice(0,14),host:!!host};abrirInvitacion();return true;}
-  return{invitarCon,abrirInvitacion,hayInvitacion:()=>!!invitacion,invitacionPara:j=>!!(invitacion&&invitacion.juego===j),onRivalSeFue:cb=>{cbChau=cb;},mostrarLobby,enviarRonda,onRondaRecibida,enviarProgreso,onProgresoRival,rivalConectado,soyAnfitrion,salaActual,activarChat,enviarChat,proponer,onVoto:cb=>{if(chat)chat.cbVoto=cb;},abrirChat,leerPartida,guardarPartida,mostrarBadge,actualizarBadge,enviarFinal,mostrarResultado,estaActivo,rivalActual,salir};
+  return{prepararBot:()=>{botPedido=Date.now();},contraBot:()=>!!bot,BOT_JUEGOS,invitarCon,abrirInvitacion,hayInvitacion:()=>!!invitacion,invitacionPara:j=>!!(invitacion&&invitacion.juego===j),onRivalSeFue:cb=>{cbChau=cb;},mostrarLobby,enviarRonda,onRondaRecibida,enviarProgreso,onProgresoRival,rivalConectado,soyAnfitrion,salaActual,activarChat,enviarChat,proponer,onVoto:cb=>{if(chat)chat.cbVoto=cb;},abrirChat,leerPartida,guardarPartida,mostrarBadge,actualizarBadge,enviarFinal,mostrarResultado,estaActivo,rivalActual,salir};
 })();
 window.Duelo=Duelo;

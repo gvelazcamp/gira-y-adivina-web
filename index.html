@@ -8821,6 +8821,10 @@ function abrirModoOnline(){
   const L=[{n:"Girá y Adiviná · Ruleta",d:"Girá, resolvé y recorré Uruguay y Argentina",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(false)},
     {n:"Girá y Adiviná · Velocidad",d:"Las letras aparecen solas: resolvé antes que se acabe el tiempo",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(true)}];
   try{(window.EXTENSIONES||[]).forEach(x=>{if(x.estado!=="disponible"||x.grupo==="previa"||x.id==="duelo-conocimiento"/* Gonzalo 07/12: los de previa (un solo celular), Contra Reloj y Duelo no van en online */||(typeof extensionVisible==="function"&&!extensionVisible(x)))return;
+    const BOT={"rosco-rioplatense":"RoscoRioplatense","silabario-rioplatense":"SilabarioRioplatense","sopa-fugaz":"SopaFugaz","rueda-de-letras":"RuedaDeLetras","memoria-en-giro":"MemoriaEnGiro","cien-rioplatenses":"CienRioplatenses","frases-en-giro":"FrasesEnGiro","ahorcado-rioplatense":"AhorcadoRioplatense","palabra-secreta":"PalabraSecreta","linea-tiempo":"LineaTiempo"}[x.id];
+    /* 07/12/2026: los juegos con duelo 1 vs 1 se juegan contra un rival bot "online" (duelo-extensiones.js, Duelo.prepararBot). */
+    if(BOT&&window.Duelo&&Duelo.prepararBot){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Extensiones.abrirJuego(x.id);
+      setTimeout(()=>{try{const M=window[BOT];if(M&&M.duelo){Duelo.prepararBot();M.duelo();}}catch(e){}},450);}});return;}
     L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:x.id==="tutti-frutti",go:()=>{Extensiones.abrirJuego(x.id);
       if(x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}}});});}catch(e){}
   const clave=n=>n.replace(/^100\b/,"Cien").replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,"");
@@ -12676,29 +12680,29 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 </script>
 <script src="cuenta.js?v=8"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
-<script src="duelo-extensiones.js?v=31"></script>
+<script src="duelo-extensiones.js?v=32"></script>
 <script src="sopa-fugaz-datos.js?v=7"></script>
-<script src="sopa-fugaz.js?v=23"></script>
+<script src="sopa-fugaz.js?v=24"></script>
 <script src="rueda-de-letras-datos.js?v=4"></script>
 <script src="rueda-de-letras-diccionario.js?v=1"></script>
-<script src="rueda-de-letras.js?v=21"></script>
+<script src="rueda-de-letras.js?v=22"></script>
 <script src="palabra-secreta-datos.js?v=4"></script>
-<script src="palabra-secreta.js?v=47"></script>
+<script src="palabra-secreta.js?v=48"></script>
 <script src="rosa.js?v=25"></script>
 <link rel="stylesheet" href="palabras-cruzadas.css?v=8">
 <script src="palabras-cruzadas-datos.js?v=3"></script>
 <script src="palabras-cruzadas.js?v=19"></script>
 <script src="frases-en-giro-datos.js?v=2"></script>
-<script src="frases-en-giro.js?v=15"></script>
-<script src="memoria-en-giro.js?v=12"></script>
+<script src="frases-en-giro.js?v=16"></script>
+<script src="memoria-en-giro.js?v=13"></script>
 <script src="rosco-rioplatense-datos.js?v=9"></script>
-<script src="rosco-rioplatense.js?v=97"></script>
+<script src="rosco-rioplatense.js?v=98"></script>
 <script src="silabario-rioplatense-datos.js?v=4"></script>
-<script src="silabario-rioplatense.js?v=23"></script>
+<script src="silabario-rioplatense.js?v=24"></script>
 <script src="cien-rioplatenses-datos.js?v=2"></script>
-<script src="cien-rioplatenses.js?v=16"></script>
+<script src="cien-rioplatenses.js?v=17"></script>
 <script src="ahorcado-rioplatense-datos.js?v=4"></script>
-<script src="ahorcado-rioplatense.js?v=19"></script>
+<script src="ahorcado-rioplatense.js?v=20"></script>
 <script src="contra-reloj-rioplatense-datos.js?v=2"></script>
 <script src="contra-reloj-rioplatense-voz.js?v=3"></script>
 <script src="contra-reloj-rioplatense-online.js?v=13"></script>
@@ -12727,7 +12731,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="ahora-caigo.js?v=17"></script>
 <link rel="stylesheet" href="linea-tiempo.css?v=5">
 <script src="linea-tiempo-datos.js?v=1"></script>
-<script src="linea-tiempo.js?v=11"></script>
+<script src="linea-tiempo.js?v=12"></script>
 <link rel="stylesheet" href="gira-encaja.css?v=7">
 <script src="gira-encaja-preguntas.js?v=1"></script>
 <script src="gira-encaja.js?v=14"></script>

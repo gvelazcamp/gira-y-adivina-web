@@ -293,6 +293,6 @@ const SilabarioRioplatense=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;raiz=null;fase="inicio";items=[];estados=[];fichas=[];elegidas=[];
   }
-  return{abrir,salir,configNivel,mejorPuntaje:()=>cargar().mejor};
+  return{duelo:iniciarDuelo,abrir,salir,configNivel,mejorPuntaje:()=>cargar().mejor};
 })();
 window.SilabarioRioplatense=SilabarioRioplatense;

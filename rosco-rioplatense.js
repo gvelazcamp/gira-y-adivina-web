@@ -815,6 +815,6 @@ const RoscoRioplatense=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;raiz=null;shell=null;fase="inicio";items=[];estados=[];
   }
-  return{abrir,salir,enviar,configNivel,mejorPuntaje:()=>cargar().mejor};
+  return{duelo:iniciarDuelo,abrir,salir,enviar,configNivel,mejorPuntaje:()=>cargar().mejor};
 })();
 window.RoscoRioplatense=RoscoRioplatense;

@@ -326,5 +326,5 @@
         if(soyHost){if(!(g&&Array.isArray(g.ids)&&retomarLinea(g)))rondaEquipo();}else Duelo.onRondaRecibida(recibirEquipo);
       }});
   }
-  window.LineaTiempo={abrir,salir,record,_estado:()=>estado};
+  window.LineaTiempo={duelo:iniciarDuelo,abrir,salir,record,_estado:()=>estado};
 })();

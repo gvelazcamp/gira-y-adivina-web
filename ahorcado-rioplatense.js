@@ -285,6 +285,6 @@ const AhorcadoRioplatense=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;turnos=false;colaRemota=[];palabrasDuelo=null;raiz=null;fase="inicio";
   }
-  return{abrir,salir,tecla,mejorPuntaje:()=>cargar().mejor};
+  return{duelo:()=>iniciarDuelo("carrera"),abrir,salir,tecla,mejorPuntaje:()=>cargar().mejor};
 })();
 window.AhorcadoRioplatense=AhorcadoRioplatense;

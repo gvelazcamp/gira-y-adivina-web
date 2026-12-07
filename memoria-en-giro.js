@@ -223,6 +223,6 @@ const MemoriaEnGiro=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;raiz=null;cartas=[];config=null;fase="inicio";
   }
-  return{abrir,salir,mejorPuntaje,configNivel};
+  return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel};
 })();
 window.MemoriaEnGiro=MemoriaEnGiro;

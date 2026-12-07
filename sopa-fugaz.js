@@ -578,6 +578,6 @@ const SopaFugaz=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;if(equipo)clearInterval(equipo.sync);equipo=null;raiz=null;gridEl=null;listaEl=null;capsEl=null;celdas=[];intervalo=null;ocultoDesde=0;
   }
-  return{abrir,salir,mejorPuntaje,configNivel,_ronda:()=>({objetivos,ubicadas,halladas:[...halladas.keys()],equipo})};
+  return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel,_ronda:()=>({objetivos,ubicadas,halladas:[...halladas.keys()],equipo})};
 })();
 window.SopaFugaz=SopaFugaz;

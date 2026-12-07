@@ -205,6 +205,6 @@ const RuedaDeLetras=(()=>{
   function coloresRl(){const P=[["#F5B301","#1E1033"],["#37D6C0","#1E1033"],["#7B3FE4","#fff"],["#E5197C","#fff"],["#2ED18A","#1E1033"],["#FF8A3D","#1E1033"],["#3DA5FF","#1E1033"],["#B66DFF","#fff"]];const o={};let n=0;ronda.palabras.forEach(w=>{if(hechas.has(w)){const c=P[n++%P.length];o[w]={fondo:c[0],texto:c[1]};}});return o;}
   function abrir(contenedor){salir();datos=cargar();usadasSesion=new Set();raiz=contenedor;pantalla();panel("Rueda de Letras","Arrastrá entre letras para formar palabras y completar el crucigrama. Sin apuro: no hay reloj. ¿Trabado? Usá 💡 Pista. Las palabras extra caen en tu cajón y cada 3 te ganan una pista.","Empezar",()=>{nivel=1;puntos=0;comenzar();},["Jugar con un amigo 👥",iniciarDuelo],"personaje");document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();}
   function salir(){jugando=false;clearInterval(intervalo);clearTimeout(giroTimer);intervalo=null;giroTimer=null;token++;document.removeEventListener("visibilitychange",visibilidad);detenerMusicaJuego();if(typeof Duelo!=="undefined")Duelo.salir();duelo=false;raiz=null;}
-  return{abrir,salir,mejorPuntaje,configNivel,tiempoRonda,elegir};
+  return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel,tiempoRonda,elegir};
 })();
 window.RuedaDeLetras=RuedaDeLetras;

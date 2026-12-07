@@ -256,6 +256,6 @@ const FrasesEnGiro=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;raiz=null;frase=null;fichas=[];ordenBanco=[];espacios=[];
   }
-  return{abrir,salir,mejorPuntaje,configNivel,elegir};
+  return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel,elegir};
 })();
 window.FrasesEnGiro=FrasesEnGiro;
