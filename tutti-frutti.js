@@ -423,7 +423,7 @@ const TuttiFrutti=(()=>{
     const mio=on;if(!mio)return;
     const reintentar=v=>{const b=raiz&&raiz.querySelector("#tfReintentar");if(b)b.hidden=!v;};
     reintentar(false);estado("Conectando…");
-    MultiBroker.conectar(()=>{
+    (mio.liga?.real?((ok,fail,assign)=>window.GyaLigaTransport.connect(mio.liga,mio.host?"host":"guest",ok,fail,assign)):MultiBroker.conectar)(()=>{
       if(on!==mio){try{mio.cli&&mio.cli.end(true);}catch(e){}return;}
       mio.cli.subscribe(tema());
       mio.cli.on("message",(t,pl)=>{if(on!==mio||t!==tema())return;let m;try{m=JSON.parse(pl.toString());}catch(e){return;}if(m.pid===mio.pid)return;manejar(m);});
@@ -432,13 +432,13 @@ const TuttiFrutti=(()=>{
     cl=>{if(on===mio)mio.cli=cl;else try{cl.end(true);}catch(e){}});
     mio.reconectar=()=>conectarSala(listo);
   }
-  function crearSala(){
-    nuevaSala(true,Array.from({length:4},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join(""));
-    zonaAnfitrion();
+  function crearSala(liga=null){
+    nuevaSala(true,liga?.code||Array.from({length:4},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join(""));on.liga=liga;
+    zonaAnfitrion();if(liga){for(const id of ["tfWpp","tfCopiar"]){const b=q(id);if(b)b.hidden=true;}}
     conectarSala(()=>{on.timers.push(setInterval(()=>{if(on&&on.host&&on.fase!=="jugando")difundirSala();},3000));difundirSala();});
   }
-  function unirse(sala,de){
-    nuevaSala(false,sala);
+  function unirse(sala,de,liga=null){
+    nuevaSala(false,sala);on.liga=liga;
     lobby(de);
     conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo()});};hola();on.timers.push(setInterval(hola,2000));});
   }
@@ -654,7 +654,7 @@ const TuttiFrutti=(()=>{
       return;
     }
     if(m.t==="hola"&&on.host){
-      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=MAXJ)return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14)});}
+      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14)});}
       difundirSala();pintarJugadores();
     }else if(m.t==="sala"&&!on.host){
       on.jug=Array.isArray(m.jug)?m.jug:[];on.ganadas=m.ganadas||{};on.rg=m.rg||{};on.re=m.re||{};on.cats=m.cats||on.cats;on.tiempo=m.tiempo||on.tiempo;pintarJugadores();
@@ -1193,7 +1193,7 @@ const TuttiFrutti=(()=>{
       captura:[{el:raiz.querySelector(".imp-fin .tf-trofeo"),factor:.8},{el:raiz.querySelector(".imp-fin .kar-podio"),factor:1.3}],
       filas:orden.map(([j,rg,pt],k)=>({emoji:["🥇","🥈","🥉"][k]||"🎖️",texto:(j.nombre||"?")+(j.pid===on.pid?" (yo)":""),valor:pt+" pts",estado:k===0?"ok":""})),
       texto:"🍓 Tutti Frutti · "+(gane?"¡gané!":"salí "+pos+"°")+" · "+(yoRow?yoRow[2]:0)+" puntos."})));}
-    if(on.liga){const liga=on.liga,yoRow=orden.find(o=>o[0].pid===on.pid),otro=orden.find(o=>o[0].pid!==on.pid);const resultado=ganan.length>1?"draw":top[0].pid===on.pid?"win":"loss";const status=document.createElement("p");status.className="imp-ayuda";status.textContent="Guardando puntos de prueba…";raiz.querySelector(".imp-fin")?.appendChild(status);Promise.resolve(liga.resultado(yoRow?.[2]||0,otro?.[2]||0,resultado)).then(r=>status.textContent=(r.delta>0?"+":"")+r.delta+" puntos · Total "+r.total).catch(()=>status.textContent="No se guardó el resultado.");const volver=q("tfRevancha");if(volver){volver.textContent="Volver a la liga";volver.onclick=()=>liga.volver()}return;}
+    if(on.liga){const liga=on.liga,yoRow=orden.find(o=>o[0].pid===on.pid),otro=orden.find(o=>o[0].pid!==on.pid);const resultado=orden.filter(o=>o[1]===top[1]&&o[2]===top[2]).length>1?"draw":top[0].pid===on.pid?"win":"loss";const status=document.createElement("p");status.className="imp-ayuda";status.textContent=liga.real?"Confirmando resultado con el rival…":"Guardando puntos de prueba…";raiz.querySelector(".imp-fin")?.appendChild(status);Promise.resolve(liga.resultado(yoRow?.[2]||0,otro?.[2]||0,resultado)).then(r=>status.textContent=liga.real?liga.texto(r):(r.delta>0?"+":"")+r.delta+" puntos · Total "+r.total).catch(()=>status.textContent="No se guardó el resultado.");let volver=q("tfRevancha");if(!volver&&liga.real){volver=document.createElement("button");volver.className="mg-principal";raiz.querySelector(".imp-fin")?.appendChild(volver);}if(volver){volver.textContent="Volver a la liga";volver.onclick=()=>liga.volver()}return;}
     if(on.host)q("tfRevancha").onclick=e=>{const b=e&&e.currentTarget;if(b){if(b.disabled)return;b.disabled=true;}
       const revancha=()=>{if(!on)return;on.ganadas={};on.rg={};on.re={};on.rj=0;on.tot=RONDAS;difundirSala();nuevaRonda();};
       /* contra la máquina, cada revancha es una partida nueva: gasta 1 ficha */
@@ -1212,6 +1212,6 @@ const TuttiFrutti=(()=>{
     Extensiones.abrirJuego("tutti-frutti");
     setTimeout(()=>{if(!raiz)return;crearSala();if(cb&&on)cb(on.sala);},300);
   }
-  return{abrir,salir,jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
+  return{abrir,salir,jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.TuttiFrutti=TuttiFrutti;
