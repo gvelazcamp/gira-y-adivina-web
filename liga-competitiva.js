@@ -5,8 +5,10 @@ const admin="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
 const btn=document.getElementById("bMenuEventosPrueba");
 if(!btn||typeof obtenerSupa!=="function")return;
 const title=btn.querySelector(".mc-tit"),sub=btn.querySelector(".mc-sub"),original=btn.onclick;
-const oldTitle=title.textContent,oldSub=sub.textContent;
-let permitted=false,checking=false,sessionUser=null,panel=null,busy=false,refreshing=false,visible=false,tab="online",lastBeat=0,lastAuth=0,match=null,st=null,notice="",error="",timer=0,consentDraft=null,consentSettings=false;
+const oldTitle="Eventos",oldSub="Volvé cada día por algo nuevo";
+const testerProfile=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()}catch(_){return false}};
+function syncMenu(){const show=testerProfile()||sessionUser===admin;title.textContent=show?"Liga competitiva online":oldTitle;sub.textContent=show?"Competí y ascendé · PRUEBA":oldSub;btn.onclick=show?open:original;return show}
+let permitted=false,checking=false,sessionUser=null,panel=null,busy=false,refreshing=false,visible=false,tab="online",lastBeat=0,lastAuth=0,match=null,st=null,notice="",error="",timer=0,consentDraft=null,consentSettings=false,accessError="";
 const css=document.createElement("style");
 css.textContent=`
 #gyaLigaDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,650px);max-width:94vw;max-height:92dvh;padding:0;border:1px solid #9a78db88;border-radius:24px;background:#1b102d;color:#fff;box-shadow:0 16px 65px #000a;overflow:hidden;z-index:100000;font-family:inherit;text-align:left}
@@ -43,13 +45,25 @@ function tier(n){return [...tiers].reverse().find(t=>n>=t[1])||tiers[0]}
 async function rpc(name,op,p={}){const sb=obtenerSupa();if(!sb)throw Error("Sin conexión");const r=await sb.rpc(name,{op,p});if(r.error)throw Error(r.error.message||"No se pudo conectar");return r.data}
 const api=(op,p)=>rpc("gya_liga_pilot",op,p),game=(op,p)=>rpc("gya_liga_game",op,p),bot=(op,p)=>rpc("gya_liga_bot",op,p);
 function close(){if(panel?.open)panel.close()}
-function restore(){permitted=false;visible=false;st=null;match=null;consentDraft=null;consentSettings=false;title.textContent=oldTitle;sub.textContent=oldSub;btn.onclick=original;close()}
-async function auth(force=false){if(checking||(!force&&Date.now()-lastAuth<15000))return;checking=true;lastAuth=Date.now();try{const sb=obtenerSupa();if(!sb){restore();return}const r=await sb.auth.getSession();if(r.error)throw r.error;const uid=r.data?.session?.user?.id||null;if(uid!==sessionUser){sessionUser=uid;restore()}if(uid!==admin){restore();return}const a=await api("access");if(!a?.allowed){restore();return}permitted=true;title.textContent="Liga competitiva online";sub.textContent="Competí y ascendé · PRUEBA";btn.onclick=open; }catch(e){if(!permitted||sessionUser!==admin)restore()}finally{checking=false}}
+function restore(){permitted=false;visible=false;st=null;match=null;consentDraft=null;consentSettings=false;if(!syncMenu())close();else render()}
+async function auth(force=false){
+ if(checking||(!force&&Date.now()-lastAuth<15000))return;
+ checking=true;lastAuth=Date.now();try{
+ const sb=obtenerSupa();if(!sb)throw Error("Sin conexión con Supabase.");
+ const r=await sb.auth.getSession();if(r.error)throw r.error;
+ const uid=r.data?.session?.user?.id||null;
+ if(uid!==sessionUser){sessionUser=uid;accessError="";restore()}
+ if(uid!==admin){accessError=uid?"Esta cuenta no tiene acceso al piloto.":"Iniciá sesión con tu cuenta autorizada para entrar a la liga.";restore();return}
+ const a=await api("access");if(a?.allowed!==true){accessError="No se pudo confirmar el acceso a la liga.";restore();return}
+ permitted=true;accessError="";syncMenu();if(panel?.open){render();await refresh(true)}
+ }catch(e){accessError="No pudimos comprobar tu sesión. Probá nuevamente.";if(!permitted)restore();else if(panel?.open){error=accessError;render()}}
+ finally{checking=false;syncMenu()}
+}
 function createPanel(){if(panel)return;panel=document.createElement("dialog");panel.id="gyaLigaDialog";panel.setAttribute("aria-label","Liga competitiva online");panel.innerHTML='<div class="lg-body"></div>';document.body.append(panel);panel.addEventListener("click",click);panel.addEventListener("change",change);panel.addEventListener("close",()=>{error="";notice=""});}
-function open(){if(!permitted)return;consentSettings=false;consentDraft=null;createPanel();if(!panel.open)panel.showModal();render();refresh(true)}
+function open(){if(!syncMenu())return;consentSettings=false;consentDraft=null;createPanel();if(!panel.open)panel.showModal();render();if(permitted)refresh(true);else auth(true)}
 function render(){
  if(!panel?.open)return;
- const body=panel.firstElementChild,me=st?.me||{},n=Number(me.rating)||0,t=tier(n),prog=t[2]===t[1]?100:Math.max(0,Math.min(100,(n-t[1])*100/(t[2]-t[1])));
+ const body=panel.firstElementChild;if(!permitted){body.innerHTML='<div class="lg-header"><h2>🏆 Liga competitiva online</h2><button data-act="close" aria-label="Cerrar">✕</button></div><section class="lg-section"><p class="lg-muted">'+esc(accessError||"Comprobando tu acceso…")+'</p><button class="lg-primary" data-act="retry" style="margin-top:12px">Reintentar conexión</button></section>';return}const me=st?.me||{},n=Number(me.rating)||0,t=tier(n),prog=t[2]===t[1]?100:Math.max(0,Math.min(100,(n-t[1])*100/(t[2]-t[1])));
  let html='<div class="lg-header"><div><small>GIRÁ Y ADIVINÁ · PRUEBA PRIVADA</small><h2>🏆 Liga competitiva online</h2></div><button data-act="close" aria-label="Cerrar">✕</button></div>';
  html+='<section class="lg-section lg-rank"><span class="lg-shield">'+t[3]+'</span><div style="flex:1;min-width:0"><h3>'+t[0]+' · '+n+' puntos</h3><div class="lg-progress"><i style="width:'+prog+'%"></i></div><small>'+ (t[0]==="Leyenda"?"Categoría máxima":(t[2]-n)+" puntos para ascender")+' · '+(me.wins||0)+' ganadas · '+(me.losses||0)+' perdidas</small></div></section>';
  if(error)html+='<p class="lg-error" role="alert">'+esc(error)+'</p>';if(notice)html+='<p class="lg-good" role="status">'+esc(notice)+'</p>';
@@ -83,7 +97,7 @@ async function refresh(force=false){if(!permitted||busy||refreshing)return;refre
 async function action(fn){if(busy||!permitted)return;busy=true;error="";notice="";render();try{await fn()}catch(e){error=e.message}finally{busy=false;render();if(!error)refresh(true)}}
 function change(e){if(e.target.id!=="lgConsent")return;consentDraft=e.target.checked;render()}
 function confirmConsent(v){action(async()=>{const r=await api("consent",{visible:v});if(!r?.ok)throw Error("No se pudo guardar la decisión.");visible=v;lastBeat=Date.now();if(st){st.me={...st.me,visible:v,consent_decided:true};if(!v){st.online=[];st.invites=[]}}consentSettings=false;consentDraft=null;notice="";if(panel?.firstElementChild)panel.firstElementChild.scrollTop=0})}
-function click(e){const b=e.target.closest("button[data-act]");if(!b||!panel?.contains(b))return;const a=b.dataset.act;if(a==="close"){close();return}if(a==="privacy"){consentDraft=visible;consentSettings=true;render();panel.firstElementChild.scrollTop=0;return}if(a==="consentaccept"){if(consentDraft??visible)confirmConsent(true);return}if(a==="consentdecline"){confirmConsent(false);return}if(a==="tab"){tab=b.dataset.tab;render();refresh(true);return}if(a==="refresh"){refresh(true);return}if(a==="dismiss"){dismissed=match?.id;match=null;render();return}if(a==="bot")action(async()=>{const r=await bot("start",{bot:b.dataset.id});match=r.match;notice="¡Rival automático listo!"});else if(a==="cancelbot"&&match?.bot)action(async()=>{const r=await bot("cancel",{id:match.id});match=r.match});else if(a==="invite")action(async()=>{await api("invite",{uid:b.dataset.id});notice="Invitación enviada."});else if(a==="accepted"||a==="declined")action(async()=>{await api("respond",{id:b.dataset.id,response:a});notice=a==="accepted"?"Duelo aceptado.":"Invitación rechazada."});else if(a==="answer"&&match?.question){const id=match.id,question=match.question.id,choice=Number(b.dataset.choice);action(async()=>{const r=await (match?.bot?bot:game)("answer",{id,question,choice});match=r.match})}}
-async function tick(){await auth();if(!permitted)return;if(panel?.open||visible)await refresh()}
-setInterval(tick,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){auth(true).then(()=>refresh(true))}});window.addEventListener("focus",()=>auth(true));auth(true);
+function click(e){const b=e.target.closest("button[data-act]");if(!b||!panel?.contains(b))return;const a=b.dataset.act;if(a==="close"){close();return}if(a==="retry"){auth(true);return}if(!permitted)return;if(a==="privacy"){consentDraft=visible;consentSettings=true;render();panel.firstElementChild.scrollTop=0;return}if(a==="consentaccept"){if(consentDraft??visible)confirmConsent(true);return}if(a==="consentdecline"){confirmConsent(false);return}if(a==="tab"){tab=b.dataset.tab;render();refresh(true);return}if(a==="refresh"){refresh(true);return}if(a==="dismiss"){dismissed=match?.id;match=null;render();return}if(a==="bot")action(async()=>{const r=await bot("start",{bot:b.dataset.id});match=r.match;notice="¡Rival automático listo!"});else if(a==="cancelbot"&&match?.bot)action(async()=>{const r=await bot("cancel",{id:match.id});match=r.match});else if(a==="invite")action(async()=>{await api("invite",{uid:b.dataset.id});notice="Invitación enviada."});else if(a==="accepted"||a==="declined")action(async()=>{await api("respond",{id:b.dataset.id,response:a});notice=a==="accepted"?"Duelo aceptado.":"Invitación rechazada."});else if(a==="answer"&&match?.question){const id=match.id,question=match.question.id,choice=Number(b.dataset.choice);action(async()=>{const r=await (match?.bot?bot:game)("answer",{id,question,choice});match=r.match})}}
+async function tick(){syncMenu();await auth();if(!permitted)return;if(panel?.open||visible)await refresh()}
+setInterval(tick,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){auth(true).then(()=>refresh(true))}});window.addEventListener("focus",()=>{syncMenu();auth(true)});syncMenu();auth(true);
 })();

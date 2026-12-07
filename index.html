@@ -3,8 +3,8 @@
 <head>
 <script src="gya-ads-live.js?v=8"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="07/12/2026 · Liga: privacidad al pie (sw v995)">
-<meta name="gya-web-change" content="Liga privada: botón Privacidad al final, sin aviso permanente tras confirmar">
+<meta name="gya-web-release" content="07/12/2026 · Liga online permanente (sw v996)">
+<meta name="gya-web-change" content="Liga online fija para el perfil Gonzalo; acceso seguro y reintento sin volver a Eventos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -11625,6 +11625,8 @@ function abrirEventos(){
 }
 function cerrarEventos(){$("eventos").style.display="none";$("setup").style.display="block";}
 $("bMenuEventosPrueba").onclick=abrirEventos;
+/* El nombre del acceso del perfil de prueba no depende de la conexión. La liga valida la cuenta en Supabase. */
+if(esGonzalo()){const b=$("bMenuEventosPrueba");b.querySelector(".mc-tit").textContent="Liga competitiva online";b.querySelector(".mc-sub").textContent="Competí y ascendé · PRUEBA";}
 $("evCerrar").onclick=cerrarEventos;
 $("eventosVolverArriba").onclick=cerrarEventos;
 $("evBanner1").onclick=()=>{
@@ -13029,7 +13031,7 @@ el("mensajesActualizar").onclick=()=>cargar();
 el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
-<script src="liga-competitiva.js?v=5"></script>
+<script src="liga-competitiva.js?v=6"></script>
 </body>
 </html>
 
