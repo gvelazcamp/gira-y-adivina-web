@@ -421,6 +421,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ## Registro de cambios
+- **07/12/2026 — Cartel amarillo de versión (regla, Gonzalo: "no sacar nunca el cartel amarillo a mi usuario con lo que actualizás")**: en CADA publicación actualizar `gya-web-release` (fecha/hora + revisión) y `gya-web-change` (qué cambió) en index.html, además de sw y ?v= (regla ya escrita en CLAUDE.md del 04/12; el 07/12 se pasó por alto en varias publicaciones y se corrigió). sw v990.
 - **07/12/2026 — Registro: "ELEGÍ TU NOMBRE" sin sombra doble** (con la vitrina la sombra pasa de 6px a 2px, se veía como dos palabras). sw v989.
 - **07/12/2026 — Registro: más interlineado en la vitrina** (lema 1.5, más margen entre juegos, tele y "Creá tu jugador"). sw v988.
 - **07/12/2026 — Registro: más aire alrededor de "ELEGÍ TU NOMBRE"** cuando está la vitrina (margen 22px arriba / 14px abajo). sw v987.
