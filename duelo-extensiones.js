@@ -129,7 +129,7 @@ const Duelo=(()=>{
   /* Invitación por link: ?duelo=<juego>&sala=XXXX&de=<nombre> abre ese juego
      con el código cargado. En Palabra Secreta entra directamente a la sala. */
   const DUELO_EXT={ahorcado:"ahorcado-rioplatense",cien:"cien-rioplatenses",frases:"frases-en-giro",memoria:"memoria-en-giro",rosco:"rosco-rioplatense",rueda:"rueda-de-letras",silabario:"silabario-rioplatense",sopa:"sopa-fugaz",palabra:"palabra-secreta","palabra-colaborativa":"palabra-secreta",moon:"moon-tap",puzzle:"puzzle",linea:"linea-tiempo","sopa-colab":"sopa-fugaz","cruzadas-colab":"palabras-cruzadas","linea-colab":"linea-tiempo"};
-  let invitacion=null;
+  let invitacion=null,ligaPendiente=null,ligaReal=null;
   try{
     const q=new URLSearchParams(location.search),j=q.get("duelo"),s=(q.get("sala")||"").toUpperCase();
     if(DUELO_EXT[j]&&/^[A-HJ-NP-Z2-9]{4}$/.test(s))invitacion={juego:j,sala:s,de:(q.get("de")||"").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,14),host:q.get("anfitrion")==="1"};
@@ -164,7 +164,7 @@ const Duelo=(()=>{
   function mandar(msg){if(bot){botRecibe(msg);return;}try{cliente&&cliente.connected&&cliente.publish(temaOut(),JSON.stringify(msg));}catch(e){}}
   function conectarSala(listo,fallo,asignar){
     if(juego==="palabra-colaborativa"&&window.SalaPalabra)return SalaPalabra.conectar(sala,soyHost,listo,fallo,asignar);
-    return MultiBroker.conectar(listo,fallo,asignar);
+    return ligaReal?window.GyaLigaTransport.connect(ligaReal,soyHost?"host":"guest",listo,fallo,asignar):MultiBroker.conectar(listo,fallo,asignar);
   }
   /* Salas fijas del colaborativo de Palabra Secreta (como el Puzzle): el código queda guardado y sirve siempre. */
   const SALAS_PS="gya_palabra_salas";
@@ -244,7 +244,7 @@ const Duelo=(()=>{
   }
   /* Carrera contra el bot para juegos sin duelo propio (Girá y encajá, Palabras Cruzadas, Puzzle). */
   function carreraBot(nombreJuego,idJuego,onListo,onCancelar){
-    nombreActual=nombreJuego;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;juego=idJuego;activo=false;rival=null;finalRival=null;cbFinal=null;cbProgreso=null;botParar();
+    nombreActual=nombreJuego;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;juego=idJuego;activo=false;rival=null;finalRival=null;ligaReal=ligaPendiente?.game===idJuego?ligaPendiente:null;ligaPendiente=null;cbFinal=null;cbProgreso=null;botParar();
     lobbyBot(idJuego,onListo,onCancelar);
   }
   function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.tasa={};bot.n=0;bot.t0=Date.now();bot.tMio=0;bot.prox=Date.now()+azarEntre(20000,32000);bot.factor=azarEntre(1,1.16);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2300);}
@@ -330,7 +330,7 @@ const Duelo=(()=>{
   function mostrarLobby(nombreJuego,idJuego,{onListo,onCancelar,detalle,sub,frase,titulo=gyaT("Jugar con un amigo","Play with a friend")}){
     nombreActual=nombreJuego;onListoJuego=onListo||null;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;
     juego=idJuego;activo=false;rival=null;finalRival=null;
-    if(botPedido&&Date.now()-botPedido<8000&&BOT_JUEGOS.includes(idJuego)){botPedido=0;lobbyBot(idJuego,onListo,onCancelar);return;}
+    if(!ligaReal&&botPedido&&Date.now()-botPedido<8000&&BOT_JUEGOS.includes(idJuego)){botPedido=0;lobbyBot(idJuego,onListo,onCancelar);return;}
     botPedido=0;botParar();
     const entradaDirecta=idJuego==="palabra"||idJuego==="palabra-colaborativa"||idJuego==="linea"||/-colab$/.test(idJuego);
     let uniendose=false,yaDecidido=false;
@@ -344,7 +344,7 @@ const Duelo=(()=>{
       '<p id="dlEstado" class="dl-estado" role="status"></p>'+
       '<button type="button" id="dlCancelar" class="dl-cerrar">'+gyaT('Cancelar','Cancel')+'</button></div>';
     const estado=t=>{c.querySelector("#dlEstado").textContent=t;};
-    const salirLobby=()=>{cerrarCliente();cerrarCapa();if(onCancelar)onCancelar();};
+    const salirLobby=()=>{const l=ligaReal;ligaReal=null;cerrarCliente();cerrarCapa();if(onCancelar)onCancelar();if(l)l.volver();};
     c.querySelector("#dlCancelar").onclick=salirLobby;
     const crearSala=cod=>{
       soyHost=true;sala=cod;c.querySelector("#dlFijas")?.remove();c.querySelector("#dlElegir").hidden=true;c.querySelector("#dlCodigoZona").hidden=false;
@@ -353,7 +353,7 @@ const Duelo=(()=>{
       conectarSala(()=>{
         cliente.subscribe(temaIn());cliente.on("message",recibir);estado(gyaT("Sala lista. Esperando al otro jugador…","Room ready. Waiting for the other player…"));
         c.querySelector("#dlWpp").disabled=false;c.querySelector("#dlCopiar").disabled=false;
-        cbRivalListo=r=>{estado("");cerrarCapa();recordarSala(sala,r);if(onListo)onListo(true,r);};
+        cbRivalListo=r=>{estado("");cerrarCapa();if(!ligaReal)recordarSala(sala,r);if(onListo)onListo(true,r);};
       },()=>estado(gyaT("No se pudo conectar (","Couldn't connect (")+(window.gyaFalloConexion||gyaT("sin respuesta","no response"))+gyaT("). Probá con otra red (datos del celular).","). Try another network (mobile data).")),cl=>{cliente=cl;});
       const quien=(perfil&&perfil.nombre)||"Un amigo";
       const texto=gyaT("¡"+quien+" "+(frase||"te desafía a")+" "+nombreJuego+" en Girá y Adiviná! 👥 "+(entradaDirecta?"Tocá el link para entrar directamente a la sala: ":"Tocá el link y apretá UNIRME: ")+linkInvitacion()+" (código "+sala+")",quien+" "+(frase||"challenges you to")+" "+nombreJuego+" on Girá y Adiviná! 👥 "+(entradaDirecta?"Tap the link to go straight into the room: ":"Tap the link and press JOIN: ")+linkInvitacion()+" (code "+sala+")");
@@ -385,7 +385,7 @@ const Duelo=(()=>{
       soyHost=false;sala=cod;estado("Conectando…");
       conectarSala(()=>{
         cliente.subscribe(temaIn());cliente.on("message",recibir);estado(gyaT("Buscando la sala ","Looking for room ")+sala+"…");
-        cbRivalListo=r=>{estado("");cerrarCapa();recordarSala(sala,r);if(onListo)onListo(false,r);};
+        cbRivalListo=r=>{estado("");cerrarCapa();if(!ligaReal)recordarSala(sala,r);if(onListo)onListo(false,r);};
         const hola=()=>mandar({tipo:"hola",nombre:(perfil&&perfil.nombre)||"Jugador",avatar:(perfil&&perfil.avatar)||null,frame:(typeof frameEquipado!=="undefined"?frameEquipado:null)});
         hola();holaTimer=setInterval(hola,2000);
       },()=>{
@@ -407,6 +407,7 @@ const Duelo=(()=>{
       setTimeout(()=>{if(capa&&!activo&&cbRivalListo)estado(gyaT("Esperando a "+con+"… Avisale que entre a la sala.","Waiting for "+con+"… Tell them to enter the room."));},2500);
     });
     c.querySelector("#dlInput").onkeydown=e=>{if(e.key==="Enter")entrar();};
+    if(ligaReal){c.querySelector("#dlFijas")?.remove();if(ligaReal.host){crearSala(ligaReal.code);c.querySelector("#dlCodigoZona").hidden=true;}else{c.querySelector("#dlElegir").hidden=true;c.querySelector("#dlInput").value=ligaReal.code;entrar();c.querySelector("#dlEntrarZona").hidden=true;}return;}
     if(invitacion&&invitacion.juego===idJuego){
       const inv=invitacion;invitacion=null;limpiarUrl();
       c.querySelector("#dlFijas")?.remove();
@@ -441,13 +442,13 @@ const Duelo=(()=>{
   /* --- Final: mandar mi resultado y mostrar la comparación --- */
   function enviarFinal(datos){mandar({tipo:"final",datos});}
   function mostrarResultado(miResultado,{etiqueta="aciertos",onVolver,extra}={}){
-    const liga=bot?.liga||null;let ligaEstado="";
+    const liga=ligaReal||bot?.liga||null;let ligaEstado="";
     quitarBadge();
     const c=activaCapa();
     const pintar=()=>{
       if(finalRival&&!rivalSeFue)window.GYAAds?.complete("duelo-extensiones",miResultado);
       const gano=finalRival?(miResultado.valor>finalRival.valor?"vos":miResultado.valor<finalRival.valor?"rival":"empate"):null;
-      if(liga&&finalRival&&!liga.reportando){liga.reportando=true;ligaEstado=gyaT("Guardando puntos de prueba…","Saving test points…");Promise.resolve(liga.resultado(miResultado.valor,finalRival.valor)).then(r=>{ligaEstado=(r.delta>0?"+":"")+r.delta+gyaT(" puntos · Total "," points · Total ")+r.total;if(capa===c)pintar();}).catch(()=>{liga.reportando=false;ligaEstado=gyaT("No se guardó el resultado.","The result wasn't saved.");if(capa===c){const e=c.querySelector("[data-liga-estado]");if(e)e.textContent=ligaEstado;}});}
+      if(liga&&finalRival&&!liga.reportando){liga.reportando=true;ligaEstado=liga.real?"Confirmando resultado con el rival…":gyaT("Guardando puntos de prueba…","Saving test points…");Promise.resolve(liga.resultado(miResultado.valor,finalRival.valor)).then(r=>{ligaEstado=liga.real?liga.texto(r):(r.delta>0?"+":"")+r.delta+gyaT(" puntos · Total "," points · Total ")+r.total;if(capa===c)pintar();}).catch(()=>{liga.reportando=false;ligaEstado=gyaT("No se guardó el resultado.","The result wasn't saved.");if(capa===c){const e=c.querySelector("[data-liga-estado]");if(e)e.textContent=ligaEstado;}});}
       /* Popup de ganador (07/12/2026, Gonzalo: "un popup lindo de ganador en todas las partidas"). */
       const nomR=String((rival&&rival.nombre)||gyaT("tu rival","your rival")).replace(/[<>&]/g,"");
       const hero=!finalRival?'<div class="dl-hero dl-hero-espera">⏳</div>':gano==="vos"?'<div class="dl-hero dl-hero-gano">🏆</div>':gano==="rival"?'<div class="dl-hero">🥈</div>':'<div class="dl-hero">🤝</div>';
@@ -578,9 +579,9 @@ const Duelo=(()=>{
   function leerPartida(){try{return JSON.parse(localStorage.getItem(claveEstado(juego,sala))||"null");}catch(e){return null;}}
   function guardarPartida(d){if(!juego||!sala)return;try{if(d==null)localStorage.removeItem(claveEstado(juego,sala));else localStorage.setItem(claveEstado(juego,sala),JSON.stringify(d));}catch(e){}}
   function rivalActual(){return rival;}
-  function salir(){cerrarChat();cbChau=null;if(cliente&&cliente.connected)mandar({tipo:"chau"});repintar=null;onListoJuego=null;rondaPendiente=null;cerrarCliente();cerrarCapa();quitarBadge();activo=false;rival=null;finalRival=null;cbRivalListo=null;cbRonda=null;cbProgreso=null;cbFinal=null;}
+  function salir(){ligaReal=null;ligaPendiente=null;cerrarChat();cbChau=null;if(cliente&&cliente.connected)mandar({tipo:"chau"});repintar=null;onListoJuego=null;rondaPendiente=null;cerrarCliente();cerrarCapa();quitarBadge();activo=false;rival=null;finalRival=null;cbRivalListo=null;cbRonda=null;cbProgreso=null;cbFinal=null;}
   /* Invitación desde «Mis amigos» (09/11): abre el juego y entra directo a la sala elegida, como anfitrión o invitado. */
   function invitarCon(j,cod,host,de){if(!DUELO_EXT[j]||!/^[A-HJ-NP-Z2-9]{4}$/.test(cod))return false;invitacion={juego:j,sala:cod,de:String(de||"").slice(0,14),host:!!host};abrirInvitacion();return true;}
-  return{carreraBot,prepararBotLiga:liga=>{botLigaPendiente=liga;botPedido=Date.now();},prepararBot:()=>{botLigaPendiente=null;botPedido=Date.now();},contraBot:()=>!!bot,BOT_JUEGOS,invitarCon,abrirInvitacion,hayInvitacion:()=>!!invitacion,invitacionPara:j=>!!(invitacion&&invitacion.juego===j),onRivalSeFue:cb=>{cbChau=cb;},mostrarLobby,enviarRonda,onRondaRecibida,enviarProgreso,onProgresoRival,rivalConectado,soyAnfitrion,salaActual,activarChat,enviarChat,proponer,onVoto:cb=>{if(chat)chat.cbVoto=cb;},abrirChat,leerPartida,guardarPartida,mostrarBadge,actualizarBadge,enviarFinal,mostrarResultado,estaActivo,rivalActual,salir};
+  return{carreraBot,prepararLigaReal:liga=>{ligaPendiente=liga;botLigaPendiente=null;botPedido=0;},prepararBotLiga:liga=>{botLigaPendiente=liga;botPedido=Date.now();},prepararBot:()=>{botLigaPendiente=null;botPedido=Date.now();},contraBot:()=>!!bot,BOT_JUEGOS,invitarCon,abrirInvitacion,hayInvitacion:()=>!!invitacion,invitacionPara:j=>!!(invitacion&&invitacion.juego===j),onRivalSeFue:cb=>{cbChau=cb;},mostrarLobby,enviarRonda,onRondaRecibida,enviarProgreso,onProgresoRival,rivalConectado,soyAnfitrion,salaActual,activarChat,enviarChat,proponer,onVoto:cb=>{if(chat)chat.cbVoto=cb;},abrirChat,leerPartida,guardarPartida,mostrarBadge,actualizarBadge,enviarFinal,mostrarResultado,estaActivo,rivalActual,salir};
 })();
 window.Duelo=Duelo;
