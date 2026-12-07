@@ -539,10 +539,10 @@ const TuttiFrutti=(()=>{
     c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b&&e.target!==c)return;c.remove();if(b&&b.dataset.m)jugarBots(b.dataset.m);});
     document.body.appendChild(c);
   }
-  function jugarBots(modo){
-    if(window.Fichas&&!Fichas.usar("tutti-frutti",()=>jugarBots(modo)))return;
-    nuevaSala(true,"BOTS");on.bots=true;on.modoBots=modo;
-    const bots=elegirBots(2+Math.floor(Math.random()*2),modo),miAv=typeof perfil!=="undefined"&&perfil&&perfil.avatar;
+  function jugarBots(modo,liga=null){
+    if(window.Fichas&&!Fichas.usar("tutti-frutti",()=>jugarBots(modo,liga)))return;
+    nuevaSala(true,"BOTS");on.bots=true;on.modoBots=modo;on.liga=liga;
+    const bots=liga?[{...elegirBots(1,modo)[0],nombre:liga.nombre,avatar:liga.avatar}]:elegirBots(2+Math.floor(Math.random()*2),modo),miAv=typeof perfil!=="undefined"&&perfil&&perfil.avatar;
     PantallaFija.activar({completa:false});
     pantalla(`<div class="imp-centro"><div class="buscando-spinner"></div><div class="imp-quien" id="tfBusca">🌐 Buscando jugadores online…</div>
       <p class="imp-ayuda">${esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
@@ -1193,6 +1193,7 @@ const TuttiFrutti=(()=>{
       captura:[{el:raiz.querySelector(".imp-fin .tf-trofeo"),factor:.8},{el:raiz.querySelector(".imp-fin .kar-podio"),factor:1.3}],
       filas:orden.map(([j,rg,pt],k)=>({emoji:["🥇","🥈","🥉"][k]||"🎖️",texto:(j.nombre||"?")+(j.pid===on.pid?" (yo)":""),valor:pt+" pts",estado:k===0?"ok":""})),
       texto:"🍓 Tutti Frutti · "+(gane?"¡gané!":"salí "+pos+"°")+" · "+(yoRow?yoRow[2]:0)+" puntos."})));}
+    if(on.liga){const liga=on.liga,yoRow=orden.find(o=>o[0].pid===on.pid),otro=orden.find(o=>o[0].pid!==on.pid);const resultado=ganan.length>1?"draw":top[0].pid===on.pid?"win":"loss";const status=document.createElement("p");status.className="imp-ayuda";status.textContent="Guardando puntos de prueba…";raiz.querySelector(".imp-fin")?.appendChild(status);Promise.resolve(liga.resultado(yoRow?.[2]||0,otro?.[2]||0,resultado)).then(r=>status.textContent=(r.delta>0?"+":"")+r.delta+" puntos · Total "+r.total).catch(()=>status.textContent="No se guardó el resultado.");const volver=q("tfRevancha");if(volver){volver.textContent="Volver a la liga";volver.onclick=()=>liga.volver()}return;}
     if(on.host)q("tfRevancha").onclick=e=>{const b=e&&e.currentTarget;if(b){if(b.disabled)return;b.disabled=true;}
       const revancha=()=>{if(!on)return;on.ganadas={};on.rg={};on.re={};on.rj=0;on.tot=RONDAS;difundirSala();nuevaRonda();};
       /* contra la máquina, cada revancha es una partida nueva: gasta 1 ficha */
@@ -1211,6 +1212,6 @@ const TuttiFrutti=(()=>{
     Extensiones.abrirJuego("tutti-frutti");
     setTimeout(()=>{if(!raiz)return;crearSala();if(cb&&on)cb(on.sala);},300);
   }
-  return{abrir,salir,abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
+  return{abrir,salir,jugarLiga:liga=>jugarBots(({mate:"mayor",pibe:"normal",campeon:"dificil"})[liga.rival]||"normal",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.TuttiFrutti=TuttiFrutti;
