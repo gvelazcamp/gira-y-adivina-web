@@ -237,7 +237,7 @@ const Duelo=(()=>{
       c.querySelector("#dlEstado").innerHTML="✅ ¡Rival encontrado! <b>"+String(rival.nombre).replace(/[<>&]/g,"")+"</b>";
       try{if(typeof bip==="function")bip(784,.12);}catch(e){}
       setTimeout(()=>{if(cancelado||!capa)return;cerrarCapa();
-        bot={juego:idJuego,factor:azarEntre(.82,1.12),mio:null,prog:{},n:0,timer:null};botReiniciar();
+        bot={juego:idJuego,timer:null};botReiniciar();
         if(onListo)onListo(true,rival);},1100);
     },1600+Math.random()*1800);
   }
@@ -246,41 +246,52 @@ const Duelo=(()=>{
     nombreActual=nombreJuego;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;juego=idJuego;activo=false;rival=null;finalRival=null;cbFinal=null;cbProgreso=null;botParar();
     lobbyBot(idJuego,onListo,onCancelar);
   }
-  function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.n=0;bot.factor=azarEntre(.82,1.12);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2600);}
+  function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.tasa={};bot.n=0;bot.t0=Date.now();bot.tMio=0;bot.prox=Date.now()+azarEntre(20000,32000);bot.factor=azarEntre(1,1.16);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2300);}
   function botParar(){if(bot){clearInterval(bot.timer);bot=null;}}
   function botRecibe(msg){
     if(!bot||!msg)return;
-    if(msg.tipo==="progreso"){const d=msg.datos;if(!d||typeof d!=="object"||d.tipo)return;bot.mio=d;}
+    if(msg.tipo==="progreso"){const d=msg.datos;if(!d||typeof d!=="object"||d.tipo)return;bot.mio=d;bot.tMio=Date.now();}
     else if(msg.tipo==="final"&&!bot.finalMandado){bot.finalMandado=true;const mio=msg.datos||{};
-      setTimeout(()=>{if(!bot)return;finalRival=botFinal(mio);if(cbFinal)cbFinal(finalRival);else if(repintar)repintar();},1200+Math.random()*2800);}
+      /* El rival "sigue jugando" unos segundos más, como uno de verdad. */
+      setTimeout(()=>{if(!bot)return;finalRival=botFinal(mio);if(cbFinal)cbFinal(finalRival);else if(repintar)repintar();},azarEntre(2500,7000));}
     else if(msg.tipo==="revancha"){setTimeout(()=>{if(!bot)return;revancha.rival=true;rivalSeFue=false;if(repintar)repintar();chequearRevancha();},1200+Math.random()*1500);}
     else if(msg.tipo==="chau"){botParar();}
   }
   const CONTADORES=["aciertos","hechas","halladas","pares"];
+  /* El bot juega solo, a su ritmo (07/12/2026, Gonzalo: "no quiero que se pause… nivel casi difícil"): toma el mejor
+     ritmo que mostraste (por segundo) y avanza con él (un 0-16 % más rápido) aunque vos te quedes quieto. */
   function botTic(){
     if(!bot)return;ultimoRival=Date.now();pintarConexion();
     if(!bot.mio||bot.finalMandado||finalRival||!cbProgreso)return;
-    const m=bot.mio,out={};let cambio=false;
-    if(bot.juego==="palabra"){
-      if(Math.random()<.32&&bot.n<6){bot.n++;cambio=true;}
-      if(cambio)cbProgreso({n:bot.n,gano:false,filas:[]});return;
-    }
+    const ahora=Date.now(),el=(ahora-bot.t0)/1000;
+    if(bot.juego==="palabra"){if(ahora>=bot.prox&&bot.n<6){bot.n++;bot.prox=ahora+azarEntre(16000,30000);cbProgreso({n:bot.n,gano:false,filas:[]});}return;}
+    const m=bot.mio,out={},miEl=Math.max(18,(bot.tMio-bot.t0)/1000);let cambio=false;
     for(const k in m){const v=m[k];
-      if(k==="total"||k==="s"||typeof v!=="number"){out[k]=v;continue;}
-      const meta=Math.max(0,v*bot.factor),act=bot.prog[k]||0;let nv=act;
-      if(meta>act&&Math.random()<.75)nv=act+Math.max(1,Math.round((meta-act)*azarEntre(.35,.85)));
+      if(k==="s"){out[k]=el;continue;}
+      if(k==="total"||typeof v!=="number"){out[k]=v;continue;}
+      bot.tasa[k]=Math.max(bot.tasa[k]||0,v/miEl);
+      let meta=bot.tasa[k]*el*bot.factor;
+      if(CONTADORES.includes(k)&&typeof m.total==="number")meta=Math.min(meta,m.total*azarEntre(.85,.95));
+      const act=bot.prog[k]||0;let nv=act;
+      if(meta>act&&Math.random()<.8)nv=Math.max(act,Math.floor(meta));
       if(CONTADORES.includes(k)&&typeof m.total==="number")nv=Math.min(nv,m.total);
       if(nv!==act)cambio=true;bot.prog[k]=nv;out[k]=nv;}
     if(cambio)cbProgreso(out);
   }
+  /* Resultado del bot: casi difícil (gana ~58 %), coherente con lo que fue mostrando. */
   function botFinal(mio){
-    const base=Math.max(0,Number(mio.valor)||0),gana=Math.random()<.47;
-    const tope=bot&&bot.mio&&typeof bot.mio.total==="number"&&["rosco","silabario"].includes(bot.juego)?bot.mio.total:Infinity;
-    let v;
-    if(bot&&bot.juego==="palabra"){v=gana?Math.min(6,base+1+Math.floor(Math.random()*2)):Math.max(0,base-1-Math.floor(Math.random()*2));return{valor:v,n:v>0?7-v:6,filas:[]};}
-    const paso=Math.max(1,Math.round(base*azarEntre(.05,.25)));
-    v=gana?base+paso:Math.max(0,base-paso);
-    return{valor:Math.min(v,tope)};
+    const V=Math.max(0,Number(mio.valor)||0),gana=Math.random()<.58,m=bot&&bot.mio||{};
+    if(bot&&bot.juego==="palabra"){const v=gana?Math.min(6,V+1+Math.floor(Math.random()*2)):Math.max(0,V-1-Math.floor(Math.random()*2));return{valor:v,n:v>0?7-v:6,filas:[]};}
+    const tope=typeof m.total==="number"&&["rosco","silabario"].includes(bot&&bot.juego)?m.total:Infinity;
+    const clave=CONTADORES.find(k=>typeof m[k]==="number")||(typeof m.puntos==="number"?"puntos":null);
+    let est=null;
+    if(clave&&bot.prog[clave]!=null){const mioU=Number(m[clave])||0,botU=bot.prog[clave];
+      est=["rosco","silabario"].includes(bot.juego)?Math.min(tope,Math.round(botU*1.08)):mioU>0?Math.round(botU*V/mioU):null;}
+    const paso=Math.max(1,Math.round(V*azarEntre(.04,.2)));
+    let v=gana?V+paso:Math.max(0,V-paso);
+    if(est!=null)v=Math.round((v+est)/2);
+    if(gana&&v<=V)v=V+1;if(!gana&&v>=V)v=Math.max(0,V-1);
+    return{valor:Math.max(0,Math.min(v,tope))};
   }
   function recibir(t,pl){
     if(t!==temaIn())return;
@@ -434,7 +445,12 @@ const Duelo=(()=>{
     const pintar=()=>{
       if(finalRival&&!rivalSeFue)window.GYAAds?.complete("duelo-extensiones",miResultado);
       const gano=finalRival?(miResultado.valor>finalRival.valor?"vos":miResultado.valor<finalRival.valor?"rival":"empate"):null;
-      c.innerHTML='<div class="dl-tarjeta dl-resultado"><h3>'+(finalRival?(gano==="empate"?"¡Empataron!":gano==="vos"?"¡Ganaste!":"Ganó "+(rival&&rival.nombre||"tu rival")):"Esperando a tu rival…")+'</h3>'+
+      /* Popup de ganador (07/12/2026, Gonzalo: "un popup lindo de ganador en todas las partidas"). */
+      const nomR=String((rival&&rival.nombre)||"tu rival").replace(/[<>&]/g,"");
+      const hero=!finalRival?'<div class="dl-hero dl-hero-espera">⏳</div>':gano==="vos"?'<div class="dl-hero dl-hero-gano">🏆</div>':gano==="rival"?'<div class="dl-hero">🥈</div>':'<div class="dl-hero">🤝</div>';
+      const titulo=!finalRival?"Esperando a "+nomR+"…":gano==="vos"?"¡GANASTE!":gano==="rival"?"Ganó "+nomR:"¡Empataron!";
+      const frase=!finalRival?"Todavía está jugando":gano==="vos"?"¡Le ganaste a "+nomR+"! 🎉":gano==="rival"?"¡Estuvo cerca! Pedí la revancha 🔥":"Nadie se lleva la partida";
+      c.innerHTML='<div class="dl-tarjeta dl-resultado'+(gano==="vos"?" dl-res-gano":gano==="rival"?" dl-res-perdio":"")+'">'+hero+'<h3>'+titulo+'</h3><p class="dl-frase">'+frase+'</p>'+
         '<div class="dl-vs">'+
         '<div class="dl-vsjugador'+(gano==="vos"?" dl-gano":"")+'">'+avatarHtml(perfil&&perfil.avatar,typeof frameEquipado!=="undefined"?frameEquipado:null)+'<small>Vos</small><b>'+miResultado.valor+'</b></div>'+
         '<span class="dl-vsversus">VS</span>'+
@@ -446,6 +462,12 @@ const Duelo=(()=>{
         (rivalSeFue?'<p class="dl-revancha-aviso">'+((rival&&rival.nombre)||"Tu rival")+' salió de la sala.</p>':'')+
         (finalRival?'<button type="button" id="dlCompartir" class="dl-wpp">📲 Compartir por WhatsApp</button>':'')+
         '<button type="button" id="dlVolver" class="dl-salir">Salir</button></div>';
+      if(finalRival&&!pintar.festejado){pintar.festejado=true;
+        if(gano==="vos"){const cf=document.createElement("div");cf.className="dl-confeti";const col=["#FFC928","#FF4FA3","#3DDC84","#4FC3F7","#B388FF","#FF8A3D"];
+          for(let k=0;k<46;k++){const i=document.createElement("i");i.style.left=Math.random()*100+"%";i.style.background=col[k%col.length];i.style.animationDelay=(Math.random()*1.2)+"s";i.style.animationDuration=(2.4+Math.random()*1.8)+"s";i.style.transform="rotate("+Math.round(Math.random()*360)+"deg)";cf.appendChild(i);}
+          c.appendChild(cf);setTimeout(()=>cf.remove(),6000);
+          try{if(typeof bip==="function"){bip(659,.12);setTimeout(()=>bip(784,.12),130);setTimeout(()=>bip(1047,.3),260);}}catch(e){}}
+        else if(gano==="rival"){try{if(typeof bip==="function"){bip(392,.18);setTimeout(()=>bip(330,.3),180);}}catch(e){}}}
       const rev=c.querySelector("#dlRevancha");
       if(rev)rev.onclick=()=>{revancha.yo=true;mandar({tipo:"revancha"});pintar();chequearRevancha();};
       const comp=c.querySelector("#dlCompartir");

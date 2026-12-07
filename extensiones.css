@@ -1468,3 +1468,20 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
 .ps-top button#psDia{width:auto;height:auto;min-height:30px;border-radius:15px;padding:0 10px;white-space:nowrap;font-size:.72rem;background:#F5B30122;border:1px solid #F5B301;color:#F5B301;margin-left:auto}
 .ps-top button#psDia.ps-dia-hecho{background:#2E9E5B33;border-color:#37D6C0;color:#9FF0D8}
 .ps-final-caja button.ps-reto-btn{background:#2E9E5B;color:#fff}
+
+/* Popup de ganador de los duelos / Jugar online (07/12/2026) */
+.dl-resultado{position:relative;overflow:hidden;text-align:center}
+.dl-resultado .dl-hero{font-size:64px;line-height:1;margin:4px 0 6px;filter:drop-shadow(0 8px 18px #0008)}
+.dl-resultado .dl-hero-gano{animation:dlHero 1s cubic-bezier(.2,1.6,.4,1) both}
+.dl-resultado .dl-hero-espera{animation:dlLatir 1.2s ease-in-out infinite}
+.dl-resultado h3{font-size:1.6rem;letter-spacing:.5px}
+.dl-res-gano{border:2px solid #FFC928!important;box-shadow:0 0 0 4px #FFC92833,0 18px 40px #0009!important;background:radial-gradient(circle at 50% 0,#5a3a0f 0,#2B1A3F 62%)!important}
+.dl-res-gano h3{color:#FFC928;text-shadow:0 3px 0 #0007}
+.dl-res-perdio h3{color:#FF9BC8}
+.dl-resultado .dl-frase{margin:0 0 10px;opacity:.9;font-weight:700}
+.dl-res-gano .dl-gano{transform:scale(1.08)}
+.dl-confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.dl-confeti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:dlCae linear forwards}
+@keyframes dlCae{to{top:105%;transform:translateX(30px) rotate(540deg)}}
+@keyframes dlHero{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes dlLatir{50%{transform:scale(1.12)}}

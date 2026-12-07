@@ -62,7 +62,7 @@ window.GiraEncaja=(()=>{
       const a={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'rotate',' ':'rotate',ArrowDown:'drop',c:'next',C:'next',p:'pause',Escape:'pause'}[e.key];
       if(a){e.preventDefault();e.stopPropagation();if(a==='pause')pause();else action(a);}
     },{signal});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&state?.running&&!state.paused)pause();syncMusic();},{signal});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&state?.running&&!state.paused&&!online)pause();syncMusic();},{signal});
     window.addEventListener('pagehide',()=>{music?.pause();},{signal});
     window.addEventListener('pageshow',syncMusic,{signal});
     intro();como();syncMusic();last=0;raf=requestAnimationFrame(loop);
@@ -141,6 +141,7 @@ window.GiraEncaja=(()=>{
   function hud(){
     if(online&&state&&state.score!==onlineUlt){onlineUlt=state.score;Duelo.enviarProgreso({puntos:state.score});}
     root.querySelector('.ge-score').textContent=state.score;
+    root.querySelector('.ge-pause').hidden=online;/* online: sin pausa (07/12/2026) */
     root.querySelector('.ge-level').textContent='Nivel '+state.level+' · '+state.done+'/'+PER_LEVEL;
     const life=root.querySelector('.ge-lives');life.textContent='♥'.repeat(state.lives)+'♡'.repeat(3-state.lives);life.setAttribute('aria-label',state.lives+' vidas');
   }
@@ -168,7 +169,7 @@ window.GiraEncaja=(()=>{
     p.x=Math.max(60,Math.min(W-60,drag.pieceX+pt.x-drag.x));
   }
   function pointerUp(e){if(!drag||drag.id!==e.pointerId)return;if(!drag.moved&&performance.now()-drag.time<450)action('rotate');drag=null;}
-  function pause(){
+  function pause(){if(online&&state&&!state.paused)return;
     if(!state?.running)return;state.paused=!state.paused;drag=null;
     root.querySelector('.ge-pause').textContent=state.paused?'▶':'Ⅱ';root.querySelector('.ge-pause').setAttribute('aria-label',state.paused?'Continuar':'Pausar');
     if(state.paused){panel('<div class="ge-mark">Ⅱ</div><h2>En pausa</h2><p>Tus fichas te esperan.</p><button class="ge-primary" data-resume>Continuar</button>');overlay.querySelector('[data-resume]').onclick=pause;}

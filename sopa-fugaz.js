@@ -198,7 +198,7 @@ const SopaFugaz=(()=>{
     raiz.querySelector("#sfTiempo").textContent=reloj(tiempoMs);
     raiz.querySelector("#sfTiempoBarra").style.width=Math.max(0,duracionMs?tiempoMs/duracionMs*100:0)+"%";
     const b=raiz.querySelector("#sfPista");b.lastChild.textContent=" Pista ("+pistas+")";b.disabled=!jugando||pistas<=0||pausado||mudando;
-    raiz.querySelector("#sfPausa").disabled=!jugando;
+    raiz.querySelector("#sfPausa").disabled=!jugando;raiz.querySelector("#sfPausa").hidden=!!duelo;/* en duelo / online no hay pausa (07/12/2026) */
   }
   function actualizarMudanza(ahora){
     if(!raiz||modo!=="giratoria")return;
@@ -507,7 +507,7 @@ const SopaFugaz=(()=>{
     clearTimeout(pistaTimer);pistaTimer=setTimeout(()=>{if(celdas[k])celdas[k].classList.remove("pista");},SOPA_CONFIG.pistaMs);
   }
   function pausar(){
-    if(equipo)return;
+    if(equipo||duelo)return;
     if(!jugando||pausado)return;
     pausado=true;cancelarArrastre();raiz.querySelector("#sfTablero").classList.add("pausa");actualizarHUD();const desde=performance.now();
     mostrarPanel("Pausa","El reloj está parado y el tablero tapado.","Seguir",()=>{pausado=false;const ahora=performance.now();proximaMudanza+=ahora-desde;ultimoTic=ahora;raiz.querySelector("#sfTablero").classList.remove("pausa");raiz.querySelector("#sfPanel").hidden=true;actualizarHUD();},false,null,"reloj");
