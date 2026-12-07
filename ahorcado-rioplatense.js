@@ -46,7 +46,7 @@ const AhorcadoRioplatense=(()=>{
   const modoEn=()=>enIdioma()&&typeof AHORCADO_DATOS_EN!=="undefined";
   let datosEnPromesa=null;
   function cargarEn(){if(typeof AHORCADO_DATOS_EN!=="undefined")return Promise.resolve(true);
-    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src="ahorcado-rioplatense-datos-en.js?v=1";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
+    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src="ahorcado-rioplatense-datos-en.js?v=2";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
     return datosEnPromesa;}
   const CATS=()=>modoEn()?AHORCADO_CATEGORIAS_EN:AHORCADO_CATEGORIAS;
   const DATOS=()=>modoEn()?AHORCADO_DATOS_EN:AHORCADO_DATOS;
