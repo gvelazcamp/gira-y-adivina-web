@@ -302,7 +302,7 @@
         <div class="gr-art" aria-hidden="true"><div class="gr-glow"></div><span class="gr-star gr-s1">✦</span><span class="gr-star gr-s2">✧</span><span class="gr-star gr-s3">✦</span>
           <img class="gr-game" alt=""><img class="gr-trophy" src="assets/quien-soy/trofeo.webp" alt=""><img class="gr-coins" src="assets/mini/shop/monedas-3.webp" alt=""></div>
         <div class="gr-streak">${nombre?tr("Continuá tu racha en","Keep your streak going in"):tr("Continuá tu racha","Keep your streak going")}</div>
-        <div class="gr-name"></div><p class="gr-copy">${tr("Tu próxima partida te está esperando.","Your next game is waiting for you.")}</p>
+        <div class="gr-name"></div><p class="gr-copy">${tr("Cumplí tu objetivo diario y canjeá tus monedas.","Complete your daily goal and claim your coins.")}</p>
         <button type="button" class="gr-play" data-jugar></button><button type="button" class="gr-no" data-no>${tr("Ahora no","Not now")}</button>
       </div>`;
       c.querySelector(".gr-game").src=arte;
