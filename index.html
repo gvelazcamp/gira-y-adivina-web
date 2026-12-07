@@ -8825,6 +8825,13 @@ function abrirModoOnline(){
     /* 07/12/2026: los juegos con duelo 1 vs 1 se juegan contra un rival bot "online" (duelo-extensiones.js, Duelo.prepararBot). */
     if(BOT&&window.Duelo&&Duelo.prepararBot){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Extensiones.abrirJuego(x.id);
       setTimeout(()=>{try{const M=window[BOT];if(M&&M.duelo){Duelo.prepararBot();M.duelo();}}catch(e){}},450);}});return;}
+    /* Carrera contra el bot (juegos sin duelo propio) y Truco / Pee vs Poop con la compu como jugador online. */
+    const CARRERA={"gira-encaja":"GiraEncaja","palabras-cruzadas":"PalabrasCruzadas"}[x.id];
+    if(CARRERA&&window.Duelo&&Duelo.carreraBot){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Extensiones.abrirJuego(x.id);
+      setTimeout(()=>{try{const M=window[CARRERA];if(M&&M.duelo)M.duelo();}catch(e){}},450);}});return;}
+    if(x.id==="puzzle"&&window.Duelo&&Duelo.carreraBot){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:puzzleOnline});return;}
+    if(x.id==="truco-uruguayo"||x.id==="batalla-naval-bano"){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{const r=rivalOnlineFalso().n;
+      location.href=(x.id==="truco-uruguayo"?"truco-uruguayo.html?trucoSolo=1&":"batalla-naval-bano.html?")+"rival="+encodeURIComponent(r);}});return;}
     L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:x.id==="tutti-frutti",go:()=>{Extensiones.abrirJuego(x.id);
       if(x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}}});});}catch(e){}
   const clave=n=>n.replace(/^100\b/,"Cien").replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,"");
@@ -8840,6 +8847,17 @@ function abrirModoOnline(){
     c.querySelectorAll(".online-item").forEach(b=>{const ok=!v||sin(b.querySelector("b").textContent).includes(v);b.style.display=ok?"":"none";if(ok)n++;});
     $("onlineNada").style.display=n?"none":"block";c.scrollTop=0;};
   c.scrollTop=0;$("capaModoOnline").classList.add("ver");
+}
+/* Puzzle online (07/12/2026): carrera contra un rival bot; gana el que lo arma más rápido. */
+function puzzleOnline(){
+  Duelo.carreraBot("Puzzle","puzzle",()=>{
+    window.__puzzleOnline=false;Extensiones.abrirJuego("puzzle");window.__puzzleOnline=true;const t0=Date.now();
+    setTimeout(()=>{const b=Duelo.mostrarBadge();if(!b)return;document.body.appendChild(b);b.classList.remove("dl-badge-fila");b.style.left="50%";b.style.right="auto";b.style.transform="translateX(-50%)";b.style.zIndex="2147483000";Duelo.actualizarBadge("armando 0%");},300);
+    let pct=0;const tm=setInterval(()=>{if(!window.__puzzleOnline||!Duelo.contraBot()){clearInterval(tm);return;}pct=Math.min(93,pct+Math.random()*3.5);Duelo.actualizarBadge("armando "+Math.round(pct)+"%");},3000);
+    window.gyaPuzzleArmado=()=>{if(!window.__puzzleOnline||!Duelo.contraBot())return;window.gyaPuzzleArmado=null;clearInterval(tm);
+      const seg=Math.round((Date.now()-t0)/1000),valor=Math.max(100,1500-seg*2);Duelo.enviarFinal({valor});
+      setTimeout(()=>Duelo.mostrarResultado({valor},{etiqueta:"puntos: más rápido, más puntos ("+Math.floor(seg/60)+":"+String(seg%60).padStart(2,"0")+")",onVolver:()=>{window.__puzzleOnline=false;}}),1200);};
+  });
 }
 $("bOnline").onclick=()=>{
   if(!perfilExiste()){abrirPerfil(()=>abrirModoOnline());return;}
@@ -12680,7 +12698,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 </script>
 <script src="cuenta.js?v=8"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
-<script src="duelo-extensiones.js?v=32"></script>
+<script src="duelo-extensiones.js?v=33"></script>
 <script src="sopa-fugaz-datos.js?v=7"></script>
 <script src="sopa-fugaz.js?v=24"></script>
 <script src="rueda-de-letras-datos.js?v=4"></script>
@@ -12691,7 +12709,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="rosa.js?v=25"></script>
 <link rel="stylesheet" href="palabras-cruzadas.css?v=8">
 <script src="palabras-cruzadas-datos.js?v=3"></script>
-<script src="palabras-cruzadas.js?v=19"></script>
+<script src="palabras-cruzadas.js?v=20"></script>
 <script src="frases-en-giro-datos.js?v=2"></script>
 <script src="frases-en-giro.js?v=16"></script>
 <script src="memoria-en-giro.js?v=13"></script>
@@ -12708,7 +12726,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="contra-reloj-rioplatense-online.js?v=13"></script>
 <script src="contra-reloj-rioplatense.js?v=13"></script>
 <script src="moon-tap.js?v=6"></script>
-<script src="puzzle.js?v=53"></script>
+<script src="puzzle.js?v=54"></script>
 <script src="pantalla-fija.js?v=12"></script>
 <link rel="stylesheet" href="compartir-resultado.css?v=1">
 <script src="compartir-resultado.js?v=6"></script>
@@ -12734,14 +12752,14 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="linea-tiempo.js?v=12"></script>
 <link rel="stylesheet" href="gira-encaja.css?v=7">
 <script src="gira-encaja-preguntas.js?v=1"></script>
-<script src="gira-encaja.js?v=14"></script>
+<script src="gira-encaja.js?v=15"></script>
 <script src="extensiones.js?v=156"></script>
 <script src="sala-tv.js?v=3"></script>
 <link rel="stylesheet" href="tele.css?v=63">
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=5"></script>
-<script src="tele.js?v=197"></script>
+<script src="tele.js?v=198"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */

@@ -293,8 +293,17 @@ window.PalabrasCruzadas=(()=>{
     raiz.querySelector("#pcSiguienteFinal").textContent=ultimo?"Volver a empezar":"Siguiente crucigrama";
     ajustarPantalla();
   }
+  /* 07/12/2026: «Jugar online» (carrera contra un rival bot): gana el que lo resuelve más rápido. */
+  let online=null;
+  function duelo(){if(typeof Duelo==="undefined"||!Duelo.carreraBot||equipo)return;
+    Duelo.carreraBot("Palabras Cruzadas","cruzadas",()=>{online={t0:Date.now(),ult:-1};Duelo.mostrarBadge();Duelo.actualizarBadge("0/"+palabras.length);
+      Duelo.onProgresoRival(p=>Duelo.actualizarBadge((Number(p&&p.hechas)||0)+"/"+(Number(p&&p.total)||palabras.length)));onlineProgreso();});}
+  function onlineProgreso(){if(!online||!raiz)return;const h=palabras.filter(completa).length;if(h!==online.ult){online.ult=h;Duelo.enviarProgreso({hechas:h,total:palabras.length});}}
   function verificarFinal(){
     const fin=terminado();
+    onlineProgreso();
+    if(fin&&online){const seg=Math.round((Date.now()-online.t0)/1000),valor=Math.max(100,1200-seg*2);online=null;
+      Duelo.enviarFinal({valor});Duelo.mostrarResultado({valor},{etiqueta:"puntos: más rápido, más puntos ("+Math.floor(seg/60)+":"+String(seg%60).padStart(2,"0")+")",onVolver:()=>{}});}
     if(fin){
       window.GYAAds?.complete("palabras-cruzadas",celdas);
       if((!equipo||equipo.host)&&!datos.resueltos.includes(crucigrama.id)){datos.resueltos.push(crucigrama.id);datos.total++;guardar();}
@@ -382,11 +391,12 @@ window.PalabrasCruzadas=(()=>{
     PantallaFija.bienvenida(raiz.closest("#extContenido")||document.body,{logo:"assets/palabras-cruzadas/logo-v2.webp",alt:"Palabras Cruzadas",dibujo:"assets/palabras-cruzadas/como.webp",sinFija:true,items:[["📝","Leé la <b>pista</b> y tocá sus casillas."],["⌨️","Escribí la respuesta: el <b>borde violeta</b> marca dónde va la letra."],["✅","<b>Comprobar</b> revisa tus letras; tenés 3 ayudas para revelar."],["🏆","Completá todas las palabras para ganar el crucigrama."]]});
   }
   function salir(){
+    if(online){online=null;try{Duelo.salir();}catch(e){}}
     if(equipo)salirEquipo();
     document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());
     window.removeEventListener("resize",ajustarPantalla);window.visualViewport?.removeEventListener("resize",ajustarPantalla);window.visualViewport?.removeEventListener("scroll",ajustarPantalla);observador?.disconnect();observador=null;
     if(raiz){const shell=raiz.closest(".ext-shell");shell?.classList.remove("pc-abierta");shell?.style.removeProperty("--pc-vh");shell?.style.removeProperty("--pc-vy");guardar();raiz.querySelectorAll("dialog[open]").forEach(d=>d.close());}
     raiz=null;crucigrama=null;palabras=[];celdas=new Map();
   }
-  return{abrir,salir,tecla,resueltos:()=>datos.total};
+  return{duelo,abrir,salir,tecla,resueltos:()=>datos.total};
 })();

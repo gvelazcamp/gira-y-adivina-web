@@ -134,7 +134,12 @@ window.GiraEncaja=(()=>{
     }
     canvas.setAttribute('aria-label',p?'Ficha: '+CATS[p.cat].items[p.item][1]+'. '+(p.vertical?'Vertical':'Horizontal')+'. '+state.pieces.length+' en caída. Flechas para mover, espacio para girar, C para cambiar de ficha, abajo para soltar.':'Esperando la próxima ficha.');
   }
+  /* 07/12/2026: «Jugar online» (carrera contra un rival bot, duelo-extensiones.js). */
+  let online=false,onlineUlt=-1;
+  function duelo(){if(typeof Duelo==="undefined"||!Duelo.carreraBot)return;
+    Duelo.carreraBot("Girá y encajá","encaja",()=>{online=true;onlineUlt=-1;Duelo.mostrarBadge();Duelo.actualizarBadge("0");Duelo.onProgresoRival(p=>Duelo.actualizarBadge(String(Number(p&&p.puntos)||0)));start();});}
   function hud(){
+    if(online&&state&&state.score!==onlineUlt){onlineUlt=state.score;Duelo.enviarProgreso({puntos:state.score});}
     root.querySelector('.ge-score').textContent=state.score;
     root.querySelector('.ge-level').textContent='Nivel '+state.level+' · '+state.done+'/'+PER_LEVEL;
     const life=root.querySelector('.ge-lives');life.textContent='♥'.repeat(state.lives)+'♡'.repeat(3-state.lives);life.setAttribute('aria-label',state.lives+' vidas');
@@ -200,6 +205,7 @@ window.GiraEncaja=(()=>{
     try{if(state.score>previous)localStorage.setItem(KEY,String(state.score));}catch(e){}
     panel('<div class="ge-mark">'+(won?'✦':'↻')+'</div><h2>'+(won?'¡Laboratorio completo!':'Probemos otra vez')+'</h2><p><b>'+state.score+' puntos</b> · Nivel '+state.level+'<br>'+(state.total-state.questionsAnswered)+' fichas · '+state.questionsAnswered+' preguntas</p><p>'+((state.score>previous)?'¡Nuevo récord!':('Récord: '+record()))+'</p><button class="ge-primary" data-retry>Volver a jugar</button><button data-back style="margin-top:10px">Elegir modo</button>');
     overlay.querySelector('[data-retry]').onclick=start;overlay.querySelector('[data-back]').onclick=intro;
+    if(online){online=false;Duelo.enviarFinal({valor:state.score});Duelo.mostrarResultado({valor:state.score},{etiqueta:"puntos",onVolver:()=>{}});}
     if(window.CompartirResultado){const fichas=state.total-state.questionsAnswered;overlay.querySelector('.ge-panel').appendChild(CompartirResultado.boton(()=>({juego:"Girá y encajá",logo:"assets/gira-encaja/logo-v3.webp",archivo:"gira-y-encaja",
       titulo:won?"¡LABORATORIO COMPLETO!":"LLEGUÉ AL NIVEL "+state.level,sub:state.score+" puntos"+((state.score>=record())?" · ¡récord!":" · Récord: "+record()),
       cifras:[["⭐",state.score,"puntos"],["🧩",fichas,"fichas"],["❓",state.questionsAnswered,"preguntas"]],
@@ -246,10 +252,11 @@ window.GiraEncaja=(()=>{
     draw();raf=requestAnimationFrame(loop);
   }
   function salir(){
+    if(online||(typeof Duelo!=="undefined"&&Duelo.contraBot&&Duelo.contraBot())){online=false;try{Duelo.salir();}catch(e){}}
     document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());
     musicGeneration++;musicPending=false;musicBlocked=false;
     try{if(music){music.pause();music.currentTime=0;music.removeAttribute('src');music.load();}}catch(e){}music=null;
     cancelAnimationFrame(raf);events?.abort();observer?.disconnect();root?.remove();root=null;state=null;canvas=null;drag=null;last=0;feedbackUntil=0;mode='imagenes';
   }
-  return{abrir,salir,mejorPuntaje:record};
+  return{duelo,abrir,salir,mejorPuntaje:record};
 })();

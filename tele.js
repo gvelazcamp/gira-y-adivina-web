@@ -9,6 +9,8 @@
 (()=>{
   "use strict";
   const P=new URLSearchParams(location.search);
+  /* 07/12/2026: Truco desde «Jugar online» (?trucoSolo=1&rival=<nombre>): la compu juega con ese nombre. */
+  const RIVAL_TR=(P.get("rival")||"").replace(/[^\p{L}\p{N}._ ]/gu,"").slice(0,14);
   const esTele=P.get("tele")==="1";
   let codCel=(P.get("telecel")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
   let esCel=!!codCel&&!esTele;
@@ -1395,7 +1397,7 @@
       N=jug.length;
       jug.forEach((j,i)=>{const usados=jug.slice(0,i).map(x=>x.pj);let e=j.cpu?(usados.includes("ramon")?pjLibre(usados):"ramon"):elegido[j.pid];
         if(!e||(usados.includes(e)&&TR_PJ.length>=N))e=pjLibre(usados);j.pj=e;
-        if(j.cpu)j.n=(TR_PJ.find(p=>p.id===e)||{}).n||"La compu";});
+        if(j.cpu)j.n=(solo&&RIVAL_TR&&N===2?RIVAL_TR:"")||(TR_PJ.find(p=>p.id===e)||{}).n||"La compu";});
       pts=[0,0];ganador=-1;mano=Math.floor(Math.random()*N);numMano=0;fase="juego";
       const pre=[...TR_PALOS.flatMap(p=>TR_VAL.map(v=>trImg({p,v}))),trImg(null),TR_DIR+"boliche.webp",TR_DIR+"mesa-sola.webp",...jug.flatMap(j=>[1,2,3,4].map(k=>trPjImg(j.pj,k)))];
       /* 04/12/2026 (Gonzalo: «aparece primero un hombre, después otro, después la mesa»): no se muestra la mesa hasta
@@ -4345,7 +4347,12 @@
         b.dataset.nueva="1";b.textContent="🔄 Versión nueva (v"+n+"): tocá para actualizar";b.style.cssText+=";font-size:16px;color:#1a0f2c;background:#f5b301;border-color:#f5b301;opacity:1;padding:8px 14px";}}catch(e){}};
     setTimeout(mirar,8000);setInterval(mirar,45000);
   }
-  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;const estado=g.cel();document.body.dataset.trFase=estado.fase;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(estado,"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
+  function buscarRivalTR(){const c=document.createElement("div");
+    c.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,8,30,.9);font-family:system-ui,sans-serif;color:#fff;text-align:center";
+    c.innerHTML='<div style="background:#24184a;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:26px 30px;max-width:300px"><div style="font-size:1.3rem;font-weight:800">🌐 Jugar online</div><div style="opacity:.8;margin:4px 0 16px">Truco Uruguayo · 1 vs 1</div><div class="brs" style="width:46px;height:46px;margin:0 auto 14px;border:5px solid rgba(255,255,255,.2);border-top-color:#ffc928;border-radius:50%;animation:brg 1s linear infinite"></div><div class="brt">Buscando rival…</div></div><style>@keyframes brg{to{transform:rotate(360deg)}}</style>';
+    document.body.appendChild(c);
+    setTimeout(()=>{c.querySelector(".brs").style.display="none";c.querySelector(".brt").innerHTML="✅ ¡Rival encontrado!<br><b style=\"font-size:1.2rem\"></b>";c.querySelector(".brt b").textContent=RIVAL_TR;setTimeout(()=>c.remove(),1300);},1800+Math.random()*1600);}
+  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;const estado=g.cel();document.body.dataset.trFase=estado.fase;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(estado,"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();if(RIVAL_TR)buscarRivalTR();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
   const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();versionTele();};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 })();
