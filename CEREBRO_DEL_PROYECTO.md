@@ -421,6 +421,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ## Registro de cambios
 
+- **07/12/2026 — Mejorar la conversión de la publicidad (9 %) + carga.** Auditoría (Instagram Android, 4G, CPU×4, gzip): primer dibujo 3,4 s, cartel 6 s; la música del menú (4,7 MB) se bajaba sin tocar nada → ahora espera el primer toque (`navigator.userActivation`). Cartel de entrada (tele.js v197, `popupNovedadTele`): arriba «🎮 ¿Jugamos una ya?» con botón grande «▶ Jugar ya · Tutti Frutti contra la máquina», debajo los otros 3 juegos y la tele en un recuadro chico (video chico que se baja 1,5 s después). Al volver del juego de prueba sin perfil: «🎉 ¡Buena partida! ¿Guardamos tu progreso?» (una vez por visita). Embudo nuevo en Social (desde 07/12): vieron el cartel (pv_), volvieron del juego (fv_), se les pidió perfil (rv_). El video de la publicidad de Instagram no se tocó.
+
 - **06/12/2026 — Truco celu: muestra grande y fija al lado de la carta tirada (tele.js v196).** Con ?trucoSolo=1: fila de dos cartas iguales «⭐ Muestra» (fija) y «X tiró» (o «En la mesa» vacía). Pantallas bajas (<760px): mesa 23dvh. Probado 390×845/800/700/650 sin deslizar.
 
 - **06/12/2026 — Truco en el celu sin deslizar (truco-uruguayo.html).** En vertical: mesa 27dvh (menú 19dvh), se oculta el título repetido del panel, personajes/botones/cartas medidos en dvh. Probado a 390×800 y 390×700: menú y partida entran enteros.

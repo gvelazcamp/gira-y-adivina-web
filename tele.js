@@ -254,21 +254,31 @@
     function mostrar(){
       try{localStorage.setItem("gya_popup_tele_dia",hoy);}catch(e){}
       const c=document.createElement("div");c.id="popTeleNov";
-      c.innerHTML=`<div class="ptn-caja" role="dialog" aria-label="Novedad: ahora se juega en la tele">
+      /* 07/12/2026 (Gonzalo, mejorar el 9 %): primero jugar ya en el celu con un toque; la tele abajo y más chica.
+         El video es chico y se baja recién después de mostrar el cartel. */
+      try{window.GyaPromoConsola?.paso("popup");}catch(e){}
+      c.innerHTML=`<div class="ptn-caja" role="dialog" aria-label="¿Jugamos?">
         <button type="button" class="ptn-x" aria-label="Cerrar">✕</button>
-        <div class="ptn-vid"><video src="assets/tele/video-tele-inicio.mp4" autoplay muted playsinline loop preload="auto"></video>
-        <button type="button" class="ptn-son" aria-label="Activar sonido">🔇</button></div>
-        <h2>📺 ¡Ahora se juega en la tele!</h2>
-        <p>La ruleta, el Rosco y muchos juegos más en pantalla gigante. Cada uno juega con su celu.</p>
-        <div class="ptn-prob"><b>🎮 ¿No tenés la tele a mano? Probá uno ya en tu celu:</b><div class="ptn-juegos">${PRUEBA_TELE.map(j=>`<button type="button" data-prueba="${j.id}"><img src="${j.logo}" alt=""><span>${j.n}</span></button>`).join("")}</div></div>
-        <button type="button" class="ptn-si">📺 Jugar en la tele</button>
-        <button type="button" class="ptn-inst">📲 ¿Cómo la instalo en la tele?</button>
+        <h2 class="ptn-tit">🎮 ¿Jugamos una ya?</h2>
+        <button type="button" class="ptn-ya" data-prueba="tutti-frutti"><img src="logo-tutti-frutti.svg" alt=""><span><b>▶ Jugar ya</b><small>Tutti Frutti contra la máquina</small></span></button>
+        <div class="ptn-otros"><small>O elegí otro:</small><div class="ptn-juegos">${PRUEBA_TELE.filter(j=>j.id!=="tutti-frutti").map(j=>`<button type="button" data-prueba="${j.id}"><img src="${j.logo}" alt=""><span>${j.n}</span></button>`).join("")}</div></div>
+        <div class="ptn-tele"><div class="ptn-vid"><video muted playsinline loop preload="none"></video><button type="button" class="ptn-son" aria-label="Activar sonido">🔇</button></div>
+          <div><b>📺 También se juega en la tele</b><p>La ruleta, el Rosco y más en pantalla gigante. Cada uno con su celu.</p>
+          <button type="button" class="ptn-si">📺 Jugar en la tele</button><button type="button" class="ptn-inst">📲 ¿Cómo la instalo?</button></div></div>
         <button type="button" class="ptn-no">Ahora no</button></div>`;
       const st=document.createElement("style");st.textContent=`#popTeleNov{position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;animation:ptnIn .25s ease}
 #popTeleNov .ptn-caja{position:relative;width:min(360px,100%);max-height:96vh;overflow:auto;background:linear-gradient(#2a1745,#160B24);border:2px solid #F5B30188;border-radius:22px;padding:12px 12px 14px;text-align:center;color:#fff;box-shadow:0 18px 50px #000c}
-#popTeleNov .ptn-vid{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:42vh;margin:0 auto}
+#popTeleNov .ptn-tit{font-size:1.45rem!important;margin:4px 30px 10px!important}
+#popTeleNov .ptn-ya{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 5px 0 #8a0f4b;text-align:left;cursor:pointer;animation:ptnLate 1.6s ease-in-out infinite}
+#popTeleNov .ptn-ya img{width:58px;height:58px;border-radius:14px;background:#fff2}#popTeleNov .ptn-ya b{display:block;font-size:1.45rem;line-height:1.1}#popTeleNov .ptn-ya small{font-size:.95rem;opacity:.95}
+@keyframes ptnLate{50%{transform:scale(1.03)}}
+#popTeleNov .ptn-otros{margin:12px 0 10px}#popTeleNov .ptn-otros>small{display:block;color:#cbbfd8;margin-bottom:6px}
+#popTeleNov .ptn-tele{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid #ffffff22;border-radius:14px;background:#0003}
+#popTeleNov .ptn-tele b{color:#F5B301;font-size:.95rem}#popTeleNov .ptn-tele p{font-size:.8rem!important;margin:3px 0 6px!important}
+#popTeleNov .ptn-tele .ptn-si,#popTeleNov .ptn-tele .ptn-inst{padding:8px!important;font-size:.85rem!important;margin-top:5px}
+#popTeleNov .ptn-vid{position:relative;flex:none;width:30%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:9/16}
 #popTeleNov video{width:100%;height:100%;object-fit:cover;display:block}
-#popTeleNov .ptn-son{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px}
+#popTeleNov .ptn-son{position:absolute;right:4px;bottom:4px;width:30px;height:30px;font-size:14px!important;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px}
 #popTeleNov .ptn-x{position:absolute;right:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px}
 #popTeleNov h2{margin:10px 0 4px;font-size:1.2rem;color:#F5B301}
 #popTeleNov p{margin:0 0 10px;font-size:.92rem;color:#E4D8EB}
@@ -279,6 +289,7 @@
 @keyframes ptnIn{from{opacity:0}to{opacity:1}}`;
       document.head.appendChild(st);document.body.appendChild(c);
       const v=c.querySelector("video"),son=c.querySelector(".ptn-son");
+      setTimeout(()=>{try{if(!document.body.contains(v))return;v.src="assets/tele/video-tele-inicio.mp4";v.play().catch(()=>{});}catch(e){}},1500);
       son.onclick=()=>{v.muted=!v.muted;son.textContent=v.muted?"🔇":"🔊";if(!v.muted){v.currentTime=0;v.play().catch(()=>{});}};
       const cerrar=()=>{try{v.pause();}catch(e){}c.remove();st.remove();};
       c.querySelector(".ptn-x").onclick=cerrar;c.querySelector(".ptn-no").onclick=cerrar;
@@ -298,9 +309,28 @@
     try{window.GyaPromoConsola?.probo(id);}catch(e){}
     /* Mientras prueba, que no le salte encima el cartel de Google Play (sale en otra visita). */
     try{sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}
-    Extensiones.abrirJuego(id);
+    Extensiones.abrirJuego(id);vigilarFinPrueba();
     /* Tutti Frutti: directo contra la máquina en nivel normal (medio). */
     if(id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();setTimeout(()=>{const m=document.querySelector('.tf-modos [data-m="normal"]');if(m)m.click();},150);},150);}}
+  /* 07/12/2026 (mejorar el 9 %): al salir del juego de prueba, si no tiene perfil, se le ofrece guardar su
+     progreso en ese momento (como en Doña Rosa). Una vez por visita; «Ahora no» no bloquea nada. */
+  let vigilando=0;
+  function vigilarFinPrueba(){clearInterval(vigilando);let abierto=false,n=0;
+    vigilando=setInterval(()=>{const e=document.getElementById("extShell");if(++n>3600){clearInterval(vigilando);return;}
+      const ve=!!e&&!e.hidden;if(ve){abierto=true;return;}if(!abierto)return;clearInterval(vigilando);
+      try{window.GyaPromoConsola?.paso("fin");}catch(x){}
+      let tiene=true;try{tiene=typeof perfilExiste==="function"&&perfilExiste();}catch(x){}
+      if(tiene||sessionStorage.getItem("gya_pidio_perfil"))return;try{sessionStorage.setItem("gya_pidio_perfil","1");}catch(x){}
+      setTimeout(pedirPerfilPrueba,600);},500);}
+  function pedirPerfilPrueba(){try{window.GyaPromoConsola?.paso("pidio");}catch(x){}
+    const c=document.createElement("div");c.id="popGuardar";
+    c.innerHTML='<div style="position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px"><div style="width:min(340px,100%);background:linear-gradient(#2a1745,#160B24);border:2px solid #F5B301;border-radius:22px;padding:20px 16px;text-align:center;color:#fff;font-family:inherit">'
+      +'<div style="font-size:54px">🎉</div><h2 style="margin:4px 0 6px;color:#F5B301">¡Buena partida!</h2><p style="margin:0 0 14px;color:#E4D8EB">¿Guardamos tu progreso? Elegí nombre y avatar en 10 segundos y seguí sumando niveles.</p>'
+      +'<button type="button" data-si style="display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 1.05rem inherit;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 4px 0 #8a0f4b">💾 Guardar mi progreso</button>'
+      +'<button type="button" data-no style="margin-top:10px;border:0;background:none;color:#cbbfd8;font-size:.95rem;padding:6px">Ahora no, sigo jugando</button></div></div>';
+    document.body.appendChild(c);
+    c.querySelector("[data-no]").onclick=()=>c.remove();
+    c.querySelector("[data-si]").onclick=()=>{c.remove();try{abrirPerfil();}catch(x){}};}
   /* Al volver: «▶ Seguí tu partida: Rosco · Nivel 2». */
   function avisoPartidaPrueba(){const pr=leerPrueba();if(!pr||Date.now()-pr.t<20*60000)return;const j=PRUEBA_TELE.find(x=>x.id===pr.id);if(!j)return;
     /* Espera a que pasen los carteles de inicio (bienvenida, tele) y que la pantalla quede libre 3 s seguidos. */

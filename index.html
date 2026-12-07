@@ -58,13 +58,15 @@
   const enviar=(p,etapa,extra)=>{const key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
     return fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,
       headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
-      body:JSON.stringify({grupo:G,apodo:({visita:"v_",probo:"p_",registro:"r_"}[etapa]||"x_")+p.id+(etapa==="probo"&&extra&&extra.juego?"_"+extra.juego:""),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,
+      body:JSON.stringify({grupo:G,apodo:({visita:"v_",probo:"p_",registro:"r_",popup:"pv_",fin:"fv_",pidio:"rv_"}[etapa]||"x_")+p.id+(etapa==="probo"&&extra&&extra.juego?"_"+extra.juego:""),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,
         estado_juego:Object.assign({etapa,link:p.link,t:Date.now()},extra||{}),actualizado_en:new Date().toISOString()})}).then(r=>r.ok).catch(()=>false);};
   async function visita(){if(document.visibilityState!=="visible")return;let p=leer();
     if(llega&&!p){let existente=false;try{existente=!!localStorage.getItem("gya_nombre");}catch(e){}
       p={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),nuevo:!existente,link:q.get("probar")==="1"?"probar":"instagram"};if(!guardar(p))return;}
     if(p&&!p.visita&&await enviar(p,"visita")){const a=leer();if(a&&a.id===p.id){a.visita=true;guardar(a);}}}
   window.GyaPromoConsola={
+    /* 07/12/2026: pasos del embudo (vio el cartel, terminó la prueba, se le pidió el perfil), una vez cada uno. */
+    paso:function(etapa){const p=leer();if(!p)return;p.pasos=p.pasos||{};if(p.pasos[etapa])return;p.pasos[etapa]=1;guardar(p);enviar(p,etapa);},
     probo:function(juego){const p=leer();if(!p)return;p.juegos=p.juegos||[];if(!p.juegos.includes(juego))p.juegos.push(juego);guardar(p);enviar(p,"probo",{juego});},
     registro:async function(nombre){const p=leer();if(!p||!p.nuevo||p.registrado||Date.now()-p.t>14*86400000)return;
       if(await enviar(p,"registro",{nombre:String(nombre||"").slice(0,20),juegos:p.juegos||[]})){const a=leer();if(a&&a.id===p.id){a.registrado=true;guardar(a);}}}};
@@ -2833,6 +2835,8 @@ function contextoMusicaActual(){
 }
 function sincronizarMusica(){
   if(!musicaOn)return;
+  /* 07/12/2026: la música (4,7 MB) no se baja hasta el primer toque; antes le sacaba velocidad a la carga. */
+  try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;}catch(e){}
   if(document.visibilityState==="hidden"){detenerMusica();return;}
   const contexto=contextoMusicaActual();
   const src=contexto&&PISTAS_MUSICA[contexto];
@@ -5910,7 +5914,8 @@ async function usrCargarLista(){
         const vis=de("v_"),proF=de("p_"),reg=de("r_"),cuenta={};proF.forEach(f=>{const j=(f.estado_juego||{}).juego;if(j)cuenta[j]=(cuenta[j]||0)+1;});const pro=[...new Set(proF.map(f=>String(f.apodo).slice(2,38)))];
         const NOM={"tutti-frutti":"Tutti Frutti","palabra-secreta":"Palabra Secreta","rosco-rioplatense":"Rosco","ahorcado-rioplatense":"Ahorcado"};
         const nombres=reg.map(f=>(f.estado_juego||{}).nombre).filter(Boolean);
-        e.innerHTML="📣 <b>Publicidad «Ya tenés una consola»</b> (desde 05/12): "+vis.length+" llegaron · "+pro.length+" probaron un juego"+(pro.length?" ("+Object.entries(cuenta).map(([k,n])=>(NOM[k]||k)+" "+n).join(", ")+")":"")+" · <b>"+reg.length+" se registraron</b>"+(vis.length?" · "+Math.round(100*reg.length/vis.length)+"% conversión":"")+(nombres.length?"<br>👤 "+nombres.map(n=>String(n).replace(/[<>&]/g,"")).join(", "):"");
+        const pas=k=>new Set(de(k).map(f=>String(f.apodo).slice(k.length,k.length+36))).size;
+        e.innerHTML="📣 <b>Publicidad «Ya tenés una consola»</b> (desde 05/12): "+vis.length+" llegaron · "+pas("pv_")+" vieron el cartel* · "+pro.length+" probaron un juego"+(pro.length?" ("+Object.entries(cuenta).map(([k,n])=>(NOM[k]||k)+" "+n).join(", ")+")":"")+" · "+pas("fv_")+" volvieron del juego* · "+pas("rv_")+" se les pidió perfil* · <b>"+reg.length+" se registraron</b>"+(vis.length?" · "+Math.round(100*reg.length/vis.length)+"% conversión":"")+"<br><small style=\"opacity:.7\">* se mide desde el 07/12</small>"+(nombres.length?"<br>👤 "+nombres.map(n=>String(n).replace(/[<>&]/g,"")).join(", "):"");
       }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad nueva.";}
     }
   }
@@ -12665,7 +12670,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=5"></script>
-<script src="tele.js?v=196"></script>
+<script src="tele.js?v=197"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
