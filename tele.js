@@ -251,7 +251,8 @@
     try{if(!probar&&localStorage.getItem("gya_popup_tele_dia")===hoy)return;}catch(e){return;}
     let n=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");
       if(excluido()||++n>120){clearInterval(t);return;}
-      if(!b||b.offsetParent===null||document.hidden||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa"))return;
+      const pp=document.getElementById("pantPerfil");/* 07/12/2026: no tapar la pantalla del registro (la vitrina ya está ahí). */
+      if(!b||b.offsetParent===null||document.hidden||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa"))return;
       clearInterval(t);mostrar();},probar?300:1000);
     function mostrar(){
       try{localStorage.setItem("gya_popup_tele_dia",hoy);}catch(e){}

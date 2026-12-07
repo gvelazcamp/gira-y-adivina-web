@@ -269,7 +269,19 @@ html{background:#160B24}
 .perfil-chip .idiomas button{width:38px;height:34px;border-radius:10px;border:2px solid #ffffff22;background:#FFFFFF10;font-size:20px;line-height:1;padding:0;cursor:pointer;opacity:.55;filter:grayscale(.4)}
 .perfil-chip .idiomas button.activo{opacity:1;filter:none;border-color:#F5B301;background:#F5B30122}
 </style>
-</head>
+<style>/* Vitrina del registro (07/12/2026) */
+#pantPerfil .pv-vitrina{text-align:center;margin:6px auto 4px;max-width:420px}
+#pantPerfil .pv-logo{width:min(46vw,170px);height:auto;display:block;margin:0 auto -4px;filter:drop-shadow(0 8px 18px #0008)}
+#pantPerfil .pv-lema{margin:6px 8px 10px;font-size:1rem;line-height:1.3;color:#f1e8ff}
+#pantPerfil .pv-lema b{color:#FFC928}
+#pantPerfil .pv-juegos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 4px}
+#pantPerfil .pv-juegos span{display:flex;flex-direction:column;align-items:center;gap:3px;background:#ffffff10;border:1px solid #ffffff1f;border-radius:12px;padding:6px 2px}
+#pantPerfil .pv-juegos img{width:36px;height:36px;object-fit:contain;border-radius:9px}
+#pantPerfil .pv-juegos small{font-size:.62rem;line-height:1.1;color:#e6dcf5}
+#pantPerfil .pv-tele{margin:9px 0 2px;font-size:.82rem;color:#cbbfd8}
+#pantPerfil .pv-empeza{margin:6px 0 0;font-weight:800;color:#FFC928;font-size:1rem}
+#pantPerfil .pv-vitrina:not([hidden])~#perfilTitulo{font-size:1.6rem!important;margin-top:8px}
+</style></head>
 <body>
 <noscript><p><a href="/juegos/">Todos los juegos de Girá y Adiviná Rioplatense</a> · <a href="/juegos/rosco.html">Rosco</a> · <a href="/juegos/palabra-secreta.html">Palabra Secreta</a> · <a href="/juegos/tutti-frutti.html">Tutti Frutti</a> · <a href="/juegos/truco-uruguayo.html">Truco Uruguayo</a> · <a href="/juegos/juegos-en-la-tele.html">Juegos en la tele</a></p></noscript>
 <div id="splash">
@@ -1680,6 +1692,22 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 </div></div>
 
 <section id="pantPerfil">
+  <!-- 07/12/2026 (Gonzalo): la primera vez, arriba del nombre se presenta el juego (antes era un cartel aparte que tapaba).
+       Solo muestra; el registro (nombre, país, avatar) sigue igual. -->
+  <div id="perfilVitrina" class="pv-vitrina" hidden>
+    <img class="pv-logo" src="assets/logo-inicio.webp" alt="Girá y Adiviná Rioplatense">
+    <p class="pv-lema">La ruleta rioplatense y <b>+20 juegos</b> para jugar solo, con amigos, online o en la tele</p>
+    <div class="pv-juegos">
+      <span><img src="assets/logo.webp" alt=""><small>La Ruleta</small></span>
+      <span><img src="logo-tutti-frutti.svg" alt=""><small>Tutti Frutti</small></span>
+      <span><img src="logo-palabra-secreta.svg" alt=""><small>Palabra Secreta</small></span>
+      <span><img src="logo-rosco-rioplatense.svg" alt=""><small>El Rosco</small></span>
+      <span><img src="logo-ahorcado-rioplatense.svg" alt=""><small>Ahorcado</small></span>
+      <span><img src="assets/truco-tv/cartas/espada1.webp" alt=""><small>Truco</small></span>
+    </div>
+    <p class="pv-tele">📺 Se juega en la tele · 🌐 Online · 👥 Con amigos</p>
+    <p class="pv-empeza">Creá tu jugador y empezá a jugar 👇</p>
+  </div>
   <h1 class="titulo" id="perfilTitulo" style="font-size:2.1rem">ELEGÍ TU NOMBRE</h1>
   <div id="perfilPasoNombre">
     <div class="campo perfil-nombre-campo"><span>Nombre</span><input id="perfilNombre" placeholder="escribí tu nombre" maxlength="12" autocomplete="off"><button id="perfilNombreOk" type="button" aria-label="Confirmar nombre" disabled>✓</button></div>
@@ -8674,6 +8702,8 @@ function perfilMostrarPaso(paso){
   if(perfilPasoActual==="nombre")setTimeout(()=>$("perfilNombre").focus(),0);
 }
 function abrirPerfil(callback,obligatorio=false){
+  /* Vitrina solo en el alta (primera vez, obligatorio); nunca al editar el perfil. */
+  try{$("perfilVitrina").hidden=!(obligatorio&&!perfilExiste());}catch(e){}
   $("eventos").style.display="none";
   perfilCallback=callback||null;perfilObligatorio=!!obligatorio;perfilEdicionDirecta=!perfilObligatorio&&!perfilCallback&&perfilExiste();
   $("perfilNombre").value=nombrePerfilPersonal(perfil.nombre)||nombrePerfilPersonal($("miNombre").value)||"";
@@ -12762,7 +12792,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=1"></script>
 <script src="numero-voz.js?v=5"></script>
-<script src="tele.js?v=198"></script>
+<script src="tele.js?v=199"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
