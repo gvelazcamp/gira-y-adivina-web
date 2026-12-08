@@ -227,7 +227,7 @@ function weekClose(w){
  }
  function standing(p,weekly,displayPosition=Number(p.position)){
   const pos=displayPosition,medal=({1:"🥇",2:"🥈",3:"🥉"})[pos]||pos+".";
-  return '<div class="lg-standing'+(p.self?' lg-self':'')+'"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div><b>'+esc(p.alias)+(p.self?gyaT(" · Vos"," · You"):"")+'</b>'+window.GyaLigaRewards.aliasBadges(p.alias)+'<small>'+(pos!==Number(p.position)?gyaT("Puesto oficial ","Official rank ")+Number(p.position)+" · ":"")+(weekly?"":tier(Number(p.rating))[0]+" · ")+Number(p.wins||0)+gyaT(" ganadas · "," wins · ")+Number(p.losses||0)+gyaT(" perdidas"," losses")+'</small></div><b class="lg-points">'+Number(weekly?p.points:p.rating)+' pts</b></div>';
+  return '<div class="lg-standing'+(p.self?' lg-self':'')+'"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div><b>'+esc(p.alias)+(p.self?gyaT(" · Vos"," · You"):"")+'</b>'+window.GyaLigaRewards.aliasBadges(p.alias)+'<small>'+(weekly?"":tier(Number(p.rating))[0]+" · ")+Number(p.wins||0)+gyaT(" ganadas · "," wins · ")+Number(p.losses||0)+gyaT(" perdidas"," losses")+'</small></div><b class="lg-points">'+Number(weekly?p.points:p.rating)+' pts</b></div>';
  }
  // Exhibition only; never included in official ranking or prize calculations.
  function characterStandings(now=Date.now(),weekly=false){
