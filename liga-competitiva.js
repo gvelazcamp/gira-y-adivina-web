@@ -57,7 +57,7 @@ css.textContent=`
 #gyaLigaDialog .lg-progress{height:8px;background:#ffffff22;border-radius:8px;margin:8px 0;overflow:hidden}
 #gyaLigaDialog .lg-progress i{display:block;height:100%;background:linear-gradient(90deg,#a879f3,#f2cb77);border-radius:8px}
 #gyaLigaDialog .lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0;flex-wrap:wrap}
-#gyaLigaDialog .lg-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}
+#gyaLigaDialog .lg-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0}
 #gyaLigaDialog button{cursor:pointer;border:1px solid #ffffff25;border-radius:11px;padding:9px 12px;color:#fff;background:#ffffff12;font:inherit;font-size:13px;font-weight:700;min-height:40px;white-space:normal}
 #gyaLigaDialog .lg-tabs>button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:9px 2px;font-size:clamp(10px,3vw,13px);letter-spacing:normal}
 #gyaLigaDialog .lg-tabs>button{font-size:clamp(10px,2.8vw,13px);overflow-wrap:anywhere}
@@ -245,12 +245,12 @@ function weekClose(w){
  function renderMergedRanking(rows,weekly){
   return mergedRankRows(rows,weekly).map(({p,virtual},i)=>{
    const pos=i+1,medal=({1:"🥇",2:"🥈",3:"🥉"})[pos]||pos+".";
-   return virtual?'<div class="lg-standing"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap"><img src="assets/avatars/'+esc(p.avatar)+'.webp" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><b>'+esc(p.nombre)+'</b><small class="lg-muted">'+gyaT("Virtual","Virtual")+'</small></div><b class="lg-points">'+p.points+' pts</b></div>':standing(p,weekly,pos);
+   return virtual?'<div class="lg-standing"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap"><img src="assets/avatars/'+esc(p.avatar)+'.webp" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><b>'+esc(p.nombre)+'</b><small class="lg-muted" aria-label="'+gyaT("Rival virtual","Virtual opponent")+'">◆</small></div><b class="lg-points">'+p.points+' pts</b></div>':standing(p,weekly,pos);
   }).join("");
  }
  function renderRanking(){
   const weekly=rankingView==="weekly",w=st?.weekly,rows=weekly?w?.ranking:st?.ranking;
-  return '<div class="lg-ranking-switch">'+[["general",gyaT("General","Overall")],["weekly",gyaT("Semanal","Weekly")]].map(([id,label])=>'<button data-act="rankingview" data-view="'+id+'" aria-pressed="'+(rankingView===id)+'" class="'+(rankingView===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div><section class="lg-section"><div class="lg-row"><h3>🏆 '+(weekly?gyaT("Ranking semanal","Weekly leaderboard"):gyaT("Ranking general","Overall leaderboard"))+'</h3><button data-act="refresh" '+(busy?"disabled":"")+'>'+gyaT("Actualizar","Refresh")+'</button></div>'+(weekly?'<small>'+gyaT("Cierre: 00:00 del ","Closes at midnight on ")+esc(weekClose(w))+gyaT(" (Uruguay)"," (Uruguay)")+'</small>':"")+(!Array.isArray(rows)?'<p class="lg-muted">'+gyaT("Cargando clasificación…","Loading leaderboard…")+'</p>':"")+'<small class="lg-muted">'+gyaT("Los premios se asignan por puesto oficial entre jugadores reales.","Prizes follow official ranks among real players.")+'</small>'+renderMergedRanking(rows,weekly)+'</section>';
+  return '<div class="lg-ranking-switch">'+[["general",gyaT("General","Overall")],["weekly",gyaT("Semanal","Weekly")]].map(([id,label])=>'<button data-act="rankingview" data-view="'+id+'" aria-pressed="'+(rankingView===id)+'" class="'+(rankingView===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div><section class="lg-section"><div class="lg-row"><h3>🏆 '+(weekly?gyaT("Ranking semanal","Weekly leaderboard"):gyaT("Ranking general","Overall leaderboard"))+'</h3><button data-act="refresh" '+(busy?"disabled":"")+'>'+gyaT("Actualizar","Refresh")+'</button></div>'+(weekly?'<small>'+gyaT("Cierre: 00:00 del ","Closes at midnight on ")+esc(weekClose(w))+gyaT(" (Uruguay)"," (Uruguay)")+'</small>':"")+(!Array.isArray(rows)?'<p class="lg-muted">'+gyaT("Cargando clasificación…","Loading leaderboard…")+'</p>':"")+'<small class="lg-muted">'+gyaT("◆ Rival virtual","◆ Virtual opponent")+'</small>'+renderMergedRanking(rows,weekly)+'</section>';
  }
  function renderPrizes(w){
   const bonus=window.GyaLigaRewards.available();
@@ -271,7 +271,7 @@ function render(){
  if(match&&match.id!==dismissed){html+=renderRealMatch(match);if(match.status==="active"){body.innerHTML=html;return}}
  if(st&&(st.me?.consent_decided!==true||consentSettings)){html+='<section class="lg-section"><h3>¿Aceptás estar visible online?</h3><p class="lg-muted">Otros jugadores de la liga podrán encontrarte, ver cuándo estás conectado e invitarte a competir online. También podrán agregarse como amigos desde Social e invitarse a jugar partidas fuera de la liga. Podés cambiar tu decisión de visibilidad en cualquier momento.</p><label class="lg-check" style="margin:12px 0"><input type="checkbox" id="lgConsent" '+((consentDraft??visible)?"checked ":"")+(busy?"disabled":"")+'><span>Acepto aparecer online y recibir invitaciones.</span></label><div class="lg-row"><button class="lg-primary" data-act="consentaccept" '+(busy||!(consentDraft??visible)?"disabled":"")+'>'+gyaT("Aceptar","Accept")+'</button><button data-act="consentdecline" '+(busy?"disabled":"")+'>No, prefiero estar invisible</button></div></section>'}
  
- html+='<div class="lg-tabs">'+[["online",gyaT("En línea","Online")],["rank",gyaT("Categorías","Tiers")],["ranking","Ranking"],["history",gyaT("Historial","History")],["prizes",gyaT("Premios","Prizes")]].map(([id,label])=>'<button data-act="tab" data-tab="'+id+'" class="'+(tab===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div>';
+ html+='<div class="lg-tabs">'+[["online",gyaT("En línea","Online")],["rank",gyaT("Categorías","Tiers")],["ranking","Ranking"],["history",gyaT("Historial","History")]].map(([id,label])=>'<button data-act="tab" data-tab="'+id+'" class="'+(tab===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div>';
  if(tab==="online"){
  const online=st?.online||[];
  html+='<section class="lg-section lg-online-compact"><div class="lg-online-heading"><h3>🟢 '+gyaT("Rivales online","Online opponents")+'</h3>'+(testerProfile()?'<button data-act="refresh" '+(busy?"disabled":"")+'>'+gyaT("Actualizar","Refresh")+'</button>':"")+'</div>';
