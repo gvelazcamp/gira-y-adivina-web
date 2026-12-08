@@ -124,9 +124,39 @@ const DueloConocimiento={
 };
 window.DueloConocimiento=DueloConocimiento;
 
+/* Shared online lobby and results; the iframe owns board rules only. */
+const PeeVsPoop=(()=>{
+ let frame=null,shared=false,serial=0,timer=null,room=null,ready=false,reported=false;
+ const valid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+ const game=()=>frame?.contentWindow?.GyaPeeGame;
+ const stop=()=>{clearInterval(timer);timer=null;};
+ function salir(){serial++;stop();if(shared)Duelo.salir();shared=false;frame?.remove();frame=null;}
+ function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=shared1&embedded=1";frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
+ function listoLiga(){return !!game();}
+ function save(id){if(Duelo.esLigaReal()){try{if(id)sessionStorage.setItem("gya-pee-"+Duelo.ligaPartidaId(),id);else sessionStorage.removeItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){}}else Duelo.guardarPartida(id?{peeRoom:id}:null);}
+ function previous(){if(Duelo.esLigaReal()){try{return sessionStorage.getItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){return null}}return Duelo.leerPartida()?.peeRoom;}
+ async function begin(host,rival){
+  const token=++serial;stop();room=null;ready=false;reported=false;
+  const g=game();if(!g)return;g.wait("Preparando partida con "+(rival?.nombre||"tu rival")+"…");Duelo.mostrarBadge();
+  Duelo.onRivalSeFue(()=>{if(token===serial&&!reported)g.notice("Tu rival salió de la sala.");});
+  Duelo.onRondaRecibida(d=>{
+   if(token!==serial||!shared||!d)return;
+   if(host&&d.tipo==="pee-room-request"&&ready)Duelo.enviarRonda({tipo:"pee-room",id:room});
+   if(!host&&d.tipo==="pee-room"&&valid(d.id)&&!room){room=d.id;save(room);stop();g.start(room,false);}
+  });
+  if(host){const old=previous();room=valid(old)?old:crypto.randomUUID();save(room);
+   const start=async()=>{if(token!==serial)return;const ok=await g.start(room,true);if(token!==serial)return;if(ok){ready=true;Duelo.enviarRonda({tipo:"pee-room",id:room});}else g.retry(start);};await start();
+  }else if(!room){const ask=()=>Duelo.enviarRonda({tipo:"pee-room-request"});timer=setInterval(ask,2000);ask();}
+ }
+ function duelo(){if(!game()||shared)return false;shared=true;Duelo.mostrarLobby("Pee vs Poop","pee",{onListo:begin,onCancelar:()=>{shared=false;game()?.home();}});return true;}
+ function finished(win,mine){if(!shared||reported)return;reported=true;stop();save(null);const result={valor:win?5:Math.max(0,Math.min(4,mine))};Duelo.enviarFinal(result);Duelo.mostrarResultado(result,{etiqueta:"Cacas limpiadas",onVolver:()=>{shared=false;game()?.home();}});}
+ function back(){if(shared&&!confirm("¿Salir de la partida?"))return;Extensiones.cerrar();}
+ return{abrir,salir,duelo,listoLiga,finished,back};
+})();
+window.PeeVsPoop=PeeVsPoop;
 /* Catálogo de minijuegos. Cada entrada habilitada aporta su función abrir. */
 const EXTENSIONES=[
-  {id:"batalla-naval-bano",nombre:"Pee vs Poop",descripcion:"Escondé tus cacas y limpiá las del rival por coordenadas",icono:"assets/batalla-bano/icono.svg",estado:"disponible",abrir:()=>{location.href="batalla-naval-bano.html";},record:()=>"Contra la compu"},
+  {id:"batalla-naval-bano",nombre:"Pee vs Poop",descripcion:"Escondé tus cacas y limpiá las del rival por coordenadas",icono:"assets/batalla-bano/icono.svg",estado:"disponible",abrir:c=>PeeVsPoop.abrir(c),record:()=>"1 vs 1"},
   {id:"truco-uruguayo",nombre:"Truco Uruguayo",descripcion:"Muestra, flor, envido y truco contra la computadora",icono:"assets/truco-tv/cartas/espada1.webp",estado:"disponible",abrir:()=>{location.href="truco-uruguayo.html?trucoSolo=1";},record:()=>"Contra la compu"},
   {id:"tutti-frutti",nombre:"Tutti Frutti",descripcion:"Cada uno con su celular: letra al azar y ¡BASTA!",icono:"logo-tutti-frutti.svg",estado:"disponible",abrir:contenedor=>TuttiFrutti.abrir(contenedor),record:()=>TuttiFrutti.partidasJugadas()+" partidas"},
   {id:"puzzle",nombre:"Puzzle",descripcion:"Armá rompecabezas de dibujos y ciudades",icono:"assets/puzzle-arte/icono.webp",estado:"disponible",abrir:contenedor=>Puzzle.abrir(contenedor),record:()=>Puzzle.armados()+" armados"},
@@ -509,7 +539,7 @@ const Extensiones=(()=>{
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
     ext.abrir(contenido);shell.scrollTop=0;
   }
-  function salirJuego(){for(const juego of [window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)juego.salir();}
+  function salirJuego(){for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)juego.salir();}
   function cerrar(){if(!shell)return;cerrarAvisoTV();salirJuego();Fichas.enJuego("");vista="lobby";modoTVElegido=false;versionModo++;salirTV();shell.hidden=true;shell.classList.remove("ext-teclado-abierto");shell.style.top="";shell.style.height="";shell.style.bottom="";document.body.classList.remove("ext-abierta");vista="";if(typeof sincronizarMusica==="function")sincronizarMusica();}
   return{abrirLobby,abrirJuego,cerrar,prepararDueloTV};
 })();
