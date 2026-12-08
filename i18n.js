@@ -77,7 +77,7 @@
   "Los celulares de esta sala entran solos en unos segundos 📱":"Phones in this room will join automatically in a few seconds 📱",
   "No se pudo conectar. Revisá el internet de la tele y recargá.":"Could not connect. Check the TV's internet connection and reload.",
   /* ---- Inicio / menú ---- */
-  "Jugar ahora":"Play now","¡Jugar ahora!":"Play now!","Jugar online":"Play online","Jugar con amigos":"Play with friends",
+  "Jugar ahora":"Play now","¡Jugar ahora!":"Play now!","Juego principal":"Main game","Jugar online":"Play online","Jugar con amigos":"Play with friends",
   "Buscá un rival y arrancá ya":"Find a rival and start right away","Compartí y conectá con amigos":"Share and connect with friends",
   "Girá, resolvé y recorré Uruguay y Argentina":"Spin, solve and travel across Uruguay and Argentina","Social":"Social","Tienda":"Shop","Eventos":"Events","EVENTOS":"EVENTS",
   "Torneos":"Tournaments","Torneo":"Tournament","Logros":"Achievements","Mis récords":"My records","Compartir el juego":"Share the game",
