@@ -8973,7 +8973,8 @@ function abrirModoOnline(){
     if(CARRERA&&window.Duelo&&Duelo.carreraBot){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Extensiones.abrirJuego(x.id);
       setTimeout(()=>{try{const M=window[CARRERA];if(M&&M.duelo)M.duelo();}catch(e){}},450);}});return;}
     if(x.id==="puzzle"&&window.Duelo&&Duelo.carreraBot){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:puzzleOnline});return;}
-    if(x.id==="truco-uruguayo"||x.id==="batalla-naval-bano"){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{const r=rivalOnlineFalso().n;
+    if(x.id==="batalla-naval-bano"){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Extensiones.abrirJuego(x.id);let k=0;const t=setInterval(()=>{if(++k>40){clearInterval(t);return;}if(window.PeeVsPoop?.listoLiga()){clearInterval(t);PeeVsPoop.duelo();}},250);}});return;}
+    if(x.id==="truco-uruguayo"){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{const r=rivalOnlineFalso().n;
       location.href=(x.id==="truco-uruguayo"?"truco-uruguayo.html?trucoSolo=1&":"batalla-naval-bano.html?")+"rival="+encodeURIComponent(r);}});return;}
     L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:x.id==="tutti-frutti",go:()=>{Extensiones.abrirJuego(x.id);
       if(x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}}});});}catch(e){}
@@ -12841,7 +12842,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 </script>
 <script src="cuenta.js?v=8"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
-<script src="duelo-extensiones.js?v=162"></script>
+<script src="duelo-extensiones.js?v=pee1"></script>
 <script src="sopa-fugaz-datos.js?v=8"></script>
 <script src="sopa-fugaz.js?v=26"></script>
 <script src="rueda-de-letras-datos.js?v=5"></script>
@@ -12898,7 +12899,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="gira-encaja.css?v=7">
 <script src="gira-encaja-preguntas.js?v=1"></script>
 <script src="gira-encaja.js?v=16"></script>
-<script src="extensiones.js?v=161"></script>
+<script src="extensiones.js?v=pee1"></script>
 <script src="sala-tv.js?v=3"></script>
 <link rel="stylesheet" href="tele.css?v=63">
 <link rel="stylesheet" href="numero-voz.css?v=4">
@@ -13140,7 +13141,7 @@ el("mensajesActualizar").onclick=()=>cargar();
 el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
-<script src="liga-competitiva.js?v=31"></script>
+<script src="liga-competitiva.js?v=pee1"></script>
 </body>
 </html>
 
