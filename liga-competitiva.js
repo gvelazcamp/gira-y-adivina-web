@@ -102,6 +102,18 @@ css.textContent=`
 @media(max-width:420px){#gyaLigaDialog .lg-body{padding:12px}#gyaLigaDialog .lg-section{padding:11px}}
 #gyaLigaDialog .lg-section.lg-online-compact{padding:7px 10px;margin:7px 0;border-radius:11px}
 #gyaLigaDialog .lg-online-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 3px}
+#gyaLigaDialog .lg-main-header{gap:6px;margin-bottom:5px}
+#gyaLigaDialog .lg-main-header>div{min-width:0}
+#gyaLigaDialog .lg-main-header small{display:block;font-size:9px;line-height:1.15;letter-spacing:.04em}
+#gyaLigaDialog .lg-main-header h2{font-size:clamp(15px,4.2vw,19px);line-height:1.12;margin:2px 0 0}
+#gyaLigaDialog .lg-main-header>button{flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0;border-radius:9px;font-size:17px}
+#gyaLigaDialog .lg-section.lg-rank{padding:6px 9px;margin:5px 0;gap:8px;border-radius:10px}
+#gyaLigaDialog .lg-rank .lg-shield{flex:0 0 34px;display:grid;place-items:center;width:34px;height:38px;padding:0;font-size:20px;border-radius:7px}
+#gyaLigaDialog .lg-rank h3{font-size:13px;line-height:1.2;margin:0}
+#gyaLigaDialog .lg-rank .lg-progress{height:4px;margin:4px 0}
+#gyaLigaDialog .lg-rank small{display:block;font-size:10px;line-height:1.25}
+#gyaLigaDialog .lg-rank-badges:empty{display:none}
+#gyaLigaDialog .lg-rank-badges:not(:empty){margin-top:3px}
 #gyaLigaDialog .lg-online-heading h3{font-size:15px;line-height:1.2;margin:0}
 #gyaLigaDialog .lg-online-heading button{min-height:24px;padding:2px 7px;border-radius:6px;font-size:10px;line-height:1.2}
 #gyaLigaDialog .lg-online-compact>.lg-muted{font-size:11px;line-height:1.25;margin:0}
@@ -215,8 +227,8 @@ function weekClose(w){
 function render(){
  if(!panel?.open)return;
  const body=panel.firstElementChild;if(permitted&&(realPicker||(picker&&bots[picker]))&&match?.status!=="active"){renderPicker(body);return}delete body.dataset.pickerKey;if(!permitted){body.innerHTML='<div class="lg-header"><h2>🏆 Liga competitiva online</h2><button data-act="close" aria-label="Cerrar">✕</button></div><section class="lg-section"><p class="lg-muted">'+esc(accessError||"Comprobando tu acceso…")+'</p>'+(!sessionUser?'<button class="lg-primary" data-act="signin" style="margin-top:12px">Continuar con Google</button>':"")+'<button data-act="retry" style="margin-top:12px">Reintentar conexión</button></section>';return}const me=st?.me||{},n=Number(me.rating)||0,t=tier(n),prog=t[2]===t[1]?100:Math.max(0,Math.min(100,(n-t[1])*100/(t[2]-t[1])));
- let html='<div class="lg-header"><div><small>GIRÁ Y ADIVINÁ</small><h2>🏆 Liga competitiva online</h2></div><button data-act="close" aria-label="Cerrar">✕</button></div>';
- html+='<section class="lg-section lg-rank"><span class="lg-shield">'+t[3]+'</span><div style="flex:1;min-width:0"><h3>'+t[0]+' · '+n+' puntos</h3><div class="lg-progress"><i style="width:'+prog+'%"></i></div><small>'+ (t[0]==="Leyenda"?"Categoría máxima":(t[2]-n)+" puntos para ascender")+' · '+(me.wins||0)+' ganadas · '+(me.losses||0)+' perdidas · Ranking competitivo</small><div style="margin-top:6px">'+window.GyaLigaRewards.ownBadges()+'</div></div></section>';
+ let html='<div class="lg-header lg-main-header"><div><small>GIRÁ Y ADIVINÁ</small><h2>🏆 Liga competitiva online</h2></div><button data-act="close" aria-label="Cerrar">✕</button></div>';
+ html+='<section class="lg-section lg-rank"><span class="lg-shield">'+t[3]+'</span><div style="flex:1;min-width:0"><h3>'+t[0]+' · '+n+' puntos</h3><div class="lg-progress"><i style="width:'+prog+'%"></i></div><small>'+ (t[0]==="Leyenda"?"Categoría máxima":(t[2]-n)+" puntos para ascender")+' · '+(me.wins||0)+' ganadas · '+(me.losses||0)+' perdidas · Ranking competitivo</small><div class="lg-rank-badges">'+window.GyaLigaRewards.ownBadges()+'</div></div></section>';
 
  if(error)html+='<div class="lg-row"><p class="lg-error" role="alert">'+esc(error)+'</p><button data-act="refresh">'+gyaT("Reintentar","Retry")+'</button></div>';if(notice)html+='<p class="lg-good" role="status">'+esc(notice)+'</p>';
 
