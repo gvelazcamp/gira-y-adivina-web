@@ -112,7 +112,7 @@ const CienRioplatenses=(()=>{
     ronda++;errores=0;encontradas=pregunta.respuestas.map(()=>false);fase="giro";
     usadasPartida.push(pregunta.id);datos.usadas.push(pregunta.id);guardar();
     $("#crEscenaRuleta").hidden=false;$("#crEscenaPanel").hidden=true;$("#crIntro").hidden=true;$("#crSiguiente").hidden=true;
-    $("#crForm").hidden=false;$("#crRendirse").hidden=true;$("#crEntrada").value="";$("#crEntrada").placeholder="Prepará tu respuesta…";
+    $("#crEntrada").blur();$("#crForm").hidden=true;$("#crRendirse").hidden=true;$("#crEntrada").value="";
     $("#crRuletaTitulo").textContent="¡Que gire la suerte!";$("#crSeleccion").textContent="Eligiendo el tema de la ronda "+ronda;
     $("#crSeleccion").classList.remove("lista");$("#crRuleta").classList.add("girando");mostrarMensaje("");
     const reducido=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -121,7 +121,7 @@ const CienRioplatenses=(()=>{
     espera=reducido?0:CIEN_CONFIG.giroMs;tacMs=0;
     $("#crDisco").style.setProperty("--cr-duracion",espera+"ms");$("#crDisco").style.transform="rotate("+angulo+"deg)";
     raiz.querySelectorAll(".cr-gajo>span").forEach(el=>el.style.transform="rotate("+(-angulo)+"deg)");
-    ultimo=performance.now();hud();enfocar();if(reducido)seleccionar();
+    ultimo=performance.now();hud();if(shell)shell.scrollTop=0;if(reducido)seleccionar();
   }
   function seleccionar(){
     fase="seleccion";espera=matchMedia("(prefers-reduced-motion: reduce)").matches?0:CIEN_CONFIG.seleccionMs;
@@ -132,7 +132,7 @@ const CienRioplatenses=(()=>{
     hud();if(espera===0)mostrarPanel();
   }
   function mostrarPanel(){
-    fase="responder";$("#crEscenaRuleta").hidden=true;$("#crEscenaPanel").hidden=false;$("#crRendirse").hidden=false;
+    fase="responder";$("#crEscenaRuleta").hidden=true;$("#crEscenaPanel").hidden=false;$("#crForm").hidden=false;$("#crRendirse").hidden=false;
     $("#crCategoria").innerHTML=icoTema(categoriaActual);$("#crCategoria").append(" "+categoriaActual.nombre);
     $("#crPregunta").textContent=pregunta.pregunta;$("#crEntrada").placeholder="Tu respuesta…";
     if(typeof hablar==="function")hablar(pregunta.pregunta,audioMusica);
@@ -142,7 +142,7 @@ const CienRioplatenses=(()=>{
       fila.className="cr-respuesta";fila.id="crRespuesta"+i;num.textContent=i+1;txt.textContent="RESPUESTA OCULTA";pts.textContent="?";
       fila.append(num,txt,pts);tablero.appendChild(fila);
     });
-    mostrarMensaje("Buscá las 6 respuestas. Tenés 3 oportunidades de fallar.");hud();enfocar();
+    mostrarMensaje("Buscá las 6 respuestas. Tenés 3 oportunidades de fallar.");hud();if(shell)shell.scrollTop=0;ajustarPantalla();
   }
   function revelar(i,pendiente=false){
     const fila=$("#crRespuesta"+i),r=pregunta.respuestas[i];fila.classList.add(pendiente?"pendiente":"acierto");
