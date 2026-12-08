@@ -156,7 +156,7 @@ const PeeVsPoop=(()=>{
 window.PeeVsPoop=PeeVsPoop;
 /* Catálogo de minijuegos. Cada entrada habilitada aporta su función abrir. */
 const EXTENSIONES=[
-  {id:"agarrame-un-huevo",soloGonzalo:true,insignia:"🧪 Prueba",nombre:"¡Agarrame un huevo!",descripcion:"Simulador 3D · Recolectá un millón de huevos",icono:"logo-agarrame-un-huevo-v2.png",estado:"disponible",abrir:()=>{if(typeof esGonzalo==="function"&&esGonzalo())location.href="agarrame-un-huevo.html?v=1.3";},record:()=>"Prueba 1.3"},
+  {id:"agarrame-un-huevo",soloUsuarios:["gonzalo","vale"],insignia:"🧪 Prueba",nombre:"¡Agarrame un huevo!",descripcion:"Simulador 3D · Recolectá un millón de huevos",icono:"logo-agarrame-un-huevo-v2.png",estado:"disponible",abrir:()=>{if(extensionVisible(EXTENSIONES.find(ext=>ext.id==="agarrame-un-huevo")))location.href="agarrame-un-huevo.html?v=1.4";},record:()=>"Prueba 1.4"},
   {id:"batalla-naval-bano",nombre:"Pee vs Poop",descripcion:"Escondé tus cacas y limpiá las del rival por coordenadas",icono:"assets/batalla-bano/icono.svg",estado:"disponible",abrir:c=>PeeVsPoop.abrir(c),record:()=>"1 vs 1"},
   {id:"truco-uruguayo",nombre:"Truco Uruguayo",descripcion:"Muestra, flor, envido y truco contra la computadora",icono:"assets/truco-tv/cartas/espada1.webp",estado:"disponible",abrir:()=>{location.href="truco-uruguayo.html?trucoSolo=1";},record:()=>"Contra la compu"},
   {id:"tutti-frutti",nombre:"Tutti Frutti",descripcion:"Cada uno con su celular: letra al azar y ¡BASTA!",icono:"logo-tutti-frutti.svg",estado:"disponible",abrir:contenedor=>TuttiFrutti.abrir(contenedor),record:()=>TuttiFrutti.partidasJugadas()+" partidas"},
