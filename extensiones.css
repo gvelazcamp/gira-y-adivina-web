@@ -1604,3 +1604,16 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
   .cr-game .cr-reglas{font-size:.64rem}
   .cr-game .cr-ruleta{width:min(100%,320px,max(110px,calc(100dvh - 325px)))}
 }
+
+
+/* El sorteo es una escena independiente: tamaño estable antes y durante el giro. */
+.cr-game[data-fase="giro"] #crControles,
+.cr-game[data-fase="seleccion"] #crControles{display:none!important}
+@media (orientation:portrait) and (max-width:600px){
+  .cr-game .cr-ruleta{width:min(100%,360px,max(160px,calc(100svh - 325px)));container-type:inline-size}
+  .cr-game .cr-gajo i .cr-ico-tema{width:clamp(15px,8cqw,29px)}
+  .cr-game .cr-gajo b{font-size:clamp(7px,3.1cqw,11px)}
+  .cr-game .cr-centro strong{font-size:clamp(20px,10.5cqw,38px)}
+  .cr-game[data-fase="giro"] #crEscenaRuleta,
+  .cr-game[data-fase="seleccion"] #crEscenaRuleta{padding-top:10px}
+}
