@@ -237,7 +237,7 @@
     /* Gonzalo (31/10/2026): el 📺 abre el menú con las 3 formas (transmitir, código, celular de tele).
        Desde el 30/10/2026 lo ven todos (antes solo Gonzalo). */
     b.hidden=false;b.onclick=compartirPantalla;
-    popupNovedadTele();avisoPartidaPrueba();
+    popupNovedadTele(); // Único recordatorio de inicio: regreso o TV, sin otro aviso flotante.
   }
   /* Gonzalo (02/12/2026): popup de inicio con video "Ahora se juega en la tele" (promo/video-tele-inicio.html).
      Reemplaza a los dos popups diarios del inicio: sale una vez por día (gya_popup_tele_dia), cuando se ve el inicio. */
