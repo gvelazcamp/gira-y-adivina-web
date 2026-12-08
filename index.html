@@ -3,8 +3,8 @@
 <head>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="08/12/2026 · Sala TV: pantalla compartida (sw v1072)">
-<meta name="gya-web-change" content="Sala TV: aclaración para compartir la pantalla desde el celular.">
+<meta name="gya-web-release" content="08/12/2026 · Un solo popup diario (sw v1073)">
+<meta name="gya-web-change" content="Inicio: alternan el último juego y el video TV; eliminado el cartel antiguo de Partida Diaria.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -2142,17 +2142,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <button class="no" id="lgCerrar" style="width:100%;border-radius:14px;padding:13px;font-weight:700;margin-top:10px">Cerrar</button>
 </div></div>
 
-<div class="capa" id="capaPartidaDiaria"><div class="caja" style="max-width:380px">
-  <h2>Partida Diaria</h2>
-  <div class="pd-timer">⏳ Termina en <b id="pdTimerTxt">24h 0min</b></div>
-  <p>Jugá 3 rondas contra la máquina. Si ganás, recibís 1 vida, 100 monedas y un premio chico directo: coleccionable, marco o puntero. Un solo intento por día.</p>
-  <div class="pd-premio-preview" id="pdPremioVisual" aria-label="Premio directo de hoy"></div>
-  <button class="btn-grande cta-jugar" id="pdVamos" style="margin-bottom:10px">
-    <span class="cta-play">▶</span>
-    <span class="cta-txt"><b>Vamos</b><small>Jugar la Partida Diaria</small></span>
-  </button>
-  <button class="no" id="pdMasTarde" style="width:100%;border-radius:12px;padding:12px;font-weight:700">Más tarde</button>
-</div></div>
+<!-- El cartel automático de Partida Diaria fue retirado; sigue disponible en Objetivos y Eventos. -->
 
 <div id="videoExt" hidden>
   <iframe id="videoExtFrame" title="Video de Extensiones" allow="autoplay"></iframe>
@@ -3553,8 +3543,6 @@ $("objLista").addEventListener("click",e=>{
   if(id==="partida_diaria"){$("capaObjetivos").classList.remove("ver");iniciarPartidaDiaria();return;}
   if(id==="todos")objReclamarTodos();else objReclamar(id);
 });
-$("pdVamos").onclick=()=>{$("capaPartidaDiaria").classList.remove("ver");iniciarPartidaDiaria();};
-$("pdMasTarde").onclick=()=>{$("capaPartidaDiaria").classList.remove("ver");pdGuardarEstado("pospuesto");objActualizarBadge();ptChequearAutoPopup();};
 let ptVistaPrueba=false;
 $("ptIrTienda").onclick=()=>{$("capaPromoTienda").classList.remove("ver","pt-vista-prueba");if(!ptVistaPrueba){ptGuardarEstado("vista");}ptVistaPrueba=false;$("bTienda").click();};
 document.querySelectorAll("#capaPase .pase-btn").forEach(b=>{b.onclick=()=>tnComprarReal(b.dataset.producto);});
@@ -12744,13 +12732,6 @@ $("fBoton").onclick=()=>{
     .map(esperarImagen))
     .then(()=>{iconosListos=true;intentarCerrar();});
 })();
-function pdActualizarTimer(){
-  const medianoche=new Date();medianoche.setHours(24,0,0,0);
-  const rest=Math.max(0,medianoche-Date.now());
-  const hh=Math.floor(rest/3600000),mm=Math.floor(rest%3600000/60000);
-  $("pdTimerTxt").textContent=hh+"h "+mm+"min";
-  if($("pdPremioVisual"))$("pdPremioVisual").innerHTML=premioVisualHTML(eventoPremioDeHoy(0));
-}
 function pdChequearAutoPopup(){
   /* El recordatorio diario ahora forma parte del cartel de regreso alternado con TV.
      La Partida Diaria sigue accesible desde sus accesos habituales. */
@@ -12904,7 +12885,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=2"></script>
 <script src="numero-voz.js?v=6"></script>
-<script src="tele.js?v=213"></script>
+<script src="tele.js?v=214"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
