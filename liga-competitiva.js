@@ -100,6 +100,12 @@ css.textContent=`
 #gyaLigaDialog .lg-game-item em{margin-left:auto;font-style:normal;font-size:.7rem;background:#ffc928;color:#2a1600;border-radius:999px;padding:3px 8px;font-weight:800;white-space:nowrap}
 @media(max-width:420px){#gyaLigaDialog .lg-game-item{gap:9px;padding:9px}#gyaLigaDialog .lg-game-item em{font-size:10px;padding:3px 6px}}
 @media(max-width:420px){#gyaLigaDialog .lg-body{padding:12px}#gyaLigaDialog .lg-section{padding:11px}}
+#gyaLigaDialog .lg-section.lg-online-compact{padding:7px 10px;margin:7px 0;border-radius:11px}
+#gyaLigaDialog .lg-online-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 3px}
+#gyaLigaDialog .lg-online-heading h3{font-size:13px;line-height:1.2;margin:0}
+#gyaLigaDialog .lg-online-heading button{min-height:24px;padding:2px 7px;border-radius:6px;font-size:10px;line-height:1.2}
+#gyaLigaDialog .lg-online-compact>.lg-muted{font-size:11px;line-height:1.25;margin:0}
+
 `;
 document.head.append(css);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -219,9 +225,9 @@ function render(){
  
  html+='<div class="lg-tabs">'+[["online",gyaT("En línea","Online")],["rank",gyaT("Categorías","Tiers")],["ranking","Ranking"],["history",gyaT("Historial","History")],["prizes",gyaT("Premios","Prizes")]].map(([id,label])=>'<button data-act="tab" data-tab="'+id+'" class="'+(tab===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div>';
  if(tab==="online"){
- html+='<section class="lg-section"><div class="lg-row"><h3>🟢 Rivales disponibles</h3><button data-act="refresh" '+(busy?"disabled":"")+'>Actualizar</button></div>';
  const online=st?.online||[];
- if(!st)html+='<p class="lg-muted">Conectando con la liga…</p>';else if(!visible)html+='<p class="lg-muted">Activá la visibilidad para recibir desafíos de otros jugadores.</p>';else if(!online.length)html+='<p class="lg-muted">'+gyaT("No hay jugadores conectados ahora.","No players online right now.")+'</p>';else online.forEach(o=>html+='<div class="lg-row"><div><b>'+esc(o.alias)+'</b><br>'+window.GyaLigaRewards.aliasBadges(o.alias)+'<small>'+tier(o.rating)[0]+' · '+o.rating+' puntos</small></div><button class="lg-primary" data-act="invite" data-id="'+esc(o.uid)+'" '+(busy||match?.status==="active"?"disabled":"")+'>Invitar</button></div>');
+ html+='<section class="lg-section lg-online-compact"><div class="lg-online-heading"><h3>🟢 '+gyaT("Rivales disponibles","Available opponents")+'</h3>'+(testerProfile()?'<button data-act="refresh" '+(busy?"disabled":"")+'>'+gyaT("Actualizar","Refresh")+'</button>':"")+'</div>';
+ if(!st)html+='<p class="lg-muted">Conectando con la liga…</p>';else if(!visible)html+='<p class="lg-muted">Activá la visibilidad para recibir desafíos de otros jugadores.</p>';else if(!online.length)html+='<p class="lg-muted">'+gyaT("Sin jugadores conectados.","No players online.")+'</p>';else online.forEach(o=>html+='<div class="lg-row"><div><b>'+esc(o.alias)+'</b><br>'+window.GyaLigaRewards.aliasBadges(o.alias)+'<small>'+tier(o.rating)[0]+' · '+o.rating+' puntos</small></div><button class="lg-primary" data-act="invite" data-id="'+esc(o.uid)+'" '+(busy||match?.status==="active"?"disabled":"")+'>Invitar</button></div>');
  html+='</section>';if(permitted){html+='<section class="lg-section"><h3>🤖 '+gyaT("Rivales automáticos","Computer opponents")+'</h3>';practiceVisible().forEach(r=>{html+='<div class="lg-row"><div style="display:flex;align-items:center;gap:10px"><img src="assets/avatars/'+esc(r.avatar)+'.webp" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:50%;border:2px solid #a47ae4"><div><b>'+esc(r.nombre)+'</b><br><small class="lg-online">'+gyaT("● Automático","● Computer-controlled")+'</small></div></div><button class="lg-primary" data-act="bot" data-id="'+esc(r.id)+'" '+(busy||match?.status==="active"?"disabled":"")+'>'+gyaT("Jugar","Play")+'</button></div>'});html+='</section>';}html+=renderExtensionDuels();
  const invites=(st?.invites||[]).filter(i=>i.status==="pending");if(invites.length){html+='<section class="lg-section"><h3>'+gyaT("Invitaciones","Invitations")+'</h3>';invites.forEach(i=>{const status={pending:"Pendiente",accepted:"Aceptada",declined:"Rechazada",cancelled:"Cancelada"}[i.status]||"";html+='<div class="lg-row"><div><b>'+esc(i.alias)+'</b><br><small>'+(i.incoming?"Recibida":"Enviada")+' · '+status+'</small></div>';if(i.incoming&&i.status==="pending")html+='<div><button class="lg-primary" data-act="accepted" data-id="'+esc(i.id)+'" '+(busy?"disabled":"")+'>'+gyaT("Aceptar","Accept")+'</button> <button data-act="declined" data-id="'+esc(i.id)+'" '+(busy?"disabled":"")+'>Rechazar</button></div>';html+='</div>'});
  html+='</section>';}html+='<p class="lg-muted">Elegí un rival y cualquiera de los juegos. Victoria +25, derrota hasta −15, empate 0. Los resultados de extensiones se confirman entre ambas cuentas. Ranking competitivo · beta.</p>';
