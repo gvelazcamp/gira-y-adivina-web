@@ -36,9 +36,9 @@ const admin="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
 const btn=document.getElementById("bMenuEventosPrueba");
 if(!btn||typeof obtenerSupa!=="function")return;
 const title=btn.querySelector(".mc-tit"),sub=btn.querySelector(".mc-sub"),original=btn.onclick;
-const oldTitle="Eventos",oldSub="Volvé cada día por algo nuevo";
+const oldTitle="Liga competitiva online",oldSub="Competí y ascendé";
 const testerProfile=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()}catch(_){return false}};
-function syncMenu(){const show=true;title.textContent=show?"Liga competitiva online":oldTitle;sub.textContent=show?((match?.status==="active"||duels.some(x=>x.status==="active"&&!x.reported))?"⚔️ Duelo en curso":(st?.invites?.some(i=>i.incoming&&i.status==="pending")||duels.some(x=>x.incoming&&x.status==="pending"))?"✉️ Tenés una invitación":"Competí y ascendé"):oldSub;btn.onclick=show?open:original;return show}
+function syncMenu(){const show=true;title.textContent=gyaT(oldTitle,"Online competitive league");sub.textContent=show?((match?.status==="active"||duels.some(x=>x.status==="active"&&!x.reported))?"⚔️ Duelo en curso":(st?.invites?.some(i=>i.incoming&&i.status==="pending")||duels.some(x=>x.incoming&&x.status==="pending"))?"✉️ Tenés una invitación":gyaT(oldSub,"Compete and climb")):oldSub;btn.onclick=show?open:original;return show}
 let permitted=false,checking=false,sessionUser=null,panel=null,busy=false,refreshing=false,visible=false,tab="online",rankingView="general",lastBeat=0,lastAuth=0,authKnown=false,authRetrying=false,match=null,st=null,notice="",error="",timer=0,consentDraft=null,consentSettings=false,accessError="",trial=null,picker=null,pickerQuery="",realPicker=null,duels=[],playingId=null;
 const css=document.createElement("style");
 css.textContent=`
