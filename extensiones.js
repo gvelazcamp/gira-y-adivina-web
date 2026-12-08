@@ -289,7 +289,17 @@ const Fichas=(()=>{
 })();
 window.Fichas=Fichas;
 const Extensiones=(()=>{
-  let shell=null,contenido=null,vista="";
+  let shell=null,contenido=null,vista="",solicitudCarga=0;
+  const MODULOS_CARGA={"tutti-frutti":["TuttiFrutti","duelo-extensiones.js","pantalla-fija.js","tutti-frutti-datos.js","tutti-frutti.js"],"puzzle":["Puzzle","puzzle.js"],"palabra-secreta":["PalabraSecreta","duelo-extensiones.js","palabra-secreta-sala.js","palabra-secreta-datos.js","palabra-secreta.js"],"palabras-cruzadas":["PalabrasCruzadas","palabras-cruzadas-datos.js","palabras-cruzadas.js"],"linea-tiempo":["LineaTiempo","linea-tiempo-datos.js","linea-tiempo.js"],"gira-encaja":["GiraEncaja","gira-encaja-preguntas.js","gira-encaja.js"],"ahora-caigo":["AhoraCaigo","ahora-caigo-datos.js","ahora-caigo.js"],"frases-en-giro":["FrasesEnGiro","frases-en-giro-datos.js","frases-en-giro.js"],"memoria-en-giro":["MemoriaEnGiro","memoria-en-giro.js"],"rosco-rioplatense":["RoscoRioplatense","rosco-rioplatense-datos.js","rosco-english-datos.js","rosco-rioplatense.js"],"silabario-rioplatense":["SilabarioRioplatense","silabario-rioplatense-datos.js","silabario-rioplatense.js"],"cien-rioplatenses":["CienRioplatenses","cien-rioplatenses-datos.js","cien-rioplatenses.js"],"ahorcado-rioplatense":["AhorcadoRioplatense","ahorcado-rioplatense-datos.js","ahorcado-rioplatense.js"],"contra-reloj-rioplatense":["ContraRelojRioplatense","contra-reloj-rioplatense-datos.js","contra-reloj-rioplatense-voz.js","contra-reloj-rioplatense-online.js","contra-reloj-rioplatense.js"],"tele":["Tele","tele.js"],"trato-sucio":["TratoSucio","trato-sucio.js"],"impostor":["Impostor","impostor-datos.js","impostor.js"],"mimica":["Mimica","mimica-datos.js","mimica.js"],"canta-la-cancion":["CantaLaCancion","canta-la-cancion-datos.js","canta-la-cancion.js"],"sopa-fugaz":["SopaFugaz","sopa-fugaz-datos.js","sopa-fugaz.js"],"quien-soy":["QuienSoy","quien-soy-datos.js","quien-soy.js"],"bomba":["Bomba","bomba.js"],"que-numero-soy":["QueNumeroSoy","que-numero-soy.js"],"rueda-de-letras":["RuedaDeLetras","rueda-de-letras-datos.js","rueda-de-letras-diccionario.js","rueda-de-letras.js"],"moon-tap":["MoonTap","moon-tap.js"]};
+  function textoCarga(es,en){return window.GYA_IDIOMA==="en"?en:es;}
+  function estadoCarga(ext,fallo){
+    contenido.replaceChildren();const panel=document.createElement("div");panel.className="ext-hero";panel.setAttribute("role","status");
+    const titulo=document.createElement("h2");titulo.textContent=ext.nombre;
+    const msg=document.createElement("p");msg.textContent=fallo?textoCarga("No pudimos cargar este juego. Podés reintentar sin salir de la app.","This game could not load. You can retry without leaving the app."):textoCarga("Preparando el juego…","Getting the game ready…");
+    panel.append(titulo,msg);
+    if(fallo){const b=document.createElement("button");b.type="button";b.className="btn-grande";b.textContent=textoCarga("Reintentar","Retry");b.onclick=()=>abrirJuego(ext.id);panel.append(b);}
+    const volver=document.createElement("button");volver.type="button";volver.className="btn-grande sec";volver.textContent=textoCarga("Volver a juegos","Back to games");volver.onclick=()=>abrirLobby();panel.append(volver);contenido.append(panel);
+  }
   let modoTVElegido=false,versionModo=0;
   let avisoTV=null,focoAntesAvisoTV=null;
   /* El selector Celular/TV de Extensiones está disponible para todos.
@@ -408,22 +418,7 @@ const Extensiones=(()=>{
     },true);
   }
   function mostrar(){asegurar();shell.hidden=false;document.body.classList.add("ext-abierta");if(typeof detenerMusica==="function")detenerMusica();}
-  /* Conservar las imágenes de portada y bienvenida decodificadas para que al abrir
-     Extensiones o un popup no haya que esperar otra descarga. */
-  const iconosListos=new Map();
-  function precargarIconos(){
-    for(const u of [...EXTENSIONES.map(x=>x.icono),...ARTE_POPUPS]){
-      if(!u||iconosListos.has(u))continue;
-      const im=new Image();im.decoding="async";im.src=u;iconosListos.set(u,im);
-      if(im.decode)im.decode().catch(()=>{});
-    }
-  }
-  const ARTE_POPUPS=["ahorcado","cien","frases-giro","memoria-giro","palabra-secreta","rosco","rueda-letras","silabario"].map(c=>"assets/"+c+"/personaje.webp")
-    .concat(["ahorcado","bomba","canta","cien","frases-giro","impostor","memoria-giro","mimica","palabra-secreta","puzzle-arte","que-numero-soy","quien-soy","rosco","rueda-letras","silabario","sopa","tutti"].map(c=>"assets/"+c+"/logo.webp"))
-    .concat(["bomba","canta","mimica","puzzle-arte","que-numero-soy","quien-soy","tutti"].map(c=>"assets/"+c+"/como.webp"))
-    .concat(["assets/tutti/ficha.webp","assets/sopa/mascota.webp","assets/avatars/avatar-01.webp","assets/avatars/avatar-02.webp"]);
-  if(document.readyState==="complete")precargarIconos();
-  else addEventListener("load",precargarIconos,{once:true});
+  /* Las tarjetas y el arte de cada juego se descargan según necesidad. No decodificar todas las portadas al iniciar. */
   /* Secciones del lobby (06/11/2026, Gonzalo): Favoritos (solo si hay alguno, con el ❤️ de cada tarjeta),
      Más populares, Desafiá a un amigo, Colaborativos, Desafíos y Juegos de previa. Un juego nuevo sin
      sección va a Desafíos (o a previa si tiene grupo:"previa"). */
@@ -456,11 +451,12 @@ const Extensiones=(()=>{
   function crearTarjeta(ext,favs){
     const b=document.createElement("button");b.type="button";b.className="ext-tarjeta";b.dataset.ext=ext.id;
     b.disabled=ext.estado!=="disponible";
-    const img=document.createElement("img");img.src=ext.icono;img.alt="";img.decoding="sync";
+    const img=document.createElement("img");img.src=ext.icono;img.alt="";img.decoding="async";img.loading="lazy";
     const txt=document.createElement("span");txt.className="ext-tarjeta-texto";
     const nombre=document.createElement("b");nombre.textContent=ext.nombre;
     const desc=document.createElement("small");desc.textContent=ext.descripcion;
-    const record=document.createElement("em");record.textContent=ext.id==="truco-uruguayo"?"Contra la compu":ext.id==="duelo-conocimiento"?"BOT · Online · Voz":ext.estado==="disponible"?"Mejor: "+ext.record():"Próximamente";
+    const record=document.createElement("em");
+    try{record.textContent=ext.id==="truco-uruguayo"?"Contra la compu":ext.id==="duelo-conocimiento"?"BOT · Online · Voz":ext.estado==="disponible"?"Mejor: "+ext.record():"Próximamente";}catch(err){record.textContent=ext.estado==="disponible"?textoCarga("Listo para jugar","Ready to play"):textoCarga("Próximamente","Coming soon");}
     txt.append(nombre,desc,record);b.append(img);
     const modos=[["equipo","🤝 Equipo"],["amigo","⚔️ Vs amigo"]].filter(([m])=>MODOS_JUEGO[m].includes(ext.id));
     if(modos.length){const et=document.createElement("span");et.className="ext-modos";modos.forEach(([m,t])=>{const i=document.createElement("i");i.className="ext-modo-"+m;i.textContent=t;et.appendChild(i);});b.appendChild(et);}
@@ -507,7 +503,7 @@ const Extensiones=(()=>{
     }
   }
   function abrirLobby(filtroInicial){
-    precargarIconos();
+    ++solicitudCarga;
     if(!EXTENSIONES_HABILITADAS)return;
     cerrarAvisoTV();
     salirJuego();
@@ -529,18 +525,33 @@ const Extensiones=(()=>{
     if(!EXTENSIONES_HABILITADAS)return;
     const ext=EXTENSIONES.find(x=>x.id===id&&x.estado==="disponible"&&extensionVisible(x));if(!ext)return;
     /* «Probá otro» abre un juego sin pasar por el lobby: detener el anterior. */
+    const solicitud=++solicitudCarga;
     if(vista&&vista!=="lobby")salirJuego();
-    mostrar();vista=id;contenido.replaceChildren();Fichas.enJuego(id);pintarTV();
+    mostrar();vista=id;contenido.replaceChildren();Fichas.enJuego("");pintarTV();
+    const modulo=MODULOS_CARGA[id],disponible=()=>!modulo||typeof window[modulo[0]]?.abrir==="function";
+    const iniciar=()=>{
+      if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return;
+      Fichas.enJuego(id);
     /* Pedir orientación horizontal solo al entrar al juego y solo cuando
        el usuario eligió TV, nunca al seleccionar el modo en el menú. */
     if(id!=="duelo-conocimiento"&&modoTVDisponible()&&modoTVElegido&&!window.GyaTV?.activo("ext"))
       void window.GyaTV?.alternar("ext").then(()=>pintarTV());
     shell.querySelector("#extTitulo").textContent=ext.nombre;
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
-    ext.abrir(contenido);shell.scrollTop=0;
+      try{ext.abrir(contenido);shell.scrollTop=0;}
+      catch(err){console.warn("Extensión no disponible",id,err);Fichas.enJuego("");estadoCarga(ext,true);}
+    };
+    if(!modulo||!window.GyaCargaExtensiones){iniciar();return;}
+    /* Si ya está disponible, conserva el gesto original (micrófono/audio). */
+    if(disponible()&&window.GyaCargaExtensiones.cargados(modulo.slice(1))){iniciar();return;}
+    estadoCarga(ext,false);
+    window.GyaCargaExtensiones.esperar(modulo.slice(1),disponible).then(ok=>{
+      if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return;
+      if(ok){contenido.replaceChildren();iniciar();}else estadoCarga(ext,true);
+    });
   }
-  function salirJuego(){for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)juego.salir();}
-  function cerrar(){if(!shell)return;cerrarAvisoTV();salirJuego();Fichas.enJuego("");vista="lobby";modoTVElegido=false;versionModo++;salirTV();shell.hidden=true;shell.classList.remove("ext-teclado-abierto");shell.style.top="";shell.style.height="";shell.style.bottom="";document.body.classList.remove("ext-abierta");vista="";if(typeof sincronizarMusica==="function")sincronizarMusica();}
+  function salirJuego(){for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)try{juego.salir?.();}catch(err){console.warn("No se pudo cerrar una extensión",err);}}
+  function cerrar(){++solicitudCarga;if(!shell)return;cerrarAvisoTV();salirJuego();Fichas.enJuego("");vista="lobby";modoTVElegido=false;versionModo++;salirTV();shell.hidden=true;shell.classList.remove("ext-teclado-abierto");shell.style.top="";shell.style.height="";shell.style.bottom="";document.body.classList.remove("ext-abierta");vista="";if(typeof sincronizarMusica==="function")sincronizarMusica();}
   return{abrirLobby,abrirJuego,cerrar,prepararDueloTV};
 })();
 window.Extensiones=Extensiones;
@@ -588,7 +599,7 @@ window.Extensiones=Extensiones;
 const botonExtensiones=document.getElementById("bExtensiones");
 if(botonExtensiones){
   botonExtensiones.hidden=!EXTENSIONES_HABILITADAS;
-  if(EXTENSIONES_HABILITADAS){botonExtensiones.onclick=Extensiones.abrirLobby;if(botonExtensiones.dataset.pendiente){delete botonExtensiones.dataset.pendiente;Extensiones.abrirLobby();}}
+  if(EXTENSIONES_HABILITADAS){botonExtensiones.onclick=()=>window.GyaCargaExtensiones?window.GyaCargaExtensiones.abrir():Extensiones.abrirLobby();window.GyaCargaExtensiones?.listo();if(botonExtensiones.dataset.pendiente){delete botonExtensiones.dataset.pendiente;Extensiones.abrirLobby();}}
 }
 /* Link de invitación de Contra Reloj (?sala=XXXX): abre el juego directo
    para que el invitado solo ponga su nombre y entre. */

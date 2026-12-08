@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1073";
+const CACHE_NAME = "gya-cache-v1074";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 const ESPERA_RED_MS = 4000;
@@ -9,7 +9,7 @@ const ESPERA_RED_MS = 4000;
 // de una imagen/video con el mismo nombre (o mejor: usar otro nombre o ?v=).
 const CACHE_ASSETS = "gya-assets-v1";
 const esArchivoAsset = (u) => /\.(svg|webp|png|jpe?g|gif|mp3|mp4|wav|ogg)$/i.test(u.pathname);
-const APP_SHELL = ["./liga-competitiva.js?v=33", "./gya-ads-live.js?v=9", "./", "./index.html", "./truco-uruguayo.html", "./manifest.json", "./i18n.js?v=25", "./previa-datos-en.js?v=1", "./lib/mqtt.min.js?v=5.10.1", "./lib/supabase.min.js?v=2.45.4", "./icono-192.png", "./icono-512.png", "./assets/logo.webp", "./assets/splash.webp?v=4", "./assets/splash-tv.webp?v=1", "./assets/social/online-icono.webp", "./assets/social/social-icono.webp", "./assets/social/amigos-icono.webp", "./assets/social/tienda-icono.webp", "./assets/eventos/icono-evento.webp", "./ui-icons.js?v=1", "./assets/ui/coin.svg", "./assets/ui/shield.svg", "./tele.js?v=214", "./tele.css?v=63", "./extensiones.css?v=185", "./rosco-horizontal.css?v=11", "./ruleta-horizontal.css?v=2", "./ahorcado-horizontal.css?v=2", "./cuenta.css?v=1", "./cuenta.js?v=8", "./extensiones.js?v=pee1", "./ahora-caigo-datos.js?v=2", "./ahora-caigo.js?v=17", "./assets/audio/ahora-caigo-musica-v1.mp3", "./ahora-caigo.css?v=10", "./assets/no-te-caigas/logo-v1.webp", "./assets/ahora-caigo/avatar-22-espalda.webp", "./palabra-secreta-sala.js?v=2", "./duelo-extensiones.js?v=pee1", "./sopa-fugaz-datos.js?v=8", "./sopa-fugaz.js?v=26", "./logo-sopa-fugaz.svg", "./rueda-de-letras-datos.js?v=5", "./rueda-de-letras-diccionario.js?v=1", "./rueda-de-letras.js?v=23", "./logo-rueda-de-letras.svg", "./palabra-secreta-datos.js?v=5", "./rosa.js?v=25", "./palabra-secreta.js?v=54", "./palabras-cruzadas.css?v=8", "./palabras-cruzadas-datos.js?v=4", "./palabras-cruzadas.js?v=21", "./assets/palabras-cruzadas/logo-v1.png", "./logo-palabra-secreta.svg", "./frases-en-giro-datos.js?v=3", "./frases-en-giro.js?v=18", "./logo-frases-en-giro.svg", "./memoria-en-giro.js?v=14", "./logo-memoria-en-giro.svg", "./rosco-rioplatense-datos.js?v=9", "./rosco-english-datos.js?v=1", "./rosco-rioplatense.js?v=106", "./giro-rosco-piloto.js?v=46", "./giro-rosco-piloto.css?v=22", "./logo-rosco-rioplatense.svg", "./silabario-rioplatense-datos.js?v=4", "./silabario-rioplatense.js?v=24", "./logo-silabario-rioplatense.svg", "./cien-rioplatenses-datos.js?v=2", "./cien-rioplatenses.js?v=17", "./logo-cien-rioplatenses.svg", "./ahorcado-rioplatense-datos.js?v=5", "./ahorcado-rioplatense.js?v=28", "./logo-ahorcado-rioplatense.svg", "./contra-reloj-rioplatense-datos.js?v=2", "./contra-reloj-rioplatense-voz.js?v=3", "./contra-reloj-rioplatense-online.js?v=13", "./contra-reloj-rioplatense.js?v=13", "./logo-contra-reloj-rioplatense.svg", "./assets/extensiones/contra-reloj/dado-0.png", "./assets/extensiones/contra-reloj/dado-1.png", "./assets/extensiones/contra-reloj/dado-2.png", "./moon-tap.js?v=6", "./puzzle.js?v=54", "./puzzle.html?v=54", "./logo-puzzle.svg", "./pantalla-fija.js?v=13","./compartir-resultado.css?v=1","./compartir-resultado.js?v=6", "./que-numero-soy.js?v=17", "./logo-que-numero-soy.svg", "./quien-soy-datos.js?v=2", "./quien-soy.js?v=14", "./logo-quien-soy.svg", "./bomba.js?v=17", "./logo-bomba.svg", "./impostor-datos.js?v=2", "./impostor.js?v=11", "./trato-sucio.js?v=3", "./trato-sucio.css?v=2", "./logo-impostor.svg", "./mimica-datos.js?v=2", "./mimica.js?v=12", "./canta-la-cancion-datos.js?v=2", "./canta-la-cancion.js?v=15", "./tutti-frutti-datos.js?v=36", "./tutti-frutti.js?v=113", "./logo-mimica.svg", "./logo-canta-la-cancion.svg", "./logo-tutti-frutti.svg", "./logo-moon-tap.webp", "./logo-duelo-conocimiento.webp", "./assets/duelo/ciudades-atlas.png", "./assets/duelo/videojuegos-atlas.png", "./duelo-conocimiento.html?v=30", "./duelo-conocimiento-entrada.css?v=2","./duelo-conocimiento-horizontal.css?v=2", "./duelo-conocimiento-modos.js?v=23", "./assets/audio/error-extensiones.mp3", "./assets/extensiones/moon-tap/fondo.webp", "./mahjong-rioplatense.html", "./logo-mahjong.png"];
+const APP_SHELL = ["./liga-competitiva.js?v=33", "./gya-ads-live.js?v=9", "./", "./index.html", "./truco-uruguayo.html", "./manifest.json", "./i18n.js?v=25", "./previa-datos-en.js?v=1", "./lib/mqtt.min.js?v=5.10.1", "./lib/supabase.min.js?v=2.45.4", "./icono-192.png", "./icono-512.png", "./assets/logo.webp", "./assets/splash.webp?v=4", "./assets/splash-tv.webp?v=1", "./assets/social/online-icono.webp", "./assets/social/social-icono.webp", "./assets/social/amigos-icono.webp", "./assets/social/tienda-icono.webp", "./assets/eventos/icono-evento.webp", "./ui-icons.js?v=1", "./assets/ui/coin.svg", "./assets/ui/shield.svg", "./tele.js?v=214", "./tele.css?v=63", "./extensiones.css?v=185", "./rosco-horizontal.css?v=11", "./ruleta-horizontal.css?v=2", "./ahorcado-horizontal.css?v=2", "./cuenta.css?v=1", "./cuenta.js?v=8", "./extensiones.js?v=carga1074", "./ahora-caigo-datos.js?v=2", "./ahora-caigo.js?v=17", "./assets/audio/ahora-caigo-musica-v1.mp3", "./ahora-caigo.css?v=10", "./assets/no-te-caigas/logo-v1.webp", "./assets/ahora-caigo/avatar-22-espalda.webp", "./palabra-secreta-sala.js?v=2", "./duelo-extensiones.js?v=pee1", "./sopa-fugaz-datos.js?v=8", "./sopa-fugaz.js?v=26", "./logo-sopa-fugaz.svg", "./rueda-de-letras-datos.js?v=5", "./rueda-de-letras-diccionario.js?v=1", "./rueda-de-letras.js?v=23", "./logo-rueda-de-letras.svg", "./palabra-secreta-datos.js?v=5", "./rosa.js?v=25", "./palabra-secreta.js?v=54", "./palabras-cruzadas.css?v=8", "./palabras-cruzadas-datos.js?v=4", "./palabras-cruzadas.js?v=21", "./assets/palabras-cruzadas/logo-v1.png", "./logo-palabra-secreta.svg", "./frases-en-giro-datos.js?v=3", "./frases-en-giro.js?v=18", "./logo-frases-en-giro.svg", "./memoria-en-giro.js?v=14", "./logo-memoria-en-giro.svg", "./rosco-rioplatense-datos.js?v=9", "./rosco-english-datos.js?v=1", "./rosco-rioplatense.js?v=106", "./giro-rosco-piloto.js?v=46", "./giro-rosco-piloto.css?v=22", "./logo-rosco-rioplatense.svg", "./silabario-rioplatense-datos.js?v=4", "./silabario-rioplatense.js?v=24", "./logo-silabario-rioplatense.svg", "./cien-rioplatenses-datos.js?v=2", "./cien-rioplatenses.js?v=17", "./logo-cien-rioplatenses.svg", "./ahorcado-rioplatense-datos.js?v=5", "./ahorcado-rioplatense.js?v=28", "./logo-ahorcado-rioplatense.svg", "./contra-reloj-rioplatense-datos.js?v=2", "./contra-reloj-rioplatense-voz.js?v=3", "./contra-reloj-rioplatense-online.js?v=13", "./contra-reloj-rioplatense.js?v=13", "./logo-contra-reloj-rioplatense.svg", "./assets/extensiones/contra-reloj/dado-0.png", "./assets/extensiones/contra-reloj/dado-1.png", "./assets/extensiones/contra-reloj/dado-2.png", "./moon-tap.js?v=6", "./puzzle.js?v=54", "./puzzle.html?v=54", "./logo-puzzle.svg", "./pantalla-fija.js?v=13","./compartir-resultado.css?v=1","./compartir-resultado.js?v=6", "./que-numero-soy.js?v=17", "./logo-que-numero-soy.svg", "./quien-soy-datos.js?v=2", "./quien-soy.js?v=14", "./logo-quien-soy.svg", "./bomba.js?v=17", "./logo-bomba.svg", "./impostor-datos.js?v=2", "./impostor.js?v=11", "./trato-sucio.js?v=3", "./trato-sucio.css?v=2", "./logo-impostor.svg", "./mimica-datos.js?v=2", "./mimica.js?v=12", "./canta-la-cancion-datos.js?v=2", "./canta-la-cancion.js?v=15", "./tutti-frutti-datos.js?v=36", "./tutti-frutti.js?v=113", "./logo-mimica.svg", "./logo-canta-la-cancion.svg", "./logo-tutti-frutti.svg", "./logo-moon-tap.webp", "./logo-duelo-conocimiento.webp", "./assets/duelo/ciudades-atlas.png", "./assets/duelo/videojuegos-atlas.png", "./duelo-conocimiento.html?v=30", "./duelo-conocimiento-entrada.css?v=2","./duelo-conocimiento-horizontal.css?v=2", "./duelo-conocimiento-modos.js?v=23", "./assets/audio/error-extensiones.mp3", "./assets/extensiones/moon-tap/fondo.webp", "./mahjong-rioplatense.html", "./logo-mahjong.png"];
 
 // Portada y arte de entrada de Extensiones: quedan disponibles localmente
 // también en una instalación nueva, antes de abrir cada juego por primera vez.
@@ -27,20 +27,26 @@ APP_SHELL.push(...EXTENSION_ENTRY_ASSETS);
 APP_SHELL.push("./numero-voz.css?v=4","./numero-voz-datos.js?v=2","./numero-voz.js?v=6");
 APP_SHELL.push('./assets/gira-encaja/observatory-in-the-clouds-v1.mp3','./gira-encaja-preguntas.js?v=1','./linea-tiempo.css?v=5','./linea-tiempo-datos.js?v=3','./linea-tiempo.js?v=14','./assets/linea-tiempo/logo.webp','./gira-encaja.css?v=7','./gira-encaja.js?v=16','./assets/gira-encaja/icono.svg','./assets/gira-encaja/laboratorio-v1.webp');
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((c) => c.addAll(APP_SHELL.map(path=>new Request(path,{cache:"reload"}))))
-      .catch(() => {})
-      .then(() => self.skipWaiting())
-  );
-});
+/* La instalación no compite con la descarga de todos los juegos/medios.
+   Cada recurso que se usa se guarda con el fetch normal. */
+const CORE_SHELL=["./index.html","./manifest.json","./i18n.js?v=25","./extensiones.js?v=carga1074","./extensiones.css?v=185","./icono-192.png"];
+async function guardarCore(){
+  const c=await caches.open(CACHE_NAME);
+  await Promise.allSettled(CORE_SHELL.map(async path=>{
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+    try{const r=await fetch(new Request(path,{cache:"reload",signal:ac.signal}));if(r.ok)await c.put(path,r);}
+    finally{clearTimeout(t);}
+  }));
+}
+self.addEventListener("install",e=>e.waitUntil(guardarCore().catch(()=>{}).then(()=>self.skipWaiting())));
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
       const keys = await caches.keys();
       const assets = await caches.open(CACHE_ASSETS);
+      const nueva = await caches.open(CACHE_NAME);
+      const versionados = new Set(APP_SHELL.filter(p=>/\.(js|css)\?v=/.test(p)).map(p=>new URL(p,self.registration.scope).href));
       for (const k of keys) {
         if (k === CACHE_NAME || k === CACHE_ASSETS) continue;
         // antes de borrar una caché vieja, se pasan sus imágenes/videos a la de assets (así no se bajan de nuevo)
@@ -51,6 +57,8 @@ self.addEventListener("activate", (e) => {
             if (u.origin === self.location.origin && esArchivoAsset(u) && !(await assets.match(req))) {
               const r = await vieja.match(req);
               if (r && r.status === 200) await assets.put(req, r);
+            }else if(versionados.has(req.url)&&!(await nueva.match(req))){
+              const r=await vieja.match(req);if(r&&r.status===200)await nueva.put(req,r);
             }
           }
         } catch (err) {}
@@ -157,21 +165,25 @@ self.addEventListener("fetch", (e) => {
     const root=new URL("./",self.registration.scope);
     if(e.request.mode==="navigate"&&url.origin===root.origin&&(url.pathname===root.pathname||url.pathname===root.pathname+"index.html"))return cache.match("./index.html");
   };
-  const red = fetch(e.request, { cache: "no-store" })
+  const esCodigo=url.origin===self.location.origin&&/\.(?:js|css)$/i.test(url.pathname);
+  const ac=esCodigo?new AbortController():null;
+  const corte=ac?setTimeout(()=>ac.abort(),15000):null;
+  const red = fetch(e.request, { cache: "no-store", ...(ac?{signal:ac.signal}:{}) })
     .then((resp) => {
       if (resp && resp.status === 200 && resp.type === "basic") {
         const clone = resp.clone();
         return caches.open(CACHE_NAME).then((c) => c.put(e.request, clone)).catch(() => {}).then(() => resp);
       }
       return resp;
-    });
+    }).finally(()=>{if(corte)clearTimeout(corte);});
   e.waitUntil(red.catch(() => {}));
   e.respondWith(new Promise((resolve) => {
     let listo = false;
     const dar = (r) => { if (!listo && r) { listo = true; resolve(r); } };
-    const timer = setTimeout(() => deCache().then(dar), ESPERA_RED_MS);
-    red.then((r) => { clearTimeout(timer); dar(r); })
-      .catch(() => { clearTimeout(timer); deCache().then((c) => { if (c) dar(c); else if (!listo) { listo = true; resolve(Response.error()); } }); });
+    const timer = setTimeout(() => deCache().then(dar).catch(()=>{}), esCodigo&&url.searchParams.has("v")?1200:ESPERA_RED_MS);
+    const respaldo=()=>deCache().catch(()=>null).then(c=>{if(c)dar(c);else dar(Response.error());});
+    red.then((r) => { clearTimeout(timer); if(r.ok)dar(r);else deCache().catch(()=>null).then(c=>dar(c||r)); })
+      .catch(() => { clearTimeout(timer); void respaldo(); });
   }));
 });
 

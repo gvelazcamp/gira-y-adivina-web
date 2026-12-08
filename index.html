@@ -1,10 +1,48 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* Carga recuperable: los juegos no dependen de que todos los demás se descarguen. */
+(function(){
+  const cargados=new Set(),fallidos=new Map(),enCurso=new Map();
+  const ruta=u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname.split("/").pop():"";}catch(_){return "";}};
+  const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+  const idioma=(es,en)=>window.GYA_IDIOMA==="en"?en:es;
+  let pendiente=false,tiempo=0,reintentoMenu=false;
+  function estado(t){const b=document.getElementById("bExtensiones");if(!b)return;let el=document.getElementById("extCargaEstado");if(!el){el=document.createElement("span");el.id="extCargaEstado";el.setAttribute("role","status");el.style.cssText="display:block;color:#fff;font-size:.8rem;margin-top:4px";b.querySelector(".cta-txt")?.append(el);}el.textContent=t||"";el.hidden=!t;b.setAttribute("aria-busy",String(!!t&&pendiente));}
+  function recuperar(nombre){
+    if(cargados.has(nombre))return Promise.resolve(true);
+    if(enCurso.has(nombre))return enCurso.get(nombre);
+    const src=fallidos.get(nombre);if(!src)return Promise.resolve(false);
+    const p=new Promise(resolve=>{const el=document.createElement("script");el.src=src;el.async=false;el.onload=()=>resolve(true);el.onerror=()=>{el.remove();resolve(false);};document.head.append(el);});
+    enCurso.set(nombre,p);p.finally(()=>enCurso.delete(nombre));return p;
+  }
+  document.addEventListener("load",ev=>{if(ev.target?.tagName!=="SCRIPT")return;const n=ruta(ev.target.src);if(n){cargados.add(n);fallidos.delete(n);}},true);
+  document.addEventListener("error",ev=>{if(ev.target?.tagName!=="SCRIPT")return;const n=ruta(ev.target.src);if(!n)return;fallidos.set(n,ev.target.src);if(n==="extensiones.js"&&pendiente&&!reintentoMenu){reintentoMenu=true;void recuperar(n);}},true);
+  function listo(){if(!pendiente)return;pendiente=false;clearTimeout(tiempo);estado("");const b=document.getElementById("bExtensiones");if(b)delete b.dataset.pendiente;window.Extensiones?.abrirLobby();}
+  function abrir(){
+    if(window.Extensiones){pendiente=false;clearTimeout(tiempo);estado("");window.Extensiones.abrirLobby();return;}
+    pendiente=true;reintentoMenu=false;estado(idioma("Preparando juegos…","Getting games ready…"));clearTimeout(tiempo);
+    if(fallidos.has("extensiones.js")){reintentoMenu=true;void recuperar("extensiones.js");}
+    tiempo=setTimeout(()=>{if(!pendiente)return;pendiente=false;estado(idioma("Tocá para reintentar la carga.","Tap to retry loading."));},12000);
+  }
+  async function esperar(nombres,disponible){
+    const hasta=Date.now()+12000,intentados=new Set();
+    while(Date.now()<hasta){
+      for(const n of nombres)if(fallidos.has(n)&&!intentados.has(n)){intentados.add(n);void recuperar(n);}
+      if(disponible()&&nombres.every(n=>cargados.has(n)))return true;
+      await pausa(150);
+    }
+    return false;
+  }
+  window.addEventListener("online",()=>{if(pendiente&&fallidos.has("extensiones.js"))void recuperar("extensiones.js");});
+  window.GyaCargaExtensiones={abrir,listo,esperar,cargados:nombres=>nombres.every(n=>cargados.has(n))};
+})();
+</script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="08/12/2026 · Un solo popup diario (sw v1073)">
-<meta name="gya-web-change" content="Inicio: alternan el último juego y el video TV; eliminado el cartel antiguo de Partida Diaria.">
+<meta name="gya-web-release" content="08/12/2026 · Acceso recuperable a juegos (sw v1074)">
+<meta name="gya-web-change" content="Extensiones abre antes; carga con reintento, imágenes livianas y espera de red acotada.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -1571,7 +1609,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   </div>
   <!-- Visible desde el arranque (antes esperaba a extensiones.js, que carga al final, y tardaba unos segundos en aparecer).
        Si se toca antes de que cargue, queda anotado y extensiones.js lo abre apenas está listo. -->
-  <button class="btn-grande cta-jugar ext-cta" id="bExtensiones" type="button" onclick="if(window.Extensiones)Extensiones.abrirLobby();else this.dataset.pendiente='1'">
+  <button class="btn-grande cta-jugar ext-cta" id="bExtensiones" type="button" onclick="window.GyaCargaExtensiones.abrir()">
     <span class="cta-play">✦</span>
     <span class="cta-txt"><b>Jugá más juegos de Girá y Adiviná</b><small>Tutti Frutti, El Rosco, Ahorcado y más</small></span>
   </button>
@@ -8655,8 +8693,10 @@ async function nombrePerfilDisponible(nombre,soloRanking){
   try{
     const patron=String(nombre).replace(/[\\%_]/g,"\\$&");
     const q=supa.from("gya_ranking").select("apodo");
-    const r=await (soloRanking?q.eq("grupo",RK_GRUPO):q.in("grupo",[USR_GRUPO,RK_GRUPO])).ilike("apodo",patron).limit(1);
-    return !(r.data&&r.data.length);
+    const consulta=(soloRanking?q.eq("grupo",RK_GRUPO):q.in("grupo",[USR_GRUPO,RK_GRUPO])).ilike("apodo",patron).limit(1);
+    const control=new AbortController(),timer=setTimeout(()=>control.abort(),5000);
+    try{const r=await consulta.abortSignal(control.signal);return !(r.data&&r.data.length);}
+    finally{clearTimeout(timer);}
   }catch(e){return true;}
 }
 function guardarPerfil(nombre,avatar,pais,ciudad,origen){
@@ -12820,6 +12860,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
+<script src="extensiones.js?v=carga1074"></script>
 <script src="cuenta.js?v=8"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=pee1"></script>
@@ -12879,7 +12920,6 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="gira-encaja.css?v=7">
 <script src="gira-encaja-preguntas.js?v=1"></script>
 <script src="gira-encaja.js?v=16"></script>
-<script src="extensiones.js?v=pee1"></script>
 <script src="sala-tv.js?v=3"></script>
 <link rel="stylesheet" href="tele.css?v=63">
 <link rel="stylesheet" href="numero-voz.css?v=4">
