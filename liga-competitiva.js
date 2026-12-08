@@ -164,8 +164,8 @@ function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  // Fictional practice characters; the server retains its three existing difficulty IDs.
  const practiceRoster=[
  ["Fabri_Paysandu",3],["CamiMdeo",8],["Bruno.Salto",13],["Mateo",5],["Luna",9],
- ["Nico",11],["Sofi",16],["Tomi",17],["Mica",18],["Facu",20],
- ["Agus",21],["Valen",22],["Juli",24],["Dani",25],["Santi",26],
+ ["Nico",11],["Sofi",26],["Tomi",18],["Mica",17],["Facu",22],
+ ["Agus",21],["Valen",20],["Juli",24],["Dani",25],["Santi",16],
  ["Romi",28],["Fran",29],["Cata",30],["Alex",33],["Lu",34]
  ].map(([nombre,avatar],i)=>({id:"practice-"+i,nombre,avatar:"avatar-"+String(avatar).padStart(2,"0"),rival:["mate","pibe","campeon"][i%3]}));
  const bots=Object.fromEntries(practiceRoster.map(r=>[r.id,r]));
