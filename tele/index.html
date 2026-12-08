@@ -21,14 +21,34 @@ form>strong,section>strong{display:block;font-size:1.1em;color:#f5b301}
 body.solo-tele .tv-pregunta{display:none}body.solo-tele .tv-box .tv-link{font-size:clamp(18px,4vh,34px);padding:2.6vh}
 @media(orientation:landscape) and (min-width:700px){.tv-box{grid-column:1/-1}}
 .inst{margin-top:14px;background:#123a2a;border:1px solid #3ddc8488;border-radius:18px;padding:12px 14px;text-align:left}.inst summary{cursor:pointer;font-weight:900;color:#3ddc84;list-style:none;text-align:center}.inst summary::-webkit-details-marker{display:none}.inst ol{margin:10px 0 4px;padding-left:20px;font-size:.88em;line-height:1.45}.inst .tv-link{background:#3ddc84;color:#0c2a18;border:0;text-align:center;margin-top:10px}.inst small{margin-top:6px;font-size:.78em}body.solo-tele .inst{display:none}
+/* Guía visible de Android TV: no requiere abrir un desplegable. */
+.tv-guide{margin:12px 0 0;padding:12px;border:1px solid #b394e255;border-radius:17px;background:linear-gradient(145deg,#35214e,#21142f);text-align:left}
+.tv-guide-title{display:block;text-align:center;color:#f5b301;font-size:1em;font-weight:800}
+.tv-guide-screen{position:relative;background:#101422;border:3px solid #77748a;border-radius:9px;padding:8px;margin:9px auto 13px;max-width:335px;box-shadow:0 3px 10px #0005}
+.tv-guide-screen:after{content:"";position:absolute;bottom:-8px;left:37%;width:26%;height:3px;background:#77748a;border-radius:3px}
+.tv-guide-store{display:flex;align-items:center;gap:6px;font-size:10px;color:#e8e8f0;margin-bottom:6px}
+.tv-guide-search{display:flex;align-items:center;gap:7px;border:1px solid #8c90a4;border-radius:6px;padding:5px 7px;background:#272c3d;font-size:clamp(10px,3.2vw,14px);color:#fff;font-weight:650}
+.tv-guide-result{display:flex;align-items:center;gap:8px;margin-top:7px;color:#fff;font-size:11px}
+.tv-guide-result img{width:34px;height:34px;border-radius:7px;flex:none}
+.tv-guide-result span{flex:1}.tv-guide-result b{background:#f6efe2;color:#171325;border-radius:5px;padding:4px 7px;font-size:10px}
+.tv-guide p{font-size:.78em;line-height:1.35;margin:5px 0 0;text-align:center;color:#e9def5}
+body.solo-tele .tv-guide{display:none}
+@media(orientation:portrait){body{place-items:start center}.intro>img{width:58px;height:58px}.intro h1{margin-top:6px;font-size:1.65em}.intro>p{font-size:.9em}.tv-guide{padding:9px 11px}}
+@media(orientation:landscape) and (min-width:700px){.tv-guide-search{font-size:14px}}
 </style></head>
-<body><main><div class="intro"><img src="../icono-192.png" alt="Girá y Adiviná"><h1>Juegos en la tele</h1><p>La tele muestra el juego y cada uno responde desde su celular.</p></div>
+<body><main><div class="intro"><img src="../icono-192.png" alt="Girá y Adiviná"><h1>Juegos en la tele</h1><p>Tu tele es la pantalla del juego. ¡Jugá desde tu celular!</p>
+<div class="tv-guide"><strong class="tv-guide-title">¿Cómo jugar en tu Android TV?</strong>
+<div class="tv-guide-screen" role="img" aria-label="Ilustración del buscador de Google Play en Android TV: buscá Girá y Adiviná Rioplatense e instalalo.">
+<div class="tv-guide-store" aria-hidden="true">▷ Google Play · Buscar aplicaciones</div>
+<div class="tv-guide-search" aria-hidden="true">🔍 <span>Girá y Adiviná Rioplatense</span></div>
+<div class="tv-guide-result" aria-hidden="true"><img src="../icono-192.png" alt=""><span>Girá y Adiviná Rioplatense</span><b>Instalar</b></div>
+</div><p>1. Buscá el juego en Google Play de tu tele e instalalo.</p><p>2. Abrilo y usá el código o QR para conectar tu celular.</p></div></div>
 <div class="panel"><section id="linked" hidden><strong>📱 Unirme a mi tele</strong><div class="yo" id="yo2" hidden><img id="yoAv2" alt=""><span>Entrás como <b id="yoN2"></b></span></div><p id="linkedInfo"></p><button type="button" id="quickStart">▶ Unirme a la tele</button><button type="button" class="sec" id="changeTv">Otra tele u otro nombre</button></section>
-<form id="f"><strong>📱 Unirme desde este celular</strong><ol class="pasos"><li>En la tele abrí <b>girayadivina.com/tele</b> y tocá «Esta pantalla es la tele».</li><li>Escaneá el QR de la tele o escribí acá el código.</li></ol><div class="yo" id="yo" hidden><img id="yoAv" alt=""><span>Entrás como <b id="yoN"></b></span></div><label for="n" id="nLbl">Tu nombre</label><input id="n" maxlength="14" required autocomplete="nickname" placeholder="¿Cómo te llamás?">
+<form id="f"><strong>📱 Unirme desde este celular</strong><ol class="pasos"><li>Abrí el juego en tu Android TV o Google TV. También podés usar <b>girayadivina.com/tele</b> en el navegador de la tele.</li><li>Escaneá el QR de la tele o escribí acá el código.</li></ol><div class="yo" id="yo" hidden><img id="yoAv" alt=""><span>Entrás como <b id="yoN"></b></span></div><label for="n" id="nLbl">Tu nombre</label><input id="n" maxlength="14" required autocomplete="nickname" placeholder="¿Cómo te llamás?">
 <div id="elegirAv" hidden><label>Elegí tu avatar</label><div class="avs" id="avs"></div></div><label for="c">Código de la tele</label><input id="c" minlength="4" maxlength="6" required autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej.: K7RQ2">
 <button>▶ Unirme a la tele</button></form></div>
 <div class="tv-box"><p class="tv-pregunta">¿Esta pantalla es la tele?</p><a class="tv-link" id="tvLink" href="../index.html?tele=1">📺 Esta pantalla es la tele</a><button type="button" class="soy-cel" id="soyCel">Estoy en un celular o tablet: unirme con el código</button></div>
-<details class="inst" id="instTele"><summary>📲 Instalar la app en la tele</summary><img src="../assets/tele/como-instalar.webp" alt="Cómo instalar en la tele en 4 pasos" style="width:100%;height:auto;border-radius:12px;margin-top:10px"><a class="tv-link" href="https://play.google.com/store/apps/details?id=io.github.gvelazcamp.twa">▶ Abrir Google Play</a><small>Para teles con Google TV / Android TV y la misma cuenta de Google. Si no aparece tu tele, en la tele buscá «Girá y Adiviná Rioplatense» en Google Play.</small></details>
+<details class="inst" id="instTele"><summary>📲 Instalar la app en la tele · más opciones</summary><img src="../assets/tele/como-instalar.webp" alt="Cómo instalar en la tele en 4 pasos" style="width:100%;height:auto;border-radius:12px;margin-top:10px"><a class="tv-link" href="https://play.google.com/store/apps/details?id=io.github.gvelazcamp.twa">▶ Abrir Google Play</a><small>Para teles con Google TV / Android TV y la misma cuenta de Google. Si no aparece tu tele, en la tele buscá «Girá y Adiviná Rioplatense» en Google Play.</small></details>
 <small>La tele y los celulares necesitan internet.</small></main>
 <script>
 if(matchMedia("(orientation:landscape) and (min-width:900px)").matches&&!new URLSearchParams(location.search).has("cambiar"))document.body.classList.add("solo-tele");
