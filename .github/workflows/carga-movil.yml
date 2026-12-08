@@ -1,0 +1,22 @@
+name: Registro y carga móvil
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'extensiones.js'
+      - 'sw.js'
+      - 'tests/carga-movil.cjs'
+      - '.github/workflows/carga-movil.yml'
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/carga-movil.cjs
