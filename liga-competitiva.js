@@ -225,9 +225,9 @@ function open(){if(!syncMenu())return;if(document.getElementById("extShell")?.hi
 function weekClose(w){
   return w?.ends_at?new Date(w.ends_at).toLocaleDateString(window.GYA_IDIOMA==="en"?"en-US":"es-UY",{timeZone:"America/Montevideo",day:"numeric",month:"long"}):gyaT("el domingo","Sunday");
  }
- function standing(p,weekly){
-  const pos=Number(p.position),medal=({1:"🥇",2:"🥈",3:"🥉"})[pos]||pos+".";
-  return '<div class="lg-standing'+(p.self?' lg-self':'')+'"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div><b>'+esc(p.alias)+(p.self?gyaT(" · Vos"," · You"):"")+'</b>'+window.GyaLigaRewards.aliasBadges(p.alias)+'<small>'+(weekly?"":tier(Number(p.rating))[0]+" · ")+Number(p.wins||0)+gyaT(" ganadas · "," wins · ")+Number(p.losses||0)+gyaT(" perdidas"," losses")+'</small></div><b class="lg-points">'+Number(weekly?p.points:p.rating)+' pts</b></div>';
+ function standing(p,weekly,displayPosition=Number(p.position)){
+  const pos=displayPosition,medal=({1:"🥇",2:"🥈",3:"🥉"})[pos]||pos+".";
+  return '<div class="lg-standing'+(p.self?' lg-self':'')+'"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div><b>'+esc(p.alias)+(p.self?gyaT(" · Vos"," · You"):"")+'</b>'+window.GyaLigaRewards.aliasBadges(p.alias)+'<small>'+(pos!==Number(p.position)?gyaT("Puesto oficial ","Official rank ")+Number(p.position)+" · ":"")+(weekly?"":tier(Number(p.rating))[0]+" · ")+Number(p.wins||0)+gyaT(" ganadas · "," wins · ")+Number(p.losses||0)+gyaT(" perdidas"," losses")+'</small></div><b class="lg-points">'+Number(weekly?p.points:p.rating)+' pts</b></div>';
  }
  // Exhibition only; never included in official ranking or prize calculations.
  function characterStandings(now=Date.now(),weekly=false){
@@ -243,11 +243,14 @@ function weekClose(w){
   return [...(Array.isArray(rows)?rows:[]).map(p=>({p,score:Number(weekly?p.points:p.rating)||0,virtual:false})),...characterStandings(now,weekly).map(p=>({p,score:p.points,virtual:true}))].sort((a,b)=>b.score-a.score||Number(a.virtual)-Number(b.virtual));
  }
  function renderMergedRanking(rows,weekly){
-  return mergedRankRows(rows,weekly).map(({p,virtual})=>virtual?'<div class="lg-standing"><span class="lg-place" aria-label="'+gyaT("Sin puesto oficial","No official rank")+'">–</span><div><div style="display:flex;align-items:center;gap:7px"><img src="assets/avatars/'+esc(p.avatar)+'.webp" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><b>'+esc(p.nombre)+'</b></div><small>'+gyaT("Virtual · sin premios","Virtual · no prizes")+'</small></div><b class="lg-points">'+p.points+' pts</b></div>':standing(p,weekly)).join("");
+  return mergedRankRows(rows,weekly).map(({p,virtual},i)=>{
+   const pos=i+1,medal=({1:"🥇",2:"🥈",3:"🥉"})[pos]||pos+".";
+   return virtual?'<div class="lg-standing"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap"><img src="assets/avatars/'+esc(p.avatar)+'.webp" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><b>'+esc(p.nombre)+'</b><small class="lg-muted">'+gyaT("Virtual","Virtual")+'</small></div><b class="lg-points">'+p.points+' pts</b></div>':standing(p,weekly,pos);
+  }).join("");
  }
  function renderRanking(){
   const weekly=rankingView==="weekly",w=st?.weekly,rows=weekly?w?.ranking:st?.ranking;
-  return '<div class="lg-ranking-switch">'+[["general",gyaT("General","Overall")],["weekly",gyaT("Semanal","Weekly")]].map(([id,label])=>'<button data-act="rankingview" data-view="'+id+'" aria-pressed="'+(rankingView===id)+'" class="'+(rankingView===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div><section class="lg-section"><div class="lg-row"><h3>🏆 '+(weekly?gyaT("Ranking semanal","Weekly leaderboard"):gyaT("Ranking general","Overall leaderboard"))+'</h3><button data-act="refresh" '+(busy?"disabled":"")+'>'+gyaT("Actualizar","Refresh")+'</button></div>'+(weekly?'<small>'+gyaT("Cierre: 00:00 del ","Closes at midnight on ")+esc(weekClose(w))+gyaT(" (Uruguay)"," (Uruguay)")+'</small>':"")+(!Array.isArray(rows)?'<p class="lg-muted">'+gyaT("Cargando clasificación…","Loading leaderboard…")+'</p>':"")+renderMergedRanking(rows,weekly)+'</section>';
+  return '<div class="lg-ranking-switch">'+[["general",gyaT("General","Overall")],["weekly",gyaT("Semanal","Weekly")]].map(([id,label])=>'<button data-act="rankingview" data-view="'+id+'" aria-pressed="'+(rankingView===id)+'" class="'+(rankingView===id?"lg-active":"")+'">'+label+'</button>').join("")+'</div><section class="lg-section"><div class="lg-row"><h3>🏆 '+(weekly?gyaT("Ranking semanal","Weekly leaderboard"):gyaT("Ranking general","Overall leaderboard"))+'</h3><button data-act="refresh" '+(busy?"disabled":"")+'>'+gyaT("Actualizar","Refresh")+'</button></div>'+(weekly?'<small>'+gyaT("Cierre: 00:00 del ","Closes at midnight on ")+esc(weekClose(w))+gyaT(" (Uruguay)"," (Uruguay)")+'</small>':"")+(!Array.isArray(rows)?'<p class="lg-muted">'+gyaT("Cargando clasificación…","Loading leaderboard…")+'</p>':"")+'<small class="lg-muted">'+gyaT("Los premios se asignan por puesto oficial entre jugadores reales.","Prizes follow official ranks among real players.")+'</small>'+renderMergedRanking(rows,weekly)+'</section>';
  }
  function renderPrizes(w){
   const bonus=window.GyaLigaRewards.available();
