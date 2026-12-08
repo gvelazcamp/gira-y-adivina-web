@@ -469,7 +469,7 @@
     dice.textContent="🎙 Giro: "+(perfecto?"¡Espectacular! ¡Completaste el Rosco sin errores!":gano?"¡Muy buena partida! ¡Vamos por más!":"¡No pasa nada! Una nueva vuelta nos espera. ¡Vamos por la revancha!");
     const ir=document.createElement("button");ir.type="button";ir.className="grp-boton grp-accion";ir.textContent="Ver resultados";
     cartel.append(dice,ir);cuadro.append(fondo,caja,detalle,cartel);capa.appendChild(cuadro);document.body.appendChild(capa);
-    const voz=new Audio(BASE+(gano&&window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+(perfecto?"giro-rosco-perfecto.mp3":gano?"giro-rosco-buena.mp3":"giro-rosco-revancha.mp3"));
+    const voz=new Audio(BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+(perfecto?"giro-rosco-perfecto.mp3":gano?"giro-rosco-buena.mp3":"giro-rosco-revancha.mp3"));
     setTimeout(()=>{if(cierre&&cierre.capa===capa)voz.play().catch(()=>{});},500);
     const terminar=()=>{if(!cierre||cierre.capa!==capa)return;capa.classList.add("grp-ap-fin");setTimeout(cortarCierre,650);if(typeof despues==="function")despues();};
     const tecla=e=>{if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();terminar();}};
@@ -487,7 +487,7 @@
       tipo:"final",titulo,
       descripcion:ok+" de "+total+" aciertos · "+puntos+" puntos. El detalle y las opciones para continuar están en el resultado original del Rosco.",
       locucion:perfecto?"¡Espectacular! ¡Completaste el Rosco sin errores!":ok?"¡Muy buena partida! Lograste "+ok+" aciertos. ¡Vamos por más!":"¡No pasa nada! Una nueva vuelta nos espera. ¡Vamos por la revancha!",
-      audio:perfecto?BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+"giro-rosco-perfecto.mp3":ok?BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+"giro-rosco-buena.mp3":BASE+"voz/giro-rosco-revancha.mp3",
+      audio:perfecto?BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+"giro-rosco-perfecto.mp3":ok?BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+"giro-rosco-buena.mp3":BASE+(window.GYA_IDIOMA==="en"?"voz/en/":"voz/")+"giro-rosco-revancha.mp3",
       imagen:perfecto?"festeja":ok?"presenta":"revancha"
     });
   }
