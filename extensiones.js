@@ -137,19 +137,19 @@ const PeeVsPoop=(()=>{
  function previous(){if(Duelo.esLigaReal()){try{return sessionStorage.getItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){return null}}return Duelo.leerPartida()?.peeRoom;}
  async function begin(host,rival){
   const token=++serial;stop();room=null;ready=false;reported=false;
-  const g=game();if(!g)return;g.wait("Preparando partida con "+(rival?.nombre||"tu rival")+"…");Duelo.mostrarBadge();
+  const g=game();if(!g)return;if(Duelo.contraBot()){g.practice(rival?.nombre||"Bot");Duelo.mostrarBadge();return;}g.wait("Preparando partida con "+(rival?.nombre||"tu rival")+"…");Duelo.mostrarBadge();
   Duelo.onRivalSeFue(()=>{if(token===serial&&!reported)g.notice("Tu rival salió de la sala.");});
   Duelo.onRondaRecibida(d=>{
    if(token!==serial||!shared||!d)return;
    if(host&&d.tipo==="pee-room-request"&&ready)Duelo.enviarRonda({tipo:"pee-room",id:room});
    if(!host&&d.tipo==="pee-room"&&valid(d.id)&&!room){room=d.id;save(room);stop();g.start(room,false);}
   });
-  if(host){const old=previous();room=valid(old)?old:crypto.randomUUID();save(room);
+  if(host){const old=previous();room=Duelo.ligaPartidaId()||(valid(old)?old:crypto.randomUUID());save(room);
    const start=async()=>{if(token!==serial)return;const ok=await g.start(room,true);if(token!==serial)return;if(ok){ready=true;Duelo.enviarRonda({tipo:"pee-room",id:room});}else g.retry(start);};await start();
   }else if(!room){const ask=()=>Duelo.enviarRonda({tipo:"pee-room-request"});timer=setInterval(ask,2000);ask();}
  }
  function duelo(){if(!game()||shared)return false;shared=true;Duelo.mostrarLobby("Pee vs Poop","pee",{onListo:begin,onCancelar:()=>{shared=false;game()?.home();}});return true;}
- function finished(win,mine){if(!shared||reported)return;reported=true;stop();save(null);const result={valor:win?5:Math.max(0,Math.min(4,mine))};Duelo.enviarFinal(result);Duelo.mostrarResultado(result,{etiqueta:"Cacas limpiadas",onVolver:()=>{shared=false;game()?.home();}});}
+ function finished(win,mine,theirs){if(!shared||reported)return;reported=true;stop();if(!Duelo.contraBot())save(null);const result={valor:win?5:Math.max(0,Math.min(4,mine)),rivalValor:win?Math.max(0,Math.min(4,theirs)):5};Duelo.enviarFinal(result);Duelo.mostrarResultado(result,{etiqueta:"Cacas limpiadas",onVolver:()=>{shared=false;game()?.home();}});}
  function back(){if(shared&&!confirm("¿Salir de la partida?"))return;Extensiones.cerrar();}
  return{abrir,salir,duelo,listoLiga,finished,back};
 })();
