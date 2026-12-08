@@ -175,7 +175,7 @@ const games=[["rosco","El Rosco","rosco-rioplatense","RoscoRioplatense"],["tutti
 const available=()=>games.filter(g=>{const x=(window.EXTENSIONES||[]).find(x=>x.id===g[2]);return x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x))});
 const fold=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function pickerGames(){
- const rows=available().filter(g=>realPicker||g[0]!=="pee").map(g=>{const x=(window.EXTENSIONES||[]).find(x=>x.id===g[2]);return {id:g[0],name:x?.nombre||g[1],desc:x?.descripcion||"",icon:x?.icono||"assets/logo.webp"}});
+ const rows=available().map(g=>{const x=(window.EXTENSIONES||[]).find(x=>x.id===g[2]);return {id:g[0],name:x?.nombre||g[1],desc:x?.descripcion||"",icon:x?.icono||"assets/logo.webp"}});
  if(realPicker)rows.push({id:"quiz",name:"Duelo de preguntas",desc:"5 preguntas · 2 minutos",icon:"logo-duelo-conocimiento.webp"});
  for(const r of rows){const raw=r.name+" "+r.desc;r.name=window.gyaTraducir?.(r.name)||r.name;r.desc=window.gyaTraducir?.(r.desc)||r.desc;r.search=raw+" "+r.name+" "+r.desc;}
  rows.sort((a,b)=>a.name.localeCompare(b.name,window.GYA_IDIOMA==="en"?"en":"es"));
