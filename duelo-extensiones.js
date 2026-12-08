@@ -230,6 +230,15 @@ const Duelo=(()=>{
   function lobbyBot(idJuego,onListo,onCancelar){
     const liga=botLigaPendiente?.game===idJuego?botLigaPendiente:null;botLigaPendiente=null;
     onListoJuego=onListo||null;soyHost=true;sala="BOT";
+    if(liga){
+      rival={nombre:liga.nombre,avatar:liga.avatar,frame:null};
+      const selected=rival,c=activaCapa();
+      c.innerHTML='<div class="dl-tarjeta"><h3>⚔️ '+gyaT("Emparejamiento listo","Match ready")+'</h3><p class="dl-sub">'+gyaT("Rival virtual","Virtual opponent")+'</p><p class="dl-estado"><b>'+String(selected.nombre).replace(/[<>&]/g,"")+'</b></p><button type="button" id="dlCancelar" class="dl-cerrar">'+gyaT("Cancelar","Cancel")+'</button></div>';
+      let cancelled=false;
+      c.querySelector("#dlCancelar").onclick=()=>{cancelled=true;cerrarCapa();if(onCancelar)onCancelar();};
+      setTimeout(()=>{if(cancelled||capa!==c||rival!==selected)return;cerrarCapa();bot={juego:idJuego,timer:null,liga};botReiniciar();if(onListo)onListo(true,selected);},750);
+      return;
+    }
     const c=activaCapa();let cancelado=false;
     c.innerHTML='<div class="dl-tarjeta"><h3>🌐 '+gyaT("Jugar online","Play online")+'</h3><p class="dl-sub">'+String(nombreActual).replace(/[<>&]/g,"")+' · 1 vs 1</p><div class="buscando-spinner" style="margin:14px auto"></div><p id="dlEstado" class="dl-estado" role="status">'+gyaT("Buscando rival…","Looking for an opponent…")+'</p><button type="button" id="dlCancelar" class="dl-cerrar">'+gyaT("Cancelar","Cancel")+'</button></div>';
     c.querySelector("#dlCancelar").onclick=()=>{cancelado=true;cerrarCapa();if(onCancelar)onCancelar();};

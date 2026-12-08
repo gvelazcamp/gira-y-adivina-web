@@ -599,6 +599,13 @@ const TuttiFrutti=(()=>{
     nuevaSala(true,"BOTS");on.bots=true;on.modoBots=modo;on.liga=liga;
     const bots=liga?[{...elegirBots(1,modo)[0],nombre:liga.nombre,avatar:liga.avatar}]:elegirBots(2+Math.floor(Math.random()*2),modo),miAv=typeof perfil!=="undefined"&&perfil&&perfil.avatar;
     PantallaFija.activar({completa:false});
+    if(liga){
+      const salaLiga=on,b=bots[0];
+      on.jug.push({pid:"liga-rival",nombre:b.nombre,bot:b});
+      pantalla(`<div class="imp-centro"><div class="imp-quien">⚔️ ${gyaT("Emparejamiento listo","Match ready")}</div><p class="imp-ayuda">${gyaT("Rival virtual","Virtual opponent")}</p><ul class="tf-online"><li>${avatarImg(miAv)}<b>${esc(yo())} (${gyaT("vos","you")})</b><em>✔</em></li><li>${avatarImg(b.avatar)}<b>${esc(b.nombre)}</b><em>✔</em></li></ul></div>`);
+      on.timers.push(setTimeout(()=>{if(on===salaLiga&&on.fase==="lobby")nuevaRonda();},750));
+      return;
+    }
     pantalla(`<div class="imp-centro"><div class="buscando-spinner"></div><div class="imp-quien" id="tfBusca">🌐 Buscando jugadores online…</div>
       <p class="imp-ayuda">${liga?"Liga competitiva online":esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
       <ul class="tf-online" id="tfOnline"><li>${avatarImg(miAv)}<b>${esc(yo())} (vos)</b><em>✔ listo</em></li></ul></div>`);
