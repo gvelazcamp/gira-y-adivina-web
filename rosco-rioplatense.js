@@ -13,6 +13,12 @@ const RoscoRioplatense=(()=>{
   const claveVistas=()=>ingles()?"rosco_en":"rosco";
   const vozIdioma=()=>ingles()?"en-US":"es-UY";
   function fijarIdioma(lang){const nuevo=lang==="en"&&typeof ROSCO_EN_DATOS!=="undefined"?"en":"es";if(nuevo!==idiomaRonda){idiomaRonda=nuevo;datos=cargar();nivel=datos.nivelMax;usadasSesion=new Set();} }
+  function pistaHablada(d){
+    const nombres={A:"a",B:"be",C:"ce",D:"de",E:"e",F:"efe",G:"ge",H:"hache",I:"i",J:"jota",K:"ka",L:"ele",M:"eme",N:"ene",Ñ:"eñe",O:"o",P:"pe",Q:"cu",R:"erre",S:"ese",T:"te",U:"u",V:"uve",W:"doble ve",X:"equis",Y:"ye",Z:"zeta"};
+    const letra=String(d.letra||"").toUpperCase();
+    const regla=ingles()?(d.contiene?"Contains the letter ":"Starts with the letter ")+letra:(d.contiene?"Contiene la letra ":"Empieza con la letra ")+(nombres[letra]||letra);
+    return regla+". "+d.definicion;
+  }
   function hablarPista(texto){if(!ingles()){if(typeof hablar==="function")hablar(texto,audioMusica);return}try{if(typeof sonidoPermitido==="function"&&!sonidoPermitido())return;if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(texto);u.lang="en-US";u.rate=.97;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==="en-us")||speechSynthesis.getVoices().find(x=>/^en\b/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
   function contieneIngles(items,vistas,alCambiar){const used=new Set(items.map(d=>d.palabra)),idx=mezclar(items.map((_,i)=>i).filter(i=>!items[i].contiene));for(const i of idx.slice(0,Math.max(0,Math.round(items.length*.2)-items.filter(d=>d.contiene).length))){const old=items[i],ops=ROSCO_EN_DATOS.filter(d=>d.letra!==old.letra&&!used.has(d.palabra)&&d.palabra.replace(/[^A-Z]/g,"").indexOf(old.letra)>0);const fresh=ops.filter(d=>!vistas.has(d.palabra));const d=mezclar(fresh.length?fresh:ops)[0];if(d){const next={...d,letra:old.letra,contiene:true};alCambiar(old,next);used.add(next.palabra);items[i]=next}}}
 
@@ -43,7 +49,7 @@ const RoscoRioplatense=(()=>{
       if(typeof despues==="function"){vozPendienteG=activar;if(raiz)despues();return;}
       if(!raiz||fase!=="resolver"||document.hidden)return;
       if(activar)alternarVozG();
-      else hablarPista(items[actual].definicion);
+      else hablarPista(pistaHablada(items[actual]));
     });
     raiz.appendChild(capa);avisoVozG=capa;
     capa.querySelector('[data-voz="si"]').focus({preventScroll:true});
@@ -381,7 +387,7 @@ const RoscoRioplatense=(()=>{
     try{
       if(!("speechSynthesis" in window))throw Error("Sin lectura de voz");
       speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(items[actual].definicion);
+      const u=new SpeechSynthesisUtterance(pistaHablada(items[actual]));
       u.lang=vozIdioma();u.rate=.97;vozPistaG=u;
       /* La voz de Giro lee la pista para todos. */
       if(ingles()){const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==="en-us")||speechSynthesis.getVoices().find(x=>/^en\b/i.test(x.lang));if(v)u.voice=v;}else if(typeof obtenerVozMasculina==="function"){const vm=obtenerVozMasculina();if(vm)u.voice=vm;u.pitch=vm?.9:.75;if(typeof avisarVozGonzalo==="function")avisarVozGonzalo(vm);}
@@ -552,7 +558,7 @@ const RoscoRioplatense=(()=>{
     if(vozPendienteG){vozPendienteG=false;if(!vozG){alternarVozG();return;}}
     if(mostrarConsultaVozG())return;
     if(pruebaG&&vozG)leerPistaG();
-    else hablarPista(d.definicion);
+    else hablarPista(pistaHablada(d));
   }
   function iniciar(){fijarIdioma(idiomaElegido());if(window.Fichas&&!Fichas.usar("rosco-rioplatense",iniciar))return;
     /* La presentación aparece antes de arrancar la partida. */
@@ -826,13 +832,22 @@ const RoscoRioplatense=(()=>{
       .rr-vertical-fit .rr-game #rrForm #rrEntrada{grid-column:1/-1;width:100%;height:42px;min-height:42px;margin:0;padding:6px 10px;font-size:16px;box-sizing:border-box}
       .rr-vertical-fit .rr-game #rrForm :is(#rrEnviar,#rrPasar,#rrVoz){display:flex;align-items:center;justify-content:center;flex-direction:row;width:100%;min-width:0;min-height:40px;height:40px;margin:0;padding:4px;box-sizing:border-box;gap:3px}
       .rr-vertical-fit .rr-game #rrJuego>.rr-estado-voz-g{margin:0;font-size:11px;line-height:1.2;min-height:0}
-      .rr-vertical-fit.rr-vertical-writing .ext-header,.rr-vertical-fit.rr-vertical-writing #rrVolver,.rr-vertical-fit.rr-vertical-writing #rrJuego>.rr-rueda,.rr-vertical-fit.rr-vertical-writing #rrJuego>.rr-mensaje{display:none!important}
-      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego:not([hidden]){display:flex!important;flex-direction:column;justify-content:flex-start;gap:5px}
-      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.rr-pista{flex:0 1 auto;min-height:0;overflow-y:auto}
-      .rr-vertical-fit.rr-vertical-writing .rr-game #rrForm{flex:0 0 auto}
-      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.sf-hud,.rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.sf-bar{flex:0 0 auto}
-      .rr-vertical-fit.rr-vertical-writing .rr-game .rr-pista p{font-size:clamp(13px,3.7vw,16px);line-height:1.25}
-      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.rr-estado-voz-g{display:none!important}
+      /* Compact keyboard view: preserve the whole wheel, let its grid row absorb the keyboard height. */
+      .rr-vertical-fit.rr-vertical-writing .ext-header,.rr-vertical-fit.rr-vertical-writing #rrVolver,.rr-vertical-fit.rr-vertical-writing #rrJuego>.rr-mensaje,.rr-vertical-fit.rr-vertical-writing #rrJuego>.rr-estado-voz-g{display:none!important}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego:not([hidden]){display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:3px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.sf-hud>div{padding:2px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.sf-hud small{font-size:10px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.sf-hud b{font-size:14px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.rr-rueda{max-height:min(72vw,235px);container-type:inline-size}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.rr-rueda .rr-letra{font-size:clamp(6px,6cqi,13px)}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.rr-rueda #rrGrande{font-size:clamp(20px,24cqi,55px)}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrJuego>.rr-pista{min-height:0;padding:4px 8px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game .rr-pista .voz-fila{min-height:0}
+      .rr-vertical-fit.rr-vertical-writing .rr-game .rr-pista p{font-size:clamp(12px,3.5vw,15px);line-height:1.2;margin:2px 0 0}
+      .rr-vertical-fit.rr-vertical-writing .rr-game .rr-pista .rr-escuchar .rr-ico{width:22px;height:22px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrForm #rrEntrada{height:36px;min-height:36px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrForm :is(#rrEnviar,#rrPasar,#rrVoz){height:36px;min-height:36px}
+      .rr-vertical-fit.rr-vertical-writing .rr-game #rrForm .rr-fila{gap:3px}
       .rr-vertical-fit .rr-game #rrJuego>.rr-rueda:before{top:-10px;font-size:16px}
     `;
     raiz.appendChild(estiloVertical);
@@ -848,7 +863,7 @@ const RoscoRioplatense=(()=>{
     $("#rrEscuchar").onclick=()=>{
       if(actual<0)return;
       if(pruebaG&&vozG)leerPistaG();
-      else hablarPista(items[actual].definicion);
+      else hablarPista(pistaHablada(items[actual]));
     };
     for(const b of raiz.querySelectorAll("#rrForm button"))b.onpointerdown=e=>e.preventDefault();
     $("#rrEntrada").onbeforeinput=e=>{if(fase!=="resolver")e.preventDefault();};
