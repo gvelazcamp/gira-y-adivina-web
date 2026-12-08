@@ -245,7 +245,7 @@ function weekClose(w){
  function renderMergedRanking(rows,weekly){
   return mergedRankRows(rows,weekly).map(({p,virtual},i)=>{
    const pos=i+1,medal=({1:"🥇",2:"🥈",3:"🥉"})[pos]||pos+".";
-   return virtual?'<div class="lg-standing"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap"><img src="assets/avatars/'+esc(p.avatar)+'.webp" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><b>'+esc(p.nombre)+'</b><small class="lg-muted" aria-label="'+gyaT("Rival virtual","Virtual opponent")+'">'+gyaT("Virtual","Virtual")+'</small></div><b class="lg-points">'+p.points+' pts</b></div>':standing(p,weekly,pos);
+   return virtual?'<div class="lg-standing"><span class="lg-place" aria-label="'+pos+'">'+medal+'</span><div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap"><img src="assets/avatars/'+esc(p.avatar)+'.webp" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><b>'+esc(p.nombre)+'</b><small class="lg-muted" aria-label="'+gyaT("Rival virtual","Virtual opponent")+'" title="'+gyaT("Rival virtual","Virtual opponent")+'">◆</small></div><b class="lg-points">'+p.points+' pts</b></div>':standing(p,weekly,pos);
   }).join("");
  }
  function renderRanking(){
