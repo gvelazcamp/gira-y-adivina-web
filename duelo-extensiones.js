@@ -217,7 +217,7 @@ const Duelo=(()=>{
      un jugador (nombre y avatar al azar, como en la Ruleta y el Tutti). El juego no se entera: arranca como
      anfitrión, y lo que mandaría por internet lo recibe el bot, que contesta con su progreso (parecido al tuyo,
      a veces un poco mejor, a veces peor) y con su resultado final. Solo juegos de carrera (no los colaborativos). */
-  const BOT_JUEGOS=["rosco","silabario","sopa","rueda","memoria","cien","frases","ahorcado","palabra","linea"];
+  const BOT_JUEGOS=["rosco","silabario","sopa","rueda","memoria","cien","frases","ahorcado","palabra","linea","pee"];
   let bot=null,botPedido=0,botLigaPendiente=null;
   const azarEntre=(a,b)=>a+Math.random()*(b-a);
   function rivalBot(){
@@ -263,6 +263,7 @@ const Duelo=(()=>{
     if(!bot||!msg)return;
     if(msg.tipo==="progreso"){const d=msg.datos;if(!d||typeof d!=="object"||d.tipo)return;bot.mio=d;bot.tMio=Date.now();}
     else if(msg.tipo==="final"&&!bot.finalMandado){bot.finalMandado=true;const mio=msg.datos||{};
+      if(bot.juego==="pee"){finalRival={valor:Math.max(0,Math.min(5,Number(mio.rivalValor)||0))};if(cbFinal)cbFinal(finalRival);else if(repintar)repintar();return;}
       /* El rival "sigue jugando" unos segundos más, como uno de verdad. */
       setTimeout(()=>{if(!bot)return;finalRival=botFinal(mio);if(cbFinal)cbFinal(finalRival);else if(repintar)repintar();},azarEntre(2500,7000));}
     else if(msg.tipo==="revancha"){setTimeout(()=>{if(!bot)return;revancha.rival=true;rivalSeFue=false;if(repintar)repintar();chequearRevancha();},1200+Math.random()*1500);}
