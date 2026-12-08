@@ -139,9 +139,11 @@ const Duelo=(()=>{
     return base+"?duelo="+juego+"&sala="+sala+"&de="+encodeURIComponent((perfil&&perfil.nombre)||"");
   }
   function limpiarUrl(){try{history.replaceState(null,"",location.pathname);}catch(e){}}
-  function abrirInvitacion(){
+  async function abrirInvitacion(){
     if(!invitacion||typeof Extensiones==="undefined")return;
-    Extensiones.abrirJuego(DUELO_EXT[invitacion.juego]);
+    const invitada=invitacion;
+    const abierto=await Extensiones.abrirJuego(DUELO_EXT[invitada.juego]);
+    if(!abierto||invitacion!==invitada)return;
     if(invitacion.juego==="pee"){let k=0;const t=setInterval(()=>{if(++k>40){clearInterval(t);return;}if(window.PeeVsPoop?.listoLiga()){clearInterval(t);PeeVsPoop.duelo();}},250);return;}
     let n=0;const t=setInterval(()=>{
       const b=invitacion?.juego==="palabra-colaborativa"?document.querySelector("#psColaborativo"):/-colab$/.test(invitacion?.juego||"")?[...document.querySelectorAll("button[data-equipo]")].find(x=>x.offsetParent):[...document.querySelectorAll("#extContenido button")].find(x=>/con un amigo|👥/i.test(x.textContent)&&x.offsetParent);

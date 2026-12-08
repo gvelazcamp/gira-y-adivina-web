@@ -530,7 +530,7 @@ const Extensiones=(()=>{
     mostrar();vista=id;contenido.replaceChildren();Fichas.enJuego("");pintarTV();
     const modulo=MODULOS_CARGA[id],disponible=()=>!modulo||typeof window[modulo[0]]?.abrir==="function";
     const iniciar=()=>{
-      if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return;
+      if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return false;
       Fichas.enJuego(id);
     /* Pedir orientación horizontal solo al entrar al juego y solo cuando
        el usuario eligió TV, nunca al seleccionar el modo en el menú. */
@@ -538,17 +538,17 @@ const Extensiones=(()=>{
       void window.GyaTV?.alternar("ext").then(()=>pintarTV());
     shell.querySelector("#extTitulo").textContent=ext.nombre;
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
-      try{ext.abrir(contenido);shell.scrollTop=0;}
-      catch(err){console.warn("Extensión no disponible",id,err);Fichas.enJuego("");estadoCarga(ext,true);}
+      try{ext.abrir(contenido);shell.scrollTop=0;return true;}
+      catch(err){console.warn("Extensión no disponible",id,err);Fichas.enJuego("");estadoCarga(ext,true);return false;}
     };
-    if(!modulo||!window.GyaCargaExtensiones){iniciar();return;}
+    if(!modulo||!window.GyaCargaExtensiones)return iniciar();
     /* Si ya está disponible, conserva el gesto original (micrófono/audio). */
-    if(disponible()&&window.GyaCargaExtensiones.cargados(modulo.slice(1))){iniciar();return;}
+    if(disponible()&&window.GyaCargaExtensiones.cargados(modulo.slice(1)))return iniciar();
     estadoCarga(ext,false);
-    window.GyaCargaExtensiones.esperar(modulo.slice(1),disponible).then(ok=>{
-      if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return;
-      if(ok){contenido.replaceChildren();iniciar();}else estadoCarga(ext,true);
-    });
+    return window.GyaCargaExtensiones.esperar(modulo.slice(1),disponible).then(ok=>{
+      if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return false;
+      if(ok){contenido.replaceChildren();return iniciar();}estadoCarga(ext,true);return false;
+    }).catch(err=>{if(solicitud===solicitudCarga&&vista===id&&!shell.hidden)estadoCarga(ext,true);return false;});
   }
   function salirJuego(){for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)try{juego.salir?.();}catch(err){console.warn("No se pudo cerrar una extensión",err);}}
   function cerrar(){++solicitudCarga;if(!shell)return;cerrarAvisoTV();salirJuego();Fichas.enJuego("");vista="lobby";modoTVElegido=false;versionModo++;salirTV();shell.hidden=true;shell.classList.remove("ext-teclado-abierto");shell.style.top="";shell.style.height="";shell.style.bottom="";document.body.classList.remove("ext-abierta");vista="";if(typeof sincronizarMusica==="function")sincronizarMusica();}
@@ -619,7 +619,7 @@ try{
       if(++intentos>80){clearInterval(t);return;}
       if(document.readyState!=="complete"||typeof perfil==="undefined"||!perfil||!perfil.nombre)return;
       clearInterval(t);
-      setTimeout(()=>{try{if(haySalaDuelo){Extensiones.abrirJuego("duelo-conocimiento");}else if(hayPuzzle){try{history.replaceState(null,"",location.pathname);}catch(e){}window.gyaPuzzleInvitacion=salaPuzzle;Extensiones.abrirJuego("puzzle");}else if(hayTutti){try{history.replaceState(null,"",location.pathname);}catch(e){}if(window.TuttiFrutti)TuttiFrutti.abrirInvitacion(salaTutti,deTutti);}else if(extDirecta){try{history.replaceState(null,"",location.pathname);}catch(e){}Extensiones.abrirJuego(extDirecta);}else if(hayDuelo){if(window.Duelo)Duelo.abrirInvitacion();}else Extensiones.abrirJuego("contra-reloj-rioplatense");}catch(e){}},1200);
+      setTimeout(()=>{try{if(haySalaDuelo){Extensiones.abrirJuego("duelo-conocimiento");}else if(hayPuzzle){try{history.replaceState(null,"",location.pathname);}catch(e){}window.gyaPuzzleInvitacion=salaPuzzle;Extensiones.abrirJuego("puzzle");}else if(hayTutti){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("tutti-frutti")).then(ok=>{if(ok)window.TuttiFrutti?.abrirInvitacion(salaTutti,deTutti);});}else if(extDirecta){try{history.replaceState(null,"",location.pathname);}catch(e){}Extensiones.abrirJuego(extDirecta);}else if(hayDuelo){if(window.Duelo)Duelo.abrirInvitacion();}else Extensiones.abrirJuego("contra-reloj-rioplatense");}catch(e){}},1200);
     },1500);
   }
 }catch(e){}
