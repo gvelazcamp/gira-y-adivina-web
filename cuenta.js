@@ -5,6 +5,8 @@ const Cuenta=(()=>{
   const EXCLUIR=new Set(["gya_origen_app","gya_bienvenida_vista","gya_social_ocultos"]);
   let usuario=null,revision=0,firma="",ocupado=false,panelAbierto=false,pospuesto=false,habilitado=false,btnAjustes=null,inicioPendiente=null,temporizadorActivo=false;
   let pendienteConflicto=null,errorSync=null,reintentarEn=0,fallosSeguidos=0,ultimoIntento=0;
+  const esPC=()=>{try{return window.top===window&&!/Android|iPhone|iPad|iPod|Mobile|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(navigator.userAgent)&&!document.documentElement.classList.contains("tele-modo")&&!new URLSearchParams(location.search).has("tvhost")&&matchMedia("(hover: hover) and (pointer: fine)").matches;}catch(e){return false;}};
+  const textoGoogle=()=>window.GYA_IDIOMA==="en"?"Continue with Google":"Continuar con Google";
   const cliente=()=>typeof obtenerSupa==="function"?obtenerSupa():null;
   const puedeGuardar=k=>!EXCLUIR.has(k)&&!k.startsWith("gya_cuenta_")&&!k.startsWith("gya_tele_")&&!k.startsWith("gya_admin_")&&!k.startsWith("gya_backup_");
   function partidaLocal(){
@@ -25,6 +27,9 @@ const Cuenta=(()=>{
   const nombre=p=>p?.localStorage?.gya_nombre||"Sin perfil";
   function marcar(p,r,publicar=true){const primera=localStorage.getItem(ID)!==usuario.id;revision=r;firma=huella(p);localStorage.setItem(ID,usuario.id);localStorage.setItem(REV,String(r));localStorage.setItem(FIRMA,firma);pendienteConflicto=null;errorSync=null;pospuesto=false;fallosSeguidos=0;reintentarEn=0;pintar();if(primera&&publicar){if(typeof empujarUsuario==="function")empujarUsuario();if(typeof empujarRanking==="function")empujarRanking();}}
   function pintar(){
+    const pc=document.getElementById("bGooglePC"),alta=document.getElementById("bTraerPartida");
+    if(pc){pc.hidden=!esPC()||!!usuario;pc.textContent=textoGoogle();}
+    if(alta&&esPC())alta.textContent=textoGoogle();
     if(btnAjustes){
       const etiqueta=btnAjustes.querySelector(".btn-txt");
       if(etiqueta)etiqueta.textContent=usuario?"Cuenta de Google ✓":"Vincular con Google";
@@ -32,6 +37,8 @@ const Cuenta=(()=>{
   }
   function interfaz(){
     btnAjustes=document.getElementById("bCuenta");
+    const pc=document.getElementById("bGooglePC");if(pc)pc.onclick=entrarPC;
+    document.addEventListener("gya-idioma",pintar);
     if(btnAjustes)btnAjustes.onclick=abrirDesdeAjustes;
     const capa=document.createElement("div");capa.id="cuentaCapa";capa.className="cuenta-capa";capa.hidden=true;
     capa.innerHTML='<div class="cuenta-caja" role="dialog" aria-modal="true" aria-labelledby="cuentaTitulo"><button type="button" class="cuenta-x" id="cuentaCerrar" aria-label="Cerrar">✕</button><h2 id="cuentaTitulo">Guardá tu partida</h2><p id="cuentaTexto"></p><div id="cuentaOpciones"></div></div>';
@@ -116,6 +123,13 @@ const Cuenta=(()=>{
       {texto:"Continuar con Google",principal:true,accion:entrar},
       {texto:"Ahora no",accion:cerrar}
     ]);
+  }
+  async function entrarPC(){
+    if(!esPC())return abrirRecuperacion();
+    await iniciar();
+    if(usuario)return abrirRecuperacion();
+    if(!habilitado)return abrirDesdeAjustes();
+    return entrar();
   }
   async function entrar(){
     const supa=cliente();if(!supa)return;
@@ -242,7 +256,12 @@ const Cuenta=(()=>{
         const fNube=huella(nube.estado_juego),vinculada=localStorage.getItem(ID)===usuario.id,base=vinculada?localStorage.getItem(FIRMA)||"":"";
         if(fLocal===fNube){marcar(local,nube.revision);ocupado=false;return;}
         if(!tienePerfil(local)){bajar(nube.estado_juego,nube.revision);return;}
-        if(vinculada&&fLocal===base){conflicto(local,nube);return;}
+        if(vinculada&&fLocal===base){
+          // No hay cambios locales pendientes: la revisión de la nube es la vigente.
+          // Aplicarla solamente en el inicio para no interrumpir una partida activa.
+          if(enInicio()&&!document.hidden&&!panelAbierto){bajar(nube.estado_juego,nube.revision);return;}
+          ocupado=false;return;
+        }
         if(vinculada&&fNube===base){
           const guardada=await subir(local,nube.revision);
           if(!guardada){
@@ -259,7 +278,10 @@ const Cuenta=(()=>{
   }
   async function tic(){
     if(!usuario||ocupado||panelAbierto||pospuesto||pendienteConflicto||!navigator.onLine||Date.now()<reintentarEn||Date.now()-ultimoIntento<8000)return;
-    const actual=partidaLocal();if(!tienePerfil(actual)||huella(actual)===firma)return;
+    const actual=partidaLocal();
+    if(!tienePerfil(actual)||huella(actual)===firma){
+      if(!esPC()||document.hidden||!enInicio()||Date.now()-ultimoIntento<20000)return;
+    }
     await revisar();
   }
   async function disponible(){
@@ -281,12 +303,13 @@ const Cuenta=(()=>{
         temporizadorActivo=true;
         setInterval(tic,2500);
         window.addEventListener("online",tic);
+        window.addEventListener("focus",()=>{if(esPC())void tic();});
         document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")tic();});
       }
     })().finally(()=>{inicioPendiente=null;});
     return inicioPendiente;
   }
   window.addEventListener("load",iniciar);
-  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
+  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,entrarPC,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
 })();
 window.GyaCuenta=Cuenta;
