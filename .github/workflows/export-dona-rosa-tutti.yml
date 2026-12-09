@@ -1,0 +1,63 @@
+name: Export Doña Rosa Tutti Frutti participants
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/export-dona-rosa-tutti.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install renderer
+        run: |
+          npm install --prefix /tmp/rosa-render playwright
+          /tmp/rosa-render/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - name: Render original animation with updated participants
+        run: |
+          python3 -m http.server 8794 >/tmp/rosa-http.log 2>&1 &
+          mkdir -p /tmp/rosa-frames
+          cat >/tmp/rosa-render/render.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage({viewport:{width:1080,height:1920}});
+            await page.goto('http://127.0.0.1:8794/promo/serie-dona-rosa/tutti-frutti.html');
+            await page.evaluate(async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
+            const names = await page.evaluate(()=>VOTARON);
+            for (const n of ['@dylanaguirreu','@janaveron444','@ori_aymii','@pilar_abrilgc','@stadieaylen']) if(names.filter(x=>x===n).length!==1) throw Error('Participant validation failed: '+n);
+            const total = await page.evaluate(()=>TOTAL);
+            if(total!==32.3) throw Error('Unexpected duration '+total);
+            for(let f=0;f<Math.ceil(total*30);f++){
+              await page.evaluate(t=>{T=t;pintar();},f/30);
+              await page.screenshot({path:'/tmp/rosa-frames/'+String(f).padStart(5,'0')+'.jpg',type:'jpeg',quality:90});
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/rosa-render/render.cjs
+          ORIGINAL=promo/serie-dona-rosa/videos/Dona-Rosa-Tutti-Frutti.mp4
+          cp "$ORIGINAL" /tmp/rosa-original.mp4
+          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i /tmp/rosa-frames/%05d.jpg -i /tmp/rosa-original.mp4 -filter_complex '[0:v]scale=1080:1920,setsar=1,fps=30,format=yuv420p,setpts=PTS-STARTPTS[a];[1:v]trim=start=32.3,setpts=PTS-STARTPTS,scale=1080:1920,setsar=1,fps=30,format=yuv420p[b];[a][b]concat=n=2:v=1:a=0[v]' -map '[v]' -map 1:a:0 -c:v libx264 -preset fast -crf 19 -c:a copy -movflags +faststart "$ORIGINAL"
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration -of json "$ORIGINAL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dona-Rosa-Tutti-Frutti
+          path: promo/serie-dona-rosa/videos/Dona-Rosa-Tutti-Frutti.mp4
+      - name: Save updated MP4
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898298+github-actions[bot]@users.noreply.github.com'
+          git add promo/serie-dona-rosa/videos/Dona-Rosa-Tutti-Frutti.mp4
+          git diff --cached --quiet && exit 0
+          git commit -m 'Render Doña Rosa Tutti Frutti with new participants'
+          git pull --rebase origin main
+          git push origin HEAD:main
