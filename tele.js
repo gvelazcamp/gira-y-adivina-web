@@ -243,9 +243,130 @@
   /* Gonzalo (02/12/2026): popup de inicio con video "Ahora se juega en la tele" (promo/video-tele-inicio.html).
      Reemplaza a los dos popups diarios del inicio: sale una vez por día (gya_popup_tele_dia), cuando se ve el inicio. */
   // Campaña única de inicio: ¡Agarrame un huevo!, hasta el 13/12 inclusive.
-  // No alternar con regreso, partida diaria ni promoción de TV.
+  // Regreso y TV quedan suspendidos solo durante la campaña; vuelven el 14/12.
   let inicioPopupTimer=0;
+  function campanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
+  function popupInicioHabitual(){
+    if(campanaHuevoActiva())return;
+    const dia=()=>String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000));
+    const sinVideo=()=> (typeof esGonzalo==="function"&&esGonzalo()) ||
+      (typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()) ||
+      !!localStorage.getItem("gya_tele_vinculada");
+    const probar=P.get("probar")==="1";
+    try{if(!probar&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
+    if(inicioPopupTimer||document.getElementById("popTeleNov"))return;
+    let n=0;const t=inicioPopupTimer=setInterval(()=>{const b=document.getElementById("btnTeleCast");
+      const stop=()=>{clearInterval(t);inicioPopupTimer=0;};
+      if(++n>120){stop();return;}
+      const pp=document.getElementById("pantPerfil");
+      if(!b||b.offsetParent===null||document.hidden||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa,#popTeleNov"))return;
+      try{
+        const hoy=dia(),anterior=localStorage.getItem("gya_popup_tele_dia");
+        if(!probar&&anterior===hoy){stop();return;}
+        const alta=typeof esMismoDiaDeAlta==="function"&&esMismoDiaDeAlta();
+        const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
+        const tipo=sinVideo()||(!probar&&ultimo==="tele")?"regreso":"tele";
+        if(alta&&tipo==="regreso"&&!probar){stop();return;}
+        stop();
+        localStorage.setItem("gya_popup_tele_dia",hoy);
+        localStorage.setItem("gya_popup_inicio_tipo",tipo);
+        if(tipo==="regreso")mostrarRegreso();else mostrar();
+      }catch(e){stop();}
+    },probar?300:1000);
+    function mostrarRegreso(){
+      const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
+      let ultimo="";try{const raw=JSON.parse(localStorage.getItem("gya_ultimo_juego")||"null");ultimo=typeof raw==="string"?raw:raw?.n||"";}catch(e){}
+      const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const key=norm(ultimo);
+      const ext=(window.EXTENSIONES||[]).find(x=>(norm(x.nombre)===key||norm(x.id)===key)&&x.estado==="disponible"&&(typeof extensionVisible!=="function"?!x.soloGonzalo&&!x.soloUsuarios:extensionVisible(x)));
+      const principal=key===norm("Girá y Adiviná")?"bBot":key===norm("Girá y Adiviná con amigos")?"bJugarOnline":key===norm("Sala TV")?"bTV":"";
+      const nombre=ext?(typeof gyaTraducir==="function"?gyaTraducir(ext.nombre):ext.nombre):principal?ultimo:"";
+      const arte=ext?.icono||(principal==="bTV"?"assets/social/tv-familia-icono.webp":principal==="bJugarOnline"?"assets/social/amigos-icono.webp":"assets/logo-inicio.webp");
+      const c=document.createElement("div");c.id="popTeleNov";c.className="gya-regreso";
+      const st=document.createElement("style");st.textContent=`
+#popTeleNov.gya-regreso{position:fixed;inset:0;z-index:99999;background:#10051bce;display:grid;place-items:center;padding:12px;box-sizing:border-box}
+#popTeleNov.gya-regreso .gr-card{position:relative;isolation:isolate;box-sizing:border-box;width:min(390px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:2px solid #a765e8;border-radius:26px;background:radial-gradient(ellipse at 50% 32%,#643393 0%,#2d174c 44%,#170e2c 86%);box-shadow:0 0 32px #a246d34d,inset 0 0 0 3px #fff1,0 18px 50px #000b;padding:16px 18px 12px;text-align:center;color:white}
+#popTeleNov.gya-regreso .gr-close{position:absolute;z-index:2;right:9px;top:9px;border:1px solid #c89aff66;background:#200d40aa;color:white;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+#popTeleNov.gya-regreso .gr-title{font-size:clamp(21px,6vw,29px)!important;line-height:1.08;font-weight:950;margin:8px 12px 0!important;color:#ffdc64;letter-spacing:-.5px;text-shadow:0 3px #743718,0 0 16px #f6ad4166}
+#popTeleNov.gya-regreso .gr-art{height:clamp(126px,26dvh,205px);position:relative;display:grid;place-items:center;margin:4px auto 0;max-width:330px}
+#popTeleNov.gya-regreso .gr-glow{position:absolute;inset:5% 10%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#f8baff20 0deg 10deg,transparent 10deg 25deg);mask-image:radial-gradient(ellipse,#000,transparent 72%)}
+#popTeleNov.gya-regreso .gr-game{position:relative;width:52%;height:82%;object-fit:contain;z-index:1;filter:drop-shadow(0 8px 8px #10041b) drop-shadow(0 0 14px #d2a4ff66)}
+#popTeleNov.gya-regreso .gr-trophy,#popTeleNov.gya-regreso .gr-coins{position:absolute;bottom:5%;width:25%;height:49%;object-fit:contain;filter:drop-shadow(0 6px 5px #120821);z-index:2}
+#popTeleNov.gya-regreso .gr-trophy{left:2%;transform:rotate(-10deg)}#popTeleNov.gya-regreso .gr-coins{right:2%;transform:rotate(9deg)}
+#popTeleNov.gya-regreso .gr-star{position:absolute;color:#ffd952;font-size:25px;text-shadow:0 0 14px #ffb928;line-height:1}#popTeleNov.gya-regreso .gr-s1{left:12%;top:10%}#popTeleNov.gya-regreso .gr-s2{right:12%;top:6%}#popTeleNov.gya-regreso .gr-s3{right:28%;top:0%;font-size:15px}
+#popTeleNov.gya-regreso .gr-streak{font-size:clamp(15px,4.5vw,19px);font-weight:800;margin:3px 0 2px;color:#e5d0ff}
+#popTeleNov.gya-regreso .gr-name{font-size:clamp(22px,6vw,30px);font-weight:950;color:#ffdf70;line-height:1.12;margin:0 0 10px;text-shadow:0 2px #6e3113}
+#popTeleNov.gya-regreso .gr-copy{font-size:.96rem!important;color:#f3e9ff;margin:0 0 16px!important;line-height:1.25}
+#popTeleNov.gya-regreso .gr-play{display:block;width:100%;border:1px solid #ff87cc;border-radius:16px;background:linear-gradient(#ff4ea7,#df127a);box-shadow:0 5px 0 #7e1256,0 0 18px #fa329744;padding:14px 10px;color:#fff;font-size:1.04rem;font-weight:900;cursor:pointer}
+#popTeleNov.gya-regreso .gr-no{border:0;background:transparent;color:#cebbdf;font-size:.92rem;margin:13px 0 0;padding:4px 14px;cursor:pointer}
+@media(max-height:480px){#popTeleNov.gya-regreso .gr-art{height:105px}#popTeleNov.gya-regreso .gr-card{padding:10px 14px}#popTeleNov.gya-regreso .gr-title{font-size:20px!important}#popTeleNov.gya-regreso .gr-copy{margin-bottom:8px!important}#popTeleNov.gya-regreso .gr-play{padding:8px}}
+`;
+      c.innerHTML=`<div class="gr-card" role="dialog" aria-modal="true" aria-labelledby="gr-titulo">
+        <button type="button" class="gr-close" data-cerrar aria-label="${tr("Cerrar","Close")}">✕</button>
+        <h2 id="gr-titulo" class="gr-title">${tr("¡Qué bueno tenerte de vuelta!","Great to have you back!")}</h2>
+        <div class="gr-art" aria-hidden="true"><div class="gr-glow"></div><span class="gr-star gr-s1">✦</span><span class="gr-star gr-s2">✧</span><span class="gr-star gr-s3">✦</span>
+          <img class="gr-game" alt=""><img class="gr-trophy" src="assets/quien-soy/trofeo.webp" alt=""><img class="gr-coins" src="assets/mini/shop/monedas-3.webp" alt=""></div>
+        <div class="gr-streak">${nombre?tr("Continuá tu racha en","Keep your streak going in"):tr("Continuá tu racha","Keep your streak going")}</div>
+        <div class="gr-name"></div><p class="gr-copy">${tr("Cumplí tu objetivo diario y canjeá tus monedas.","Complete your daily goal and claim your coins.")}</p>
+        <button type="button" class="gr-play" data-jugar></button><button type="button" class="gr-no" data-no>${tr("Ahora no","Not now")}</button>
+      </div>`;
+      c.querySelector(".gr-game").src=arte;
+      c.querySelector(".gr-name").textContent=nombre||"Girá y Adiviná";
+      c.querySelector("[data-jugar]").textContent=nombre?tr("▶ Jugar "+nombre,"▶ Play "+nombre):tr("▶ Elegir un juego","▶ Pick a game");
+      const cerrar=()=>{c.remove();st.remove();};
+      c.querySelector("[data-cerrar]").onclick=cerrar;c.querySelector("[data-no]").onclick=cerrar;c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector("[data-jugar]").onclick=()=>{cerrar();if(ext&&window.Extensiones)window.Extensiones.abrirJuego(ext.id);else if(principal)document.getElementById(principal)?.click();else window.Extensiones?.abrirLobby();};
+      document.head.appendChild(st);document.body.appendChild(c);
+    }
+    function mostrar(){
+      const c=document.createElement("div");c.id="popTeleNov";
+      /* 07/12/2026 (Gonzalo, mejorar el 9 %): primero jugar ya en el celu con un toque; la tele abajo y más chica.
+         El video es chico y se baja recién después de mostrar el cartel. */
+      try{window.GyaPromoConsola?.paso("popup");}catch(e){}
+      c.innerHTML=`<div class="ptn-caja" role="dialog" aria-label="¿Jugamos?">
+        <button type="button" class="ptn-x" aria-label="Cerrar">✕</button>
+        <h2 class="ptn-tit">🎮 ¿Jugamos una ya?</h2>
+        <button type="button" class="ptn-ya" data-prueba="tutti-frutti"><img src="logo-tutti-frutti.svg" alt=""><span><b>▶ Jugar ya</b><small>Tutti Frutti contra la máquina</small></span></button>
+        <div class="ptn-otros"><small>O elegí otro:</small><div class="ptn-juegos">${PRUEBA_TELE.filter(j=>j.id!=="tutti-frutti").map(j=>`<button type="button" data-prueba="${j.id}"><img src="${j.logo}" alt=""><span>${j.n}</span></button>`).join("")}</div></div>
+        <div class="ptn-tele"><div class="ptn-vid"><video muted playsinline loop preload="none"></video><button type="button" class="ptn-son" aria-label="Activar sonido">🔇</button></div>
+          <div><b>📺 También se juega en la tele</b><p>La ruleta, el Rosco y más en pantalla gigante. Cada uno con su celu.</p>
+          <button type="button" class="ptn-si">📺 Jugar en la tele</button><button type="button" class="ptn-inst">📲 ¿Cómo la instalo?</button></div></div>
+        <button type="button" class="ptn-no">Ahora no</button></div>`;
+      const st=document.createElement("style");st.textContent=`#popTeleNov{position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;animation:ptnIn .25s ease}
+#popTeleNov .ptn-caja{position:relative;width:min(360px,100%);max-height:96vh;overflow:auto;background:linear-gradient(#2a1745,#160B24);border:2px solid #F5B30188;border-radius:22px;padding:12px 12px 14px;text-align:center;color:#fff;box-shadow:0 18px 50px #000c}
+#popTeleNov .ptn-tit{font-size:1.45rem!important;margin:4px 30px 10px!important}
+#popTeleNov .ptn-ya{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 5px 0 #8a0f4b;text-align:left;cursor:pointer;animation:ptnLate 1.6s ease-in-out infinite}
+#popTeleNov .ptn-ya img{width:58px;height:58px;border-radius:14px;background:#fff2}#popTeleNov .ptn-ya b{display:block;font-size:1.45rem;line-height:1.1}#popTeleNov .ptn-ya small{font-size:.95rem;opacity:.95}
+@keyframes ptnLate{50%{transform:scale(1.03)}}
+#popTeleNov .ptn-otros{margin:12px 0 10px}#popTeleNov .ptn-otros>small{display:block;color:#cbbfd8;margin-bottom:6px}
+#popTeleNov .ptn-tele{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid #ffffff22;border-radius:14px;background:#0003}
+#popTeleNov .ptn-tele b{color:#F5B301;font-size:.95rem}#popTeleNov .ptn-tele p{font-size:.8rem!important;margin:3px 0 6px!important}
+#popTeleNov .ptn-tele .ptn-si,#popTeleNov .ptn-tele .ptn-inst{padding:8px!important;font-size:.85rem!important;margin-top:5px}
+#popTeleNov .ptn-vid{position:relative;flex:none;width:30%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:9/16}
+#popTeleNov video{width:100%;height:100%;object-fit:cover;display:block}
+#popTeleNov .ptn-son{position:absolute;right:4px;bottom:4px;width:30px;height:30px;font-size:14px!important;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px}
+#popTeleNov .ptn-x{position:absolute;right:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px}
+#popTeleNov h2{margin:10px 0 4px;font-size:1.2rem;color:#F5B301}
+#popTeleNov p{margin:0 0 10px;font-size:.92rem;color:#E4D8EB}
+#popTeleNov .ptn-si{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 1.05rem inherit;background:linear-gradient(#ff3d96,#E5197C);color:#fff;box-shadow:0 4px 0 #8a0f4b}
+#popTeleNov .ptn-inst{display:block;width:100%;margin-top:8px;border:2px solid #3ddc84;border-radius:14px;padding:11px;font:800 .98rem inherit;background:#123a2a;color:#3ddc84}
+#popTeleNov .ptn-prob{margin:0 0 10px;padding:8px;border:1px solid #F5B30155;border-radius:14px;background:#0003}#popTeleNov .ptn-prob b{display:block;font-size:.88rem;color:#ffe08a;margin-bottom:6px}#popTeleNov .ptn-juegos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#popTeleNov .ptn-juegos button{border:0;border-radius:12px;background:#3a2456;color:#fff;padding:6px 2px;font:800 .7rem inherit;display:flex;flex-direction:column;align-items:center;gap:3px}#popTeleNov .ptn-juegos img{width:42px;height:42px;object-fit:contain}
+#popTeleNov .ptn-no{margin-top:8px;border:0;background:none;color:#cbbfd8;font-size:.9rem;padding:6px}
+@keyframes ptnIn{from{opacity:0}to{opacity:1}}`;
+      document.head.appendChild(st);document.body.appendChild(c);
+      const v=c.querySelector("video"),son=c.querySelector(".ptn-son");
+      setTimeout(()=>{try{if(!document.body.contains(v))return;v.src="assets/tele/video-tele-inicio.mp4";v.play().catch(()=>{});}catch(e){}},1500);
+      son.onclick=()=>{v.muted=!v.muted;son.textContent=v.muted?"🔇":"🔊";if(!v.muted){v.currentTime=0;v.play().catch(()=>{});}};
+      const cerrar=()=>{try{v.pause();}catch(e){}c.remove();st.remove();};
+      c.querySelector(".ptn-x").onclick=cerrar;c.querySelector(".ptn-no").onclick=cerrar;
+      c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector(".ptn-si").onclick=()=>{cerrar();compartirPantalla();};
+      c.querySelector(".ptn-inst").onclick=()=>{cerrar();compartirPantalla("instalar");};
+      c.querySelectorAll("[data-prueba]").forEach(b=>b.onclick=()=>{cerrar();probarJuegoTele(b.dataset.prueba,true);});
+    }
+  }
   function popupNovedadTele(){
+    if(!campanaHuevoActiva()){popupInicioHabitual();return;}
     const key="gya_popup_huevo_20261208_dia";
     const day=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
     const enabled=()=>day()<="2026-12-13";
@@ -323,7 +444,7 @@
     c.querySelector("[data-no]").onclick=()=>c.remove();
     c.querySelector("[data-si]").onclick=()=>{c.remove();try{abrirPerfil();}catch(x){}};}
   /* Al volver: «▶ Seguí tu partida: Rosco · Nivel 2». */
-  function avisoPartidaPrueba(){return;const pr=leerPrueba();if(!pr||Date.now()-pr.t<20*60000)return;const j=PRUEBA_TELE.find(x=>x.id===pr.id);if(!j)return;
+  function avisoPartidaPrueba(){if(campanaHuevoActiva())return;const pr=leerPrueba();if(!pr||Date.now()-pr.t<20*60000)return;const j=PRUEBA_TELE.find(x=>x.id===pr.id);if(!j)return;
     /* Espera a que pasen los carteles de inicio (bienvenida, tele) y que la pantalla quede libre 3 s seguidos. */
     let n=0,libre=0;const t=setInterval(()=>{const b=document.getElementById("btnTeleCast");if(++n>60){clearInterval(t);return;}
       if(!b||b.offsetParent===null||document.hidden||document.querySelector("#popTeleNov,dialog[open],.capa.ver,#rosaCapa,#capaPlayWeb.ver")){libre=0;return;}if(++libre<3)return;clearInterval(t);
