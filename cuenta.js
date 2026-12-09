@@ -252,11 +252,8 @@ const Cuenta=(()=>{
   async function disponible(){
     const supa=cliente();if(!supa)return false;
     try{
-      const [config,tabla]=await Promise.all([
-        fetch(SUPA_URL+"/auth/v1/settings",{headers:{apikey:SUPA_KEY}}).then(r=>r.ok?r.json():null),
-        supa.from(TABLA).select("usuario_id").limit(1)
-      ]);
-      return config?.external?.google===true&&!tabla.error;
+      const config=await fetch(SUPA_URL+"/auth/v1/settings",{headers:{apikey:SUPA_KEY}}).then(r=>r.ok?r.json():null);
+      return config?.external?.google===true;
     }catch(e){return false;}
   }
   function iniciar(){
@@ -265,7 +262,7 @@ const Cuenta=(()=>{
       if(!document.getElementById("cuentaCapa"))interfaz();
       try{if(sessionStorage.getItem("gya_cuenta_aviso")){sessionStorage.removeItem("gya_cuenta_aviso");setTimeout(()=>{try{window.mostrarToast&&mostrarToast("☁️","Trajimos tu partida más avanzada de tu cuenta de Google");}catch(e){}},1500);}}catch(e){}
       habilitado=await disponible();pintar();if(!habilitado)return;
-      try{const r=await cliente().auth.getUser();usuario=r.data?.user||null;if(usuario){pintar();await revisar();}}
+      try{const r=await cliente().auth.getUser();usuario=r.data?.user||null;if(usuario){pintar();try{window.actualizarAccesoPruebas?.();}catch(e){}await revisar();}}
       catch(e){fallo(e);}
       if(!temporizadorActivo){
         temporizadorActivo=true;
@@ -277,6 +274,6 @@ const Cuenta=(()=>{
     return inicioPendiente;
   }
   window.addEventListener("load",iniciar);
-  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion};
+  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
 })();
 window.GyaCuenta=Cuenta;
