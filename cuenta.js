@@ -150,7 +150,7 @@ const Cuenta=(()=>{
     if(r.error)throw r.error;return r.data||null;
   }
   async function subir(p,esperada){
-    let r;
+    const uid=usuario?.id;if(!uid)return false;let r;
     if(esperada){r=await cliente().from(TABLA).update({estado_juego:p,revision:esperada+1,actualizado_en:new Date().toISOString()}).eq("usuario_id",usuario.id).eq("revision",esperada).select("revision").maybeSingle();}
     else r=await cliente().from(TABLA).insert({usuario_id:usuario.id,estado_juego:p,revision:1}).select("revision").single();
     // Dos dispositivos pueden ver la tabla vacía a la vez e intentar crear
@@ -160,7 +160,7 @@ const Cuenta=(()=>{
       if(!esperada&&String(r.error.code)==="23505")return false;
       throw r.error;
     }
-    if(!r.data)return false;
+    if(!r.data||usuario?.id!==uid)return false;
     marcar(p,Number(r.data.revision));return true;
   }
   function respaldo(etiqueta,p){localStorage.setItem("gya_cuenta_respaldo_"+etiqueta,JSON.stringify(p));}
@@ -239,13 +239,13 @@ const Cuenta=(()=>{
   }
   async function revisar(){
     if(!usuario||ocupado||pendienteConflicto)return;
-    ocupado=true;ultimoIntento=Date.now();
+    ocupado=true;ultimoIntento=Date.now();const uid=usuario.id;
     try{
       // Reconciliación optimista. Si otro dispositivo creó o actualizó
       // la fila entre SELECT e INSERT/UPDATE, leer la nueva revisión una vez.
       // Nunca usar upsert: pisaría silenciosamente la partida remota.
       for(let intento=0;intento<3;intento++){
-        const nube=await leer(),local=partidaLocal(),fLocal=huella(local);
+        const nube=await leer();if(usuario?.id!==uid){ocupado=false;return;}const local=partidaLocal(),fLocal=huella(local);
         if(!nube){
           if(tienePerfil(local)){
             const creada=await subir(local,0);
@@ -290,7 +290,7 @@ const Cuenta=(()=>{
   async function disponible(){
     const supa=cliente();if(!supa)return false;
     try{
-      const config=await fetch(SUPA_URL+"/auth/v1/settings",{headers:{apikey:SUPA_KEY}}).then(r=>r.ok?r.json():null);
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let config;try{config=await fetch(SUPA_URL+"/auth/v1/settings",{headers:{apikey:SUPA_KEY},signal:controller.signal}).then(r=>r.ok?r.json():null);}finally{clearTimeout(timer);}
       return config?.external?.google===true;
     }catch(e){return false;}
   }
@@ -341,7 +341,7 @@ const Cuenta=(()=>{
       if(!temporizadorActivo){
         temporizadorActivo=true;
         const retomar=()=>{void verificarAuth().then(()=>tic());};
-        setInterval(()=>{void tic();if(!usuario&&authCandidato)void verificarAuth();},2500);
+        setInterval(()=>{void tic();if(!usuario&&authEstado==="checking")void verificarAuth();},2500);
         window.addEventListener("online",()=>{void verificarAuth(true).then(()=>tic());});
         window.addEventListener("focus",retomar);
         document.addEventListener("visibilitychange",()=>{if(!document.hidden)retomar();else void tic();});
@@ -353,6 +353,6 @@ const Cuenta=(()=>{
     return inicioPendiente;
   }
   if(document.readyState==="complete")void iniciar();else window.addEventListener("load",iniciar,{once:true});
-  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,entrarPC,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,verificarAuth,estadoAuth:()=>authEstado,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
+  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,entrarPC,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,verificarAuth,estadoAuth:()=>authEstado,verificandoAdministrador:()=>authEstado==="checking"&&authCandidato==="c2bb4da2-24be-4e27-bb50-7060b079bc8a",esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
 })();
 window.GyaCuenta=Cuenta;
