@@ -8,6 +8,32 @@
    (PantallaFija). Para cortar antes: ✕ Salir y confirmar. Récord en gya_bomba. */
 const Bomba=(()=>{
   const CLAVE="gya_bomba";
+  // Preview exclusive to the local Gonzalo profile. No changes to the public round rules.
+  const personajePreview=()=>{try{return (localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";}catch(e){return false;}};
+  let preview=false,playerCount=4,activePlayer=0,poseTimer=0,receiveTimer=0;
+  const previewCss=`<style>
+  .bb .bb-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;width:min(100%,490px);height:min(43dvh,300px);min-height:112px;margin:0 auto;position:relative;flex:0 1 auto}
+  .bb .bb-preview-person{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #ffffff20;border-radius:14px;background:#231538;transition:border-color .16s,box-shadow .16s}
+  .bb .bb-preview-person:nth-child(3){grid-column:2;grid-row:2}.bb .bb-preview-person:nth-child(4){grid-column:1;grid-row:2}
+  .bb .bb-preview-grid[data-count="2"]{grid-template-rows:minmax(0,1fr);height:min(29dvh,190px)}
+  .bb .bb-preview-grid[data-count="3"] .bb-preview-person:nth-child(3){grid-column:1/-1;width:50%;justify-self:center}
+  .bb .bb-preview-sprite{width:100%;height:100%;max-width:240px;aspect-ratio:24/17;background-image:url("assets/bomba/personajes-prueba-v1.webp");background-size:500% 400%;background-repeat:no-repeat;position:relative;pointer-events:none}
+  .bb .bb-preview-person.active{border-color:#ffe16b;box-shadow:0 0 13px #ffbe4270}
+  .bb .bb-preview-person.lost{border-color:#ff5252;box-shadow:0 0 20px #ff525299;animation:bbPreviewShake .36s ease}
+  .bb .bb-preview-person>small{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:8px;background:#170d23de;color:white;font-size:10px;font-weight:800;pointer-events:none}
+  .bb .bb-preview-turn{color:#ffe16b;font-weight:800;font-size:clamp(11px,2.6vw,15px);text-align:center;margin:0}
+  .bb .bb-preview-select{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}.bb .bb-preview-select select{background:#2b1b3c;color:white;border:1px solid #ab85de;border-radius:8px;padding:5px 9px}
+  .bb .bb-preview-game .bb-mecha{display:none!important}.bb .bb-preview-game .bb-silaba{font-size:clamp(33px,9vw,64px);margin:0}.bb .bb-preview-game .bb-pasar{margin:0 auto}.bb .bb-preview-game .bb-oido{min-height:18px}.bb .bb-preview-game .bb-pasar-img{max-height:56px;width:auto}
+  .bb .bb-preview-boom .bb-preview-grid{height:min(35dvh,240px)}.bb .bb-preview-boom .bb-boom-t{margin:0}
+  @keyframes bbPreviewShake{25%,75%{transform:translateX(4px)}50%{transform:translateX(-4px)}}
+  @media(max-height:520px) and (orientation:landscape){.bb .bb-preview-grid{height:33dvh;min-height:95px}.bb .bb-preview-game .bb-silaba{font-size:34px}.bb .bb-preview-game .bb-pasar-img{max-height:30px}.bb .bb-preview-boom .bb-preview-grid{height:28dvh}}
+  </style>`;
+  function previewBoard(){return '<div class="bb-preview-grid" id="bbPreviewGrid" data-count="'+playerCount+'">'+Array.from({length:playerCount},(_,i)=>'<div class="bb-preview-person" data-player="'+i+'"><div class="bb-preview-sprite" aria-hidden="true" style="background-position:0% '+(i/3*100)+'%"></div><small>'+gyaT("Jugador ","Player ")+(i+1)+'</small></div>').join("")+'</div><p class="bb-preview-turn" id="bbPreviewTurn" aria-live="polite"></p>';}
+  function previewPose(i,pose){const p=raiz?.querySelector('.bb-preview-person[data-player="'+i+'"]');if(!p)return;const frame=p.querySelector(".bb-preview-sprite");frame.style.backgroundPosition=(pose*25)+"% "+(i/3*100)+"%";p.classList.toggle("active",i===activePlayer&&pose!==4);p.classList.toggle("lost",pose===4);}
+  function previewClear(){clearTimeout(poseTimer);clearTimeout(receiveTimer);poseTimer=receiveTimer=0;}
+  function previewDraw(lost=false){if(!preview||!raiz)return;for(let i=0;i<playerCount;i++)previewPose(i,i===activePlayer?(lost?4:2):0);const t=raiz.querySelector("#bbPreviewTurn");if(t)t.textContent=lost?gyaT("Perdió el jugador ","Player lost: ")+(activePlayer+1):gyaT("La bomba la tiene el jugador ","Bomb held by player ")+(activePlayer+1);}
+  function previewPass(){if(!preview)return;previewClear();const from=activePlayer;activePlayer=(activePlayer+1)%playerCount;previewDraw();previewPose(from,3);previewPose(activePlayer,1);poseTimer=setTimeout(()=>{if(jugando&&preview)previewPose(from,0);},230);receiveTimer=setTimeout(()=>{if(jugando&&preview)previewPose(activePlayer,2);},360);}
+  
   const SILABAS_ES=["CA","CO","CU","MA","ME","MI","MO","PA","PE","PI","PO","LA","LO","LI","TA","TE","TO","RE","RO","SA","SE","SO","DE","DO","NA","NE","NO","BA","BO","BU","GA","GO","VA","VE","FA","FI","JA","JU","RA","RI","CHA","CHI","CHO","LLA","LLO","TRA","TRE","PRE","PRO","BRA","BLA","CLA","PLA","GRA","FRA","CRE","MEN","CON","TER","POR","SAL","MAR","CAN","TAR","PAN","SOL","DOR","ITO","ADA","ERO","OSO","ADO","ENTE","ANTE","ICO","ERA","ILLA","ÓN","EZ","AJE"];
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   /* En Android, si la página hace sonidos mientras el reconocimiento de voz
@@ -24,7 +50,7 @@ const Bomba=(()=>{
   const src=n=>"assets/bomba/"+n+".webp";
   const img=(n,c)=>`<img class="${c}" src="${src(n)}" alt="" draggable="false">`;
   function abrir(contenedor){
-    salir();cargar();
+    salir();cargar();preview=personajePreview();
     raiz=document.createElement("section");raiz.className="bb";
     contenedor.appendChild(raiz);
     PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Bomba",items:[["🔤",gyaT("Aparece una <b>sílaba</b>: decí una palabra que la tenga.","A <b>syllable</b> appears: say a word that contains it.")],["➡️",gyaT("Tocá <b>Pasar</b> y dale el celular al de al lado.","Tap <b>Pass</b> and hand the phone to the next person.")],["💥",gyaT("La bomba explota en un <b>momento secreto</b>: pierde el que la tiene en la mano.","The bomb explodes at a <b>secret moment</b>: whoever holds it loses.")],["🎤",gyaT("Con el <b>árbitro por voz</b> pasa sola si la palabra está bien. ¡Subí el volumen!","With the <b>voice referee</b> it passes by itself if the word is right. Turn the volume up!")]]});
@@ -32,13 +58,15 @@ const Bomba=(()=>{
     inicio();
   }
   function inicio(){
-    raiz.innerHTML=`<div class="mg-panel bb-panel">${img("como","bb-como")}
+    raiz.innerHTML=`${preview?previewCss:""}<div class="mg-panel bb-panel">${img("como","bb-como")}
       <p>${gyaT("Aparece una sílaba: decí una palabra que la tenga (al principio, al medio o al final), tocá <b>Pasar</b> y dale el celular al de al lado.","A syllable appears: say a word that contains it (at the start, middle or end), tap <b>Pass</b> and hand the phone to the next person.")}</p>
       <p class="qns-nota bb-nota">${img("chispa","bb-chispa")}<span>${gyaT("La bomba explota en un momento secreto. Pierde el que la tiene en la mano. ¡Subí el volumen!","The bomb explodes at a secret moment. Whoever holds it loses. Turn the volume up!")}</span></p>
       ${SR?`<button type="button" class="bb-voz" id="bbVoz"></button>`:""}
+      ${preview?`<label class="bb-preview-select">${gyaT("Personajes · prueba","Characters · preview")} <select id="bbPreviewCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><small style="color:#ffdf83">Bomba · prueba Gonzalo v1</small>`:""}
       <button type="button" class="mg-principal" id="bbEmpezar">💣 ${gyaT("Empezar","Start")}</button>
       <button type="button" id="bbWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button>
     </div>`;
+    if(preview){const c=q("bbPreviewCount");c.value=String(playerCount);c.onchange=()=>{playerCount=Math.min(4,Math.max(2,Number(c.value)||4));};const art=new Image();art.src="assets/bomba/personajes-prueba-v1.webp";}
     q("bbEmpezar").onclick=empezar;
     const bv=raiz.querySelector("#bbVoz");
     const pintarVoz=()=>{if(bv)bv.innerHTML=img("micro","bb-mic")+(conVoz?gyaT("<span>Árbitro por voz: <b>SÍ</b><small>Si la palabra está bien, suena y pasa sola</small></span>","<span>Voice referee: <b>ON</b><small>If the word is right, it beeps and passes by itself</small></span>"):gyaT("<span>Árbitro por voz: <b>NO</b><small>Se pasa tocando el botón</small></span>","<span>Voice referee: <b>OFF</b><small>Pass by tapping the button</small></span>"));};
@@ -49,9 +77,11 @@ const Bomba=(()=>{
   const SILABAS_EN=["ING","ER","TION","EN","AL","ST","TH","CH","SH","AN","RE","ON","AR","OR","IN","ES","ED","LE","ND","NT","OU","EA","AT","IT","IS","ME","RA","TER","ENT","ION","ATE","ABLE","OUS","ALL","OUT","OVER","UN","DIS","PRE","PRO","CON","COM","STR","TR","PL","BL","BR","CL","GR","FL","SP","SW","TO","SO","MA","CA","LA","BA","PA","DE","RI","LI","NE","OW","OO","EE","IGHT","ARE","ERE","ORE","UR","AY"];
   function silaba(){const SILABAS=gyaEn()?SILABAS_EN:SILABAS_ES;const libres=Vistas.filtrar("bomba",SILABAS,x=>x).filter(x=>x!==ultima);const s=(libres.length?libres:SILABAS.filter(x=>x!==ultima))[Math.floor(Math.random()*(libres.length||SILABAS.length-1))];Vistas.marcar("bomba",s);ultima=s;return s;}
   function empezar(){
-    raiz.innerHTML=`<div class="qns-pantalla bb-juego" id="bbJuego">
+    previewClear();activePlayer=0;
+    raiz.innerHTML=`${preview?previewCss:""}<div class="qns-pantalla bb-juego${preview?" bb-preview-game":""}" id="bbJuego">
       <div class="qs-tope"><span class="bb-tit">${img("bomba","bb-mini")}Bomba</span><b id="bbPasadas">0</b><button type="button" class="pf-salir" id="bbSalir">✕ ${gyaT("Salir","Exit")}</button></div>
       <div class="bb-mecha" id="bbMecha">${img("bomba","bb-bomba")}${img("chispa","bb-chispa-mecha")}</div>
+      ${preview?previewBoard():""}
       <div class="bb-silaba" id="bbSilaba"></div>
       <div class="bb-oido" id="bbOido"></div>
       <button type="button" class="bb-pasar bb-pasar-arte" id="bbPasar">${img("pasar","bb-pasar-img")}<span>${gyaT("Pasar","Pass")}</span></button>
@@ -62,7 +92,7 @@ const Bomba=(()=>{
     q("bbPasar").addEventListener("pointerdown",e=>{e.preventDefault();pasar();});
     PantallaFija.confirmar(q("bbSalir"),()=>{parar();PantallaFija.desactivar();if(raiz)inicio();});
     pasadas=0;jugando=true;inicioT=Date.now();explota=inicioT+15000+Math.random()*30000;
-    q("bbSilaba").textContent=silaba();usadas=new Set();
+    q("bbSilaba").textContent=silaba();usadas=new Set();previewDraw();
     if(conVoz)escuchar();
     tictac();
   }
@@ -137,7 +167,8 @@ const Bomba=(()=>{
   }
   function pasar(){
     if(!jugando||Date.now()<bloqueoToque)return;
-    bloqueoToque=Date.now()+350;pasadas++;q("bbPasadas").textContent=pasadas;
+    if(preview&&Date.now()>=explota){boom();return;}
+    bloqueoToque=Date.now()+350;pasadas++;q("bbPasadas").textContent=pasadas;previewPass();
     const s=q("bbSilaba");s.textContent=silaba();s.classList.remove("nueva");void s.offsetWidth;s.classList.add("nueva");
     if(typeof vibrar==="function")vibrar(20);
   }
@@ -165,19 +196,20 @@ const Bomba=(()=>{
     }catch(e){}
   }
   function boom(){
-    jugando=false;clearTimeout(tic);pararVoz();rondas++;guardar();window.GYAAds?.complete("bomba");
+    jugando=false;clearTimeout(tic);previewClear();pararVoz();rondas++;guardar();window.GYAAds?.complete("bomba");
     explosion();if(typeof vibrar==="function")vibrar([400,80,300]);
-    raiz.innerHTML=`<div class="qns-pantalla bb-boom" id="bbBoom"><div class="mg-panel bb-panel">
-      <div class="bb-boom-arte">${img("boom","bb-boom-img")}${img("perdedor","bb-perdedor")}</div><h3 class="bb-boom-t">${gyaT("¡BOOM!","BOOM!")}</h3>
+    raiz.innerHTML=`${preview?previewCss:""}<div class="qns-pantalla bb-boom${preview?" bb-preview-boom":""}" id="bbBoom"><div class="mg-panel bb-panel">
+      ${preview?previewBoard():`<div class="bb-boom-arte">${img("boom","bb-boom-img")}${img("perdedor","bb-perdedor")}</div>`}<h3 class="bb-boom-t">${gyaT("¡BOOM!","BOOM!")}</h3>
       <p>${gyaT("Perdió el que tiene el celular en la mano.<br>La bomba pasó <b>"+pasadas+"</b> "+(pasadas===1?"vez":"veces")+".","Whoever holds the phone loses.<br>The bomb was passed <b>"+pasadas+"</b> "+(pasadas===1?"time":"times")+".")}</p>
       <button type="button" class="mg-principal" id="bbOtra">💣 ${gyaT("Otra ronda","Another round")}</button>
       <button type="button" id="bbTerminar">${gyaT("Terminar","Finish")}</button>
     </div></div>`;
     /* La pantalla sigue prendida hasta que tocan "Terminar". */
+    previewDraw(true);
     q("bbOtra").onclick=empezar;
     q("bbTerminar").onclick=()=>{PantallaFija.desactivar();inicio();};
   }
-  function parar(){jugando=false;clearTimeout(tic);pararVoz();}
+  function parar(){jugando=false;clearTimeout(tic);previewClear();pararVoz();}
   function salir(){parar();if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;}
   return{abrir,salir,rondasJugadas:()=>{cargar();return rondas;}};
 })();
