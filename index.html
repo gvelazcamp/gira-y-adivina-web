@@ -5412,12 +5412,44 @@ function capturarEstadoParaSocial(){
   }catch(e){}
   return e;
 }
+/* Credencial aleatoria del dispositivo; no requiere correo ni Google.
+   No usa los prefijos de respaldo y nunca se publica en Social. */
+const GYA_DEVICE_KEY="gyaDeviceCredential_v1";
+function claveDispositivoSegura(){
+  try{
+    let key=localStorage.getItem(GYA_DEVICE_KEY);
+    if(!/^[0-9a-f]{64}$/.test(key||"")){
+      key=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
+      localStorage.setItem(GYA_DEVICE_KEY,key);
+    }
+    return key;
+  }catch(e){return null;}
+}
+async function sincronizarPerfilSeguro(supa,row){
+  // La cuenta administrativa siempre se valida con Supabase Auth.
+  if(esGonzalo())return supa.from("gya_ranking").upsert(row,{onConflict:"grupo,apodo"});
+  // Mantener cuentas Google existentes y su respaldo privado.
+  if(window.GyaCuenta?.tieneSesion()&&!localStorage.getItem(GYA_DEVICE_KEY)){
+    const r=await supa.from("gya_ranking").upsert(row,{onConflict:"grupo,apodo"});
+    if(!r.error)return r;
+    if(!["42501","23505"].includes(r.error.code))return r;
+  }
+  const key=claveDispositivoSegura();
+  if(!key)return {error:{code:"DEVICE_STORAGE",message:"No se pudo guardar la identidad del dispositivo."}};
+  const backup=row.grupo==="usuarios"?(window.GyaCuenta?.partidaLocal?.()||capturarEstadoJuego()):null;
+  const result=await supa.rpc("gya_guest_sync",{p_token:key,p_group:row.grupo,p_alias:row.apodo,p_data:row,p_backup:backup});
+  if(result.error)return result;
+  const status=result.data?.status;
+  if(status==="ok")return {data:result.data,error:null};
+  if(status==="legacy_review")return {data:result.data,error:{code:"LEGACY_REVIEW",message:"Tu partida sigue guardada. Vinculación segura pendiente de revisión."}};
+  return {data:result.data,error:{code:"DEVICE_PROFILE",message:"El perfil está reservado o requiere revisión."}};
+}
 async function empujarRanking(){
   const rkPerfil=cargarRkPerfil(),supa=obtenerSupa();
-  if(!rkPerfil||!supa||!window.GyaCuenta?.tieneSesion())return;
+  if(!rkPerfil||!supa)return;
   objMax("rankingUnirse",1);
   try{
-    await supa.from("gya_ranking").upsert({
+    await sincronizarPerfilSeguro(supa,{
       grupo:RK_GRUPO,apodo:rkPerfil.apodo,
       // El ranking representa poder de compra actual: ganar suma y gastar resta.
       monedas_totales:Math.max(0,meta.monedas||0),
@@ -5433,7 +5465,7 @@ async function empujarRanking(){
       estado_juego:capturarEstadoParaSocial(),
       version_estado:1,
       actualizado_en:new Date().toISOString()
-    },{onConflict:"grupo,apodo"});
+    });
   }catch(e){}
 }
 (function(){
@@ -5515,13 +5547,12 @@ async function verFallasRegistro(){
 async function empujarUsuario(){
   const supa=obtenerSupa();
   if(!perfilExiste())return;
-  if(!window.GyaCuenta?.tieneSesion()){usrSyncEstado={ok:null,msg:"Vinculá tu cuenta de Google para sincronizar Social."};return;}
   /* Si la librería de Supabase todavía no cargó (internet lento al
      registrarse), se reintenta cada 5 s en vez de perder el registro. */
   if(!supa){usrSyncEstado={ok:false,msg:"no cargó la conexión con el servidor"};
     if((empujarUsuario.reintentos=(empujarUsuario.reintentos||0)+1)<=24)setTimeout(empujarUsuario,5000);return;}
   try{
-    const r=await supa.from("gya_ranking").upsert({
+    const r=await sincronizarPerfilSeguro(supa,{
       grupo:USR_GRUPO,apodo:perfil.nombre,
       monedas_totales:meta.monedasGanadasTotal||0,
       ciudades_ganadas:ganados.size,
@@ -5533,9 +5564,9 @@ async function empujarUsuario(){
       estado_juego:capturarEstadoParaSocial(),
       version_estado:1,
       actualizado_en:new Date().toISOString()
-    },{onConflict:"grupo,apodo"});
+    });
     if(!(r&&r.error)&&!borrarSinPerfil.hecho){borrarSinPerfil.hecho=true;marcarSinPerfil("✅ ya está en Social").then(borrarSinPerfil);}
-    if(r&&r.error&&["42501","23505"].includes(r.error.code)){usrSyncEstado={ok:null,msg:"Perfil anterior: solicitá revisión desde Cuenta de Google."};return;}
+    if(r&&r.error&&["42501","23505","LEGACY_REVIEW","DEVICE_PROFILE"].includes(r.error.code)){usrSyncEstado={ok:null,msg:r.error.message||"Vinculación segura pendiente."};return;}
     if(r&&r.error&&!marcarSinPerfil.hecho){marcarSinPerfil.hecho=true;marcarSinPerfil("❌ "+String(r.error.message||r.error.code||"error"));}
     usrSyncEstado=r&&r.error?{ok:false,msg:String(r.error.message||r.error.code||"error")+(r.error.details?" · "+r.error.details:"")}:{ok:true,msg:""};
   }catch(e){usrSyncEstado={ok:false,msg:String(e&&e.message||e)};}
@@ -5574,7 +5605,7 @@ async function regDescifrar(priv,txt){
 }
 /* Celular del jugador: solo si no confirmó que quedó guardado en Supabase. */
 function regRespaldoPublicar(){
-  if(!window.GyaCuenta?.tieneSesion()||regRespaldoPublicar.hecho||usrSyncEstado.ok===true||!perfilExiste()||esGonzalo()||typeof mqtt==="undefined"||!window.crypto||!crypto.subtle)return;
+  if(true||regRespaldoPublicar.hecho||usrSyncEstado.ok===true||!perfilExiste()||esGonzalo()||typeof mqtt==="undefined"||!window.crypto||!crypto.subtle)return;
   regRespaldoPublicar.hecho=true;
   const dato={a:String(perfil.nombre).slice(0,14),v:perfil.avatar,p:perfil.pais,
     m:String(usrSyncEstado.msg||(obtenerSupa()?"sin respuesta del servidor":"no cargó la conexión con el servidor")).slice(0,160),
@@ -5757,7 +5788,7 @@ function rkMostrarTabla(){
   const rkPerfil=cargarRkPerfil();
   $("rkSetup").style.display="none";
   $("rkTabla").style.display="block";
-  $("rkGrupoTxt").textContent="Vos: "+rkPerfil.apodo+" · "+miAvanceMapa()+(window.GyaCuenta?.tieneSesion()?"":" · Vinculá Google para sincronizar");
+  $("rkGrupoTxt").textContent="Vos: "+rkPerfil.apodo+" · "+miAvanceMapa();
   empujarRanking().then(rkCargarTabla);
 }
 function rkMostrarSetup(){
