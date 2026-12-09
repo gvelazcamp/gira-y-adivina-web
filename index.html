@@ -4001,7 +4001,22 @@ function tutChequearBienvenida(){
         let intentos=0;const t=setInterval(()=>{if(++intentos>120){clearInterval(t);return;}if(!window.Extensiones)return;clearInterval(t);try{Promise.resolve(window.Extensiones.abrirJuego("rosco-rioplatense")).then(ok=>{if(ok===true){registrarPaso("rosco");try{history.replaceState(null,"",location.pathname);}catch(e){}}}).catch(()=>{});}catch(e){}},250);
       };
       if(perfilExiste()){abrirRosco();}
-      else{registrarPaso("reg_ofrecido");abrirPerfil(()=>{registrarPaso("registro");abrirRosco();},true);}
+      else{
+        registrarPaso("reg_ofrecido");
+        const registroNormal=()=>abrirPerfil(()=>{registrarPaso("registro");abrirRosco();},true);
+        let pendiente=null;try{pendiente=JSON.parse(localStorage.getItem("gya_promo_rosco_reg_pend")||"null");}catch(e){}
+        if(!gano||!pendiente||!nombrePerfilPersonal(pendiente.n)||!AVATARES.includes(pendiente.a)||!paisPerfilValido(pendiente.p)||!paisesPilotoTodos.has(pendiente.o)){registroNormal();}
+        else{(async()=>{
+          try{
+            const libre=await nombrePerfilDisponible(pendiente.n);
+            if(!libre){try{localStorage.removeItem("gya_promo_rosco_reg_pend");}catch(e){}registroNormal();$("perfilNombre").value=pendiente.n;actualizarBotonPerfil();mostrarToast("👤","Ese nombre ya lo usa otro jugador. Elegí otro o recuperá tu partida.");return;}
+            if(!perfilExiste()){guardarPerfil(pendiente.n,pendiente.a,pendiente.p,"",pendiente.o);mapaPaisForzado=null;sincronizarMundoActivo();}
+            if(!perfilExiste()){registroNormal();return;}
+            try{localStorage.removeItem("gya_promo_rosco_reg_pend");}catch(e){}
+            registrarPaso("registro");abrirRosco();
+          }catch(e){registroNormal();}
+        })();}
+      }
       return;
     }
   }catch(e){console.warn("Promoción Rosco",e);}
