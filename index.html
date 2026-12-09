@@ -5414,7 +5414,7 @@ function capturarEstadoParaSocial(){
 }
 async function empujarRanking(){
   const rkPerfil=cargarRkPerfil(),supa=obtenerSupa();
-  if(!rkPerfil||!supa)return;
+  if(!rkPerfil||!supa||!window.GyaCuenta?.tieneSesion())return;
   objMax("rankingUnirse",1);
   try{
     await supa.from("gya_ranking").upsert({
@@ -5515,6 +5515,7 @@ async function verFallasRegistro(){
 async function empujarUsuario(){
   const supa=obtenerSupa();
   if(!perfilExiste())return;
+  if(!window.GyaCuenta?.tieneSesion()){usrSyncEstado={ok:null,msg:"Vinculá tu cuenta de Google para sincronizar Social."};return;}
   /* Si la librería de Supabase todavía no cargó (internet lento al
      registrarse), se reintenta cada 5 s en vez de perder el registro. */
   if(!supa){usrSyncEstado={ok:false,msg:"no cargó la conexión con el servidor"};
@@ -5534,6 +5535,7 @@ async function empujarUsuario(){
       actualizado_en:new Date().toISOString()
     },{onConflict:"grupo,apodo"});
     if(!(r&&r.error)&&!borrarSinPerfil.hecho){borrarSinPerfil.hecho=true;marcarSinPerfil("✅ ya está en Social").then(borrarSinPerfil);}
+    if(r&&r.error&&["42501","23505"].includes(r.error.code)){usrSyncEstado={ok:null,msg:"Perfil anterior: solicitá revisión desde Cuenta de Google."};return;}
     if(r&&r.error&&!marcarSinPerfil.hecho){marcarSinPerfil.hecho=true;marcarSinPerfil("❌ "+String(r.error.message||r.error.code||"error"));}
     usrSyncEstado=r&&r.error?{ok:false,msg:String(r.error.message||r.error.code||"error")+(r.error.details?" · "+r.error.details:"")}:{ok:true,msg:""};
   }catch(e){usrSyncEstado={ok:false,msg:String(e&&e.message||e)};}
@@ -5572,7 +5574,7 @@ async function regDescifrar(priv,txt){
 }
 /* Celular del jugador: solo si no confirmó que quedó guardado en Supabase. */
 function regRespaldoPublicar(){
-  if(regRespaldoPublicar.hecho||usrSyncEstado.ok===true||!perfilExiste()||esGonzalo()||typeof mqtt==="undefined"||!window.crypto||!crypto.subtle)return;
+  if(!window.GyaCuenta?.tieneSesion()||regRespaldoPublicar.hecho||usrSyncEstado.ok===true||!perfilExiste()||esGonzalo()||typeof mqtt==="undefined"||!window.crypto||!crypto.subtle)return;
   regRespaldoPublicar.hecho=true;
   const dato={a:String(perfil.nombre).slice(0,14),v:perfil.avatar,p:perfil.pais,
     m:String(usrSyncEstado.msg||(obtenerSupa()?"sin respuesta del servidor":"no cargó la conexión con el servidor")).slice(0,160),
@@ -5598,7 +5600,9 @@ async function regLlavesGonzalo(){
   return{priv:await crypto.subtle.importKey("jwk",priv,REG_RSA,false,["decrypt"]),pub:{kty:pub.kty,n:pub.n,e:pub.e,alg:pub.alg,ext:true,key_ops:["encrypt"]}};
 }
 async function regRespaldoProcesar(llegados){
-  const supa=obtenerSupa();if(!supa||!llegados.size)return;
+  const supa=obtenerSupa();if(!supa||!llegados.size||!esGonzalo())return;
+  // El registro por broker público no demuestra identidad: no crear perfiles a partir de estos mensajes.
+  return;
   const lista=[...llegados.values()].slice(0,40);llegados.clear();
   const nombres=[...new Set(lista.map(x=>x.d.a))];
   let existen;
@@ -5753,7 +5757,7 @@ function rkMostrarTabla(){
   const rkPerfil=cargarRkPerfil();
   $("rkSetup").style.display="none";
   $("rkTabla").style.display="block";
-  $("rkGrupoTxt").textContent="Vos: "+rkPerfil.apodo+" · "+miAvanceMapa();
+  $("rkGrupoTxt").textContent="Vos: "+rkPerfil.apodo+" · "+miAvanceMapa()+(window.GyaCuenta?.tieneSesion()?"":" · Vinculá Google para sincronizar");
   empujarRanking().then(rkCargarTabla);
 }
 function rkMostrarSetup(){
@@ -8774,7 +8778,7 @@ function recuperarPartida(fila){mostrarRecuperar(fila);}
 $("recNo").onclick=()=>{$("capaRecuperar").classList.remove("ver");recuperarFila=null;};
 /* Botón "Traé tu partida" en la pantalla de perfil (31/10/2026): para pasar la partida de un aparato a otro
    (app de Play Store ↔ compu ↔ otro celular). Usa el mismo "¿Sos vos?" con el avatar. */
-$("bTraerPartida").onclick=()=>{$("traerNombre").value=$("perfilNombre").value.trim();$("capaTraer").classList.add("ver");setTimeout(()=>$("traerNombre").focus(),200);};
+$("bTraerPartida").onclick=()=>window.GyaCuenta?.abrirRecuperacion();
 $("traerNo").onclick=()=>$("capaTraer").classList.remove("ver");
 $("traerNombre").addEventListener("keydown",e=>{if(e.key==="Enter")$("traerBuscar").click();});
 $("traerBuscar").onclick=async()=>{
@@ -12963,7 +12967,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 })();
 </script>
 <script src="extensiones.js?v=etapas1117"></script>
-<script src="cuenta.js?v=8"></script>
+<script src="cuenta.js?v=10"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=cm1109"></script>
 <script src="rosa.js?v=25"></script>
