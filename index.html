@@ -3980,15 +3980,15 @@ function avisoPlayWeb(siguiente){
 }
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
 function tutChequearBienvenida(){
-  /* Campaña Rosco Doña Rosa: alta nativa después de ganar, o continuación como invitado. */
+  /* Campaña Rosco Doña Rosa: alta nativa obligatoria para perfiles nuevos, conservando el nivel ganado. */
   try{
     const qRosco=new URLSearchParams(location.search);
     if(qRosco.get("promo_rosco")==="1"){
       const estadoKey="gya_promo_rosco_estado";
       let camp={};try{camp=JSON.parse(localStorage.getItem(estadoKey)||"{}")||{};}catch(e){}
-      const gano=!!camp.gano, invitado=qRosco.get("invitado")==="1";
+      const gano=!!camp.gano;
       const registrarPaso=(paso)=>{
-        if(!camp.gano||!camp.id)return;
+        if(!camp.id)return;
         camp[paso]=camp[paso]||Date.now();
         if(paso==="registro")camp.nombre=perfil.nombre;
         try{localStorage.setItem(estadoKey,JSON.stringify(camp));}catch(e){}
@@ -4000,7 +4000,7 @@ function tutChequearBienvenida(){
         document.getElementById("setup").style.display="block";
         let intentos=0;const t=setInterval(()=>{if(++intentos>120){clearInterval(t);return;}if(!window.Extensiones)return;clearInterval(t);try{Promise.resolve(window.Extensiones.abrirJuego("rosco-rioplatense")).then(ok=>{if(ok===true){registrarPaso("rosco");try{history.replaceState(null,"",location.pathname);}catch(e){}}}).catch(()=>{});}catch(e){}},250);
       };
-      if(perfilExiste()||invitado||!gano){abrirRosco();}
+      if(perfilExiste()){abrirRosco();}
       else{registrarPaso("reg_ofrecido");abrirPerfil(()=>{registrarPaso("registro");abrirRosco();},true);}
       return;
     }
