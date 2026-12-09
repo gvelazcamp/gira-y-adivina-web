@@ -66,8 +66,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="09/12/2026 · Agarrame un huevo: balance y depósitos (sw v1125)">
-<meta name="gya-web-change" content="Agarrame un huevo: trabajadores equilibrados, depósitos permanentes y beneficios de mejoras.">
+<meta name="gya-web-release" content="09/12/2026 · Estabilidad de sesión y menús (sw v1126)">
+<meta name="gya-web-change" content="Sesión de administrador estable, actualización de permisos y sincronización sin interrumpir menús.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -1707,7 +1707,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     </div>
     <p class="sub" id="socialCiudadInfo" style="margin:0 0 8px"></p>
     <button class="btn-grande" id="socialAmigos" style="margin-bottom:10px">Seguir ›</button>
-    <button class="btn-grande" id="socialContinuar" style="display:none;margin-bottom:10px">Ver el avance de los jugadores</button>
+    <button class="btn-grande" id="socialContinuar" style="display:none;margin-bottom:10px">Ver el avance de los jugadores</button><p id="socialAdminEstado" role="status" style="display:none;margin:0 0 8px;font-size:.85rem"></p>
     <button class="no" id="socialComunidad" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:8px">🌎 Comunidad</button>
     <button class="no" id="socialContacto" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:8px">💬 Contactanos</button>
     <button class="no" id="socialCerrar" style="width:100%;border-radius:12px;padding:13px;font-weight:700">Volver</button>
@@ -5938,10 +5938,17 @@ function tiendaAdminPrepararItemsFijos(){
     if(!item.querySelector(".tn-admin-x"))tiendaAdminAgregarX(item,"item",id,btn.dataset.nombre||id,()=>tiendaAdminPrepararItemsFijos());
   });
 }
+function actualizarSocialAdmin(){
+  const permitido=esGonzalo(),b=$("socialContinuar"),e=$("socialAdminEstado"),espera=!permitido&&window.GyaCuenta?.verificandoAdministrador?.()===true;
+  if(b)b.style.display=permitido?"":"none";
+  if(e){e.style.display=espera?"":"none";if(espera)e.textContent=gyaT("Verificando acceso de administrador…","Verifying administrator access…");}
+  if(!permitido&&$("capaUsuarios")?.classList.contains("ver")){$("capaUsuarios").classList.remove("ver");$("usrLista").replaceChildren();}
+}
+document.addEventListener("gya-auth-changed",()=>{actualizarSocialAdmin();actualizarAccesoPruebas();document.body.classList.toggle("gonzalo-admin",esGonzalo());const b=$("bEstadisticasAdmin");if(b)b.style.display=esGonzalo()?"":"none";});
 $("bSocial").onclick=$("bSocialGrande").onclick=()=>{
   $("socialCiudadInfo").textContent="Tu avance: "+miAvanceMapa()+". Tocá «Seguir» para ver a tus amigos e invitarlos a jugar.";
   /* «Ver el avance de los jugadores» (la lista de TODOS los usuarios) es solo para Gonzalo (09/11): los demás ven el cartel y «Cerrar». */
-  $("socialContinuar").style.display=esGonzalo()?"":"none";
+  actualizarSocialAdmin();void window.GyaCuenta?.verificarAuth?.().then(actualizarSocialAdmin);
   $("socialComunidad").textContent=gyaT("🌎 Comunidad","🌎 Community");
   $("capaSocial").classList.add("ver");
 };
@@ -6106,6 +6113,7 @@ async function usrTraerFilas(supa){
   return r;
 }
 async function usrCargarLista(){
+  if(!esGonzalo())return;
   const supa=obtenerSupa();
   $("usrEstado").textContent="Cargando…";
   const cont=$("usrLista");cont.innerHTML="";
@@ -6113,6 +6121,7 @@ async function usrCargarLista(){
   let data,error;
   try{
     const r=await usrTraerFilas(supa);
+    if(!esGonzalo())return;
     const vistos=new Map();
     (r.data||[]).forEach(f=>{
       /* Misma persona escrita con otra forma de tilde o espacios de más
@@ -7243,10 +7252,9 @@ document.addEventListener("gya-idioma",pintarIdioma);pintarIdioma();
 $("bIdioma").onclick=()=>{if(typeof gyaCambiarIdioma==="function")gyaCambiarIdioma(window.GYA_IDIOMA==="en"?"es":"en");};
 /* Panel privado: la función de Supabase vuelve a validar la identidad del dueño. */
 async function actualizarAccesoEstadisticas(){
-  const b=$("bEstadisticasAdmin");b.style.display="none";
-  try{const supa=obtenerSupa();if(!supa)return;const {data,error}=await supa.auth.getSession();
-    if(!error&&data?.session?.user?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a")b.style.display="";
-  }catch(e){}
+  const b=$("bEstadisticasAdmin");if(!b)return;
+  b.style.display=esGonzalo()?"":"none";
+  try{await window.GyaCuenta?.verificarAuth?.();b.style.display=esGonzalo()?"":"none";}catch(e){}
 }
 $("bEstadisticasAdmin").onclick=async()=>{await actualizarAccesoEstadisticas();if($("bEstadisticasAdmin").style.display!=="none")location.href="/estadisticas.html";};
 $("bMasOpciones").onclick=()=>{actualizarAccesoPruebas();$("capaMas").classList.add("ver");void actualizarAccesoEstadisticas();};
@@ -12999,7 +13007,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 })();
 </script>
 <script src="extensiones.js?v=balance1125"></script>
-<script src="cuenta.js?v=12"></script>
+<script src="cuenta.js?v=13"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=cm1109"></script>
 <script src="rosa.js?v=25"></script>
