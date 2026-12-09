@@ -66,8 +66,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="09/12/2026 · Popup único Agárrame un huevo (sw v1104)">
-<meta name="gya-web-change" content="Único popup promocional de inicio: ¡Agárrame un huevo!, una vez al día hasta el 13/12.">
+<meta name="gya-web-release" content="09/12/2026 · Campaña temporal Agárrame un huevo (sw v1105)">
+<meta name="gya-web-change" content="Campaña de inicio hasta el 13/12 inclusive; el 14/12 vuelve la alternancia de regreso y TV. Probá otro sigue activo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3889,11 +3889,13 @@ function avisoPlayWeb(siguiente){
   setTimeout(()=>{try{$("pwCaja").focus({preventScroll:true});}catch(e){}},60);
   return true;
 }
+function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
 function tutChequearBienvenida(){
   if(window.DonaRosa&&DonaRosa.tomarInicio&&DonaRosa.tomarInicio())return;
   /* ?probar=1 (anuncio de la tele, 05/12/2026): sin bienvenida; va directo a elegir un juego para probar. */
   try{if(new URLSearchParams(location.search).get("probar")==="1")return;}catch(e){}
-  /* Sin promociones automáticas de instalación: campaña única de inicio. */
+  /* Promociones de instalación pausadas únicamente durante la campaña. */
+  if(!gyaCampanaHuevoActiva()&&avisoPlayWeb(tutChequearBienvenida))return;
   /* 07/12/2026 (Gonzalo): el cartel "Aprendé en 30 segundos" de la ruleta ya no sale al abrir;
      sale la primera vez que toca "Jugar" del juego principal (así no confunde al que viene a una extensión).
      El nombre y avatar obligatorios al entrar por primera vez siguen igual que antes. */
@@ -3907,7 +3909,7 @@ function tutChequearBienvenida(){
     abrirPerfil(()=>{$("setup").style.display="block";pdChequearAutoPopup();empujarRanking();},true);
     return;
   }
-  empujarRanking();pdChequearAutoPopup();
+  empujarRanking();if(gyaCampanaHuevoActiva())pdChequearAutoPopup();else avisoActualizarApp(pdChequearAutoPopup);
 }
 let esPartidaDiaria=false;
 /* Solo cambia cómo se nombra en los mensajes de fin de partida: si se
@@ -12831,7 +12833,7 @@ $("fBoton").onclick=()=>{
     const desdeSplash=tSplashGrande?performance.now()-tSplashGrande:0;
     const espera=Math.max(300,MIN_ESPERA-desdeInicio,MIN_SPLASH_GRANDE-desdeSplash);
     barra.style.transitionDuration=espera+"ms";barra.style.width="100%";
-    setTimeout(()=>{/* entra directo al juego: el menú ya está atrás y la carga se abre con un zoom suave (sin pasar por el violeta) */document.documentElement.classList.remove("cargando");cap.classList.add("ido");setTimeout(()=>cap.remove(),600);
+    setTimeout(()=>{/* entra directo al juego: el menú ya está atrás y la carga se abre con un zoom suave (sin pasar por el violeta) */document.documentElement.classList.remove("cargando");cap.classList.add("ido");setTimeout(()=>cap.remove(),600);if(!gyaCampanaHuevoActiva())mostrarPromptIOS();
       /* Debug para revisar el video promo y el tutorial en una cuenta ya
          creada (que normalmente nunca los vuelve a ver): abrir el juego
          con ?revisar=1 en la URL los fuerza a los dos, sin tocar el
@@ -12881,7 +12883,7 @@ $("fBoton").onclick=()=>{
     .then(()=>{iconosListos=true;intentarCerrar();});
 })();
 function pdChequearAutoPopup(){
-  /* Solo la campaña de Agárrame un huevo; la Partida Diaria sigue accesible manualmente. */
+  /* Una promoción diaria de inicio: campaña temporal o alternancia habitual. La Partida Diaria sigue accesible. */
   if(!esMismoDiaDeAlta())window.Tele?.mostrarInicio?.();
 }
 let ptPopupTimer=null;
@@ -12986,7 +12988,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=2"></script>
 <script src="numero-voz.js?v=6"></script>
-<script src="tele.js?v=219"></script>
+<script src="tele.js?v=220"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */
