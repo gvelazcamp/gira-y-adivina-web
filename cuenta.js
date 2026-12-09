@@ -5,6 +5,7 @@ const Cuenta=(()=>{
   const EXCLUIR=new Set(["gya_origen_app","gya_bienvenida_vista","gya_social_ocultos"]);
   let usuario=null,revision=0,firma="",ocupado=false,panelAbierto=false,pospuesto=false,habilitado=false,btnAjustes=null,inicioPendiente=null,temporizadorActivo=false;
   let pendienteConflicto=null,errorSync=null,reintentarEn=0,fallosSeguidos=0,ultimoIntento=0;
+  let authCliente=null,authPendiente=null,authEpoca=0,authVerificadoEn=0,authReintentoEn=0,authEstado="checking",authCandidato=null,configRevisadaEn=0;
   const esPC=()=>{try{return window.top===window&&!/Android|iPhone|iPad|iPod|Mobile|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(navigator.userAgent)&&!document.documentElement.classList.contains("tele-modo")&&!new URLSearchParams(location.search).has("tvhost")&&matchMedia("(hover: hover) and (pointer: fine)").matches;}catch(e){return false;}};
   const textoGoogle=()=>window.GYA_IDIOMA==="en"?"Continue with Google":"Continuar con Google";
   const cliente=()=>typeof obtenerSupa==="function"?obtenerSupa():null;
@@ -26,6 +27,8 @@ const Cuenta=(()=>{
   const tienePerfil=p=>!!(p?.localStorage?.gya_nombre&&p?.localStorage?.gya_avatar&&["uruguay","argentina"].includes(p.localStorage.gya_pais));
   const nombre=p=>p?.localStorage?.gya_nombre||"Sin perfil";
   function marcar(p,r,publicar=true){const primera=localStorage.getItem(ID)!==usuario.id;revision=r;firma=huella(p);localStorage.setItem(ID,usuario.id);localStorage.setItem(REV,String(r));localStorage.setItem(FIRMA,firma);pendienteConflicto=null;errorSync=null;pospuesto=false;fallosSeguidos=0;reintentarEn=0;pintar();if(primera&&publicar){if(typeof empujarUsuario==="function")empujarUsuario();if(typeof empujarRanking==="function")empujarRanking();}}
+  function publicarAuth(){pintar();document.dispatchEvent(new CustomEvent("gya-auth-changed"));}
+  function cambiarUsuario(nuevo){const previo=usuario?.id||null,proximo=nuevo?.id||null;if(previo!==proximo){revision=0;firma="";pendienteConflicto=null;pospuesto=false;errorSync=null;reintentarEn=0;ultimoIntento=0;}usuario=nuevo;authEstado=nuevo?"ready":"signed-out";publicarAuth();}
   function pintar(){
     const pc=document.getElementById("bGooglePC"),alta=document.getElementById("bTraerPartida");
     if(pc){pc.hidden=!esPC()||!!usuario;pc.textContent=textoGoogle();}
@@ -139,7 +142,7 @@ const Cuenta=(()=>{
     }catch(e){mostrar("No se pudo conectar",String(e.message||"Probá de nuevo con internet."),[{texto:"Cerrar",principal:true,accion:cerrar}]);}
   }
   async function salir(){
-    try{await cliente().auth.signOut();usuario=null;revision=0;firma="";localStorage.removeItem(ID);localStorage.removeItem(REV);localStorage.removeItem(FIRMA);cerrar();pintar();try{window.actualizarAccesoPruebas?.();}catch(e){}}
+    try{const resultado=await cliente().auth.signOut();if(resultado.error)throw resultado.error;authEpoca++;authCandidato=null;authVerificadoEn=0;cambiarUsuario(null);revision=0;firma="";localStorage.removeItem(ID);localStorage.removeItem(REV);localStorage.removeItem(FIRMA);cerrar();pintar();try{window.actualizarAccesoPruebas?.();}catch(e){}}
     catch(e){mostrar("No se pudo cerrar sesión","Probá de nuevo con internet.",[{texto:"Cerrar",principal:true,accion:cerrar}]);}
   }
   async function leer(){
@@ -187,7 +190,7 @@ const Cuenta=(()=>{
     }
     return n;
   }
-  const enInicio=()=>{const s=document.getElementById("setup");return !!s&&getComputedStyle(s).display!=="none";};
+  const enInicio=()=>{const s=document.getElementById("setup"),j=document.getElementById("juego"),p=document.getElementById("pantPerfil");return !!s&&getComputedStyle(s).display!=="none"&&(!j||getComputedStyle(j).display==="none")&&(!p||getComputedStyle(p).display==="none")&&!document.body.classList.contains("ext-abierta")&&!document.querySelector(".capa.ver")&&!panelAbierto&&!document.hidden;};
   function conflicto(local,nube,desdeAjustes=false){
     pendienteConflicto={local,nube};ocupado=false;pospuesto=true;
     /* Se queda sola la partida MÁS AVANZADA (la otra queda de respaldo). Solo se pregunta si están parejas. */
@@ -198,7 +201,7 @@ const Cuenta=(()=>{
         if(ok){try{window.mostrarToast&&mostrarToast("☁️","Tu cuenta quedó con la partida más avanzada (la de este aparato)");}catch(e){}}else await revisar();
       }catch(e){fallo(e);}})();return;}
       /* La de la cuenta está más avanzada: se trae, pero sin cortar una partida en juego (espera a estar en el inicio). */
-      const traer=async()=>{try{const actual=await leer();if(!actual)return;sessionStorage.setItem("gya_cuenta_aviso","1");bajar(actual.estado_juego,actual.revision);}catch(e){fallo(e);}};
+      const traer=async()=>{try{const uid=usuario?.id,actual=await leer();if(!actual||usuario?.id!==uid)return;if(!desdeAjustes&&!enInicio()){const t=setInterval(()=>{if(!pendienteConflicto||usuario?.id!==uid){clearInterval(t);return;}if(enInicio()){clearInterval(t);traer();}},3000);return;}sessionStorage.setItem("gya_cuenta_aviso","1");bajar(actual.estado_juego,actual.revision);}catch(e){fallo(e);}};
       if(enInicio()||desdeAjustes){traer();return;}
       const t=setInterval(()=>{if(!pendienteConflicto){clearInterval(t);return;}if(enInicio()){clearInterval(t);traer();}},3000);
       return;
@@ -255,11 +258,11 @@ const Cuenta=(()=>{
         }
         const fNube=huella(nube.estado_juego),vinculada=localStorage.getItem(ID)===usuario.id,base=vinculada?localStorage.getItem(FIRMA)||"":"";
         if(fLocal===fNube){marcar(local,nube.revision);ocupado=false;return;}
-        if(!tienePerfil(local)){bajar(nube.estado_juego,nube.revision);return;}
+        if(!tienePerfil(local)){if(enInicio()||!document.querySelector(".capa.ver")&&!document.body.classList.contains("ext-abierta")&&!document.hidden){bajar(nube.estado_juego,nube.revision);return;}ocupado=false;return;}
         if(vinculada&&fLocal===base){
           // No hay cambios locales pendientes: la revisión de la nube es la vigente.
           // Aplicarla solamente en el inicio para no interrumpir una partida activa.
-          if(enInicio()&&!document.hidden&&!panelAbierto){bajar(nube.estado_juego,nube.revision);return;}
+          if(enInicio()){bajar(nube.estado_juego,nube.revision);return;}
           ocupado=false;return;
         }
         if(vinculada&&fNube===base){
@@ -291,25 +294,65 @@ const Cuenta=(()=>{
       return config?.external?.google===true;
     }catch(e){return false;}
   }
+  function observarAuth(){
+    const supa=cliente();if(!supa||authCliente===supa)return supa;
+    authCliente=supa;
+    supa.auth.onAuthStateChange((evento,sesion)=>{
+      const id=sesion?.user?.id||null;
+      if(evento==="SIGNED_OUT"){authEpoca++;authCandidato=null;authVerificadoEn=0;cambiarUsuario(null);return;}
+      if(id!==authCandidato){authEpoca++;authCandidato=id;authVerificadoEn=0;if(usuario&&usuario.id!==id)cambiarUsuario(null);authEstado=id?"checking":"signed-out";publicarAuth();}
+      if(id&&(!usuario||usuario.id!==id||evento==="TOKEN_REFRESHED"))setTimeout(()=>void verificarAuth(),0);
+    });
+    return supa;
+  }
+  async function verificarAuth(forzar=false){
+    const supa=observarAuth();if(!supa)return false;
+    if(authPendiente)return authPendiente;
+    if(!forzar&&(Date.now()<authReintentoEn||authVerificadoEn&&Date.now()-authVerificadoEn<60000))return !!usuario;
+    const epoca=authEpoca;
+    authPendiente=(async()=>{
+      try{
+        const s=await supa.auth.getSession();if(epoca!==authEpoca)return !!usuario;
+        if(s.error)throw s.error;
+        const id=s.data?.session?.user?.id||null;authCandidato=id;
+        if(!id){authVerificadoEn=Date.now();cambiarUsuario(null);return false;}
+        if(usuario&&usuario.id!==id)cambiarUsuario(null);
+        if(!usuario){authEstado="checking";publicarAuth();}
+        const u=await supa.auth.getUser();
+        if(epoca!==authEpoca)return !!usuario;
+        if(u.error)throw u.error;
+        if(!u.data?.user||u.data.user.id!==id)throw Error("No se pudo verificar la sesión");
+        authVerificadoEn=Date.now();authReintentoEn=0;cambiarUsuario(u.data.user);return true;
+      }catch(e){
+        if(epoca!==authEpoca)return !!usuario;
+        const code=String(e?.code||"");if(e?.status===401||["session_not_found","refresh_token_not_found","bad_jwt"].includes(code)||e?.name==="AuthSessionMissingError"){authCandidato=null;authVerificadoEn=0;cambiarUsuario(null);}
+        else{authReintentoEn=Date.now()+10000;authEstado=usuario?"ready":"checking";publicarAuth();}
+        return !!usuario;
+      }
+    })().finally(()=>{authPendiente=null;if(epoca!==authEpoca&&authCandidato&&!usuario)setTimeout(()=>void verificarAuth(true),0);});
+    return authPendiente;
+  }
   function iniciar(){
     if(inicioPendiente)return inicioPendiente;
     inicioPendiente=(async()=>{
       if(!document.getElementById("cuentaCapa"))interfaz();
       try{if(sessionStorage.getItem("gya_cuenta_aviso")){sessionStorage.removeItem("gya_cuenta_aviso");setTimeout(()=>{try{window.mostrarToast&&mostrarToast("☁️","Trajimos tu partida más avanzada de tu cuenta de Google");}catch(e){}},1500);}}catch(e){}
-      habilitado=await disponible();pintar();if(!habilitado)return;
-      try{const r=await cliente().auth.getUser();usuario=r.data?.user||null;if(usuario){pintar();try{window.actualizarAccesoPruebas?.();}catch(e){}await revisar();}}
-      catch(e){fallo(e);}
+      observarAuth();
       if(!temporizadorActivo){
         temporizadorActivo=true;
-        setInterval(tic,2500);
-        window.addEventListener("online",tic);
-        window.addEventListener("focus",()=>{void tic();});
-        document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")tic();});
+        const retomar=()=>{void verificarAuth().then(()=>tic());};
+        setInterval(()=>{void tic();if(!usuario&&authCandidato)void verificarAuth();},2500);
+        window.addEventListener("online",()=>{void verificarAuth(true).then(()=>tic());});
+        window.addEventListener("focus",retomar);
+        document.addEventListener("visibilitychange",()=>{if(!document.hidden)retomar();else void tic();});
       }
+      const sesion=verificarAuth();
+      const config=(async()=>{if(!configRevisadaEn||Date.now()-configRevisadaEn>60000){const ok=await disponible();if(ok||!habilitado)habilitado=ok;configRevisadaEn=ok?Date.now():0;}})();
+      await sesion;await config;pintar();if(usuario&&!ocupado)void tic();
     })().finally(()=>{inicioPendiente=null;});
     return inicioPendiente;
   }
-  window.addEventListener("load",iniciar);
-  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,entrarPC,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
+  if(document.readyState==="complete")void iniciar();else window.addEventListener("load",iniciar,{once:true});
+  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,entrarPC,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,verificarAuth,estadoAuth:()=>authEstado,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
 })();
 window.GyaCuenta=Cuenta;
