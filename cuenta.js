@@ -32,7 +32,7 @@ const Cuenta=(()=>{
     if(alta&&esPC())alta.textContent=textoGoogle();
     if(btnAjustes){
       const etiqueta=btnAjustes.querySelector(".btn-txt");
-      if(etiqueta)etiqueta.textContent=usuario?"Cuenta de Google ✓":"Vincular con Google";
+      if(etiqueta)etiqueta.textContent=usuario?(window.GYA_IDIOMA==="en"?"✓ Google account connected":"✓ Cuenta de Google conectada"):(window.GYA_IDIOMA==="en"?"Connect my Google account":"Conectar mi cuenta de Google");
     }
   }
   function interfaz(){
@@ -63,7 +63,7 @@ const Cuenta=(()=>{
         {texto:"Solicitar revisión de mi perfil anterior",accion:solicitarRevisionPerfil},
         {texto:"Cerrar sesión en este dispositivo",accion:salir}
       ]);return;}
-    mostrar("Vincular con Google","Entrá con tu cuenta de Google y tu partida queda guardada: la misma en el celular, en la app de Play Store y en la compu (girayadivina.com). Hacelo en cada aparato con la misma cuenta. Es opcional.",[
+    mostrar("Conectar mi cuenta de Google","Conectá tu cuenta una sola vez para guardar tu partida y continuar en girayadivina.com desde la PC con la misma cuenta. Es opcional: podés seguir jugando sin conectarla.",[
       {texto:"Continuar con Google",principal:true,accion:entrar},
       {texto:"Ahora no",accion:cerrar}
     ]);
@@ -90,7 +90,7 @@ const Cuenta=(()=>{
       ]);
       return;
     }
-    if(!panelAbierto)abrir();
+    if(!panelAbierto){if(usuario)abrir();else await entrar();}
   }
   // Recuperación desde el alta: los perfiles sociales no contienen el respaldo de Google.
   async function abrirRecuperacion(){
@@ -280,7 +280,7 @@ const Cuenta=(()=>{
     if(!usuario||ocupado||panelAbierto||pospuesto||pendienteConflicto||!navigator.onLine||Date.now()<reintentarEn||Date.now()-ultimoIntento<8000)return;
     const actual=partidaLocal();
     if(!tienePerfil(actual)||huella(actual)===firma){
-      if(!esPC()||document.hidden||!enInicio()||Date.now()-ultimoIntento<20000)return;
+      if(document.hidden||!enInicio()||Date.now()-ultimoIntento<20000)return;
     }
     await revisar();
   }
@@ -303,7 +303,7 @@ const Cuenta=(()=>{
         temporizadorActivo=true;
         setInterval(tic,2500);
         window.addEventListener("online",tic);
-        window.addEventListener("focus",()=>{if(esPC())void tic();});
+        window.addEventListener("focus",()=>{void tic();});
         document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")tic();});
       }
     })().finally(()=>{inicioPendiente=null;});
