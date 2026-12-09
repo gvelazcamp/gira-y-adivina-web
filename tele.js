@@ -93,6 +93,7 @@
     {id:"penales",nombre:"Penales",icono:"assets/penales-tv/logo.svg",desc:"Elegí dónde patear y dónde atajar",ok:true},
     {id:"reloj",nombre:"Reloj Mental",icono:"assets/reloj-tv/logo.svg",desc:"Contá 10 segundos a ciegas y apretá",ok:true},
     {id:"barril",nombre:"Atrapá el Barril",icono:"assets/barril-tv/logo.svg",desc:"Agarralo antes de que toque el piso",ok:true},
+    {id:"huevo",nombre:"¡Agarrame un huevo!",icono:"logo-agarrame-un-huevo-v2.png",desc:"Explorá la granja 3D con tu celular como mando",ok:true},
     {id:"truco",nombre:"Truco Uruguayo",icono:"assets/truco-tv/cartas/espada1.webp",desc:"Muestra, flor, envido y truco: 1 contra 1 o parejas",ok:true}
   ];
 
@@ -440,7 +441,7 @@
     const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
-    const soloVale=id=>id==="reloj"||id==="barril";
+    const soloVale=id=>id==="reloj"||id==="barril"||id==="huevo";
     const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
@@ -576,7 +577,7 @@
       /* La Ruleta es el juego principal (Sala TV): la tele la abre y, cuando tiene el código, se lo pasa a los
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
       if(id==="ruleta"){T.fase="ruleta";T.juego="ruleta";pintar();difundir();setTimeout(()=>{location.href="index.html?tvhost=1&jug="+T.jug.length+"&avisar="+cod+(P.get("telered")==="local"?"&telered=local":"");},400);return;}
-      T.fase="juego";T.juego=id;T.g=(id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      T.fase="juego";T.juego=id;T.g=(id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -2197,6 +2198,36 @@
     return{accion,tic,pintar,cel,fin(){muerto=true;}};
   }
 
+  function juegoHuevoTV(T,actualizar){
+    let frame=null,phase="loading",dead=false,last=0,owner=null,seqs={};
+    const send=(a,extra={})=>{if(frame?.contentWindow)frame.contentWindow.postMessage({t:"gya-egg-tv",a,...extra},location.origin)};
+    function message(ev){if(dead||!frame||ev.source!==frame.contentWindow||ev.origin!==location.origin||ev.data?.t!=="gya-egg-tv")return;const m=ev.data;if(m.a==="exit"){T.volverMenu();return}if(m.a==="state"&&["menu","intro","play","shop","map"].includes(m.phase)&&phase!==m.phase){phase=m.phase;actualizar()}}
+    window.addEventListener("message",message);
+    function pintar(root){if(frame&&root.contains(frame))return;owner=T.mando;const name=nombreDe(T,owner);root.innerHTML='<iframe title="Agarrame un huevo en TV" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#152b1c"></iframe>';frame=root.querySelector("iframe");frame.src="agarrame-un-huevo.html?eggTV=1&v=1.8&perfil="+encodeURIComponent(name)}
+    function accion(m){if(dead||m.pid!==T.mando)return;const s=Number(m.s)||0;if(s&&s<=(seqs[m.pid]||0))return;if(s)seqs[m.pid]=s;if(m.a==="egg_hold"){last=Date.now();send("hold",{keys:Array.isArray(m.keys)?m.keys.slice(0,8):[]})}else if(m.a==="egg_cmd"){send("cmd",{cmd:String(m.cmd||"")})}}
+    function tic(){if(last&&Date.now()-last>650){last=0;send("hold",{keys:[]})}}
+    function cel(){return{pantalla:"huevo",phase}}
+    function fin(){dead=true;send("stop");try{frame?.contentWindow?.dispatchEvent(new Event("pagehide"))}catch(e){}window.removeEventListener("message",message)}
+    return{pintar,accion,tic,cel,fin};
+  }
+  function crearHuevoCel(root,send){
+    let held=new Map(),timer=null,mode="",active=false,cleanup=[];
+    const hold=()=>send("egg_hold",{keys:[...new Set(held.values())]});
+    function stop(){held.clear();if(timer){clearInterval(timer);timer=null}if(active)hold();active=false;cleanup.forEach(f=>f());cleanup=[]}
+    function paint(c,cab,mando,tomar){const key=c.phase+":"+mando;if(key===mode)return;stop();mode=key;
+      if(!mando){root.innerHTML=cab+'<div class="tl-cel-caja"><h2>🐔 Agarrame un huevo</h2><p>Mirá la televisión.</p><button class="tl-boton" data-tomar>Tomar el control</button></div>';root.querySelector("[data-tomar]").onclick=tomar;return}
+      active=true;const button=(k,label)=>'<button type="button" class="tl-boton" data-hold="'+k+'" style="touch-action:none;min-height:56px;margin:0">'+label+'</button>';
+      const cmd=(k,label)=>'<button type="button" class="tl-boton" data-egg="'+k+'" style="margin:0;min-height:42px">'+label+'</button>';
+      const pad=(a,b,c,d)=>'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px"><span></span>'+a+'<span></span>'+b+'<span></span>'+c+'<span></span>'+d+'<span></span></div>';
+      let body=c.phase==="play"?'<p style="margin:4px">Caminá y mirá la tele</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div>🚶 Caminar'+pad(button("KeyW","↑"),button("KeyA","←"),button("KeyD","→"),button("KeyS","↓"))+'</div><div>👀 Mirar'+pad(button("lookU","↑"),button("lookL","←"),button("lookR","→"),button("lookD","↓"))+'</div></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px">'+cmd("ok","🥚 Agarrar / usar")+cmd("deposit","📦 Depositar")+cmd("throw","Tirar huevo")+cmd("map","🗺 Mapa")+cmd("zoomIn","＋ Acercar")+cmd("zoomOut","− Alejar")+cmd("tool","Más herramientas")+cmd("back","⏸ Pausa")+'</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:8px 0">'+[1,2,3,4,5].map(n=>cmd("tool"+n,String(n))).join("")+'</div>':c.phase==="loading"?'<p>Abriendo la granja en la tele…</p>':'<p>Seleccioná las opciones que aparecen en la televisión.</p><div style="display:grid;gap:7px">'+(c.phase==="menu"?cmd("start","Continuar / empezar")+cmd("new","Nueva partida"):"")+cmd("prev","↑ Anterior")+cmd("next","↓ Siguiente")+cmd("ok","✓ Aceptar")+cmd("back","↩ Atrás")+'</div>';
+      root.innerHTML=cab+'<div class="tl-cel-caja" style="padding:10px"><h2 style="margin:4px">🐔 Agarrame un huevo</h2>'+body+'<button class="tl-boton tl-chico" data-egg="exit">⟵ Menú de juegos</button></div>';
+      root.querySelectorAll("[data-egg]").forEach(b=>b.onclick=()=>{if(b.dataset.egg==="exit")send("menu");else send("egg_cmd",{cmd:b.dataset.egg})});
+      root.querySelectorAll("[data-hold]").forEach(b=>{b.onpointerdown=ev=>{ev.preventDefault();try{b.setPointerCapture(ev.pointerId)}catch(e){}held.set(ev.pointerId,b.dataset.hold);hold();if(!timer)timer=setInterval(hold,180)};const release=ev=>{if(!held.delete(ev.pointerId))return;hold();if(!held.size){clearInterval(timer);timer=null}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=release});
+      const clear=()=>{held.clear();clearInterval(timer);timer=null;hold()};window.addEventListener("blur",clear);document.addEventListener("visibilitychange",clear);cleanup.push(()=>window.removeEventListener("blur",clear),()=>document.removeEventListener("visibilitychange",clear));
+    }
+    return{pintar:paint,parar:stop};
+  }
+
   /* ---------- Puzzle: el motor original dibuja en la tele; teléfonos = controles ---------- */
   function juegoPuzzle(T,actualizar){
     const nombres={dibujo:"Dibujos",aventura:"Aventuras",heroe:"Héroes",ciudad:"Ciudades",gigante:"Gigantes"};
@@ -3653,7 +3684,7 @@
     versionTele.mostrar=()=>sinTilde(String(nombre||"").trim())==="GONZALO";
     let ultimo=null,conectado=false,visto=0,hola=null,pantallaPintada="",holaN=0;
     let tfRonda=0,tfCategoria=0,tfRespuestas=[],tfInicioReloj=0,tfSegundos=0,tfEnvio=0,tfCompleto=null;
-    let pzUltimo={x:.5,y:.5},numeroVozCel=null,tiroCel=null,sapoCel=null,penCel=null,btCel=null,trCel=null;
+    let pzUltimo={x:.5,y:.5},numeroVozCel=null,tiroCel=null,sapoCel=null,penCel=null,btCel=null,trCel=null,huevoCel=null;
     const mandar=m=>{if(red)red.mandar(m);};
     function pedirNombre(){
       raiz.innerHTML=`<div class="tl-cel-caja"><h2>📺 Sala de la tele</h2><p>Código <b>${codCel}</b></p><label>Tu nombre<input id="tlNombre" maxlength="14" value="${esc(nombre)}" placeholder="¿Cómo te llamás?"></label><button type="button" class="tl-boton tl-oro" id="tlEntrar">Entrar</button></div>`;
@@ -4219,6 +4250,8 @@
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa")pantallaPintada=clave;
       const cab=`<div class="tl-cel-cab">📺 Sala ${esc(m.cod)} · ${esc(nombre)}${soyMando?" · 🎮":""}<button type="button" class="tl-cel-salir" onclick="window.gyaTeleSalir&&window.gyaTeleSalir()">🚪 Salir</button></div>`;
       if(c.pantalla!=="numero-voz")numeroVozCel?.parar();
+      if(c.pantalla!=="huevo"&&huevoCel){huevoCel.parar();huevoCel=null;}
+      if(c.pantalla==="huevo"){huevoCel=huevoCel||crearHuevoCel(raiz,(a,extra={})=>mandar({t:"accion",a,...extra}));huevoCel.pintar(c,cab,soyMando,()=>mandar({t:"tomar"}));return;}
       if(c.pantalla!=="tiro"&&tiroCel){tiroCel.parar();tiroCel=null;}
       if(c.pantalla!=="sapo"&&sapoCel){sapoCel.parar();sapoCel=null;}
       if(c.pantalla!=="penales"&&penCel){penCel.parar();penCel=null;}
