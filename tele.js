@@ -2203,7 +2203,7 @@
     const send=(a,extra={})=>{if(frame?.contentWindow)frame.contentWindow.postMessage({t:"gya-egg-tv",a,...extra},location.origin)};
     function message(ev){if(dead||!frame||ev.source!==frame.contentWindow||ev.origin!==location.origin||ev.data?.t!=="gya-egg-tv")return;const m=ev.data;if(m.a==="exit"){T.volverMenu();return}if(m.a==="state"&&["menu","intro","play","shop","map"].includes(m.phase)&&phase!==m.phase){phase=m.phase;actualizar()}}
     window.addEventListener("message",message);
-    function pintar(root){if(frame&&root.contains(frame))return;owner=T.mando;const name=nombreDe(T,owner);root.innerHTML='<iframe title="Agarrame un huevo en TV" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#152b1c"></iframe>';frame=root.querySelector("iframe");frame.src="agarrame-un-huevo.html?eggTV=1&v=1.9&perfil="+encodeURIComponent(name)}
+    function pintar(root){if(frame&&root.contains(frame))return;owner=T.mando;const name=nombreDe(T,owner);root.innerHTML='<iframe title="Agarrame un huevo en TV" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#152b1c"></iframe>';frame=root.querySelector("iframe");frame.src="agarrame-un-huevo.html?eggTV=1&v=1.10&perfil="+encodeURIComponent(name)}
     function accion(m){if(dead||m.pid!==T.mando)return;const s=Number(m.s)||0;if(s&&s<=(seqs[m.pid]||0))return;if(s)seqs[m.pid]=s;if(m.a==="egg_hold"){last=Date.now();send("hold",{keys:Array.isArray(m.keys)?m.keys.slice(0,8):[]})}else if(m.a==="egg_cmd"){send("cmd",{cmd:String(m.cmd||"")})}}
     function tic(){if(last&&Date.now()-last>650){last=0;send("hold",{keys:[]})}}
     function cel(){return{pantalla:"huevo",phase}}
