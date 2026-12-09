@@ -66,8 +66,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="09/12/2026 · Ajustes: Novedades (sw v1111)">
-<meta name="gya-web-change" content="Novedades para todos en Más opciones, con contador de noticias sin leer.">
+<meta name="gya-web-release" content="09/12/2026 · Novedades: panel privado (sw v1112)">
+<meta name="gya-web-change" content="Panel privado de publicación de novedades, contador y acceso directo a los juegos.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -1022,6 +1022,13 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 #capaNovedades .news-card h3{color:#ffd76e;font-size:1rem;margin:0 0 6px}
 #capaNovedades .news-card p{font-size:.9rem;line-height:1.45;margin:7px 0 10px}
 #capaNovedades .news-date{font-size:.73rem;color:#c6b8d8}
+#capaNovedades .news-admin{padding:12px;border:1px solid #e9b63b77;border-radius:14px;background:#ffffff08;margin:12px 0;text-align:left}
+#capaNovedades .news-admin label{display:block;font-size:.8rem;font-weight:700;margin:9px 0 4px}
+#capaNovedades .news-admin input,#capaNovedades .news-admin textarea,#capaNovedades .news-admin select{display:block;width:100%;box-sizing:border-box;background:#160d27;color:white;border:1px solid #ffffff38;border-radius:9px;padding:9px;font:inherit;font-size:16px;text-align:left;text-transform:none}
+#capaNovedades .news-admin textarea{resize:vertical;min-height:90px}
+#capaNovedades .news-action{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#capaNovedades .news-play{padding:9px 13px;border-radius:9px;font-size:.86rem;font-weight:800}
+#capaNovedades [hidden]{display:none!important}
 #capaNovedades .news-read{padding:7px 12px;border-radius:9px;font-size:.78rem}
 #btnMusica,#bMasOpciones,#btnTeleCast{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
  display:inline-grid;place-items:center;padding:0;flex:0 0 auto;color:var(--crema)}
@@ -2392,6 +2399,18 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <h2 id="newsTitle">🔔 Novedades</h2>
   <p class="sub" id="newsSubtitle" style="margin:6px 0 12px">Enterate de los nuevos juegos y funcionalidades.</p>
   <p class="sub" id="newsStatus" role="status"></p>
+  <div id="newsAdmin" class="news-admin" hidden>
+    <button class="ok" id="newsCompose" type="button" style="width:100%;padding:11px;border-radius:10px">✍️ Publicar novedad</button>
+    <form id="newsForm" hidden>
+      <label for="newsInputTitle">Título</label><input id="newsInputTitle" required maxlength="150" placeholder="¡Nuevo desafío!">
+      <label for="newsInputBody">Mensaje para todos los jugadores</label><textarea id="newsInputBody" required rows="4" maxlength="10000" placeholder="Contales la novedad..."></textarea>
+      <label for="newsInputTarget">Destino del botón</label><select id="newsInputTarget"><option value="">Sin botón</option></select>
+      <details style="margin-top:10px"><summary>Versión en inglés (opcional)</summary><label for="newsInputTitleEn">Título en inglés</label><input id="newsInputTitleEn" maxlength="150"><label for="newsInputBodyEn">Mensaje en inglés</label><textarea id="newsInputBodyEn" rows="3" maxlength="10000"></textarea></details>
+      <button class="ok" type="submit" id="newsPublish" style="width:100%;padding:11px;border-radius:10px;margin-top:10px">📢 Publicar para todos</button>
+      <button class="no" id="newsCancel" type="button" style="width:100%;padding:8px;border-radius:10px;margin-top:6px">Cancelar</button>
+    </form>
+    <p id="newsAdminStatus" role="status" style="font-size:.82rem;overflow-wrap:anywhere"></p>
+  </div>
   <div id="newsList" style="text-align:left"></div>
   <button class="no" id="newsReadAll" type="button" style="width:100%;padding:11px;border-radius:12px;margin-top:8px">Marcar todas como leídas</button>
   <button class="no" id="newsClose" type="button" style="width:100%;padding:12px;border-radius:12px;margin-top:8px">Volver</button>
@@ -13280,7 +13299,7 @@ el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("v
 })();
 </script>
 <script src="liga-competitiva.js?v=etapas1075"></script>
-<script src="novedades.js?v=1"></script>
+<script src="novedades.js?v=2"></script>
 <script>window.GyaCargaExtensiones.iniciar();</script>
 </body>
 </html>
