@@ -1695,14 +1695,56 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   </div>
 </div>
 
+<style>
+#capaComunidadSocial .cm-box{width:min(94vw,520px);max-height:90dvh;overflow:auto;padding:16px;text-align:left;box-sizing:border-box}
+#capaComunidadSocial .cm-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:8px}
+#capaComunidadSocial .cm-head h2{margin:0;font-size:1.25rem}
+#capaComunidadSocial .cm-card{border:1px solid #ffffff22;border-radius:15px;background:#ffffff09;padding:12px;margin:10px 0}
+#capaComunidadSocial .cm-actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+#capaComunidadSocial .cm-actions button{flex:1;min-height:40px;padding:8px;border-radius:10px}
+#capaComunidadSocial .cm-line{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff15}
+#capaComunidadSocial .cm-line>div{min-width:0;flex:1;overflow-wrap:anywhere}
+#capaComunidadSocial .cm-line button,#capaComunidadSocial .cm-report{font-size:.73rem;padding:6px 8px;border-radius:9px}
+#capaComunidadSocial .cm-list{max-height:210px;overflow:auto}
+#capaComunidadSocial .cm-chat{height:clamp(100px,25dvh,240px);overflow:auto;background:#100a1d;border:1px solid #ffffff20;border-radius:12px;padding:9px;overscroll-behavior:contain}
+#capaComunidadSocial .cm-message{margin:0 0 10px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.9rem;line-height:1.4}
+#capaComunidadSocial .cm-message b{color:#ffd76e;display:block;font-size:.78rem}
+#capaComunidadSocial .cm-message .cm-report{margin-left:5px;background:transparent;color:#bcaed4}
+#capaComunidadSocial input[type=text]{width:100%;min-width:0;box-sizing:border-box;background:#160d27;color:white;border:1px solid #ffffff33;border-radius:10px;padding:10px;font:inherit;font-size:16px}
+#capaComunidadSocial input[type=checkbox]{width:21px;height:21px;accent-color:#e81a85;flex-shrink:0}
+#capaComunidadSocial [hidden]{display:none!important}
+#capaComunidadSocial .cm-muted{font-size:.78rem;color:#c9b8df;line-height:1.4}
+</style>
 <div class="capa" id="capaComunidadSocial">
-  <div class="caja" style="max-width:420px;padding:18px;text-align:center">
-    <img src="icono-192.png" alt="Girá y Adiviná" style="width:84px;height:84px;border-radius:20px;margin:0 auto 10px">
-    <h2 id="comunidadTitulo">🌎 Comunidad</h2>
-    <p class="sub" id="comunidadTexto">¡Somos una comunidad que juega en rioplatense! Enterate de las novedades, descubrí nuevos juegos e invitá a tus amigos.</p>
-    <a id="comunidadInstagram" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener noreferrer" class="btn-grande" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin:14px 0 10px">📸 Instagram</a>
-    <button type="button" class="no" id="comunidadInvitar" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:10px">💬 Invitar amigos</button>
-    <button type="button" class="no" id="comunidadVolver" style="width:100%;border-radius:12px;padding:13px;font-weight:700">Volver</button>
+  <div class="caja cm-box">
+    <div class="cm-head"><h2 id="comunidadTitulo">🌎 Comunidad</h2><button type="button" class="no" id="comunidadVolver" aria-label="Cerrar">✕</button></div>
+    <p id="cmStatus" class="cm-muted" role="status"></p>
+    <div id="cmLogin" hidden class="cm-card"><p id="cmLoginText">Iniciá sesión con Google para participar y proteger tu identidad.</p><button type="button" class="btn-grande" id="cmGoogle">Entrar con Google</button></div>
+    <div id="cmConsent" hidden class="cm-card">
+      <h3 id="cmConsentTitle">¿Aceptás participar en Comunidad?</h3>
+      <p id="cmConsentInfo" class="cm-muted">Otros participantes podrán ver tu apodo y si estás conectado, invitarte a jugar y leer tus mensajes en el chat general. Tu avance y tus estadísticas privadas no se muestran. Podés retirarte, bloquear o denunciar en cualquier momento.</p>
+      <p id="cmRules" class="cm-muted">Respetá a los demás. No compartas datos personales, teléfonos, enlaces, insultos ni contenido inapropiado.</p>
+      <label style="display:flex;align-items:flex-start;gap:9px;margin:14px 0"><input type="checkbox" id="cmCheck"><span id="cmCheckText">Acepto aparecer en Comunidad, recibir invitaciones y participar en el chat. Acepto las reglas.</span></label>
+      <div class="cm-actions"><button type="button" class="ok" id="cmAccept" disabled>Aceptar</button><button type="button" class="no" id="cmDecline">No, gracias</button></div>
+    </div>
+    <div id="cmContent" hidden>
+      <div class="cm-actions"><button type="button" class="ok" id="cmPlayersTab">👥 Jugadores</button><button type="button" class="no" id="cmChatTab">💬 Chat general</button><button type="button" class="no" id="cmPrivacy">⚙ Privacidad</button></div>
+      <div id="cmPlayers" class="cm-card">
+        <p id="cmPlayersInfo" class="cm-muted">Solo aparecen jugadores que aceptaron participar.</p>
+        <input type="text" id="cmSearch" maxlength="40" placeholder="Buscar jugador" aria-label="Buscar jugador" autocomplete="off">
+        <div id="cmPlayerList" class="cm-list" style="margin-top:7px"></div>
+      </div>
+      <div id="cmChat" class="cm-card" hidden>
+        <p id="cmChatInfo" class="cm-muted">Chat general de Comunidad. Los participantes pueden leer tus mensajes. No compartas datos personales.</p>
+        <div id="cmChatList" class="cm-chat" role="log" aria-live="off"></div>
+        <form id="cmForm" style="display:flex;gap:7px;margin-top:9px"><input type="text" id="cmInput" maxlength="200" autocomplete="off" placeholder="Escribí un mensaje" aria-label="Mensaje"><button type="submit" class="ok" id="cmSend">Enviar</button></form>
+      </div>
+      <div id="cmPrivacyPanel" class="cm-card" hidden>
+        <h3 id="cmBlockedTitle">Jugadores bloqueados</h3><div id="cmBlockedList"></div>
+        <button type="button" class="no" id="cmLeave" style="width:100%;padding:12px;margin-top:12px;border-radius:10px">Retirar consentimiento y salir</button>
+      </div>
+    </div>
+    <a id="comunidadInstagram" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;color:#cbb4eb;font-size:.8rem;margin-top:12px">📸 Instagram</a>
   </div>
 </div>
 
@@ -5863,15 +5905,37 @@ $("usrRefrescar").onclick=async()=>{const b=$("usrRefrescar");if(b.disabled)retu
   finally{b.textContent="🔄";b.title="Actualizar";b.disabled=false;}
 };
 $("socialContinuar").onclick=()=>{if(!esGonzalo())return;$("capaSocial").classList.remove("ver");usrAbrir();};
-$("socialComunidad").onclick=()=>{
-  $("comunidadTitulo").textContent=gyaT("🌎 Comunidad","🌎 Community");
-  $("comunidadTexto").textContent=gyaT("¡Somos una comunidad que juega en rioplatense! Enterate de las novedades, descubrí nuevos juegos e invitá a tus amigos.","Join our gaming community! Discover new games, get the latest news and invite your friends.");
-  $("comunidadInvitar").textContent=gyaT("💬 Invitar amigos","💬 Invite friends");
-  $("comunidadVolver").textContent=gyaT("Volver","Back");
-  $("capaSocial").classList.remove("ver");$("capaComunidadSocial").classList.add("ver");
-};
-$("comunidadVolver").onclick=()=>{$("capaComunidadSocial").classList.remove("ver");$("capaSocial").classList.add("ver");};
-$("comunidadInvitar").onclick=()=>{$("capaComunidadSocial").classList.remove("ver");amigosAbrir();};
+/* Comunidad: consentimiento y datos aislados de Social administrativo. */
+(()=>{
+  const el=id=>document.getElementById(id),tr=(es,en)=>gyaT(es,en);
+  let active=false,accepted=false,seq=0,poll=0,loading=false,busy=false,tab="players",data={members:[],messages:[],blocked:[]},renderKey="";
+  const status=t=>el("cmStatus").textContent=t||"";
+  const show=(login,consent,content)=>{el("cmLogin").hidden=!login;el("cmConsent").hidden=!consent;el("cmContent").hidden=!content;};
+  const sb=()=>{const x=obtenerSupa();if(!x)throw Error(tr("Sin conexión.","No connection."));return x;};
+  async function api(op,p={}){const r=await sb().rpc("gya_community",{op,p});if(r.error)throw Error(r.error.message);return r.data;}
+  function stop(){active=false;accepted=false;seq++;clearInterval(poll);poll=0;loading=false;busy=false;data={members:[],messages:[],blocked:[]};renderKey="";el("cmInput").value="";el("cmSearch").value="";el("cmChatList").replaceChildren();el("cmPlayerList").replaceChildren();el("cmBlockedList").replaceChildren();el("capaComunidadSocial").classList.remove("ver");}
+  function close(back=true){stop();if(back)el("capaSocial").classList.add("ver");}
+  function translations(){const pairs={comunidadTitulo:["🌎 Comunidad","🌎 Community"],cmLoginText:["Iniciá sesión con Google para participar y proteger tu identidad.","Sign in with Google to join and protect your identity."],cmGoogle:["Entrar con Google","Sign in with Google"],cmConsentTitle:["¿Aceptás participar en Comunidad?","Do you agree to join the community?"],cmConsentInfo:["Otros participantes podrán ver tu apodo y si estás conectado, invitarte a jugar y leer tus mensajes en el chat general. Tu avance y tus estadísticas privadas no se muestran. Podés retirarte, bloquear o denunciar en cualquier momento.","Other members can see your nickname and online status, invite you to play, and read your public chat messages. Your progress and private statistics are not shown. You can leave, block or report at any time."],cmRules:["Respetá a los demás. No compartas datos personales, teléfonos, enlaces, insultos ni contenido inapropiado.","Respect others. Do not share personal information, phone numbers, links, insults or inappropriate content."],cmCheckText:["Acepto aparecer en Comunidad, recibir invitaciones y participar en el chat. Acepto las reglas.","I agree to appear in the community, receive invitations, join the chat and follow the rules."],cmAccept:["Aceptar","Accept"],cmDecline:["No, gracias","No, thanks"],cmPlayersTab:["👥 Jugadores","👥 Players"],cmChatTab:["💬 Chat general","💬 General chat"],cmPrivacy:["⚙ Privacidad","⚙ Privacy"],cmPlayersInfo:["Solo aparecen jugadores que aceptaron participar.","Only players who opted in are listed."],cmChatInfo:["Chat general de Comunidad. Los participantes pueden leer tus mensajes. No compartas datos personales.","General community chat. Members can read your messages. Do not share personal information."],cmSend:["Enviar","Send"],cmBlockedTitle:["Jugadores bloqueados","Blocked players"],cmLeave:["Retirar consentimiento y salir","Withdraw consent and leave"]};for(const [id,p] of Object.entries(pairs))el(id).textContent=tr(...p);el("cmInput").placeholder=tr("Escribí un mensaje","Write a message");el("cmSearch").placeholder=tr("Buscar jugador","Find a player");}
+  function selectTab(t){tab=t;for(const [key,id] of [["players","cmPlayers"],["chat","cmChat"],["privacy","cmPrivacyPanel"]])el(id).hidden=t!==key;for(const [key,id] of [["players","cmPlayersTab"],["chat","cmChatTab"],["privacy","cmPrivacy"]])el(id).className=t===key?"ok":"no";if(t==="chat")el("cmChatList").scrollTop=el("cmChatList").scrollHeight;}
+  function button(label,fn){const b=document.createElement("button");b.type="button";b.className="no";b.textContent=label;b.onclick=fn;return b;}
+  function line(name,extra){const r=document.createElement("div");r.className="cm-line";const d=document.createElement("div"),b=document.createElement("b");b.textContent=name;d.append(b);if(extra){const small=document.createElement("div");small.className="cm-muted";small.textContent=extra;d.append(small);}r.append(d);return r;}
+  async function action(fn){if(busy||!active)return;busy=true;const n=seq;try{await fn(n);}catch(e){if(n===seq&&active)status(e.message||tr("No se pudo completar.","Could not complete."));}finally{if(n===seq)busy=false;}}
+  function renderPlayers(){const q=el("cmSearch").value.trim().toLowerCase(),list=el("cmPlayerList");list.replaceChildren();for(const m of data.members||[]){if(q&&!m.alias.toLowerCase().includes(q))continue;const row=line(m.alias,m.online?tr("🟢 Conectado","🟢 Online"):tr("⚪ Desconectado","⚪ Offline"));const invite=button(tr("Invitar","Invite"),()=>action(async n=>{const r=await api("invite",{uid:m.uid});if(n!==seq||!active)return;close(false);invElegirJuego(r.alias);}));invite.disabled=!m.online;row.append(invite,button(tr("Bloquear","Block"),()=>{if(confirm(tr("¿Bloquear a este jugador?","Block this player?")))action(async n=>{await api("block",{uid:m.uid});if(n===seq)await refresh(true);});}));list.append(row);}if(!list.children.length)list.textContent=tr("Todavía no hay otros participantes para mostrar.","No other members to show yet.");}
+  function render(){if(!active||!accepted)return;renderPlayers();const list=el("cmChatList"),key=JSON.stringify(data.messages||[]);if(key!==renderKey){const near=list.scrollHeight-list.scrollTop-list.clientHeight<55;renderKey=key;list.replaceChildren();for(const m of data.messages||[]){const d=document.createElement("div");d.className="cm-message";const name=document.createElement("b");name.textContent=m.alias+(m.sender===data.me?tr(" (vos)"," (you)"):"");d.append(name,document.createTextNode(m.body));if(m.sender!==data.me){const b=button(tr("Denunciar","Report"),()=>{if(confirm(tr("¿Denunciar este mensaje? Se ocultará para vos.","Report this message? It will be hidden for you.")))action(async n=>{await api("report",{id:m.id});if(n===seq){await refresh(true);status(tr("Denuncia registrada para revisión.","Report saved for review."));}});});b.className="cm-report";d.append(b);}list.append(d);}if(!list.children.length)list.textContent=tr("¡Saludá a la comunidad!","Say hello to the community!");if(near||tab!=="chat")list.scrollTop=list.scrollHeight;}
+    const bl=el("cmBlockedList");bl.replaceChildren();for(const m of data.blocked||[]){const row=line(m.alias);row.append(button(tr("Desbloquear","Unblock"),()=>action(async n=>{await api("unblock",{uid:m.uid});if(n===seq)await refresh(true);})));bl.append(row);}if(!bl.children.length)bl.textContent=tr("No tenés jugadores bloqueados.","No blocked players.");}
+  async function refresh(force=false){if(!active||!accepted||loading||(!force&&document.hidden))return;const n=seq;loading=true;try{const r=await api("state");if(n!==seq||!active)return;data=r||{};render();status("");}catch(e){if(n===seq&&active){if(/consentimiento/i.test(e.message)){accepted=false;clearInterval(poll);show(false,true,false);el("cmCheck").checked=false;el("cmAccept").disabled=true;}status(e.message||tr("No se pudo actualizar.","Could not refresh."));}}finally{if(n===seq)loading=false;}}
+  async function enter(n){if(n!==seq||!active)return;accepted=true;show(false,false,true);selectTab("players");await refresh(true);if(n===seq&&active&&accepted){clearInterval(poll);poll=setInterval(()=>refresh(),5000);}}
+  async function open(){stop();active=true;const n=seq;el("capaSocial").classList.remove("ver");el("capaComunidadSocial").classList.add("ver");translations();show(false,false,false);status(tr("Conectando…","Connecting…"));el("cmCheck").checked=false;el("cmAccept").disabled=true;try{const r=await sb().auth.getSession();if(r.error)throw r.error;if(n!==seq||!active)return;if(!r.data?.session?.user){show(true,false,false);status("");return;}const a=await api("access");if(n!==seq||!active)return;if(a?.accepted)await enter(n);else{show(false,true,false);status("");}}catch(e){if(n===seq&&active){status(e.message||tr("No se pudo conectar.","Could not connect."));show(true,false,false);}}}
+  el("socialComunidad").onclick=open;el("comunidadVolver").onclick=()=>close();
+  el("cmGoogle").onclick=()=>action(async()=>{const r=await sb().auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(r.error)throw r.error;});
+  el("cmCheck").onchange=()=>el("cmAccept").disabled=!el("cmCheck").checked;
+  el("cmAccept").onclick=()=>{if(!el("cmCheck").checked)return;action(async n=>{await api("consent",{accepted:true});await enter(n);});};
+  el("cmDecline").onclick=()=>close();
+  el("cmLeave").onclick=()=>{if(confirm(tr("¿Salir de Comunidad y dejar de aparecer?","Leave the community and stop appearing?")))action(async n=>{await api("consent",{accepted:false});if(n===seq)close();});};
+  el("cmPlayersTab").onclick=()=>selectTab("players");el("cmChatTab").onclick=()=>selectTab("chat");el("cmPrivacy").onclick=()=>selectTab("privacy");el("cmSearch").oninput=renderPlayers;
+  el("cmForm").onsubmit=e=>{e.preventDefault();const v=el("cmInput").value.trim();if(!v||!accepted)return;action(async n=>{await api("send",{body:v});if(n!==seq)return;el("cmInput").value="";await refresh(true);el("cmChatList").scrollTop=el("cmChatList").scrollHeight;});};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&active&&accepted)refresh(true);});
+})();
 /* Mis amigos (Gonzalo, 09/11): cada jugador tiene su propia lista, tipo Plato. Se hacen amigos por el link de WhatsApp
    (?amigo=<nombre>): el que entra por ese link y tiene (o crea) su perfil queda de amigo de los dos sin otra aceptación
    (tocar el link ya es aceptar). Cada amistad es una fila en gya_ranking grupo "amigos" (apodo = los dos nombres
