@@ -1683,14 +1683,26 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <!-- Sin deslizar (08/11/2026, Gonzalo): la imagen se achica para que entren el texto y los dos botones. -->
     <!-- Imagen nueva (09/11/2026); tocar el logo de Instagram abre @girayadivina. -->
     <div style="position:relative;width:fit-content;max-width:100%;margin:0 auto 12px">
-    <img src="assets/social/promo-redes-v2.webp" alt="Girá y Adiviná Rioplatense en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 355px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" loading="lazy">
+    <img src="assets/social/promo-redes-v2.webp" alt="Girá y Adiviná Rioplatense en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 410px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" loading="lazy">
       <a id="socialIg" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener" aria-label="Instagram de Girá y Adiviná" style="position:absolute;left:41%;top:79%;width:17.5%;height:10%;border-radius:22%"></a>
     </div>
     <p class="sub" id="socialCiudadInfo" style="margin:0 0 8px"></p>
     <button class="btn-grande" id="socialAmigos" style="margin-bottom:10px">Seguir ›</button>
-    <button class="btn-grande" id="socialContinuar" style="margin-bottom:10px">Ver el avance de los jugadores</button>
+    <button class="btn-grande" id="socialContinuar" style="display:none;margin-bottom:10px">Ver el avance de los jugadores</button>
+    <button class="no" id="socialComunidad" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:8px">🌎 Comunidad</button>
     <button class="no" id="socialContacto" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:8px">💬 Contactanos</button>
     <button class="no" id="socialCerrar" style="width:100%;border-radius:12px;padding:13px;font-weight:700">Volver</button>
+  </div>
+</div>
+
+<div class="capa" id="capaComunidadSocial">
+  <div class="caja" style="max-width:420px;padding:18px;text-align:center">
+    <img src="icono-192.png" alt="Girá y Adiviná" style="width:84px;height:84px;border-radius:20px;margin:0 auto 10px">
+    <h2 id="comunidadTitulo">🌎 Comunidad</h2>
+    <p class="sub" id="comunidadTexto">¡Somos una comunidad que juega en rioplatense! Enterate de las novedades, descubrí nuevos juegos e invitá a tus amigos.</p>
+    <a id="comunidadInstagram" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener noreferrer" class="btn-grande" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin:14px 0 10px">📸 Instagram</a>
+    <button type="button" class="no" id="comunidadInvitar" style="width:100%;border-radius:12px;padding:12px;font-weight:700;margin-bottom:10px">💬 Invitar amigos</button>
+    <button type="button" class="no" id="comunidadVolver" style="width:100%;border-radius:12px;padding:13px;font-weight:700">Volver</button>
   </div>
 </div>
 
@@ -5835,6 +5847,7 @@ $("bSocial").onclick=$("bSocialGrande").onclick=()=>{
   $("socialCiudadInfo").textContent="Tu avance: "+miAvanceMapa()+". Tocá «Seguir» para ver a tus amigos e invitarlos a jugar.";
   /* «Ver el avance de los jugadores» (la lista de TODOS los usuarios) es solo para Gonzalo (09/11): los demás ven el cartel y «Cerrar». */
   $("socialContinuar").style.display=esGonzalo()?"":"none";
+  $("socialComunidad").textContent=gyaT("🌎 Comunidad","🌎 Community");
   $("capaSocial").classList.add("ver");
 };
 $("bLogrosMini").onclick=lgAbrir;
@@ -5849,7 +5862,16 @@ $("usrRefrescar").onclick=async()=>{const b=$("usrRefrescar");if(b.disabled)retu
   catch(e){$("usrEstado").textContent="⚠️ No se pudo actualizar. Revisá tu conexión.";}
   finally{b.textContent="🔄";b.title="Actualizar";b.disabled=false;}
 };
-$("socialContinuar").onclick=()=>{$("capaSocial").classList.remove("ver");usrAbrir();};
+$("socialContinuar").onclick=()=>{if(!esGonzalo())return;$("capaSocial").classList.remove("ver");usrAbrir();};
+$("socialComunidad").onclick=()=>{
+  $("comunidadTitulo").textContent=gyaT("🌎 Comunidad","🌎 Community");
+  $("comunidadTexto").textContent=gyaT("¡Somos una comunidad que juega en rioplatense! Enterate de las novedades, descubrí nuevos juegos e invitá a tus amigos.","Join our gaming community! Discover new games, get the latest news and invite your friends.");
+  $("comunidadInvitar").textContent=gyaT("💬 Invitar amigos","💬 Invite friends");
+  $("comunidadVolver").textContent=gyaT("Volver","Back");
+  $("capaSocial").classList.remove("ver");$("capaComunidadSocial").classList.add("ver");
+};
+$("comunidadVolver").onclick=()=>{$("capaComunidadSocial").classList.remove("ver");$("capaSocial").classList.add("ver");};
+$("comunidadInvitar").onclick=()=>{$("capaComunidadSocial").classList.remove("ver");amigosAbrir();};
 /* Mis amigos (Gonzalo, 09/11): cada jugador tiene su propia lista, tipo Plato. Se hacen amigos por el link de WhatsApp
    (?amigo=<nombre>): el que entra por ese link y tiene (o crea) su perfil queda de amigo de los dos sin otra aceptación
    (tocar el link ya es aceptar). Cada amistad es una fila en gya_ranking grupo "amigos" (apodo = los dos nombres
