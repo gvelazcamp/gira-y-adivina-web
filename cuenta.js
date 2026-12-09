@@ -53,12 +53,25 @@ const Cuenta=(()=>{
         :`Tu progreso se guarda con ${usuario.email||"tu cuenta de Google"}. En otro dispositivo elegí esta misma cuenta.`,[
         {texto:"Seguir jugando",principal:true,accion:cerrar},
         ...(errorSync?[{texto:"Revisar sincronización",accion:()=>{cerrar();pospuesto=false;reintentarEn=0;revisar();}}]:[]),
+        {texto:"Solicitar revisión de mi perfil anterior",accion:solicitarRevisionPerfil},
         {texto:"Cerrar sesión en este dispositivo",accion:salir}
       ]);return;}
     mostrar("Vincular con Google","Entrá con tu cuenta de Google y tu partida queda guardada: la misma en el celular, en la app de Play Store y en la compu (girayadivina.com). Hacelo en cada aparato con la misma cuenta. Es opcional.",[
       {texto:"Continuar con Google",principal:true,accion:entrar},
       {texto:"Ahora no",accion:cerrar}
     ]);
+  }
+  async function solicitarRevisionPerfil(){
+    if(!usuario)return abrirDesdeAjustes();
+    const alias=String(partidaLocal()?.localStorage?.gya_nombre||"").trim().toLowerCase().replace(/\s+/g," ");
+    if(!alias||alias==="gonzalo"){mostrar("Revisión del perfil","No hay un perfil anterior para revisar.",[{texto:"Cerrar",principal:true,accion:cerrar}]);return;}
+    try{
+      const r=await cliente().from("gya_profile_claims").insert({user_id:usuario.id,alias});
+      if(r.error&&r.error.code!=="23505")throw r.error;
+      mostrar("Solicitud recibida","Tu partida local sigue intacta. El administrador debe verificar que el perfil antiguo te pertenece antes de habilitar su sincronización.",[{texto:"Cerrar",principal:true,accion:cerrar}]);
+    }catch(e){
+      mostrar("No se pudo solicitar la revisión","Solo se pueden revisar perfiles antiguos sin vincular. Si ya te pertenece, podés seguir jugando.",[{texto:"Cerrar",principal:true,accion:cerrar}]);
+    }
   }
   async function abrirDesdeAjustes(){
     document.getElementById("capaMas")?.classList.remove("ver");
@@ -112,7 +125,7 @@ const Cuenta=(()=>{
     }catch(e){mostrar("No se pudo conectar",String(e.message||"Probá de nuevo con internet."),[{texto:"Cerrar",principal:true,accion:cerrar}]);}
   }
   async function salir(){
-    try{await cliente().auth.signOut();usuario=null;revision=0;firma="";localStorage.removeItem(ID);localStorage.removeItem(REV);localStorage.removeItem(FIRMA);cerrar();pintar();}
+    try{await cliente().auth.signOut();usuario=null;revision=0;firma="";localStorage.removeItem(ID);localStorage.removeItem(REV);localStorage.removeItem(FIRMA);cerrar();pintar();try{window.actualizarAccesoPruebas?.();}catch(e){}}
     catch(e){mostrar("No se pudo cerrar sesión","Probá de nuevo con internet.",[{texto:"Cerrar",principal:true,accion:cerrar}]);}
   }
   async function leer(){
@@ -274,6 +287,6 @@ const Cuenta=(()=>{
     return inicioPendiente;
   }
   window.addEventListener("load",iniciar);
-  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
+  return{partidaLocal,huella,iniciar,disponible,revisar,abrirRecuperacion,tieneSesion:()=>!!usuario?.id,abrirDesdeAjustes,esAdministrador:()=>usuario?.id==="c2bb4da2-24be-4e27-bb50-7060b079bc8a"};
 })();
 window.GyaCuenta=Cuenta;
