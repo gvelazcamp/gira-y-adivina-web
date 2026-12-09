@@ -979,6 +979,36 @@
     if(r===undefined&&/\d/.test(n)){const nums=n.match(/\d+(?:[.,]\d+)*/g),plantilla=n.replace(/\d+(?:[.,]\d+)*/g,"#");
       let p=MAPA.get(plantilla);if(p===undefined){const m=plantilla.match(PREFIJO_RE);if(m){const resto=MAPA.get(plantilla.slice(m[0].length));if(resto!==undefined)p=m[0]+resto;}}
       if(p!==undefined){let i=0;r=p.replace(/#/g,()=>nums[i++]||"");}}
+    if(r===undefined&&eggPage){
+      const tr=x=>traducirTexto(x)??x;
+      const rules=[
+        [/^(.+) · ([\d.,]+) huevos · \$([\d.,]+)(?: · Guardado (.+))?$/,(_,zone,n,cash,time)=>tr(zone)+" · "+n+" eggs · $"+cash+(time?" · Saved "+time:"")],
+        [/^(.+) · ([\d.,]+) huevos originales visibles · ([\d.,]+) dorados · ([\d.,]+) gallinas libres · Faltan ([\d.,]+)$/,(_,zone,n,g,h,left)=>tr(zone)+" · "+n+" original eggs visible · "+g+" golden · "+h+" free hens · "+left+" left"],
+        [/^💰 \$([\d.,]+) · Equipo: (.+) · Ración: (.+)$/,(_,cash,tool,feed)=>"💰 $"+cash+" · Gear: "+tr(tool)+" · Feed: "+feed],
+        [/^Limpiadora (\d+) · (.+)$/,(_,n,name)=>"Washer "+n+" · "+tr(name)],
+        [/^(.+) · Nivel (\d+)\/(\d+)$/,(_,s,n,m)=>tr(s)+" · Level "+n+"/"+m],
+        [/^(.+) · Contratados (\d+)$/,(_,s,n)=>tr(s)+" · Hired "+n],
+        [/^((?:📍 |🔒 )?)(.+) · ([\d.,]+\/[\d.,]+)$/,(_,prefix,s,n)=>prefix+tr(s)+" · "+n],
+        [/^(.+) · (Empieza acá|Bloqueado)$/,(_,s,status)=>tr(s)+" · "+tr(status)],
+        [/^(\d+) · (.+)$/,(_,n,s)=>n+" · "+tr(s)],
+        [/^E \/ Clic · (.+)$/,(_,s)=>"E / Click · "+tr(s)],
+        [/^Agarrar (huevo[^·]*?)(?: · grupo de (\d+))?$/,(_,s,n)=>"Pick up "+tr(s.trim())+(n?" · group of "+n:"")],
+        [/^Apilar cajón en depósito (\d+) · (.+)$/,"Stack crate in storage $1 · $2"],
+        [/^Dejar gallina en corral (\d+) · (.+)$/,"Put hen in pen $1 · $2"],
+        [/^Recoger huevos de ayudantes · (.+)$/,"Collect helpers' eggs · $1"],
+        [/^(.+) equipada$/,(_,s)=>tr(s)+" equipped"],
+        [/^¡Bienvenido a (.+)!$/,(_,s)=>"Welcome to "+tr(s)+"!"],
+        [/^¡Cofre descubierto! \+\$(.+)$/,"Secret chest found! +$$1"],
+        [/^Cajón de (.+) · llevalo al depósito$/,"Crate of $1 · take it to storage"],
+        [/^¡Cajón apilado! (.+)$/,"Crate stacked! $1"],
+        [/^Despachaste (.+) huevos limpios$/,"You shipped $1 clean eggs"],
+        [/^([+][\d.,]+) huevos del corral$/,"$1 eggs from the pen"],
+        [/^([+][\d.,]+) huevos?$/,"$1 eggs"],
+        [/^No se pudo iniciar el juego: (.+)$/,"Couldn't start the game: $1"]
+      ];
+      for(const [re,rep] of rules)if(re.test(n)){r=n.replace(re,rep);break;}
+      if(r===undefined&&/^huevo .+:\s*\d/.test(n))r=n.split(" · ").map(s=>{const k=s.lastIndexOf(":");return k<0?s:tr(s.slice(0,k))+s.slice(k);}).join(" · ");
+    }
     if(r===undefined)for(const [re,rep] of PREFIJOS)if(re.test(n)){r=n.replace(re,rep);break;}
     if(r===undefined&&n.length>12){const trozos=n.split(/(?<=[.!?])\s+/);if(trozos.length>1){let alguno=false;const out=trozos.map(z=>{const m=z.match(/^[\s·—-]*/)[0],cuerpo=z.slice(m.length),x=cuerpo?traducirTexto(cuerpo):null;if(x!==null){alguno=true;return m+x.trim();}return z;});if(alguno)r=out.join(" ");}}
     return r===undefined||r===n?null:ini+r+fin;
