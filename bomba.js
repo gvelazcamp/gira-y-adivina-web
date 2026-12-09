@@ -14,10 +14,11 @@ const Bomba=(()=>{
   const previewCss=`<style>
   .bb .bb-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;width:min(100%,490px);height:min(43dvh,300px);min-height:112px;margin:0 auto;position:relative;flex:0 1 auto}
   .bb .bb-preview-person{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #ffffff20;border-radius:14px;background:#231538;transition:border-color .16s,box-shadow .16s}
+  .bb .bb-preview-person{container-type:size}.bb .bb-preview-sprite{width:min(100cqw,145.4545cqh);height:auto;max-width:none;max-height:100%;aspect-ratio:16/11}
   .bb .bb-preview-person:nth-child(3){grid-column:2;grid-row:2}.bb .bb-preview-person:nth-child(4){grid-column:1;grid-row:2}
   .bb .bb-preview-grid[data-count="2"]{grid-template-rows:minmax(0,1fr);height:min(29dvh,190px)}
   .bb .bb-preview-grid[data-count="3"] .bb-preview-person:nth-child(3){grid-column:1/-1;width:50%;justify-self:center}
-  .bb .bb-preview-sprite{width:100%;height:100%;max-width:240px;aspect-ratio:24/17;background-image:url("assets/bomba/personajes-prueba-v1.webp");background-size:500% 400%;background-repeat:no-repeat;position:relative;pointer-events:none}
+  .bb .bb-preview-sprite{width:100%;height:100%;max-width:240px;aspect-ratio:16/11;background-image:url("assets/bomba/personajes-prueba-v2.webp");background-size:500% 400%;background-repeat:no-repeat;position:relative;pointer-events:none}
   .bb .bb-preview-person.active{border-color:#ffe16b;box-shadow:0 0 13px #ffbe4270}
   .bb .bb-preview-person.lost{border-color:#ff5252;box-shadow:0 0 20px #ff525299;animation:bbPreviewShake .36s ease}
   .bb .bb-preview-person>small{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:8px;background:#170d23de;color:white;font-size:10px;font-weight:800;pointer-events:none}
@@ -62,11 +63,11 @@ const Bomba=(()=>{
       <p>${gyaT("Aparece una sílaba: decí una palabra que la tenga (al principio, al medio o al final), tocá <b>Pasar</b> y dale el celular al de al lado.","A syllable appears: say a word that contains it (at the start, middle or end), tap <b>Pass</b> and hand the phone to the next person.")}</p>
       <p class="qns-nota bb-nota">${img("chispa","bb-chispa")}<span>${gyaT("La bomba explota en un momento secreto. Pierde el que la tiene en la mano. ¡Subí el volumen!","The bomb explodes at a secret moment. Whoever holds it loses. Turn the volume up!")}</span></p>
       ${SR?`<button type="button" class="bb-voz" id="bbVoz"></button>`:""}
-      ${preview?`<label class="bb-preview-select">${gyaT("Personajes · prueba","Characters · preview")} <select id="bbPreviewCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><small style="color:#ffdf83">Bomba · prueba Gonzalo v1</small>`:""}
+      ${preview?`<label class="bb-preview-select">${gyaT("Personajes · prueba","Characters · preview")} <select id="bbPreviewCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><small style="color:#ffdf83">Bomba · prueba Gonzalo v2</small>`:""}
       <button type="button" class="mg-principal" id="bbEmpezar">💣 ${gyaT("Empezar","Start")}</button>
       <button type="button" id="bbWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button>
     </div>`;
-    if(preview){const c=q("bbPreviewCount");c.value=String(playerCount);c.onchange=()=>{playerCount=Math.min(4,Math.max(2,Number(c.value)||4));};const art=new Image();art.src="assets/bomba/personajes-prueba-v1.webp";}
+    if(preview){const c=q("bbPreviewCount");c.value=String(playerCount);c.onchange=()=>{playerCount=Math.min(4,Math.max(2,Number(c.value)||4));};const art=new Image();art.src="assets/bomba/personajes-prueba-v2.webp";}
     q("bbEmpezar").onclick=empezar;
     const bv=raiz.querySelector("#bbVoz");
     const pintarVoz=()=>{if(bv)bv.innerHTML=img("micro","bb-mic")+(conVoz?gyaT("<span>Árbitro por voz: <b>SÍ</b><small>Si la palabra está bien, suena y pasa sola</small></span>","<span>Voice referee: <b>ON</b><small>If the word is right, it beeps and passes by itself</small></span>"):gyaT("<span>Árbitro por voz: <b>NO</b><small>Se pasa tocando el botón</small></span>","<span>Voice referee: <b>OFF</b><small>Pass by tapping the button</small></span>"));};
