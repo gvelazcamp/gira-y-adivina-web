@@ -6216,9 +6216,9 @@ async function usrCargarLista(){
     const d=document.createElement("div");
     d.className="rk-fila";
     d.innerHTML=(f.avatar?'<span class="rk-avatar-wrap"><img class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">'+(online?'<span class="rk-online-dot"></span>':'')+'</span>':'')+
-      '<div class="rk-info"><b>'+(pais.code?'<span title="'+rkEsc(nombrePaisSocial(pais.code))+'" aria-label="'+rkEsc(nombrePaisSocial(pais.code))+'">'+banderaSocial(pais.code)+'</span> ':'')+rkEsc(f.apodo)+(soyYo?" (vos)":"")+'</b>'+(window.GyaLigaRewards?.aliasBadges(f.apodo)||"")+
+      '<div class="rk-info"><b>'+rkEsc(f.apodo)+(soyYo?" (vos)":"")+'</b>'+(window.GyaLigaRewards?.aliasBadges(f.apodo)||"")+
 
-      '<span class="rk-ciudad">'+rkEsc(avance.texto)+'</span>'+
+      '<span class="rk-ciudad">'+rkEsc(pais.confirmado?avance.texto.replace(/ · (?:🇦🇷|🇺🇾)$/," · "+banderaSocial(pais.code)):avance.texto)+'</span>'+
       '<span>🗺️ '+avance.ganadas+'/'+avance.total+' · 🏆 racha '+f.mejor_racha+' · 🏅 '+f.logros+'</span>'+
       (ultimo?'<span class="rk-ultimo">🎮 Último juego: '+rkEsc(ultimo.n)+(ultimo.t?' · '+haceCuanto(ultimo.t):'')+'</span>':'')+
       (esGonzalo()?'<span class="rk-ultimo">'+({playstore:"📲 App de Play Store",instalada_web:"🌐 Instalada desde el navegador",navegador:"🌐 Juega en el navegador"}[estado?.localStorage?.gya_origen_app]||"❔ Sin dato (todavía no abrió la versión nueva)")+'</span>':'')+(esGonzalo()&&vinoAnuncio?'<span class="rk-ultimo">📣 Vino del anuncio de Doña Rosa</span>':'')+'</div>';
