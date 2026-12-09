@@ -115,7 +115,7 @@
   const K="promo_consola_20261205",G="promo_consola_20261205";
   const q=new URLSearchParams(location.search),ua=navigator.userAgent||"",ref=document.referrer||"",utm=(q.get("utm_source")||"").toLowerCase();
   const meta=/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/(^|[./])(instagram|facebook)\.com(?:[/:]|$)/i.test(ref)||/^(ig|instagram|fb|facebook)$/.test(utm)||q.has("fbclid");
-  const llega=(q.get("probar")==="1"||(meta&&!q.has("cap")&&q.get("rosa")!=="1"))&&Date.now()>=Date.parse("2026-12-05T13:00:00-03:00");
+  const llega=!q.has("promo_rosco")&&(q.get("probar")==="1"||(meta&&!q.has("cap")&&q.get("rosa")!=="1"))&&Date.now()>=Date.parse("2026-12-05T13:00:00-03:00");
   const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||"null");}catch(e){return null;}};
   const guardar=p=>{try{localStorage.setItem(K,JSON.stringify(p));return true;}catch(e){return false;}};
   const enviar=(p,etapa,extra)=>{const key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
@@ -3980,6 +3980,31 @@ function avisoPlayWeb(siguiente){
 }
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
 function tutChequearBienvenida(){
+  /* Campaña Rosco Doña Rosa: alta nativa después de ganar, o continuación como invitado. */
+  try{
+    const qRosco=new URLSearchParams(location.search);
+    if(qRosco.get("promo_rosco")==="1"){
+      const estadoKey="gya_promo_rosco_estado";
+      let camp={};try{camp=JSON.parse(localStorage.getItem(estadoKey)||"{}")||{};}catch(e){}
+      const gano=!!camp.gano, invitado=qRosco.get("invitado")==="1";
+      const registrarPaso=(paso)=>{
+        if(!camp.gano||!camp.id)return;
+        camp[paso]=camp[paso]||Date.now();
+        if(paso==="registro")camp.nombre=perfil.nombre;
+        try{localStorage.setItem(estadoKey,JSON.stringify(camp));}catch(e){}
+        try{const k="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,headers:{apikey:k,Authorization:"Bearer "+k,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({grupo:"embudo_rosa_rosco",apodo:camp.id,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:camp,actualizado_en:new Date().toISOString()})}).catch(()=>{});}catch(e){}
+      };
+      const abrirRosco=()=>{
+        if(gano){try{const k=window.GYA_IDIOMA==="en"?"gya_rosco_english":"gya_rosco_rioplatense",d=JSON.parse(localStorage.getItem(k)||"{}")||{};d.nivelMax=Math.max(2,Number(d.nivelMax)||1);d.mejor=Math.max(0,Number(d.mejor)||0);d.ultimas=d.ultimas||{};localStorage.setItem(k,JSON.stringify(d));}catch(e){}}
+        document.getElementById("capaBienvenida")?.classList.remove("ver");
+        document.getElementById("setup").style.display="block";
+        let intentos=0;const t=setInterval(()=>{if(++intentos>120){clearInterval(t);return;}if(!window.Extensiones)return;clearInterval(t);try{Promise.resolve(window.Extensiones.abrirJuego("rosco-rioplatense")).then(ok=>{if(ok===true){registrarPaso("rosco");try{history.replaceState(null,"",location.pathname);}catch(e){}}}).catch(()=>{});}catch(e){}},250);
+      };
+      if(perfilExiste()||invitado||!gano){abrirRosco();}
+      else{registrarPaso("reg_ofrecido");abrirPerfil(()=>{registrarPaso("registro");abrirRosco();},true);}
+      return;
+    }
+  }catch(e){console.warn("Promoción Rosco",e);}
   if(window.DonaRosa&&DonaRosa.tomarInicio&&DonaRosa.tomarInicio())return;
   /* ?probar=1 (anuncio de la tele, 05/12/2026): sin bienvenida; va directo a elegir un juego para probar. */
   try{if(new URLSearchParams(location.search).get("probar")==="1")return;}catch(e){}
