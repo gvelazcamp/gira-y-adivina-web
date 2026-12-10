@@ -21,6 +21,7 @@ window.createEggPremium=function(ctx){
  const playEndpoint='https://qfeubudlnoogwzozywph.supabase.co/functions/v1/gya-egg-google-play';
  const playMethod='https://play.google.com/billing';
  const client=()=>db||(db=window.supabase?.createClient('https://qfeubudlnoogwzozywph.supabase.co','sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7'));
+ window.GyaCampaign?.bindClient(client);
  const native=()=>{try{return localStorage.getItem('gya_origen_app')==='playstore'||document.referrer.startsWith('android-app://')||!!window.getDigitalGoodsService||Number(localStorage.getItem('gya_app_version'))>0}catch{return true}};
  const playPrice=sku=>{const p=playDetails.get(sku)?.price;if(!p)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:p.currency}).format(Number(p.value))}catch{return p.currency+' '+p.value}};
  const available=(sku,cents)=>(!s.eggPremiumAccount||s.eggPremiumAccount===uid)&&catalog.some(p=>p.sku===sku&&p.enabled===true&&p.usd_cents===cents)&&(native()?playReady&&playDetails.has(sku):liveReady);
