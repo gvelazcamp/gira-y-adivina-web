@@ -64,7 +64,11 @@ Deno.serve(async req=>{
   if(b.accion==='link_guest'){
    if(!owner.uid||!guestValid(b.guest_key))return out({error:'authentication_required'},401);
    const guest=await hash(b.guest_key);
-   const rows=await db('gya_egg_purchases?provider=eq.google_play&user_id=is.null&guest_key_hash=eq.'+guest,'PATCH',{user_id:owner.uid,guest_key_hash:null},'return=representation');
+   const previous=await db('gya_egg_purchases?linked_guest_hash=eq.'+guest+'&select=user_id');
+   if(previous.some(r=>r.user_id!==owner.uid))return out({error:'already_linked'},409);
+   const rows=await db('gya_egg_purchases?provider=eq.google_play&user_id=is.null&guest_key_hash=eq.'+guest,'PATCH',{user_id:owner.uid,guest_key_hash:null,linked_guest_hash:guest},'return=representation');
+   const linked=await db('gya_egg_purchases?linked_guest_hash=eq.'+guest+'&select=user_id');
+   if(linked.some(r=>r.user_id!==owner.uid))return out({error:'already_linked'},409);
    return out({ok:true,linked:rows.length});
   }
   if(b.accion==='salud'){
