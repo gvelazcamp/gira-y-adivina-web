@@ -1,0 +1,5 @@
+Russian word lists (ru-<codepoint>.txt, palabra-secreta-datos-ru.js valid guesses, Tutti Frutti Russian "Cosa" check)
+derived from the OpenCorpora dictionary (http://opencorpora.org), distributed via pymorphy3-dicts-ru.
+OpenCorpora dictionary: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/
+pymorphy3-dicts-ru packaging: MIT License.
+Processing: lemmas tagged NOUN in nominative singular (proper names, abbreviations and obscene/slang tags removed), lowercased, ё replaced with е, one file per initial letter (file name = Unicode code point of the letter).

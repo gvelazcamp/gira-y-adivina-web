@@ -8,7 +8,7 @@
 "use strict";
 let ru=false;try{ru=localStorage.getItem("gya_menu_ru")==="1";}catch(e){}
 window.GYA_RU=ru;
-window.GYA_RU_JUEGOS=["ahorcado-rioplatense"];
+window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta"];
 const MAP=new Map(),REGLAS=[];
 const RAICES="#extShell,.pf-capa,.pantalla-fija,#popTeleNov,[data-ru-raiz]";
 const norm=s=>String(s).replace(/\s+/g," ").trim();
@@ -106,6 +106,7 @@ Back to Extensions|Назад ко всем играм
 TV|ТВ
 Modo TV|Режим ТВ
 TV mode|Режим ТВ
+TV mode, optional landscape|Режим ТВ, можно горизонтально
 Vos|Ты
 Close|Закрыть
 NEW!|НОВИНКА!

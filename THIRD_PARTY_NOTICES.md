@@ -29,3 +29,8 @@ La lista de intentos válidos y parte de las palabras secretas de Palabra Secret
 # Vocabulario en inglés de Palabra Secreta (07/12/2026)
 
 Las palabras secretas en inglés se tomaron de [SCOWL](http://wordlist.aspell.net/) (vía el paquete wordlist-english, MIT; texto en `assets/diccionario/LICENSE-scowl-english.txt`) y se ordenaron por frecuencia de uso con [popular-english-words](https://github.com/tkoop/popular-english-words) (licencia ISC). Los intentos válidos de 5 letras suman además [an-array-of-english-words](https://github.com/words/an-array-of-english-words) (MIT; `assets/diccionario/LICENSE-an-array-of-english-words.txt`). Se quitaron plurales y conjugaciones simples, nombres propios y palabras ofensivas.
+
+
+## Diccionario ruso (OpenCorpora)
+
+Las listas rusas de Palabra Secreta (intentos válidos), los archivos `assets/diccionario/ru-*.txt` y las comprobaciones en ruso de otros juegos salen del diccionario de [OpenCorpora](http://opencorpora.org), distribuido en el paquete `pymorphy3-dicts-ru` (empaquetado MIT). El diccionario de OpenCorpora tiene licencia Creative Commons Atribución-CompartirIgual 3.0 (CC BY-SA 3.0). Detalle en `assets/diccionario/LICENSE-opencorpora-russian.txt`.
