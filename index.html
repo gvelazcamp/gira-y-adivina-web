@@ -170,7 +170,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="i18n.js?v=34"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=2"></script>
-<script src="i18n-ru-menu.js?v=4"></script>
+<script src="i18n-ru-menu.js?v=5"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -6053,7 +6053,7 @@ function actualizarSocialAdmin(){
 }
 document.addEventListener("gya-auth-changed",()=>{actualizarSocialAdmin();actualizarAccesoPruebas();document.body.classList.toggle("gonzalo-admin",esGonzalo());const b=$("bEstadisticasAdmin");if(b)b.style.display=esGonzalo()?"":"none";});
 $("bSocial").onclick=$("bSocialGrande").onclick=()=>{
-  $("socialCiudadInfo").textContent="Tu avance: "+miAvanceMapa()+". Tocá «Seguir» para ver a tus amigos e invitarlos a jugar.";
+  $("socialCiudadInfo").textContent=window.GyaRuMenuActive?.()?"Нажми «Далее», чтобы увидеть друзей и пригласить их в игру.":"Tu avance: "+miAvanceMapa()+". Tocá «Seguir» para ver a tus amigos e invitarlos a jugar.";
   /* «Ver el avance de los jugadores» (la lista de TODOS los usuarios) es solo para Gonzalo (09/11): los demás ven el cartel y «Cerrar». */
   actualizarSocialAdmin();void window.GyaCuenta?.verificarAuth?.().then(actualizarSocialAdmin);
   $("socialComunidad").textContent=gyaT("🌎 Comunidad","🌎 Community");
@@ -6074,7 +6074,7 @@ $("usrRefrescar").onclick=async()=>{const b=$("usrRefrescar");if(b.disabled)retu
 $("socialContinuar").onclick=()=>{if(!esGonzalo())return;$("capaSocial").classList.remove("ver");usrAbrir();};
 /* Comunidad: consentimiento y datos aislados de Social administrativo. */
 (()=>{
-  const el=id=>document.getElementById(id),tr=(es,en)=>gyaT(es,en);
+  const el=id=>document.getElementById(id),tr=(es,en)=>window.GyaPlatformT?.(es,en)??gyaT(es,en);
   let active=false,accepted=false,seq=0,poll=0,loading=false,busy=false,tab="players",data={members:[],messages:[],blocked:[]},renderKey="",wallKey="";
   const status=t=>el("cmStatus").textContent=t||"";
   const show=(_login,consent,content)=>{el("cmConsent").hidden=!consent;el("cmContent").hidden=!content;};
@@ -13390,7 +13390,7 @@ el("mensajesActualizar").onclick=()=>cargar();
 el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
-<script src="liga-competitiva.js?v=etapas1075"></script>
+<script src="liga-competitiva.js?v=etapas1076"></script>
 <script src="novedades.js?v=4"></script>
 <script>window.GyaCargaExtensiones.iniciar();</script>
 </body>
