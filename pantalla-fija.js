@@ -60,13 +60,14 @@ const PantallaFija=(()=>{
   /* Popup de bienvenida al entrar a un juego de previa: logo grande + cómo
      se juega + "¡A jugar!". La pantalla completa se pide al cerrarlo, así el
      aviso de Chrome no tapa nada importante. o={logo,alt,items:[[emoji,html]],dibujo?,sinFija?,alCerrar?}: dibujo = escena "como.webp"; sinFija = no pide pantalla completa al cerrar (juegos que no la usan). */
+  const ruTexto=t=>window.GyaRuMenuActive?.()?(window.gyaRu?.(t)??t):t;
   function bienvenida(contenedor,o){
     document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());
     const c=document.createElement("div");c.className="pf-bienv";
     c.innerHTML='<div class="pf-bienv-caja"><button type="button" class="pf-bienv-x" aria-label="Cerrar">✕</button>'+
-      (o.logo?'<img class="pf-bienv-logo" src="'+o.logo+'" alt="'+(o.alt||"")+'" draggable="false">':'<h2 class="pf-bienv-titulo">'+(o.titulo||o.alt||"")+'</h2>')+
+      (o.logo?'<img class="pf-bienv-logo" src="'+o.logo+'" alt="'+ruTexto(o.alt||"")+'" draggable="false">':'<h2 class="pf-bienv-titulo">'+ruTexto(o.titulo||o.alt||"")+'</h2>')+
       (o.dibujo?'<img class="pf-bienv-dibujo" src="'+o.dibujo+'" alt="" draggable="false">':'')+
-      '<ul>'+o.items.map(([e,t])=>'<li><span>'+e+'</span><em>'+t+'</em></li>').join("")+'</ul>'+
+      '<ul>'+o.items.map(([e,t])=>'<li><span>'+e+'</span><em>'+ruTexto(t)+'</em></li>').join("")+'</ul>'+
       '<button type="button" class="pf-bienv-ok">'+gyaT("¡A jugar!","Let\'s play!")+'</button></div>';
     const cerrar=()=>{c.remove();if(o.sinFija){if(o.alCerrar)o.alCerrar();}else entrar();};
     c.querySelector(".pf-bienv-ok").onclick=cerrar;c.querySelector(".pf-bienv-x").onclick=cerrar;
@@ -80,7 +81,7 @@ const PantallaFija=(()=>{
       if(document.querySelector(".pf-confirmar"))return;
       const c=document.createElement("div");c.className="pf-confirmar";
       c.innerHTML='<div class="mg-panel pf-caja"><h3></h3><button type="button" class="mg-principal" data-r="si">'+gyaT("Sí, terminar","Yes, end it")+'</button><button type="button" data-r="no">'+gyaT("No, seguir jugando","No, keep playing")+'</button></div>';
-      c.querySelector("h3").textContent=texto;
+      c.querySelector("h3").textContent=ruTexto(texto);
       ["pointerdown","touchstart"].forEach(t=>c.addEventListener(t,ev=>ev.stopPropagation()));
       c.addEventListener("click",ev=>{ev.stopPropagation();const r=ev.target.closest("button[data-r]");if(!r&&ev.target!==c)return;c.remove();if(r&&r.dataset.r==="si")cb();});
       document.body.appendChild(c);
@@ -89,7 +90,7 @@ const PantallaFija=(()=>{
   /* Invitación por WhatsApp a un juego de previa (link ?ext=<id>). */
   function invitar(id,nombre){
     let base="";try{base=location.origin+location.pathname;}catch(e){}
-    const texto=gyaT("¿Jugamos a "+nombre+" en Girá y Adiviná? Entrá acá: ","Shall we play "+nombre+" in Girá y Adiviná? Join here: ")+base+"?ext="+id;
+    const ru=!!window.GyaRuMenuActive?.();const texto=(ru?"Сыграем в «"+ruTexto(nombre)+"» в Girá y Adiviná? Присоединяйся: ":gyaT("¿Jugamos a "+nombre+" en Girá y Adiviná? Entrá acá: ","Shall we play "+nombre+" in Girá y Adiviná? Join here: "))+base+"?ext="+id+(ru?"&lang=ru":"");
     try{window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");}catch(e){}
   }
   /* Editor de jugadores compartido (− N + y un campo de nombre por jugador).
