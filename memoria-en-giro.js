@@ -8,6 +8,7 @@ const MEMORIA_GIRO_NIVELES={
 };
 const MEMORIA_GIRO_GIROS=3;
 const MemoriaEnGiro=(()=>{
+  const gyaT=(es,en)=>window.GyaGameT?.(es,en)??window.gyaT(es,en);
   const CLAVE="gya_memoria_en_giro";
   const azar=n=>Math.floor(Math.random()*n);
   /* Dibujos en assets/memoria-giro/ (hoja de ChatGPT recortada). */
