@@ -10,21 +10,22 @@ const isGame=/\/agarrame-un-huevo\.html$/i.test(location.pathname);
 const storageKey="gya_campaign_v1_"+lang+"_"+game+"_"+ref;
 let state={};try{state=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(_){}
 if(!state.id)state.id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+let campaignClient=null;
 async function track(stage){
- if(!["visit","registration","game","play"].includes(stage))return;
+ if(!["visit","registration","entry","game","play"].includes(stage))return;
  state[stage]??=Date.now();
  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(_){}
  // Use the application's existing database client, never a separate credential.
  try{
-  const db=typeof obtenerSupa==="function"?obtenerSupa():window.GyaCampaignClient?.();
+  const db=typeof obtenerSupa==="function"?obtenerSupa():campaignClient?.();
   if(!db)return;
-  const rows=["visit","registration","game","play"].filter(k=>state[k]&&!state["sent_"+k]).map(k=>({grupo:"international_campaign",apodo:lang+"_"+game+"_"+ref+"_"+state.id+"_"+k,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{stage:k,lang,game,ref,visitor:state.id,t:state[k]},actualizado_en:new Date(state[k]).toISOString()}));
+  const rows=["visit","registration","entry","game","play"].filter(k=>state[k]&&!state["sent_"+k]).map(k=>({grupo:"international_campaign",apodo:lang+"_"+game+"_"+ref+"_"+state.id+"_"+k,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{stage:k,lang,game,ref,visitor:state.id,t:state[k]},actualizado_en:new Date(state[k]).toISOString()}));
   if(!rows.length)return;
   const result=await db.from("gya_ranking").upsert(rows,{onConflict:"grupo,apodo",ignoreDuplicates:true});
   if(!result.error){for(const row of rows)state["sent_"+row.estado_juego.stage]=true;try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(_){}}
  }catch(_){}
 }
-async function open(){await Promise.race([track("game"),new Promise(r=>setTimeout(r,1200))]);const u=new URL(config.path,location.origin);u.searchParams.set("lang",lang);u.searchParams.set("game",game);u.searchParams.set("ref",ref);location.assign(u.href);}
+async function open(){await Promise.race([track("entry"),new Promise(r=>setTimeout(r,1200))]);const u=new URL(config.path,location.origin);u.searchParams.set("lang",lang);u.searchParams.set("game",game);u.searchParams.set("ref",ref);location.assign(u.href);}
 function start(hasProfile,showRegister){
  if(isGame)return false;
  track("visit");
@@ -38,6 +39,6 @@ function start(hasProfile,showRegister){
  const choices=document.getElementById("perfilIdiomas");if(choices)choices.style.display="none";
  return true;
 }
-window.GyaCampaign={active:true,lang,game,ref,start,track,open};
+window.GyaCampaign={active:true,lang,game,ref,start,track,open,bindClient(fn){campaignClient=fn;if(isGame)void track("game");}};
 if(isGame)track("game");
 })();
