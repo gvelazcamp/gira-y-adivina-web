@@ -13,9 +13,13 @@ const TuttiFrutti=(()=>{
      "Animal" y "Famoso", así no se rompen partidas con celulares viejos). */
   const ETIQ={"Animal":"Animal / especie","Famoso":"Famoso / banda"};
   const ETIQ_EN={"Nombre":"First name","Apellido":"Last name","País o ciudad":"Country or city","Comida":"Food","Animal":"Animal / species","Color":"Color","Marca":"Brand","Fruta o verdura":"Fruit or vegetable","Cosa":"Object","Profesión":"Occupation","Famoso":"Celebrity / band","Película o serie":"Movie or series"};
-  const enUI=()=>window.GYA_IDIOMA==="en";
-  const idiomaJugador=pid=>{const j=on?.jug?.find(x=>x.pid===pid);return j?.idioma==="en"?"en":j?.idioma==="es"?"es":on?.idioma||(enUI()?"en":"es");};
-  const enPartida=()=>idiomaJugador(on?.pid)==="en";
+  const RU=()=>!!window.GYA_RU&&typeof window.TUTTI_RU!=="undefined";
+  const enUI=()=>window.GYA_IDIOMA==="en"||RU();
+  const miIdioma=()=>RU()?"ru":enUI()?"en":"es";
+  const idiomaDe=x=>x==="en"||x==="ru"?x:"es";
+  const idiomaJugador=pid=>{const j=on?.jug?.find(x=>x.pid===pid);return j?.idioma==="en"||j?.idioma==="ru"||j?.idioma==="es"?j.idioma:on?.idioma||miIdioma();};
+  const langPartida=()=>idiomaJugador(on?.pid);
+  const enPartida=()=>idiomaJugador(on?.pid)!=="es";
   const etiq=c=>enUI()?(ETIQ_EN[c]||c):(ETIQ[c]||c);
   /* Dibujos en assets/tutti/ (hoja de ChatGPT recortada): logo, ficha de la letra, ¡BASTA!, trofeo y un ícono por categoría. */
   const ARTE=n=>"assets/tutti/"+n+".webp";
@@ -23,7 +27,7 @@ const TuttiFrutti=(()=>{
   /* Tarjetas ilustradas para elegir categorías (assets/tutti/k_<id>.webp). */
   const tarjeta=c=>ICONO[c]?ARTE("k_"+ICONO[c].slice(2)):"";
   const CATEGORIAS=["Nombre","Apellido","País o ciudad","Comida","Animal","Color","Marca","Fruta o verdura","Cosa","Profesión","Famoso","Película o serie"];
-  const LETRAS="ABCDEFGHIJLMNOPRSTUV".split("");
+  const LETRAS=(window.GYA_RU&&typeof window.TUTTI_RU!=="undefined"?"АБВГДЕЗИКЛМНОПРСТУЧШ":"ABCDEFGHIJLMNOPRSTUV").split("");
   let bienvPendiente=false;
   let raiz=null,est={cant:3,nombres:[]},tiempo=90,cats=["Nombre","Apellido","País o ciudad","Comida","Animal","Cosa"],partidas=0;
   let total=[],ronda=[],usadas=[],letra="",fin=0,timer=0,jugando=false,basta=false;
@@ -139,7 +143,7 @@ const TuttiFrutti=(()=>{
     if(!Recon){pararMicrofono(true);micAviso="Este navegador no admite respuestas por voz.";const msg=q("tfMsg");if(msg)msg.textContent=micAviso;return;}
     let r;try{r=new Recon();}catch(e){pararMicrofono(true);micAviso="No pude abrir el reconocimiento de voz. Usá el teclado o tocá Activar micrófono para reintentar.";const msg=q("tfMsg");if(msg)msg.textContent=micAviso;return;}
     const token=micToken,inicio=performance.now();micRecon=r;
-    r.lang=enPartida()?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
+    r.lang=langPartida()==="ru"?"ru-RU":enPartida()?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
     r.onstart=()=>{if(micRecon!==r||!micActivo)return;micEscuchando=true;pintarMicrofono();const msg=q("tfMsg");if(msg&&!msg.textContent)msg.textContent="Escuchando. Decí una palabra con "+on.letra+".";};
     r.onresult=e=>{
       if(!micActivo||micRecon!==r||token!==micToken||!q("tfInput"))return;
@@ -150,9 +154,9 @@ const TuttiFrutti=(()=>{
         if(!opciones.length)continue;
         if(!resultado.isFinal){if(!q("tfEdit")?.hidden){q("tfInput").value=opciones[0].slice(0,30);q("tfMsg").textContent="Escuchando: «"+opciones[0]+"»";}continue;}
         const frase=opciones.find(v=>valida(v))||opciones[0],orden=N(frase);
-        if(orden==="SIGUIENTE"||enUI()&&orden==="NEXT"){confirmarCampo();continue;}
-        if(orden==="ANTERIOR"||enUI()&&orden==="PREVIOUS"){q("tfAnt")?.click();continue;}
-        if(orden==="BASTA"||enUI()&&orden==="STOP"){q("tfBasta")?.click();continue;}
+        if(orden==="SIGUIENTE"||enUI()&&(orden==="NEXT"||orden==="ДАЛЬШЕ"||orden==="СЛЕДУЮЩЕЕ")){confirmarCampo();continue;}
+        if(orden==="ANTERIOR"||enUI()&&(orden==="PREVIOUS"||orden==="НАЗАД")){q("tfAnt")?.click();continue;}
+        if(orden==="BASTA"||enUI()&&(orden==="STOP"||orden==="СТОП")){q("tfBasta")?.click();continue;}
         if(q("tfEdit")?.hidden)continue;
         q("tfInput").value=frase.slice(0,30);
         if(!valida(frase)){q("tfMsg").textContent="Escuché «"+frase+"». Tiene que empezar con "+on.letra+". Probá de nuevo.";continue;}
@@ -214,7 +218,7 @@ const TuttiFrutti=(()=>{
   function crearTeclado(){
     const panel=q("tfTeclado");if(!panel)return;
     panel.replaceChildren();
-    for(const letras of ["QWERTYUIOP",enUI()?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
+    for(const letras of RU()?["ЙЦУКЕНГШЩЗХ","ФЫВАПРОЛДЖЭ","ЯЧСМИТЬБЮ"]:["QWERTYUIOP",enUI()?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
       const fila=document.createElement("div");fila.className="tf-teclas-fila";
       for(const letra of letras){
         const boton=document.createElement("button");boton.type="button";boton.className="tf-tecla";boton.textContent=letra;
@@ -257,14 +261,14 @@ const TuttiFrutti=(()=>{
   /* Sin tildes ni diéresis y con la ñ como n: "Rodríguez" = "Rodriguez",
      "Niño" = "Nino". Así los acentos nunca hacen perder una respuesta.
      El apóstrofo se ignora: "Greys Anatomy" = "Grey's Anatomy". */
-  const NORM=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’´`]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+  const NORM=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’´`]/g,"").replace(/[^a-z0-9а-я ]+/g," ").replace(/\s+/g," ").trim();
   /* Palabras aprobadas por Gonzalo desde el juego: cuando él les sube
      puntos con el sumador, quedan válidas para todos en las próximas
      partidas (gya_ranking grupo "tutti_aprobadas", apodo "Categoría|palabra").
      Se guardan también en el celular por si no hay internet. */
   const APROB="tutti_aprobadas";
   let aprobadas=new Set();try{aprobadas=new Set(JSON.parse(localStorage.getItem("gya_tf_aprobadas")||"[]"));}catch(e){}
-  const claveAprob=(cat,v,lang=enPartida()?"en":"es")=>(lang==="en"?"en:":"")+cat+"|"+NORM(v);
+  const claveAprob=(cat,v,lang=langPartida())=>(lang==="en"||lang==="ru"?lang+":":"")+cat+"|"+NORM(v);
   const aprobada=(cat,v,lang)=>aprobadas.has(claveAprob(cat,v,lang));
   async function cargarAprobadas(){
     try{const supa=typeof obtenerSupa==="function"?obtenerSupa():null;if(!supa)return;
@@ -404,8 +408,53 @@ const TuttiFrutti=(()=>{
     })();englishCache.set(key,check);const answer=await check;if(!answer)englishCache.delete(key);return answer;
   }
 
+  /* ===== Ruso (10/12/2026): listas propias (TUTTI_RU), nombres/apellidos/lugares de OpenCorpora
+     (assets/diccionario/ru-nombre|ru-apellido|ru-lugar.txt), sustantivos rusos para Cosa y Wikipedia en ruso. ===== */
+  const ruLists=new Map();
+  function ruWords(cat){if(!ruLists.has(cat))ruLists.set(cat,(window.TUTTI_RU?.[cat]||[]).map(String));return ruLists.get(cat);}
+  function ruForms(value){const v=NORM(value),f=new Set([v]);for(const x of [v]){if(/[аяыи]$/.test(x)&&x.length>3)f.add(x.slice(0,-1));if(/(ый|ий|ой|ая|яя|ое|ее)$/.test(x))f.add(x.slice(0,-2)+"ый");}return [...f];}
+  function ruLocal(cat,value){if(!NORM(value))return false;const fs=ruForms(value),l=cat==="Comida"?ruWords(cat).concat(ruWords("Fruta o verdura")):ruWords(cat);return l.some(w=>ruForms(w).some(x=>fs.includes(x)));}
+  const ruArch={};
+  function ruArchivo(n){if(!ruArch[n])ruArch[n]=fetch("assets/diccionario/"+n+".txt").then(r=>r.ok?r.text():"").then(t=>new Set(t.split("\n").map(NORM).filter(Boolean))).catch(()=>null);return ruArch[n];}
+  async function ruSustantivo(v){const c=v.charCodeAt(0);if(!(c>=1072&&c<=1103))return null;const d=await ruArchivo("ru-"+c);if(!d||!d.size)return null;return d.has(v)||v.split(" ").every(w=>w.length<3||d.has(w));}
+  const RU_TIPOS={
+    "Nombre":/(личное имя|мужское имя|женское имя|имя\b|имя собственное)/i,
+    "Apellido":/фамили/i,
+    "País o ciudad":/(город|государств|стран|столиц|посёлок|поселок|село|деревн|республик|провинци|область|штат|остров|регион|муниципалитет)/i,
+    "Animal":/(вид |род |семейств|животн|млекопитающ|птиц|рыб|пресмыкающ|рептили|насеком|земноводн|паукообразн|моллюск|ракообразн|хищн|грызун)/i,
+    "Color":/(цвет|оттен|пигмент)/i,
+    "Comida":/(блюд|еда|пищ|кушань|выпечк|десерт|суп|напит|продукт питания|кондитерск|хлеб|сыр|соус|кухн|фрукт|овощ|ягод)/i,
+    "Fruta o verdura":/(фрукт|овощ|ягод|плод|растени|культур)/i,
+    "Profesión":/(професси|специалист|работник|занимающийся|человек, который|должност|мастер)/i,
+    "Famoso":/(актёр|актер|актриса|певец|певица|музыкант|футболист|спортсмен|хоккеист|теннисист|политик|писател|поэт|художник|режиссёр|режиссер|композитор|учёный|ученый|телеведущ|рок-групп|групп|рэпер|блогер|космонавт|император|царь|предприниматель)/i,
+    "Marca":/(бренд|компани|марка|торгов|производител|корпораци|концерн|сеть|банк|автомобил)/i,
+    "Película o serie":/(фильм|телесериал|сериал|мультфильм|мультсериал|кинофильм|аниме|кинокомеди)/i
+  };
+  const ruCache=new Map();
+  async function ruWiki(cat,valor){
+    const re=RU_TIPOS[cat];if(!re)return null;const query=String(valor).trim(),api="https://ru.wikipedia.org/w/api.php?format=json&origin=*&";
+    try{const search=await pedirWiki(api+"action=opensearch&limit=8&namespace=0&search="+encodeURIComponent(query));if(!search)return null;const v=NORM(valor);
+      const titles=[...new Set([query,...((search[1])||[]).filter(x=>{const n=NORM(x.split("(")[0]);return n===v||n.startsWith(v+" ")||(cat==="Famoso"&&n.split(" ").includes(v));})])].slice(0,6);
+      const r=await pedirWiki(api+"action=query&redirects=1&prop=extracts|description&exintro=1&explaintext=1&exchars=450&titles="+encodeURIComponent(titles.join("|")));if(!r)return null;
+      return Object.values(r.query?.pages||{}).some(p=>{if("missing" in p)return false;const raw=(p.description||"")+" "+(p.extract||"");if(/(значения|может означать|многозначн)/i.test(raw)&&!re.test(p.description||""))return false;return re.test(raw);});
+    }catch(e){return null;}
+  }
+  async function revisarRu(cat,valor){
+    const v=NORM(valor);if(!v)return false;if(aprobada(cat,valor,"ru")||ruLocal(cat,valor))return true;
+    const key=cat+"|"+v;if(ruCache.has(key))return ruCache.get(key);
+    const pr=(async()=>{
+      const arch={"Nombre":"ru-nombre","Apellido":"ru-apellido","País o ciudad":"ru-lugar"}[cat];
+      if(arch){const d=await ruArchivo(arch);if(d&&(d.has(v)||ruForms(valor).some(x=>d.has(x))))return true;const w=await ruWiki(cat,valor);return w===null?false:w;}
+      if(cat==="Cosa"){const d=await ruSustantivo(v);return d===null?false:d;}
+      const w=await ruWiki(cat,valor);if(w!==null)return w;
+      if(["Animal","Comida","Fruta o verdura","Profesión","Color"].includes(cat)){const d=await ruSustantivo(v);return d===null?false:d;}
+      return false;
+    })();ruCache.set(key,pr);const a=await pr;if(!a)ruCache.delete(key);return a;
+  }
+
   /* Devuelve true (✓), false (⚠️) o null (no se pudo revisar). */
-  async function revisar(cat,valor,lang=enPartida()?"en":"es"){
+  async function revisar(cat,valor,lang=langPartida()){
+    if(lang==="ru")return revisarRu(cat,valor);
     if(lang==="en")return revisarEn(cat,valor);
     const v=NORM(valor);if(!v)return null;
     const k=CLAVE_CAT[cat];
@@ -445,7 +494,8 @@ const TuttiFrutti=(()=>{
   /* Lo que está en las listas propias vale siempre, aunque el anfitrión tenga
      una versión vieja del juego (pasó con Enxuta/Columbia: las marcas las
      manda el anfitrión y si su celular no se había actualizado, salían ⚠️). */
-  function enListaPropia(cat,valor,lang=enPartida()?"en":"es"){
+  function enListaPropia(cat,valor,lang=langPartida()){
+    if(lang==="ru")return aprobada(cat,valor,"ru")||ruLocal(cat,valor);
     if(lang==="en")return aprobada(cat,valor,"en")||enLocal(cat,valor);
     const v=NORM(valor),k=CLAVE_CAT[cat];if(!v)return false;
     if(aprobada(cat,v,"es"))return true;
@@ -471,7 +521,7 @@ const TuttiFrutti=(()=>{
   function mandar(m){m.pid=on.pid;try{on.cli&&on.cli.connected&&on.cli.publish(tema(),JSON.stringify(m));}catch(e){}manejar(m);}
   function nuevaSala(host,sala){
     cerrarSala();
-    on={cli:null,sala,host,idioma:enUI()?"en":"es",pid:Math.random().toString(36).slice(2,10),jug:[],ganadas:{},usadas:[],n:0,letra:"",cats:cats.slice(),tiempo,fase:"lobby",resps:{},ganador:null,basta:null,timers:[]};
+    on={cli:null,sala,host,idioma:miIdioma(),pid:Math.random().toString(36).slice(2,10),jug:[],ganadas:{},usadas:[],n:0,letra:"",cats:cats.slice(),tiempo,fase:"lobby",resps:{},ganador:null,basta:null,timers:[]};
     if(host)on.jug=[{pid:on.pid,nombre:yo(),idioma:on.idioma}];
   }
   function conectarSala(listo){
@@ -495,7 +545,7 @@ const TuttiFrutti=(()=>{
   function unirse(sala,de,liga=null){
     nuevaSala(false,sala);on.liga=liga;
     lobby(de);
-    conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo(),idioma:enUI()?"en":"es",bilingue:1});};hola();on.timers.push(setInterval(hola,2000));});
+    conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo(),idioma:miIdioma(),bilingue:1});};hola();on.timers.push(setInterval(hola,2000));});
   }
   function cerrarSala(){
     if(!on)return;on.reconectar=null;
@@ -569,7 +619,7 @@ const TuttiFrutti=(()=>{
     normal:{nombre:"🙂 Normal",desc:"Rivales a velocidad normal",seg:[3.5,5],hab:[.9,.97]},
     dificil:{nombre:"⚡ Difícil",desc:"Rivales rápidos que cantan BASTA enseguida",seg:[3,4.5],hab:[.96,1]},
     mayor:{nombre:"👴 Persona mayor",desc:"Rivales tranquilos, sin apuro",seg:[9,14],hab:[.75,.9]}};
-  const CATS_DIFICILES=["Famoso","Marca","Película o serie","Cosa","Profesión"],LETRAS_DIFICILES="UIJV";
+  const CATS_DIFICILES=["Famoso","Marca","Película o serie","Cosa","Profesión"],LETRAS_DIFICILES=window.GYA_RU?"ЕИУЧШ":"UIJV";
   const azar=(a,b)=>a+Math.random()*(b-a);
   const avatarImg=a=>a?`<img class="tf-av" src="assets/avatars/${esc(a)}.webp" alt="">`:`<span class="tf-av">🙂</span>`;
   function elegirBots(n,modo){
@@ -621,7 +671,7 @@ const TuttiFrutti=(()=>{
   }
   function respuestaBot(cat,letra,hab){
     if(Math.random()>hab)return "";
-    if(enPartida()){const opts=enWords(cat).filter(w=>NORM(w)[0]===String(letra).toLowerCase());return opts.length?opts[Math.floor(Math.random()*opts.length)]:"";}
+    if(enPartida()){const opts=(langPartida()==="ru"?ruWords(cat):enWords(cat)).filter(w=>NORM(w)[0]===String(letra).toLowerCase());return opts.length?opts[Math.floor(Math.random()*opts.length)]:"";}
     const k=CLAVE_CAT[cat],B=window.TUTTI_BOTS||{},L=window.TUTTI_LISTAS||{};
     /* Famoso/Marca/Película: también las listas grandes, así no ponen todos lo mismo (Puma, Pablo Picasso…). */
     const W=window,src=k==="wiki"?(cat==="Famoso"?B.famoso+","+(W.TUTTI_FAMOSOS||""):cat==="Marca"?B.marca+","+(W.TUTTI_MARCAS||""):B.pelicula+","+(W.TUTTI_PELICULAS||"")):k==="dic"?B.cosa:L[k];
@@ -663,11 +713,11 @@ const TuttiFrutti=(()=>{
        (no solo en la sala): así no se repiten en la revancha aunque la sala
        se haya vuelto a crear o la app se haya recargado. Recién cuando
        salieron las 20 se empieza de nuevo. */
-    let guardadas=[];try{guardadas=JSON.parse(localStorage.getItem(enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas")||"[]");}catch(e){}
+    let guardadas=[];try{guardadas=JSON.parse(localStorage.getItem(langPartida()==="ru"?"gya_tf_letras_usadas_ru":enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas")||"[]");}catch(e){}
     on.usadas=[...new Set([...(on.usadas||[]),...(Array.isArray(guardadas)?guardadas:[])])].filter(l=>LETRAS.includes(l));
     let libres=LETRAS.filter(l=>!on.usadas.includes(l));if(!libres.length){on.usadas=[];libres=LETRAS.slice();}
     const l=libres[Math.floor(Math.random()*libres.length)];on.usadas.push(l);
-    try{localStorage.setItem(enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas",JSON.stringify(on.usadas));}catch(e){}
+    try{localStorage.setItem(langPartida()==="ru"?"gya_tf_letras_usadas_ru":enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas",JSON.stringify(on.usadas));}catch(e){}
     on.rj=(on.rj||0)+1;on.tot=on.tot||RONDAS;
     mandar({t:"ronda",idioma:on.idioma,n:on.n+1,rj:on.rj,tot:on.tot,letra:l,cats:on.cats,tiempo:on.tiempo,usadas:on.usadas.slice()});
   }
@@ -717,10 +767,10 @@ const TuttiFrutti=(()=>{
       return;
     }
     if(m.t==="hola"&&on.host){
-      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14),idioma:m.bilingue===1?(m.idioma==="en"?"en":"es"):on.idioma});}
+      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14),idioma:m.bilingue===1?idiomaDe(m.idioma):on.idioma});}
       difundirSala();pintarJugadores();
     }else if(m.t==="sala"&&!on.host){
-      on.idioma=m.idioma==="en"?"en":"es";
+      on.idioma=idiomaDe(m.idioma);
       on.jug=Array.isArray(m.jug)?m.jug:[];on.ganadas=m.ganadas||{};on.rg=m.rg||{};on.re=m.re||{};on.cats=m.cats||on.cats;on.tiempo=m.tiempo||on.tiempo;pintarJugadores();
     }else if(m.t==="chau"){
       const eraHost=!on.host&&on.jug[0]&&on.jug[0].pid===m.pid,quien=(on.jug.find(j=>j.pid===m.pid)||{}).nombre;
@@ -734,7 +784,7 @@ const TuttiFrutti=(()=>{
          o en una posterior, se ignora. Antes volvía a sortear la letra en
          pantalla y borraba lo que el jugador había escrito. */
       if(Number(m.n)<=Number(on.n||0)&&on.fase!=="lobby")return;
-      on.idioma=m.idioma==="en"?"en":"es";on.n=m.n;if(Array.isArray(m.usadas))on.usadas=m.usadas.slice();on.rj=m.rj||on.rj;on.tot=m.tot||on.tot||RONDAS;on.letra=m.letra;on.cats=m.cats;on.tiempo=m.tiempo;on.fase="jugando";on.resps={};on.extra={};on.apeladas={};on.anuladas={};on.salidas={};on.avisoSalida=0;on.salidaPend=false;on.ganador=null;on.basta=null;on.mias=Array(on.cats.length).fill("");on.envie=false;
+      on.idioma=idiomaDe(m.idioma);on.n=m.n;if(Array.isArray(m.usadas))on.usadas=m.usadas.slice();on.rj=m.rj||on.rj;on.tot=m.tot||on.tot||RONDAS;on.letra=m.letra;on.cats=m.cats;on.tiempo=m.tiempo;on.fase="jugando";on.resps={};on.extra={};on.apeladas={};on.anuladas={};on.salidas={};on.avisoSalida=0;on.salidaPend=false;on.ganador=null;on.basta=null;on.mias=Array(on.cats.length).fill("");on.envie=false;
       jugarOnline();
     }else if(m.t==="basta"&&m.n===on.n){
       if(!on.basta){on.basta=m.pid;if(on.host)on.ganador=m.pid;}
@@ -1136,14 +1186,14 @@ const TuttiFrutti=(()=>{
     for(const c of cand){if(c===v||Math.abs(c.length-v.length)>tope+1)continue;const df=lev(fv,fon(c));if(df>tope)continue;const p=df*10+lev(v,c);if(p<puntaje){puntaje=p;mejor=c;if(p<=1)break;}}
     return mejor?lindo(mejor):null;
   }
-  function explicar(cat,valor,lang=enPartida()?"en":"es"){
+  function explicar(cat,valor,lang=langPartida()){
     if(!valor)return;
     const viejo=document.querySelector(".tf-pop");if(viejo)viejo.remove();
     const p=document.createElement("div");p.className="tf-pop";
     p.innerHTML=`<div class="tf-pop-caja"><div class="tf-pop-cab">⚠️ ${esc(etiq(cat))}</div><div class="tf-pop-mal">«${esc(valor)}»</div><div class="tf-pop-txt" id="tfPopTxt">Buscando la forma correcta…</div><button type="button" class="tf-pop-ok">Entendido</button></div>`;
     p.onclick=e=>{if(e.target===p||e.target.closest(".tf-pop-ok"))p.remove();};
     document.body.appendChild(p);
-    if(lang==="en"){p.querySelector("#tfPopTxt").textContent=gyaT("No se pudo confirmar esta respuesta en la categoría. Podés apelar para que los jugadores la revisen.","This answer could not be confirmed in the category. You can appeal for other players to review it.");return;}
+    if(lang!=="es"){p.querySelector("#tfPopTxt").textContent=gyaT("No se pudo confirmar esta respuesta en la categoría. Podés apelar para que los jugadores la revisen.","This answer could not be confirmed in the category. You can appeal for other players to review it.");return;}
     /* Si la "corrección" es la misma palabra (solo cambia un tilde), no está
        mal escrita: está bien, pero no es de esa categoría (Iglú no es marca). */
     if(cat==="Famoso"&&COMUNES.has(NORM(valor))){p.querySelector("#tfPopTxt").innerHTML=`<b>${esc(valor)}</b> es un apellido muy común: en Famoso va con nombre y apellido (ej. «Luis Suárez»).<br><small>Por eso vale 0.</small>`;return;}

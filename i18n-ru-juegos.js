@@ -8,9 +8,9 @@
 "use strict";
 let ru=false;try{ru=localStorage.getItem("gya_menu_ru")==="1";}catch(e){}
 window.GYA_RU=ru;
-window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz","rosco-rioplatense"];
+window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz","rosco-rioplatense","tutti-frutti"];
 const MAP=new Map(),REGLAS=[];
-const RAICES="#extShell,.pf-capa,.pantalla-fija,#popTeleNov,[data-ru-raiz]";
+const RAICES="#extShell,.pf-capa,.pantalla-fija,#popTeleNov,.tf-pop,.tf-modos,[data-ru-raiz]";
 const norm=s=>String(s).replace(/\s+/g," ").trim();
 window.gyaRuAgregar=function(txt,reglas){for(const l of String(txt).split("\n")){const i=l.indexOf("|");if(i>0)MAP.set(norm(l.slice(0,i)),l.slice(i+1).trim());}if(reglas)REGLAS.push(...reglas);
   if(ru&&window.gyaRuPintar&&document.body)setTimeout(()=>document.querySelectorAll(RAICES).forEach(window.gyaRuPintar),0);};
@@ -41,10 +41,11 @@ const tOrig=window.gyaT;
 /* Dentro de #extShell (lobby y juegos) se traduce y, si falta, queda en inglés; afuera, si no hay ruso, sigue en español
    para que lo traduzca el menú ruso (i18n-ru-menu.js). */
 /* Solo cuando el juego abierto es uno de los que tienen diccionario ruso (los demás los traduce i18n-ru-games.js desde el español). */
-const enJuegos=()=>{const sh=document.getElementById("extShell");return !!(sh&&!sh.hidden&&window.GYA_RU_JUEGOS.includes(sh.dataset.juego));};
+const enJuegos=()=>{const sh=document.getElementById("extShell");return !!(sh&&(!sh.hidden||document.querySelector(".pantalla-fija,.pf-capa"))&&window.GYA_RU_JUEGOS.includes(sh.dataset.juego));};
 function exacto(es,en){let r=en!=null?buscar(norm(en)):undefined;if(r===undefined&&es!=null){r=buscar(norm(es));if(r===undefined&&window.gyaEsAEn){const x=window.gyaEsAEn(norm(es));if(x)r=buscar(norm(x));}}return r;}
-window.gyaT=function(es,en){const r=exacto(es,en);if(r!==undefined)return r;return enJuegos()?(en??es):es;};
-window.gyaTexto=function(es){const r=exacto(es,null);return r!==undefined?r:es;};
+const bordes=(src,r)=>{src=String(src??"");return src.match(/^\s*/)[0]+String(r).trim()+src.match(/\s*$/)[0];};
+window.gyaT=function(es,en){const r=exacto(es,en);if(r!==undefined)return bordes(en??es,r);return enJuegos()?(en??es):es;};
+window.gyaTexto=function(es){const r=exacto(es,null);return r!==undefined?bordes(es,r):es;};
 window.gyaEn=function(){return window.GYA_IDIOMA==="en"||enJuegos();};
 const SKIP="script,style,textarea,canvas,input,[contenteditable],[data-no-ru]";
 const ATR=["placeholder","title","aria-label","alt"];
