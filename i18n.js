@@ -979,6 +979,7 @@
     [/^¡Ganaste (el Evento diario|la Partida Diaria)! ([^.]*)$/,"You won $1! $2"],
     [/^Tenés (\d+)/,"You have $1"]
   ];
+  Object.assign(EN,{"Monedas: se ganan jugando y sirven para comprar en la Tienda":"Coins: earn them by playing and spend them in the shop.","Rival online":"Online rival"});
   const norm=t=>t.replace(/\s+/g," ").trim();
   const MAPA=new Map();for(const k in EN)MAPA.set(norm(k),EN[k]);
   const PREFIJO_RE=/^[\s\p{Extended_Pictographic}️‍]+/u;
@@ -1075,10 +1076,19 @@
     else if(m.type==="attributes")nodo(m.target);
     else m.addedNodes.forEach(nodo);}});
   const OPC={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]};
+  let coinInfoEn=null;
+  function coinEnSetup(){const el=document.getElementById("setupMonedas");if(!el||coinInfoEn)return;
+    const old={role:el.getAttribute("role"),tab:el.getAttribute("tabindex"),label:el.getAttribute("aria-label"),cursor:el.style.cursor};
+    el.setAttribute("role","button");el.tabIndex=0;el.setAttribute("aria-label","Coins. Tap to learn how to use them.");el.style.cursor="pointer";
+    const show=()=>{if(idioma!=="en")return;let d=document.getElementById("enCoinInfoDialog");if(!d){d=document.createElement("dialog");d.id="enCoinInfoDialog";d.style.cssText="width:min(88vw,360px);box-sizing:border-box;border:1px solid #f5b301;border-radius:20px;padding:24px;background:#2a1940;color:#f6efe2;text-align:center;font:inherit;z-index:2147483647";d.innerHTML='<h2 style="color:#f5b301;margin:0 0 12px">🪙 Coins</h2><p style="line-height:1.5;margin:0 0 18px">Earn coins by playing. Use them in the shop or to refill energy ⚡ in the mini-games.</p><button type="button" style="width:100%;border:0;border-radius:12px;background:#f5b301;color:#160b24;padding:12px;font:700 16px system-ui">Got it</button>';d.querySelector("button").onclick=()=>d.close();d.addEventListener("click",e=>{if(e.target===d)d.close();});document.body.appendChild(d);}if(!d.open)d.showModal();};
+    const key=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show();}};
+    el.addEventListener("click",show);el.addEventListener("keydown",key);
+    coinInfoEn=()=>{el.removeEventListener("click",show);el.removeEventListener("keydown",key);for(const [a,v] of [["role",old.role],["tabindex",old.tab],["aria-label",old.label]]){if(v===null)el.removeAttribute(a);else el.setAttribute(a,v);}el.style.cursor=old.cursor;document.getElementById("enCoinInfoDialog")?.remove();coinInfoEn=null;};
+  }
   function activar(){try{document.documentElement.lang="en";}catch(e){}if(!css.isConnected)(document.head||document.documentElement).appendChild(css);
-    obs.observe(document.documentElement,OPC);const ir=()=>{bienvenidaEn();if(document.body)nodo(document.body);};
+    obs.observe(document.documentElement,OPC);const ir=()=>{if(idioma!=="en")return;bienvenidaEn();if(document.body)nodo(document.body);coinEnSetup();};
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ir,{once:true});else ir();}
-  function desactivar(){obs.disconnect();try{document.documentElement.lang="es";}catch(e){}css.remove();
+  function desactivar(){obs.disconnect();coinInfoEn?.();try{document.documentElement.lang="es";}catch(e){}css.remove();
     for(const [n,v] of ORIG){if(n.isConnected&&PUESTO.get(n)===n.nodeValue)n.nodeValue=v;}ORIG.clear();
     for(const [el,m] of ORIG_AT){for(const a of ["placeholder","title","aria-label"])if(a in m&&el.getAttribute(a)===m["_"+a])el.setAttribute(a,m[a]);if("value" in m&&el.value===m._value)el.value=m.value;}ORIG_AT.clear();
     if(tarjetaEn&&tarjetaEn.isConnected&&imgBienvenida)tarjetaEn.replaceWith(imgBienvenida);tarjetaEn=null;}
