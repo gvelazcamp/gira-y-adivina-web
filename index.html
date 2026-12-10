@@ -65,10 +65,10 @@
   window.GyaCargaExtensiones={abrir,listo,esperar,iniciar,cargados:nombres=>nombres.every(n=>cargados.has(n)),preparar:id=>esperar(grupos[id]||[],()=>true)};
 })();
 </script>
-<script src="gya-ads-live.js?v=9"></script>
+<script src="gya-ads-live.js?v=10"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="10/12/2026 · Ruso: Rosco (sw v1150)">
-<meta name="gya-web-change" content="Con la bandera 🇷🇺: el Rosco en ruso (26 letras cirílicas, 312 palabras con definiciones propias, teclado ЙЦУКЕН, voz rusa y todos los textos).">
+<meta name="gya-web-release" content="10/12/2026 · Ruso: monedas y energía (sw v1151)">
+<meta name="gya-web-change" content="Tienda rusa simplificada: monedas de minijuegos, energía y opción de anuncios recompensados.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -171,7 +171,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="i18n.js?v=35"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=2"></script>
-<script src="i18n-ru-menu.js?v=5"></script>
+<script src="i18n-ru-menu.js?v=6"></script>
 <script src="i18n-ru-games.js?v=2"></script>
 <script src="i18n-ru-juegos.js?v=4"></script>
 <meta name="theme-color" content="#160B24">
@@ -2061,7 +2061,13 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 </div></div>
 
 <style>
-/* Russian shop: keep universal benefits and profile cosmetics, without changing ownership or prices. */
+/* Russian shop: minigame currency and paid ad removal; no regional or profile accessories. */
+#ruShopIntro,#ruShopDaily,#ruShopEnergy{display:none}
+html[lang="ru"] #ruShopIntro,html[lang="ru"] #ruShopDaily,html[lang="ru"] #ruShopEnergy{display:block}
+html[lang="ru"] #setupVidas,html[lang="ru"] #capaTienda #tituloAvatares,html[lang="ru"] #capaTienda #avatarPremiumGrid,html[lang="ru"] #capaTienda #tituloMarcos,html[lang="ru"] #capaTienda #frameGrid,html[lang="ru"] #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
+html[lang="ru"] #setupMonedas .txt-monedas{font-size:.7em}
+html[lang="ru"] #ruShopIntro{margin:0 0 8px;color:#E9DAFF;font-size:.86rem;text-align:center;line-height:1.4}
+html[lang="ru"] #ruShopDaily,html[lang="ru"] #ruShopEnergy{width:100%;margin:6px 0;padding:10px;border-radius:12px;color:#fff;background:#362451;border:1px solid #FFFFFF33;font-weight:700}
 html[lang="ru"] #capaTienda .tn-pase,
 html[lang="ru"] #capaTienda [data-ru-regional],
 html[lang="ru"] #capaTienda .tn-pack-img,
@@ -2082,6 +2088,9 @@ html[lang="ru"] #capaSocial #socialRuIntro{display:block!important}
 <div class="capa" id="capaTienda"><div class="caja tn-caja">
   <h2>🛍️ Tienda</h2>
   <p class="tn-monedas">🪙 <span id="tnMonedas">500</span></p>
+  <p id="ruShopIntro">Монеты мини-игр · отдельный баланс от игры «Лови яйцо!».<br>⚡ 400 монет = 3 энергии в выбранной мини-игре.<br>🎬 За просмотр рекламы можно получить 1 энергию, если реклама доступна.</p>
+  <button type="button" id="ruShopDaily">🎁 Ежедневный подарок · +80 монет</button>
+  <button type="button" id="ruShopEnergy">⚡ Выбрать мини-игру и пополнить энергию</button>
   <h3 class="tn-subtitulo" data-fijo="1" id="tituloDineroReal">💳 Ofertas diarias</h3>
   <div class="tn-grid">
   <div class="tn-item tn-card tn-real">
@@ -3800,7 +3809,7 @@ function mundoActualizarHud(){
   if($("mhMonedas"))$("mhMonedas").textContent="🪙 "+meta.monedas+" monedas";
   if($("jgMonedas"))$("jgMonedas").textContent="🪙 "+meta.monedas+" monedas";
   if($("setupVidas")){$("setupVidas").innerHTML=vidasInfinitasActivas()?"❤️ <b>∞</b>":"❤️ <b>"+meta.vidas+"</b>"+(vidasPremioLiga()?" + <b>"+vidasPremioLiga()+" ⚡</b>":"");$("setupVidas").title=vidasInfinitasActivas()?"Vidas infinitas · "+textoVidasInfinitas():vidasPremioLiga()?"Saldo de premio compartido con extensiones":"";}
-  if($("setupMonedas"))$("setupMonedas").innerHTML="🪙 <b>"+meta.monedas+"</b><i class=\"txt-monedas\"> monedas</i>";
+  if($("setupMonedas")){const ru=!!window.GyaRuMenuActive?.();$("setupMonedas").innerHTML="🪙 <b>"+meta.monedas+"</b><i class=\"txt-monedas\"> "+(ru?"монет мини-игр":"monedas")+"</i>";if(ru)$("setupMonedas").title="Монеты мини-игр: для пополнения энергии";}
   if($("setupRacha"))$("setupRacha").innerHTML="🔥 <b>"+meta.diaRacha+"</b>";
   if($("bTorneosBadge")){
     const tk=meta.ticketsTorneo||0;
@@ -4828,6 +4837,7 @@ function otorgarSobreSorpresa(garantizado){
   return cual;
 }
 function tnActualizar(){tnMostrarTarjetasPase();
+  if(window.GyaRuMenuActive?.()){const daily=$("ruShopDaily");if(daily){daily.disabled=!gratisDiariaPuedeReclamar();daily.textContent=daily.disabled?"🎁 Следующий подарок: "+gratisDiariaTextoEspera():"🎁 Ежедневный подарок · +80 монет";}const title=$("tituloDineroReal");if(title)title.textContent="💳 Купить монеты / убрать рекламу";const sub=$("tiendaSubInicio");if(sub)sub.textContent="Монеты мини-игр и энергия";}
   regenerarVidas();
   $("tnMonedas").textContent=meta.monedas;
   document.querySelectorAll(".tn-comprar").forEach(b=>{
@@ -5164,6 +5174,8 @@ function tnAgregarPreciosReales(){
 }
 tnAgregarPreciosReales();
 $("tnCerrar").onclick=()=>$("capaTienda").classList.remove("ver");
+$("ruShopDaily").onclick=()=>{if(window.GyaRuMenuActive?.())recogerMonedasGratis();};
+$("ruShopEnergy").onclick=()=>{if(!window.GyaRuMenuActive?.())return;$("capaTienda").classList.remove("ver");window.GyaCargaExtensiones?.abrir();};
 $("seccionTiendaCerrar").onclick=()=>{
   if(seccionTiendaTipo==="sobres"){
     const grid=$("sobresGrid"),cont=$("seccionTiendaContenido");
@@ -13136,7 +13148,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=ru4"></script>
+<script src="extensiones.js?v=ru5"></script>
 <script src="egg-play-identity.js?v=2"></script>
 <script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
