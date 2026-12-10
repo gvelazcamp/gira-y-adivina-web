@@ -115,7 +115,271 @@ Avatar #|Аватар #
 Idioma / Language: Español|Язык: Русский
 Idioma / Language: English|Язык: Русский
 Instalar app en el celular|Установить игру на телефон
-Buscá "Instalar app" o "Agregar a inicio" en el menú de tu navegador.|Найди «Установить приложение» или «Добавить на главный экран» в меню браузера.`;
+Buscá "Instalar app" o "Agregar a inicio" en el menú de tu navegador.|Найди «Установить приложение» или «Добавить на главный экран» в меню браузера.
+Ofertas diarias|Ежедневные предложения
+# monedas|# монет
+Paquete chico|Маленький набор
+# + # de regalo|# + # в подарок
+Vidas llenas al instante|Мгновенное восстановление жизней
+Para cuando no tenés monedas|Когда не хватает монет
+Vidas infinitas # min|Безлимитные жизни на # мин
+Vidas infinitas #hs|Безлимитные жизни на # ч
+Vidas infinitas # h|Безлимитные жизни на # ч
+Jugá sin límite un rato|Играй без ограничений
+Jugá sin límite por un día|Играй без ограничений весь день
+Jugá todo el día sin límite|Играй весь день без ограничений
+Sin publicidad|Без рекламы
+Sacá los anuncios para siempre|Отключи рекламу навсегда
+Avatares premium|Премиум-аватары
+Avatares premium 🔻|Премиум-аватары 🔻
+Marcos de avatar|Рамки аватара
+Marcos de avatar 🔻|Рамки аватара 🔻
+Avatar exclusivo de la tienda.|Эксклюзивный аватар из магазина.
+Sin marco|Без рамки
+Tu avatar tal cual, sin marco.|Твой аватар без рамки.
+Dorado|Золотая
+Corazón|Сердце
+Fuego|Огонь
+Neón|Неон
+Esmeralda|Изумруд
+Rubí|Рубин
+Eléctrico|Электричество
+Diamante|Алмаз
+Real|Королевская
+Celestial|Небесная
+Elegancia que destaca tu perfil.|Элегантная рамка для твоего профиля.
+Mostrale cariño a tu perfil.|Добавь сердечко к профилю.
+Encendé tu avatar.|Огненный стиль для аватара.
+Brillo urbano nocturno.|Сияние ночного города.
+Verde precioso y elegante.|Элегантный зелёный цвет.
+Rojo intenso de joya.|Насыщенный рубиновый цвет.
+Energía pura a tu alrededor.|Чистая энергия вокруг тебя.
+El brillo más exclusivo.|Роскошное сияние.
+Un marco digno de la corona.|Рамка, достойная короны.
+Estrellas que te acompañan.|Звёзды рядом с тобой.
+Tóxico|Токсик
+Fantasma Verde|Зелёный призрак
+Diablita Neón|Неоновая чертовка
+Hielo Ártico|Арктический лёд
+Gatita Lunar|Лунная кошечка
+Arácnida|Паучиха
+Calabaza|Тыква
+Slime Rosa|Розовый слайм
+Alien Cósmico|Космический пришелец
+Morocho Urbano|Городской парень
+Guerrero de Barrio|Уличный боец
+Guerrera Solar|Солнечная воительница
+Rockero Barbudo|Бородатый рокер
+EQUIPADO ✓|ВЫБРАНО ✓
+EQUIPAR|ВЫБРАТЬ
+COMPRAR 🪙 #|КУПИТЬ 🪙 #
+Comprar|Купить
+Comprado|Куплено
+Equipar|Выбрать
+Equipado|Выбрано
+No tenés suficientes monedas.|Недостаточно монет.
+Te faltan # monedas|Не хватает # монет
+Pagar con PayPal|Оплатить через PayPal
+Abriendo PayPal…|Открываем PayPal…
+Confirmando el pago…|Подтверждаем оплату…
+No se pudo abrir PayPal. Probá de nuevo.|Не удалось открыть PayPal. Попробуй ещё раз.
+No se pudo abrir Google|Не удалось открыть Google
+No se pudo completar la compra|Не удалось завершить покупку
+Pago cancelado, no se cobró nada|Оплата отменена, деньги не списаны
+¡Gracias por tu compra!|Спасибо за покупку!
+Disponible solo en la app instalada desde Google Play|Доступно только в приложении из Google Play
+Disponible cuando el juego esté en la Play Store|Доступно в приложении из Google Play
+Aviso|Уведомление
+Vidas|Жизни
+Vidas llenas|Все жизни восстановлены
+Vida instantánea|Мгновенное восстановление жизни
+Seguí jugando ya|Продолжай играть
+¡Te quedaste sin vidas!|У тебя закончились жизни!
+O gratis|Или бесплатно
+Pedile una vida a un amigo|Попроси жизнь у друга
+Compartí el juego y te regalamos 1 ❤️ — una vez por día|Поделись игрой и получи 1 ❤️ раз в день
+Compartir|Поделиться
+Ver anuncio|Посмотреть рекламу
+Ver publicidad|Посмотреть рекламу
+Ver anuncio y ganar una vida|Посмотри рекламу и получи жизнь
+Anuncio no disponible|Реклама недоступна
+Vidas infinitas por # min|Безлимитные жизни на # мин
+Vidas infinitas por #hs|Безлимитные жизни на # ч
+Listo, sin anuncios para siempre|Готово! Реклама отключена навсегда
+Recoger|Забрать
+Monedas gratis|Бесплатные монеты
+regalo diario|Ежедневный подарок
+Premios|Награды
+Comunidad|Сообщество
+Seguir ›|Далее ›
+Seguir|Далее
+Contactanos|Связаться с нами
+Mis amigos|Мои друзья
+Invitar amigos|Пригласить друзей
+Invitar amigos por WhatsApp|Пригласить друзей через WhatsApp
+Los que invitaste vos o los que te invitaron. Desde acá los invitás a una partida.|Твои друзья и игроки, которые пригласили тебя. Здесь можно пригласить их в игру.
+¿Aceptás participar en Comunidad?|Хочешь присоединиться к сообществу?
+Otros participantes podrán ver tu apodo y si estás conectado, invitarte a jugar y leer tus mensajes en el chat general y tus publicaciones del muro. Tu avance y tus estadísticas privadas no se muestran. Podés retirarte, bloquear o denunciar en cualquier momento.|Участники смогут видеть твой ник и статус, приглашать тебя в игру и читать сообщения в общем чате и публикации на стене. Твой прогресс и личная статистика скрыты. Ты можешь выйти, заблокировать игрока или пожаловаться в любое время.
+Respetá a los demás. No compartas datos personales, teléfonos, enlaces, insultos ni contenido inapropiado.|Уважай других. Не публикуй личные данные, телефоны, ссылки, оскорбления и неприемлемый контент.
+Acepto aparecer en Comunidad, recibir invitaciones y participar en el chat y el muro. Acepto las reglas.|Я согласен участвовать в сообществе, получать приглашения, писать в чате и на стене. Я принимаю правила.
+No, gracias|Нет, спасибо
+Jugadores|Игроки
+Muro|Стена
+Chat general|Общий чат
+Privacidad|Конфиденциальность
+Jugadores que aceptaron participar y rivales para jugar. ◆ Rival automático.|Игроки, согласившиеся участвовать, и соперники для игры. ◆ Автоматический соперник.
+Buscar jugador|Поиск игрока
+Chat general de Comunidad. Los participantes pueden leer tus mensajes. No compartas datos personales.|Общий чат сообщества. Участники могут читать твои сообщения. Не делись личными данными.
+Escribí un mensaje|Напиши сообщение
+Mensaje|Сообщение
+Enviar|Отправить
+¿Buscás con quién jugar? Publicá una invitación o respondé a otro jugador. Solo los miembros de Comunidad pueden leer el muro.|Ищешь компанию для игры? Опубликуй приглашение или ответь другому игроку. Стену видят только участники сообщества.
+¿Quién se prende al Rosco?|Кто хочет сыграть?
+Publicación del muro|Публикация на стене
+Publicar|Опубликовать
+Jugadores bloqueados|Заблокированные игроки
+Retirar consentimiento y salir|Отозвать согласие и выйти
+Denunciar|Пожаловаться
+Bloquear|Заблокировать
+Desbloquear|Разблокировать
+Responder|Ответить
+Agregar amigo|Добавить в друзья
+Amigo|Друг
+Conectado|В сети
+Desconectado|Не в сети
+No hay jugadores conectados|Нет игроков в сети
+Usuarios|Пользователи
+¡Te invitaron a jugar!|Тебя пригласили сыграть!
+te invitó a jugar|приглашает тебя сыграть
+¿A qué querés invitar a|В какую игру пригласить
+¡Tu opinión nos ayuda a mejorar!|Твоё мнение помогает нам стать лучше!
+Sugerir un juego|Предложить игру
+Reportar un error|Сообщить об ошибке
+Mensaje de contacto|Связаться с командой
+Enviar mensaje|Отправить сообщение
+Tu mensaje y nombre de perfil se enviarán al equipo del juego. No incluyas contraseñas ni datos sensibles.|Сообщение и имя профиля получит команда игры. Не указывай пароли и конфиденциальные данные.
+Conectar mi cuenta de Google|Подключить аккаунт Google
+Mi cuenta|Мой аккаунт
+Mis récords|Мои рекорды
+Compartir el juego|Поделиться игрой
+Idioma / Language|Язык
+Estadísticas|Статистика
+Mensajes|Сообщения
+Actualizar|Обновить
+Cargando…|Загрузка…
+Cargando|Загрузка
+Sin conexión|Нет соединения
+Intentá de nuevo|Попробуй снова
+Tu apodo|Твой ник
+Entrar al ranking|Войти в рейтинг
+Cambiar apodo|Изменить ник
+Elegí un apodo para aparecer en el ranking junto a todos los que jueguen.|Выбери ник, чтобы появиться в рейтинге игроков.
+Entrar|Войти
+Tu nombre en el juego|Твоё имя в игре
+Buscar mi partida|Найти мою игру
+¿Sos vos?|Это ты?
+No soy yo, elijo otro nombre|Это не я, выберу другое имя
+Ese nombre ya tiene una partida guardada. Para traerla a este celular, tocá el avatar que usabas:|С этим именем уже есть сохранённая игра. Чтобы восстановить её на этом устройстве, выбери свой аватар:
+Escribí el nombre con el que jugás en tu otro aparato (celular, app de Play Store o compu). Te vamos a pedir que toques tu avatar para confirmar que sos vos.|Введи имя, с которым играешь на другом устройстве. Затем выбери свой аватар, чтобы подтвердить личность.
+No pudimos conectar con la liga. Revisá tu conexión y tocá Actualizar.|Не удалось подключиться к лиге. Проверь соединение и нажми «Обновить».
+No se pudo completar la solicitud.|Не удалось выполнить запрос.
+Reconectando con la liga…|Переподключение к лиге…
+No pudimos comprobar tu sesión. Probá nuevamente.|Не удалось проверить сессию. Попробуй ещё раз.
+Comprobando tu acceso…|Проверяем доступ…
+Reconectando…|Переподключение…
+Reintentar|Повторить
+¿Aceptás estar visible online?|Хочешь быть видимым в сети?
+Otros jugadores de la liga podrán encontrarte, ver cuándo estás conectado e invitarte a competir online. También podrán agregarse como amigos desde Social e invitarse a jugar partidas fuera de la liga. Podés cambiar tu decisión de visibilidad en cualquier momento.|Игроки лиги смогут найти тебя, видеть твой статус и приглашать к соревнованиям. Они также смогут добавлять тебя в друзья и приглашать в игры вне лиги. Настройки видимости можно изменить в любое время.
+Acepto aparecer online y recibir invitaciones.|Я согласен быть видимым в сети и получать приглашения.
+No, prefiero estar invisible|Нет, хочу оставаться невидимым
+En línea|В сети
+Categorías|Категории
+Ranking|Рейтинг
+Historial|История
+Rivales online|Соперники в сети
+No disponible|Недоступен
+Disponible|Доступен
+Invitar|Пригласить
+Jugar|Играть
+Invitaciones|Приглашения
+Pendiente|Ожидает
+Aceptada|Принято
+Rechazada|Отклонено
+Cancelada|Отменено
+Recibida|Получено
+Enviada|Отправлено
+Desafíos de juegos|Игровые вызовы
+Esperando confirmación|Ожидаем подтверждения
+Partida disponible|Игра доступна
+General|Общий
+Semanal|За неделю
+Ranking semanal|Рейтинг недели
+Ranking general|Общий рейтинг
+Cargando clasificación…|Загрузка рейтинга…
+Premios semanales|Еженедельные призы
+Saldo compartido:|Общий баланс:
+Juego principal y extensiones|Основная игра и другие игры
+Mis premios|Мои призы
+Campeones anteriores|Предыдущие чемпионы
+Cómo clasificar y desempates|Правила рейтинга и тай-брейка
+Victoria|Победа
+Derrota|Поражение
+Empate|Ничья
+Sin confirmar|Не подтверждено
+Todas|Все
+Competitivas|Соревновательные
+Ganadas|Победы
+Perdidas|Поражения
+Empates|Ничьи
+Rival|Соперник
+Rival virtual|Виртуальный соперник
+Partida contra un rival virtual|Игра против виртуального соперника
+Partidas contra rivales virtuales|Игры против виртуальных соперников
+Competitiva|Соревновательная
+Finalizada|Завершена
+Puntos no competitivos|Очки вне рейтинга
+No hay partidas de este tipo|Нет таких игр
+Tu historia empieza acá|Твоя история начинается здесь
+Elegí otra categoría o jugá una partida.|Выбери другую категорию или сыграй.
+Jugá tu primera partida y acá vas a ver tus resultados, rivales y puntos.|Сыграй первую игру, и здесь появятся результаты, соперники и очки.
+Buscar rival|Поиск соперника
+Historial de partidas|История игр
+Cargando historial…|Загрузка истории…
+Marcador|Счёт
+Ganador|Победитель
+Ejemplos simulados|Примеры симуляции
+Ejemplos de partidas|Примеры игр
+Simulación|Симуляция
+No suma puntos.|Очки не начисляются.
+Elegí un juego|Выбери игру
+Buscar juego…|Поиск игры…
+Configurar privacidad|Настройки конфиденциальности
+Duelo en curso|Дуэль в процессе
+Tenés una invitación|У тебя приглашение
+Campeón semanal|Чемпион недели
+Subcampeón semanal|Серебряный призёр недели
+Tercer puesto semanal|Третье место недели
+# victorias seguidas|# побед подряд
+Jugador Diamante|Алмазный игрок
+Invicto de la semana|Непобедимый игрок недели
+Pentacampeón|Пятикратный чемпион
+Jugador fundador|Игрок-основатель
+# ganadas|# побед
+# perdidas|# поражений
+# vidas compartidas|# общих жизней
+# días sin anuncios|# дней без рекламы
+# día sin anuncios|# день без рекламы
+#.º puesto|# место
+Semana|Неделя
+Vos|Ты
+(vos)|(ты)
+el domingo|в воскресенье
+Enterate de los nuevos juegos y funcionalidades.|Узнавай о новых играх и возможностях.
+Marcar todas como leídas|Отметить всё как прочитанное
+Objetivo diario|Ежедневная цель
+Gratis|Бесплатно
+Sin anuncios|Без рекламы
+Monedas, vidas y personalización|Монеты, жизни и оформление`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(v){
@@ -126,12 +390,16 @@ function tr(v){
   if(r===undefined&&n.includes(" · ")){const parts=n.split(" · "),out=parts.map(tr);if(out.some((v,i)=>v!==parts[i]))r=out.join(" · ");}
   if(r===undefined&&/^Ese nombre ya lo usa otro jugador/.test(n))r="Это имя уже занято. Выбери другое.";
   if(r===undefined&&/^Elegí un nombre propio/.test(n))r="Выбери уникальное имя.";
+  if(r===undefined){const nums=n.match(/\d+(?:[.,]\d+)*/g)||[],p=map.get(n.replace(/\d+(?:[.,]\d+)*/g,"#"));if(p!==undefined){let i=0;r=p.replace(/#/g,()=>nums[i++]??"#");}}
+  if(r===undefined&&/^¿Comprar .+ por 🪙 \d+\?$/.test(n)){const m=n.match(/^¿Comprar (.+) por 🪙 (\d+)\?$/);r="Купить "+tr(m[1])+" за 🪙 "+m[2]+"?";}
+  if(r===undefined&&/^¿Comprar .+ por US\$ .+ con PayPal\?$/.test(n)){const m=n.match(/^¿Comprar (.+) por US\$ (.+) con PayPal\?$/);r="Купить "+tr(m[1])+" за "+m[2]+" USD через PayPal?";}
+  if(r===undefined&&/^\+\d+ monedas$/.test(n))r=n.replace("monedas","монет");
   return r===undefined?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
 }
 window.GyaRuMenu=tr;
-const skip="script,style,textarea,canvas,#perfilNombreTxt,[contenteditable]";
+const skip="script,style,canvas,#perfilNombreTxt,[contenteditable],#cmChatList .cm-message,#cmWallList .cm-wall-post > p,#cmWallList .cm-wall-post > b,#cmPlayerList b,.lg-standing b,.lg-history-text > b";
 function walk(n){
-  if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip+",input")){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
+  if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip+",input,textarea")){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
   if(n.nodeType!==1||n.closest?.(skip))return;
   for(const a of ["placeholder","title","aria-label","alt"]){if(n.hasAttribute(a)){const v=n.getAttribute(a),t=tr(v);if(v!==t)n.setAttribute(a,t);}}
   for(const c of n.childNodes)walk(c);
@@ -179,10 +447,13 @@ function paintVitrina(){
 let obs=null;
 function activar(){
   document.documentElement.lang="ru";paintPrincipal();paintVitrina();
-  const roots=["setup","pantPerfil","capaRecuperar","capaTraer","capaMas","toast"].map(id=>document.getElementById(id)).filter(Boolean);
-  roots.forEach(walk);
+  const ids=["setup","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog"];
+  const opt={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]};
   if(!obs){obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList"){for(const n of m.addedNodes)walk(n);}else walk(m.target);}});
-    roots.forEach(root=>obs.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]}));}
+    const bind=root=>{if(root){walk(root);obs.observe(root,opt);}};
+    ids.forEach(id=>bind(document.getElementById(id)));
+    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&ids.includes(n.id))bind(n);}).observe(document.body,{childList:true});
+  }
   pintarChip();
 }
 function pintarChip(){
