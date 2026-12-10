@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1152";
+const CACHE_NAME = "gya-cache-v1153";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 const ESPERA_RED_MS = 4000;
