@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=fs.readFileSync('egg-purchase-celebration.js','utf8');
+function fixture(lang='es'){
+ const ids=new Map();class El{constructor(tag){this.tag=tag;this.style={};this.children=[];this.isConnected=true}set id(v){this._id=v;ids.set(v,this)}get id(){return this._id}setAttribute(){}append(...items){this.children.push(...items)}focus(){}remove(){ids.delete(this.id);this.isConnected=false}animate(){return {}}}
+ const document={body:new El('body'),createElement:t=>new El(t),getElementById:id=>ids.get(id),activeElement:null};
+ const window={GYA_IDIOMA:lang,matchMedia:()=>({matches:true})};vm.runInNewContext(source,{window,document});
+ return {document,window,ids};
+}
+const skus=['egg_starter','egg_double_cash','egg_no_ads','egg_cash_400','egg_cash_1600','egg_cash_7000','egg_final_map','egg_card_gallina_dorada','egg_card_trabajador_extra','egg_card_capacidad_extra'];
+function flat(x){return [x,...x.children.flatMap(flat)]}
+test('all ten products render, stay visible and dismiss via Aceptar',()=>{for(const sku of skus){const f=fixture();f.window.showEggPurchaseCelebration(sku);const overlay=f.ids.get('eggPurchaseCelebration');assert.ok(overlay,sku);const nodes=flat(overlay);assert.ok(nodes.some(x=>x.textContent==='✓ ¡Compra confirmada!'));assert.ok(nodes.some(x=>x.textContent===(sku.startsWith('egg_cash_')?'ACREDITADO EN TU PARTIDA':'PERMANENTE EN TU CUENTA')));if(sku.startsWith('egg_card_'))assert.ok(nodes.some(x=>x.src==='assets/egg-cards/'+sku.slice(9)+'.png'));f.window.showEggPurchaseCelebration(sku);assert.equal(f.document.body.children.length,1);nodes.find(x=>x.tag==='button'&&x.textContent==='Aceptar').onclick();assert.equal(f.ids.has('eggPurchaseCelebration'),false)}});
+test('English and unknown SKU',()=>{const f=fixture('en');f.window.showEggPurchaseCelebration('unknown');assert.equal(f.ids.size,0);f.window.showEggPurchaseCelebration('egg_card_gallina_dorada');const nodes=flat(f.ids.get('eggPurchaseCelebration'));assert.ok(nodes.some(x=>x.textContent==='Golden Hen unlocked!'));assert.ok(nodes.some(x=>x.textContent==='Accept'))});
+test('hook only inside successful verification and after receipt delivery check',()=>{const source=fs.readFileSync('egg-premium.js','utf8');assert.match(source,/if\(result\.ok\)\{await sync\(\);[^\n]+if\(delivered\)try\{await import\('\.\/egg-purchase-celebration\.js\?v=1'\)/);assert.match(source,/r\.id===result\.id&&r\.sku===sku/);assert.match(source,/receipt\.delivery_ack_at\|\|s\.eggAppliedReceipts\?\.includes\(receipt\.id\)/)});
