@@ -11,7 +11,7 @@ const SILABARIO_CONFIG={
   niveles:{1:{fichas:25,columnas:5,margen:1.6},2:{fichas:36,columnas:6,margen:1.4},3:{fichas:49,columnas:7,margen:1.2}}
 };
 const SilabarioRioplatense=(()=>{
-  const T=(a,b)=>window.GYA_IDIOMA==="en"?b:a;
+  const T=(a,b)=>window.GyaRuMenuActive?.()?window.gyaT(a,b):window.GYA_IDIOMA==="en"?b:a;
   const CLAVE="gya_silabario_rioplatense";
   let datos=cargar(),raiz=null,items=[],estados=[],fichas=[],elegidas=[],actual=-1,bloqueado=false,tiempoPregunta=0,usadasSesion=new Set();
   let nivel=1,config=null,fase="inicio",tiempo=0,tiempoTotal=0,espera=0,ultimo=0,intervalo=null,duelo=false;
