@@ -30,6 +30,10 @@ Cambiar nombre|Изменить имя
 CONTINUAR|ПРОДОЛЖИТЬ
 Cerrar|Закрыть
 Traé tu partida|Восстановить игру
+Continuar con Google|Продолжить через Google
+Volver atrás|Назад
+Rusia|Россия
+¿De qué país sos?|Из какой ты страны?
 ¿Ya jugás en otro celular, en la app o en la compu?|Уже играешь на другом устройстве?
 Iniciá sesión con Google para recuperar tu partida.|Войди через Google, чтобы восстановить игру.
 ¡Agarrame un huevo!|Лови яйцо!
