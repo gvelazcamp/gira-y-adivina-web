@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
+<meta name="google" content="notranslate">
 <script>
 /* Arranque por etapas: menú/registro primero; catálogo completo y juego elegido prioritario. */
 (function(){
@@ -66,8 +67,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="10/12/2026 · Ruso: Palabra Secreta (sw v1147)">
-<meta name="gya-web-change" content="Con la bandera 🇷🇺: Palabra Secreta en ruso (palabras rusas de 5, 6 y 7 letras, teclado ЙЦУКЕН, diccionario ruso y textos).">
+<meta name="gya-web-release" content="10/12/2026 · Corrección de avisos (sw v1148)">
+<meta name="gya-web-change" content="Se corrige el cierre del indicador de versión y se desactiva la traducción automática del navegador en el inicio.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -13304,7 +13305,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   "use strict";
   const version=document.querySelector('meta[name="gya-web-release"]').content;
   const cambio=document.querySelector('meta[name="gya-web-change"]').content;
-  let box,info,button,estado,ocupado=false,intervalo,ultima="",ultimoPerfil=false;
+  let box,info,button,estado,ocupado=false,intervalo,ultima="",ultimoPerfil=false,cerradaSesion=false;
   const admin=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()&&!document.documentElement.classList.contains("tele-modo")&&!/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(navigator.userAgent)&&!new URLSearchParams(location.search).has("tele")&&window.top===window;}catch(_){return false;}};
   const menu=()=>{const s=document.getElementById("setup"),e=document.getElementById("extShell");return !!s&&getComputedStyle(s).display!=="none"&&(!e||e.hidden)&&!document.querySelector(".capa.ver,dialog[open]");};
   const meta=(doc,n)=>doc.querySelector('meta[name="'+n+'"]')?.content||"";
@@ -13320,8 +13321,8 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     /* ✕ (06/12/2026, Gonzalo): cierra el cartel hasta que se publique una versión nueva. */
     const cerrar=document.createElement("button");cerrar.type="button";cerrar.textContent="✕";cerrar.setAttribute("aria-label","Cerrar");
     cerrar.style.cssText="position:absolute;top:2px;right:3px;background:none;border:0;color:#2d2100;font:800 15px/1 system-ui;padding:4px 6px;cursor:pointer";
-    cerrar.onclick=()=>{try{localStorage.setItem("gya_version_cerrada",version);}catch(_){}box.hidden=true;};
-    box.style.paddingRight="26px";box.append(cerrar,title,desc,info,button);document.body.appendChild(box);
+    cerrar.onclick=()=>{cerradaSesion=true;try{localStorage.setItem("gya_version_cerrada",version);}catch(_){}box.hidden=true;};
+    box.style.paddingRight="26px";box.hidden=true;box.append(cerrar,title,desc,info,button);document.body.appendChild(box);
   }
   function urlRed(path){const u=new URL(path,location.origin);u.searchParams.set("gyaCheck",Date.now().toString());return u;}
   async function pedir(path){const r=await fetch(urlRed(path),{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("HTTP "+r.status);return r;}
@@ -13339,7 +13340,6 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
       try{const t=await(await pedir("/sw.js")).text();swRed=t.match(/gya-cache-v\d+/)?.[0]||"";}catch(_){}
       try{const worker=navigator.serviceWorker?.controller;if(worker){swActual=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve("");},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.cache||"");};worker.postMessage({type:"GYA_VERSION_QUERY"},[ch.port2]);});}}catch(_){}
       const distinta=nueva!==version||(swRed&&swActual&&swRed!==swActual);
-      if(distinta){try{localStorage.removeItem("gya_version_cerrada");}catch(_){}}
       pintar((distinta?"Nueva revisión: "+nueva+" · "+detalle:"Última revisión web cargada")+" · "+permiso+(swRed?" · caché "+(swActual||"sin confirmar")+"/"+swRed:""));
       if(button)button.textContent=distinta?"↻ Aplicar actualización":"↻ Actualizar ahora";
       if(!distinta&&!forzar)return;
@@ -13356,8 +13356,8 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   function actualizarVisibilidad(){
     const a=admin();
     if(a&&!box)crear();
-    let cerrada=false;try{cerrada=localStorage.getItem("gya_version_cerrada")===version;}catch(_){}
-    if(box)box.hidden=!a||!menu();
+    let cerrada=cerradaSesion;try{cerrada=cerrada||localStorage.getItem("gya_version_cerrada")===version;}catch(_){}
+    if(box)box.hidden=cerrada||!a||!menu();
     if(a&&!ultimoPerfil){comprobar();clearInterval(intervalo);intervalo=setInterval(()=>{if(menu()&&!document.hidden)comprobar();},45000);}
     if(!a&&ultimoPerfil)clearInterval(intervalo);
     ultimoPerfil=a;
