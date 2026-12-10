@@ -10,7 +10,7 @@ let ru=false;try{ru=localStorage.getItem("gya_menu_ru")==="1";}catch(e){}
 window.GYA_RU=ru;
 window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz","rosco-rioplatense","tutti-frutti"];
 const MAP=new Map(),REGLAS=[];
-const RAICES="#extShell,.pf-capa,.pf-bienv,.pf-confirmar,.pantalla-fija,.dl-capa,.dl-badge,.dl-propuesta,.dl-chat,.lt-compartir-capa,.fx-capa,#popProbaOtro,#popTeleNov,.tf-pop,.tf-modos,[data-ru-raiz]";
+const RAICES="#extShell,.pf-capa,.pf-bienv,.pf-confirmar,.pantalla-fija,.dl-capa,.dl-badge,.dl-propuesta,.dl-chat,.tf-chat,.ps-salida,.lt-compartir-capa,.fx-capa,#popProbaOtro,#popTeleNov,.tf-pop,.tf-modos,[data-ru-raiz]";
 const norm=s=>String(s).replace(/\s+/g," ").trim();
 window.gyaRuAgregar=function(txt,reglas){for(const l of String(txt).split("\n")){const i=l.indexOf("|");if(i>0)MAP.set(norm(l.slice(0,i)),l.slice(i+1).trim());}if(reglas)REGLAS.push(...reglas);
   if(ru&&window.gyaRuPintar&&document.body)setTimeout(()=>document.querySelectorAll(RAICES).forEach(window.gyaRuPintar),0);};
@@ -47,7 +47,7 @@ const bordes=(src,r)=>{src=String(src??"");return src.match(/^\s*/)[0]+String(r)
 window.gyaT=function(es,en){const r=exacto(es,en);if(r!==undefined)return bordes(en??es,r);return enJuegos()?(en??es):es;};
 window.gyaTexto=function(es){const r=exacto(es,null);return r!==undefined?bordes(es,r):es;};
 window.gyaEn=function(){return window.GYA_IDIOMA==="en"||enJuegos();};
-const SKIP="script,style,textarea,canvas,input,[contenteditable],[data-no-ru],.dl-chat-previa,#dlChatLista,.dl-chat-msg";
+const SKIP="script,style,textarea,canvas,input,[contenteditable],[data-no-ru],.dl-chat-previa,#dlChatLista,.dl-chat-msg,.dl-chat-lista,.tf-chat-lista";
 const ATR=["placeholder","title","aria-label","alt"];
 function walk(n){
   if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SKIP)){const v=enRuso(n.nodeValue,enJuegos());if(v!==n.nodeValue)n.nodeValue=v;}return;}
@@ -187,4 +187,6 @@ window.gyaRuAgregar("¿Terminar la partida?|Завершить игру?\nEnd th
 [/^Seguir con (.+)$/,(_,n)=>"Продолжить: "+(buscar(n)??n)]]);
 
 window.gyaRuAgregar("¡Bien! +100 puntos ·|Отлично! +100 очков ·\nNice! +100 points ·|Отлично! +100 очков ·\nEra|Ответ:\nIt was|Ответ:\nEl tablero se mezcló…|Поле перемешалось…\nThe board got shuffled…|Поле перемешалось…\nsílaba)|слог)\nsílabas)|слогов)\naciertos sobre|верных из\ncorrect out of|верных из\nOtra ronda · nivel|Другой раунд · уровень\nAnother round · level|Другой раунд · уровень\nAcertá al menos|Угадай хотя бы\nGet at least|Угадай хотя бы\ny respondé todas para avanzar.|и ответь на все вопросы, чтобы пройти дальше.\nand answer them all to advance.|и ответь на все вопросы, чтобы пройти дальше.\n¡SE TERMINÓ EL TIEMPO!|ВРЕМЯ ВЫШЛО!\n¡TABLERO TERMINADO!|ПОЛЕ ЗАВЕРШЕНО!\n¡TABLERO PERFECTO!|ИДЕАЛЬНО!\nLas respuestas|Ответы\nThe answers|Ответы\nSilabario Rioplatense · nivel|Слоги · уровень\nSyllable Board · level|Слоги · уровень\nRacha de|Серия:\nStreak of|Серия:\nfrases|фраз\nsentences|фраз\nArmá la frase antes de que se acabe el tiempo|Составь фразу до истечения времени\nBuild the sentence before time runs out|Составь фразу до истечения времени\npuntos · mejor:|очк. · рекорд:\npoints · best:|очк. · рекорд:\nEscena:|Сцена:\nGirar|Вращать\nMezclar|Перемешать\nBorrar|Удалить\nConfirmar|Подтвердить\nPasar|Пропустить\nEnviar respuesta|Отправить ответ\nVer respuestas|Показать ответы\nJugar con audio|Играть со звуком\nVolver a jugar|Играть снова");
+
+window.gyaRuAgregar("Chat de la sala|Чат комнаты\nApelar mi respuesta|Оспорить ответ\nAppeal my answer|Оспорить ответ\nBuscando la forma correcta…|Поиск правильного ответа…\nEntendido|Понятно\nGot it|Понятно\n¿Contra qué rivales querés jugar?|С кем хочешь играть?\nWhich opponents do you want to play?|С кем хочешь играть?\nPalabras en amarillo|Слова, выделенные жёлтым\nCopiar lista|Скопировать список\n🔥 See you tomorrow!|🔥 До завтра!\n🔥 ¡Nos vemos mañana!|🔥 До завтра!\n⚠️ Don't lose your streak!|⚠️ Не прерывай серию!\n⚠️ ¡No pierdas la racha!|⚠️ Не прерывай серию!\nYou have a|У тебя серия:\nstreak. Come back tomorrow to reach day|дней. Возвращайся завтра, чтобы продолжить серию до\nYour|Твоя\nstreak ends today if you don't solve a word.|серия прервётся сегодня, если не угадаешь слово.\nLlevás|У тебя серия:\nde racha. Volvé mañana para llegar al día|дней. Возвращайся завтра, чтобы продолжить серию до\nNo, salir|Нет, выйти\nSeguir jugando|Продолжить игру\nKeep playing|Продолжить игру\nCerrar el chat|Закрыть чат\nChat|Чат");
 })();
