@@ -1,13 +1,17 @@
 /* 100 Rioplatenses Dicen: edición de práctica con paneles originales. */
 const CIEN_CONFIG={rondas:3,multiplicadores:[1,2,3],maxErrores:3,giroMs:2400,vueltas:3,seleccionMs:750,ticMs:50};
-const tCien=(a,b)=>window.GYA_IDIOMA==="en"?b:a;
+const tCien=(a,b)=>window.GyaGameT?.(a,b)??(window.GYA_IDIOMA==="en"?b:a);
 const CienRioplatenses=(()=>{
-  const CLAVE="gya_cien_rioplatenses",norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const ru=()=>!!window.GyaRuMenuActive?.();
+  const CIEN_PREGUNTAS=ru()?CIEN_PREGUNTAS_RU:window.GyaCienBase.preguntas;
+  const CIEN_CATEGORIAS=ru()?CIEN_CATEGORIAS_RU:window.GyaCienBase.categorias;
+  const CLAVE=ru()?"gya_cien_rioplatenses_ru":"gya_cien_rioplatenses",norm=s=>ru()?s.normalize("NFC").toUpperCase().replace(/Ё/g,"Е").replace(/[^\p{L}\p{N}]/gu,""):s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   /* Adem\u00e1s de los alias cargados a mano, aceptamos singular/plural autom\u00e1ticamente
      (p.ej. "disfraz" vale como "disfraces") probando las formas t\u00edpicas del espa\u00f1ol
      en vez de una sola regla fija, porque "panes" y "llaves" singularizan distinto. */
+  function leerRuso(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ru-RU";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(_){}}
   function formasSingulares(s){
-    const f=new Set([s]);
+    const f=new Set([s]);if(ru())return f;
     if(s.length>4&&s.endsWith("CES"))f.add(s.slice(0,-3)+"Z");
     if(s.length>3&&s.endsWith("ES")){f.add(s.slice(0,-2));f.add(s.slice(0,-1));}
     else if(s.length>2&&s.endsWith("S"))f.add(s.slice(0,-1));
@@ -95,6 +99,7 @@ const CienRioplatenses=(()=>{
     return opciones[Math.floor(Math.random()*opciones.length)];
   }
   function iniciarDuelo(){
+    if(ru()){mostrarToast("ℹ️","Русская версия пока доступна в одиночном режиме.");return;}
     if(typeof Duelo==="undefined")return;
     Duelo.mostrarLobby("100 Rioplatenses Dicen","cien",{onListo:(soyHost)=>{
       duelo=true;Duelo.mostrarBadge();Duelo.actualizarBadge("0");
@@ -136,7 +141,7 @@ const CienRioplatenses=(()=>{
     fase="responder";$("#crEscenaRuleta").hidden=true;$("#crEscenaPanel").hidden=false;$("#crForm").hidden=false;$("#crRendirse").hidden=false;
     $("#crCategoria").innerHTML=icoTema(categoriaActual);$("#crCategoria").append(" "+categoriaActual.nombre);
     $("#crPregunta").textContent=pregunta.pregunta;$("#crEntrada").placeholder=tCien("Tu respuesta…","Your answer…");
-    if(typeof hablar==="function")hablar(pregunta.pregunta,audioMusica);
+    if(ru())leerRuso(pregunta.pregunta);else if(typeof hablar==="function")hablar(pregunta.pregunta,audioMusica);
     const tablero=$("#crTablero");tablero.replaceChildren();
     pregunta.respuestas.forEach((r,i)=>{
       const fila=document.createElement("div"),num=document.createElement("b"),txt=document.createElement("span"),pts=document.createElement("em");
@@ -300,11 +305,11 @@ const CienRioplatenses=(()=>{
     contenedor.appendChild(raiz);shell=raiz.closest(".ext-shell");shell?.classList.add("cr-abierta");dibujarRuleta();hud();
     $("#crVolver").onclick=()=>Extensiones.abrirLobby();
     $("#crJugar").onclick=iniciar;$("#crOtra").onclick=iniciar;$("#crCompartir").onclick=e=>compartir(e.currentTarget);
-    $("#crDuelo").onclick=iniciarDuelo;
+    $("#crDuelo").onclick=iniciarDuelo;if(ru())$("#crDuelo").hidden=true;
     const bienv=$("#crBienvenida"),cerrarBienv=()=>{bienv.hidden=true;};
     $("#crBienvOk").onclick=cerrarBienv;$("#crBienvX").onclick=cerrarBienv;bienv.onclick=e=>{if(e.target===bienv)cerrarBienv();};
     $("#crAyudaBtn").onclick=()=>{bienv.hidden=false;};
-    $("#crEscuchar").onclick=()=>{if(pregunta&&typeof hablar==="function")hablar(pregunta.pregunta,audioMusica);};
+    $("#crEscuchar").onclick=()=>{if(pregunta){if(ru())leerRuso(pregunta.pregunta);else if(typeof hablar==="function")hablar(pregunta.pregunta,audioMusica);}};
     $("#crForm").onsubmit=e=>{e.preventDefault();enviar();};$("#crRendirse").onclick=cerrarRonda;
     $("#crEnviar").onpointerdown=e=>e.preventDefault();$("#crEntrada").onbeforeinput=e=>{if(fase!=="responder"&&fase!=="final-vos")e.preventDefault();};
     document.addEventListener("visibilitychange",visibilidad);window.visualViewport?.addEventListener("resize",ajustarPantalla);window.visualViewport?.addEventListener("scroll",ajustarPantalla);window.addEventListener("resize",ajustarPantalla);
