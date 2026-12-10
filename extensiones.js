@@ -11,10 +11,10 @@
    que suene más grave de entrada, pase lo que pase con la voz que el
    celular tenga disponible. Si ningún celular del grupo tiene una voz
    realmente masculina instalada, no hay forma de forzarla desde acá. */
-function obtenerVozMasculina(idioma=window.GYA_IDIOMA==="en"?"en-US":"es-UY"){
+function obtenerVozMasculina(idioma=window.GyaRuMenuActive?.()?"ru-RU":window.GYA_IDIOMA==="en"?"en-US":"es-UY"){
   if(!("speechSynthesis" in window))return null;
   const voces=speechSynthesis.getVoices();if(!voces.length)return null;
-  const en=/^en/i.test(idioma);
+  const en=/^en/i.test(idioma);if(/^ru/i.test(idioma))return voces.find(v=>/^ru/i.test(v.lang)&&/male|dmitry|pavel|yuri|александр|дмитрий|павел/i.test(v.name))||voces.find(v=>/^ru/i.test(v.lang))||null;
   const es=voces.filter(v=>en?/^en/i.test(v.lang):/^es/i.test(v.lang));
   const pool=es.length?es:en?[]:voces;
   /* Android (motor de Google) a veces marca el género en el nombre: "…#male_1-local". */
@@ -48,7 +48,7 @@ function hablar(texto,audioExtra){
     if(typeof detenerMusica==="function")detenerMusica();
     if(audioExtra&&!audioExtra.paused)audioExtra.pause();
     const u=new SpeechSynthesisUtterance(texto);
-    u.lang=window.GYA_IDIOMA==="en"?"en-US":"es-UY";u.rate=.97;
+    u.lang=window.GyaRuMenuActive?.()?"ru-RU":window.GYA_IDIOMA==="en"?"en-US":"es-UY";u.rate=.97;
     const voz=obtenerVozMasculina();
     u.pitch=voz?.75:.6;
     if(voz)u.voice=voz;
