@@ -3,11 +3,14 @@
 "use strict";
 const KEY="gya_menu_ru";
 const params=new URLSearchParams(location.search),explicit=params.get("lang");
-const on=()=>{try{return explicit==="ru"||(!["es","en"].includes(explicit)&&localStorage.getItem(KEY)==="1");}catch(e){return explicit==="ru";}};
+const on=()=>{try{return explicit==="ru"||(!["es","en"].includes(explicit)&&(localStorage.getItem(KEY)==="1"||(!localStorage.getItem("gya_idioma")&&/^ru(?:-|$)/i.test(navigator.language||""))));}catch(e){return explicit==="ru";}};
 window.GyaRuMenuActive=on;
 if(on()){
   try{localStorage.setItem(KEY,"1");localStorage.setItem("gya_idioma","es");}catch(e){}
   window.gyaCambiarIdioma?.("es",false);document.documentElement.lang="ru";
+}else if(["es","en"].includes(explicit)){
+  try{localStorage.removeItem(KEY);}catch(e){}
+  window.gyaCambiarIdioma?.(explicit);
 }
 const pairs=`Girá, pedí una consonante y adiviná la frase antes que el otro.|Крути, называй согласную и угадай фразу раньше соперника.
 Tu nombre|Твоё имя
@@ -110,7 +113,9 @@ Más juegos|Другие игры
 Juegos disponibles|Доступные игры
 Avatar #|Аватар #
 Idioma / Language: Español|Язык: Русский
-Idioma / Language: English|Язык: Русский`;
+Idioma / Language: English|Язык: Русский
+Instalar app en el celular|Установить игру на телефон
+Buscá "Instalar app" o "Agregar a inicio" en el menú de tu navegador.|Найди «Установить приложение» или «Добавить на главный экран» в меню браузера.`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(v){
