@@ -37,11 +37,11 @@ async function guardarCore(){
     try{
       // La revisión del menú debe venir de red: no arrastrar el popup retirado de una copia anterior.
       const fuente=path==="./index.html"?"./index.html?gyaCheck="+encodeURIComponent(CACHE_NAME):path;
-      const r=await fetch(new Request(fuente,{cache:"no-store",signal:ac.signal}));
+      const r=await fetch(new Request(fuente,{cache:path==="./index.html"?"no-store":"reload",signal:ac.signal}));
       if(r.ok){
         if(path==="./index.html"){
           const html=await r.clone().text();
-          if(!html.includes("sw v1127")||html.includes("Jugar la Partida Diaria</small>"))return;
+          if(!html.includes("El cartel automático de Partida Diaria fue retirado")&&html.includes("Jugar la Partida Diaria</small>"))return;
           await c.put("./",r.clone());
         }
         await c.put(path,r);
