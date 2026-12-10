@@ -76,7 +76,9 @@ const Bomba=(()=>{
   }
   /* Ninguna sílaba se repite hasta que salieron todas (Vistas "bomba"). */
   const SILABAS_EN=["ING","ER","TION","EN","AL","ST","TH","CH","SH","AN","RE","ON","AR","OR","IN","ES","ED","LE","ND","NT","OU","EA","AT","IT","IS","ME","RA","TER","ENT","ION","ATE","ABLE","OUS","ALL","OUT","OVER","UN","DIS","PRE","PRO","CON","COM","STR","TR","PL","BL","BR","CL","GR","FL","SP","SW","TO","SO","MA","CA","LA","BA","PA","DE","RI","LI","NE","OW","OO","EE","IGHT","ARE","ERE","ORE","UR","AY"];
-  function silaba(){const SILABAS=gyaEn()?SILABAS_EN:SILABAS_ES;const libres=Vistas.filtrar("bomba",SILABAS,x=>x).filter(x=>x!==ultima);const s=(libres.length?libres:SILABAS.filter(x=>x!==ultima))[Math.floor(Math.random()*(libres.length||SILABAS.length-1))];Vistas.marcar("bomba",s);ultima=s;return s;}
+  const ruBomba=()=>!!window.GyaRuMenuActive?.();
+  const SILABAS_RU="МА МО ЛА ЛО КА КО ПА ПО СА СО РА РО ТА ТО НА НО ВА ВО ДА ДО БА БО ГА ГО МИ ЛИ КИ ПИ СИ РИ ТИ НИ ВИ ДИ БИ ГИ СТ ПР КР ТР ГР БР СЛ СП СК ПЛ ЗА ЗО ЖА ША ЧА ЩА НЕ РЕ ЛЕ МЕ ВЕ СЕ".split(" ");
+  function silaba(){const SILABAS=ruBomba()?SILABAS_RU:gyaEn()?SILABAS_EN:SILABAS_ES;const libres=Vistas.filtrar("bomba",SILABAS,x=>x).filter(x=>x!==ultima);const s=(libres.length?libres:SILABAS.filter(x=>x!==ultima))[Math.floor(Math.random()*(libres.length||SILABAS.length-1))];Vistas.marcar("bomba",s);ultima=s;return s;}
   function empezar(){
     previewClear();activePlayer=0;
     raiz.innerHTML=`${preview?previewCss:""}<div class="qns-pantalla bb-juego${preview?" bb-preview-game":""}" id="bbJuego">
@@ -97,13 +99,13 @@ const Bomba=(()=>{
     if(conVoz)escuchar();
     tictac();
   }
-  const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-ZÑ ]+/g," ").replace(/\s+/g," ").trim();
+  const norm=t=>ruBomba()?String(t||"").toUpperCase().replace(/Ё/g,"Е").replace(/[^А-Я ]+/g," ").replace(/\s+/g," ").trim():String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-ZÑ ]+/g," ").replace(/\s+/g," ").trim();
   /* Árbitro por voz: escucha todo el tiempo; cada palabra nueva que tenga
      la sílaba (y sea más larga que la sílaba sola) cuenta como acierto. */
   function escuchar(){
     if(!SR||voz)return;
     try{voz=new SR();}catch(e){voz=null;return;}
-    voz.lang=gyaEn()?"en-US":"es-UY";voz.continuous=true;voz.interimResults=true;voz.maxAlternatives=1;consumido={};cerrado=-1;fallosVoz=0;
+    voz.lang=ruBomba()?"ru-RU":gyaEn()?"en-US":"es-UY";voz.continuous=true;voz.interimResults=true;voz.maxAlternatives=1;consumido={};cerrado=-1;fallosVoz=0;
     voz.onstart=()=>{if(!/^[✔✘]/.test(textoOido))oido("🎤 Escuchando…");};
     voz.onspeechstart=()=>{if(!/^[✔✘]/.test(textoOido))oido("🎤 Te escucho…");};
     voz.onresult=e=>{
@@ -140,6 +142,7 @@ const Bomba=(()=>{
       if(err==="not-allowed"||err==="service-not-allowed"){oido(gyaT("🎤 Sin permiso de micrófono: usá el botón Pasar","🎤 No microphone permission: use the Pass button"));pararVoz();}
       else if(err==="network")oido(gyaT("🎤 Sin internet para escuchar: usá el botón Pasar","🎤 No internet to listen: use the Pass button"));
       else if(err==="audio-capture")oido(gyaT("🎤 El micrófono está ocupado por otra app","🎤 The microphone is busy with another app"));
+      else if(err==="language-not-supported"&&voz&&ruBomba()){oido("🎤 Русское распознавание недоступно. Используй кнопку «Передать».");pararVoz();}
       else if(err==="language-not-supported"&&voz)voz.lang=gyaEn()?"en-GB":(voz.lang==="es-UY"?"es-AR":"es-ES");
       else oido(gyaT("🎤 Problema con la voz (","🎤 Voice problem (")+err+")");};
     /* Si la escucha se corta sola muchas veces seguidas sin oír nada, se avisa. */
