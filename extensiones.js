@@ -131,7 +131,7 @@ const PeeVsPoop=(()=>{
  const game=()=>frame?.contentWindow?.GyaPeeGame;
  const stop=()=>{clearInterval(timer);timer=null;};
  function salir(){serial++;stop();if(shared)Duelo.salir();shared=false;frame?.remove();frame=null;}
- function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=shared1&embedded=1";frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
+ function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=ru2&embedded=1"+(window.GyaRuMenuActive?.()?"&lang=ru":"");frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
  function listoLiga(){return !!game();}
  function save(id){if(Duelo.esLigaReal()){try{if(id)sessionStorage.setItem("gya-pee-"+Duelo.ligaPartidaId(),id);else sessionStorage.removeItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){}}else Duelo.guardarPartida(id?{peeRoom:id}:null);}
  function previous(){if(Duelo.esLigaReal()){try{return sessionStorage.getItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){return null}}return Duelo.leerPartida()?.peeRoom;}
@@ -156,7 +156,7 @@ const PeeVsPoop=(()=>{
 window.PeeVsPoop=PeeVsPoop;
 /* Catálogo de minijuegos. Cada entrada habilitada aporta su función abrir. */
 const EXTENSIONES=[
-  {id:"agarrame-un-huevo",nombre:"¡Agarrame un huevo!",descripcion:"Simulador 3D · Recolectá un millón de huevos",icono:"logo-agarrame-un-huevo-v2.png",estado:"disponible",abrir:()=>{if(extensionVisible(EXTENSIONES.find(ext=>ext.id==="agarrame-un-huevo")))location.href="agarrame-un-huevo.html?v=1.32-play1135&lang="+(window.GYA_IDIOMA==="en"?"en":"es");},record:()=>"Simulador 3D"},
+  {id:"agarrame-un-huevo",nombre:"¡Agarrame un huevo!",descripcion:"Simulador 3D · Recolectá un millón de huevos",icono:"logo-agarrame-un-huevo-v2.png",estado:"disponible",abrir:()=>{if(extensionVisible(EXTENSIONES.find(ext=>ext.id==="agarrame-un-huevo")))location.href="agarrame-un-huevo.html?v=1.32-play1135&lang="+(window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":"es");},record:()=>"Simulador 3D"},
   {id:"batalla-naval-bano",nombre:"Pee vs Poop",descripcion:"Escondé tus cacas y limpiá las del rival por coordenadas",icono:"assets/batalla-bano/icono.svg",estado:"disponible",abrir:c=>PeeVsPoop.abrir(c),record:()=>"1 vs 1"},
   {id:"truco-uruguayo",nombre:"Truco Uruguayo",descripcion:"Muestra, flor, envido y truco contra la computadora",icono:"assets/truco-tv/cartas/espada1.webp",estado:"disponible",abrir:()=>{location.href="truco-uruguayo.html?trucoSolo=1";},record:()=>"Contra la compu"},
   {id:"tutti-frutti",nombre:"Tutti Frutti",descripcion:"Cada uno con su celular: letra al azar y ¡BASTA!",icono:"logo-tutti-frutti.svg",estado:"disponible",abrir:contenedor=>TuttiFrutti.abrir(contenedor),record:()=>TuttiFrutti.partidasJugadas()+" partidas"},
