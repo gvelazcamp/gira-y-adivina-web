@@ -66,8 +66,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="10/12/2026 · Inglés: Girá y encajá, Sopa y Línea del tiempo (sw v1134)">
-<meta name="gya-web-change" content="Al elegir inglés, Girá y encajá (fichas, preguntas y menús), Sopa Fugaz y el botón de Línea del tiempo se ven en inglés.">
+<meta name="gya-web-release" content="10/12/2026 · Compras Android y sincronización web (sw v1135)">
+<meta name="gya-web-change" content="Compras Android sin registro adicional; sincronización de beneficios con Google. Conserva las traducciones anteriores y tus partidas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -5425,6 +5425,7 @@ function miAvanceMapa(){return avanceMapaDeFila({estado_juego:capturarEstadoJueg
    (gya_* y larueda_*) en Supabase (columna estado_juego), aparte de los campos
    resumen ya existentes, para poder restaurar un perfil exacto en otro dispositivo. */
 const ESTADO_JUEGO_EXCLUIR=new Set([
+  "gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending",
   "gya_ciudad", // ciudad real heredada: Social ahora muestra solo destinos del juego
   "gya_backup_antes_restaurar_gonzalo",
   "gya_admin_tienda_removidos_pendientes",
@@ -13062,8 +13063,9 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=granja1133"></script>
-<script src="cuenta.js?v=13"></script>
+<script src="extensiones.js?v=granja1135"></script>
+<script src="egg-play-identity.js?v=2"></script>
+<script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=cm1109"></script>
 <script src="rosa.js?v=25"></script>

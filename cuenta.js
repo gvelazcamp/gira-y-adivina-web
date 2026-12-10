@@ -2,7 +2,7 @@
    La tabla gya_cuentas tiene RLS por auth.uid(); nunca se une por nombre. */
 const Cuenta=(()=>{
   const TABLA="gya_cuentas",ID="gya_cuenta_usuario",REV="gya_cuenta_revision",FIRMA="gya_cuenta_firma";
-  const EXCLUIR=new Set(["gya_origen_app","gya_bienvenida_vista","gya_social_ocultos"]);
+  const EXCLUIR=new Set(["gya_origen_app","gya_bienvenida_vista","gya_social_ocultos","gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending"]);
   let usuario=null,revision=0,firma="",ocupado=false,panelAbierto=false,pospuesto=false,habilitado=false,btnAjustes=null,inicioPendiente=null,temporizadorActivo=false;
   let pendienteConflicto=null,errorSync=null,reintentarEn=0,fallosSeguidos=0,ultimoIntento=0;
   let authCliente=null,authPendiente=null,authEpoca=0,authVerificadoEn=0,authReintentoEn=0,authEstado="checking",authCandidato=null,configRevisadaEn=0;
@@ -237,10 +237,29 @@ const Cuenta=(()=>{
     reintentarEn=Date.now()+Math.min(300000,15000*2**(fallosSeguidos-1));
     try{console.warn("[GyaCuenta] Sincronización diferida:",errorSync);}catch(_){}
   }
+  // Link verified farm receipts before uploading or replacing the local save.
+  async function vincularComprasGranja(uid){
+    if(!window.createEggPlayIdentity||!usuario||usuario.id!==uid)return;
+    const alias=(localStorage.getItem("gya_nombre")||"").trim().toLowerCase();
+    if(!alias)return;
+    const key="gya_agarrame_huevo_v1_"+alias,raw=localStorage.getItem(key);
+    if(!raw)return;
+    const farm=JSON.parse(raw),device=()=>localStorage.getItem("gya_egg_purchase_device")||"";
+    const identity=window.createEggPlayIdentity(localStorage,a=>crypto.getRandomValues(a),device);
+    if(!identity.read()||farm.eggPremiumAccount&&farm.eggPremiumAccount!==identity.id()&&farm.eggPremiumAccount!==uid)return;
+    if(document.body.classList.contains("ext-abierta"))return;
+    const session=(await cliente().auth.getSession()).data?.session;
+    if(!session||session.user.id!==uid||usuario?.id!==uid)return;
+    await identity.link(session,farm.eggPremiumAccount,next=>{
+      if(usuario?.id!==next||localStorage.getItem(key)!==raw)return false;
+      farm.eggPremiumAccount=next;localStorage.setItem(key,JSON.stringify(farm));return true;
+    });
+  }
   async function revisar(){
     if(!usuario||ocupado||pendienteConflicto)return;
     ocupado=true;ultimoIntento=Date.now();const uid=usuario.id;
     try{
+      await vincularComprasGranja(uid);if(usuario?.id!==uid){ocupado=false;return;}
       // Reconciliación optimista. Si otro dispositivo creó o actualizó
       // la fila entre SELECT e INSERT/UPDATE, leer la nueva revisión una vez.
       // Nunca usar upsert: pisaría silenciosamente la partida remota.
