@@ -1006,7 +1006,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .setup-stats{flex-wrap:nowrap;flex:0 0 auto;justify-content:flex-start}
 .txt-monedas{font-style:normal}
 @media(max-width:480px){.txt-monedas{display:none}.setup-stats{gap:4px}.setup-stats .stat-pill{padding-left:7px;padding-right:7px;font-size:.8rem;white-space:nowrap}
- #btnMusica,#bMasOpciones,#btnTeleCast{width:24px;height:24px;font-size:.8rem}}
+ #btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast{width:24px;height:24px;font-size:.8rem}}
 @media(max-width:350px){.setup-stats{flex-wrap:nowrap}.setup-stats .stat-pill{padding-left:5px;padding-right:5px;font-size:.74rem}}
 /* (19/10/2026) Se sacó html,body{overscroll-behavior-y:none} (puesto el 17/10 para que
    deslizar hacia abajo arriba de todo no recargue): desde ahí a Gonzalo el inicio
@@ -1017,11 +1017,11 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .stat-monedas{color:var(--oro)}
 .stat-vidas{color:#FF6E96}
 .stat-racha{color:#FF9640}
-#bMasOpciones{position:relative;overflow:visible}
+#bMasOpciones,#bNovedades{position:relative;overflow:visible}
 .gya-news-count{background:#e81a85;color:white;min-width:19px;height:19px;display:inline-grid;place-items:center;border-radius:999px;font-size:11px;font-weight:800;line-height:1;padding:0 4px;box-sizing:border-box;border:1px solid #ffffff33}
 .gya-news-count[hidden]{display:none!important}
-#bMasOpciones .gya-news-count{position:absolute;top:-7px;right:-7px;z-index:2;box-shadow:0 2px 5px #0005;pointer-events:none}
-#bNovedades .gya-news-count{vertical-align:middle;margin-left:6px}
+#bNovedades .gya-news-count{position:absolute;top:-7px;right:-7px;z-index:2;box-shadow:0 2px 5px #0005;pointer-events:none}
+@media(max-width:480px){.setup-stats{max-width:100%;flex-wrap:wrap} .setup-stats #bMasOpciones,.setup-stats #bNovedades{width:24px;height:24px;font-size:.8rem}}
 #capaNovedades .news-card{background:#ffffff0a;border:1px solid #ffffff20;border-radius:14px;padding:13px;margin:9px 0;text-align:left;overflow-wrap:anywhere}
 #capaNovedades .news-card.unread{border-color:#e81a8577;background:#e81a850c}
 #capaNovedades .news-card h3{color:#ffd76e;font-size:1rem;margin:0 0 6px}
@@ -1035,7 +1035,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 #capaNovedades .news-play{padding:9px 13px;border-radius:9px;font-size:.86rem;font-weight:800}
 #capaNovedades [hidden]{display:none!important}
 #capaNovedades .news-read{padding:7px 12px;border-radius:9px;font-size:.78rem}
-#btnMusica,#bMasOpciones,#btnTeleCast{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
+#btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
  display:inline-grid;place-items:center;padding:0;flex:0 0 auto;color:var(--crema)}
 .cta-jugar{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;
  background:linear-gradient(135deg,#FF3D94,#C21368);padding:18px 20px;box-shadow:0 6px 0 #8E0D4B}
@@ -1633,7 +1633,8 @@ body:not(.tvhost) #horizontalAyuda{display:none}
       <button id="btnTeleCast" type="button" title="Jugar en la tele" hidden>📺</button>
       <button id="btnMusica" type="button" title="Silenciar todo el sonido">🔊</button>
       <button id="bGooglePC" type="button" hidden style="border:1px solid #ffffff55;border-radius:9px;padding:6px 10px;background:#fff;color:#302344;font:600 .78rem system-ui;white-space:nowrap;cursor:pointer">Continuar con Google</button>
-      <button id="bMasOpciones" type="button" title="Más opciones">⚙️<span id="newsGearCount" class="gya-news-count" hidden aria-hidden="true"></span></button>
+      <button id="bNovedades" type="button" title="Novedades" aria-label="Novedades">🔔<span id="newsOptionCount" class="gya-news-count" hidden aria-hidden="true"></span></button>
+      <button id="bMasOpciones" type="button" title="Más opciones">⚙️</button>
     </div>
   </div>
   <div class="campo" id="campoNombre"><span>Tu nombre</span><input id="miNombre" placeholder="escribí tu nombre" maxlength="12" autocomplete="off"></div>
@@ -2386,7 +2387,6 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 <div class="capa" id="capaMas"><div class="caja rk-caja">
   <h2>⚙️ Más opciones</h2>
   <div class="setup-menu" style="margin-top:14px">
-    <button class="btn-grande sec" id="bNovedades" type="button"><span class="btn-ico">🔔</span><span class="btn-txt"><span id="newsOptionText">Novedades</span><span id="newsOptionCount" class="gya-news-count" hidden></span></span></button>
     <button class="btn-grande sec" id="bCuenta" type="button"><span class="btn-ico">☁️</span><span class="btn-txt">Conectar mi cuenta de Google</span></button>
     <button class="btn-grande sec" id="bLogros"><span class="btn-ico">🏅</span><span class="btn-txt">Logros</span></button>
     <button class="btn-grande sec" id="bRecords"><span class="btn-ico">🏆</span><span class="btn-txt">Mis récords</span></button>
@@ -13319,7 +13319,7 @@ el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("v
 })();
 </script>
 <script src="liga-competitiva.js?v=etapas1075"></script>
-<script src="novedades.js?v=3"></script>
+<script src="novedades.js?v=4"></script>
 <script>window.GyaCargaExtensiones.iniciar();</script>
 </body>
 </html>
