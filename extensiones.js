@@ -206,6 +206,8 @@ window.EXTENSIONES=EXTENSIONES;
    juego principal no se tocan. */
 const Fichas=(()=>{
   const MAX=3,MS=30*60*1000,CLAVE="gya_fichas_ext",PRECIO=400;
+  const ru=()=>!!window.GyaRuMenuActive?.();
+  const tx=(es,en,ruso)=>ru()?ruso:gyaT(es,en);
   const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","ahora-caigo","linea-tiempo"];
   const TESTERS_LIBRES=new Set(["andres","flor","grace","mari","meg","romina","ruben","vale"]);
   const activo=()=>{
@@ -248,7 +250,7 @@ const Fichas=(()=>{
   }
   function recargar(id){
     let monedas=0,infinitas=false;try{monedas=meta.monedas;infinitas=recursosInfinitosGonzalo();}catch(e){}
-    if(!infinitas&&monedas<PRECIO){if(typeof mostrarToast==="function")mostrarToast("🪙","Te faltan monedas: necesitás "+PRECIO+".","Recargar");return false;}
+    if(!infinitas&&monedas<PRECIO){if(typeof mostrarToast==="function")mostrarToast("🪙",tx("Te faltan monedas: necesitás "+PRECIO+".","You need "+PRECIO+" coins.","Нужно "+PRECIO+" монет мини-игр."),tx("Recargar","Refill","Пополнить"));return false;}
     try{gastarMonedas(PRECIO);}catch(e){}
     datos[id]={n:MAX,prox:0};guardar();pintarChip();return true;
   }
@@ -258,21 +260,37 @@ const Fichas=(()=>{
     document.querySelectorAll(".fx-capa").forEach(x=>x.remove());clearInterval(timerCartel);
     const otro=JUEGOS.filter(x=>x!==id&&EXTENSIONES.some(e=>e.id===x&&e.estado==="disponible")).map(x=>[x,de(x).n]).sort((a,b)=>b[1]-a[1])[0];
     const c=document.createElement("div");c.className="fx-capa";
-    c.innerHTML='<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin fichas!','You\'re out of tokens!')+'</h3>'+
+    c.innerHTML=ru()?'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>Энергия закончилась!</h3><p>В этой мини-игре использованы все 3 единицы энергии.</p><div class="fx-reloj">Следующая энергия через <b id="fxReloj"></b></div><button type="button" class="fx-principal" id="fxRecargar">⚡ Пополнить 3 энергии · 🪙 '+PRECIO+'</button><button type="button" class="fx-otro" id="fxAnuncio">🎬 Смотреть рекламу · +1 ⚡</button><button type="button" class="fx-otro" id="fxTiendaRu">🪙 Магазин монет мини-игр</button>'+(otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 Другая мини-игра · '+ "⚡".repeat(otro[1])+'</button>':"")+'<button type="button" class="fx-volver" id="fxVolver">Подождать</button></div>':'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin fichas!','You\'re out of tokens!')+'</h3>'+
       '<p>'+gyaT('En <b>'+nombre(id)+'</b> usaste tus '+MAX+' fichas.','In <b>'+nombre(id)+'</b> you used your '+MAX+' tokens.')+'</p><div class="fx-reloj">'+gyaT('La próxima vuelve en','The next one is back in')+' <b id="fxReloj"></b></div>'+
       '<button type="button" class="fx-principal" id="fxRecargar">⚡ '+gyaT('Recargar '+MAX+' fichas','Refill '+MAX+' tokens')+' · 🪙 '+PRECIO+'</button>'+
       (typeof window.paseExtDisponible==="function"&&window.paseExtDisponible()?'<button type="button" class="fx-otro" id="fxPase">🔓 <b>'+gyaT('Pase de extensiones','Extensions pass')+'</b>: '+gyaT('jugá todo sin fichas','play everything without tokens')+'</button>':"")+
       (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 '+gyaT('Probá','Try')+' <b>'+nombre(otro[0])+'</b> · '+gyaT('tiene','has')+' '+"⚡".repeat(otro[1])+'</button>':"")+
       '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
+
     (document.getElementById("extShell")||document.body).appendChild(c);
-    const tic=()=>{const ms=falta(id),el=c.querySelector("#fxReloj");if(el)el.textContent=reloj(ms);if(de(id).n>0||window.GyaLigaRewards?.available()>0){cerrarC();if(typeof reintentar==="function")reintentar();}};
+    let viendo=false;
     const cerrarC=()=>{clearInterval(timerCartel);c.remove();};
-    tic();timerCartel=setInterval(tic,1000);
+    const continuar=()=>{cerrarC();if(typeof reintentar==="function")reintentar();};
+    const tic=()=>{const ms=falta(id),el=c.querySelector("#fxReloj");if(el)el.textContent=reloj(ms);if(!viendo&&(de(id).n>0||window.GyaLigaRewards?.available()>0))continuar();};
+    timerCartel=setInterval(tic,1000);tic();
+    const ad=c.querySelector("#fxAnuncio");
+    if(ad)ad.onclick=async()=>{
+      if(viendo||!c.isConnected)return;
+      if(!(window.GYAAds?.rewardReady?.()??window.GYAAds?.ready?.())){mostrarToast("📺","Сейчас реклама недоступна. Попробуй позже.");return;}
+      const owner=JSON.stringify(perfil||null),before=meta;viendo=true;ad.disabled=true;c.querySelectorAll("button").forEach(b=>b.disabled=true);
+      try{const earned=await window.GYAAds.reward();
+        if(earned&&before===meta&&owner===JSON.stringify(perfil||null)&&ru()){
+          const d=de(id);d.n=Math.min(MAX,d.n+1);if(d.n>=MAX)d.prox=0;else if(!d.prox)d.prox=Date.now()+MS;guardar();pintarChip();if(c.isConnected)continuar();
+        }else if(c.isConnected)mostrarToast("📺","Реклама не завершена или недоступна.");
+      }catch(_){if(c.isConnected)mostrarToast("📺","Сейчас реклама недоступна.");}
+      finally{viendo=false;if(c.isConnected)c.querySelectorAll("button").forEach(b=>b.disabled=false);}
+    };
+    const tienda=c.querySelector("#fxTiendaRu");if(tienda)tienda.onclick=()=>{document.getElementById("bTienda")?.click();const shop=document.getElementById("capaTienda");if(shop){const prev=shop.style.zIndex;shop.style.zIndex="10000";const obs=new MutationObserver(()=>{if(!shop.classList.contains("ver")){shop.style.zIndex=prev;obs.disconnect();}});obs.observe(shop,{attributes:true,attributeFilter:["class"]});}};
     c.querySelector("#fxRecargar").onclick=()=>{if(recargar(id)){cerrarC();if(typeof reintentar==="function")reintentar();}};
     const ps=c.querySelector("#fxPase");if(ps)ps.onclick=()=>{cerrarC();window.abrirPaseExt();};
     const o=c.querySelector("#fxOtro");if(o)o.onclick=()=>{cerrarC();Extensiones.abrirJuego(otro[0]);};
     c.querySelector("#fxVolver").onclick=cerrarC;
-    c.onclick=e=>{if(e.target===c)cerrarC();};
+    c.onclick=e=>{if(e.target===c&&!viendo)cerrarC();};
   }
   /* Chip "⚡ 2/3" arriba, al lado del nombre del juego. */
   let vistaActual="",timerChip=0;
@@ -281,11 +299,11 @@ const Fichas=(()=>{
     if(!cobra(vistaActual)){ch.hidden=true;return;}
     if(creador()){ch.hidden=false;ch.innerHTML='<span>⚡⚡⚡</span>';return;}
     const d=de(vistaActual),ms=falta(vistaActual);ch.hidden=false;
-    ch.innerHTML='<span>'+"⚡".repeat(d.n)+'<i>'+"⚡".repeat(MAX-d.n)+'</i></span>'+(ms?'<small>+1 '+gyaT('en','in')+' '+reloj(ms)+'</small>':"")+(window.GyaLigaRewards?.available()>0?'<small title="Vidas compartidas de Liga">+ '+window.GyaLigaRewards.available()+' ⚡ Liga</small>':"");
+    ch.innerHTML='<span>'+"⚡".repeat(d.n)+'<i>'+"⚡".repeat(MAX-d.n)+'</i></span>'+(ms?'<small>+1 '+tx('en','in','через')+' '+reloj(ms)+'</small>':"")+(window.GyaLigaRewards?.available()>0?'<small title="Vidas compartidas de Liga">+ '+window.GyaLigaRewards.available()+' ⚡ Liga</small>':"");
   }
   function enJuego(id){vistaActual=id||"";clearInterval(timerChip);pintarChip();if(cobra(vistaActual)&&!creador())timerChip=setInterval(pintarChip,1000);}
   /* Texto para la tarjeta del juego en la lista de Extensiones. */
-  function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return (d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 '+gyaT('en','in')+' '+reloj(ms):""):gyaT("⚡ 0 · vuelve en ","⚡ 0 · back in ")+reloj(ms))+(window.GyaLigaRewards?.available()>0?" · +"+window.GyaLigaRewards.available()+" ⚡ Liga":"");}
+  function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return (d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 '+tx('en','in','через')+' '+reloj(ms):""):tx("⚡ 0 · vuelve en ","⚡ 0 · back in ","⚡ 0 · через ")+reloj(ms))+(window.GyaLigaRewards?.available()>0?" · +"+window.GyaLigaRewards.available()+" ⚡ Liga":"");}
   return{usar,enJuego,etiqueta,cobra,de,libre:()=>!activo()};
 })();
 window.Fichas=Fichas;
