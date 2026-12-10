@@ -336,7 +336,144 @@ EVENTO|СОБЫТИЕ
 Succión automática|Автоматический сбор
 Succión automática · apuntá a los huevos|Автосбор · направь инструмент на яйца
 Guardado|Сохранено
-Pausa|Пауза`;
+Pausa|Пауза
+TIENDA DE MEJORAS|МАГАЗИН УЛУЧШЕНИЙ
+común|обычная
+rara|редкая
+épica|эпическая
+legendaria|легендарная
+Huevos Extra|Дополнительные яйца
+# huevos al instante.|# яиц мгновенно.
+Succión Potenciada|Усиленный сбор
+#% más de alcance de succión durante # minutos.|Дальность сбора +#% на # мин.
+Producción Doble|Двойное производство
+Doble producción durante # minutos.|Двойное производство на # мин.
+Lavado Instantáneo|Мгновенная мойка
+Lavado instantáneo de un cajón completo.|Мгновенная мойка полного ящика.
+#% más de velocidad durante # minutos.|Скорость +#% на # мин.
+Trabajador Extra|Дополнительный работник
+Gallina Dorada|Золотая курица
+Una gallina dorada permanente.|Золотая курица навсегда.
+#% de descuento en la próxima mejora.|Скидка #% на следующее улучшение.
+Lluvia de Huevos|Яичный дождь
+# huevos para tu depósito.|# яиц на склад.
+Huevos Valiosos|Ценные яйца
+Los próximos # huevos valen el doble.|Следующие # яиц стоят вдвое дороже.
+Premio sorpresa: huevos o dinero.|Сюрприз: яйца или деньги.
+#% más de radio durante # minutos.|Радиус +#% на # мин.
+Producción Rápida|Быстрое производство
+#% más de producción durante # minutos.|Производство +#% на # мин.
+# plazas adicionales permanentes en el depósito.|Дополнительно # мест на складе навсегда.
+Un corral adicional permanente.|Дополнительный загон навсегда.
+Imán de Huevos|Магнит для яиц
+Atrae huevos cercanos durante # minutos.|Притягивает яйца поблизости на # мин.
+Huevo Legendario|Легендарное яйцо
+# huevos de diamante exclusivos como premio.|# эксклюзивных алмазных яиц в награду.
+Recolector Automático|Автоматический сборщик
+Elegí una mejora desbloqueada sin costo.|Выбери открытое улучшение бесплатно.
+¡Nueva carta!|Новая карточка!
+Mi colección|Моя коллекция
+# cartas exclusivas de compra directa. Elegís cuál comprar y su beneficio es permanente. No aparecen en los cofres.|# эксклюзивные карточки для покупки. Выбери любую: эффект навсегда. В сундуках их нет.
+Encontralas jugando, en cofres y huevos legendarios. Tocá una carta desbloqueada para verla en grande.|Находи их в игре, сундуках и легендарных яйцах. Нажми на открытую карточку, чтобы рассмотреть её.
+Salí al campo y volvé a probar el cofre.|Выйди в поле и попробуй снова открыть сундук.
+¡Cartas gratuitas completas! +$#|Все бесплатные карточки собраны! +$#
+¿Te gustó la aventura?|Понравилось приключение?
+¡Llegaste muy lejos! Mirá todo lo que lograste:|Ты далеко продвинулся! Посмотри на свои достижения:
+Huevos recolectados de los mapas|Яиц собрано на картах
+Gallinas reunidas en tu granja|Кур собрано на ферме
+Tiempo registrado desde esta actualización.|Время игры с этого обновления.
+¿Te gustaría terminar el juego? Somos un proyecto independiente. Tu apoyo nos ayuda a seguir creciendo y creando nuevos juegos para que sigas divirtiéndote.|Хочешь пройти игру до конца? Мы независимый проект. Твоя поддержка помогает нам развиваться и создавать новые игры.
+Desbloqueá Isla de los huevos para siempre · US$#|Открой Остров яиц навсегда · US$#
+Pago único, sin suscripción. Conservás todo tu progreso. ¡Gracias por jugar!|Разовый платёж без подписки. Весь прогресс сохраняется. Спасибо за игру!
+Isla de los huevos · mapa final|Остров яиц · финальная карта
+Desbloqueá para siempre el mapa final por US$#. Tu progreso queda guardado.|Открой финальную карту навсегда за US$#. Твой прогресс сохранится.
+No encontramos una compra confirmada. Entrá con la cuenta que utilizaste para comprar.|Подтверждённая покупка не найдена. Войди в аккаунт, с которого покупал.
+¡Recolección completa! Lavá y almacená los huevos restantes.|Все яйца собраны! Вымой и убери оставшиеся яйца на склад.
+¡Huevo prehistórico! Desbloqueaste un sombrero|Доисторическое яйцо! Открыта новая шляпа
+Herramienta guardada|Инструмент убран
+Herramienta lista|Инструмент готов
+Comprá otro depósito|Купи ещё один склад
+Retirá el cajón listo|Забери готовый ящик
+Sin espacio para el cajón · comprá otro depósito|Нет места для ящика · купи ещё один склад
+Cajón listo · levantalo junto a la cinta|Ящик готов · забери его у конвейера
+Corrales llenos · comprá otro corral o soltá la gallina|Загоны полны · купи ещё один или отпусти курицу
+Corral · las gallinas ponen huevos cada 90–120 segundos; alimentadas, cada 45–60|Загон · куры несут яйца каждые 90–120 сек.; сытые — каждые 45–60 сек.
+Producción|Производство
+Capacidad al equipar|Вместимость с инструментом
+Por acción|За действие
+Recoge por acción|Собирает за действие
+Atrapa gallinas|Ловит кур
+Traslado automático al depósito|Автодоставка на склад
+Mejora: máquinas adicionales|Улучшение: дополнительные машины
+Mejora: huevos por cajón|Улучшение: яиц в ящике
+Máxima|Максимум
+Ración|Корм
+Próximas mejoras|Следующие улучшения
+Ocultar mejoras futuras|Скрыть будущие улучшения
+# mejoras más por descubrir|Ещё # улучшений впереди
+Mejoras de la granja|Улучшения фермы
+Guardá # huevos por viaje|Переноси # яиц за раз
+Cuchara redonda · recoge hasta # huevos|Круглая ложка · собирает до # яиц
+Succioná hasta # por acción|Собирай до # за действие
+Limpiadora #|Мойка #
+Aumenta la capacidad de cada cajón|Увеличивает вместимость ящиков
+Lavá cada tanda en menos tiempo|Мой каждую партию быстрее
+Carga los huevos de los recolectores automáticamente|Автоматически загружает яйца сборщиков
+Nuevo almacén con espacio para # limpiadoras|Новый сарай для # моек
+Lavá otra tanda en paralelo · Cajón propio de # huevos|Мой ещё одну партию одновременно · отдельный ящик на # яиц
+Todos los depósitos construidos|Все склады построены
+¡Gallina atrapada! Necesitás otro corral.|Курица поймана! Нужен ещё один загон.
+Gallina liberada|Курица отпущена
+Buscá un lugar libre para soltar la gallina|Найди свободное место, чтобы отпустить курицу
+Levantá el cajón y almacenalo en el depósito.|Подними ящик и отнеси на склад.
+¡Tutorial completado! Recolectá, lavá y almacená huevos.|Обучение завершено! Собирай, мой и храни яйца.
+¿TE ANIMÁS A ACOGOTARTE LA GALLINA?|СМОЖЕШЬ ОСВОБОДИТЬ КУР?
+# DE GALLINAS|# КУР
+Un millón de gallinas esperan su libertad.|Миллион кур ждут свободы.
+PRÓXIMAMENTE|СКОРО
+Un nuevo juego de Girá y Adiviná|Новая игра от Girá y Adiviná
+Volver al menú|Вернуться в меню
+¡LO CONSEGUISTE!|У ТЕБЯ ПОЛУЧИЛОСЬ!
+¡COMPLETASTE EL JUEGO!|ИГРА ПРОЙДЕНА!
+¡MAPA COMPLETADO!|КАРТА ПРОЙДЕНА!
+¡Completaste la recolección y las metas de producción!|Все яйца собраны, цели производства выполнены!
+Mapa final · desbloqueo permanente por US$#|Финальная карта · навсегда за US$#
+Nuevo mapa desbloqueado|Открыта новая карта
+Primero dejá la gallina o el cajón para viajar.|Перед переходом поставь курицу или ящик.
+Continuar al siguiente mapa|Перейти на следующую карту
+Quedarme para terminar tareas de la granja|Остаться и закончить дела на ферме
+Recoger huevos|Собрать яйца
+Pack inicial|Стартовый набор
+Aspiradora doméstica + $# virtuales|Бытовой пылесос + $# игровых денег
+Ganancias dobles para siempre|Двойной доход навсегда
+Dinero de lavado ×2|Доход от мойки ×2
+Sin anuncios obligatorios|Без обязательной рекламы
+Los anuncios voluntarios siguen disponibles|Реклама за награды остаётся доступной
+$# virtuales|$# игровых денег
+Para herramientas y mejoras|Для инструментов и улучшений
+Desbloqueo permanente al completar los primeros cinco mapas.|Открывается навсегда после прохождения первых пяти карт.
+Recolección ×2|Сбор ×2
+Hasta el doble por acción durante # minutos de juego.|До двух раз больше за действие на # мин. игры.
+Dinero para la tienda de la granja.|Деньги для магазина фермы.
+Duplicá el dinero del próximo lavado.|Удвой доход от следующей мойки.
+Premium de la granja|Премиум фермы
+Cinco mapas gratis. El mapa final requiere un pago único en Google Play.|Пять карт бесплатно. Финальная карта доступна за разовый платёж в Google Play.
+Cinco mapas gratis. El mapa final requiere un pago único en la web.|Пять карт бесплатно. Финальная карта доступна за разовый платёж на сайте.
+Recompensas por anuncios|Награды за рекламу
+Tu última aventura|Твоё последнее приключение
+Tienda premium · dinero real|Премиум-магазин · реальные деньги
+Compras directas con Google Play. No necesitás registrarte. Para jugar en la web con las mismas compras, sincronizá tu partida con Google desde Ajustes.|Покупки через Google Play без регистрации. Чтобы использовать покупки на сайте, синхронизируй игру с Google в настройках.
+Pago seguro con PayPal. Se recupera con tu cuenta.|Безопасная оплата PayPal. Покупки восстанавливаются через аккаунт.
+Pago único con PayPal Live en USD. El dinero virtual se acredita en esta partida; los beneficios permanentes se recuperan con tu cuenta.|Разовый платёж PayPal в долларах США. Игровые деньги начисляются в эту игру, постоянные бонусы восстанавливаются через аккаунт.
+Revisar / recuperar compras|Проверить / восстановить покупки
+Activo|Активно
+Ver anuncio|Смотреть рекламу
+No disponible|Недоступно
+Desbloquear por US$ #|Открыть за US$ #
+Próximamente|Скоро
+No se pudo iniciar el juego. Actualizá para continuar.|Не удалось запустить игру. Обнови страницу.
+Actualizar|Обновить
+Reintentar|Повторить`;
 const map=new Map(pairs.split("\n").map(line=>line.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(value){
