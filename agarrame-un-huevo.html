@@ -2,8 +2,23 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>¡Agarrame un huevo! — 1.32</title>
 <script>
 /* A Russian campaign must never paint the original Spanish UI before localization. */
-if(new URLSearchParams(location.search).get("lang")==="ru"){
+const eggEntry=new URL(location.href);
+try{
+  const isReturn=eggEntry.searchParams.has("pago")||eggEntry.searchParams.has("code")||/(?:^#|&)(?:access_token|error_description)=/.test(eggEntry.hash);
+  if(isReturn&&!eggEntry.searchParams.has("lang")){
+    const saved=new URLSearchParams(sessionStorage.getItem("gya_egg_ru_entry")||"");
+    if(saved.get("lang")==="ru"){
+      for(const key of ["lang","game","ref","utm_source","utm_medium","utm_campaign"])if(saved.has(key)&&!eggEntry.searchParams.has(key))eggEntry.searchParams.set(key,saved.get(key));
+      history.replaceState(history.state,"",eggEntry.href);
+    }
+  }
+  if(eggEntry.searchParams.get("lang")==="ru")sessionStorage.setItem("gya_egg_ru_entry",eggEntry.search);
+  else if(eggEntry.searchParams.has("lang"))sessionStorage.removeItem("gya_egg_ru_entry");
+}catch(_){}
+if(eggEntry.searchParams.get("lang")==="ru"){
   document.documentElement.lang="ru";
+  document.documentElement.setAttribute("translate","no");
+  const noTranslate=document.createElement("meta");noTranslate.name="google";noTranslate.content="notranslate";document.head.appendChild(noTranslate);
   document.documentElement.setAttribute("data-egg-ru-pending","");
   document.title="Лови яйцо! — 1.32";
   const logo=document.createElement("link");logo.rel="preload";logo.as="image";logo.href="logo-agarrame-un-huevo-ru.png";document.head.appendChild(logo);
@@ -62,6 +77,10 @@ html[data-egg-ru-pending]::before{content:"Загрузка игры…";positio
 @media(max-width:450px){#eggPremium .eggPremiumHeader{top:-10px}}
 
 .eggCardFace.hasCardArt,#eggPremiumCollection .eggPaidAlbum .eggCardFace.hasCardArt,.eggAlbumSlot .eggCardFace.hasCardArt{background:transparent;border:0;padding:0;gap:3px;overflow:hidden;box-shadow:none;border-radius:12px;align-content:start}.eggCardFace.hasCardArt>em,.eggCardFace.hasCardArt>b,.eggCardFace.hasCardArt>i{display:none}.eggCardArt[hidden]{display:none!important}.eggCardFace .eggCardArt{display:block;width:100%;height:auto;max-height:65dvh;object-fit:contain;border-radius:10px}.eggCardFace.hasCardArt>p{padding:4px 5px;color:#eaf0ed;line-height:1.3}.eggAlbumSlot .eggCardFace .eggCardArt,#eggPremiumCollection .eggPaidAlbum .eggCardFace .eggCardArt{max-height:none;aspect-ratio:3/5;object-fit:contain}.eggAlbumSlot .eggCardFace.hasCardArt>p{display:none}#eggCardOverlay .eggCardFace.hasCardArt{filter:drop-shadow(0 0 15px var(--rarity));width:min(100%,300px);margin:auto}#eggCardOverlay .eggCardFace.hasCardArt .eggCardArt{max-height:68dvh}#eggCardOverlay .eggCardFace.hasCardArt:after{animation:eggCardShine 2.5s .4s infinite}@media(max-height:520px) and (orientation:landscape){#eggCardOverlay .eggCardFace.hasCardArt .eggCardArt{max-height:55dvh}#eggCardOverlay .eggCardFace.hasCardArt{width:min(100%,280px)}}
+</style><style id="egg-ru-card-labels">
+html[lang=ru] .eggCardFace.hasCardArt>em,html[lang=ru] .eggCardFace.hasCardArt>b,html[lang=ru] .eggCardFace.hasCardArt>p{display:block!important;color:inherit}
+html[lang=ru] #eggPremiumCollection .eggCardFace.hasCardArt{background:#23352b;color:#fff;padding:5px}
+html[lang=ru] #eggPremiumCollection .eggCardFace.hasCardArt>p{font-size:10px;line-height:1.25}
 </style><style>
 #menuSub.mapPicker{width:min(94vw,440px);padding:12px 14px 15px}
 #menuSub.mapPicker #subTitle{color:#ffe08c;font-size:clamp(21px,6vw,30px);margin:2px 0 4px}
@@ -298,7 +317,7 @@ body.eggTV #eggHolsterBtn{display:none!important}
 </style>
 <script src="i18n.js?v=31"></script>
 <script src="international-campaign.js?v=3"></script>
-<script src="i18n-ru-egg.js?v=2"></script>
+<script src="i18n-ru-egg.js?v=3"></script>
 <script>
 if(new URLSearchParams(location.search).get("lang")==="ru"){
   const img=document.querySelector("#start .eggLogo img");
@@ -341,7 +360,7 @@ if(new URLSearchParams(location.search).get("lang")==="ru"){
 <script src="egg-missions.js?v=2"></script>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const eggT=s=>s==='Cosechadora de orugas'&&window.GYA_IDIOMA==='en'?'Tracked harvester':(window.gyaTraducir?.(s)??s);document.title=eggT("¡Agarrame un huevo!")+" — 1.30";
+const eggT=s=>s==='Cosechadora de orugas'&&window.GYA_IDIOMA==='en'?'Tracked harvester':(window.gyaTraducir?.(s)??s);document.title=eggT("¡Agarrame un huevo!")+" — 1.32";
 const $=id=>document.getElementById(id), scene=new T.Scene();scene.background=new T.Color(0x91d7f5);scene.fog=new T.Fog(0x91d7f5,55,150);
 let finale=null;
 const camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.05,180), renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));document.body.prepend(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -536,7 +555,7 @@ case 'iman_huevos':cardActivate(card.id,300);break;case 'huevo_legendario':s.dia
 case 'fertilizante_turbo':cardActivate(card.id,180);break;case 'recolector_automatico':cardActivate(card.id,300);break;
 case 'mejora_gratis':s.free++;break;case 'evento_especial':cardActivate(card.id,60);state.cash+=500;break;
 default:throw new Error('Carta sin efecto: '+card.id)}}
-function cardFace(card){const root=document.createElement('div');root.className='eggCardFace';root.dataset.rarity=card.rarity;const rarity=document.createElement('em'),name=document.createElement('b'),icon=document.createElement('i'),desc=document.createElement('p'),img=document.createElement('img');rarity.textContent=card.rarity;name.textContent=card.name;icon.textContent=card.icon;desc.textContent=card.desc;img.className='eggCardArt';img.alt=card.name+' · '+card.rarity;img.decoding='async';img.hidden=true;img.onload=()=>{img.hidden=false;root.classList.add('hasCardArt')};img.onerror=()=>{img.hidden=true;root.classList.remove('hasCardArt')};root.append(rarity,name,icon,img,desc);img.src='assets/egg-cards/'+card.id+'.png';return root}
+function cardFace(card){const root=document.createElement('div');root.className='eggCardFace';root.dataset.rarity=card.rarity;const rarity=document.createElement('em'),name=document.createElement('b'),icon=document.createElement('i'),desc=document.createElement('p'),img=document.createElement('img');rarity.textContent=eggT(card.rarity);name.textContent=eggT(card.name);icon.textContent=card.icon;desc.textContent=eggT(card.desc);img.className='eggCardArt';img.alt=card.name+' · '+card.rarity;img.decoding='async';img.hidden=true;img.onload=()=>{img.hidden=false;root.classList.add('hasCardArt')};img.onerror=()=>{img.hidden=true;root.classList.remove('hasCardArt')};root.append(rarity,name,icon,img,desc);img.src='assets/egg-cards/'+card.id+'.png';return root}
 function cardShow(card){cardRevealOpen=true;shopOpen=true;releaseMouse();$('eggCardCaption').textContent=cardVisualPreview?'Vista de prueba · '+card.name:'¡Nueva carta! · '+state.cards.owned.length+'/'+EGG_CARDS.length;$('eggCardReveal').replaceChildren(cardFace(card));$('eggCardOverlay').hidden=false;sound(760);$('eggCardContinue').focus({preventScroll:true})}
 function cardClose(){if(!cardRevealOpen||cardOpening)return;cardRevealOpen=false;$('eggCardOverlay').hidden=true;if(cardPremiumPreview){cardPremiumPreview=false;cardVisualPreview=false;keys={};shopOpen=true;return}shopOpen=false;keys={};if(cardPreviewRestoreModel){cardPreviewRestoreModel=false;cardMakeModel()}cardVisualPreview=false;cameraMode=true;if(started&&!menuOpen)lockMouse()}
 function cardAlbum(){showSub('Mi colección · '+cardVisibleCount()+'/'+EGG_CARDS.length,root=>{const grid=document.createElement('div');grid.id='eggAlbumGrid';for(const card of EGG_CARDS){const slot=document.createElement('div');slot.className='eggAlbumSlot';if(cardVisible(card.id))slot.append(cardFace(card));else{slot.classList.add('eggAlbumLocked');slot.textContent='?';const l=document.createElement('small');l.textContent=card.rarity;slot.append(l)}grid.append(slot)}root.append(grid);const s=state.cards,p=document.createElement('p'),active=EGG_CARDS.filter(c=>cardActive(c.id)).map(c=>c.name+' '+Math.ceil(s.active[c.id])+' s');if(s.free)active.push('Mejora gratis disponible');if(s.discount)active.push('Descuento disponible');if(s.eggBank||s.diamondBank||s.depotGift)active.push('Huevos pendientes de espacio: '+(s.eggBank+s.diamondBank+s.depotGift));if(s.goldHens||s.workers||s.pens||s.instantWash)active.push('Premios pendientes de espacio o cajón');p.textContent=active.join(' · ');root.append(p)})}
@@ -949,7 +968,7 @@ function allowed(x,z,r=.49){return Math.abs(x)<76-r&&Math.abs(z)<76-r&&!obstacle
 function moveBody(pos,dx,dz,r=.49){let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10));for(let i=0;i<n;i++){if(allowed(pos.x+dx/n,pos.z,r))pos.x+=dx/n;if(allowed(pos.x,pos.z+dz/n,r))pos.z+=dz/n}}
 function clearPath(a,b){let dx=b.x-a.x,dz=b.z-a.z;const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10));for(let i=1;i<n;i++){let t=i/n,x=a.x+dx*t,z=a.z+dz*t;if(obstacles.some(([l,r,f,k])=>x>l&&x<r&&z>f&&z<k))return false}return true}
 const tutorialGoals=['Salí del galpón por la puerta.','Recogé tu primer huevo. Apuntá y presioná E o Interactuar.','Llevá el huevo a la limpiadora y presioná F o Depositar.','Esperá a que termine el lavado y ganá tu primer dólar.','Entrá a la tienda y comprá tu primera herramienta.','Atrapá una gallina libre y llevala al corral.','Llená tu primer cajón de huevos limpios.','Levantá el cajón y almacenalo en el depósito.'];
-let tutorialExpanded=false,compactTutorialStep=-1,compactTutorialUntil=0;function renderTutorial(){let t=state.tutorial;if(!eggTV&&t.step!==compactTutorialStep){compactTutorialStep=t.step;compactTutorialUntil=performance.now()+7000}let visible=started&&!menuOpen&&!introActive&&!t.hidden&&t.step<8&&(eggTV||tutorialExpanded||performance.now()<compactTutorialUntil);$('tutorial').style.display=visible?'block':'none';if(visible){let step='TUTORIAL · '+(t.step+1)+'/8',goal=eggT(tutorialGoals[t.step]);if($('tutorialStep').textContent!==step)$('tutorialStep').textContent=step;if($('tutorialText').textContent!==goal)$('tutorialText').textContent=goal;$('tutorialText').hidden=eggTV?!tutorialExpanded:false;$('tutorialToggle').setAttribute('aria-expanded',String(tutorialExpanded))}}
+let tutorialExpanded=false,compactTutorialStep=-1,compactTutorialUntil=0;function renderTutorial(){let t=state.tutorial;if(!eggTV&&t.step!==compactTutorialStep){compactTutorialStep=t.step;compactTutorialUntil=performance.now()+7000}let visible=started&&!menuOpen&&!introActive&&!t.hidden&&t.step<8&&(eggTV||tutorialExpanded||performance.now()<compactTutorialUntil);$('tutorial').style.display=visible?'block':'none';if(visible){let step=eggT('TUTORIAL · '+(t.step+1)+'/8'),goal=eggT(tutorialGoals[t.step]);if($('tutorialStep').textContent!==step)$('tutorialStep').textContent=step;if($('tutorialText').textContent!==goal)$('tutorialText').textContent=goal;$('tutorialText').hidden=eggTV?!tutorialExpanded:false;$('tutorialToggle').setAttribute('aria-expanded',String(tutorialExpanded))}}
 function updateTutorial(){let t=state.tutorial;if(t.step>=8)return;let checks=[camera.position.z>-2.7,state.bag.length>0||state.total>0||anyWashing(),anyWashing()||state.total>0,state.total>0,state.ownedTools.some(i=>i>0),state.pen>0,fullCrate()||state.carryCrate||state.stored>0||state.shipped>0,depotStored()>0||state.shipped>0];let old=t.step;while(t.step<8&&checks[t.step])t.step++;if(t.step!==old){if(t.step===8)notice('¡Tutorial completado! Recolectá, lavá y almacená huevos.');save()}renderTutorial()}
 let toastUntil=0;function manualSave(){if(!sessionActive)return;let ok=menuOpen?savePaused():save();$('saveToast').textContent=ok?'✓ Partida guardada':'No se pudo guardar en este navegador';$('saveToast').style.display='block';toastUntil=performance.now()+3500;refreshMenu()}
 function refreshMenu(){$('eggAlbumBtn').textContent='Mi colección · '+cardVisibleCount()+'/'+EGG_CARDS.length;$('eggAdminPreviewBtn').hidden=!eggAdminPreview;let canContinue=savedRecord||sessionActive;$('play').disabled=!canContinue;$('menuMap').disabled=!canContinue;$('newGame').classList.toggle('primary',!canContinue);$('play').textContent=sessionActive?'Continuar partida':'Continuar partida';$('saveSummary').textContent=canContinue?zones[state.zone].name+' · '+state.zoneTaken.reduce((a,b)=>a+b,0).toLocaleString('es-UY')+' huevos · $'+state.cash.toLocaleString('es-UY')+(state.savedAt?' · Guardado '+new Date(state.savedAt).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'}):''):'Tu aventura comienza en la granja.'}
