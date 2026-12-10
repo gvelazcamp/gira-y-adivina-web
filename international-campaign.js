@@ -2,14 +2,16 @@
 (function(){
 "use strict";
 const q=new URLSearchParams(location.search);
-// Automatic country detection is limited to first-time visitors on the plain homepage.
-// A failed or slow lookup never blocks or changes the ordinary ES/EN flow.
-if(!location.search&&(/^\/$|\/index\.html$/i.test(location.pathname))&&!/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(typeof navigator==="undefined"?"":navigator.userAgent||"")){
- let fresh=false;try{fresh=!localStorage.getItem("gya_nombre")&&!localStorage.getItem("gya_idioma");}catch(_){}
- if(fresh&&typeof fetch==="function"){
+// Only auto-detect for a normal platform visit, before an explicit language choice.
+// A Russian IP selects the Russian platform, not a forced game redirect.
+const isHome=/^\/$|\/index\.html$/i.test(location.pathname);
+const ordinary=[...q.keys()].every(k=>/^(utm_|fbclid$|gclid$)/.test(k));
+if(isHome&&ordinary&&!/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(typeof navigator==="undefined"?"":navigator.userAgent||"")){
+ let auto=false;try{auto=!localStorage.getItem("gya_idioma")&&!localStorage.getItem("gya_menu_ru");}catch(_){}
+ if(auto&&typeof fetch==="function"){
   const detect=async()=>{
    try{
-    const c=new AbortController(),timeout=setTimeout(()=>c.abort(),1000);
+    const c=new AbortController(),timeout=setTimeout(()=>c.abort(),1200);
     try{
      const response=await fetch("https://api.country.is/",{credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal,cache:"no-store"});
      if(!response.ok)return false;
@@ -18,12 +20,11 @@ if(!location.search&&(/^\/$|\/index\.html$/i.test(location.pathname))&&!/Android
     }finally{clearTimeout(timeout);}
    }catch(_){return false;}
   };
-  const decision=detect();
-  let consumed=false;
+  const decision=detect();let consumed=false;
   window.GyaCampaignGeo=async()=>{
    if(consumed)return false;consumed=true;
    if(!(await decision))return false;
-   try{if(localStorage.getItem("gya_nombre")||localStorage.getItem("gya_idioma"))return false;}catch(_){return false;}
+   try{if(localStorage.getItem("gya_idioma")||localStorage.getItem("gya_menu_ru"))return false;}catch(_){return false;}
    const url=new URL(location.href);url.searchParams.set("lang","ru");url.searchParams.set("game","egg");url.searchParams.set("ref","organic_ru");
    location.replace(url.href);return true;
   };
