@@ -4,21 +4,33 @@ on:
     branches: [diagnostico-publicacion-1140]
 permissions:
   contents: read
-  pages: read
 jobs:
   diagnose:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     steps:
-      - name: Read Pages configuration and live site
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify new public resources
         run: |
-          gh api repos/${{ github.repository }}/pages --jq '{status,build_type,source,html_url}' || true
-          gh api repos/${{ github.repository }}/pages/builds/latest --jq '{status,commit,error,updated_at}' || true
-          for path in '/?lang=ru&game=egg&ref=russia' '/index.html?gyaCheck=1140' '/sw.js?gyaCheck=1140' '/international-campaign.js?v=2'; do
+          for path in '/international-campaign.js?v=2' '/international-campaign.js?verify=1140' '/i18n-ru-egg.js?v=2' '/i18n-ru-egg.js?verify=1140'; do
             echo "Checking $path"
-            curl -sSL --max-time 15 -D /tmp/h -o /tmp/body "https://girayadivina.com$path" || continue
-            grep -Ei 'HTTP/|server:|age:|cache-control:|x-github-request-id:|cf-cache-status:' /tmp/h || true
-            grep -m 3 -E 'gya-web-release|const CACHE_NAME|International campaigns:|international-campaign.js' /tmp/body | cut -c1-300 || true
+            curl -sSL --max-time 12 -D /tmp/h -o /tmp/body "https://girayadivina.com$path" || continue
+            grep -Ei 'HTTP/|server:|age:|cache-control:' /tmp/h || true
+            head -c 140 /tmp/body; echo
           done
+      - name: Browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          node <<'NODE'
+          const { chromium }=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({args:['--no-sandbox']});
+            const p=await browser.newPage({locale:'es-UY',viewport:{width:1366,height:768}});
+            p.on('pageerror',e=>console.log('PAGEERROR',e.message));
+            p.on('response',r=>{if(r.url().includes('international-campaign')||r.url().includes('i18n-ru-egg'))console.log('SCRIPT',r.status(),r.url());});
+            await p.goto('https://girayadivina.com/?lang=ru&game=egg&ref=russia&verify=1140',{waitUntil:'domcontentloaded',timeout:45000});
+            await p.waitForTimeout(7000);
+            console.log('STATE',JSON.stringify(await p.evaluate(()=>({release:document.querySelector('meta[name="gya-web-release"]')?.content,lang:document.documentElement.lang,campaign:!!window.GyaCampaign,title:document.querySelector('#perfilTitulo')?.textContent,vitrina:document.querySelector('#perfilVitrina')?.innerText,visible:document.querySelector('#pantPerfil')?.style.display}))));
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
