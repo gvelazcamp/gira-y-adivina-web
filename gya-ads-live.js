@@ -78,19 +78,19 @@ function noTV(){
 }
 /* Pedido del titular: Gonzalo quiere ver anuncios normalmente hasta nuevo aviso.
    No se modifica ni se elimina el beneficio comprado sin_publicidad. */
-function eligible(){
+function eligible(reward=false){
   try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");
     const gonzalo=typeof esGonzalo==="function"?esGonzalo():(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
-    return noTV()&&(!m?.sinAnuncios||gonzalo);
+    return noTV()&&(!m?.sinAnuncios||gonzalo||(reward&&window.GyaRuMenuActive?.()));
   }catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};
 try{const x=JSON.parse(sessionStorage.getItem(STORE)||"null");if(x&&Number.isFinite(x.count)&&Number.isFinite(x.last)&&Number.isFinite(x.attempt))state=x;}catch(_){}
 function save(){try{sessionStorage.setItem(STORE,JSON.stringify(state));}catch(_){}}
 let busy=false,queued=false;const seen=new WeakSet(),lastGame=new Map();
-function ready(prueba=false){return eligible(prueba)&&provider.ready()===true&&!busy;}
+function ready(prueba=false,reward=false){return eligible(reward)&&provider.ready()===true&&!busy;}
 async function show(kind,prueba=false){
-  if(!ready(prueba)||document.hidden||(kind==="interstitial"&&!prueba&&window.GyaLigaRewards?.noAds()))return false;
+  if(!ready(prueba,kind==="rewarded")||document.hidden||(kind==="interstitial"&&!prueba&&window.GyaLigaRewards?.noAds()))return false;
   busy=true;let music=false;
   try{if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
   catch(_){return false;}
@@ -132,7 +132,7 @@ function complete(game,key){
   });
   return true;
 }
-window.GYAAds=Object.freeze({complete,ready:()=>ready(),reward:()=>show("rewarded")});
+window.GYAAds=Object.freeze({complete,ready:()=>ready(),rewardReady:()=>ready(false,true),reward:()=>show("rewarded")});
 function installMain(){
   if(typeof abrirPopupSinVidas!=="function"||!document.getElementById("svCerrar"))return;
   const button=document.createElement("button");button.id="svAnuncioVida";button.type="button";button.className="ok";
