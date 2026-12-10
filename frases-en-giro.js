@@ -47,7 +47,7 @@ const FrasesEnGiro=(()=>{
      nuevas del nivel; si ya viste todas las de ese nivel, una nueva del nivel más
      cercano; recién cuando viste TODAS las frases del juego vuelven a salir. */
   function elegir(n){
-    const grupo=configNivel(n).grupo,todas=(window.GYA_IDIOMA==="en"&&typeof FRASES_EN_GIRO_DATOS_EN!=="undefined"?FRASES_EN_GIRO_DATOS_EN:FRASES_EN_GIRO_DATOS).map((d,id)=>({...d,id}));
+    const grupo=configNivel(n).grupo,todas=((window.GyaRuMenuActive?.()||window.GYA_RU)&&typeof FRASES_EN_GIRO_DATOS_RU!=="undefined"?FRASES_EN_GIRO_DATOS_RU:window.GYA_IDIOMA==="en"&&typeof FRASES_EN_GIRO_DATOS_EN!=="undefined"?FRASES_EN_GIRO_DATOS_EN:FRASES_EN_GIRO_DATOS).map((d,id)=>({...d,id}));
     const libres=Vistas.filtrar("frases",todas,d=>d.texto);
     const cerca=Math.min(...libres.map(d=>Math.abs(d.nivel-grupo)));
     const posibles=libres.filter(d=>Math.abs(d.nivel-grupo)===cerca);
