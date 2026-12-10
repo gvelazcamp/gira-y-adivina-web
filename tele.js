@@ -895,7 +895,7 @@
       }else if(fase==="cambio"&&now>=transitionAt){nivel++;startLevel(now);}
       draw(now);raf=requestAnimationFrame(frame);
     }
-    function txt(text,x,y,size=42,color="#fff",align="center"){ctx.font="900 "+size+"px system-ui,sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";ctx.lineWidth=8;ctx.strokeStyle="#170d2a";ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);}
+    function txt(text,x,y,size=42,color="#fff",align="center"){text=window.GyaRuGameT?.(text)??text;ctx.font="900 "+size+"px system-ui,sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";ctx.lineWidth=8;ctx.strokeStyle="#170d2a";ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);}
     function chip(x,y,w,label){ctx.fillStyle="#21113ce8";ctx.strokeStyle="#c292ff";ctx.lineWidth=4;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,85,22);else ctx.rect(x,y,w,85);ctx.fill();ctx.stroke();txt(label,x+w/2,y+43,38);}
     function draw(now){
       if(!ctx)return;
@@ -1341,7 +1341,7 @@
       raf=requestAnimationFrame(frame);
     }
     function ruido(d){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=SND._ac||(SND._ac=new C());const n=ac.sampleRate*d,buf=ac.createBuffer(1,n,ac.sampleRate),q=buf.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*.5;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=900;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();}catch(e){}}
-    function txt(t,X,Y,s,col="#fff",al="center"){ctx.font="900 "+s+"px system-ui,sans-serif";ctx.textAlign=al;ctx.textBaseline="middle";ctx.lineWidth=Math.max(4,s/6);ctx.strokeStyle="#0d1420";ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);}
+    function txt(t,X,Y,s,col="#fff",al="center"){t=window.GyaRuGameT?.(t)??t;ctx.font="900 "+s+"px system-ui,sans-serif";ctx.textAlign=al;ctx.textBaseline="middle";ctx.lineWidth=Math.max(4,s/6);ctx.strokeStyle="#0d1420";ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);}
     function zonas(){const x=ctx;x.strokeStyle="#ffe14dcc";x.lineWidth=4;x.setLineDash([14,10]);
       for(let i=1;i<4;i++){x.beginPath();x.moveTo(GX+i*GW/4,GY);x.lineTo(GX+i*GW/4,LINEA);x.stroke();}
       x.beginPath();x.moveTo(GX,GY+GH/2);x.lineTo(GX+GW,GY+GH/2);x.stroke();x.setLineDash([]);
@@ -2328,7 +2328,7 @@
     function tic(){if(dueno&&Date.now()-duenoEn>5000){enviarFrame("soltar",ultimo);dueno=null;actualizar();}}
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){
-        raiz.innerHTML=`<div class="tl-puzzle"><iframe id="tlPzFrame" src="puzzle.html?tvpuzzle=1&amp;v=50" title="Tablero del Puzzle"></iframe>
+        raiz.innerHTML=`<div class="tl-puzzle"><iframe id="tlPzFrame" src="puzzle.html?tvpuzzle=1&amp;v=55" title="Tablero del Puzzle"></iframe>
           <div id="tlPzConfig" class="tl-pz-config"></div><div id="tlPzHud" class="tl-pz-hud" hidden></div></div>`;
         iframe=raiz.querySelector("#tlPzFrame");
       }
@@ -3450,7 +3450,7 @@
     }
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=`<div class="tl-pze"><iframe id="tlPzeFrame" src="puzzle.html?tvpuzzle=1&amp;ver=1&amp;v=54" title="Puzzle"></iframe><div class="tl-pze-cartel" id="tlPzeCartel"></div></div>`;
+        raiz.innerHTML=`<div class="tl-pze"><iframe id="tlPzeFrame" src="puzzle.html?tvpuzzle=1&amp;ver=1&amp;v=55" title="Puzzle"></iframe><div class="tl-pze-cartel" id="tlPzeCartel"></div></div>`;
         iframe=raiz.querySelector("#tlPzeFrame");}
       const c=raiz.querySelector("#tlPzeCartel");if(c){c.hidden=hay;c.innerHTML=`<img src="assets/puzzle-arte/icono.webp" alt=""><h1>🧩 Puzzle</h1><p>📱 <b>${esc(nombreDe(T,dueno))}</b> elige y arma el puzzle en su celular…</p><p class="tl-ayuda">Todo lo que arma se ve acá en la tele, en vivo.</p>`;}
     }
@@ -4038,7 +4038,7 @@
       if(c.dueno!==yo){if(pzeMarco){pzeMarco.remove();pzeMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🧩 Puzzle</h2><p><b>${esc(c.nombre||"")}</b> está armando el puzzle en su celular. ¡Mirá la tele 📺 y ayudá!</p></div>`;return;}
       if(pzeMarco&&document.body.contains(pzeMarco))return;
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🧩 Armando el puzzle…</h2><p>Se ve en la tele 📺</p></div>`;
-      pzeMarco=document.createElement("iframe");pzeMarco.src="puzzle.html?espejo=1&v=54";pzeMarco.className="tl-pze-cel";pzeMarco.title="Puzzle";
+      pzeMarco=document.createElement("iframe");pzeMarco.src="puzzle.html?espejo=1&v=55";pzeMarco.className="tl-pze-cel";pzeMarco.title="Puzzle";
       pzeMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#160B24";
       document.body.appendChild(pzeMarco);
       if(!pzeOyendo){pzeOyendo=true;addEventListener("message",e=>{if(!pzeMarco||e.source!==pzeMarco.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-pz-espejo")return;
