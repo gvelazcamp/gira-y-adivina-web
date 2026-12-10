@@ -444,6 +444,8 @@ Recargar|Пополнить
 Sacar publicidad|Убрать рекламу
 No hay un anuncio disponible en este momento.|Сейчас реклама недоступна.`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
+/* RU online and profile coin info */
+"Elegí un juego:|Выбери игру:\nBuscar juego…|Поиск игры…\nNo hay juegos con ese nombre.|Игры с таким названием не найдены.\nRival online|Соперник онлайн\nJugá 1 contra 1 a la distancia, cada uno desde su celular.|Играй один на один на расстоянии, каждый со своего телефона.\nJugá con varios celulares usando la tele como pantalla grande.|Играйте с нескольких телефонов, используя телевизор как большой экран.\nCrear sala (la pantalla es la tele)|Создать комнату (этот экран — телевизор)\nEntrar con código (jugás desde tu celular)|Войти по коду (играй с телефона)\nGirá y Adiviná · Ruleta|Крути и угадывай · Колесо\nGirá y Adiviná · Velocidad|Крути и угадывай · На скорость\nLas letras aparecen solas: resolvé antes que se acabe el tiempo|Буквы открываются сами: угадай фразу до истечения времени\nMonedas para usar en los juegos de extensiones|Монеты для мини-игр\nMonedas: se ganan jugando y sirven para comprar en la Tienda|Монеты мини-игр: для пополнения энергии\nМонеты мини-игр: для пополнения энергии|Монеты мини-игр: для пополнения энергии\nCon este código|С этим кодом\nCódigo de sala|Код комнаты\nCrear partida|Создать игру\nUnirme|Присоединиться\nUnirse|Присоединиться\nCódigo|Код\nTu nombre|Твоё имя\nCopiar código|Копировать код\nCopiar enlace|Копировать ссылку\nEsperando jugadores…|Ожидание игроков…\nEsperando al rival…|Ожидание соперника…\nJugar con un amigo|Играть с другом".split("\n").forEach(l=>{const [k,v]=l.split("|");map.set(k,v);});
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(v){
   const s=String(v??""),n=norm(s);if(!n||!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(n))return s;
@@ -462,10 +464,11 @@ function tr(v){
 window.GyaRuMenu=tr;
 window.GyaPlatformT=(es,en)=>on()?tr(es):window.gyaT(es,en);
 const skip="script,style,canvas,#perfilNombreTxt,[contenteditable],#cmChatList .cm-message,#cmWallList .cm-wall-post > p,#cmWallList .cm-wall-post > b,#cmPlayerList b,#cmBlockedList b,.lg-standing b,.lg-history-text > b,#newsList";
+function onlineTr(v){const raw=String(v??"");const t=tr(raw);return t!==raw?t:(window.gyaRu?.(raw)||raw);}
 function walk(n){
-  if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip+",input,textarea")){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
+  if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip+",input,textarea")){const v=(n.parentElement.closest("#capaModoOnline,#capaJugarOnlineMenu,#capaSalaTVMenu")?onlineTr:tr)(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
   if(n.nodeType!==1||n.closest?.(skip))return;
-  for(const a of ["placeholder","title","aria-label","alt"]){if(n.hasAttribute(a)){const v=n.getAttribute(a),t=tr(v);if(v!==t)n.setAttribute(a,t);}}
+  for(const a of ["placeholder","title","aria-label","alt"]){if(n.hasAttribute(a)){const v=n.getAttribute(a),t=(n.closest("#capaModoOnline,#capaJugarOnlineMenu,#capaSalaTVMenu")?onlineTr:tr)(v);if(v!==t)n.setAttribute(a,t);}}
   for(const c of n.childNodes)walk(c);
 }
 function select(id){
@@ -509,9 +512,16 @@ function paintVitrina(){
   const em=v.querySelector(".pv-empeza");if(em)em.textContent="Создай игрока и начни играть 👇";
 }
 let obs=null;
+function activarMonedasRu(){
+ const el=document.getElementById("setupMonedas");if(!el||el.dataset.ruCoinInfo)return;
+ el.dataset.ruCoinInfo="1";el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";
+ el.setAttribute("aria-label","Монеты мини-игр. Нажми, чтобы узнать, для чего они нужны.");
+ const abrir=()=>{if(!on())return;let dlg=document.getElementById("ruCoinInfoDialog");if(!dlg){dlg=document.createElement("dialog");dlg.id="ruCoinInfoDialog";dlg.style.cssText="width:min(88vw,360px);box-sizing:border-box;border:1px solid #f5b301;border-radius:20px;padding:24px;background:#2a1940;color:#f6efe2;text-align:center;font:inherit;z-index:2147483647";dlg.innerHTML='<h2 style="color:#f5b301;margin:0 0 12px">🪙 Монеты мини-игр</h2><p style="line-height:1.5;margin:0 0 18px">Используй эти монеты в мини-играх из раздела «Все игры», чтобы пополнять энергию ⚡ и продолжать играть.</p><button type="button" style="width:100%;border:0;border-radius:12px;background:#f5b301;color:#160b24;padding:12px;font:700 16px system-ui">Понятно</button>';dlg.querySelector("button").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});document.body.appendChild(dlg);}if(!dlg.open)dlg.showModal();};
+ el.addEventListener("click",abrir);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});
+}
 function activar(){
-  document.documentElement.lang="ru";paintPrincipal();paintVitrina();
-  const ids=["setup","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog"];
+  document.documentElement.lang="ru";paintPrincipal();paintVitrina();activarMonedasRu();
+  const ids=["setup","capaModoOnline","capaJugarOnlineMenu","capaSalaTVMenu","lobby","tvLobby","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog"];
   const opt={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]};
   if(!obs){obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList"){for(const n of m.addedNodes)walk(n);}else walk(m.target);}});
     const bind=root=>{if(root){walk(root);obs.observe(root,opt);}};
