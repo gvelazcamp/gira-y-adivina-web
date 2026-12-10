@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE||undefined});
  const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}}),errors=[];
- const open=async url=>{const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.fulfill({status:200,body:''}));await p.goto(base+url);return p;};
+ const open=async url=>{const p=await ctx.newPage();/* Chromium nuevo trae requestPermission de los sensores (como iPhone) y en la prueba lo niega: se concede como en un celular que dio permiso. */await p.addInitScript(()=>{for(const E of [window.DeviceOrientationEvent,window.DeviceMotionEvent])if(E&&typeof E.requestPermission==='function')E.requestPermission=()=>Promise.resolve('granted');});p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.fulfill({status:200,body:''}));await p.goto(base+url);return p;};
  try{
   const tv=await open('/index.html?tele=1&telered=local&cod=ABCDE');await tv.setViewportSize({width:1920,height:1080});
   const code=await tv.locator('.tl-codigo').textContent();
@@ -50,12 +50,16 @@ const server=http.createServer((req,res)=>{
   await tv.locator('[data-tiro-canvas]').waitFor();
   await a.locator('[data-tiro-tuto]').waitFor();
   /* Con o sin sensores (el navegador de pruebas a veces no los tiene): calibrar si se puede y después «Jugar». */
+  /* El celular de prueba manda datos del sensor como uno real (al activar, el juego espera 1 s a que lleguen). */
+  await a.evaluate(()=>{window.__oriTest=setInterval(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:90,beta:45,gamma:0})),50);});
   await a.evaluate(()=>document.querySelector('[data-tt-cal]').click());await a.waitForTimeout(1300);
   await a.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:90,beta:45,gamma:0})));
+  await a.evaluate(()=>clearInterval(window.__oriTest));
   await a.evaluate(()=>{const b=document.querySelector('[data-tt-cal]');if(b&&b.style.display!=='none')b.click();});await a.waitForTimeout(300);
   await a.evaluate(()=>document.querySelector('[data-tt-jugar]')?.click());
   await tv.waitForFunction(()=>window.tiroTest.states.some(m=>m.cel?.pantalla==='tiro'&&m.cel.fase==='juego'));
   await a.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:105,beta:50,gamma:0})));
+  await a.waitForTimeout(700); // la calibración cuenta como disparo: el arco recién se puede cargar 0,55 s después
   await a.evaluate(()=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{acceleration:{x:0,y:0,z:4}})));
   await a.waitForTimeout(350);
   await a.evaluate(()=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{acceleration:{x:0,y:0,z:-4}})));

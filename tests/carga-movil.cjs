@@ -37,11 +37,15 @@ const profiles = [{name:'3G',type:'3g',latency:250,bytesPerSec:180000},{name:'4G
         const page=await context.newPage();
         page.setDefaultTimeout(60000);
         let navigationCount=0;
-        page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigationCount++;});
+        // Solo cargas reales de la página (un history.pushState de PantallaFija también dispara framenavigated).
+        page.on('domcontentloaded',()=>navigationCount++);
         await page.addInitScript(type=>{
           // Only suppress the install/promotion prompts, not the real registration.
           localStorage.setItem('gya_ios_prompt_visto','1');
           localStorage.setItem('gya_aviso_play_web','cerrado');
+          // El cartel de novedad del inicio (¡Agarrame un huevo! / la tele) tapa el menú: se marca como ya visto hoy.
+          const d=new Date();localStorage.setItem('gya_popup_huevo_20261208_dia',d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+          localStorage.setItem('gya_popup_tele_dia',String(Math.floor((Date.now()-d.getTimezoneOffset()*60000)/86400000)));
           try{Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:type,saveData:false,addEventListener(){}}});}catch(e){}
         },network.type);
         // Never create real users or modify production rankings during the test.
@@ -69,6 +73,8 @@ const profiles = [{name:'3G',type:'3g',latency:250,bytesPerSec:180000},{name:'4G
           await page.locator('.ext-tarjeta[data-ext="tutti-frutti"]').first().click();
           await page.locator('#tfBots').waitFor({state:'attached',timeout:45000});
           assert(seen.filter(n=>n==='tutti-frutti-datos.js').length>=2,'temporary failure automatically retried');
+          // Tutti Frutti abre siempre con su cartel de bienvenida: se cierra antes de volver.
+          const bienv=page.locator('#tfBienvX');if(await bienv.isVisible().catch(()=>false))await bienv.click();
           await page.locator('#extAtras').click();
           if(network.type==='3g'){
             await page.locator('.ext-tarjeta[data-ext="sopa-fugaz"]').first().click();
