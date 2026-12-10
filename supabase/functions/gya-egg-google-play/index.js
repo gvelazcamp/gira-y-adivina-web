@@ -1,5 +1,8 @@
 // Android farm purchases only. No PayPal code or secrets in this function.
 const PKG='io.github.gvelazcamp.twa';
+// Private pilot: verified Supabase account only; no public checkout.
+const PILOT_UID='c2bb4da2-24be-4e27-bb50-7060b079bc8a';
+const checkoutAllowed=uid=>uid===PILOT_UID&&env('GOOGLE_PLAY_EGG_ENABLED')!=='false';
 const SKUS=new Set(['egg_starter','egg_double_cash','egg_no_ads','egg_cash_400','egg_cash_1600','egg_cash_7000','egg_final_map','egg_card_gallina_dorada','egg_card_trabajador_extra','egg_card_capacidad_extra']);
 const origins=new Set(['https://girayadivina.com','https://www.girayadivina.com','https://gvelazcamp.github.io']);
 const env=(k)=>Deno.env.get(k)||'';
@@ -52,7 +55,7 @@ Deno.serve(async req=>{
   const b=await req.json();
   if(b.accion==='salud'){
    // Explicit safety switch; no checkout is enabled before end-to-end testing.
-   if(env('GOOGLE_PLAY_EGG_ENABLED')!=='true')return out({ready:false});
+   if(!checkoutAllowed(uid))return out({ready:false});
    await googleToken();return out({ready:true});
   }
   if(b.accion==='egg_mis_compras'){
@@ -72,7 +75,7 @@ Deno.serve(async req=>{
    const {id,sku,benefit}=rows[0];return out({acreditar:true,fila:{id,sku,benefit}});
   }
   if(b.accion!=='verify'||!SKUS.has(b.sku)||typeof b.token!=='string'||b.token.length<12||b.token.length>4096)return out({error:'invalid_purchase'},400);
-  if(env('GOOGLE_PLAY_EGG_ENABLED')!=='true')return out({error:'billing_disabled'},503);
+  if(!checkoutAllowed(uid))return out({error:'billing_disabled'},503);
   const sku=b.sku,token=b.token,order=await hash(token);
   const products=await db('gya_egg_products?sku=eq.'+sku+'&enabled=eq.true&select=sku,benefit,consumable');
   if(products.length!==1)return out({error:'invalid_product'},400);
