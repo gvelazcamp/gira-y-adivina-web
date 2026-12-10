@@ -1,0 +1,18 @@
+name: Android farm billing tests
+on:
+  push:
+    branches: ['chatgpt/android-egg-billing']
+  pull_request:
+    paths: ['egg-premium.js','agarrame-un-huevo.html','supabase/functions/gya-egg-google-play/**','tests/egg-google-play.cjs']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/egg-google-play.cjs
