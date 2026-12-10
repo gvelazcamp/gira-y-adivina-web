@@ -8,7 +8,7 @@
 "use strict";
 let ru=false;try{ru=localStorage.getItem("gya_menu_ru")==="1";}catch(e){}
 window.GYA_RU=ru;
-window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta"];
+window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz"];
 const MAP=new Map(),REGLAS=[];
 const RAICES="#extShell,.pf-capa,.pantalla-fija,#popTeleNov,[data-ru-raiz]";
 const norm=s=>String(s).replace(/\s+/g," ").trim();

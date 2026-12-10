@@ -29,7 +29,7 @@ APP_SHELL.push('./assets/gira-encaja/observatory-in-the-clouds-v1.mp3','./gira-e
 
 /* La instalación no compite con la descarga de todos los juegos/medios.
    Cada recurso que se usa se guarda con el fetch normal. */
-const CORE_SHELL=["./i18n-ru-games.js?v=2","./international-campaign.js?v=5","./i18n-ru-egg.js?v=2","./i18n-ru-menu.js?v=5","./i18n-ru-juegos.js?v=2","./index.html","./manifest.json","./i18n.js?v=35","./extensiones.js?v=ru3","./extensiones.css?v=185","./icono-192.png"];
+const CORE_SHELL=["./i18n-ru-games.js?v=2","./international-campaign.js?v=5","./i18n-ru-egg.js?v=2","./i18n-ru-menu.js?v=5","./i18n-ru-juegos.js?v=3","./index.html","./manifest.json","./i18n.js?v=35","./extensiones.js?v=ru3","./extensiones.css?v=185","./icono-192.png"];
 async function guardarCore(){
   const c=await caches.open(CACHE_NAME);
   await Promise.allSettled(CORE_SHELL.map(async path=>{
