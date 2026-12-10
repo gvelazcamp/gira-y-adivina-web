@@ -285,7 +285,7 @@ const Fichas=(()=>{
       }catch(_){if(c.isConnected)mostrarToast("📺","Сейчас реклама недоступна.");}
       finally{viendo=false;if(c.isConnected)c.querySelectorAll("button").forEach(b=>b.disabled=false);}
     };
-    const tienda=c.querySelector("#fxTiendaRu");if(tienda)tienda.onclick=()=>{document.getElementById("bTienda")?.click();const shop=document.getElementById("capaTienda");if(shop){const prev=shop.style.zIndex;shop.style.zIndex="10000";const obs=new MutationObserver(()=>{if(!shop.classList.contains("ver")){shop.style.zIndex=prev;obs.disconnect();}});obs.observe(shop,{attributes:true,attributeFilter:["class"]});}};
+    const tienda=c.querySelector("#fxTiendaRu");if(tienda)tienda.onclick=()=>{cerrarC();document.getElementById("bTienda")?.click();};
     c.querySelector("#fxRecargar").onclick=()=>{if(recargar(id)){cerrarC();if(typeof reintentar==="function")reintentar();}};
     const ps=c.querySelector("#fxPase");if(ps)ps.onclick=()=>{cerrarC();window.abrirPaseExt();};
     const o=c.querySelector("#fxOtro");if(o)o.onclick=()=>{cerrarC();Extensiones.abrirJuego(otro[0]);};
