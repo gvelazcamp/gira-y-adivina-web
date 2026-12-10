@@ -1083,6 +1083,8 @@
     for(const [el,m] of ORIG_AT){for(const a of ["placeholder","title","aria-label"])if(a in m&&el.getAttribute(a)===m["_"+a])el.setAttribute(a,m[a]);if("value" in m&&el.value===m._value)el.value=m.value;}ORIG_AT.clear();
     if(tarjetaEn&&tarjetaEn.isConnected&&imgBienvenida)tarjetaEn.replaceWith(imgBienvenida);tarjetaEn=null;}
   /* Ayudas para textos armados en el código (07/12/2026): gyaT("español","English") elige según el idioma activo en ese momento. */
+  /* Ruso (10/12/2026): traduce español→inglés aunque el idioma activo sea español; i18n-ru-juegos.js lo usa de puente. */
+  window.gyaEsAEn=function(t){const prev=idioma;idioma="en";try{return traducirTexto(t);}finally{idioma=prev;}};
   window.gyaEn=function(){return window.GYA_IDIOMA==="en";};
   window.gyaT=function(es,en){return window.GYA_IDIOMA==="en"?en:es;};
   window.gyaTexto=function(es){return window.GYA_IDIOMA==="en"&&EN[es]?EN[es]:es;};

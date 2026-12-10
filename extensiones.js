@@ -528,7 +528,7 @@ const Extensiones=(()=>{
     /* «Probá otro» abre un juego sin pasar por el lobby: detener el anterior. */
     const solicitud=++solicitudCarga;
     if(vista&&vista!=="lobby")salirJuego();
-    mostrar();vista=id;contenido.replaceChildren();Fichas.enJuego("");pintarTV();
+    mostrar();vista=id;shell.dataset.juego=id;contenido.replaceChildren();Fichas.enJuego("");pintarTV();
     const modulo=MODULOS_CARGA[id],disponible=()=>!modulo||typeof window[modulo[0]]?.abrir==="function";
     const iniciar=()=>{
       if(solicitud!==solicitudCarga||vista!==id||shell.hidden)return false;
@@ -551,7 +551,7 @@ const Extensiones=(()=>{
       if(ok){contenido.replaceChildren();return iniciar();}estadoCarga(ext,true);return false;
     }).catch(err=>{if(solicitud===solicitudCarga&&vista===id&&!shell.hidden)estadoCarga(ext,true);return false;});
   }
-  function salirJuego(){for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)try{juego.salir?.();}catch(err){console.warn("No se pudo cerrar una extensión",err);}}
+  function salirJuego(){if(shell)delete shell.dataset.juego;for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)try{juego.salir?.();}catch(err){console.warn("No se pudo cerrar una extensión",err);}}
   function cerrar(){++solicitudCarga;if(!shell)return;cerrarAvisoTV();salirJuego();Fichas.enJuego("");vista="lobby";modoTVElegido=false;versionModo++;salirTV();shell.hidden=true;shell.classList.remove("ext-teclado-abierto");shell.style.top="";shell.style.height="";shell.style.bottom="";document.body.classList.remove("ext-abierta");vista="";if(typeof sincronizarMusica==="function")sincronizarMusica();}
   return{abrirLobby,abrirJuego,cerrar,prepararDueloTV};
 })();

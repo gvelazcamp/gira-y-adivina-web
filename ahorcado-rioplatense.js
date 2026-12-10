@@ -42,17 +42,17 @@ const AhorcadoRioplatense=(()=>{
   /* La ruleta muestra 8 categorías por vez (son muchas): la de la palabra y 7 al azar. */
   /* Inglés (07/12/2026, Gonzalo): con el idioma en English el juego usa ahorcado-rioplatense-datos-en.js (se baja al abrirlo)
      y el teclado A-Z completo. Todo se lee en cada uso, así sigue el idioma activo. */
-  const enIdioma=()=>window.GYA_IDIOMA==="en";
+  const enIdioma=()=>window.GYA_IDIOMA==="en"||!!window.GYA_RU; /* 🇷🇺: corre en modo inglés con datos rusos (i18n-ru-juegos.js) */
   let idiomaAH=null;
-  const idiomaJuego=()=>idiomaAH||(enIdioma()?"en":"es");
-  const modoEn=()=>idiomaJuego()==="en"&&typeof AHORCADO_DATOS_EN!=="undefined";
+  const idiomaJuego=()=>idiomaAH||(window.GYA_RU?"ru":enIdioma()?"en":"es");
+  const modoEn=()=>idiomaJuego()!=="es"&&typeof AHORCADO_DATOS_EN!=="undefined";
   let datosEnPromesa=null;
   function cargarEn(){if(typeof AHORCADO_DATOS_EN!=="undefined")return Promise.resolve(true);
-    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src="ahorcado-rioplatense-datos-en.js?v=3";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
+    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src=window.GYA_RU?"ahorcado-rioplatense-datos-ru.js?v=1":"ahorcado-rioplatense-datos-en.js?v=3";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
     return datosEnPromesa;}
   const CATS=()=>modoEn()?AHORCADO_CATEGORIAS_EN:AHORCADO_CATEGORIAS;
   const DATOS=()=>modoEn()?AHORCADO_DATOS_EN:AHORCADO_DATOS;
-  const LETRAS=()=>modoEn()?AHORCADO_LETRAS_EN:AHORCADO_LETRAS;
+  const LETRAS=()=>modoEn()?(window.GYA_RU?"АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ":AHORCADO_LETRAS_EN):AHORCADO_LETRAS;
   let RUEDA=AHORCADO_CATEGORIAS.slice(0,8);
   function armarRueda(catId){const otras=CATS().filter(c=>c.id!==catId).sort(()=>Math.random()-.5).slice(0,7);
     const propia=CATS().find(c=>c.id===catId);RUEDA=(propia?[propia]:[]).concat(otras).sort(()=>Math.random()-.5);construirRueda();}
@@ -85,7 +85,7 @@ const AhorcadoRioplatense=(()=>{
     etiquetas.forEach((d,i)=>{const a=i*360/N+180/N;d.style.transform=`translate(-50%,-50%) rotate(${a}deg) translateY(${-R}px) rotate(${-a}deg) rotate(${-W}deg)`});
     $("#ahRueda").style.transform=`rotate(${W}deg)`;
   }
-  function construirRueda(){
+  function construirRueda(){if(window.GYA_RU&&modoEn()&&!CATS().includes(RUEDA[0]))RUEDA=CATS().slice(0,8);
     const N=RUEDA.length,rueda=$("#ahRueda");
     rueda.style.setProperty("--seg",360/N+"deg");rueda.style.background="conic-gradient("+RUEDA.map((c,i)=>`${c.color} ${i*360/N}deg ${(i+1)*360/N}deg`).join(",")+")";
     rueda.replaceChildren();etiquetas=[];
@@ -278,22 +278,22 @@ const AhorcadoRioplatense=(()=>{
         limpiarVistaLigaAH();idiomaAH=lang;construirTeclado();turnos=m==="turnos";erroresDuo={host:0,guest:0};ganadas={host:0,guest:0};
         $("#ahDuo").hidden=!turnos;$("#ahFigura").style.display=turnos?"none":"";if(turnos)Duelo.actualizarBadge("🏆 0");
         palabrasDuelo=lista;n=0;puntos=0;ptsRival=0;usadas=[];fase="girando";$("#ahPanel").hidden=true;vistaLigaAH();siguientePalabra();};
-      const local=enIdioma()?"en":"es",rival=Duelo.rivalActual?.(),m=modo==="turnos"?"turnos":"carrera";
+      const local=window.GYA_RU?"ru":enIdioma()?"en":"es",rival=Duelo.rivalActual?.(),m=modo==="turnos"?"turnos":"carrera";
       const listaPar=(ix,lang)=>ix.map(i=>({categoria:AH_PARES_BILINGUES[i][0],palabra:AH_PARES_BILINGUES[i][lang==="en"?2:1]}));
-      const empezar=async(lista,modo,lang)=>{const rz=raiz;if(lang==="en"&&!await cargarEn()){if(raiz===rz)$("#ahFeedback").textContent=gyaT("No se pudo cargar el diccionario inglés.","Could not load the English dictionary.");return;}if(raiz===rz&&raiz)arrancar(lista,modo,lang);};
+      const empezar=async(lista,modo,lang)=>{const rz=raiz;if(lang!=="es"&&!await cargarEn()){if(raiz===rz)$("#ahFeedback").textContent=gyaT("No se pudo cargar el diccionario inglés.","Could not load the English dictionary.");return;}if(raiz===rz&&raiz)arrancar(lista,modo,lang);};
       if(soyHost){
-        const bi=m==="carrera"&&rival?.bilingue&&rival.idioma!==local&&typeof AH_PARES_BILINGUES!=="undefined";
+        const bi=local!=="ru"&&m==="carrera"&&rival?.bilingue&&rival.idioma!==local&&typeof AH_PARES_BILINGUES!=="undefined";
         if(bi){const ix=AH_PARES_BILINGUES.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,AHORCADO_CONFIG.palabras),lista=listaPar(ix,local);Duelo.enviarRonda({palabras:lista,modo:m,idioma:local,bilingue:1,pares:ix});empezar(lista,m,local);}
         else{const lista=[];for(let i=0;i<AHORCADO_CONFIG.palabras;i++)lista.push(elegirPalabra(lista));Duelo.enviarRonda({palabras:lista,modo:m,idioma:local});empezar(lista,m,local);}
       }else Duelo.onRondaRecibida(d=>{
         if(d?.bilingue===1&&d.modo==="carrera"&&Array.isArray(d.pares)&&d.pares.length===AHORCADO_CONFIG.palabras&&typeof AH_PARES_BILINGUES!=="undefined"&&d.pares.every(i=>Number.isInteger(i)&&AH_PARES_BILINGUES[i])){empezar(listaPar(d.pares,local),"carrera",local);return;}
-        if(Array.isArray(d?.palabras)&&d.palabras.length===AHORCADO_CONFIG.palabras)empezar(d.palabras,d.modo==="turnos"?"turnos":"carrera",d.idioma==="en"?"en":d.idioma==="es"?"es":local);
+        if(Array.isArray(d?.palabras)&&d.palabras.length===AHORCADO_CONFIG.palabras)empezar(d.palabras,d.modo==="turnos"?"turnos":"carrera",d.idioma==="en"?"en":d.idioma==="es"?"es":d.idioma==="ru"?"ru":local);
       });
     }});
   }
   const EXPLICA={
-    get turnos(){return gyaEn()?"🔄 <b>TURN BY TURN</b>: you both play the <b>same word</b>, one letter at a time. <b>Each of you has your own hangman</b>: if you miss, a piece is drawn on yours and the other player goes. Whoever completes the word takes it; if someone's figure is completed, the word goes to the other. Whoever wins <b>more words</b> out of 5 wins.":"🔄 <b>POR TURNOS</b>: los dos juegan la <b>misma palabra</b>, de a una letra. <b>Cada uno tiene su ahorcado</b>: si errás, se dibuja una parte en el tuyo y juega el otro. El que completa la palabra se la lleva; si a uno se le completa el muñeco, la palabra es para el otro. Gana el que se lleve <b>más palabras</b> de las 5.";},
-    get carrera(){return gyaEn()?"🏁 <b>RACE</b>: you both get the <b>same 5 words</b>, but each plays on <b>their own board</b> without seeing the other's letters. Whoever scores more points wins.":"🏁 <b>CARRERA</b>: los dos reciben las <b>mismas 5 palabras</b>, pero cada uno juega en <b>su propio tablero</b> sin ver las letras del otro. Gana el que suma más puntos.";}
+    get turnos(){if(window.GYA_RU&&window.AH_EXPLICA_RU)return AH_EXPLICA_RU.turnos;return gyaEn()?"🔄 <b>TURN BY TURN</b>: you both play the <b>same word</b>, one letter at a time. <b>Each of you has your own hangman</b>: if you miss, a piece is drawn on yours and the other player goes. Whoever completes the word takes it; if someone's figure is completed, the word goes to the other. Whoever wins <b>more words</b> out of 5 wins.":"🔄 <b>POR TURNOS</b>: los dos juegan la <b>misma palabra</b>, de a una letra. <b>Cada uno tiene su ahorcado</b>: si errás, se dibuja una parte en el tuyo y juega el otro. El que completa la palabra se la lleva; si a uno se le completa el muñeco, la palabra es para el otro. Gana el que se lleve <b>más palabras</b> de las 5.";},
+    get carrera(){if(window.GYA_RU&&window.AH_EXPLICA_RU)return AH_EXPLICA_RU.carrera;return gyaEn()?"🏁 <b>RACE</b>: you both get the <b>same 5 words</b>, but each plays on <b>their own board</b> without seeing the other's letters. Whoever scores more points wins.":"🏁 <b>CARRERA</b>: los dos reciben las <b>mismas 5 palabras</b>, pero cada uno juega en <b>su propio tablero</b> sin ver las letras del otro. Gana el que suma más puntos.";}
   };
   const OPCIONES_AMIGO=[["👥 Con un amigo · Por turnos",()=>iniciarDuelo("turnos")],["👥 Con un amigo · Carrera",()=>iniciarDuelo("carrera")]];
   function terminar(){
@@ -314,7 +314,7 @@ const AhorcadoRioplatense=(()=>{
       ladoTitulo:gyaT("Las que tocaron","Your words"),lado:resultadosAh.map(r=>({emoji:r.gano?"✅":"💀",texto:r.p,estado:r.gano?"ok":"mal"})),
       texto:gyaEn()?"🪢 Hangman · "+ok+" words · "+puntos+" points.":"🪢 El Ahorcado · "+ok+" palabras · "+puntos+" puntos."})));}
   }
-  function quitarTildes(s){return s.normalize("NFD").split("").filter(ch=>{const n=ch.charCodeAt(0);return n<0x300||n>0x36f;}).join("");}
+  function quitarTildes(s){if(window.GYA_RU)return s.replace(/ё/g,"е").replace(/Ё/g,"Е");return s.normalize("NFD").split("").filter(ch=>{const n=ch.charCodeAt(0);return n<0x300||n>0x36f;}).join("");}
   function tecla(key,evento){
     if(!raiz||document.hidden||fase!=="jugando")return;
     if(evento&&(evento.ctrlKey||evento.metaKey||evento.altKey))return;
