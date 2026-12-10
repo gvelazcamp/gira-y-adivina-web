@@ -168,8 +168,8 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
 <script src="i18n.js?v=34"></script>
-<script src="international-campaign.js?v=1"></script>
-<script src="i18n-ru-egg.js?v=1"></script>
+<script src="international-campaign.js?v=2"></script>
+<script src="i18n-ru-egg.js?v=2"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3959,6 +3959,7 @@ function avisoPlayWeb(siguiente){
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
 function tutChequearBienvenida(){
   if(window.GyaCampaign?.start(perfilExiste(),cb=>abrirPerfil(cb,true)))return;
+  if(window.GyaCampaignGeo){const geo=window.GyaCampaignGeo;window.GyaCampaignGeo=null;void geo().then(redirected=>{if(!redirected)tutChequearBienvenida();}).catch(()=>tutChequearBienvenida());return;}
   /* Campaña Rosco Doña Rosa: alta nativa obligatoria para perfiles nuevos, conservando el nivel ganado. */
   try{
     const qRosco=new URLSearchParams(location.search);
@@ -12952,7 +12953,7 @@ $("fBoton").onclick=()=>{
     const desdeSplash=tSplashGrande?performance.now()-tSplashGrande:0;
     const espera=Math.max(300,MIN_ESPERA-desdeInicio,MIN_SPLASH_GRANDE-desdeSplash);
     barra.style.transitionDuration=espera+"ms";barra.style.width="100%";
-    setTimeout(()=>{/* entra directo al juego: el menú ya está atrás y la carga se abre con un zoom suave (sin pasar por el violeta) */document.documentElement.classList.remove("cargando");cap.classList.add("ido");setTimeout(()=>cap.remove(),600);if(!gyaCampanaHuevoActiva())mostrarPromptIOS();
+    setTimeout(()=>{/* entra directo al juego: el menú ya está atrás y la carga se abre con un zoom suave (sin pasar por el violeta) */document.documentElement.classList.remove("cargando");cap.classList.add("ido");setTimeout(()=>cap.remove(),600);if(!window.GyaCampaign?.active&&!window.GyaCampaignGeo&&!gyaCampanaHuevoActiva())mostrarPromptIOS();
       /* Debug para revisar el video promo y el tutorial en una cuenta ya
          creada (que normalmente nunca los vuelve a ver): abrir el juego
          con ?revisar=1 en la URL los fuerza a los dos, sin tocar el
