@@ -1,5 +1,20 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>¡Agarrame un huevo! — 1.32</title>
+<script>
+/* A Russian campaign must never paint the original Spanish UI before localization. */
+if(new URLSearchParams(location.search).get("lang")==="ru"){
+  document.documentElement.lang="ru";
+  document.documentElement.setAttribute("data-egg-ru-pending","");
+  document.title="Лови яйцо! — 1.32";
+  const logo=document.createElement("link");logo.rel="preload";logo.as="image";logo.href="logo-agarrame-un-huevo-ru.png";document.head.appendChild(logo);
+}
+</script>
+<style>
+html[data-egg-ru-pending]{background:#29143d}
+html[data-egg-ru-pending] body{visibility:hidden!important}
+html[data-egg-ru-pending]::before{content:"Загрузка игры…";position:fixed;inset:0;display:grid;place-items:center;background:#29143d;color:#fff0c9;font:800 18px system-ui;z-index:2147483647}
+@media(pointer:coarse){html[lang=ru] #mainMenu>small:after{content:'Автосохранение · Сенсорное управление'}}
+</style>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#94d8f5;font:700 16px system-ui;color:white;touch-action:none}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}.pill,#hint{background:#23352be8;border:1px solid #ffffff44;border-radius:14px;padding:10px 14px;box-shadow:0 3px 12px #0003}#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;text-shadow:0 2px 3px #000}#hint{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;width:max-content;pointer-events:none}button{font:inherit;color:#30241a;background:#ffce59;border:0;border-radius:12px;padding:12px;cursor:pointer;box-shadow:0 3px #9b6829}button:disabled{opacity:.5}#actions{position:absolute;right:14px;bottom:18px;display:flex;gap:8px}#pad{position:absolute;left:14px;bottom:18px;display:grid;grid-template-columns:repeat(3,48px);gap:4px}#pad button{padding:10px;background:#ffffffbb;box-shadow:none}#shop{position:absolute;inset:0;display:none;place-items:center;background:#0008}#panel{background:#fff4d6;color:#402818;padding:24px;border-radius:20px;width:min(94vw,430px);max-height:85vh;overflow:auto}#panel button{display:block;width:100%;margin:10px 0}#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#17361e66,#102515d9);text-align:center;padding:20px}#start h1{font-size:clamp(38px,8vw,76px);line-height:1;margin:8px;color:#ffdb70;text-shadow:0 4px #624521}#start p{font-weight:500;max-width:540px;margin:14px auto}#bar{height:6px;background:#ffffff44;border-radius:4px;overflow:hidden;margin-top:4px}#fill{height:100%;background:#ffda59;width:0%}#error{position:absolute;inset:0;display:none;background:#26382a;padding:30px;z-index:10} @media(pointer:fine){#pad{display:none}}
 #cross{width:27px;height:27px;display:grid;place-items:center;border:2px solid #ffffff80;border-radius:50%;font-size:18px;pointer-events:none;transition:color .1s,border-color .1s}#cross.ready{color:#ffe052;border-color:#ffe052;box-shadow:0 0 16px #ffda4b99}#hint.ready{background:#ffe052;color:#30241a;border-color:#fff2a3;box-shadow:0 4px 20px #0005}#actions button{background:#d9dcd6;color:#28302a;box-shadow:0 3px #67746b}#actions button.ready{background:#ffe052;box-shadow:0 3px #a96c1b,0 0 15px #ffe05299}#actions button:disabled{opacity:.55;cursor:default}#panel h2{margin-top:0}#balance{background:#e9d3a0;border-radius:10px;padding:10px}#items button{text-align:left}#items button:disabled{cursor:default}#hint small{display:block;font-weight:500;margin-top:3px} 
@@ -284,7 +299,25 @@ body.eggTV #eggHolsterBtn{display:none!important}
 <script src="i18n.js?v=31"></script>
 <script src="international-campaign.js?v=3"></script>
 <script src="i18n-ru-egg.js?v=2"></script>
-<script>if(new URLSearchParams(location.search).get("lang")==="ru"){const img=document.querySelector("#start .eggLogo img");if(img){img.src="logo-agarrame-un-huevo-ru.png";img.alt="Лови яйцо!";}}</script>
+<script>
+if(new URLSearchParams(location.search).get("lang")==="ru"){
+  const img=document.querySelector("#start .eggLogo img");
+  if(img){img.src="logo-agarrame-un-huevo-ru.png";img.alt="Лови яйцо!";}
+  const showRussian=()=>{
+    document.documentElement.lang="ru";
+    document.title="Лови яйцо! — 1.32";
+    if(typeof window.GyaRuTranslate!=="function"){
+      const loading=document.createElement("style");
+      loading.textContent='html[data-egg-ru-pending]::before{content:"Не удалось загрузить игру. Обнови страницу."}';
+      document.head.appendChild(loading);return;
+    }
+    document.documentElement.removeAttribute("data-egg-ru-pending");
+  };
+  // The Russian dictionary's DOMContentLoaded listener is registered first.
+  // Keep the loading screen visible until the initial DOM has been translated.
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showRussian,{once:true});else showRussian();
+}
+</script>
 <script>
 /* Language override for a shared game link only. Never overwrite the player's preference. */
 (function(){const lang=new URLSearchParams(location.search).get("lang");if(lang==="en"||lang==="es")window.gyaCambiarIdioma?.(lang,false);})();
