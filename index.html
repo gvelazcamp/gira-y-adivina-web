@@ -170,7 +170,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="i18n.js?v=34"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=2"></script>
-<script src="i18n-ru-menu.js?v=2"></script>
+<script src="i18n-ru-menu.js?v=3"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3176,9 +3176,9 @@ function gyaIdiomaInstalacion(){return window.GyaRuMenuActive?.()?"ru":window.GY
 function gyaPintarInstalacion(){
   const lang=gyaIdiomaInstalacion();
   const copy={
-    es:["¡Llevá el juego en tu celular!","Girá y Adiviná Rioplatense también está disponible en Google Play.","DESCARGAR EN GOOGLE PLAY","Continuar jugando en el navegador","Cerrar y seguir en el navegador","Instalá Girá y Adiviná","Para jugar mejor (a pantalla completa, sin barra del navegador) agregalo a tu pantalla de inicio:",'Si abriste este enlace desde WhatsApp, tocá <b>···</b> arriba y elegí <b>«Abrir en Safari»</b>','Tocá el botón <b>Compartir</b> de Safari','Elegí <b>«Agregar a pantalla de inicio»</b>','Tocá <b>«Agregar»</b> — listo, ya tenés tu ícono',"Entendido"],
-    en:["Take the game with you!","Girá y Adiviná is also available on Google Play.","DOWNLOAD ON GOOGLE PLAY","Keep playing in your browser","Close and keep playing in your browser","Install Girá y Adiviná","For a better experience (full screen, without the browser bar), add the game to your Home Screen:",'If you opened this link in WhatsApp, tap <b>···</b> at the top and choose <b>“Open in Safari”</b>','Tap the <b>Share</b> button in Safari','Choose <b>“Add to Home Screen”</b>','Tap <b>“Add”</b> — your game icon is ready!',"Got it"],
-    ru:["Играй прямо на телефоне!","Girá y Adiviná также доступна в Google Play.","СКАЧАТЬ В GOOGLE PLAY","Продолжить игру в браузере","Закрыть и продолжить в браузере","Установи Girá y Adiviná","Чтобы играть в полноэкранном режиме без панели браузера, добавь игру на экран «Домой»:",'Если ссылка открылась в WhatsApp, нажми <b>···</b> вверху и выбери <b>«Открыть в Safari»</b>','Нажми кнопку <b>«Поделиться»</b> в Safari','Выбери <b>«На экран „Домой“»</b>','Нажми <b>«Добавить»</b> — значок игры готов!',"Понятно"]
+    es:["¡Llevá el juego en tu celular!","Girá y Adiviná Rioplatense también está disponible en Google Play.","DESCARGAR EN GOOGLE PLAY","Continuar jugando en el navegador","Cerrar y seguir en el navegador","Instalá Girá y Adiviná","Para jugar mejor (a pantalla completa, sin barra del navegador) agregalo a tu pantalla de inicio:",'Si abriste este enlace dentro de otra aplicación, abrí su menú <b>···</b> y elegí <b>«Abrir en Safari»</b> o «Abrir en el navegador».','Tocá el botón <b>Compartir</b> de Safari','Elegí <b>«Agregar a pantalla de inicio»</b>','Tocá <b>«Agregar»</b> — listo, ya tenés tu ícono',"Entendido"],
+    en:["Take the game with you!","Girá y Adiviná is also available on Google Play.","DOWNLOAD ON GOOGLE PLAY","Keep playing in your browser","Close and keep playing in your browser","Install Girá y Adiviná","For a better experience (full screen, without the browser bar), add the game to your Home Screen:",'If you opened this link inside another app, open its <b>···</b> menu and choose <b>“Open in Safari”</b> or “Open in browser”.','Tap the <b>Share</b> button in Safari','Choose <b>“Add to Home Screen”</b>','Tap <b>“Add”</b> — your game icon is ready!',"Got it"],
+    ru:["Играй прямо на телефоне!","Girá y Adiviná также доступна в Google Play.","СКАЧАТЬ В GOOGLE PLAY","Продолжить игру в браузере","Закрыть и продолжить в браузере","Установи Girá y Adiviná","Чтобы играть в полноэкранном режиме без панели браузера, добавь игру на экран «Домой»:",'Если ссылка открылась внутри другого приложения, открой меню <b>···</b> и выбери <b>«Открыть в Safari»</b> или «Открыть в браузере».','Нажми кнопку <b>«Поделиться»</b> в Safari','Выбери <b>«На экран „Домой“»</b>','Нажми <b>«Добавить»</b> — значок игры готов!',"Понятно"]
   }[lang];
   for(const [id,i] of [["pwTitulo",0],["pwTexto",1],["pwDescargar",2],["pwSeguir",3],["cerrarInstalarIOS",11]])$(id).textContent=copy[i];
   $("pwCerrar").setAttribute("aria-label",copy[4]);
@@ -3187,8 +3187,8 @@ function gyaPintarInstalacion(){
 }
 function abrirInstalarIOS(){
   gyaPintarInstalacion();
-  const desdeWhatsapp=(document.referrer||"").indexOf("whatsapp")>=0||navigator.userAgent.indexOf("WhatsApp")>=0;
-  $("instalarIOSPaso1").style.display=desdeWhatsapp?"flex":"none";
+  const desdeApp=/whatsapp|instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|BytedanceWebview/i.test((document.referrer||"")+" "+(navigator.userAgent||""));
+  $("instalarIOSPaso1").style.display=desdeApp?"flex":"none";
   $("capaInstalarIOS").classList.add("ver");
 }
 $("bInstalar").onclick=async()=>{
@@ -3199,7 +3199,7 @@ $("bInstalar").onclick=async()=>{
   }else if(esIOS){
     abrirInstalarIOS();
   }else{
-    mostrarToast("📲","Buscá \"Instalar app\" o \"Agregar a inicio\" en el menú de tu navegador.");
+    mostrarToast("📲",gyaIdiomaInstalacion()==="ru"?"Найди «Установить приложение» или «Добавить на главный экран» в меню браузера.":gyaIdiomaInstalacion()==="en"?'Look for "Install app" or "Add to Home Screen" in your browser menu.':"Buscá \"Instalar app\" o \"Agregar a inicio\" en el menú de tu navegador.");
   }
 };
 $("cerrarInstalarIOS").onclick=()=>$("capaInstalarIOS").classList.remove("ver");
