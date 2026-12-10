@@ -78,7 +78,7 @@ if(q.get("telered")==="local"){
   url.searchParams.set("telered","local");
   link.href=url.href;
 }
-function entrar(c,n){const destino=new URL("../index.html",location.href);destino.searchParams.set("telecel",c);destino.searchParams.set("n",n);if(document.documentElement.lang==="ru")destino.searchParams.set("lang","ru");if(q.get("telered")==="local")destino.searchParams.set("telered","local");location.href=destino.href;}
+function entrar(c,n){const destino=new URL("../index.html",location.href);destino.searchParams.set("telecel",c);destino.searchParams.set("n",n);if(["ru","en"].includes(document.documentElement.lang))destino.searchParams.set("lang",document.documentElement.lang);if(q.get("telered")==="local")destino.searchParams.set("telered","local");location.href=destino.href;}
 if(guardado&&!indicado&&!q.has("cambiar")&&nombre.value.trim()){
   linked.hidden=false;form.hidden=true;codigo.value=guardado;
   document.getElementById("linkedInfo").textContent="Código "+guardado+(perfilN?"":" · "+nombre.value.trim());
@@ -90,9 +90,10 @@ form.onsubmit=e=>{e.preventDefault();const c=codigo.value.toUpperCase().replace(
 /* Russian TV landing: preserve app's exact Google Play name, profile and room code. */
 (function(){
  let ru=q.get("lang")==="ru";try{if(!["es","en","ru"].includes(q.get("lang")))ru=localStorage.getItem("gya_menu_ru")==="1"||(!localStorage.getItem("gya_idioma")&&/^ru(?:-|$)/i.test(navigator.language||""));}catch(e){}
- if(!ru)return;
- document.documentElement.lang="ru";document.title="Игры на телевизоре · Girá y Adiviná";
- const dict=new Map(Object.entries({
+ let englishTV=q.get("lang")==="en";try{if(!["es","en","ru"].includes(q.get("lang")))englishTV=!ru&&localStorage.getItem("gya_idioma")==="en";}catch(e){}
+ if(!ru&&!englishTV)return;
+ const lang=ru?"ru":"en";document.documentElement.lang=lang;document.title=(ru?"Игры на телевизоре":"TV games")+" · Girá y Adiviná";
+ const dict=new Map(Object.entries(englishTV?{"Juegos en la tele":"TV games","Tu tele es la pantalla del juego. ¡Jugá desde tu celular!":"Your TV is the game screen. Play from your phone!","¿Cómo jugar en tu Android TV?":"How to play on your Android TV?","Ilustración del buscador de Google Play en Android TV: buscá Girá y Adiviná Rioplatense e instalalo.":"Google Play search on Android TV: find Girá y Adiviná Rioplatense and install it.","▷ Google Play · Buscar aplicaciones":"▷ Google Play · Search apps","Instalar":"Install","1. Buscá el juego en Google Play de tu tele e instalalo.":"1. Find the game in Google Play on your TV and install it.","2. Abrilo y usá el código o QR para conectar tu celular.":"2. Open it and connect your phone using the code or QR code.","📱 Unirme a mi tele":"📱 Connect to my TV","Entrás como":"Joining as","▶ Unirme a la tele":"▶ Connect to TV","Otra tele u otro nombre":"Another TV or name","Usar otra tele":"Use another TV","📱 Unirme desde este celular":"📱 Join from this phone","Abrí el juego en tu Android TV o Google TV. También podés usar":"Open the game on your Android TV or Google TV. You can also use","en el navegador de la tele.":"in your TV browser.","Escaneá el QR de la tele o escribí acá el código.":"Scan the TV's QR code or enter the code here.","Tu nombre":"Your name","¿Cómo te llamás?":"What's your name?","Elegí tu avatar":"Choose your avatar","Código de la tele":"TV code","Ej.: K7RQ2":"E.g. K7RQ2","Compartís desde el celular.":"Share your screen from your phone.","La pantalla compartida es tu tele.":"The shared screen is your TV.","📺 Esta pantalla es la tele":"📺 This screen is the TV","Estoy en un celular o tablet: unirme con el código":"I'm on a phone or tablet: join with a code","📲 Instalar la app en la tele · más opciones":"📲 Install the app on TV · more options","Cómo instalar en la tele en 4 pasos":"How to install on TV in 4 steps","▶ Abrir Google Play":"▶ Open Google Play","Para teles con Google TV / Android TV y la misma cuenta de Google. Si no aparece tu tele, en la tele buscá «Girá y Adiviná Rioplatense» en Google Play.":"For Google TV / Android TV devices using the same Google account. If your TV does not appear, search for Girá y Adiviná Rioplatense in Google Play on your TV.","La tele y los celulares necesitan internet.":"The TV and phones need an internet connection."}:{
  "Juegos en la tele":"Игры на телевизоре",
  "Tu tele es la pantalla del juego. ¡Jugá desde tu celular!":"Телевизор — игровой экран. Играй с телефона!",
  "¿Cómo jugar en tu Android TV?":"Как играть на Android TV?",
@@ -125,10 +126,10 @@ form.onsubmit=e=>{e.preventDefault();const c=codigo.value.toUpperCase().replace(
  const tr=s=>{const n=s.trim(),v=dict.get(n);if(v!==undefined)return s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0];return s;};
  const w=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(!n.parentElement.closest("#yoN,#yoN2,#linkedInfo"))n.nodeValue=tr(n.nodeValue);}
  document.querySelectorAll("main [placeholder],main [aria-label],main [alt]").forEach(el=>["placeholder","aria-label","alt"].forEach(a=>{if(el.hasAttribute(a))el.setAttribute(a,tr(el.getAttribute(a)));}));
- if(guardado&&!linked.hidden)document.getElementById("linkedInfo").textContent="Код "+guardado+(perfilN?"":" · "+nombre.value.trim());
- const tv=document.getElementById("tvLink"),url=new URL(tv.href,location.href);url.searchParams.set("lang","ru");tv.href=url.href;
+ if(guardado&&!linked.hidden)document.getElementById("linkedInfo").textContent=(ru?"Код ":"Code ")+guardado+(perfilN?"":" · "+nombre.value.trim());
+ const tv=document.getElementById("tvLink"),url=new URL(tv.href,location.href);url.searchParams.set("lang",lang);tv.href=url.href;
  /* The Spanish installation illustration has baked-in text. Provide Russian steps instead. */
  const inst=document.getElementById("instTele"),img=inst.querySelector("img"),list=document.createElement("ol");list.style.cssText="text-align:left;line-height:1.5;padding-left:24px";
- ["Открой Google Play на телефоне или телевизоре.","Найди Girá y Adiviná Rioplatense.","Выбери телевизор для установки или нажми «Установить» на ТВ.","Открой игру на ТВ и подключи телефон по коду."].forEach(t=>{const li=document.createElement("li");li.textContent=t;list.appendChild(li);});img.replaceWith(list);
+ (ru?["Открой Google Play на телефоне или телевизоре.","Найди Girá y Adiviná Rioplatense.","Выбери телевизор для установки или нажми «Установить» на ТВ.","Открой игру на ТВ и подключи телефон по коду."]:["Open Google Play on your phone or TV.","Find Girá y Adiviná Rioplatense.","Choose your TV to install it, or select Install on the TV.","Open the game on TV and connect your phone using the code."]).forEach(t=>{const li=document.createElement("li");li.textContent=t;list.appendChild(li);});img.replaceWith(list);
 })();
 </script></body></html>
