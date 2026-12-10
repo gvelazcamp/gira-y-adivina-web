@@ -100,7 +100,7 @@ window.GiraEncaja=(()=>{
     else spawn();
   }
   function startQuestion(){
-    const all=window.GIRA_ENCAJA_PREGUNTAS;
+    const all=(window.GyaRuMenuActive?.()&&window.GIRA_ENCAJA_PREGUNTAS_RU)||window.GIRA_ENCAJA_PREGUNTAS;
     let pool=window.Vistas?Vistas.filtrar('gira_encaja_preguntas',all,q=>q.id):all;
     pool=pool.filter(q=>!state.questionIds.has(q.id));if(!pool.length)pool=all;
     const q=(!state.questionsAnswered&&pool.find(q=>q.id==='segunda-guerra'))||pool[Math.floor(Math.random()*pool.length)];
