@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1126";
+const CACHE_NAME = "gya-cache-v1127";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 const ESPERA_RED_MS = 4000;
@@ -34,7 +34,19 @@ async function guardarCore(){
   const c=await caches.open(CACHE_NAME);
   await Promise.allSettled(CORE_SHELL.map(async path=>{
     const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
-    try{const r=await fetch(new Request(path,{cache:"reload",signal:ac.signal}));if(r.ok)await c.put(path,r);}
+    try{
+      // La revisión del menú debe venir de red: no arrastrar el popup retirado de una copia anterior.
+      const fuente=path==="./index.html"?"./index.html?gyaCheck="+encodeURIComponent(CACHE_NAME):path;
+      const r=await fetch(new Request(fuente,{cache:"no-store",signal:ac.signal}));
+      if(r.ok){
+        if(path==="./index.html"){
+          const html=await r.clone().text();
+          if(!html.includes("sw v1127")||html.includes("Jugar la Partida Diaria</small>"))return;
+          await c.put("./",r.clone());
+        }
+        await c.put(path,r);
+      }
+    }
     finally{clearTimeout(t);}
   }));
 }
