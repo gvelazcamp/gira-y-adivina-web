@@ -1,7 +1,7 @@
 name: Android farm billing tests
 on:
   push:
-    branches: ['chatgpt/android-egg-billing']
+    branches: ['chatgpt/android-egg-billing','chatgpt/egg-pilot-safe-1129']
   pull_request:
     paths: ['egg-premium.js','agarrame-un-huevo.html','supabase/functions/gya-egg-google-play/**','tests/egg-google-play.cjs']
 permissions:
@@ -16,3 +16,23 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/egg-google-play.cjs
+      - name: Validate actual game HTML and startup scripts
+        run: |
+          node --check sw.js
+          node --check extensiones.js
+          node --experimental-vm-modules - <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const html=fs.readFileSync('agarrame-un-huevo.html','utf8');
+          assert.ok(html.length<300000);
+          assert.equal((html.match(/<!doctype html>/gi)||[]).length,1);
+          assert.equal((html.match(/<script type="module">/g)||[]).length,1);
+          for(const name of ['agarrame-un-huevo.html','index.html']){
+            let n=0;
+            for(const m of fs.readFileSync(name,'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+              if(/\bsrc\s*=/.test(m[1])||/type\s*=\s*["'](?:application\/ld\+json|application\/json|importmap)["']/i.test(m[1]))continue;
+              if(/type\s*=\s*["']module["']/i.test(m[1]))new vm.SourceTextModule(m[2]);else new vm.Script(m[2]);
+              n++;
+            }
+            console.log(name+' OK '+n+' scripts');
+          }
+          JS
