@@ -1,4 +1,4 @@
-/* Menú de inicio en ruso (bandera 🇷🇺). Solo traduce la pantalla #setup; el juego sigue en español. */
+/* Russian platform language: registration and home. Other games keep their existing language support. */
 (function(){
 "use strict";
 const KEY="gya_menu_ru";
@@ -169,7 +169,7 @@ function paintVitrina(){
   v.dataset.ruVitrina="1";
   const lema=v.querySelector(".pv-lema");if(lema)lema.textContent="Более 20 игр: играй один, с друзьями, онлайн или на телевизоре";
   const juegos=v.querySelector(".pv-juegos");
-  if(juegos){const span=document.createElement("span"),img=document.createElement("img"),txt=document.createElement("small");img.src="logo-agarrame-un-huevo-ru.png";img.alt="";txt.textContent="Лови яйцо!";span.append(img,txt);juegos.prepend(span);}
+  if(juegos){const span=document.createElement("span"),img=document.createElement("img"),txt=document.createElement("small");img.src="logo-agarrame-un-huevo-ru.png";img.alt="";txt.textContent="Лови яйцо!";span.append(img,txt);if(juegos.firstElementChild)juegos.firstElementChild.replaceWith(span);else juegos.append(span);}
   const tele=v.querySelector(".pv-tele");if(tele)tele.textContent="📺 На ТВ · 🌐 Онлайн · 👥 С друзьями";
   const em=v.querySelector(".pv-empeza");if(em)em.textContent="Создай игрока и начни играть 👇";
 }
@@ -203,7 +203,7 @@ function boot(){
     const id=b.dataset.idioma||b.dataset.perfilIdioma;
     if(id==="ru"||on()){ev.preventDefault();ev.stopImmediatePropagation();select(id);}
   },true);
-  try{const draft=sessionStorage.getItem("gya_reg_lang_draft");if(draft!==null){sessionStorage.removeItem("gya_reg_lang_draft");const name=document.getElementById("perfilNombre");if(name)name.value=draft;}}catch(e){}
+  
   if(on())activar();else pintarChip();
 }
 document.addEventListener("gya-idioma",()=>{if(on())document.documentElement.lang="ru";setTimeout(pintarChip,0);});
