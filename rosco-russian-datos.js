@@ -1,0 +1,417 @@
+/* Rosco en ruso (10/12/2026): con la bandera 🇷🇺 el Rosco usa estas 312 palabras (26 letras × 12, definiciones propias). Sin Ё (se escribe Е). Ninguna repite el Ahorcado ni la Sopa rusos. */
+const ROSCO_RU_DATOS=[
+{"letra":"А","palabra":"АТЛАС","definicion":"Книга с географическими картами.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АНТЕННА","definicion":"Принимает телевизионный или радиосигнал.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АКВАРИУМ","definicion":"Стеклянный ящик с водой для рыбок.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АРБУЗ","definicion":"Большая полосатая ягода с красной сладкой мякотью.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АЛЬБОМ","definicion":"Тетрадь с плотными листами для рисунков или фотографий.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АКТЕР","definicion":"Человек, который играет роли в театре или кино.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АСФАЛЬТ","definicion":"Тёмное покрытие дороги.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АДРЕС","definicion":"Улица, номер дома и квартиры, куда можно отправить письмо.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АЗБУКА","definicion":"Все буквы языка, расположенные по порядку.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АППЕТИТ","definicion":"Желание поесть.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АРТИСТ","definicion":"Человек, выступающий на сцене.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"А","palabra":"АНЕКДОТ","definicion":"Короткая смешная история.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БАНАН","definicion":"Длинный жёлтый тропический фрукт.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БАБУШКА","definicion":"Мама папы или мамы.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БОТИНОК","definicion":"Обувь, закрывающая ногу до щиколотки.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БАТОН","definicion":"Длинная булка белого хлеба.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БУКЕТ","definicion":"Цветы, собранные вместе для подарка.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БИБЛИОТЕКА","definicion":"Место, где можно взять книгу почитать.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БЕРЕГ","definicion":"Край суши у моря, реки или озера.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БЛИН","definicion":"Тонкое круглое изделие из жидкого теста, жарится на сковороде.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БАССЕЙН","definicion":"Искусственный водоём для плавания.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БРОВЬ","definicion":"Полоска волос над глазом.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БАЛЕРИНА","definicion":"Танцовщица, которая выступает на пуантах.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Б","palabra":"БЕЗДНА","definicion":"Очень глубокая пропасть.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВАЗА","definicion":"В неё ставят цветы.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЕНИК","definicion":"Им подметают пол.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЕЛИКАН","definicion":"Огромный человек из сказки.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВАГОН","definicion":"Часть поезда, в которой едут пассажиры.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЫХОДНОЙ","definicion":"День, когда не нужно идти на работу или в школу.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЕСЛО","definicion":"Им гребут в лодке.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЕДЬМА","definicion":"Колдунья, летающая на метле.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВИТРИНА","definicion":"Большое окно магазина с товарами.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЕСНА","definicion":"Время года после зимы.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЫСТАВКА","definicion":"Место, где показывают картины, машины или другие экспонаты.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВИКТОРИНА","definicion":"Игра, в которой отвечают на вопросы.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"В","palabra":"ВЕРШИНА","definicion":"Самая высокая точка горы.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГРИБ","definicion":"Растёт в лесу на ножке и со шляпкой.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГУБКА","definicion":"Мягкая вещь, которой моют посуду.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГОРОД","definicion":"Большой населённый пункт с улицами и домами.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГЛАЗ","definicion":"Орган, которым мы видим.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГАЗЕТА","definicion":"Ежедневное печатное издание с новостями.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГНЕЗДО","definicion":"Домик, который птицы строят для птенцов.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГРЕБЕНЬ","definicion":"Расчёска с частыми зубьями.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГОРЧИЦА","definicion":"Острая жёлтая приправа к сосискам.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГОЛОС","definicion":"Звуки, которые человек издаёт, когда говорит или поёт.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГАРМОШКА","definicion":"Музыкальный инструмент с мехами и кнопками.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГОРИЗОНТ","definicion":"Линия, где небо будто сходится с землёй.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Г","palabra":"ГЕРБ","definicion":"Отличительный знак государства или города.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДЕРЕВО","definicion":"Растение с твёрдым стволом и ветками.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДУДКА","definicion":"Простой духовой инструмент.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДОЛЬКА","definicion":"Часть апельсина или чеснока.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДЕДУШКА","definicion":"Папа мамы или папы.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДЯТЕЛ","definicion":"Птица, которая стучит клювом по деревьям.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДОРОГА","definicion":"Путь, по которому ездят машины.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДИРИЖАБЛЬ","definicion":"Летательный аппарат, наполненный лёгким газом.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДОБЫЧА","definicion":"То, что поймал охотник или хищник.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДИНОЗАВР","definicion":"Древний ящер, живший миллионы лет назад.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДЫМ","definicion":"То, что поднимается от костра.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДОГОВОР","definicion":"Письменное соглашение между сторонами.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Д","palabra":"ДЕГУСТАЦИЯ","definicion":"Пробование блюд или напитков, чтобы оценить вкус.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕНОТ","definicion":"Зверёк с полосатым хвостом и «маской» на мордочке.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕДА","definicion":"Всё, что люди едят.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕРШ","definicion":"Маленькая колючая речная рыбка.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕЖЕВИКА","definicion":"Тёмная колючая лесная ягода.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕВРО","definicion":"Денежная единица Германии, Франции, Италии и Испании.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕМКОСТЬ","definicion":"Сосуд для хранения жидкостей.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕЛЬНИК","definicion":"Лес, где растут ели.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕДИНОРОГ","definicion":"Сказочная лошадь с одним рогом на лбу.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕЗДОК","definicion":"Тот, кто едет верхом на лошади.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕРАЛАШ","definicion":"Беспорядок, путаница.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕСТЕСТВОЗНАНИЕ","definicion":"Школьный предмет о природе.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Е","palabra":"ЕЛЕЙ","definicion":"Душистое масло, а в переносном смысле — сладкая лесть.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖАБА","definicion":"Бородавчатая родственница лягушки.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕЛУДЬ","definicion":"Плод дуба.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖВАЧКА","definicion":"Сладость, которую жуют, но не глотают.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖУРНАЛ","definicion":"Периодическое издание с фотографиями и статьями.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕЛЕ","definicion":"Сладкий дрожащий десерт.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕРЕБЕНОК","definicion":"Детёныш лошади.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕНИХ","definicion":"Мужчина, который собирается жениться.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕЛТОК","definicion":"Жёлтая часть яйца.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕМЧУГ","definicion":"Драгоценный шарик из раковины.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЕСТ","definicion":"Движение руки, которое что-то означает.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖОНГЛЕР","definicion":"Циркач, который подбрасывает и ловит предметы.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ж","palabra":"ЖЮРИ","definicion":"Группа судей на конкурсе.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАРЯ","definicion":"Яркое освещение неба перед восходом солнца.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗОНТ","definicion":"Спасает от дождя.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАМОК","definicion":"Крепость, где жили короли и рыцари.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАМОЧЕК","definicion":"Маленький замок, например на дневнике или сумке.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАБОР","definicion":"Ограда вокруг участка.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАВТРАК","definicion":"Первая еда за день.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАНОЗА","definicion":"Колючая щепка, застрявшая в пальце.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАГАДКА","definicion":"Вопрос с хитростью, ответ на который надо отгадать.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗООПАРК","definicion":"Место, где можно посмотреть на диких животных.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАКАТ","definicion":"Время, когда солнце опускается за горизонт.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗАПОВЕДНИК","definicion":"Охраняемая территория, где нельзя охотиться.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"З","palabra":"ЗОДЧИЙ","definicion":"Старинное слово для строителя и архитектора.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИГРУШКА","definicion":"Предмет, которым играют дети.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИМЯ","definicion":"Как тебя зовут.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИГЛА","definicion":"Ею шьют, у неё есть ушко.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИЗЮМ","definicion":"Сушёный виноград.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИСТОРИЯ","definicion":"Школьный предмет о прошлом.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИЗОБРЕТАТЕЛЬ","definicion":"Тот, кто придумывает новые устройства.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИКРА","definicion":"Рыбьи яйца, которые едят как деликатес.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИЗБА","definicion":"Деревянный крестьянский дом.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИНСТРУМЕНТ","definicion":"Молоток, пила или отвёртка.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИСКРА","definicion":"Крошечная частица огня.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИЛЛЮЗИЯ","definicion":"Обман зрения или ложное представление.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"И","palabra":"ИНТУИЦИЯ","definicion":"Чутьё, позволяющее угадать без рассуждений.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КОРЗИНА","definicion":"Плетёная ёмкость для грибов.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КОШЕЛЕК","definicion":"В нём носят деньги.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КАКТУС","definicion":"Колючее растение пустыни.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КОЛЕСО","definicion":"Круглая деталь, на которой катится машина.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КЛЮЧ","definicion":"Им открывают замок.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КОЛЫБЕЛЬ","definicion":"Кроватка для младенца, которую качают.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КУКУРУЗА","definicion":"Злак с жёлтыми зёрнами на початке.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КАРТИНА","definicion":"Произведение художника в раме.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КОНВЕРТ","definicion":"Бумажный пакет для письма.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КОЛОКОЛ","definicion":"Большой металлический инструмент, в который звонят на церкви.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КАЛЕНДАРЬ","definicion":"Таблица дней, недель и месяцев года.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"К","palabra":"КУЗНЕЦ","definicion":"Мастер, который куёт железо.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЯГУШОНОК","definicion":"Детёныш квакушки из пруда.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛУЖА","definicion":"Вода на асфальте после дождя.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛИСТ","definicion":"Зелёная часть дерева, осенью желтеет.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЕС","definicion":"Много деревьев, растущих вместе.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЕЙКА","definicion":"Ей поливают цветы.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛУКОШКО","definicion":"Маленькая корзинка для ягод.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЕДЕНЕЦ","definicion":"Твёрдая сладкая конфета.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЕБЕДЬ","definicion":"Белая птица с длинной изогнутой шеей.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛАПША","definicion":"Длинные полоски теста для супа.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЕНТА","definicion":"Узкая полоска ткани, которую вплетают в косу.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛАБИРИНТ","definicion":"Запутанные ходы, из которых трудно выйти.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Л","palabra":"ЛЕГЕНДА","definicion":"Старинное предание о необычайных событиях.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МОНЕТА","definicion":"Металлические деньги.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МАЛИНА","definicion":"Красная ягода, которую едят от простуды.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МАШИНА","definicion":"Автомобиль.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МЫШЬ","definicion":"Маленький грызун, которого ловит кошка.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МОСТ","definicion":"Сооружение для перехода через реку.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МАТРЕШКА","definicion":"Деревянная кукла, в которой прячутся другие куклы.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МАГАЗИН","definicion":"Место, где покупают продукты.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МЕТЕЛЬ","definicion":"Сильный ветер со снегом.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МЕЛЬНИЦА","definicion":"Здание, где мелют зерно в муку.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МУЗЕЙ","definicion":"Место, где хранят и показывают ценные предметы.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МИКРОСКОП","definicion":"Прибор, чтобы рассматривать очень маленькие объекты.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"М","palabra":"МОРОЖЕНОЕ","definicion":"Холодный сладкий десерт.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НОС","definicion":"Им мы дышим и чувствуем запахи.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НОЖНИЦЫ","definicion":"Ими режут бумагу.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НЕБО","definicion":"Голубое пространство над головой.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НОТЫ","definicion":"Знаки для записи музыки.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НОЧЬ","definicion":"Тёмное время суток.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НАСОС","definicion":"Прибор, чтобы накачивать мяч или шину.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НЕВЕСТА","definicion":"Девушка в белом платье на свадьбе.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НАПЕРСТОК","definicion":"Надевается на палец при шитье.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НАКЛЕЙКА","definicion":"Картинка, которую клеят на тетрадь.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НАСТРОЕНИЕ","definicion":"Душевное состояние: весёлое или грустное.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НАХОДКА","definicion":"То, что неожиданно нашли.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Н","palabra":"НЕЗАБУДКА","definicion":"Маленький голубой цветок.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОРЕХ","definicion":"Плод в твёрдой скорлупе.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОСЕНЬ","definicion":"Время года, когда падают листья.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОВОЩ","definicion":"Морковь, капуста или огурец.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОБЛОЖКА","definicion":"Внешняя часть книги.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОДЕЯЛО","definicion":"Им укрываются ночью.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОБЕЗЬЯНА","definicion":"Ловко лазает по деревьям и любит бананы.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОСТАНОВКА","definicion":"Место, где ждут автобус.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОТПУСК","definicion":"Время отдыха от работы.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОЧКИ","definicion":"Их носят, чтобы лучше видеть.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОБЕД","definicion":"Еда в середине дня.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОЛИМПИАДА","definicion":"Большие международные спортивные соревнования.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"О","palabra":"ОБСЕРВАТОРИЯ","definicion":"Место, откуда наблюдают за звёздами.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПЕТУШОК","definicion":"Маленький петух, а ещё сахарный леденец на палочке.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПРУД","definicion":"Небольшой водоём в парке или деревне.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПАУК","definicion":"Плетёт паутину.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПАРК","definicion":"Место с деревьями и скамейками для прогулок.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПОЛДЕНЬ","definicion":"Двенадцать часов дня.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПУГОВИЦА","definicion":"Её пришивают к рубашке и застёгивают.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПАРАШЮТ","definicion":"Помогает безопасно спуститься с высоты.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПЕЩЕРА","definicion":"Углубление в скале, где жили первобытные люди.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПЛОЩАДЬ","definicion":"Большое открытое место в центре города.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПЛЕМЯННИК","definicion":"Сын брата или сестры.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПОЛОВОДЬЕ","definicion":"Весенний разлив реки.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"П","palabra":"ПОСЛОВИЦА","definicion":"Короткое народное мудрое изречение.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РЫБА","definicion":"Живёт в воде и дышит жабрами.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РЕШЕТО","definicion":"Сито, через которое просеивают муку.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РУЛЬ","definicion":"Его крутят, чтобы повернуть машину.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РАЗБОЙНИК","definicion":"Грабитель на большой дороге из сказок.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РЫНОК","definicion":"Место, где торгуют овощами и фруктами.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РЕБУС","definicion":"Загадка из картинок и букв.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РОЯЛЬ","definicion":"Большой клавишный музыкальный инструмент.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РАССВЕТ","definicion":"Время, когда восходит солнце.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РЕМОНТ","definicion":"Исправление поломки или обновление квартиры.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РЕЦЕПТ","definicion":"Описание, как приготовить блюдо.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РАКОВИНА","definicion":"Домик моллюска, её находят на пляже.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Р","palabra":"РОДНИК","definicion":"Источник, бьющий из-под земли.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СОБАКА","definicion":"Друг человека, лает и виляет хвостом.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СВЕЧА","definicion":"Её зажигают на торте.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СЕНО","definicion":"Сушёная трава, которую едят коровы зимой.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СНЕГОВИК","definicion":"Фигура из снежных комов с морковкой вместо носа.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СЫР","definicion":"Молочный продукт с дырками.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"САПОГ","definicion":"Высокая обувь, закрывающая голень.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СВЕТОФОР","definicion":"Показывает красный, жёлтый и зелёный свет.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СКАМЕЙКА","definicion":"Длинное сиденье в парке.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СКАЗКА","definicion":"Выдуманная история с волшебством.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СОСЕД","definicion":"Тот, кто живёт рядом.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СОКРОВИЩЕ","definicion":"Спрятанные богатства, которые ищут пираты.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"С","palabra":"СУГРОБ","definicion":"Большая куча снега.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТЕЛЕФОН","definicion":"Им звонят друзьям.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТАЛАНТ","definicion":"Особые способности к чему-либо.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТЕЛЕВИЗОР","definicion":"По нему смотрят фильмы и новости.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТРАВА","definicion":"Зелёный ковёр на лугу.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТАЙНА","definicion":"То, что держат в секрете.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТЕАТР","definicion":"Здание, где актёры играют спектакли.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТЕМПЕРАТУРА","definicion":"Её измеряют градусником.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТАНЕЦ","definicion":"Движения под музыку.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТРАКТОР","definicion":"Машина, которая пашет поле.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТУЧА","definicion":"Тёмное облако, из которого идёт дождь.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТЕРПЕНИЕ","definicion":"Умение спокойно ждать.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Т","palabra":"ТРОПИНКА","definicion":"Узкая дорожка в лесу.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УЛИТКА","definicion":"Медленно ползает и носит домик на спине.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УХО","definicion":"Им мы слышим.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УТРО","definicion":"Начало дня.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УТЮГ","definicion":"Им гладят одежду.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УЗЕЛ","definicion":"Его завязывают на верёвке.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УКАЗКА","definicion":"Палочка, которой показывают на карте.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УЖИН","definicion":"Вечерняя еда.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УКРОП","definicion":"Душистая зелень для салата.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УДОЧКА","definicion":"Ею ловят рыбу.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УРОЖАЙ","definicion":"Собранные с поля плоды.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УНИВЕРСИТЕТ","definicion":"Высшее учебное заведение.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"У","palabra":"УЩЕЛЬЕ","definicion":"Узкая глубокая долина между горами.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФЛАГ","definicion":"Полотнище с цветами страны.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФОНАРЬ","definicion":"Освещает улицу ночью.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФОКУСНИК","definicion":"Артист, который достаёт кролика из шляпы.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФРУКТ","definicion":"Яблоко, груша или банан.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФОРТОЧКА","definicion":"Маленькое окошко в большом окне для проветривания.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФОТОГРАФ","definicion":"Человек, который делает снимки.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФАРТУК","definicion":"Его надевают, чтобы не испачкаться на кухне.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФУТБОЛ","definicion":"Игра, в которой мяч забивают ногами.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФОНТАН","definicion":"Струи воды, бьющие вверх в парке.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФАНТАЗИЯ","definicion":"Способность придумывать необычное.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФЛЮГЕР","definicion":"Показывает, откуда дует ветер.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ф","palabra":"ФАРФОР","definicion":"Тонкая белая керамика для дорогой посуды.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХЛЕБ","definicion":"Его пекут из муки, он всему голова.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХАРАКТЕР","definicion":"Особенности поведения человека.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХВОСТ","definicion":"Им виляет собака.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХОМЯК","definicion":"Маленький грызун с защёчными мешками.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХОБОТ","definicion":"Длинный нос слона.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХРАМ","definicion":"Здание для молитвы.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХОЗЯИН","definicion":"Владелец дома или собаки.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХОЗЯЙКА","definicion":"Женщина, которая встречает гостей у себя дома.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХРАБРОСТЬ","definicion":"Смелость перед опасностью.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХИМИЯ","definicion":"Школьный предмет о веществах.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХРУСТАЛЬ","definicion":"Прозрачное стекло, которое красиво звенит.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Х","palabra":"ХИЖИНА","definicion":"Маленький бедный домик.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦВЕТОК","definicion":"Растение с красивыми лепестками.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦИРК","definicion":"Место, где выступают клоуны и акробаты.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦЫПЛЕНОК","definicion":"Птенец курицы.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦИФРА","definicion":"Знак для записи числа.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦЕЛЬ","definicion":"То, к чему стремятся.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦЕПЬ","definicion":"Ряд соединённых металлических колец.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦЕНТР","definicion":"Середина чего-либо.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦЕРКОВЬ","definicion":"Храм с куполами и колоколами.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦЕМЕНТ","definicion":"Серый порошок для строительства.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦИРКУЛЬ","definicion":"Инструмент для рисования окружностей.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦИЛИНДР","definicion":"Высокая мужская шляпа или геометрическое тело.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ц","palabra":"ЦИФЕРБЛАТ","definicion":"Лицевая сторона часов с цифрами.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧУЧЕЛО","definicion":"Фигура в огороде, которая пугает птиц.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕРНИЛА","definicion":"Жидкость для письма пером.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕРЕПАХА","definicion":"Медленное животное с панцирем.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧАСТУШКА","definicion":"Короткая весёлая народная песенка.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕРНИКА","definicion":"Тёмно-синяя лесная ягода.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧУДО","definicion":"Необыкновенное, сказочное событие.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕЛОВЕК","definicion":"Разумное существо.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕМПИОН","definicion":"Победитель соревнований.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕРВЯК","definicion":"Живёт в земле, на него ловят рыбу.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧИСЛО","definicion":"Количество, выраженное цифрами.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧЕРТЕЖ","definicion":"Точный рисунок детали или здания.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ч","palabra":"ЧУДОВИЩЕ","definicion":"Страшное сказочное существо.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШАПКА","definicion":"Её носят на голове зимой.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШАРИК","definicion":"Его надувают на праздник.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШКОЛА","definicion":"Сюда ходят дети учиться.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШОКОЛАД","definicion":"Сладость из какао.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШИНА","definicion":"Резиновая часть колеса.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШАЙБА","definicion":"Её забивают в ворота в хоккее.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШТОРМ","definicion":"Сильная буря на море.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШАЛЬ","definicion":"Большой тёплый платок.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШИПОВНИК","definicion":"Колючий кустарник с полезными ягодами.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШАЛАШ","definicion":"Временный домик из веток.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШТУРМАН","definicion":"Член экипажа, который прокладывает курс.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Ш","palabra":"ШЕДЕВР","definicion":"Выдающееся произведение искусства.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭКСПЕРИМЕНТ","definicion":"Научный опыт.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭХО","definicion":"Повторение звука в горах.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭТАЖ","definicion":"Уровень здания: первый, второй, третий…","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭСКИМО","definicion":"Мороженое на палочке в шоколаде.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭЛЬФ","definicion":"Сказочный лесной человечек с острыми ушами.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭСКАЛАТОР","definicion":"Движущаяся лестница в метро.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭКВАТОР","definicion":"Воображаемая линия, делящая Землю пополам.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭЛЕКТРИЧЕСТВО","definicion":"Без него не горят лампочки.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭСТАФЕТА","definicion":"Командный забег с передачей палочки.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭКИПАЖ","definicion":"Команда корабля или самолёта.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭМБЛЕМА","definicion":"Условный знак, символ организации.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Э","palabra":"ЭНЦИКЛОПЕДИЯ","definicion":"Книга, в которой собраны знания обо всём.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯБЛОНЯ","definicion":"Дерево, на котором растут яблоки.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯЙЦО","definicion":"Его сносит курица.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯЩЕРИЦА","definicion":"Маленькая рептилия, которая может отбросить хвост.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯСЛИ","definicion":"Детское учреждение для самых маленьких.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯГОДА","definicion":"Малина, клубника или смородина.","categoria":"general","nivel":1,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯКОРЬ","definicion":"Его бросают, чтобы корабль не уплыл.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯМА","definicion":"Углубление в земле.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯРМАРКА","definicion":"Большой праздничный рынок.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯЩИК","definicion":"Коробка для хранения вещей.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯСТРЕБ","definicion":"Хищная птица.","categoria":"general","nivel":2,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯНТАРЬ","definicion":"Окаменевшая смола, похожая на мёд.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"},
+{"letra":"Я","palabra":"ЯРУС","definicion":"Ряд мест в театре на разной высоте.","categoria":"general","nivel":3,"alternativas":[],"idioma":"ru"}
+];
+window.gyaRuAgregar&&window.gyaRuAgregar(`El Rosco|Словесный круг
+The Word Wheel|Роско
+Una vuelta, muchas palabras nuestras.|Один круг — много слов.
+Correct|Верно
+Mistakes|Ошибки
+Aciertos|Верно
+Errores|Ошибки
+Tu respuesta|Твой ответ
+Tu palabra|Твоё слово
+Pasar|Дальше
+Hablar|Сказать
+⌫ Borrar|⌫ Стереть
+⌫ Clear|⌫ Стереть
+Limpiar|Очистить
+Clear|Очистить
+Listen to the clue|Прослушать подсказку
+Escuchar la pista|Прослушать подсказку
+Responder hablando|Ответить голосом
+Responder por voz|Ответить голосом
+Teclado propio del Rosco|Клавиатура круга
+The wheel is spinning|Круг крутится
+La rueda está girando|Круг крутится
+The clock is paused. Get ready for your next answer.|Часы на паузе. Приготовься к следующему ответу.
+Continue|Продолжить
+Continuar|Продолжить
+Seguir|Продолжить
+❌ Oops, not quite!|❌ Ой, не то!
+🔊 It was noise: repeat the clue|🔊 Это был шум: повторить подсказку
+⚖️ Lo dije bien: que valga|⚖️ Я сказал правильно: засчитать
+⚖️ ¿Es lo que dijiste?|⚖️ Ты это сказал?
+✅ Sí, eso dije|✅ Да, я так сказал
+❌ No, me equivoqué|❌ Нет, я ошибся
+Jugar con un amigo 👥|Играть с другом 👥
+Practicar desde el nivel 1|Тренироваться с 1-го уровня
+¡Se terminó el tiempo!|Время вышло!
+Rosco terminado|Круг пройден
+¡Rosco perfecto!|Идеальный круг!
+¡ROSCO PERFECTO!|ИДЕАЛЬНЫЙ КРУГ!
+¡ROSCO COMPLETO!|КРУГ ПРОЙДЕН!
+¡VUELTA AL ROSCO!|ЕЩЁ ОДИН КРУГ!
+¿Te animás a completar la vuelta?|Сможешь пройти весь круг?
+Letra · Respuesta correcta · Tu respuesta|Буква · Правильный ответ · Твой ответ
+Resultados del Rosco|Результаты круга
+Escribí a la derecha o activá Hablar.|Пиши справа или нажми «Сказать».
+Escribí una palabra o tocá Pasar.|Напиши слово или нажми «Дальше».
+Escuchando… decí tu respuesta.|Слушаю… скажи ответ.
+🎙 Te escucho · decí tu respuesta|🎙 Слушаю · скажи ответ
+🎙 ESCUCHANDO · Respondé una sola vez|🎙 СЛУШАЮ · Отвечай один раз
+Leyendo la pista…|Читаю подсказку…
+Voz activada · leyendo la pista…|Голос включён · читаю подсказку…
+Conectando micrófono…|Подключаю микрофон…
+Reconectando micrófono…|Переподключаю микрофон…
+Micrófono apagado.|Микрофон выключен.
+Micrófono conectado · preparando audio…|Микрофон подключён · готовлю звук…
+Micrófono en pausa · se reanuda al volver.|Микрофон на паузе · включится, когда вернёшься.
+Micrófono interrumpido · reintentando…|Микрофон прервался · пробую снова…
+El micrófono no inició · reintentando…|Микрофон не запустился · пробую снова…
+No llegó la respuesta · reconectando micrófono…|Ответ не дошёл · переподключаю микрофон…
+No se escuchó voz · vuelvo a escuchar…|Голоса не слышно · слушаю снова…
+Sin conexión para reconocer voz · reintentando…|Нет связи для распознавания голоса · пробую снова…
+Modo escritura.|Режим письма.
+No entendí la respuesta. Tocá el micrófono y repetila.|Не понял ответ. Нажми на микрофон и повтори.
+No escuché ninguna palabra. Probá otra vez.|Не услышал ни слова. Попробуй ещё раз.
+No se pudo iniciar el micrófono. Revisá los permisos del navegador.|Не удалось включить микрофон. Проверь разрешения браузера.
+No se pudo usar el micrófono. Podés responder escribiendo.|Не удалось использовать микрофон. Можно ответить письменно.
+Permití el micrófono en el navegador para responder hablando.|Разреши микрофон в браузере, чтобы отвечать голосом.
+Este navegador no admite respuestas habladas.|Этот браузер не поддерживает ответы голосом.
+Este navegador no admite respuestas por voz. Podés escribir la palabra.|Этот браузер не поддерживает ответы голосом. Можно написать слово.
+El micrófono necesita HTTPS. Abrí girayadivina.com en Chrome.|Микрофону нужен HTTPS. Открой girayadivina.com в Chrome.
+El navegador no permite reconocer voz. Probá abrir girayadivina.com desde Chrome.|Браузер не умеет распознавать голос. Попробуй открыть girayadivina.com в Chrome.
+El idioma del micrófono no está disponible en este dispositivo.|Язык микрофона недоступен на этом устройстве.
+Para probar voz usá Chrome en Android.|Чтобы попробовать голос, используй Chrome на Android.
+Pasar reconocido|«Дальше» распознано
+Activar respuestas por voz|Включить ответы голосом
+Sin lectura de voz|Без чтения вслух
+No, escribir|Нет, писать`,[
+ [/^(\d+) letters and (\d+) seconds\. .*Get at least (\d+) correct.*Best: (\d+) points\.$/,(_,l,s,c,b)=>l+" "+window.gyaRuPlural(l,"буква","буквы","букв")+" и "+s+" "+window.gyaRuPlural(s,"секунда","секунды","секунд")+". Читай подсказку и пиши или говори ответ. «Дальше» — вернуться к букве позже. Чтобы пройти дальше, нужно минимум "+c+" верных ответов и ответить на каждую букву. Рекорд: "+b+" "+window.gyaRuPlural(b,"очко","очка","очков")+"."],
+ [/^(.): (actual, )?(pendiente|acierto|error|pasada|correcta|incorrecta)$/,(_,l,ac,e)=>l+": "+(ac?"текущая, ":"")+({pendiente:"ожидает",acierto:"верно",correcta:"верно",error:"ошибка",incorrecta:"ошибка",pasada:"пропущена"})[e]],
+ [/^(\d+) (?:aciertos|попаданий|попадания|попадание)$/,(_,n)=>n+" верно"],
+ [/^(\d+) errores$/,(_,n)=>n+" "+window.gyaRuPlural(n,"ошибка","ошибки","ошибок")],
+ [/^(\d+) sin responder$/,(_,n)=>n+" без ответа"],
+ [/^(\d+) puntos(?: \((\d+) por tiempo\))?$/,(_,p,b)=>p+" "+window.gyaRuPlural(p,"очко","очка","очков")+(b?" ("+b+" за время)":"")],
+ [/^Récord: (\d+)$/,(_,n)=>"Рекорд: "+n],
+ [/^Nivel (\d+) desbloqueado$/,(_,n)=>"Уровень "+n+" открыт"],
+ [/^¡Bien! \+(\d+) puntos$/,(_,n)=>"Отлично! +"+n+" очков"],
+ [/^¡Bien! \+(\d+) puntos · (.+)$/,(_,n,w)=>"Отлично! +"+n+" очков · "+w],
+ [/^Era (.+)$/,(_,w)=>"Это было "+w],
+ [/^🔁 Otra vez la (.)$/,(_,l)=>"🔁 Снова буква "+l],
+ [/^Oí «(.*)»$/,(_,c)=>"Услышал «"+c+"»"],
+ [/^Escuché «(.*)»\. Tocá Enviar para confirmarla\.$/,(_,c)=>"Услышал «"+c+"». Нажми «Отправить», чтобы подтвердить."],
+ [/^No se pudo usar el micrófono \((.*)\)\. Revisá el permiso del navegador y si otra app lo está usando\.$/,(_,e)=>"Не удалось использовать микрофон ("+e+"). Проверь разрешение браузера и не занят ли он другим приложением."],
+ [/^Jugar nivel (\d+)$/,(_,n)=>"Играть уровень "+n],
+ [/^(Starts with|Contains|Empieza con|Contiene la) (.)$/,(_,t,l)=>(/^(Starts|Empieza)/.test(t)?"Начинается на ":"Содержит ")+l],
+ [/^(\d+) aciertos · (\d+) errores · (\d+) sin responder · (\d+) puntos(?: \((\d+) por tiempo\))? · Récord: (\d+)(?: · Nivel (\d+) desbloqueado)?$/,(_,a,e,f,p,b,r,n)=>a+" верно · "+e+" "+window.gyaRuPlural(e,"ошибка","ошибки","ошибок")+" · "+f+" без ответа · "+p+" "+window.gyaRuPlural(p,"очко","очка","очков")+(b?" ("+b+" за время)":"")+" · Рекорд: "+r+(n?" · Уровень "+n+" открыт":"")],
+ [/^Nivel (\d+) · (\d+) letras$/,(_,n,l)=>"Уровень "+n+" · "+l+" "+window.gyaRuPlural(l,"буква","буквы","букв")],
+ [/^aciertos sobre (\d+)$/,(_,n)=>"верных из "+n],
+ [/^The microphone heard “(.*)”\. The clock is paused\. What happened\?$/,(_,c)=>"Микрофон услышал «"+c+"». Часы на паузе. Что случилось?"],
+ [/^El micrófono escuchó «(.*)»\. El reloj está en pausa\. ¿Qué pasó\?$/,(_,c)=>"Микрофон услышал «"+c+"». Часы на паузе. Что случилось?"],
+ [/^La respuesta era «(.*)»\. Si es lo que dijiste, vale\. Si no, cuenta como error\.$/,(_,w)=>"Ответ был «"+w+"». Если ты сказал именно это — засчитаем. Если нет, это ошибка."],
+ [/^✅ Apelada · \+100 puntos · (.*)$/,(_,w)=>"✅ Засчитано · +100 очков · "+w],
+ [/^Oí «Pasar» · confirmando…$/,()=>"Услышал «Дальше» · подтверждаю…"]
+]);

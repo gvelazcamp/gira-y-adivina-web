@@ -6,21 +6,24 @@ const ROSCO_CONFIG={
   niveles:{1:{letras:12,margen:1.6},2:{letras:16,margen:1.4},3:{letras:20,margen:1.2},4:{letras:24,margen:1}}
 };
 const RoscoRioplatense=(()=>{
-  const idiomaElegido=()=>typeof window!=="undefined"&&window.GYA_IDIOMA==="en"&&typeof ROSCO_EN_DATOS!=="undefined"?"en":"es";
+  const RUSO=()=>typeof window!=="undefined"&&!!window.GYA_RU&&typeof ROSCO_RU_DATOS!=="undefined";
+  const BANCO_EN=()=>RUSO()?ROSCO_RU_DATOS:ROSCO_EN_DATOS;
+  const ABC_EN=()=>RUSO()?"АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЯ":"ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const idiomaElegido=()=>typeof window!=="undefined"&&(RUSO()||window.GYA_IDIOMA==="en"&&typeof ROSCO_EN_DATOS!=="undefined")?"en":"es";
   let idiomaRonda=idiomaElegido();
   const ingles=()=>idiomaRonda==="en";
-  const CLAVE=()=>ingles()?"gya_rosco_english":"gya_rosco_rioplatense";
-  const claveVistas=()=>ingles()?"rosco_en":"rosco";
-  const vozIdioma=()=>ingles()?"en-US":"es-UY";
-  function fijarIdioma(lang){const nuevo=lang==="en"&&typeof ROSCO_EN_DATOS!=="undefined"?"en":"es";if(nuevo!==idiomaRonda){idiomaRonda=nuevo;datos=cargar();nivel=datos.nivelMax;usadasSesion=new Set();} }
+  const CLAVE=()=>ingles()?(RUSO()?"gya_rosco_ruso":"gya_rosco_english"):"gya_rosco_rioplatense";
+  const claveVistas=()=>ingles()?(RUSO()?"rosco_ru":"rosco_en"):"rosco";
+  const vozIdioma=()=>ingles()?(RUSO()?"ru-RU":"en-US"):"es-UY";
+  function fijarIdioma(lang){const nuevo=(lang==="en"||lang==="ru")&&typeof ROSCO_EN_DATOS!=="undefined"?"en":"es";if(nuevo!==idiomaRonda){idiomaRonda=nuevo;datos=cargar();nivel=datos.nivelMax;usadasSesion=new Set();} }
   function pistaHablada(d){
     const nombres={A:"a",B:"be",C:"ce",D:"de",E:"e",F:"efe",G:"ge",H:"hache",I:"i",J:"jota",K:"ka",L:"ele",M:"eme",N:"ene",Ñ:"eñe",O:"o",P:"pe",Q:"cu",R:"erre",S:"ese",T:"te",U:"u",V:"uve",W:"doble ve",X:"equis",Y:"ye",Z:"zeta"};
     const letra=String(d.letra||"").toUpperCase();
-    const regla=ingles()?(d.contiene?"Contains the letter ":"Starts with the letter ")+letra:(d.contiene?"Contiene la letra ":"Empieza con la letra ")+(nombres[letra]||letra);
+    const regla=RUSO()?(d.contiene?"Содержит букву ":"Начинается на букву ")+letra:ingles()?(d.contiene?"Contains the letter ":"Starts with the letter ")+letra:(d.contiene?"Contiene la letra ":"Empieza con la letra ")+(nombres[letra]||letra);
     return regla+". "+d.definicion;
   }
-  function hablarPista(texto){if(!ingles()){if(typeof hablar==="function")hablar(texto,audioMusica);return}try{if(typeof sonidoPermitido==="function"&&!sonidoPermitido())return;if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(texto);u.lang="en-US";u.rate=.97;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==="en-us")||speechSynthesis.getVoices().find(x=>/^en\b/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-  function contieneIngles(items,vistas,alCambiar){const used=new Set(items.map(d=>d.palabra)),idx=mezclar(items.map((_,i)=>i).filter(i=>!items[i].contiene));for(const i of idx.slice(0,Math.max(0,Math.round(items.length*.2)-items.filter(d=>d.contiene).length))){const old=items[i],ops=ROSCO_EN_DATOS.filter(d=>d.letra!==old.letra&&!used.has(d.palabra)&&d.palabra.replace(/[^A-Z]/g,"").indexOf(old.letra)>0);const fresh=ops.filter(d=>!vistas.has(d.palabra));const d=mezclar(fresh.length?fresh:ops)[0];if(d){const next={...d,letra:old.letra,contiene:true};alCambiar(old,next);used.add(next.palabra);items[i]=next}}}
+  function hablarPista(texto){if(!ingles()){if(typeof hablar==="function")hablar(texto,audioMusica);return}try{if(typeof sonidoPermitido==="function"&&!sonidoPermitido())return;if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(texto);u.lang=vozIdioma();u.rate=.97;const v=RUSO()?speechSynthesis.getVoices().find(x=>/^ru\b/i.test(x.lang)):(speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==="en-us")||speechSynthesis.getVoices().find(x=>/^en\b/i.test(x.lang)));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+  function contieneIngles(items,vistas,alCambiar){const used=new Set(items.map(d=>d.palabra)),idx=mezclar(items.map((_,i)=>i).filter(i=>!items[i].contiene));for(const i of idx.slice(0,Math.max(0,Math.round(items.length*.2)-items.filter(d=>d.contiene).length))){const old=items[i],ops=BANCO_EN().filter(d=>d.letra!==old.letra&&!used.has(d.palabra)&&d.palabra.replace(/[^A-ZА-Я]/g,"").indexOf(old.letra)>0);const fresh=ops.filter(d=>!vistas.has(d.palabra));const d=mezclar(fresh.length?fresh:ops)[0];if(d){const next={...d,letra:old.letra,contiene:true};alCambiar(old,next);used.add(next.palabra);items[i]=next}}}
 
   let datos=cargar(),raiz=null,shell=null,items=[],estados=[],respuestas=[],actual=-1,destino=-1,angulo=0;
   let nivel=1,config=null,fase="inicio",tiempo=0,espera=0,ultimo=0,intervalo=null,ultimoTac=0,duelo=false,usadasSesion=new Set();
@@ -68,7 +71,7 @@ const RoscoRioplatense=(()=>{
   }
   function detenerMusicaJuego(){try{if(audioMusica&&!audioMusica.paused)audioMusica.pause();}catch(e){}}
   const $=s=>raiz?.querySelector(s);
-  const normalizar=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const normalizar=s=>RUSO()?String(s??"").toUpperCase().replace(/Ё/g,"Е").replace(/[^А-Я0-9]/g,""):String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   /* Vale la palabra, sus alternativas, y también la palabra con un complemento corto "de/del…"
      (ej. "pronóstico del tiempo" para PRONOSTICO): reclamos de jugadores, 22/10/2026. */
   /* Singular o plural cuenta igual (31/10/2026, Gonzalo: "uñas" por UÑA, "departamentos" por DEPARTAMENTO):
@@ -119,17 +122,17 @@ const RoscoRioplatense=(()=>{
   function configNivel(n){
     const c=ROSCO_CONFIG.niveles[n]||{letras:24,margen:Math.max(ROSCO_CONFIG.margenMinimo,1-(n-4)*ROSCO_CONFIG.descensoMargen)};
     const letras=ingles()&&n>=4?26:c.letras;
-    return{...c,letras,segundos:Math.round(letras*ROSCO_CONFIG.segundosPorLetra*c.margen),...(ingles()?{idioma:"en"}:{})};
+    return{...c,letras,segundos:Math.round(letras*ROSCO_CONFIG.segundosPorLetra*c.margen),...(ingles()?{idioma:RUSO()?"ru":"en"}:{})};
   }
   function mezclar(lista){const a=[...lista];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function armarRonda(){
-    const letras=mezclar([...(ingles()?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":ROSCO_CONFIG.letras)]).slice(0,config.letras).sort();
+    const letras=mezclar([...(ingles()?ABC_EN():ROSCO_CONFIG.letras)]).slice(0,config.letras).sort();
     /* Nunca se repite una palabra entre partidas: primero salen todas las que
        todavía no viste de esa letra (de cualquier nivel, prefiriendo el tuyo);
        recién cuando se agotan todas, esa letra vuelve a empezar. */
     const vistas=Vistas.cargar(claveVistas());
     const elegidas=letras.map(letra=>{
-      const banco=(ingles()?ROSCO_EN_DATOS:ROSCO_DATOS).filter(d=>d.letra===letra);
+      const banco=(ingles()?BANCO_EN():ROSCO_DATOS).filter(d=>d.letra===letra);
       let libres=banco.filter(d=>!vistas.has(d.palabra)&&!usadasSesion.has(d.palabra));
       if(!libres.length){banco.forEach(d=>vistas.delete(d.palabra));libres=banco.filter(d=>d.palabra!==datos.ultimas[letra]);if(!libres.length)libres=banco;}
       const preferidas=libres.filter(d=>nivel<3?d.nivel<=2:d.nivel>=2);
@@ -183,7 +186,7 @@ const RoscoRioplatense=(()=>{
   function tecladoG(){
     const panel=$("#rrTecladoG");if(!panel)return;
     panel.replaceChildren();
-    for(const letras of ["QWERTYUIOP",ingles()?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
+    for(const letras of RUSO()?["ЙЦУКЕНГШЩЗХ","ФЫВАПРОЛДЖЭ","ЯЧСМИТЬБЮ"]:["QWERTYUIOP",ingles()?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
       const fila=document.createElement("div");fila.className="rr-teclas-fila";
       for(const letra of letras){
         const b=document.createElement("button");b.type="button";b.className="rr-tecla-g";b.textContent=letra;
@@ -251,14 +254,14 @@ const RoscoRioplatense=(()=>{
       const resultado=resultados[i];if(!resultado)continue;
       const opciones=Array.from(resultado).map(x=>String(x.transcript||"").trim().replace(/[¿¡!?,.;:]+$/g,"")).filter(Boolean);
       if(!opciones.length)continue;
-      const pasa=opciones.some(t=>(ingles()?["PASS","SKIP","PASSWORD"]:["PASAPALABRA","PASAR","PASO"]).includes(normalizar(t)));
+      const pasa=opciones.some(t=>(ingles()?["PASS","SKIP","PASSWORD","ПАС","ДАЛЬШЕ","ПРОПУСК","ПРОПУСТИТЬ","СЛЕДУЮЩИЙ"]:["PASAPALABRA","PASAR","PASO"]).includes(normalizar(t)));
       if(pasa){
         cancelarErrorVozG();
         mostrarEstadoVozG(resultado.isFinal?"Pasar reconocido":"Oí «Pasar» · confirmando…");
         if(resultado.isFinal){vozSilenciosG=0;pasar();return;}
         /* Chrome puede quedarse en resultado parcial: una sola vez basta
            para Pasapalabra, siempre que no cambie la transcripción. */
-        if(opciones.some(t=>(ingles()?["PASS","SKIP"].includes(normalizar(t)):normalizar(t)==="PASAPALABRA"))){
+        if(opciones.some(t=>(ingles()?["PASS","SKIP","ПАС","ДАЛЬШЕ","ПРОПУСК","ПРОПУСТИТЬ"].includes(normalizar(t)):normalizar(t)==="PASAPALABRA"))){
           const letra=actual,generacion=vozGeneracionG;
           vozPaseTimerG=setTimeout(()=>{
             vozPaseTimerG=null;
@@ -269,7 +272,7 @@ const RoscoRioplatense=(()=>{
       }
       /* Aceptar una sola frase natural, por ejemplo "la respuesta es acuario". */
       const opcionesRespuesta=opciones.flatMap(texto=>{
-        const sinIntro=ingles()?texto.replace(/^(?:the answer is|my answer is|i think it is|it is|it\x27s|i say)\s+/i,""):texto.replace(/^(?:(?:(?:la|mi)\s+)?(?:respuesta|palabra)\s+(?:es|ser[ií]a)|(?:yo\s+)?(?:creo|pienso)\s+que\s+es|(?:yo\s+)?digo|se\s+llama|(?:es|ser[ií]a))\s+/i,"");
+        const sinIntro=RUSO()?texto.replace(/^(?:(?:мой\s+)?ответ|это|я\s+думаю|наверное|слово)\s+/i,""):ingles()?texto.replace(/^(?:the answer is|my answer is|i think it is|it is|it\x27s|i say)\s+/i,""):texto.replace(/^(?:(?:(?:la|mi)\s+)?(?:respuesta|palabra)\s+(?:es|ser[ií]a)|(?:yo\s+)?(?:creo|pienso)\s+que\s+es|(?:yo\s+)?digo|se\s+llama|(?:es|ser[ií]a))\s+/i,"");
         const sinArticulo=sinIntro.replace(ingles()? /^(?:a|an|the)\s+/i : /^(?:el|la|los|las|un|una)\s+/i,"");
         return [texto,sinIntro,sinArticulo];
       });
@@ -390,7 +393,7 @@ const RoscoRioplatense=(()=>{
       const u=new SpeechSynthesisUtterance(pistaHablada(items[actual]));
       u.lang=vozIdioma();u.rate=.97;vozPistaG=u;
       /* La voz de Giro lee la pista para todos. */
-      if(ingles()){const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==="en-us")||speechSynthesis.getVoices().find(x=>/^en\b/i.test(x.lang));if(v)u.voice=v;}else if(typeof obtenerVozMasculina==="function"){const vm=obtenerVozMasculina();if(vm)u.voice=vm;u.pitch=vm?.9:.75;if(typeof avisarVozGonzalo==="function")avisarVozGonzalo(vm);}
+      if(ingles()){const v=RUSO()?speechSynthesis.getVoices().find(x=>/^ru\b/i.test(x.lang)):speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==="en-us")||speechSynthesis.getVoices().find(x=>/^en\b/i.test(x.lang));if(v)u.voice=v;}else if(typeof obtenerVozMasculina==="function"){const vm=obtenerVozMasculina();if(vm)u.voice=vm;u.pitch=vm?.9:.75;if(typeof avisarVozGonzalo==="function")avisarVozGonzalo(vm);}
       const terminar=()=>{
         if(vozPistaG!==u)return;vozPistaG=null;vozLeyendoG=false;
         ultimo=performance.now();
@@ -671,7 +674,7 @@ const RoscoRioplatense=(()=>{
     const acciones=[["Jugar nivel "+nivel,iniciar]];
     if(nivel>1)acciones.push(["Practicar desde el nivel 1",()=>{nivel=1;iniciar();}]);
     acciones.push(["Jugar con un amigo 👥",iniciarDuelo]);
-    if(ingles()){panel("The Word Wheel",config.letras+" letters and "+config.segundos+" seconds. Read each clue and type or say the answer. Pass to return later. Get at least "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" correct and answer every letter to advance. Best: "+datos.mejor+" points.",acciones,"personaje");const credits=document.createElement("a");credits.href="rosco-english-LICENSE.txt";credits.target="_blank";credits.rel="noopener";credits.textContent="Dictionary: Open English WordNet (CC BY 4.0)";credits.style.cssText="font-size:11px;color:inherit;opacity:.85;display:block;margin-top:8px";$("#rrPanel .rr-panel")?.appendChild(credits);if(!credits.isConnected)$("#rrPanel").appendChild(credits);}else panel("El Rosco Rioplatense",config.letras+" letras y "+config.segundos+" segundos. Leé cada pista y escribí la palabra: tenés un intento por letra. Pasar la deja para después. El reloj se pausa al girar. Acertá al menos "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" y respondé todas para avanzar. Jugás gratis, sin gastar vidas ni monedas. Mejor: "+datos.mejor+" puntos.",acciones,"personaje");
+    if(ingles()){panel("The Word Wheel",config.letras+" letters and "+config.segundos+" seconds. Read each clue and type or say the answer. Pass to return later. Get at least "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" correct and answer every letter to advance. Best: "+datos.mejor+" points.",acciones,"personaje");const credits=document.createElement("a");credits.href="rosco-english-LICENSE.txt";credits.target="_blank";credits.rel="noopener";credits.textContent="Dictionary: Open English WordNet (CC BY 4.0)";if(RUSO())credits.hidden=true;credits.style.cssText="font-size:11px;color:inherit;opacity:.85;display:block;margin-top:8px";$("#rrPanel .rr-panel")?.appendChild(credits);if(!credits.isConnected)$("#rrPanel").appendChild(credits);}else panel("El Rosco Rioplatense",config.letras+" letras y "+config.segundos+" segundos. Leé cada pista y escribí la palabra: tenés un intento por letra. Pasar la deja para después. El reloj se pausa al girar. Acertá al menos "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" y respondé todas para avanzar. Jugás gratis, sin gastar vidas ni monedas. Mejor: "+datos.mejor+" puntos.",acciones,"personaje");
     $(".rr-principal")?.focus({preventScroll:true});ajustarPantalla();
   }
   /* Resumen final: por letra, la palabra correcta, lo que escribiste vos y

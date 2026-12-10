@@ -8,7 +8,7 @@
 "use strict";
 let ru=false;try{ru=localStorage.getItem("gya_menu_ru")==="1";}catch(e){}
 window.GYA_RU=ru;
-window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz"];
+window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz","rosco-rioplatense"];
 const MAP=new Map(),REGLAS=[];
 const RAICES="#extShell,.pf-capa,.pantalla-fija,#popTeleNov,[data-ru-raiz]";
 const norm=s=>String(s).replace(/\s+/g," ").trim();
@@ -50,7 +50,8 @@ const SKIP="script,style,textarea,canvas,input,[contenteditable],[data-no-ru]";
 const ATR=["placeholder","title","aria-label","alt"];
 function walk(n){
   if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SKIP)){const v=enRuso(n.nodeValue,enJuegos());if(v!==n.nodeValue)n.nodeValue=v;}return;}
-  if(n.nodeType!==1||n.matches(SKIP))return;
+  if(n.nodeType!==1)return;
+  if(n.matches(SKIP)){if(n.matches("input,textarea")&&!n.closest("[data-no-ru]"))for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,enJuegos());if(t!==v)n.setAttribute(a,t);}return;}
   for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,enJuegos());if(t!==v)n.setAttribute(a,t);}
   for(const c of n.childNodes)walk(c);
 }
