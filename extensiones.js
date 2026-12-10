@@ -190,8 +190,8 @@ const EXTENSIONES=[
      sumar de nuevo esta entrada cuando el inicio esté arreglado. */
 ];
 function extensionVisible(ext){
-  /* 07/12/2026 (Gonzalo): en inglés todavía no se habilitan 100 Rioplatenses (encuestas locales) ni el Silabario (sílabas en español). */
-  if(window.GYA_IDIOMA==="en"&&["cien-rioplatenses","silabario-rioplatense"].includes(ext.id))return false;
+  /* 10/12/2026: Silabario y 100 Rioplatenses ya tienen versión en inglés. */
+  if(window.GYA_IDIOMA==="en"&&[].includes(ext.id))return false;
   if(ext.soloUsuarios){let n="";try{n=(perfil&&perfil.nombre||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}catch(e){}return ext.soloUsuarios.includes(n);}
   if(!ext.soloGonzalo)return true;
   return typeof esGonzalo==="function"&&esGonzalo();

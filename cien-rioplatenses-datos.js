@@ -1,6 +1,20 @@
 /* Edición de práctica: preguntas originales y puntajes de juego, no encuestas reales.
    Cada panel suma 100. Reemplazar puntos por resultados medidos al incorporar encuestas. */
-const CIEN_CATEGORIAS=[
+const CIEN_CATEGORIAS_EN=[
+  {id:"comida",nombre:"Food",corto:"Food",icono:"🍖",color:"#BE2865"},
+  {id:"carnaval",nombre:"Parties",corto:"Parties",icono:"🥁",color:"#7044BD"},
+  {id:"futbol",nombre:"Soccer",corto:"Soccer",icono:"⚽",color:"#087F70"},
+  {id:"costumbres",nombre:"Habits",corto:"Habits",icono:"🧉",color:"#AF5B20"},
+  {id:"lunfardo",nombre:"Slang",corto:"Slang",icono:"💬",color:"#2859AC"},
+  {id:"ciudades",nombre:"Cities",corto:"Cities",icono:"🏙️",color:"#997218"},
+  {id:"playa",nombre:"Beach",corto:"Beach",icono:"🏖️",color:"#087F96"},
+  {id:"musica",nombre:"Music",corto:"Music",icono:"🎸",color:"#AE356E"},
+  {id:"viajes",nombre:"Travel",corto:"Travel",icono:"🧳",color:"#5152AC"},
+  {id:"casa",nombre:"Home",corto:"Home",icono:"🏠",color:"#A54735"},
+  {id:"animales",nombre:"Animals",corto:"Animals",icono:"🐾",color:"#337844"},
+  {id:"escuela",nombre:"School",corto:"School",icono:"🎒",color:"#815096"}
+];
+const CIEN_CATEGORIAS=window.GYA_IDIOMA==="en"?CIEN_CATEGORIAS_EN:[
   {id:"comida",nombre:"Comida",corto:"Comida",icono:"🍖",color:"#BE2865"},
   {id:"carnaval",nombre:"Carnaval",corto:"Carnaval",icono:"🥁",color:"#7044BD"},
   {id:"futbol",nombre:"Fútbol",corto:"Fútbol",icono:"⚽",color:"#087F70"},
@@ -15,7 +29,70 @@ const CIEN_CATEGORIAS=[
   {id:"escuela",nombre:"Escuela",corto:"Escuela",icono:"🎒",color:"#815096"}
 ];
 // id | categoría | pregunta | respuesta:puntos:alias separados por coma; ...
-const CIEN_PREGUNTAS=`asado|comida|Algo que ponés en la mesa cuando hay asado|Pan:30:pancito,panes;Ensalada:24:ensaladas;Chorizo:18:chori,chorizos;Vino:12:vinos;Chimichurri:9:chimi;Sal:7:salero
+/* 10/12/2026: versión en inglés (preguntas de práctica originales, no encuestas reales). */
+const CIEN_TEXTO_EN=`en_picnic|comida|Something you bring to a picnic|Sandwiches:30:sandwich,sandwhich;Fruit:24:fruits,watermelon,apples;Chips:18:crisps,potato chips;Cookies:12:cookie,biscuits;Lemonade:9:juice,drinks;Blanket:7:blanket
+en_pizza|comida|A topping people put on pizza|Pepperoni:30:pepperoni;Cheese:24:extra cheese,mozzarella;Mushrooms:18:mushroom;Sausage:12:sausages;Olives:9:olive;Onions:7:onion
+en_breakfast|comida|Something people eat for breakfast|Eggs:30:egg,scrambled eggs;Cereal:24:cornflakes,oatmeal;Toast:18:bread;Bacon:12:sausage;Pancakes:9:pancake,waffles;Coffee:7:tea
+en_dessert|comida|A popular dessert|Ice cream:30:icecream,ice-cream;Cake:24:cheesecake,chocolate cake;Pie:18:apple pie;Brownies:12:brownie;Pudding:9:custard;Cookies:7:cookie
+en_bbq|comida|Something people grill at a barbecue|Burgers:30:burger,hamburgers;Hot dogs:24:hotdogs,hot dog,sausages;Steak:18:ribs,beef;Chicken:12:wings;Corn:9:corn on the cob;Vegetables:7:veggies
+en_party_snack|comida|A snack you serve at a party|Chips:30:crisps,potato chips;Pizza:24:slices;Popcorn:18:pop corn;Candy:12:sweets,chocolate;Cake:9:cupcakes;Dip:7:guacamole,salsa
+en_holiday|carnaval|Something you see at a birthday party|Cake:30:birthday cake;Balloons:24:balloon;Candles:18:candle;Presents:12:gifts,gift;Music:9:songs;Piñata:7:pinata
+en_newyear|carnaval|Something people do on New Year's Eve|Countdown:30:count down;Fireworks:24:firework;Kiss:18:kissing;Toast:12:champagne;Party:9:dance,dancing;Resolutions:7:resolution
+en_costume|carnaval|A popular Halloween costume|Witch:30:witches;Ghost:24:ghosts;Vampire:18:dracula;Zombie:12:zombies;Pirate:9:pirates;Skeleton:7:skeleton
+en_wedding|carnaval|Something you see at a wedding|Cake:30:wedding cake;Flowers:24:flower,bouquet;Dress:18:wedding dress,gown;Rings:12:ring;Dancing:9:dance,first dance;Kiss:7:kissing
+en_christmas|carnaval|Something people put on a Christmas tree|Lights:30:light,fairy lights;Ornaments:24:ornament,baubles;Star:18:stars;Tinsel:12:garland;Candy canes:9:candy cane;Angel:7:angels
+en_soccer_pos|futbol|A position in soccer|Goalkeeper:30:goalie,keeper;Striker:24:forward,center forward;Defender:18:fullback,center back;Midfielder:12:midfield;Winger:9:wing;Sweeper:7:libero
+en_soccer_gear|futbol|Something a soccer player wears|Cleats:30:boots,studs,football boots;Jersey:24:shirt,kit;Shin guards:18:shin pads;Shorts:12:short;Socks:9:sock;Gloves:7:goalkeeper gloves
+en_soccer_fans|futbol|Something fans do at a match|Cheer:30:cheering,shout,yell;Sing:24:chants,chant,singing;Wave flags:18:flags,wave a flag;Boo:12:booing;Wear jerseys:9:wear shirts;Eat snacks:7:eat
+en_soccer_rule|futbol|A reason the referee blows the whistle|Foul:30:fouls;Offside:24:off side;Goal:18:goals;Handball:12:hand ball;Out of bounds:9:ball out;Halftime:7:half time
+en_soccer_name|futbol|Something you call a soccer match|Game:30:match,football;Derby:24:rivalry;Final:18:finals;Friendly:12:friendly match;Cup:9:world cup;Playoff:7:play-off
+en_morning|costumbres|Something people do every morning|Brush teeth:30:brushing teeth,brush their teeth;Drink coffee:24:coffee,have coffee;Shower:18:take a shower,showers;Get dressed:12:dress;Check phone:9:phone;Eat breakfast:7:breakfast
+en_night|costumbres|Something people do before bed|Brush teeth:30:brush their teeth;Watch TV:24:tv,television;Read:18:read a book,reading;Check phone:12:phone,scroll;Shower:9:bath;Set alarm:7:alarm
+en_weekend|costumbres|A weekend activity|Sleep in:30:sleep,rest,sleeping;Go out:24:party,go out with friends;Shop:18:shopping;Watch movies:12:movies,watch tv;Clean:9:cleaning,chores;Barbecue:7:bbq
+en_chore|costumbres|A household chore|Dishes:30:wash dishes,washing dishes;Laundry:24:wash clothes;Vacuum:18:vacuuming;Cook:12:cooking;Take out trash:9:trash,garbage;Sweep:7:mop
+en_coffee|costumbres|Something people add to their coffee|Sugar:30:sweetener;Milk:24:cream,creamer;Cream:18:whipped cream;Cinnamon:12:cinnamon;Vanilla:9:syrup,flavor;Ice:7:ice cubes
+en_wait|costumbres|Something you do while waiting in line|Check phone:30:phone,use phone,scroll;Sigh:24:sighing,complain;Talk:18:chat,talk to someone;Look around:12:stare;Listen to music:9:music,headphones;Tap foot:7:foot tapping
+en_friend|lunfardo|Something you call a good friend|Buddy:30:bud;Pal:24:friend;Dude:18:man;Mate:12:buddy;Bro:9:brother;Bestie:7:best friend,bff
+en_money|lunfardo|A slang word for money|Cash:30:dough;Bucks:24:buck;Dough:18:bread;Cheddar:12:cheese;Moolah:9:dollars;Benjamins:7:bills
+en_cool|lunfardo|A word that means "great"|Awesome:30:amazing;Cool:24:neat;Fantastic:18:wonderful;Epic:12:excellent;Sweet:9:nice;Rad:7:radical
+en_tired|lunfardo|A phrase for being very tired|Exhausted:30:wiped out;Beat:24:dead tired;Sleepy:18:drowsy;Burnt out:12:burned out;Drained:9:worn out;Zonked:7:wrecked
+en_hello|lunfardo|A casual way to say hello|Hey:30:hey there;Hi:24:hello;Yo:18:yo yo;What's up:12:wassup,sup,whats up;Howdy:9:howdy;Hiya:7:hi there
+en_bigcity|ciudades|A famous city people want to visit|Paris:30:france;New York:24:new york city,nyc;London:18:england;Rome:12:italy;Tokyo:9:japan;Sydney:7:australia
+en_landmark|ciudades|A famous landmark|Eiffel Tower:30:eiffel;Statue of Liberty:24:liberty;Big Ben:18:clock tower;Colosseum:12:coliseum;Taj Mahal:9:taj;Great Wall:7:great wall of china
+en_citythings|ciudades|Something you see in a big city|Skyscrapers:30:buildings,tall buildings;Traffic:24:cars;Taxis:18:taxi,cabs;Crowds:12:people;Bridges:9:bridge;Subways:7:subway,metro
+en_transport|ciudades|A way to get around a city|Bus:30:buses;Subway:24:metro,underground;Taxi:18:cab,uber;Bike:12:bicycle;Walk:9:walking,on foot;Train:7:trains
+en_citysound|ciudades|A sound you hear in the city|Car horns:30:horns,honking,horn;Sirens:24:siren;Construction:18:drilling,jackhammer;People talking:12:talking,chatter;Music:9:street music;Trains:7:train
+en_seaside|playa|Something you bring to the beach|Towel:30:towels;Sunscreen:24:sun cream,sun lotion;Umbrella:18:parasol;Sunglasses:12:shades;Water:9:drinks,bottle;Chair:7:beach chair
+en_beachfun|playa|A fun thing to do at the beach|Swim:30:swimming;Build sandcastles:24:sandcastle,sandcastles;Sunbathe:18:tan,sunbathing;Surf:12:surfing;Collect shells:9:shells;Volleyball:7:play volleyball
+en_beachanimal|playa|An animal you can see at the beach|Crab:30:crabs;Seagull:24:gull,seagulls,birds;Fish:18:fishes;Jellyfish:12:jellyfish;Dolphin:9:dolphins;Turtle:7:sea turtle
+en_beachbad|playa|Something annoying at the beach|Sand:30:sand in everything;Sunburn:24:burn,sun burn;Crowds:18:people,crowd;Jellyfish:12:jelly fish;Heat:9:hot;Wind:7:windy
+en_beachfood|playa|Something people eat at the beach|Ice cream:30:icecream;Sandwiches:24:sandwich;Watermelon:18:fruit;Chips:12:crisps;Hot dogs:9:hot dog;Popsicle:7:ice pop
+en_instrument|musica|A popular musical instrument|Guitar:30:guitars;Piano:24:keyboard;Drums:18:drum;Violin:12:fiddle;Trumpet:9:horn;Flute:7:flutes
+en_concert|musica|Something you see at a concert|Stage:30:the stage;Lights:24:light show;Band:18:singer,musicians;Crowd:12:fans,people;Speakers:9:amps;Phones:7:cell phones
+en_genre|musica|A type of music|Rock:30:rock music;Pop:24:pop music;Jazz:18:blues;Hip hop:12:rap;Country:9:country music;Classical:7:orchestra
+en_singwhere|musica|A place where people sing even if they're not good|Shower:30:bath,in the shower;Car:24:in the car;Karaoke:18:karaoke bar;Church:12:choir;Party:9:parties;Stadium:7:concert
+en_dance|musica|A type of dance|Salsa:30:latin;Ballet:24:ballerina;Waltz:18:ballroom;Tango:12:argentine tango;Hip hop:9:breakdance;Disco:7:disco dancing
+en_packing|viajes|Something you pack for a trip|Clothes:30:clothing,outfits;Toothbrush:24:toiletries;Passport:18:id,documents;Phone charger:12:charger,phone;Camera:9:cameras;Shoes:7:sandals
+en_flight|viajes|Something that happens on a flight|Turbulence:30:bumps;Food is served:24:meal,snacks,food;Sleep:18:nap,sleeping;Movies:12:watch movie,film;Baby crying:9:baby;Announcements:7:announcement
+en_hotel|viajes|Something you find in a hotel room|Bed:30:beds;TV:24:television;Towels:18:towel;Minibar:12:mini bar,fridge;Safe:9:safe box;Remote:7:remote control
+en_airport|viajes|Something you do at the airport|Check in:30:check-in;Wait:24:waiting;Go through security:18:security;Buy snacks:12:shop,shopping;Board:9:boarding;Check luggage:7:luggage,bags
+en_souvenir|viajes|A souvenir people bring home|Magnet:30:fridge magnet,magnets;T-shirt:24:shirt,tshirt;Keychain:18:key ring,keychain;Postcard:12:postcards;Mug:9:cup;Snow globe:7:snowglobe
+en_livingroom|casa|Something in a living room|Sofa:30:couch;TV:24:television;Coffee table:18:table;Lamp:12:lamps;Rug:9:carpet;Bookshelf:7:shelves
+en_bedroom|casa|Something in a bedroom|Bed:30:beds;Pillow:24:pillows;Closet:18:wardrobe;Lamp:12:nightstand;Mirror:9:mirrors;Blanket:7:duvet,sheets
+en_kitchen|casa|Something you find in a kitchen|Fridge:30:refrigerator;Stove:24:oven;Sink:18:faucet;Microwave:12:micro wave;Knives:9:knife;Plates:7:plate,dishes
+en_bathroom|casa|Something in a bathroom|Toilet:30:wc,loo;Sink:24:basin;Mirror:18:mirrors;Shower:12:bath,bathtub;Towel:9:towels;Toothbrush:7:tooth brush
+en_lost|casa|Something people often lose at home|Keys:30:key;Remote:24:tv remote,remote control;Phone:18:cell phone;Glasses:12:eyeglasses;Socks:9:sock;Wallet:7:purse
+en_loudanimal|animales|An animal that makes a lot of noise|Dog:30:dogs;Rooster:24:cock,chicken;Cat:18:cats;Parrot:12:parrots;Cow:9:cows;Lion:7:lions
+en_pet|animales|A popular pet|Dog:30:puppy;Cat:24:kitten;Fish:18:goldfish;Hamster:12:hamsters;Bird:9:parrot,budgie;Rabbit:7:bunny
+en_farm|animales|An animal on a farm|Cow:30:cows;Pig:24:pigs;Chicken:18:chickens,hen;Horse:12:horses;Sheep:9:lamb;Duck:7:ducks
+en_wild|animales|A dangerous wild animal|Lion:30:lions;Tiger:24:tigers;Bear:18:bears;Snake:12:snakes;Crocodile:9:alligator;Shark:7:sharks
+en_zoo|animales|An animal people love at the zoo|Monkey:30:monkeys,chimp;Elephant:24:elephants;Giraffe:18:giraffes;Lion:12:lions;Penguin:9:penguins;Panda:7:pandas
+en_backpack|escuela|Something in a school backpack|Notebook:30:notebooks,books;Pencil:24:pencils,pen;Lunch:18:lunchbox,food;Eraser:12:rubber;Ruler:9:rulers;Calculator:7:calculators
+en_subject|escuela|A school subject|Math:30:maths,mathematics;Science:24:biology,chemistry;History:18:social studies;English:12:language,literature;Art:9:drawing;Gym:7:pe,physical education
+en_excuse|escuela|An excuse for not doing homework|The dog ate it:30:my dog ate it,dog ate it;I forgot:24:forgot;I was sick:18:sick,ill;Lost it:12:i lost it;No internet:9:no wifi,power outage;No time:7:too busy
+en_classroom|escuela|Something you see in a classroom|Desks:30:desk,tables;Blackboard:24:whiteboard,board,chalkboard;Teacher:18:teachers;Chairs:12:chair;Books:9:book;Clock:7:clocks
+en_recess|escuela|A game kids play at recess|Tag:30:tig,chase;Hide and seek:24:hide-and-seek;Jump rope:18:skipping rope,skipping;Soccer:12:football;Hopscotch:9:hop scotch;Basketball:7:basketball`;
+const CIEN_PREGUNTAS=(window.GYA_IDIOMA==="en"?CIEN_TEXTO_EN:`asado|comida|Algo que ponés en la mesa cuando hay asado|Pan:30:pancito,panes;Ensalada:24:ensaladas;Chorizo:18:chori,chorizos;Vino:12:vinos;Chimichurri:9:chimi;Sal:7:salero
 panaderia|comida|Algo que comprás en una panadería|Pan:32:panes,pancito;Bizcochos:23:bizcocho,factura,facturas;Medialunas:17:medialuna;Tortas:12:torta;Galletas:9:galleta,galletitas,galletita;Alfajores:7:alfajor
 merienda|comida|Algo dulce para acompañar la merienda|Alfajor:30:alfajores;Galletitas:24:galletita,galletas,galleta;Torta:18:tortas,bizcochuelo;Medialuna:12:medialunas;Chocolate:9:chocolates;Churros:7:churro
 desfile|carnaval|Algo que ves en un desfile de Carnaval|Disfraces:30:disfraz;Tambores:24:tambor,tamboril,tamboriles;Bailarines:18:bailarin,bailarina,bailarinas;Carrozas:12:carroza;Plumas:9:pluma;Banderas:7:bandera
@@ -100,8 +177,7 @@ viajes_avion|viajes|Algo que pasa en un vuelo|Turbulencia:30:;Te dan comida:24:c
 casa_dormitorio|casa|Algo que hay en el dormitorio|Cama:30:;Ropero:24:placard;Mesita de luz:18:mesita;Almohada:12:;Lámpara:9:lampara,velador;Espejo:7:
 animales_ruido|animales|Un animal que hace mucho ruido|Perro:30:;Gallo:24:;Gato:18:;Loro:12:cotorra;Vaca:9:;Teru teru:7:terutero
 escuela_tunica|escuela|Algo típico de la escuela pública uruguaya|Túnica:30:tunica;Moña:24:mona,moña azul;Copa de leche:18:leche;Recreo:12:;Pizarrón:9:pizarron;Ceibalita:7:ceibal,computadora
-escuela_excusas|escuela|Una excusa para no hacer los deberes|Me olvidé:30:olvide;Se lo comió el perro:24:perro;Estaba enfermo:18:enfermo;No entendí:12:no entendi;Se cortó la luz:9:luz;No tenía cuaderno:7:cuaderno`
-.split("\n").map(linea=>{
+escuela_excusas|escuela|Una excusa para no hacer los deberes|Me olvidé:30:olvide;Se lo comió el perro:24:perro;Estaba enfermo:18:enfermo;No entendí:12:no entendi;Se cortó la luz:9:luz;No tenía cuaderno:7:cuaderno`).split("\n").map(linea=>{
   const [id,categoria,pregunta,panel]=linea.split("|");
   return{id,categoria,pregunta,respuestas:panel.split(";").map(entrada=>{
     const [texto,puntos,alias=""]=entrada.split(":");return{texto,puntos:Number(puntos),alias:alias?alias.split(","):[]};

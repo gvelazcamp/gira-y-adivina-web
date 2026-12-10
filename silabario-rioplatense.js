@@ -11,6 +11,7 @@ const SILABARIO_CONFIG={
   niveles:{1:{fichas:25,columnas:5,margen:1.6},2:{fichas:36,columnas:6,margen:1.4},3:{fichas:49,columnas:7,margen:1.2}}
 };
 const SilabarioRioplatense=(()=>{
+  const T=(a,b)=>window.GYA_IDIOMA==="en"?b:a;
   const CLAVE="gya_silabario_rioplatense";
   let datos=cargar(),raiz=null,items=[],estados=[],fichas=[],elegidas=[],actual=-1,bloqueado=false,tiempoPregunta=0,usadasSesion=new Set();
   let nivel=1,config=null,fase="inicio",tiempo=0,tiempoTotal=0,espera=0,ultimo=0,intervalo=null,duelo=false;
@@ -171,7 +172,7 @@ const SilabarioRioplatense=(()=>{
     elegidas=[];
     fase="respuesta";espera=SILABARIO_CONFIG.pausaMs;
     sonido(ok);
-    mensaje(ok?"¡Bien! +100 puntos · "+item.respuesta:"Era "+item.respuesta,ok?"acierto":"error");
+    mensaje(ok?T("¡Bien! +100 puntos · ","Nice! +100 points · ")+item.respuesta:T("Era ","It was ")+item.respuesta,ok?"acierto":"error");
     hud();
     if(duelo)Duelo.enviarProgreso({aciertos:conteo("acierto"),total:items.length});
   }
@@ -180,7 +181,7 @@ const SilabarioRioplatense=(()=>{
     if(fase!=="jugando"||bloqueado)return;
     bloqueado=true;tiempoPregunta=0;
     elegidas.forEach(f=>{f.el.disabled=false;f.el.classList.remove("elegida");});elegidas=[];
-    renderRespuesta(items[actual]);mensaje("El tablero se mezcló…");
+    renderRespuesta(items[actual]);mensaje(T("El tablero se mezcló…","The board got shuffled…"));
     reordenar(()=>{bloqueado=false;hud();});
   }
   function siguiente(){
@@ -191,7 +192,7 @@ const SilabarioRioplatense=(()=>{
     elegidas.forEach(f=>{f.el.disabled=false;f.el.classList.remove("elegida");});
     fase="jugando";elegidas=[];tiempoPregunta=0;bloqueado=true;mensaje("");
     $("#sbPista").textContent=items[actual].pista;
-    $("#sbSilabasCant").textContent="("+items[actual].silabas.length+(items[actual].silabas.length===1?" sílaba)":" sílabas)");
+    $("#sbSilabasCant").textContent="("+items[actual].silabas.length+(items[actual].silabas.length===1?T(" sílaba)"," syllable)"):T(" sílabas)"," syllables)"));
     if(typeof hablar==="function")hablar(items[actual].pista,audioMusica);
     renderRespuesta(items[actual]);hud();
     reordenar(()=>{bloqueado=false;hud();});
@@ -210,7 +211,7 @@ const SilabarioRioplatense=(()=>{
   }
   function iniciarDuelo(){
     if(typeof Duelo==="undefined")return;
-    Duelo.mostrarLobby("Silabario Rioplatense","silabario",{onListo:(soyHost)=>{
+    Duelo.mostrarLobby(T("Silabario Rioplatense","Syllable Board"),"silabario",{onListo:(soyHost)=>{
       duelo=true;
       if(soyHost){config=configNivel(nivel);items=armarRonda();Duelo.enviarRonda({items,config});arrancarRonda();}
       else Duelo.onRondaRecibida(datos=>{config=datos.config;items=datos.items;arrancarRonda();});
@@ -233,19 +234,19 @@ const SilabarioRioplatense=(()=>{
     if(duelo){
       datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
       Duelo.enviarFinal({valor:aciertos});
-      Duelo.mostrarResultado({valor:aciertos},{etiqueta:"aciertos sobre "+items.length,onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});
+      Duelo.mostrarResultado({valor:aciertos},{etiqueta:T("aciertos sobre ","correct out of ")+items.length,onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});
       return;
     }
     const avanzar=faltan===0&&aciertos>=Math.ceil(items.length*SILABARIO_CONFIG.proporcionAvance);
     datos.mejor=Math.max(datos.mejor,puntos);if(avanzar)datos.nivelMax=Math.max(datos.nivelMax,nivel+1);guardar();
     hud();
     const acciones=[];
-    if(avanzar)acciones.push(["Siguiente nivel",()=>{nivel++;iniciar();}]);
-    acciones.push(["Otra ronda · nivel "+nivel,iniciar]);
-    panel(faltan?"¡Se terminó el tiempo!":errores?"Tablero terminado":"¡Tablero perfecto!",
-      aciertos+" aciertos · "+errores+" errores · "+faltan+" sin responder. "+puntos+" puntos"+(bonus?" ("+bonus+" por tiempo)":"")+". Récord: "+datos.mejor+"."+(avanzar?" ¡Desbloqueaste el nivel "+(nivel+1)+"!":" Acertá al menos "+Math.ceil(items.length*SILABARIO_CONFIG.proporcionAvance)+" y respondé todas para avanzar."),acciones,faltan?"tiempo":errores?"terminado":"perfecto");
+    if(avanzar)acciones.push([T("Siguiente nivel","Next level"),()=>{nivel++;iniciar();}]);
+    acciones.push([T("Otra ronda · nivel ","Another round · level ")+nivel,iniciar]);
+    panel(faltan?T("¡Se terminó el tiempo!","Time's up!"):errores?T("Tablero terminado","Board finished"):T("¡Tablero perfecto!","Perfect board!"),
+      aciertos+T(" aciertos · "," correct · ")+errores+T(" errores · "," mistakes · ")+faltan+T(" sin responder. "," unanswered. ")+puntos+T(" puntos"," points")+(bonus?" ("+bonus+T(" por tiempo)"," time bonus)"):"")+T(". Récord: ",". Record: ")+datos.mejor+"."+(avanzar?T(" ¡Desbloqueaste el nivel "," You unlocked level ")+(nivel+1)+"!":T(" Acertá al menos "," Get at least ")+Math.ceil(items.length*SILABARIO_CONFIG.proporcionAvance)+T(" y respondé todas para avanzar."," and answer them all to advance.")),acciones,faltan?"tiempo":errores?"terminado":"perfecto");
     if(window.CompartirResultado)$("#sbPanel .sf-acciones").appendChild(CompartirResultado.boton(()=>({juego:"Silabario Rioplatense",logo:ARTE("logo"),archivo:"silabario",
-      titulo:faltan?"¡SE TERMINÓ EL TIEMPO!":errores?"¡TABLERO TERMINADO!":"¡TABLERO PERFECTO!",sub:"Nivel "+nivel+" · "+puntos+" puntos",
+      titulo:faltan?T("¡SE TERMINÓ EL TIEMPO!","TIME'S UP!"):errores?T("¡TABLERO TERMINADO!","BOARD FINISHED!"):T("¡TABLERO PERFECTO!","PERFECT BOARD!"),sub:T("Nivel ","Level ")+nivel+" · "+puntos+T(" puntos"," points"),
       cifras:[["✅",aciertos,"aciertos"],["❌",errores,"errores"],["⭐",puntos,"puntos"]],
       captura:{el:"#sbTablero",estilo:"#sbTablero,#sbTablero *{opacity:1!important;filter:none!important}",preparar:(doc,t)=>{
         /* Tablero como en el juego (sílabas mezcladas en la grilla) con cada palabra encontrada resaltada de un color distinto. */
@@ -256,9 +257,9 @@ const SilabarioRioplatense=(()=>{
         fichasF.forEach(({sl,k})=>{const b=doc.createElement("button");b.className="sb-ficha";b.textContent=sl;const c=cols[k];
           if(c){b.style.borderImage="none";b.style.background=c.fondo;b.style.color=c.texto;b.style.borderRadius="12px";b.style.border="3px solid #fff";b.style.boxShadow="0 4px 0 #0005";}
           t.appendChild(b);});
-      }},anchoTablero:600,ladoTitulo:"Las respuestas",lado:items.map((d,k)=>{const c=coloresSb()[k];return{texto:d.respuesta,color:c?c.fondo:estados[k]==="error"?"#842541":null,colorTexto:c?c.texto:estados[k]==="error"?"#fff":null};}),
+      }},anchoTablero:600,ladoTitulo:T("Las respuestas","The answers"),lado:items.map((d,k)=>{const c=coloresSb()[k];return{texto:d.respuesta,color:c?c.fondo:estados[k]==="error"?"#842541":null,colorTexto:c?c.texto:estados[k]==="error"?"#fff":null};}),
       filas:items.map((d,k)=>({emoji:estados[k]==="acierto"?"✅":estados[k]==="error"?"❌":"⏳",texto:d.respuesta,estado:estados[k]==="acierto"?"ok":estados[k]==="error"?"mal":""})),
-      texto:"🧩 Silabario Rioplatense · nivel "+nivel+" · "+aciertos+" aciertos · "+puntos+" puntos."})));
+      texto:"🧩 "+T("Silabario Rioplatense · nivel ","Syllable Board · level ")+nivel+" · "+aciertos+T(" aciertos · "," correct · ")+puntos+T(" puntos."," points.")})));
   }
   function tic(){
     const ahora=performance.now(),dt=Math.max(0,ahora-ultimo);ultimo=ahora;
@@ -283,7 +284,7 @@ const SilabarioRioplatense=(()=>{
     document.addEventListener("visibilitychange",visibilidad);ultimo=performance.now();intervalo=setInterval(tic,SILABARIO_CONFIG.ticMs);iniciarMusicaJuego();
     const acciones=[["Jugar nivel "+nivel,iniciar]];if(nivel>1)acciones.push(["Practicar desde el nivel 1",()=>{nivel=1;iniciar();}]);
     acciones.push(["Jugar con un amigo 👥",iniciarDuelo]);
-    panel("Silabario Rioplatense","Un tablero de "+config.columnas+"×"+config.columnas+" con todas las sílabas de las respuestas de este nivel. Tocá en orden las sílabas que arman cada respuesta. Tras cada acierto aparecen sílabas nuevas y aumentan las distractoras. El tablero se reordena entre preguntas y si te quedás trabado. Si no sabés, tocá Pasar. Respondé bien la mayoría para avanzar de nivel. Jugás gratis, sin gastar vidas ni monedas. Mejor: "+datos.mejor+" puntos.",acciones,"personaje");
+    panel(T("Silabario Rioplatense","Syllable Board"),T("Un tablero de ","A ")+config.columnas+"×"+config.columnas+T(" con todas las sílabas de las respuestas de este nivel. Tocá en orden las sílabas que arman cada respuesta. Tras cada acierto aparecen sílabas nuevas y aumentan las distractoras. El tablero se reordena entre preguntas y si te quedás trabado. Si no sabés, tocá Pasar. Respondé bien la mayoría para avanzar de nivel. Jugás gratis, sin gastar vidas ni monedas. Mejor: "," board with all the syllables of this level's answers. Tap, in order, the syllables that make up each answer. After each correct answer new syllables appear and more decoys are added. The board reshuffles between questions and if you get stuck. If you don't know, tap Skip. Answer most of them correctly to advance. Free to play, no lives or coins used. Best: ")+datos.mejor+T(" puntos."," points."),acciones,"personaje");
   }
   function salir(){
     clearInterval(intervalo);intervalo=null;document.removeEventListener("visibilitychange",visibilidad);
