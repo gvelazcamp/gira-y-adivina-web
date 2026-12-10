@@ -1,7 +1,7 @@
 name: Android farm billing tests
 on:
   push:
-    branches: ['chatgpt/android-egg-billing','chatgpt/egg-pilot-safe-1129','chatgpt/egg-purchase-celebration','chatgpt/egg-rare-pickup-1131']
+    branches: ['chatgpt/android-egg-billing','chatgpt/egg-pilot-safe-1129','chatgpt/egg-purchase-celebration','chatgpt/egg-rare-pickup-1131','chatgpt/egg-gold-timing-1132']
   pull_request:
     paths: ['egg-premium.js','agarrame-un-huevo.html','supabase/functions/gya-egg-google-play/**','tests/egg-google-play.cjs','egg-purchase-celebration.js','tests/egg-purchase-celebration.cjs','egg-rare-fx.js','egg-missions.js','tests/egg-rare-pickup.cjs']
 permissions:
