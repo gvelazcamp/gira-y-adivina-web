@@ -5,7 +5,7 @@ const q=new URLSearchParams(location.search);
 // Only auto-detect for a normal platform visit, before an explicit language choice.
 // A Russian IP selects the Russian platform; English-speaking countries get English by default.
 const isHome=/^\/$|\/index\.html$/i.test(location.pathname);
-const ordinary=[...q.keys()].every(k=>/^(utm_|fbclid$|gclid$)/.test(k));
+const ordinary=[...q.keys()].every(k=>/^(utm_|fbclid$|gclid$|ttclid$)/.test(k));
 if(isHome&&ordinary&&!/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(typeof navigator==="undefined"?"":navigator.userAgent||"")){
  let auto=false;try{auto=!localStorage.getItem("gya_idioma")&&!localStorage.getItem("gya_menu_ru");}catch(_){}
  if(auto&&typeof fetch==="function"){
