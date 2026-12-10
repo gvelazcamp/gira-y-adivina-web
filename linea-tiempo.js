@@ -4,7 +4,9 @@
 (function(){
   const KEY="gya_linea_tiempo_record",KEY_NIVEL="gya_linea_tiempo_nivel",MAX_NIVEL=5,CARTAS_DUELO=7;
   let raiz=null,estado=null,tema="mezcla",arrastre=null,reloj=null,equipo=null;
-  const D=()=>((window.GYA_IDIOMA==='en'&&window.LINEA_TIEMPO_DATOS_EN)||window.LINEA_TIEMPO_DATOS).temas;
+  const ru=()=>!!window.GyaRuMenuActive?.();
+  const gyaT=(es,en)=>window.GyaGameT?.(es,en)??window.gyaT(es,en);
+  const D=()=>((ru()&&window.LINEA_TIEMPO_DATOS_RU)||(window.GYA_IDIOMA==='en'&&window.LINEA_TIEMPO_DATOS_EN)||window.LINEA_TIEMPO_DATOS).temas;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const leerNum=k=>{try{return Number(localStorage.getItem(k))||0;}catch(e){return 0;}};
@@ -22,7 +24,7 @@
   function elegir(lista,n){const usados=new Set(),r=[];for(const h of mezclar(lista)){if(usados.has(h.anio))continue;usados.add(h.anio);r.push(h);if(r.length===n)break;}return r;}
   const tiempo=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
-  function como(){PantallaFija.bienvenida(raiz.closest("#extContenido")||document.body,{logo:"assets/linea-tiempo/logo.webp",alt:"Línea del tiempo",dibujo:"assets/linea-tiempo/como.webp",sinFija:true,items:[
+  function como(){if(ru()){mostrarToast("🃏","Расставь события от самого раннего к самому позднему. Нажми «Готово», чтобы проверить ответы.");return;}PantallaFija.bienvenida(raiz.closest("#extContenido")||document.body,{logo:"assets/linea-tiempo/logo.webp",alt:"Línea del tiempo",dibujo:"assets/linea-tiempo/como.webp",sinFija:true,items:[
     ["🃏","La línea está vacía: cada «¿va acá?» es un lugar, de <b>más antiguo</b> (arriba) a <b>más nuevo</b> (abajo)."],
     ["👆","<b>Arrastrá</b> cada acontecimiento de la pila a su lugar. Podés moverlos y cambiarlos."],
     ["✅","Cuando están todos, tocá <b>¡Listo!</b>: 100 puntos por acierto y bonus por rapidez."],
@@ -31,7 +33,7 @@
   function abrir(contenedor){
     salir();
     raiz=document.createElement("section");raiz.className="lt";contenedor.appendChild(raiz);
-    elegirTema();como();
+    elegirTema();if(!ru())como();
   }
   function salir(){
     terminarArrastre();clearInterval(reloj);reloj=null;document.querySelectorAll(".pf-bienv,.lt-compartir-capa").forEach(x=>x.remove());
@@ -48,6 +50,7 @@
     raiz.querySelector(".lt-ayuda").onclick=como;
     raiz.querySelector(".lt-duelo-btn").onclick=iniciarDuelo;
     raiz.querySelector(".lt-equipo-btn").onclick=iniciarEquipo;
+    if(ru()){raiz.querySelector(".lt-equipo-btn").hidden=true;raiz.querySelector(".lt-duelo-btn").hidden=true;}
     raiz.querySelectorAll("[data-tema]").forEach(b=>b.onclick=()=>{tema=b.dataset.tema;empezar();});
   }
 
@@ -220,6 +223,7 @@
 
   /* --- Duelo 1 vs 1: el anfitrión elige las cartas y las manda; los dos arman la misma línea. --- */
   function iniciarDuelo(){
+    if(ru()){mostrarToast("ℹ️","Русская версия пока доступна в одиночном режиме.");return;}
     if(typeof Duelo==="undefined")return;
     Duelo.mostrarLobby("Línea del tiempo","linea",{detalle:"Los dos arman <b>la misma línea</b>, cada uno en su celular. Gana el que <b>acierta más acontecimientos y más rápido</b>.",onListo:soyHost=>{
       if(!raiz)return;
@@ -314,6 +318,7 @@
   }
   function salirEquipo(){if(equipo)clearInterval(equipo.sync);equipo=null;estado=null;try{Duelo.salir();}catch(e){}if(raiz)elegirTema();}
   function iniciarEquipo(){
+    if(ru()){mostrarToast("ℹ️","Русская версия пока доступна в одиночном режиме.");return;}
     if(typeof Duelo==="undefined")return;
     Duelo.mostrarLobby("Línea del tiempo","linea-colab",{titulo:"Jugar en equipo",sub:"Una línea · Entre los dos",frase:"te invita a armar juntos",
       detalle:"Arman <b>la misma línea entre los dos</b>, cada uno en su celular. Lo que mueve uno <b>se ve al instante en el otro</b>. ¡Pónganse de acuerdo!",
