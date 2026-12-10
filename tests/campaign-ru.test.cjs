@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const source=fs.readFileSync('international-campaign.js','utf8'),ru=fs.readFileSync('i18n-ru-egg.js','utf8');
 for(const name of ['international-campaign.js','i18n-ru-egg.js','egg-premium.js'])new vm.Script(fs.readFileSync(name,'utf8'),{filename:name});
 function env(url,storage=new Map()){
- const location=new URL(url);let assigned=null;location.assign=u=>{assigned=u;};
+ const location=new URL(url);let assigned=null;location.assign=u=>{assigned=u;};location.replace=u=>{assigned=u;};
  const doc={documentElement:{dataset:{},lang:'es'},readyState:'loading',addEventListener(){},getElementById(){return null;}};
  const context={URL,URLSearchParams,location,document:doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},crypto:{randomUUID:()=> 'test-visitor-001'},setTimeout,console};
  context.window=context;context.globalThis=context;
@@ -12,6 +12,14 @@ function env(url,storage=new Map()){
  for(const suffix of ['','?lang=en&game=egg&ref=usa','?lang=ru&game=unknown&ref=russia','?lang=ru&game=egg&ref=invalid%20ref']){
   const e=env('https://example.test/'+suffix);vm.runInContext(source,e.context);vm.runInContext(ru,e.context);assert.equal(e.context.GyaCampaign,undefined);assert.equal(e.context.GyaRuTranslate,undefined);
  }
+ const russian=env('https://example.test/');
+ russian.context.AbortController=AbortController;russian.context.clearTimeout=clearTimeout;russian.context.fetch=async()=>({ok:true,json:async()=>({country:'RU'})});
+ vm.runInContext(source,russian.context);assert.equal(await russian.context.GyaCampaignGeo(),true);assert.ok(russian.assigned.includes('ref=organic_ru'));
+ const us=env('https://example.test/');us.context.AbortController=AbortController;us.context.clearTimeout=clearTimeout;us.context.fetch=async()=>({ok:true,json:async()=>({country:'US'})});
+ vm.runInContext(source,us.context);assert.equal(await us.context.GyaCampaignGeo(),false);assert.equal(us.assigned,null);
+ const offline=env('https://example.test/');offline.context.AbortController=AbortController;offline.context.clearTimeout=clearTimeout;offline.context.fetch=async()=>{throw Error('offline')};
+ vm.runInContext(source,offline.context);assert.equal(await offline.context.GyaCampaignGeo(),false);
+ const english=env('https://example.test/',new Map([['gya_idioma','en']]));english.context.fetch=()=>{throw Error('must not perform geo lookup')};vm.runInContext(source,english.context);assert.equal(english.context.GyaCampaignGeo,undefined);
  const e=env('https://example.test/?lang=ru&game=egg&ref=russia');const events=[];
  e.context.obtenerSupa=()=>({from:()=>({upsert:async rows=>{events.push(...rows);return{error:null};}})});
  vm.runInContext(source,e.context);vm.runInContext(ru,e.context);assert.equal(e.doc.documentElement.lang,'ru');
