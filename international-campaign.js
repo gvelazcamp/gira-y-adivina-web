@@ -2,6 +2,33 @@
 (function(){
 "use strict";
 const q=new URLSearchParams(location.search);
+// Automatic country detection is limited to first-time visitors on the plain homepage.
+// A failed or slow lookup never blocks or changes the ordinary ES/EN flow.
+if(!location.search&&(/^\/$|\/index\.html$/i.test(location.pathname))&&!/Android TV|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(typeof navigator==="undefined"?"":navigator.userAgent||"")){
+ let fresh=false;try{fresh=!localStorage.getItem("gya_nombre")&&!localStorage.getItem("gya_idioma");}catch(_){}
+ if(fresh&&typeof fetch==="function"){
+  const detect=async()=>{
+   try{
+    const c=new AbortController(),timeout=setTimeout(()=>c.abort(),1000);
+    try{
+     const response=await fetch("https://api.country.is/",{credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal,cache:"no-store"});
+     if(!response.ok)return false;
+     const data=await response.json();
+     return data.country==="RU";
+    }finally{clearTimeout(timeout);}
+   }catch(_){return false;}
+  };
+  const decision=detect();
+  let consumed=false;
+  window.GyaCampaignGeo=async()=>{
+   if(consumed)return false;consumed=true;
+   if(!(await decision))return false;
+   try{if(localStorage.getItem("gya_nombre")||localStorage.getItem("gya_idioma"))return false;}catch(_){return false;}
+   const url=new URL(location.href);url.searchParams.set("lang","ru");url.searchParams.set("game","egg");url.searchParams.set("ref","organic_ru");
+   location.replace(url.href);return true;
+  };
+ }
+}
 const campaigns={ru:{egg:{path:"agarrame-un-huevo.html",title:"Лови яйцо!"}}};
 const lang=q.get("lang"),game=q.get("game"),ref=q.get("ref");
 const config=campaigns[lang]?.[game];
