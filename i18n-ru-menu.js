@@ -379,7 +379,64 @@ Marcar todas como leídas|Отметить всё как прочитанное
 Objetivo diario|Ежедневная цель
 Gratis|Бесплатно
 Sin anuncios|Без рекламы
-Monedas, vidas y personalización|Монеты, жизни и оформление`;
+Monedas, vidas y personalización|Монеты, жизни и оформление
+Sin conexión.|Нет соединения.
+No se pudo completar.|Не удалось выполнить.
+¿Bloquear a este jugador?|Заблокировать этого игрока?
+Borrar publicación|Удалить публикацию
+¿Borrar tu publicación?|Удалить твою публикацию?
+Invitar a jugar|Пригласить играть
+Jugador desconectado|Игрок не в сети
+¿Denunciar este mensaje? Se ocultará para vos.|Пожаловаться на сообщение? Оно будет скрыто для тебя.
+Denuncia registrada para revisión.|Жалоба отправлена на проверку.
+Eliminar|Удалить
+¿Eliminar este mensaje para todos?|Удалить сообщение для всех?
+Mensaje eliminado.|Сообщение удалено.
+No tenés jugadores bloqueados.|Нет заблокированных игроков.
+No se pudo actualizar.|Не удалось обновить.
+Conectando…|Подключение…
+No se pudo comprobar el consentimiento. Podés reintentar.|Не удалось проверить согласие. Попробуй ещё раз.
+Completá tu apodo en el juego.|Укажи свой ник в игре.
+¿Salir de Comunidad y dejar de aparecer?|Выйти из сообщества и скрыть профиль?
+Cargando publicaciones…|Загрузка публикаций…
+El máximo es de 10.000 caracteres. Tu texto no se perdió.|Максимум 10 000 символов. Твой текст сохранён.
+Bronce|Бронза
+Plata|Серебро
+Oro|Золото
+Leyenda|Легенда
+● Disponible|● Доступен
+● No disponible|● Недоступен
+Bot inicial|Начальный бот
+Bot intermedio|Бот среднего уровня
+Bot avanzado|Продвинутый бот
+Bot|Бот
+Duelo de preguntas|Дуэль вопросов
+Silabario|Слоги
+Sopa Fugaz|Поиск слов
+Rueda de Letras|Колесо букв
+Memoria en Giro|Игра на память
+Frases en Giro|Фразы
+Línea del tiempo|Хронология
+100 Rioplatenses|100 респондентов
+Pee vs Poop|Pee vs Poop
+Cierre: 00:00 del|Закрытие: 00:00
+(Uruguay)|(Уругвай)
+1.º puesto|1-е место
+2.º puesto|2-е место
+3.º puesto|3-е место
+4.º al 10.º|4–10-е места
+De lunes a domingo. Participan resultados competitivos confirmados entre jugadores con perfil visible, al menos una victoria y puntos positivos. Desempate: victorias, menos derrotas y primera victoria. Los desafíos automáticos no cuentan. El ranking general no se reinicia.|С понедельника по воскресенье. Учитываются подтверждённые соревновательные результаты игроков с видимым профилем, хотя бы одной победой и положительными очками. При равенстве учитываются победы, меньшее число поражений и первая победа. Автоматические вызовы не учитываются. Общий рейтинг не обнуляется.
+Amigos|Друзья
+Tu cuenta|Твой аккаунт
+Cerrar sesión|Выйти из аккаунта
+Iniciar sesión|Войти
+Continuar con Google|Продолжить через Google
+Sincronizar|Синхронизировать
+Cuenta|Аккаунт
+No hay novedades|Нет новостей
+Vidas infinitas|Безлимитные жизни
+Sin publicidad (para siempre)|Без рекламы (навсегда)
+Monedas, marcos y más|Монеты, жизни и оформление`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(v){
@@ -397,7 +454,8 @@ function tr(v){
   return r===undefined?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
 }
 window.GyaRuMenu=tr;
-const skip="script,style,canvas,#perfilNombreTxt,[contenteditable],#cmChatList .cm-message,#cmWallList .cm-wall-post > p,#cmWallList .cm-wall-post > b,#cmPlayerList b,.lg-standing b,.lg-history-text > b";
+window.GyaPlatformT=(es,en)=>on()?tr(es):window.gyaT(es,en);
+const skip="script,style,canvas,#perfilNombreTxt,[contenteditable],#cmChatList .cm-message,#cmWallList .cm-wall-post > p,#cmWallList .cm-wall-post > b,#cmPlayerList b,#cmBlockedList b,.lg-standing b,.lg-history-text > b,#newsList";
 function walk(n){
   if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip+",input,textarea")){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
   if(n.nodeType!==1||n.closest?.(skip))return;
