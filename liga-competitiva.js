@@ -33,6 +33,7 @@ setTimeout(()=>refresh(true),1000);setInterval(()=>{if(!document.hidden)refresh(
 (function(){
 "use strict";
 const admin="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
+const gyaT=(es,en)=>window.GyaPlatformT?.(es,en)??window.gyaT(es,en);
 const btn=document.getElementById("bMenuEventosPrueba");
 if(!btn||typeof obtenerSupa!=="function")return;
 const title=btn.querySelector(".mc-tit"),sub=btn.querySelector(".mc-sub"),original=btn.onclick;
