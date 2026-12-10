@@ -1,9 +1,9 @@
 name: Android farm billing tests
 on:
   push:
-    branches: ['chatgpt/android-egg-billing','chatgpt/egg-pilot-safe-1129']
+    branches: ['chatgpt/android-egg-billing','chatgpt/egg-pilot-safe-1129','chatgpt/egg-purchase-celebration']
   pull_request:
-    paths: ['egg-premium.js','agarrame-un-huevo.html','supabase/functions/gya-egg-google-play/**','tests/egg-google-play.cjs']
+    paths: ['egg-premium.js','agarrame-un-huevo.html','supabase/functions/gya-egg-google-play/**','tests/egg-google-play.cjs','egg-purchase-celebration.js','tests/egg-purchase-celebration.cjs']
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/egg-google-play.cjs
+      - run: node --test tests/egg-google-play.cjs tests/egg-purchase-celebration.cjs
       - name: Validate actual game HTML and startup scripts
         run: |
           node --check sw.js
