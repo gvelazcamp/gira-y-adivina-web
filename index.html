@@ -170,7 +170,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="i18n.js?v=34"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=2"></script>
-<script src="i18n-ru-menu.js?v=3"></script>
+<script src="i18n-ru-menu.js?v=4"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1657,7 +1657,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <button class="menu-card mc-rosa" id="bTV"><span class="mc-ico"><img src="assets/social/tv-familia-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Sala TV / Familia</span><span class="mc-sub">Jugá todos juntos</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-rosa" id="bSocialGrande"><span class="mc-ico"><img src="assets/social/social-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Social</span><span class="mc-sub">Compartí y conectá con amigos</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-azul" id="bJugarOnline"><span class="mc-ico"><img src="assets/social/amigos-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Jugar con amigos</span><span class="mc-sub">Crear sala o entrar con código</span></span><span class="mc-flecha">›</span></button>
-    <button class="menu-card mc-verde" id="bTienda"><span class="mc-ico"><img src="assets/social/tienda-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Tienda</span><span class="mc-sub">Monedas, marcos y más</span></span><span class="mc-flecha">›</span></button>
+    <button class="menu-card mc-verde" id="bTienda"><span class="mc-ico"><img src="assets/social/tienda-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Tienda</span><span class="mc-sub" id="tiendaSubInicio">Monedas, marcos y más</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-naranja" id="bTorneos"><span class="mc-ico">🏆</span><span class="mc-txt"><span class="mc-tit">Torneos</span><span class="mc-sub">Competí contra otros jugadores</span></span><span class="mc-flecha">›</span><span id="bTorneosBadge" class="rw-badge torneo-badge"></span></button>
     <button class="menu-card mc-celeste" id="bMenuEventosPrueba"><span class="mc-ico"><img src="assets/eventos/icono-evento.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Liga competitiva online</span><span class="mc-sub">Competí y ascendé</span></span><span class="mc-flecha">›</span></button>
   </div>
@@ -1711,10 +1711,11 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <div class="caja" style="max-width:420px;padding:16px">
     <!-- Sin deslizar (08/11/2026, Gonzalo): la imagen se achica para que entren el texto y los dos botones. -->
     <!-- Imagen nueva (09/11/2026); tocar el logo de Instagram abre @girayadivina. -->
-    <div style="position:relative;width:fit-content;max-width:100%;margin:0 auto 12px">
+    <div id="socialPromoRegional" style="position:relative;width:fit-content;max-width:100%;margin:0 auto 12px">
     <img src="assets/social/promo-redes-v2.webp" alt="Girá y Adiviná Rioplatense en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 410px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" loading="lazy">
       <a id="socialIg" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener" aria-label="Instagram de Girá y Adiviná" style="position:absolute;left:41%;top:79%;width:17.5%;height:10%;border-radius:22%"></a>
     </div>
+    <div id="socialRuIntro" style="display:none;text-align:center;margin:0 auto 12px"><img src="assets/logo-inicio.webp" alt="Girá y Adiviná" style="width:min(65%,180px);max-height:100px;object-fit:contain"><h2>Сообщество Girá y Adiviná</h2><p class="sub">Найди друзей и играй вместе!</p></div>
     <p class="sub" id="socialCiudadInfo" style="margin:0 0 8px"></p>
     <button class="btn-grande" id="socialAmigos" style="margin-bottom:10px">Seguir ›</button>
     <button class="btn-grande" id="socialContinuar" style="display:none;margin-bottom:10px">Ver el avance de los jugadores</button><p id="socialAdminEstado" role="status" style="display:none;margin:0 0 8px;font-size:.85rem"></p>
@@ -2056,6 +2057,25 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <button class="no" id="rwCerrar" style="width:100%;border-radius:14px;padding:13px;font-weight:700;margin-top:10px">Cerrar</button>
 </div></div>
 
+<style>
+/* Russian shop: keep universal benefits and profile cosmetics, without changing ownership or prices. */
+html[lang="ru"] #capaTienda .tn-pase,
+html[lang="ru"] #capaTienda [data-ru-regional],
+html[lang="ru"] #capaTienda .tn-pack-img,
+html[lang="ru"] #capaTienda #tituloTableros,
+html[lang="ru"] #capaTienda #tableroGrid,
+html[lang="ru"] #capaTienda #tituloCuadrosTablero,
+html[lang="ru"] #capaTienda #cuadroTableroGrid,
+html[lang="ru"] #capaTienda #tituloRuedas,
+html[lang="ru"] #capaTienda #ruedaGrid,
+html[lang="ru"] #capaTienda #tituloSobres,
+html[lang="ru"] #capaTienda #sobresGrid,
+html[lang="ru"] #capaTienda #tituloPunteros,
+html[lang="ru"] #capaTienda #punteroTiendaGrid,
+html[lang="ru"] #capaMas #bRoscoPalabras{display:none!important}
+html[lang="ru"] #capaSocial #socialPromoRegional{display:none!important}
+html[lang="ru"] #capaSocial #socialRuIntro{display:block!important}
+</style>
 <div class="capa" id="capaTienda"><div class="caja tn-caja">
   <h2>🛍️ Tienda</h2>
   <p class="tn-monedas">🪙 <span id="tnMonedas">500</span></p>
@@ -2114,7 +2134,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <button class="tn-comprar-real" data-producto="pase_extensiones_anual">$14.99</button>
   </div>
   </div>
-  <h3 class="tn-subtitulo" data-fijo="1">🎁 Packs</h3>
+  <h3 class="tn-subtitulo" data-fijo="1" data-ru-regional>🎁 Packs</h3>
   <div class="tn-item tn-pack-img" style="background-image:url('assets/mini/shop/pack-explorador.webp')">
   <button class="tn-comprar" data-tipo="pack_explorador" data-precio="2200" data-real-agregado="1" data-nombre="el Pack Explorador">❤️ Vidas llenas</button>
   </div>
@@ -2129,8 +2149,8 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <button class="tn-comprar" data-tipo="pack_ovni" data-precio="13000" data-real-agregado="1" data-nombre="el Pack OVNI">🪙 13000</button>
   <span class="tn-pack-precio-fijo" id="tnPrecioFijoOvni">🪙 13000</span>
   </div>
-  <h3 class="tn-subtitulo" data-fijo="1">🎟️ Tickets de torneo</h3>
-  <div class="tn-grid">
+  <h3 class="tn-subtitulo" data-fijo="1" data-ru-regional>🎟️ Tickets de torneo</h3>
+  <div class="tn-grid" data-ru-regional>
   <div class="tn-item tn-card">
   <div class="tn-card-img" style="background-image:url('assets/eventos/ticket-icono.webp')"></div>
   <div class="tn-card-info"><b>1 ticket de torneo</b><span>Se gana jugando los Eventos</span></div>
@@ -2142,9 +2162,9 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <button class="tn-comprar" data-tipo="ticket_5" data-precio="4500" data-nombre="5 tickets de torneo">🪙 4500</button>
   </div>
   </div>
-  <h3 class="tn-subtitulo" data-fijo="1">🛡️ Escudos de la ruleta</h3>
-  <p class="tn-desc-seccion" style="margin:-4px 0 10px;font-size:.78rem;color:#B49FCE">Solo sirven en Eventos y en ¡Jugar ahora!. Si tenés uno guardado, cuando caigas en Quiebra o Pierde turno vas a poder usarlo para salvarte. Si no tenés, podés salvarte en el momento pagando monedas.</p>
-  <div class="tn-grid">
+  <h3 class="tn-subtitulo" data-fijo="1" data-ru-regional>🛡️ Escudos de la ruleta</h3>
+  <p class="tn-desc-seccion" data-ru-regional style="margin:-4px 0 10px;font-size:.78rem;color:#B49FCE">Solo sirven en Eventos y en ¡Jugar ahora!. Si tenés uno guardado, cuando caigas en Quiebra o Pierde turno vas a poder usarlo para salvarte. Si no tenés, podés salvarte en el momento pagando monedas.</p>
+  <div class="tn-grid" data-ru-regional>
   <div class="tn-item tn-card">
   <div class="tn-card-img">🛡️</div>
   <div class="tn-card-info"><b>Escudo Pierde Turno</b><span>Te salva de perder el turno</span></div>
@@ -6528,8 +6548,9 @@ function equiparAvatarPremium(id){
 }
 function tnRenderAvataresPremium(contId,soloBasicos){
   const cont=$(contId||"avatarPremiumGrid");if(!cont)return;cont.innerHTML="";
-  const lista=soloBasicos?tiendaFiltrar("avatar",AVATARES_PREMIUM.filter(a=>a.basico)).slice(0,4):
-    tiendaFiltrar("avatar",AVATARES_PREMIUM);
+  const catalogo=window.GyaRuMenuActive?.()?AVATARES_PREMIUM.filter(a=>!["avatar-35","avatar-38","avatar-40"].includes(a.id)):AVATARES_PREMIUM;
+  const lista=soloBasicos?tiendaFiltrar("avatar",catalogo.filter(a=>a.basico)).slice(0,4):
+    tiendaFiltrar("avatar",catalogo);
   lista.forEach(a=>{
     const poseido=avataresComprados.has(a.id);
     const equipado=perfil.avatar===a.id;
@@ -7078,6 +7099,7 @@ function colEncontrados(cual){
   return c.items.filter(it=>tenidos.has(it.id)).length;
 }
 function mostrarToast(icono,texto,titulo="Aviso"){
+  if(window.GyaRuMenuActive?.()){texto=window.GyaRuMenu?.(texto)??texto;titulo=window.GyaRuMenu?.(titulo)??titulo;}
   $("logroToastIcono").textContent=icono;
   $("logroToastTitulo").textContent=titulo;
   $("logroToastNombre").textContent=texto;
