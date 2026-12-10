@@ -66,8 +66,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="10/12/2026 · Campaña rusa (sw v1139)">
-<meta name="gya-web-change" content="Acceso ruso a Agarrame un huevo, registro internacional y estadísticas de campaña.">
+<meta name="gya-web-release" content="10/12/2026 · Registro: logo y Google (sw v1140)">
+<meta name="gya-web-change" content="Logo de Girá y Adiviná en el registro y explicación de sincronización con Google. Incluye campaña rusa.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -311,7 +311,7 @@ html{background:#160B24}
 </style>
 <style>/* Vitrina del registro (07/12/2026) */
 #pantPerfil .pv-vitrina{text-align:center;margin:6px auto 4px;max-width:420px}
-#pantPerfil .pv-logo{display:none}
+#pantPerfil .pv-logo{width:min(190px,46%);max-height:120px;object-fit:contain;height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 5px 12px #0008)}
 @media(max-width:600px){#pantPerfil .pv-logo{width: min(24vw,100px);height:auto;display:block;margin:0 auto 3px;filter:drop-shadow(0 5px 12px #0008)}}
 #pantPerfil .pv-lema{margin:12px 8px 16px;font-size:1rem;line-height:1.5;color:#f1e8ff}
 #pantPerfil .pv-lema b{color:#FFC928}
@@ -920,6 +920,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 #perfilMapaPiloto .mapa-piloto{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;border:2px solid #ffffff33;background:#2a1a3c;color:#f6efe2;font-weight:900;cursor:pointer}
 #perfilMapaPiloto svg{height:70%;width:80%;max-height:180px}
 .perfil-pais-ayuda{display:block;color:#B49FCE;font-size:.78rem;line-height:1.25;margin:8px 6px 0}
+.perfil-google-info{font-size:.82rem;line-height:1.35;color:#eee4fc;text-align:center;margin:8px 6px 3px;font-weight:600}.perfil-google-info span{display:none}html:not([lang="en"]):not([lang="ru"]) .perfil-google-info span[lang="es"],html[lang="en"] .perfil-google-info span[lang="en"],html[lang="ru"] .perfil-google-info span[lang="ru"]{display:inline}.perfil-google-sync:has(#bTraerPartida[style*="display: none"]){display:none}
 .perfil-traer{display:block;width:100%;margin-top:14px;background:#2A1A3C;border:1px dashed #F5B30199;color:#F6EFE2;border-radius:14px;padding:12px;font:600 .9rem system-ui;line-height:1.35;cursor:pointer}.perfil-traer b{color:#F5B301}
 
 /* Alta de jugador en PC: Google visible junto al nombre, sin bajar la página. */
@@ -1897,7 +1898,10 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <div id="perfilIdiomas" style="display:flex;justify-content:center;gap:10px;margin:0 0 8px"><button type="button" class="perfil-pais-btn" data-perfil-idioma="es" aria-label="Español">🇪🇸</button><button type="button" class="perfil-pais-btn" data-perfil-idioma="en" aria-label="English">🇺🇸</button></div>
   <div id="perfilPasoNombre">
     <div class="campo perfil-nombre-campo"><span>Nombre</span><input id="perfilNombre" placeholder="escribí tu nombre" maxlength="12" autocomplete="off"><button id="perfilNombreOk" type="button" aria-label="Confirmar nombre" disabled>✓</button></div>
-    <button type="button" id="bTraerPartida" class="perfil-traer">🔄 ¿Ya jugás en otro celular, en la app o en la compu? <b>Traé tu partida</b></button>
+    <div id="perfilGoogleSync" class="perfil-google-sync">
+      <p class="perfil-google-info"><span lang="es">¿Querés continuar tu partida o mantenerla sincronizada entre dispositivos?</span><span lang="en">Want to continue your game or keep it synced across devices?</span><span lang="ru">Хочешь продолжить игру или синхронизировать прогресс между устройствами?</span></p>
+      <button type="button" id="bTraerPartida" class="perfil-traer">Continuar con Google</button>
+    </div>
     <div class="perfil-pais" id="perfilPaisWrap">
       <span class="perfil-pais-titulo">País de origen</span>
       <div class="perfil-pais-botones">
