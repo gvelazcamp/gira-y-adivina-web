@@ -12,7 +12,7 @@ try{
       history.replaceState(history.state,"",eggEntry.href);
     }
   }
-  if(eggEntry.searchParams.get("lang")==="ru")sessionStorage.setItem("gya_egg_ru_entry",eggEntry.search);
+  if(eggEntry.searchParams.get("lang")==="ru"){const campaign=new URLSearchParams();for(const key of ["lang","game","ref","utm_source","utm_medium","utm_campaign"])if(eggEntry.searchParams.has(key))campaign.set(key,eggEntry.searchParams.get(key));sessionStorage.setItem("gya_egg_ru_entry",campaign.toString());}
   else if(eggEntry.searchParams.has("lang"))sessionStorage.removeItem("gya_egg_ru_entry");
 }catch(_){}
 if(eggEntry.searchParams.get("lang")==="ru"){
@@ -360,7 +360,7 @@ if(new URLSearchParams(location.search).get("lang")==="ru"){
 <script src="egg-missions.js?v=2"></script>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const eggT=s=>s==='Cosechadora de orugas'&&window.GYA_IDIOMA==='en'?'Tracked harvester':(window.gyaTraducir?.(s)??s);document.title=eggT("¡Agarrame un huevo!")+" — 1.32";
+const eggT=s=>s==='Cosechadora de orugas'&&window.GYA_IDIOMA==='en'?'Tracked harvester':(window.gyaTraducir?.(s)??s);document.title=eggT("¡Agarrame un huevo!")+(document.documentElement.lang==="ru"?" — 1.32":" — 1.30");
 const $=id=>document.getElementById(id), scene=new T.Scene();scene.background=new T.Color(0x91d7f5);scene.fog=new T.Fog(0x91d7f5,55,150);
 let finale=null;
 const camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.05,180), renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));document.body.prepend(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
