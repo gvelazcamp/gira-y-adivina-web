@@ -10,7 +10,7 @@ window.createEggPlayIdentity=function(storage,random,device){
   const credential=read(),uid=session?.user?.id;
   if(!credential||!uid||saveOwner&&saveOwner!==id()&&saveOwner!==uid)return false;
   const res=await fetch('https://qfeubudlnoogwzozywph.supabase.co/functions/v1/gya-egg-google-play',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({accion:'link_guest',guest_key:credential})});
-  const result=await res.json();if(!res.ok||!result.ok)throw Error('link_guest');
+  const result=await res.json();if(!res.ok||!result.ok)throw Error('link_guest');if(!result.known)return false;
   if(!save(uid))throw Error('link_save');
   storage.removeItem(keyName);return true;
  }

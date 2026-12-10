@@ -69,7 +69,7 @@ Deno.serve(async req=>{
    const rows=await db('gya_egg_purchases?provider=eq.google_play&user_id=is.null&guest_key_hash=eq.'+guest,'PATCH',{user_id:owner.uid,guest_key_hash:null,linked_guest_hash:guest},'return=representation');
    const linked=await db('gya_egg_purchases?linked_guest_hash=eq.'+guest+'&select=user_id');
    if(linked.some(r=>r.user_id!==owner.uid))return out({error:'already_linked'},409);
-   return out({ok:true,linked:rows.length});
+   return out({ok:true,linked:rows.length,known:linked.length>0});
   }
   if(b.accion==='salud'){
    // Explicit safety switch; no checkout is enabled before end-to-end testing.

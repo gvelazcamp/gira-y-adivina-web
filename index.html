@@ -5425,6 +5425,7 @@ function miAvanceMapa(){return avanceMapaDeFila({estado_juego:capturarEstadoJueg
    (gya_* y larueda_*) en Supabase (columna estado_juego), aparte de los campos
    resumen ya existentes, para poder restaurar un perfil exacto en otro dispositivo. */
 const ESTADO_JUEGO_EXCLUIR=new Set([
+  "gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending",
   "gya_ciudad", // ciudad real heredada: Social ahora muestra solo destinos del juego
   "gya_backup_antes_restaurar_gonzalo",
   "gya_admin_tienda_removidos_pendientes",
@@ -13063,7 +13064,8 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 })();
 </script>
 <script src="extensiones.js?v=granja1134"></script>
-<script src="cuenta.js?v=13"></script>
+<script src="egg-play-identity.js?v=2"></script>
+<script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=cm1109"></script>
 <script src="rosa.js?v=25"></script>
