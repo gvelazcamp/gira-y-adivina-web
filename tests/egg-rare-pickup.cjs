@@ -16,3 +16,14 @@ test('wild golden egg waits 5–10 minutes after collection, never stacks and pr
  assert.doesNotMatch(extract('function randomEggType(','function egg('),/return 'gold'/);assert.match(html,/if\(variant==='gold'\)return 240\+rand\(\)\*60/);
  assert.match(html,/if\(s.spawn&&s.spawn.zone!==state.zone&&cardRewardModel\)cardRemoveModel\(\)/);
 });
+
+test('golden hen colors every mesh and restores the normal palette when carried variant changes',()=>{
+ const white={},orange={},comb={},black={},wood={},gold={},henGoldDetail={},henGoldEye={};
+ const meshes=[white,white,orange,black,comb,wood].map(material=>({isMesh:true,material,userData:{}}));
+ const group={userData:{},traverse(fn){meshes.forEach(fn)}};
+ const world={white,black,gold,henGoldDetail,henGoldEye};vm.createContext(world);vm.runInContext(extract('function setHenPalette(','function hen('),world);
+ world.setHenPalette(group,'gold');assert.deepEqual(meshes.map(m=>m.material),[gold,gold,henGoldDetail,henGoldEye,henGoldDetail,henGoldDetail]);
+ world.setHenPalette(group,'gold');world.setHenPalette(group,'normal');assert.deepEqual(meshes.map(m=>m.material),[white,white,orange,black,comb,wood]);
+ world.setHenPalette(group,'gold');assert.deepEqual(meshes.map(m=>m.material),[gold,gold,henGoldDetail,henGoldEye,henGoldDetail,henGoldDetail]);
+ assert.match(html,/setHenPalette\(o,variant\)/);assert.match(html,/if\(heldHen\.visible\)setHenPalette\(heldHen,carriedHenVariant\)/);
+});
