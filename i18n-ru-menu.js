@@ -143,8 +143,6 @@ function select(id){
   if(id==="ru"){url.searchParams.set("lang","ru");}
   else if(url.searchParams.get("lang")==="ru"){url.searchParams.delete("lang");if(url.searchParams.get("game")==="egg"){url.searchParams.delete("game");url.searchParams.delete("ref");}}
   else if(url.searchParams.has("lang"))url.searchParams.set("lang",id);
-  // Preserve a partially typed name when switching the registration language.
-  try{const name=document.getElementById("perfilNombre"),profile=document.getElementById("pantPerfil");if(name&&profile&&profile.style.display!=="none")sessionStorage.setItem("gya_reg_lang_draft",name.value);}catch(e){}
   location.replace(url.href);
 }
 window.GyaRuMenuSelect=select;
