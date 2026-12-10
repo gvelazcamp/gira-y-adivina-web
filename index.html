@@ -1843,6 +1843,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <p class="sub" id="usrPaises" hidden style="margin:-6px 0 10px;font-weight:800"></p>
   <p class="sub usr-embudo" id="usrEmbudo" hidden></p>
   <p class="sub usr-embudo" id="usrPromoInstagram" hidden></p>
+  <p class="sub usr-embudo" id="usrInternationalCampaign" hidden></p>
   <p class="sub usr-embudo" id="usrDelAnuncio" hidden></p>
   <div class="rk-lista" id="usrLista"></div>
   <p class="estado" id="usrEstado" style="margin-top:8px"></p>
@@ -6283,6 +6284,27 @@ async function usrCargarLista(){
 
     }
   }
+  {const e=$("usrInternationalCampaign");if(e){e.hidden=!esGonzalo();if(esGonzalo()){
+    e.textContent="Actualizando campañas internacionales…";
+    try{
+      const campaigns=new Map();
+      for(let offset=0;;offset+=1000){
+        const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","international_campaign").order("apodo",{ascending:true}).range(offset,offset+999);
+        if(r.error)throw r.error;
+        const rows=r.data||[];
+        for(const row of rows){const st=row.estado_juego||{};if(!/^[a-z]{2}$/.test(st.lang||"")||!/^[-a-zA-Z0-9_]{1,32}$/.test(st.ref||"")||st.game!=="egg")continue;
+          const key=st.lang+" · "+st.game+" · "+st.ref;
+          if(!campaigns.has(key))campaigns.set(key,{visit:0,registration:0,entry:0,game:0,play:0});
+          const c=campaigns.get(key);if(Object.hasOwn(c,st.stage))c[st.stage]++;
+        }
+        if(rows.length<1000)break;
+      }
+      e.replaceChildren();const title=document.createElement("b");title.textContent="🌍 Campañas internacionales";e.append(title,document.createElement("br"));
+      if(!campaigns.size)e.append("Todavía no hay datos de campañas.");
+      for(const [k,c] of campaigns){e.append(k+": "+c.visit+" visitas · "+c.registration+" registros · "+c.game+" aperturas del juego · "+c.play+" partidas iniciadas",document.createElement("br"));}
+      const note=document.createElement("small");note.textContent="Conteos por navegador y campaña; incluyen pruebas. No son usuarios únicos globales.";e.append(note);
+    }catch(_){e.textContent="⚠️ No se pudieron consultar las campañas internacionales.";}
+  }}}
   /* Si yo tengo perfil pero no aparezco, me registro de nuevo y recargo
      una vez; si falla, se muestra el motivo para poder arreglarlo. */
   const meVeo=(data||[]).some(f=>misClaves.includes(normApodo(f.apodo)));
