@@ -1,0 +1,24 @@
+name: Diagnose public site revision
+on:
+  push:
+    branches: [diagnostico-publicacion-1140]
+permissions:
+  contents: read
+  pages: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read Pages configuration and live site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/pages --jq '{status,build_type,source,html_url}' || true
+          gh api repos/${{ github.repository }}/pages/builds/latest --jq '{status,commit,error,updated_at}' || true
+          for path in '/?lang=ru&game=egg&ref=russia' '/index.html?gyaCheck=1140' '/sw.js?gyaCheck=1140' '/international-campaign.js?v=2'; do
+            echo "Checking $path"
+            curl -sSL --max-time 15 -D /tmp/h -o /tmp/body "https://girayadivina.com$path" || continue
+            grep -Ei 'HTTP/|server:|age:|cache-control:|x-github-request-id:|cf-cache-status:' /tmp/h || true
+            grep -m 3 -E 'gya-web-release|const CACHE_NAME|International campaigns:|international-campaign.js' /tmp/body | cut -c1-300 || true
+          done
