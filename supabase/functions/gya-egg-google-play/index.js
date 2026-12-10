@@ -91,7 +91,7 @@ Deno.serve(async req=>{
   if(purchase.acknowledgementState===1&&!existing.length)return out({error:'already_acknowledged'},409);
   if(existing[0]?.revoked_at)return out({error:'revoked'},409);
   // Unique(provider, provider_order_id) atomically binds one Google token to one game account.
-  if(!existing.length)await db('gya_egg_purchases?on_conflict=provider,provider_order_id','POST',{provider:'google_play',provider_order_id:order,user_id:uid,sku,benefit:product.benefit},'resolution=ignore-duplicates,return=minimal');
+  if(!existing.length)await db('gya_egg_purchases?on_conflict=provider,provider_order_id','POST',{provider:'google_play',provider_order_id:order,user_id:uid,sku,benefit:product.benefit,verified_at:new Date().toISOString()},'resolution=ignore-duplicates,return=minimal');
   const rows=await db('gya_egg_purchases?provider=eq.google_play&provider_order_id=eq.'+order+'&select=id,user_id,sku,revoked_at');
   if(rows.length!==1||rows[0].user_id!==uid||rows[0].sku!==sku||rows[0].revoked_at)return out({error:'receipt_already_bound'},409);
   // Persist the benefit before acknowledging or consuming. Retrying cannot insert another receipt.
