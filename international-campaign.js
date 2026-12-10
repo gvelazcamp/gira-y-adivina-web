@@ -62,7 +62,7 @@ function start(hasProfile,showRegister){
  document.documentElement.lang=lang;
  showRegister(async()=>{await Promise.race([track("registration"),new Promise(r=>setTimeout(r,1000))]);open();});
  const host=document.getElementById("perfilVitrina");
- if(host){host.hidden=false;host.replaceChildren();const img=document.createElement("img");img.src="logo-agarrame-un-huevo-v2.png";img.alt=config.title;img.style.cssText="width:min(170px,42vw);max-height:24vh;object-fit:contain";const h=document.createElement("h2");h.textContent=config.title;const p=document.createElement("p");p.textContent="Собери миллион яиц! Создай игрока и начни своё приключение.";host.append(img,h,p);}
+ if(host){host.hidden=false;host.replaceChildren();const img=document.createElement("img");img.src="logo-agarrame-un-huevo-ru.png";img.alt=config.title;img.style.cssText="width:min(170px,42vw);max-height:24vh;object-fit:contain";const h=document.createElement("h2");h.textContent=config.title;const p=document.createElement("p");p.textContent="Собери миллион яиц! Создай игрока и начни своё приключение.";host.append(img,h,p);}
  const choices=document.getElementById("perfilIdiomas");if(choices)choices.style.display="none";
  return true;
 }
