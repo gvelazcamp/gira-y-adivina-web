@@ -66,8 +66,8 @@
 </script>
 <script src="gya-ads-live.js?v=9"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="10/12/2026 · Sin popup de Partida Diaria (sw v1127)">
-<meta name="gya-web-change" content="Renovación de caché para retirar el cartel automático de Partida Diaria; la campaña de Agarrame un huevo sigue activa.">
+<meta name="gya-web-release" content="10/12/2026 · Granja restaurada (sw v1128)">
+<meta name="gya-web-change" content="Corrección urgente del inicio de Agarrame un huevo. Actualizá sin borrar partidas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -13062,7 +13062,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=balance1125"></script>
+<script src="extensiones.js?v=granja1128"></script>
 <script src="cuenta.js?v=13"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=cm1109"></script>
@@ -13267,12 +13267,12 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
       const distinta=nueva!==version||(swRed&&swActual&&swRed!==swActual);
       if(distinta){try{localStorage.removeItem("gya_version_cerrada");}catch(_){}}
       pintar((distinta?"Nueva revisión: "+nueva+" · "+detalle:"Última revisión web cargada")+" · "+permiso+(swRed?" · caché "+(swActual||"sin confirmar")+"/"+swRed:""));
-      if(button)button.textContent=distinta?"↻ Aplicar actualización":"↻ Volver a comprobar";
+      if(button)button.textContent=distinta?"↻ Aplicar actualización":"↻ Actualizar ahora";
       if(!distinta&&!forzar)return;
       if(forzar){
         if(!menu()){pintar("Volvé al menú para actualizar sin cortar la partida.");return;}
         try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update();}catch(_){}
-        if(!distinta){pintar("Versión web al día · "+permiso);return;}
+        if(!distinta&&!forzar){pintar("Versión web al día · "+permiso);return;}
         if(!admin()||!menu()){pintar("Volvé al menú para actualizar sin cortar la partida.");return;}
         const u=new URL(location.href);u.searchParams.set("gyaActualizar",Date.now().toString());location.replace(u.href);
       }
@@ -13283,7 +13283,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     const a=admin();
     if(a&&!box)crear();
     let cerrada=false;try{cerrada=localStorage.getItem("gya_version_cerrada")===version;}catch(_){}
-    if(box)box.hidden=!a||!menu()||cerrada;
+    if(box)box.hidden=!a||!menu();
     if(a&&!ultimoPerfil){comprobar();clearInterval(intervalo);intervalo=setInterval(()=>{if(menu()&&!document.hidden)comprobar();},45000);}
     if(!a&&ultimoPerfil)clearInterval(intervalo);
     ultimoPerfil=a;
