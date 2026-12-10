@@ -168,6 +168,8 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
 <script src="i18n.js?v=34"></script>
+<script src="international-campaign.js?v=1"></script>
+<script src="i18n-ru-egg.js?v=1"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3955,6 +3957,7 @@ function avisoPlayWeb(siguiente){
 }
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
 function tutChequearBienvenida(){
+  if(window.GyaCampaign?.start(perfilExiste(),cb=>abrirPerfil(cb,true)))return;
   /* Campaña Rosco Doña Rosa: alta nativa obligatoria para perfiles nuevos, conservando el nivel ganado. */
   try{
     const qRosco=new URLSearchParams(location.search);
@@ -8900,7 +8903,7 @@ async function nombrePerfilDisponible(nombre,soloRanking){
 function guardarPerfil(nombre,avatar,pais,ciudad,origen){
   if(!perfilExiste()){
     if(origen)try{localStorage.setItem("gya_pais_origen",origen);}catch(e){}
-    window.gyaAplicarIdiomaInicial?.(origen||pais);
+    if(!window.GyaCampaign?.active)window.gyaAplicarIdiomaInicial?.(origen||pais);
     window.GyaPromoIG?.alta();
   }
   ciudad=normalizarCiudad(ciudad);
@@ -8951,7 +8954,7 @@ const paisesPilotoRegiones=[
 ["Oceanía","AS AU CC CK CX FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV UM VU WF WS"],
 ["Otros territorios","AQ BV GS HM IO TF"]
 ];
-const paisesPilotoFavoritos="UY AR BR CL CO EC PE US CA".split(" ");
+const paisesPilotoFavoritos=(window.GyaCampaign?.active?"RU UY AR BR CL CO EC PE US CA":"UY AR BR CL CO EC PE US CA").split(" ");
 const paisesPilotoTodos=new Set(paisesPilotoRegiones.flatMap(x=>x[1].split(" ")));
 let idiomaAntesPiloto=null;
 let idiomaManualPiloto=false;
@@ -8962,7 +8965,7 @@ let mapaRegistroElegido=null;
 function registroInternacional(){return previsualizandoPerfil||!perfilExiste();}
 function origenRegistroValido(pais){return registroInternacional()?paisesPilotoTodos.has(pais):paisPerfilValido(pais);}
 function mapaInicialRegistro(pais){return pais==="UY"?"uruguay":pais==="AR"?"argentina":null;}
-function pilotoIdioma(){return window.GYA_IDIOMA==="en"?"en":"es";}
+function pilotoIdioma(){return window.GyaCampaign?.active&&window.GyaCampaign.lang==="ru"?"ru":window.GYA_IDIOMA==="en"?"en":"es";}
 function pilotoNombrePais(c){try{return new Intl.DisplayNames([pilotoIdioma()],{type:"region"}).of(c);}catch(e){return c;}}
 function pilotoBandera(c){return [...c].map(x=>String.fromCodePoint(127397+x.charCodeAt(0))).join("");}
 function pilotoNormalizar(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
@@ -9073,7 +9076,7 @@ $("perfilNombreOk").onclick=async()=>{
   }
   $("perfilNombre").value=n;
   if(previsualizandoPerfil){if(!idiomaManualPiloto){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}}
-  else if(!perfilExiste()&&!localStorage.getItem("gya_idioma")){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}
+  else if(!window.GyaCampaign?.active&&!perfilExiste()&&!localStorage.getItem("gya_idioma")){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}
   renderAvatarGrid();
   perfilMostrarPaso("avatar");actualizarBotonPerfil();
 };
@@ -9086,7 +9089,7 @@ $("perfilContinuar").onclick=async()=>{
   const n=$("perfilNombre").value.trim().slice(0,12);
   if(!n||!avatarElegido||!origenRegistroValido(paisElegido))return;
   const nuevo=!perfilExiste();
-  const mapaInicial=nuevo?(mapaInicialRegistro(paisElegido)||mapaRegistroElegido):perfil.pais;
+  const mapaInicial=nuevo?(mapaInicialRegistro(paisElegido)||mapaRegistroElegido||(window.GyaCampaign?.active?"uruguay":null)):perfil.pais;
   if(nuevo&&!mapaInicial){mostrarMapasPiloto();return;}
   if(nombrePerfilAutomatico(n)){mostrarToast("👤","Elegí un nombre propio, distinto de "+n+".");return;}
   if(avatarElegido===AVATAR_EXCLUSIVO.id&&n.toLowerCase()!==AVATAR_EXCLUSIVO.nombre)return;
