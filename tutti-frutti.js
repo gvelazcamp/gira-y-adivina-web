@@ -165,7 +165,7 @@ const TuttiFrutti=(()=>{
     };
     r.onerror=e=>{if(micRecon!==r||!micActivo)return;
       if(["not-allowed","service-not-allowed","audio-capture","language-not-supported","network"].includes(e.error)){
-        pararMicrofono(true);micAviso="No pude usar el micrófono ("+e.error+"). Revisá el permiso o la conexión y tocá Activar micrófono.";
+        pararMicrofono(true);micAviso=gyaT("No pude usar el micrófono (","I couldn't use the microphone (")+e.error+gyaT("). Revisá el permiso o la conexión y tocá Activar micrófono.","). Check the permission or the connection and tap Turn on microphone.");
         const msg=q("tfMsg");if(msg)msg.textContent=micAviso;
       }else if(e.error==="no-speech"){const msg=q("tfMsg");if(msg)msg.textContent="No te escuché. Acercate al micrófono y repetí la palabra.";}
     };
@@ -505,7 +505,7 @@ const TuttiFrutti=(()=>{
     actualizarChat();
   }
   function difundirSala(){mandar({t:"sala",idioma:on.idioma,jug:on.jug,ganadas:on.ganadas,rg:on.rg||{},re:on.re||{},cats:on.cats,tiempo:on.tiempo,fase:on.fase});}
-  function textoInvitacion(){return "¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: "+linkInvitacion()+" (código "+on.sala+")";}
+  function textoInvitacion(){return gyaT("¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: ","Let's play Tutti Frutti on Spin & Guess! 🍓 Tap to join: ")+linkInvitacion()+gyaT(" (código "," (code ")+on.sala+")";}
   function copiarInvitacion(){
     const t=textoInvitacion(),ok=()=>estado("✅ Invitación copiada. Pegala en el chat.");
     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>{try{window.prompt("Copiá la invitación:",t);}catch(e){}});return;}}catch(e){}
@@ -764,10 +764,10 @@ const TuttiFrutti=(()=>{
     }else if(m.t==="pideanular"&&m.n===on.n){
       /* Como Apelar al revés: el que quiere anular pregunta y los demás deciden. */
       const quien=(on.jug.find(j=>j.pid===m.pid)||{}).nombre||"Alguien",de=(on.jug.find(j=>j.pid===m.a)||{}).nombre||"",pal=(on.resps[m.a]||[])[m.i]||"";
-      anotarChat("🚫 "+quien+" pide anular «"+pal+"» de "+de+" ("+etiq(on.cats[m.i]||"")+")");
+      anotarChat("🚫 "+quien+gyaT(" pide anular «"," asks to cancel «")+pal+gyaT("» de ","» from ")+de+" ("+etiq(on.cats[m.i]||"")+")");
       if(m.pid!==on.pid&&on.fase==="resultado")pedidoAnular(m.pid,m.a,m.i);
     }else if(m.t==="vale"&&m.n===on.n){
-      const quien=(on.jug.find(j=>j.pid===m.pid)||{}).nombre||"Alguien",pal=(on.resps[m.a]||[])[m.i]||"",txt="✅ "+quien+" eligió no anular «"+pal+"».";
+      const quien=(on.jug.find(j=>j.pid===m.pid)||{}).nombre||"Alguien",pal=(on.resps[m.a]||[])[m.i]||"",txt="✅ "+quien+gyaT(" eligió no anular «"," chose not to cancel «")+pal+"».";
       anotarChat(txt);document.querySelector(`.tf-pide-anular[data-k="${m.a}|${m.i}"]`)?.remove();
       if(m.pid!==on.pid&&typeof mostrarToast==="function")mostrarToast("✅",txt);
     }else if(m.t==="salio"&&m.n===on.n){
@@ -1031,7 +1031,7 @@ const TuttiFrutti=(()=>{
       celdas+=`<div class="tf-g-tot" data-tot="${j.pid}" style="${porFilas?pos(k+2,C+2):pos(C+2,k+2)}">0</div>`;});
     const cols=porFilas?`minmax(64px,1.1fr) repeat(${C},minmax(70px,1fr)) minmax(54px,.8fr)`:`40px repeat(${P},minmax(${P>3?56:72}px,1fr))`;
     pantalla(`<div class="mg-panel imp-panel imp-fin tf-res"><h3 id="tfTitulo" class="tf-res-tit"></h3>
-      <p class="imp-ayuda tf-res-ayuda">Letra <b>${on.letra}</b> · <b>10</b> única · <b>5</b> repetida · <b>20</b> si sos el único.<br><b class="tf-amar">⚠️ amarilla</b> = vale 0, tocala para ver por qué · <b class="tf-verde">🙋 Apelar</b> la tuya ${on.bots?"y elegí sus puntos":"para que los demás decidan"} · <b>+/−</b> sumale a la de otro.</p>
+      <p class="imp-ayuda tf-res-ayuda">${gyaT("Letra","Letter")} <b>${on.letra}</b> · <b>10</b> ${gyaT("única","unique")} · <b>5</b> ${gyaT("repetida","repeated")} · <b>20</b> ${gyaT("si sos el único","if you're the only one")}.<br><b class="tf-amar">⚠️ ${gyaT("amarilla","yellow")}</b> = ${gyaT("vale 0, tocala para ver por qué","worth 0, tap it to see why")} · <b class="tf-verde">🙋 ${gyaT("Apelar","Appeal")}</b> ${gyaT("la tuya","yours")} ${on.bots?gyaT("y elegí sus puntos","and choose its points"):gyaT("para que los demás decidan","so the others can decide")} · <b>+/−</b> ${gyaT("sumale a la de otro","add to someone else's")}.</p>
       <div class="tf-grilla-caja"><div class="tf-grilla${porFilas?"":" tf-vuelta"}${P>3?" tf-muchos":""}" id="tfGrilla" lang="es" style="--tf-categories:${C};--tf-players:${P};grid-template-columns:${cols}">${celdas}</div></div>
       <p class="tf-res-frase" id="tfFrase"></p>
       <button type="button" class="tf-anular-btn" id="tfAnular">🚫 Anular una respuesta</button>
@@ -1193,7 +1193,7 @@ const TuttiFrutti=(()=>{
     raiz.querySelectorAll("[data-tot]").forEach(el=>el.classList.toggle("tf-lider",maxR>0&&sumR(el.dataset.tot)===maxR));
     const orden=on.jug.map(j=>[j,sumR(j.pid),(on.ganadas[j.pid]||0)+sumR(j.pid)]).sort((a,b)=>b[2]-a[2]);
     const t=raiz.querySelector("#tfTitulo");
-    if(t)t.textContent="RESULTADOS · "+((on.rj||1)>=(on.tot||RONDAS)?"ÚLTIMA RONDA":"RONDA "+(on.rj||1)+" DE "+(on.tot||RONDAS));
+    if(t)t.textContent=gyaT("RESULTADOS · ","RESULTS · ")+((on.rj||1)>=(on.tot||RONDAS)?gyaT("ÚLTIMA RONDA","LAST ROUND"):gyaT("RONDA ","ROUND ")+(on.rj||1)+gyaT(" DE "," OF ")+(on.tot||RONDAS));
     const fr=raiz.querySelector("#tfFrase");
     if(fr){const emp=orden.length>1&&orden[0][2]===orden[1][2];let txt=emp?"Vienen empatados…":(orden[0][0].pid===on.pid?"Vas ganando…":esc(orden[0][0].nombre)+" va ganando…");
       const mias=on.resps[on.pid]||[],dud=on.cats.map((c,i)=>i).find(i=>mias[i]&&!marca(on.pid,i)&&!vale(on.pid,i)&&!(extraDe(on.pid,i)>0));
@@ -1248,13 +1248,13 @@ const TuttiFrutti=(()=>{
     const top=orden[0],ganan=orden.filter(o=>o[1]===top[1]&&o[2]===top[2]).map(o=>o[0].nombre);
     if(ganan.includes(yo())||orden[0][0].pid===on.pid){if(typeof bip==="function")[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.22,"triangle",.05),i*140));}
     if(on.host){partidas++;guardar();}
-    pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${ganan.length>1?"¡Empate entre "+esc(ganan.join(" y "))+"!":"¡Ganó "+esc(ganan[0])+"!"}</h3>
+    pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${ganan.length>1?gyaT("¡Empate entre ","Tie between ")+esc(ganan.join(gyaT(" y "," and ")))+"!":gyaT("¡Ganó ","")+esc(ganan[0])+gyaT("!"," wins!")}</h3>
       <p class="imp-ayuda">${on.tot||RONDAS} rondas jugadas: gana el que ganó más rondas (un empate cuenta para los dos; si siguen iguales, el de más puntos).</p>
       <ol class="kar-podio">${orden.map(([j,rg,p],k)=>`<li style="--c:#E5197C"><span>${k+1}</span><i>${esc((j.nombre||"?")[0].toUpperCase())}</i><b>${esc(j.nombre)}${j.pid===on.pid?" (vos)":""}</b><em>${rondasTxt(j.pid)} · ${p} pts</em></li>`).join("")}</ol>
       ${salieronHtml()}
       ${on.host?`<button type="button" class="mg-principal" id="tfRevancha">🔄 Revancha</button>`:`<p class="imp-ayuda">Esperando que el anfitrión arranque la revancha…</p>`}</div>`);
     if(window.CompartirResultado){const yoRow=orden.find(o=>o[0].pid===on.pid),pos=orden.indexOf(yoRow)+1,gane=ganan.includes((yoRow&&yoRow[0].nombre)||"");raiz.querySelector(".imp-fin")?.appendChild(CompartirResultado.boton(()=>({juego:"Tutti Frutti",logo:ARTE("logo"),archivo:"tutti-frutti",
-      titulo:gane?"¡GANÉ EL TUTTI FRUTTI!":ganan.length>1?"¡EMPATE!":"GANÓ "+String(ganan[0]||"").toUpperCase(),sub:(on.tot||RONDAS)+" rondas · "+orden.length+" jugadores",
+      titulo:gane?gyaT("¡GANÉ EL TUTTI FRUTTI!","I WON TUTTI FRUTTI!"):ganan.length>1?gyaT("¡EMPATE!","TIE!"):gyaT("GANÓ ","")+String(ganan[0]||"").toUpperCase()+gyaT(""," WINS"),sub:(on.tot||RONDAS)+gyaT(" rondas · "," rounds · ")+orden.length+gyaT(" jugadores"," players"),
       cifras:[["🏅",pos+"°","mi puesto"],["🏆",yoRow?yoRow[1]-((on.re||{})[yoRow[0].pid]||0):0,"rondas ganadas"],["⭐",yoRow?yoRow[2]:0,"puntos"]],
       captura:[{el:raiz.querySelector(".imp-fin .tf-trofeo"),factor:.8},{el:raiz.querySelector(".imp-fin .kar-podio"),factor:1.3}],
       filas:orden.map(([j,rg,pt],k)=>({emoji:["🥇","🥈","🥉"][k]||"🎖️",texto:(j.nombre||"?")+(j.pid===on.pid?" (yo)":""),valor:pt+" pts",estado:k===0?"ok":""})),

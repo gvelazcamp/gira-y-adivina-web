@@ -76,7 +76,7 @@ const FrasesEnGiro=(()=>{
     raiz.querySelector("#fgGiroBarra").style.width=girando?"0%":Math.max(0,(proximoGiro-performance.now())/giroMs*100)+"%";
     raiz.querySelector("#fgGiroTexto").textContent=girando?"¡Las palabras giran!":"Próximo giro en "+Math.max(0,Math.ceil((proximoGiro-performance.now())/1000))+" s";
     {const el=raiz.querySelector("#fgRacha");if(el.dataset.r!==String(racha)){el.dataset.r=racha;/* hud corre 20 veces por segundo: solo se redibuja si cambió */
-      if(racha>1)el.innerHTML=ico("racha")+"Racha de "+racha+" frases";else el.textContent="Armá la frase antes de que se acabe el tiempo";}}
+      if(racha>1)el.innerHTML=ico("racha")+gyaT("Racha de ","Streak of ")+racha+gyaT(" frases"," sentences");else el.textContent=gyaT("Armá la frase antes de que se acabe el tiempo","Build the sentence before time runs out");}}
   }
   function avisar(texto,fallo=false){
     if(!raiz)return;
@@ -246,7 +246,7 @@ const FrasesEnGiro=(()=>{
     raiz.querySelector("#fgComprobar").onclick=comprobar;
     raiz.querySelector("#fgVaciar").onclick=()=>{espacios.fill(null);avisar("Empezá de nuevo: tocá las palabras en orden.");dibujar();};
     intervalo=setInterval(tic,FRASES_GIRO_CONFIG.ticMs);document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();
-    panel("Frases en Giro","Armá frases disparatadas tocando las palabras en orden. Cada giro mezcla las fichas libres; lo que ya colocaste queda seguro. Desde el nivel 2 aparecen palabras señuelo. Tenés 3 intentos: cada error te quita 10 segundos y te obliga a rearmar la frase. Si perdés, se corta la racha y los puntos de esta partida.","Jugar nivel "+nivel,comenzar,
+    panel("Frases en Giro",gyaT("Armá frases disparatadas tocando las palabras en orden. Cada giro mezcla las fichas libres; lo que ya colocaste queda seguro. Desde el nivel 2 aparecen palabras señuelo. Tenés 3 intentos: cada error te quita 10 segundos y te obliga a rearmar la frase. Si perdés, se corta la racha y los puntos de esta partida.","Build silly sentences by tapping the words in order. Each spin shuffles the free tiles; what you already placed stays safe. From level 2, decoy words appear. You have 3 tries: each mistake costs you 10 seconds and forces you to rebuild the sentence. If you lose, your streak and this game's points are gone."),"Jugar nivel "+nivel,comenzar,
       [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"Jugar con un amigo 👥",accion:iniciarDuelo}],"personaje");
   }
   function salir(){
