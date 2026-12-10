@@ -477,7 +477,138 @@ Desbloquear por US$ #|Открыть за US$ #
 Próximamente|Скоро
 No se pudo iniciar el juego. Actualizá para continuar.|Не удалось запустить игру. Обнови страницу.
 Actualizar|Обновить
-Reintentar|Повторить`;
+Reintentar|Повторить
+Dinero Sorpresa|Сюрприз: деньги
+$# de dinero.|$# игровых денег.
+Velocidad Turbo|Турбоскорость
+Un granjero permanente.|Постоянный фермер.
+Descuento Especial|Особая скидка
+Caja Sorpresa|Коробка-сюрприз
+Alcance Ampliado|Увеличенный радиус
+Capacidad Extra|Дополнительная вместимость
+Gallinero Plus|Дополнительный курятник
+Fertilizante Turbo|Турбоудобрение
+Un dron recolector durante # minutos.|Дрон-сборщик на # мин.
+Mejora Gratis|Бесплатное улучшение
+Evento Especial|Особое событие
+Lluvia especial durante # segundos y $#.|Особый дождь на # сек. и $#.
+Vista de prueba|Предпросмотр
+Detalle de carta|Описание карты
+¿Te gustaría terminar el juego?|Хочешь пройти игру до конца?
+Mejora gratis disponible|Доступно бесплатное улучшение
+Descuento disponible|Доступна скидка
+Huevos pendientes de espacio: #|Яйца ожидают свободного места: #
+Premios pendientes de espacio o cajón|Награды ожидают свободного места или ящика
+¿Cómo se consiguen las cartas?|Как получить карты?
+Recorré el campo y encontrá cofres o huevos legendarios. Al acercarte, se abren y recibís una carta gratuita nueva.|Исследуй поле и находи сундуки или легендарные яйца. Подойди ближе, чтобы открыть их и получить новую бесплатную карту.
+El próximo tesoro aparece entre # y # minutos de juego después de recoger el anterior. Las cartas no se repiten.|Следующее сокровище появляется через #–# мин. игры после предыдущего. Карты не повторяются.
+Cartas premium|Премиум-карты
+Álbum de cartas gratuitas|Альбом бесплатных карт
+Por descubrir|Ещё не открыто
+Ver carta|Посмотреть карту
+Ver carta · prueba|Предпросмотр карты
+Desbloqueada|Открыта
+Ver|Посмотреть
+No disponible en Google Play|Недоступно в Google Play
+Tiempo de juego|Время игры
+Recuperar compra / continuar|Восстановить покупку / продолжить
+AYUDANTES|ПОМОЩНИКИ
+E / Clic|E / Клик
+Limpiadora|Мойка
+juntá huevos para depositar|Собери яйца для мойки
+Recoger huevos de ayudantes|Забрать яйца у помощников
+grupo de #|Группа: #
+# huevos|Яйца: #
+# huevos originales visibles|Исходные яйца на карте: #
+# dorados|Золотые яйца: #
+# gallinas libres|Свободные куры: #
+Guardado #:#|Сохранено #:#
+Ver victoria|Посмотреть победу
+Mapa #/#|Карта #/#
+Almacenados #/#|На складе #/#
+Recogé # más|Собери ещё #
+Almacená # más|Сохрани на складе ещё #
+Alcance base|Базовый радиус
+Ayuda|Помощь
+Carga limpiadoras|Загружает мойки
+Guarda cajones|Складывает ящики
+Mejora: tiempo por tanda|Улучшение: время одной партии
+Mejora|Улучшение
+Carga sin operario|Загрузка без рабочего
+Plazas nuevas|Новые места
+Mejora: capacidad adicional|Улучшение: дополнительная вместимость
+Espacios de lavado|Места для моек
+Mejora al siguiente nivel|Эффект следующего уровня
+Adquirido|Куплено
+Disponible|Доступно
+Tus herramientas|Твои инструменты
+Lleva automáticamente los cajones llenos al depósito|Автоматически переносит полные ящики на склад
+# plazas adicionales|Дополнительные места: #
+#/# ocupadas|Занято #/#
+Nuevo espacio permanente para # huevos|Постоянное дополнительное место для # яиц
+¡Cofre descubierto! +$#|Сундук найден! +$#
+Cajón de #|Ящик: #
+llevalo al depósito|Отнеси его на склад
+¡Cajón almacenado! #/# huevos|Ящик на складе! Яйца: #/#
+¡Gallina en el corral! +$#|Курица в загоне! +$#
+¡Gallinas felices! ❤ +#%|Куры довольны! ❤ +#%
++# huevos del corral|+# яиц из загона
+Omitir escena|Пропустить сцену
+# / # HUEVOS|# / # ЯИЦ
+Próxima meta: # huevos|Следующая цель: # яиц
+Pago cancelado.|Платёж отменён.
+Pago confirmado.|Платёж подтверждён.
+No se pudieron sincronizar las compras.|Не удалось синхронизировать покупки.
+Para comprar necesitás entrar con Google. ¿Continuar?|Для покупки войди через Google. Продолжить?
+¿Confirmás abrir PayPal por US$#?|Открыть PayPal для оплаты US$#?
+No se pudo abrir PayPal. Revisá tus compras.|Не удалось открыть PayPal. Проверь свои покупки.
+Compra confirmada.|Покупка подтверждена.
+Compra pendiente. Revisá tus compras.|Покупка ожидает подтверждения. Проверь свои покупки.
+Compra cancelada.|Покупка отменена.
+No se pudo confirmar. Revisá tus compras.|Не удалось подтвердить покупку. Проверь свои покупки.
+Preparando anuncio…|Подготовка рекламы…
+¡Recompensa recibida!|Награда получена!
+No hubo confirmación. No se entregó recompensa.|Нет подтверждения. Награда не начислена.
+Anuncio no disponible.|Реклама недоступна.
+Consultando disponibilidad…|Проверяем доступность…
+No se pudo verificar PayPal Live. No se puede cobrar en este momento.|Не удалось проверить PayPal Live. Оплата сейчас недоступна.
+Google Play no está disponible en este dispositivo.|Google Play недоступен на этом устройстве.
+Google Play aún no está disponible para compras.|Покупки через Google Play пока недоступны.
+Los anuncios se habilitan cuando Android confirma su conexión.|Реклама станет доступна после подтверждения подключения Android.
+¡EVENTO COMPLETADO!|СОБЫТИЕ ЗАВЕРШЕНО!
+¡HUEVO ESPECIAL!|ОСОБОЕ ЯЙЦО!
+HUEVO DORADO|ЗОЛОТОЕ ЯЙЦО
+HUEVO DE DIAMANTE|АЛМАЗНОЕ ЯЙЦО
+HUEVO ARCOÍRIS|РАДУЖНОЕ ЯЙЦО
+HUEVO PREHISTÓRICO|ДРЕВНЕЕ ЯЙЦО
+HUEVO GIGANTE|ГИГАНТСКОЕ ЯЙЦО
+HUEVO LUMINOSO|СВЕТЯЩЕЕСЯ ЯЙЦО
+Recolectado|Собрано
+valor base al lavar $#|Базовая стоимость мойки: $#
+¡Pack inicial recibido!|Стартовый набор получен!
+Aspiradora doméstica + $#|Бытовой пылесос + $#
+¡Ganancias dobles activadas!|Двойной доход активирован!
+¡Sin anuncios obligatorios!|Без обязательной рекламы!
+Dinero virtual acreditado|Игровые деньги начислены
+¡Isla de los huevos desbloqueada!|Остров яиц открыт!
+Tu aventura final te espera|Тебя ждёт финальное приключение
+¡Gallina Dorada desbloqueada!|Золотая курица открыта!
+Una gallina dorada permanente|Постоянная золотая курица
+¡Trabajador Extra desbloqueado!|Дополнительный работник открыт!
+Un granjero permanente|Постоянный фермер
+¡Capacidad Extra desbloqueada!|Дополнительная вместимость открыта!
+¡Compra confirmada!|Покупка подтверждена!
+PERMANENTE EN TU CUENTA|НАВСЕГДА В ТВОЁМ АККАУНТЕ
+ACREDITADO EN TU PARTIDA|НАЧИСЛЕНО В ТВОЮ ИГРУ
+Aceptar|Принять
+Hay una corrección disponible. Tu partida guardada no se borra.|Доступно исправление. Сохранённая игра не будет удалена.
+Actualizar ahora|Обновить сейчас
+Nueva carta|Новая карта
+¡Nueva carta desbloqueada!|Новая карта открыта!
+¡Genial!|Отлично!
+TUTORIAL|ОБУЧЕНИЕ
+TUTORIAL · #/#|ОБУЧЕНИЕ · #/#
+Continuar|Продолжить`;
 const map=new Map(pairs.split("\n").map(line=>line.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(value){
@@ -488,9 +619,24 @@ function tr(value){
   if(p!==undefined){let i=0;r=p.replace(/#/g,()=>nums[i++]??"#");}
  }
  if(r===undefined){const m=n.match(/^[\s\p{Extended_Pictographic}️‍✓←▶🔒]+\s*/u);if(m&&m[0].length<n.length){const t=n.slice(m[0].length),x=tr(t);if(x!==t)r=m[0]+x;}}
+ if(r===undefined){
+ const patterns=[
+ [/^Guardar cajón en depósito (\d+)$/,"Поставить ящик на склад $1"],
+ [/^Dejar gallina en corral (\d+)$/,"Отнести курицу в загон $1"],
+ [/^¡Bienvenido a (.+)!$/,(_,zone)=>"Добро пожаловать! "+tr(zone)],
+ [/^Agarrar (huevo(?: [a-záéíóúñ]+)?)$/i,(_,item)=>"Подобрать: "+tr(item)],
+ [/^Ver carta (.+)$/,(_,item)=>"Посмотреть карту: "+tr(item)],
+ [/^Comprar (.+)$/,(_,item)=>"Купить "+item],
+ [/^([0-9.,]+) huevos(?= ·|$)/,"Яйца: $1"],
+ [/^(huevo(?: [a-záéíóúñ]+)?): (\d+)$/i,(_,item,num)=>tr(item)+": "+num],
+ [/^(\d+) × Recolectado$/,"$1 × Собрано"],
+ [/^([0-9.,]+) mejoras más por descubrir$/,"Ещё $1 улучшений предстоит открыть"]
+ ];
+ for(const [re,repl] of patterns)if(re.test(n)){r=n.replace(re,repl);break;}
+ }
  if(r===undefined&&n.includes(" · ")){const parts=n.split(" · ");const out=parts.map(tr);if(out.some((v,i)=>v!==parts[i]))r=out.join(" · ");}
  if(r===undefined){
-  const rules=[[/^Ese nombre ya lo usa otro jugador\..*$/,"Это имя уже занято. Выбери другое."],[/^Elegí un nombre propio, distinto de .+\.$/,"Выбери уникальное имя."],[/^Agarrar (huevo.*)$/,"Подобрать $1"],[/^Faltan ([\d.,]+).*$/,"Осталось $1"],[/^Avatar (\d+)$/,"Аватар $1"]];
+  const rules=[[/^Ese nombre ya lo usa otro jugador\..*$/,"Это имя уже занято. Выбери другое."],[/^Elegí un nombre propio, distinto de .+\.$/,"Выбери уникальное имя."],[/^Faltan ([\d.,]+).*$/,"Осталось $1"],[/^Avatar (\d+)$/,"Аватар $1"]];
   for(const [re,repl] of rules)if(re.test(n)){r=n.replace(re,repl);break;}
  }
  return r===undefined?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
@@ -499,7 +645,7 @@ window.GyaRuTranslate=tr;
 if(egg){window.gyaTraducir=tr;window.gyaTexto=tr;for(const f of ["alert","confirm","prompt"]){const orig=window[f];if(typeof orig==="function")window[f]=function(m,...a){return orig.call(this,tr(m),...a);};}}
 const skip="script,style,textarea,input:not([type=button]):not([type=submit]),canvas,[contenteditable],#perfilNombreTxt";
 function walk(n){if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip)){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
- if(n.nodeType!==1||n.closest("script,style,textarea,canvas,[contenteditable]"))return;
+ if(n.nodeType!==1||n.closest("script,style,textarea,canvas,[contenteditable],#perfilNombreTxt"))return;
  for(const a of ["placeholder","title","aria-label","alt"]){if(n.hasAttribute(a)){const v=n.getAttribute(a),t=tr(v);if(v!==t)n.setAttribute(a,t);}}
  for(const c of n.childNodes)walk(c);
 }
