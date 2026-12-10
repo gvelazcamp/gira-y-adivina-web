@@ -436,7 +436,13 @@ Cuenta|Аккаунт
 No hay novedades|Нет новостей
 Vidas infinitas|Безлимитные жизни
 Sin publicidad (para siempre)|Без рекламы (навсегда)
-Monedas, marcos y más|Монеты, жизни и оформление`;
+Monedas, marcos y más|Монеты мини-игр и энергия
+Ofertas diarias|Купить монеты / убрать рекламу
+Monedas: se ganan jugando y sirven para comprar en la Tienda|Монеты мини-игр: для пополнения энергии
+Monedas|Монеты мини-игр
+Recargar|Пополнить
+Sacar publicidad|Убрать рекламу
+No hay un anuncio disponible en este momento.|Сейчас реклама недоступна.`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();
 function tr(v){
