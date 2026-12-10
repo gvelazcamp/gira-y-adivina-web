@@ -214,7 +214,8 @@ body.tv-puzzle #win p{grid-column:2;grid-row:4;align-self:start;font-size:clamp(
 #tvPuzzleCursor{display:none;position:fixed;left:0;top:0;width:3vw;height:3vw;min-width:30px;min-height:30px;transform:translate(-50%,-50%);border:4px solid #F5B301;border-radius:50%;box-shadow:0 0 0 3px #160B24,0 0 18px #F5B301;z-index:40;pointer-events:none}
 #tvPuzzleCursor.on{display:block}#tvPuzzleCursor.agarrando{background:#F5B30199;border-color:#fff}
 </style>
-<script src="gya-ads-live.js?v=8"></script></head>
+<script src="gya-ads-live.js?v=8"></script><script src="i18n-ru-games.js?v=1"></script>
+</head>
 <body>
 <header>
   <button id="volver" type="button" aria-label="Volver">‹</button>
@@ -655,10 +656,10 @@ async function fotoCompartir(){
   const c=document.createElement('canvas');c.width=W2;c.height=ih+330;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,'#46206B');gr.addColorStop(1,'#160B24');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
   try{await document.fonts.load('60px "Archivo Black"')}catch(_){}
-  g.fillStyle='#F5B301';g.font='58px "Archivo Black",sans-serif';g.textAlign='center';g.fillText('🧩 ¡Puzzle completo!',W2/2,92);
+  g.fillStyle='#F5B301';g.font='58px "Archivo Black",sans-serif';g.textAlign='center';g.fillText(window.GyaRuGameT('🧩 ¡Puzzle completo!'),W2/2,92);
   const x=(W2-iw)/2,y=130;g.save();g.beginPath();g.roundRect?g.roundRect(x,y,iw,ih,28):g.rect(x,y,iw,ih);g.clip();g.drawImage(img,x,y,iw,ih);g.restore();
   g.lineWidth=8;g.strokeStyle='#F5B301';g.beginPath();g.roundRect?g.roundRect(x,y,iw,ih,28):g.rect(x,y,iw,ih);g.stroke();
-  const con=coop&&otros()?' · con '+otros():'';g.fillStyle='#F6EFE2';g.font='700 40px Outfit,sans-serif';g.fillText(`${pieces.length} piezas · ${fmt(elapsed)}${con}`,W2/2,y+ih+80);
+  const con=coop&&otros()?' · con '+otros():'';g.fillStyle='#F6EFE2';g.font='700 40px Outfit,sans-serif';g.fillText(window.GyaRuGameT(`${pieces.length} piezas · ${fmt(elapsed)}${con}`),W2/2,y+ih+80);
   g.fillStyle='#CDB8E6';g.font='600 32px Outfit,sans-serif';g.fillText('Girá y Adiviná Rioplatense · Extensiones › Puzzle',W2/2,y+ih+140);
   return new Promise(res=>c.toBlob(res,'image/jpeg',.9))}
 $('#winShare').onclick=async()=>{
