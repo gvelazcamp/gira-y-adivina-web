@@ -146,7 +146,7 @@ const RuedaDeLetras=(()=>{
       if(typeof logroDesbloquear==="function"){logroDesbloquear("ruedaPrimera");if(w===ronda.base&&performance.now()-inicio<10000)logroDesbloquear("ruedaBaseRapida");}
       if(duelo)Duelo.enviarProgreso({hechas:hechas.size,total:ronda.palabras.length});
       if(hechas.size===ronda.palabras.length)terminar(true);
-    }else if((ronda.idioma==="ru"?RUEDA_DICCIONARIO_RU:ronda.idioma==="en"&&typeof RUEDA_DICCIONARIO_EN!=="undefined"?RUEDA_DICCIONARIO_EN:RUEDA_DICCIONARIO).has(w)||(ronda.todas||[]).includes(w)){
+    }else if((ronda.idioma==="ru"?RUEDA_DICCIONARIO_RU:ronda.idioma==="en"&&typeof RUEDA_DICCIONARIO_EN!=="undefined"?RUEDA_DICCIONARIO_EN:RUEDA_DICCIONARIO).has(w)||(ronda.todas||[]).includes(w)||(ronda.idioma==="ru"&&(!ronda.centro||w.includes(ronda.centro))&&window.GyaRuDictionary?.has(w)&&window.GyaRuDictionary.fits(ronda.base,w))){
       extrasEncontradas.add(w);
       const ganados=w.length*RUEDA_CONFIG.puntosExtraPorLetra;
       puntos+=ganados;puntosRonda+=ganados;guardarEnCajon(w);
