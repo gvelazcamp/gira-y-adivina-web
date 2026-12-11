@@ -60,7 +60,7 @@ const PalabraSecreta=(()=>{
   const modoEn=()=>idiomaJuego()!=="es"&&typeof PALABRA_SECRETAS_EN!=="undefined";
   let datosEnPromesa=null;
   function cargarEn(){if(typeof PALABRA_SECRETAS_EN!=="undefined")return Promise.resolve(true);
-    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src=RU()?"palabra-secreta-datos-ru.js?v=1":"palabra-secreta-datos-en.js?v=1";sc.onload=()=>r(typeof PALABRA_SECRETAS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
+    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src=RU()?"palabra-secreta-datos-ru.js?v=dict1161":"palabra-secreta-datos-en.js?v=1";sc.onload=()=>r(typeof PALABRA_SECRETAS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
     return datosEnPromesa;}
   const S5=()=>modoEn()?PALABRA_SECRETAS_EN:PALABRA_SECRETAS;
   const S6=()=>modoEn()?PALABRA_SECRETAS_6_EN:(typeof PALABRA_SECRETAS_6!=="undefined"?PALABRA_SECRETAS_6:[]);
