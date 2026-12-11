@@ -369,6 +369,16 @@ if(new URLSearchParams(location.search).get("lang")==="ru"){
 #start #menuMessage{color:#37D6C0!important}
 #start small,#mainMenu>small:after{color:#F6EFE2aa!important}
 #menuHowTo:before{content:'❓'}
+/* Alineación común del menú inicial en ES, EN y RU. */
+#start #mainMenu{text-align:left}
+#start #mainMenu h1.eggLogo{margin-left:0;margin-right:0}
+#start #mainMenu h1.eggLogo img{margin-left:0;margin-right:auto}
+#start #mainMenu>p,#start #mainMenu>small,#start #saveSummary,#start #menuMessage{text-align:left}
+#start #mainMenu>small{display:block}
+#start #mainMenu .menuButtons button{justify-content:flex-start;text-align:left;padding-inline:clamp(10px,4vw,20px);gap:10px;min-width:0}
+#start #mainMenu .menuButtons button::before{flex:0 0 26px;width:26px;margin-right:0;text-align:center}
+#start #mainMenu #eggAlbumBtn::before{content:''}
+
 .eggHow{list-style:none;margin:12px auto;padding:0;display:grid;gap:8px;text-align:left;max-width:460px}
 .eggHow li{display:flex;gap:10px;align-items:flex-start;background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:9px 11px;font-size:clamp(13px,3.6vw,16px);line-height:1.3;color:#F6EFE2;font-weight:600}
 .eggHow b{font-size:20px;line-height:1}
