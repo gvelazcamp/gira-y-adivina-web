@@ -112,7 +112,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Pruebas":"Tests","Instalar app en el celular":"Install the app on your phone","Más opciones":"More options","Cerrar":"Close",
   "Volver":"Back","Volver al inicio":"Back to home","Volver al mapa":"Back to map","Salir":"Exit","Continuar":"Continue","CONTINUAR":"CONTINUE",
   "Aceptar":"OK","Cancelar":"Cancel","Entendido":"Got it","Genial":"Great","Vamos":"Let's go","Ahora no":"Not now","Más tarde":"Later",
-  "No, gracias":"No, thanks","Compartir":"Share","Comprar":"Buy","Usar":"Use","Enviar":"Send","Responder":"Reply","Revancha":"Rematch",
+  "No, gracias":"No, thanks","Compartir":"Share","Comprar":"Buy","Usar":"Use","Enviar":"Send","Pasar":"Skip","Hablar":"Speak","Apagar":"Turn off","Responder":"Reply","Revancha":"Rematch",
   "Abandonar":"Quit","Abandonar partida":"Quit match","Entrar":"Enter","Elegí":"Choose","Siguiente →":"Next →","Aviso":"Notice",
   "Jugá más juegos de Girá y Adiviná":"Play more Girá y Adiviná games","Más juegos para descubrir":"More games to discover",
   /* Palabra Secreta en inglés (07/12/2026) */
