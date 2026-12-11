@@ -732,8 +732,8 @@ const PalabraSecreta=(()=>{
       const gano=datos.ultimoGanado===hoy,riesgo=datos.ultimoGanado===hoy-1;if(!gano&&!riesgo)return;
       setTimeout(()=>{
         if(raiz||document.querySelector(".ps-salida"))return;
-        const sh=document.getElementById("extShell"),tit=document.getElementById("extTitulo");
-        if(sh&&!sh.hidden&&tit&&!/^Jugá más juegos/.test(tit.textContent))return; // abrió otro juego
+        const sh=document.getElementById("extShell");
+        if(sh&&!sh.hidden&&sh.dataset.juego)return; // abrió otro juego, sin depender del idioma
         datos.avisoSalida=hoy;guardar();
         const dias=k=>gyaEn()?k+" day"+(k===1?"":"s"):k+" día"+(k===1?"":"s");
         const c=document.createElement("div");c.className="ps-salida";c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");
