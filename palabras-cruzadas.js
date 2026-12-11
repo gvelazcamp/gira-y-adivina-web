@@ -1,11 +1,11 @@
 /* Crucigramas clásicos: cada cruce es una única casilla compartida. */
 window.PalabrasCruzadas=(()=>{
   const AYUDAS=3;
-  const idiomaUI=()=>window.GYA_IDIOMA==="en"?"en":"es";let idiomaPC=idiomaUI();
-  const claveDatos=()=>idiomaPC==="en"?"gya_palabras_cruzadas_en":"gya_palabras_cruzadas";
-  const banco=()=>((idiomaPC==="en"&&window.PALABRAS_CRUZADAS_DATOS_EN)||window.PALABRAS_CRUZADAS_DATOS)||[];
-  const bancoTodos=()=>[...(window.PALABRAS_CRUZADAS_DATOS||[]),...(window.PALABRAS_CRUZADAS_DATOS_EN||[])];
-  const normalizar=s=>String(s||"").toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u0001/g,"Ñ").replace(/[^A-ZÑ]/g,"");
+  const idiomaUI=()=>window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":"es";let idiomaPC=idiomaUI();
+  const claveDatos=()=>idiomaPC==="ru"?"gya_palabras_cruzadas_ru":idiomaPC==="en"?"gya_palabras_cruzadas_en":"gya_palabras_cruzadas";
+  const banco=()=>((idiomaPC==="ru"&&window.PALABRAS_CRUZADAS_DATOS_RU)||(idiomaPC==="en"&&window.PALABRAS_CRUZADAS_DATOS_EN)||window.PALABRAS_CRUZADAS_DATOS)||[];
+  const bancoTodos=()=>[...(window.PALABRAS_CRUZADAS_DATOS||[]),...(window.PALABRAS_CRUZADAS_DATOS_EN||[]),...(window.PALABRAS_CRUZADAS_DATOS_RU||[])];
+  const normalizar=s=>idiomaPC==="ru"?String(s||"").toUpperCase().normalize("NFC").replace(/[^А-ЯЁ]/g,""):String(s||"").toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u0001/g,"Ñ").replace(/[^A-ZÑ]/g,"");
   const clave=(f,c)=>f+","+c;
   let raiz=null,crucigrama=null,palabras=[],celdas=new Map(),seleccion=0,cursor=null,errores=new Set(),mensajeActual="";
   let datos=cargar(),observador=null,paginaPistas=0,direccionPistas="H",paginaGuia=0,vistaCompleta=false,firmaVista="";
@@ -36,7 +36,7 @@ window.PalabrasCruzadas=(()=>{
     equipo.aplicando=true;
     for(const [k,l] of Object.entries(p.cambios||{})){if(!celdas.has(k)||datos.ayudas.includes(k))continue;
       const rt=Number(p.t&&p.t[k])||0;if(rt&&!gana(rt,k))continue;if(rt){equipo.ts[k]=rt;equipo.reloj=Math.max(equipo.reloj,rt);}
-      if(l&&/^[A-ZÑ]$/.test(l))datos.letras[k]=l;else delete datos.letras[k];}
+      if(l&&/^[A-ZÑА-ЯЁ]$/.test(l))datos.letras[k]=l;else delete datos.letras[k];}
     for(const k of p.ayudas||[])if(celdas.has(k)&&!datos.ayudas.includes(k)){datos.ayudas.push(k);datos.letras[k]=celdas.get(k).letra;}
     for(const k of p.revisadas||[])if(celdas.has(k)&&!datos.revisadas.includes(k))datos.revisadas.push(k);
     equipo.visto=foto();equipo.aplicando=false;
@@ -54,7 +54,7 @@ window.PalabrasCruzadas=(()=>{
     const L=p.letras||{},T=p.ts||{};
     for(const k of new Set([...Object.keys(L),...Object.keys(T)])){
       if(!celdas.has(k)||datos.ayudas.includes(k))continue;
-      const rt=Number(T[k])||0,remota=/^[A-ZÑ]$/.test(L[k]||"")?L[k]:"",local=datos.letras[k]||"";
+      const rt=Number(T[k])||0,remota=/^[A-ZÑА-ЯЁ]$/.test(L[k]||"")?L[k]:"",local=datos.letras[k]||"";
       if(remota===local)continue;
       if(rt===0&&(equipo.ts[k]||0)===0){if(!(p.h&&!equipo.host))continue;}
       else if(!gana(rt,k))continue;
@@ -72,7 +72,7 @@ window.PalabrasCruzadas=(()=>{
   function recibirInicio(d){
     if(!equipo||!raiz||!d||d.tipo!=="pc-inicio"||!bancoTodos().some(c=>c.id===d.id))return;
     raiz.querySelector("#pcFinal")?.close();
-    if(!equipo.host)idiomaPC=d.id.startsWith("pc-en-")?"en":"es";datos.actual=d.id;datos.letras=d.letras||{};datos.ayudas=d.ayudas||[];datos.revisadas=d.revisadas||[];datos.seleccion=0;equipo.ts={};
+    if(!equipo.host)idiomaPC=d.id.startsWith("pc-ru-")?"ru":d.id.startsWith("pc-en-")?"en":"es";datos.actual=d.id;datos.letras=d.letras||{};datos.ayudas=d.ayudas||[];datos.revisadas=d.revisadas||[];datos.seleccion=0;equipo.ts={};
     try{Duelo.guardarPartida({id:d.id,invitado:1});}catch(e){}
     equipo.aplicando=true;preparar();equipo.visto=foto();equipo.aplicando=false;pintar();pintarEquipo();
   }
@@ -120,7 +120,7 @@ window.PalabrasCruzadas=(()=>{
     });
     const comienzos=[...new Set(palabras.map(p=>p.casillas[0]))].sort((a,b)=>{const x=celdas.get(a),y=celdas.get(b);return x.fila-y.fila||x.columna-y.columna;});
     palabras.forEach(p=>p.numero=comienzos.indexOf(p.casillas[0])+1);
-    datos.letras=Object.fromEntries(Object.entries(datos.letras).filter(([k,l])=>celdas.has(k)&&typeof l==="string"&&/^[A-ZÑ]$/.test(l)));
+    datos.letras=Object.fromEntries(Object.entries(datos.letras).filter(([k,l])=>celdas.has(k)&&typeof l==="string"&&/^[A-ZÑА-ЯЁ]$/.test(l)));
     datos.ayudas=[...new Set(datos.ayudas)].filter(k=>celdas.has(k)&&datos.letras[k]===celdas.get(k).letra).slice(0,AYUDAS);
     datos.revisadas=[...new Set(datos.revisadas)].filter(k=>celdas.has(k)&&datos.letras[k]);
     datos.resueltos=[...new Set(datos.resueltos)].filter(id=>banco().some(p=>p.id===id));
@@ -237,10 +237,10 @@ window.PalabrasCruzadas=(()=>{
     raiz.querySelector("#pcProxima").onclick=()=>elegir((seleccion+1)%palabras.length);
     raiz.querySelector("#pcComprobar").onclick=comprobar;raiz.querySelector("#pcRevelar").onclick=revelar;
     const teclado=raiz.querySelector("#pcTeclado");
-    for(const fila of ["QWERTYUIOP",idiomaUI()==="en"?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"]){
+    for(const fila of (idiomaPC==="ru"?["ЙЦУКЕНГШЩЗХ","ФЫВАПРОЛДЖЭ","ЯЧСМИТЬБЮЪЁ"]:["QWERTYUIOP",idiomaPC==="en"?"ASDFGHJKL":"ASDFGHJKLÑ","ZXCVBNM"])){
       const row=document.createElement("div");row.className="pc-teclas";
       for(const letra of fila){const b=document.createElement("button");b.type="button";b.textContent=letra;b.setAttribute("aria-label","Letra "+letra);b.onclick=()=>tecla(letra);row.appendChild(b);}
-      if(fila==="ZXCVBNM"){const b=document.createElement("button");b.type="button";b.textContent="⌫";b.setAttribute("aria-label","Borrar letra");b.onclick=()=>tecla("Backspace");row.appendChild(b);}
+      if(fila==="ZXCVBNM"||fila==="ЯЧСМИТЬБЮЪЁ"){const b=document.createElement("button");b.type="button";b.textContent="⌫";b.setAttribute("aria-label","Borrar letra");b.onclick=()=>tecla("Backspace");row.appendChild(b);}
       teclado.appendChild(row);
     }
   }
