@@ -85,12 +85,30 @@ Da vuelta el celular para que los demás vean el número. Turnos de 30 segundos.
 ＋ Jugador|＋ Игрок
 Preparar ronda|Подготовить раунд
 🎲 MEZCLA|🎲 СМЕСЬ
+Escribí el código de 4 letras que te pasaron.|Введи 4-буквенный код, который тебе прислали.
+Escriban acá para hablar las respuestas 👇|Пишите здесь, чтобы обсудить ответы 👇
+Empezá de nuevo: tocá las palabras en orden.|Начни заново: нажимай на слова по порядку.
+Se pasa tocando el botón|Ход передаётся нажатием кнопки
+Pass by tapping the button|Ход передаётся нажатием кнопки
+SÍ|ДА
+NO|НЕТ
+ON|ВКЛ
+OFF|ВЫКЛ
+Creá una sala para completar|Создай комнату, чтобы заполнить
+tu crucigrama|свой кроссворд
+entre dos, o unite al de otra persona. Cada letra que pone uno|вдвоём, или присоединись к кроссворду другого человека. Каждая буква, которую ставит один,
+aparece en el otro celular|появляется на телефоне другого
+Verde|Зелёный
+Amarillo|Жёлтый
+Gris|Серый
+Raya violeta|Фиолетовая черта
 🤝 Играть: colaborativo|🤝 Играть: вместе
 colaborativo|вместе
 Colaborativo|Вместе`,[
  [/^Racha de (\d+) días? seguidos? — \+(\d+)(.*)$/,(m,n,p,r)=>"Серия "+n+" "+P(n,"день","дня","дней")+" подряд — +"+p+r],
  [/^(\d+) rondas · (\d+) errores por ronda · puntos ×1, ×2 y ×3$/,(m,a,b)=>a+" "+P(a,"раунд","раунда","раундов")+" · "+b+" "+P(b,"ошибка","ошибки","ошибок")+" за раунд · очки ×1, ×2 и ×3"],
  [/^(\d+) раундов · (\d+) errores por ronda · puntos ×1, ×2 y ×3$/,(m,a,b)=>a+" "+P(a,"раунд","раунда","раундов")+" · "+b+" "+P(b,"ошибка","ошибки","ошибок")+" за раунд · очки ×1, ×2 и ×3"],
+ [/^Elegí la palabra que va en el lugar (\d+)\.$/,"Выбери слово для места $1."],
  [/^Lugar (\d+) vacío$/,"Место $1 пустое"],
  [/^Lugar (\d+): (.+)\. Tocar para quitar$/,"Место $1: $2. Нажми, чтобы убрать"],
  [/^Carta (\d+): (.+)$/,"Карта $1: $2"],

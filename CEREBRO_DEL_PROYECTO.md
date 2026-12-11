@@ -3432,3 +3432,8 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pendiente: segunda pasada que entra a las partidas (se cortó por reinicio del servidor).
 - Archivos: i18n-ru-extra.js (v1), index.html, extensiones.js (ru1166), sw.js (v1166).
 
+### 11/12/2026 — Auditoría rusa (2.ª parte): adentro de las partidas
+- Recorrido automático jugando cada juego (23) con la bandera 🇷🇺. Encontrado y traducido en i18n-ru-extra.js (v2): sala de Tutti Frutti (código, chat), sala de Palabras Cruzadas, Frases en Giro (reiniciar, elegir lugar), árbitro por voz de Bomba (SÍ/NO), leyenda de colores de Palabra Secreta. Puzzle, Impostor, Mímica, Canta, ¿Quién soy?, Memoria, Silabario, Rueda de Letras, Sopa, Línea del tiempo, Rosco, Ahorcado, Ahora Caigo, Batalla Naval: sin textos en español a la vista.
+- No cubierto por el recorrido: lo de adentro del Duelo de Conocimiento (va en un iframe aparte) y etiquetas solo para lectores de pantalla (aria) que se ponen después de pintar (ej. ayuda de teclado de Gira y Encajá). Logos con texto en español: quedan (Gonzalo).
+- sw v1167.
+
