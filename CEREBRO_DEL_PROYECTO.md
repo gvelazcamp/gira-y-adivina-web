@@ -3494,6 +3494,9 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logo de Impostor en inglés y ruso (sw v1198)
+- `assets/logos-en/impostor.webp` (IMPOSTER) y `assets/logos-ru/impostor.webp` (САМОЗВАНЕЦ), hechos con ChatGPT; mapeados en `i18n.js` (logo del juego y del menú) y precargados en `sw.js`.
+
 ### 11/12/2026 — Logo Bomb en inglés retocado (sw v1197)
 - `assets/logos-en/bomba-v2.webp`: se borró el reflejo naranja de abajo de la bomba (Gonzalo lo veía raro); `i18n.js` y `sw.js` apuntan al v2.
 
