@@ -72,7 +72,7 @@ const PantallaFija=(()=>{
     const cerrar=()=>{c.remove();if(o.sinFija){if(o.alCerrar)o.alCerrar();}else entrar();};
     c.querySelector(".pf-bienv-ok").onclick=cerrar;c.querySelector(".pf-bienv-x").onclick=cerrar;
     c.addEventListener("click",e=>{if(e.target===c)cerrar();});
-    (contenedor||document.body).appendChild(c);
+    (contenedor||document.body).appendChild(c);window.GyaGameLocale?.paint(c);
   }
   /* Botón ✕ Salir: pregunta "¿Terminar la partida?" con Sí / No. */
   function confirmar(el,cb,texto=gyaT("¿Terminar la partida?","End the game?")){
