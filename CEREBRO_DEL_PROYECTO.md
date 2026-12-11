@@ -3494,6 +3494,11 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Anuncio del Rosco: respuesta con un toque (sw v1186)
+- `rosco-promo.html`: de 355 que llegaban solo 25 probaban (había que escribir «ZORRO» con el teclado). Ahora hay 3 botones grandes (ZAPALLO · ZORRO · ZORZAL); el incorrecto se tacha y se puede volver a probar.
+- Arriba aparece Doña Rosa con un globo «¡Ayudame con la última letra!». Todo entra sin scroll (probado en 360×560, 360×640 y 412×780).
+- El embudo (llegó/jugó/ganó/registro) y el registro rápido siguen igual.
+
 ### 11/12/2026 — Agarrame un huevo: sin el verde viejo al abrir (sw v1185)
 - El estilo violeta del menú estaba al final de `agarrame-un-huevo.html` (después de scripts pesados); en celulares lentos se veía primero el menú verde viejo. Se movieron esos `<style>` al `<head>`. La versión verde no va más.
 - En inglés ahora hay pantalla «Loading game…» (como «Загрузка игры…» en ruso) hasta traducir, así no se ve el español.
