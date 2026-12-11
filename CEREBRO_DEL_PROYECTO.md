@@ -3493,3 +3493,9 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Textos en inglés de esa plataforma: `activarEgg()` y `EN_EGG` (se suman al diccionario con `window.gyaEnAgregar`).
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
+
+### 11/12/2026 — Agarrame un huevo: sin el verde viejo al abrir (sw v1185)
+- El estilo violeta del menú estaba al final de `agarrame-un-huevo.html` (después de scripts pesados); en celulares lentos se veía primero el menú verde viejo. Se movieron esos `<style>` al `<head>`. La versión verde no va más.
+- En inglés ahora hay pantalla «Loading game…» (como «Загрузка игры…» en ruso) hasta traducir, así no se ve el español.
+- El localizador de imágenes de `i18n.js` también reconoce `?lang=ru` (antes, sin `gya_menu_ru`, volvía al logo en español).
+- La página del huevo usaba versiones viejas de `i18n.js`, `gya-ads-live.js` e `international-campaign.js`; quedaron iguales que en `index.html`.
