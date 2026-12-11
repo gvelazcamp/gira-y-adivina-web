@@ -78,7 +78,7 @@ const Bomba=(()=>{
   const SILABAS_EN=["ING","ER","TION","EN","AL","ST","TH","CH","SH","AN","RE","ON","AR","OR","IN","ES","ED","LE","ND","NT","OU","EA","AT","IT","IS","ME","RA","TER","ENT","ION","ATE","ABLE","OUS","ALL","OUT","OVER","UN","DIS","PRE","PRO","CON","COM","STR","TR","PL","BL","BR","CL","GR","FL","SP","SW","TO","SO","MA","CA","LA","BA","PA","DE","RI","LI","NE","OW","OO","EE","IGHT","ARE","ERE","ORE","UR","AY"];
   const ruBomba=()=>!!window.GyaRuMenuActive?.();
   const SILABAS_RU="МА МО ЛА ЛО КА КО ПА ПО СА СО РА РО ТА ТО НА НО ВА ВО ДА ДО БА БО ГА ГО МИ ЛИ КИ ПИ СИ РИ ТИ НИ ВИ ДИ БИ ГИ СТ ПР КР ТР ГР БР СЛ СП СК ПЛ ЗА ЗО ЖА ША ЧА ЩА НЕ РЕ ЛЕ МЕ ВЕ СЕ".split(" ");
-  function silaba(){const SILABAS=ruBomba()?SILABAS_RU:gyaEn()?SILABAS_EN:SILABAS_ES;const libres=Vistas.filtrar("bomba",SILABAS,x=>x).filter(x=>x!==ultima);const s=(libres.length?libres:SILABAS.filter(x=>x!==ultima))[Math.floor(Math.random()*(libres.length||SILABAS.length-1))];Vistas.marcar("bomba",s);ultima=s;return s;}
+  function silaba(){const ruPool=ruBomba()&&window.GyaRuDictionary?SILABAS_RU.filter(s=>window.GyaRuDictionary.nouns().filter(w=>w.length>s.length&&w.includes(s)).length>=12):SILABAS_RU;const SILABAS=ruBomba()?(ruPool.length?ruPool:SILABAS_RU):gyaEn()?SILABAS_EN:SILABAS_ES;const libres=Vistas.filtrar("bomba",SILABAS,x=>x).filter(x=>x!==ultima);const s=(libres.length?libres:SILABAS.filter(x=>x!==ultima))[Math.floor(Math.random()*(libres.length||SILABAS.length-1))];Vistas.marcar("bomba",s);ultima=s;return s;}
   function empezar(){
     previewClear();activePlayer=0;
     raiz.innerHTML=`${preview?previewCss:""}<div class="qns-pantalla bb-juego${preview?" bb-preview-game":""}" id="bbJuego">
