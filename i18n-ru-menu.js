@@ -595,6 +595,35 @@ function activarMonedasRu(){
  const abrir=()=>{if(!on())return;let dlg=document.getElementById("ruCoinInfoDialog");if(!dlg){dlg=document.createElement("dialog");dlg.id="ruCoinInfoDialog";dlg.style.cssText="width:min(88vw,360px);box-sizing:border-box;border:1px solid #f5b301;border-radius:20px;padding:24px;background:#2a1940;color:#f6efe2;text-align:center;font:inherit;z-index:2147483647";dlg.innerHTML='<h2 style="color:#f5b301;margin:0 0 12px">🪙 Монеты мини-игр</h2><p style="line-height:1.5;margin:0 0 18px">Используй эти монеты в мини-играх из раздела «Все игры», чтобы пополнять энергию ⚡ и продолжать играть.</p><button type="button" style="width:100%;border:0;border-radius:12px;background:#f5b301;color:#160b24;padding:12px;font:700 16px system-ui">Понятно</button>';dlg.querySelector("button").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});document.body.appendChild(dlg);}if(!dlg.open)dlg.showModal();};
  el.addEventListener("click",abrir);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});
 }
+/* «Войти по коду» en ruso (Gonzalo, 11/12/2026): entrar a la sala de cualquier juego que les pasen.
+   Escriben el código, eligen el juego y se abre con el mismo link de invitación de siempre. */
+const RU_SALAS=[["tutti-frutti","tutti"],["ahorcado-rioplatense","ahorcado"],["palabra-secreta","palabra"],["rosco-rioplatense","rosco"],["silabario-rioplatense","silabario"],["sopa-fugaz","sopa"],["frases-en-giro","frases"],["memoria-en-giro","memoria"],["rueda-de-letras","rueda"],["linea-tiempo","linea"],["cien-rioplatenses","cien"],["batalla-naval-bano","pee"]];
+function ruEntrarCodigo(){
+  let dlg=document.getElementById("ruSalaDialog");
+  if(!dlg){dlg=document.createElement("dialog");dlg.id="ruSalaDialog";
+    dlg.style.cssText="position:fixed;inset:0;margin:auto;height:fit-content;width:min(92vw,400px);max-height:88dvh;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px;background:#2a1940;color:#f6efe2;font:inherit;z-index:2147483647";
+    dlg.innerHTML='<h2 style="color:#ffc928;margin:0 0 6px;text-align:center">🎟️ Войти по коду</h2><p style="margin:0 0 12px;text-align:center;opacity:.85;line-height:1.35">Введи код комнаты, который тебе прислали, и выбери игру.</p>'
+      +'<input id="ruSalaCodigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Код: ABCD" style="width:100%;box-sizing:border-box;text-align:center;font:800 1.6rem system-ui;letter-spacing:.3em;text-transform:uppercase;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#160b24;color:#fff">'
+      +'<p id="ruSalaAviso" style="min-height:1.2em;margin:6px 0;color:#ff8a8a;text-align:center;font-size:.85rem"></p><div id="ruSalaJuegos" style="display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto"></div>'
+      +'<button type="button" id="ruSalaCerrar" style="width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:transparent;color:inherit;padding:12px;font:700 1rem system-ui">Закрыть</button>';
+    document.body.appendChild(dlg);
+    dlg.querySelector("#ruSalaCerrar").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});}
+  const ext=window.EXTENSIONES||[],cont=dlg.querySelector("#ruSalaJuegos"),inp=dlg.querySelector("#ruSalaCodigo"),aviso=dlg.querySelector("#ruSalaAviso");
+  cont.replaceChildren();aviso.textContent="";inp.value="";
+  for(const [id,clave] of RU_SALAS){const x=ext.find(e=>e.id===id&&e.estado==="disponible"&&(typeof window.extensionVisible!=="function"||window.extensionVisible(e)));if(!x)continue;
+    const b=document.createElement("button");b.type="button";
+    b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;color:inherit;font:700 1rem system-ui;cursor:pointer";
+    b.innerHTML='<img alt="" style="width:38px;height:38px;object-fit:contain;flex:none;border-radius:9px"><span></span>';
+    b.querySelector("img").src=x.icono||"assets/logo.webp";const nom=x.nombre==="Tutti Frutti"?"Тутти Фрутти":(window.gyaRu?.(x.nombre,true)||x.nombre);b.querySelector("span").textContent=nom;
+    b.onclick=()=>{const cod=inp.value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{4}$/.test(cod)){aviso.textContent="Код — это 4 символа, как тебе прислали.";inp.focus();return;}
+      const u=new URL(location.origin+location.pathname);u.searchParams.set("lang","ru");
+      if(clave==="tutti")u.searchParams.set("tutti",cod);else{u.searchParams.set("duelo",clave);u.searchParams.set("sala",cod);}
+      location.href=u.toString();};
+    cont.appendChild(b);}
+  document.getElementById("capaJugarOnlineMenu")?.classList.remove("ver");
+  if(!dlg.open)dlg.showModal();setTimeout(()=>inp.focus(),50);
+}
+document.addEventListener("click",e=>{if(on()&&e.target.closest?.("#bMenuEntrarCodigo")){e.stopImmediatePropagation();e.preventDefault();ruEntrarCodigo();}},true);
 function activar(){
   document.documentElement.lang="ru";paintPrincipal();paintVitrina();activarMonedasRu();
   const ids=["setup","capaModoOnline","capaJugarOnlineMenu","capaSalaTVMenu","lobby","tvLobby","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog","modalPackRecibido","capaActualizar","cuentaCapa","capaChat","capaBienvenidaTV","capaRuleta","logroToast","xGlobalCerrar","capaBienvenida"];

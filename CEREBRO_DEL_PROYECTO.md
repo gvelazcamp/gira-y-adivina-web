@@ -3478,3 +3478,4 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 ### 11/12/2026 — Ruso: «Jugar con amigos» solo para entrar (sw v1179)
 - Gonzalo: en ruso queda el botón «Jugar con amigos» pero sin «Crear sala»; solo «Entrar con código» (si alguien les pasa una sala, entran por ahí). Se oculta `#bMenuCrearSala` en `paintPrincipal()` de `i18n-ru-menu.js`.
 - En inglés se tradujeron los mensajes de la sala: buscando sala / Sala TV, invitando, esperando que acepte, conectado como.
+- (sw v1181) En ruso, «Войти по коду» ya no abre la sala de la rueda: abre una ventana (`ruEntrarCodigo` en `i18n-ru-menu.js`) donde escriben el código y eligen el juego; entra con el link de invitación de siempre (`?tutti=COD` o `?duelo=<juego>&sala=COD`). Juegos: Tutti Frutti, Ahorcado, Palabra Secreta, Rosco, Silabario, Sopa Fugaz, Frases en Giro, Memoria en Giro, Rueda de Letras, Línea del tiempo, 100 Rioplatenses, Pee vs Poop.
