@@ -555,7 +555,7 @@ const TuttiFrutti=(()=>{
     actualizarChat();
   }
   function difundirSala(){mandar({t:"sala",idioma:on.idioma,jug:on.jug,ganadas:on.ganadas,rg:on.rg||{},re:on.re||{},cats:on.cats,tiempo:on.tiempo,fase:on.fase});}
-  function textoInvitacion(){return gyaT("¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: ","Let's play Tutti Frutti on Spin & Guess! 🍓 Tap to join: ")+linkInvitacion()+gyaT(" (código "," (code ")+on.sala+")";}
+  function textoInvitacion(){return gyaT("¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: ","Let's play Stop on Spin & Guess! 🍓 Tap to join: ")+linkInvitacion()+gyaT(" (código "," (code ")+on.sala+")";}
   function copiarInvitacion(){
     const t=textoInvitacion(),ok=()=>estado("✅ Invitación copiada. Pegala en el chat.");
     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>{try{window.prompt("Copiá la invitación:",t);}catch(e){}});return;}}catch(e){}

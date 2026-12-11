@@ -3494,6 +3494,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Tutti Frutti: Stop en inglés, letra centrada y bienvenida sin scroll (sw v1191)
+- En inglés el nombre «Tutti Frutti» pasa a «Stop» en todas las traducciones de `i18n.js` y en la invitación de WhatsApp en inglés (`tutti-frutti.js`).
+- Bienvenida (`extensiones.css`): la letra al azar va en el centro del círculo dorado (left 50.9%, top 21%), y el logo y el dibujo se achican según el alto de la pantalla (máx. 17dvh y 21dvh) para que el popup entre sin scroll, también en ruso y en celulares de 360×740. No se tocó el deslizado.
+
 ### 11/12/2026 — Logos de Ahorcado y Tutti Frutti en inglés y ruso (sw v1190)
 - Qué se hizo: logos traducidos hechos con ChatGPT: `assets/logos-en/ahorcado.webp` (HANGMAN), `assets/logos-ru/ahorcado.webp` (ВИСЕЛИЦА), `assets/logos-en/tutti-stop.webp` (STOP: en inglés Tutti Frutti se llama STOP) y `assets/logos-ru/tutti-frutti-v2.webp` (ТУТТИ ФРУТТИ). Se agregaron al mapa de imágenes por idioma de `i18n.js` (`assets/ahorcado/logo.webp`, `assets/tutti/logo.webp`, `logo-ahorcado-rioplatense.svg`, `logo-tutti-frutti.svg`). En español no cambia nada.
 - Archivos: i18n.js (v=vip1190), sw.js, index.html, agarrame-un-huevo.html, assets/logos-en, assets/logos-ru.

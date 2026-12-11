@@ -733,9 +733,9 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
 .tf .tf-tarjeta.tf-on i{display:grid}
 .tf .tf-bienv{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0A0412E0;padding:max(14px,var(--safe-top)) max(14px,var(--safe-right)) max(14px,var(--safe-bottom)) max(14px,var(--safe-left));overflow-y:auto}.tf .tf-bienv[hidden]{display:none}
 .tf .tf-bienv-caja{position:relative;width:min(100%,370px);background:#2A1A3C;border:1px solid #F5B30177;border-radius:22px;padding:14px 14px 16px;box-shadow:0 18px 45px #0008;text-align:center;animation:crBienv .45s cubic-bezier(.2,.8,.3,1.2) backwards}
-.tf .tf-bienv-logo{display:block;width:min(70%,240px);height:auto;margin:-4px auto 0;filter:drop-shadow(0 6px 10px #0009)}
-.tf .tf-bienv-dibujo{position:relative;width:88%;margin:2px auto 8px}.tf .tf-bienv-dibujo img{display:block;width:100%;height:auto}
-.tf .tf-bienv-dibujo b{position:absolute;left:51.5%;top:16.2%;transform:translate(-50%,-50%);font-family:'Archivo Black',sans-serif;font-size:clamp(1.2rem,7vw,1.9rem);color:#E5197C;line-height:1}
+.tf .tf-bienv-logo{display:block;width:auto;max-width:min(70%,240px);height:auto;max-height:17dvh;margin:-4px auto 0;filter:drop-shadow(0 6px 10px #0009)}
+.tf .tf-bienv-dibujo{position:relative;width:min(88%,calc(21dvh * 700 / 491));margin:2px auto 8px}.tf .tf-bienv-dibujo img{display:block;width:100%;height:auto}
+.tf .tf-bienv-dibujo b{position:absolute;left:50.9%;top:21%;transform:translate(-50%,-50%);font-family:'Archivo Black',sans-serif;font-size:clamp(1.2rem,7vw,1.9rem);color:#E5197C;line-height:1}
 .tf .tf-bienv ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px;text-align:left}.tf .tf-bienv li{display:flex;gap:9px;align-items:flex-start;background:#FFFFFF0D;border-radius:12px;padding:8px 10px;color:#E4D8EB;font-size:.8rem;line-height:1.35}.tf .tf-bienv li span{flex:none;font-size:1rem;line-height:1.2}.tf .tf-bienv li em{font-style:normal}.tf .tf-bienv li b{color:#F6EFE2}
 .tf .tf-bienv-x{position:absolute;top:10px;right:10px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:#FFFFFF14;color:#F6EFE2;font-weight:900;margin:0;z-index:2}
 /* Tutti Frutti: inicio en una sola pantalla (sin scroll) en cualquier celular */
