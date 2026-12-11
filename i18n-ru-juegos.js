@@ -28,7 +28,7 @@ function buscar(n){
 }
 function enRuso(t,inglesSiFalta){
   if(t==null)return t;const s=String(t),n=norm(s);if(!n||!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(n))return s;
-  let r=buscar(n);
+  let r=window.GyaGameLocale?.lookup(n,"ru",/<[^>]+>/.test(n))??buscar(n);
   if(r===undefined&&window.gyaEsAEn){const en=window.gyaEsAEn(n);if(en){r=buscar(norm(en));if(r===undefined&&inglesSiFalta)r=en;}}
   return r===undefined?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
 }
@@ -42,7 +42,7 @@ const tOrig=window.gyaT;
    para que lo traduzca el menú ruso (i18n-ru-menu.js). */
 /* Solo cuando el juego abierto es uno de los que tienen diccionario ruso (los demás los traduce i18n-ru-games.js desde el español). */
 const enJuegos=()=>{const sh=document.getElementById("extShell");return !!(sh&&(!sh.hidden||document.querySelector(".pantalla-fija,.pf-capa"))&&window.GYA_RU_JUEGOS.includes(sh.dataset.juego));};
-function exacto(es,en){let r=en!=null?buscar(norm(en)):undefined;if(r===undefined&&es!=null){r=buscar(norm(es));if(r===undefined&&window.gyaEsAEn){const x=window.gyaEsAEn(norm(es));if(x)r=buscar(norm(x));}}return r;}
+function exacto(es,en){let r=window.GyaGameLocale?.lookup(es,"ru",/<[^>]+>/.test(String(es)))??(en!=null?window.GyaGameLocale?.lookup(en,"ru",/<[^>]+>/.test(String(en)))??buscar(norm(en)):undefined);if(r===undefined&&es!=null){r=buscar(norm(es));if(r===undefined&&window.gyaEsAEn){const x=window.gyaEsAEn(norm(es));if(x)r=buscar(norm(x));}}return r;}
 const bordes=(src,r)=>{src=String(src??"");return src.match(/^\s*/)[0]+String(r).trim()+src.match(/\s*$/)[0];};
 window.gyaT=function(es,en){const r=exacto(es,en);if(r!==undefined)return bordes(en??es,r);return enJuegos()?(en??es):es;};
 window.gyaTexto=function(es){const r=exacto(es,null);return r!==undefined?bordes(es,r):es;};
@@ -50,9 +50,10 @@ window.gyaEn=function(){return window.GYA_IDIOMA==="en"||enJuegos();};
 const SKIP="script,style,textarea,canvas,input,[contenteditable],[data-no-ru],.dl-chat-previa,#dlChatLista,.dl-chat-msg,.dl-chat-lista,.tf-chat-lista";
 const ATR=["placeholder","title","aria-label","alt"];
 function walk(n){
-  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SKIP)){const v=enRuso(n.nodeValue,enJuegos());if(v!==n.nodeValue)n.nodeValue=v;}return;}
+  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SKIP)){if(window.GyaGameLocale?.block(p,"ru"))return;const v=enRuso(n.nodeValue,enJuegos());if(v!==n.nodeValue)n.nodeValue=v;}return;}
   if(n.nodeType!==1)return;
   if(n.matches(SKIP)){if(n.matches("input,textarea")&&!n.closest("[data-no-ru]"))for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,enJuegos());if(t!==v)n.setAttribute(a,t);}return;}
+  if(window.GyaGameLocale?.block(n,"ru"))return;
   for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,enJuegos());if(t!==v)n.setAttribute(a,t);}
   for(const c of n.childNodes)walk(c);
 }
