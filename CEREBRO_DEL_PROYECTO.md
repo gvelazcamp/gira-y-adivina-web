@@ -3494,6 +3494,11 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Más logos traducidos sin fondo + precarga en inglés/ruso (sw v1195)
+- `i18n.js`: mapa de imágenes por idioma ampliado a los logos de bienvenida de Bomba, Canta la Canción, Mímica, Qué número soy, Quién soy, Sopa Fugaz y Puzzle (ruso). Versiones sin recuadro para usar dentro del juego: `logos-ru/{rosco-juego,canta-la-cancion-juego,mimica-juego,quien-soy-juego,palabra-secreta-v2}.webp` (se sacó el fondo blanco u oscuro de las esquinas).
+- En inglés/ruso, al cargar la página se bajan de antemano todos los logos traducidos de ese idioma (antes tardaban unos segundos la primera vez). `sw.js` también los lista en `LOGOS_IDIOMA`.
+- Faltan logos traducidos (Gonzalo los pide a ChatGPT): Impostor en ruso, 100 Rioplatenses, Rueda de Letras, Frases en Giro, Memoria en Giro (por ahora se ocultan en inglés/ruso).
+
 ### 11/12/2026 — Logos traducidos dentro de los juegos (sw v1193)
 - `i18n.js`: el logo grande de adentro de Rosco, Silabario y Palabra Secreta (`assets/<juego>/logo.webp`) ahora usa la versión `logos-en`/`logos-ru`. Los logos de 100 Rioplatenses, Rueda de Letras, Frases en Giro y Memoria en Giro solo existen en español: en inglés y ruso se ocultan hasta tener los traducidos (pendiente: Gonzalo los pide a ChatGPT).
 - Palabra Secreta en inglés: «va en ese lugar» y «no está» traducidos.
