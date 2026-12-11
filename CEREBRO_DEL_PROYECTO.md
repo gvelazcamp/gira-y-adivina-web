@@ -3494,6 +3494,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logo de Agarrame un huevo centrado (sw v1189)
+- Pedido de Gonzalo: en el menú de `agarrame-un-huevo.html` el logo estaba chico y pegado a la izquierda. Ahora va centrado y más grande (`#start #mainMenu h1.eggLogo img{margin:0 auto;width:min(100%,300px,36vh)}`), en ES, EN y RU.
+- Además (sin cambios en el código): capturas nuevas y textos nuevos para la ficha de Play preparados; pendiente que Gonzalo dé el OK para subirlos por el puente.
+
 ### 11/12/2026 — Pase VIP (sw v1188)
 - Pedido de Gonzalo: el «Pase de extensiones» pasa a llamarse **Pase VIP** (mensual US$ 2,99 · anual US$ 14,99; SKUs `pase_extensiones` y `pase_extensiones_anual`, sin cambios). Descripción en las dos: «Todos los mini-juegos sin perder vidas ⚡ + sin publicidad».
 - Ahora el pase también saca la publicidad: `gya-ads-live.js` (`eligible`) y `egg-premium.js` (`noAds`) miran `meta.paseExtHasta`.
