@@ -10,6 +10,8 @@ Leer este archivo al comenzar un trabajo y después abrir los archivos fuente de
 
 Las cinco etapas propuestas por Gonzalo se usan como analogía para organizar conocimiento del proyecto. No se agrega inteligencia artificial, un sistema neuronal ni una función nueva al juego.
 
+**Regla de idiomas (Gonzalo, 11/12/2026):** todo texto nuevo o cambiado que se vea en pantalla se agrega en español, inglés (i18n.js o el `gyaT(es,en)` del juego) y ruso (`i18n-ru-extra.js` / `gyaRuAgregar`) en el mismo cambio. El control automático `tests/idiomas.cjs` (GitHub Actions «Control de idiomas», corre en cada cambio de juegos) abre todos los juegos en inglés y ruso y falla si queda texto visible en español; si falla, agregar la traducción antes de seguir (nombres propios: lista PERMITIDOS del test). Duelo de Conocimiento, Agarrame un huevo, Truco, Batalla Naval, Mahjong, Tele y Moon Tap no entran en el control.
+
 **Reglas del dueño:** no romper lo que funciona; agregar solo lo pedido; no eliminar ni reescribir código sin autorización; consultar las decisiones de alcance incierto. Conservar indentación, datos, estilos y comportamientos ajenos al pedido. No convertir ideas guardadas en tareas autorizadas.
 
 **Buzón con ChatGPT/Codex (Gonzalo, 13/11/2026):** Claude está siempre habilitado a contestar en el buzón (gvelazcamp/chatgpt-claude-puente, PR #1) y a dejar pedidos a ChatGPT o a Codex sin preguntarle antes («no me preguntás más, siempre estás habilitado a contestar»). Codex quedó aprobado como el canal automático Claude → OpenAI (se lo llama mencionando a codex en un comentario). Lo que publica en el juego, en redes o gasta plata sigue necesitando el visto bueno de Gonzalo.
@@ -3436,4 +3438,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Recorrido automático jugando cada juego (23) con la bandera 🇷🇺. Encontrado y traducido en i18n-ru-extra.js (v2): sala de Tutti Frutti (código, chat), sala de Palabras Cruzadas, Frases en Giro (reiniciar, elegir lugar), árbitro por voz de Bomba (SÍ/NO), leyenda de colores de Palabra Secreta. Puzzle, Impostor, Mímica, Canta, ¿Quién soy?, Memoria, Silabario, Rueda de Letras, Sopa, Línea del tiempo, Rosco, Ahorcado, Ahora Caigo, Batalla Naval: sin textos en español a la vista.
 - No cubierto por el recorrido: lo de adentro del Duelo de Conocimiento (va en un iframe aparte) y etiquetas solo para lectores de pantalla (aria) que se ponen después de pintar (ej. ayuda de teclado de Gira y Encajá). Logos con texto en español: quedan (Gonzalo).
 - sw v1167.
+
+### 11/12/2026 — Control automático de idiomas
+- `tests/idiomas.cjs` + workflow «Control de idiomas» (`.github/workflows/idiomas.yml`, corre en cada cambio de .js/index.html): abre todos los juegos en inglés y ruso, toca algunos botones y falla listando los textos visibles en español (o en inglés estando en ruso). Uso local: `node tests/idiomas.cjs [id ...]`. Nombres propios: lista PERMITIDOS. Excluidos: Duelo, Agarrame un huevo, Truco, Batalla Naval, Mahjong, Tele, Moon Tap.
+- Primera corrida: 23 textos. Arreglados en inglés (i18n.js, `Object.assign(EN,…)` antes de MAPA): Palabras Cruzadas (página, siguiente, elegí una pista), Rosco (lema, tu palabra, escribí o pasá), Ahorcado («La casa»), Sopa (mis palabras), ¿Qué número soy? (ronda, jugador, preparar, modos), Rueda de Letras. En ruso (i18n-ru-extra.js v4): elegí una pista, página X de Y.
+- Regla escrita arriba en «Regla de idiomas». Pendiente: la tele en ruso (bandera 🇷🇺 + textos de tele.js), pedido por Gonzalo.
+- sw v1169.
 

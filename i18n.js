@@ -1008,6 +1008,8 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
     [/^Tenés (\d+)/,"You have $1"]
   ];
   Object.assign(EN,{"Monedas: se ganan jugando y sirven para comprar en la Tienda":"Coins: earn them by playing and spend them in the shop.","Rival online":"Online rival"});
+  /* Control de idiomas 11/12/2026: textos que quedaban en español en inglés. */
+  Object.assign(EN,{"Página # de #":"Page # of #","Siguiente":"Next","Una vuelta, muchas palabras nuestras.":"One lap, lots of our words.","Tu palabra":"Your word","La casa":"Home","Mis palabras encontradas (#)":"My found words (#)","What number am I? · Ronda #":"What number am I? · Round #","Ronda #":"Round #","＋ Jugador":"＋ Player","Preparar ronda":"Set up round","🎙 Jugar con micrófono · # segundos":"🎙 Play with microphone · # seconds","👆 Jugar con toques · # segundos":"👆 Play with taps · # seconds","palabras":"words","# por encontrar · # extra más = 💡":"# to find · # more extra = 💡","Elegí una pista":"Choose a clue","Escribí una palabra o tocá Pasar.":"Type a word or tap Pass."});
   const norm=t=>t.replace(/\s+/g," ").trim();
   const MAPA=new Map();for(const k in EN)MAPA.set(norm(k),EN[k]);
   const PREFIJO_RE=/^[\s\p{Extended_Pictographic}️‍]+/u;

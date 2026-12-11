@@ -85,6 +85,11 @@ Da vuelta el celular para que los demás vean el número. Turnos de 30 segundos.
 ＋ Jugador|＋ Игрок
 Preparar ronda|Подготовить раунд
 🎲 MEZCLA|🎲 СМЕСЬ
+Elegí una pista|Выбери подсказку
+Escribí una palabra o tocá Pasar.|Напиши слово или нажми «Пропустить».
+Type a word or tap Pass.|Напиши слово или нажми «Пропустить».
+Choose a clue|Выбери подсказку
+Siguiente|Далее
 Escribí el código de 4 letras que te pasaron.|Введи 4-буквенный код, который тебе прислали.
 Escriban acá para hablar las respuestas 👇|Пишите здесь, чтобы обсудить ответы 👇
 Empezá de nuevo: tocá las palabras en orden.|Начни заново: нажимай на слова по порядку.
@@ -109,6 +114,7 @@ Colaborativo|Вместе`,[
  [/^(\d+) rondas · (\d+) errores por ronda · puntos ×1, ×2 y ×3$/,(m,a,b)=>a+" "+P(a,"раунд","раунда","раундов")+" · "+b+" "+P(b,"ошибка","ошибки","ошибок")+" за раунд · очки ×1, ×2 и ×3"],
  [/^(\d+) раундов · (\d+) errores por ronda · puntos ×1, ×2 y ×3$/,(m,a,b)=>a+" "+P(a,"раунд","раунда","раундов")+" · "+b+" "+P(b,"ошибка","ошибки","ошибок")+" за раунд · очки ×1, ×2 и ×3"],
  [/^Elegí la palabra que va en el lugar (\d+)\.$/,"Выбери слово для места $1."],
+ [/^Página (\d+) de (\d+)$/,"Страница $1 из $2"],
  [/^Lugar (\d+) vacío$/,"Место $1 пустое"],
  [/^Lugar (\d+): (.+)\. Tocar para quitar$/,"Место $1: $2. Нажми, чтобы убрать"],
  [/^Carta (\d+): (.+)$/,"Карта $1: $2"],

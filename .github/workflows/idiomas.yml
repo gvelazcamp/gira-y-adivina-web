@@ -1,0 +1,21 @@
+name: Control de idiomas
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.js'
+      - 'index.html'
+      - 'tests/idiomas.cjs'
+      - '.github/workflows/idiomas.yml'
+jobs:
+  idiomas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/idiomas.cjs
