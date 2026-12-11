@@ -11,7 +11,7 @@
   const cargados=new Set(),fallidos=new Map(),enCurso=new Map(),cola=[...populares,...Object.keys(grupos).filter(id=>!populares.includes(id))];
   const ruta=u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname.split("/").pop():"";}catch(_){return "";}};
   const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-  const idioma=(es,en,ru)=>window.GYA_IDIOMA==="ru"&&ru?ru:window.GYA_IDIOMA==="en"?en:es;
+  const idioma=(es,en,ru)=>(window.GYA_RU||window.GYA_IDIOMA==="ru")&&ru?ru:window.GYA_IDIOMA==="en"?en:es;
   let pendiente=false,tiempo=0,activo=0,iniciado=false,prioridad=0,programado=0;
   function estado(t){const b=document.getElementById("bExtensiones");if(!b)return;let el=document.getElementById("extCargaEstado");if(!el){el=document.createElement("span");el.id="extCargaEstado";el.setAttribute("role","status");el.style.cssText="display:block;color:#fff;font-size:.8rem;margin-top:4px";b.querySelector(".cta-txt")?.append(el);}el.textContent=t||"";el.hidden=!t;b.setAttribute("aria-busy",String(!!t&&pendiente));}
   document.addEventListener("load",ev=>{if(ev.target?.tagName!=="SCRIPT")return;const n=ruta(ev.target.src);if(n){cargados.add(n);fallidos.delete(n);}},true);
@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=10"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="11/12/2026 · Juegos que entran de una (sw v1160)">
-<meta name="gya-web-change" content="Los juegos y sus imágenes se precargan mientras estás en la lista de juegos, así entran de una sin «Preparando el juego…». Si alguno igual tarda, se ve su logo en vez del cartel en español.">
+<meta name="gya-web-release" content="11/12/2026 · Ruso: textos de juegos que quedaban en español (sw v1166)">
+<meta name="gya-web-change" content="Con la bandera 🇷🇺 quedan en ruso textos que seguían en español: cartel de racha, récords del catálogo, 100 Rioplatenses, Frases en Giro, Silabario, Rueda de Letras, Palabras Cruzadas, Gira y Encajá, Bomba y ¿Qué número soy?.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -188,7 +188,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="i18n-ru-menu.js?v=6"></script>
 <script src="i18n-ru-games.js?v=loc1158"></script>
 <script src="i18n-ru-juegos.js?v=loc1158"></script>
-<script src="ru-diccionario-publico.js?v=1"></script>
+<script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=1"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4638,7 +4638,7 @@ function chequearRachaDiaria(){
   const premio=Math.min(50+(meta.diaRacha-1)*25,250);
   sumarMonedas(premio);
   mundoActualizarHud();
-  setTimeout(()=>mostrarToast("🔥",window.GYA_IDIOMA==="en"?meta.diaRacha+"-day streak — +"+premio+" 🪙":"Racha de "+meta.diaRacha+" día"+(meta.diaRacha===1?"":"s")+" seguido"+(meta.diaRacha===1?"":"s")+" — +"+premio+" 🪙"),700);
+  setTimeout(()=>mostrarToast("🔥",window.GYA_RU&&window.gyaRu?window.gyaRu("Racha de "+meta.diaRacha+" día"+(meta.diaRacha===1?"":"s")+" seguido"+(meta.diaRacha===1?"":"s")+" — +"+premio+" 🪙"):window.GYA_IDIOMA==="en"?meta.diaRacha+"-day streak — +"+premio+" 🪙":"Racha de "+meta.diaRacha+" día"+(meta.diaRacha===1?"":"s")+" seguido"+(meta.diaRacha===1?"":"s")+" — +"+premio+" 🪙"),700);
 }
 setInterval(()=>{
   regenerarVidas();
@@ -13196,7 +13196,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=exit1165"></script>
+<script src="extensiones.js?v=ru1166"></script>
 <script src="egg-play-identity.js?v=2"></script>
 <script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>

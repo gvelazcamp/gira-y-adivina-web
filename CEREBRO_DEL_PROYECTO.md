@@ -3427,3 +3427,8 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Prueba: tras 8 s en la lista, los 23 juegos abren sin cartel de carga. tests/carga-movil.cjs: el control de «no bajar todo en 3G» se hace ahora antes de abrir la lista (en la lista sí se precarga).
 - Archivos: index.html, extensiones.js (loc1160), sw.js (v1160), tests/carga-movil.cjs.
 
+### 11/12/2026 — Auditoría rusa (1.ª parte): textos que quedaban en español
+- Qué: recorrido automático de todos los juegos con la bandera 🇷🇺 anotando todo texto visible en español/inglés. Nuevo `i18n-ru-extra.js` (se carga después de i18n-ru-juegos.js, mismo `gyaRuAgregar`) con lo encontrado: cartel de racha, récords del catálogo («Simulador 3D», «1 vs 1»), 100 Rioplatenses (inicio), Frases en Giro, Memoria (aria), Silabario, Rueda de Letras (cajón, HUD), Palabras Cruzadas (toda la interfaz y aria de casillas), Gira y Encajá, Bomba, ¿Qué número soy?, Palabra Secreta (colaborativo), «(vos)». El cartel de racha de index.html pasa por `gyaRu` en ruso. Los textos de carga («Preparando juegos…», etc.) miran `GYA_RU`.
+- Pendiente: segunda pasada que entra a las partidas (se cortó por reinicio del servidor).
+- Archivos: i18n-ru-extra.js (v1), index.html, extensiones.js (ru1166), sw.js (v1166).
+
