@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-11-amigos-online-arriba">
-<meta name="gya-web-change" content="Lista de amigos: los conectados siempre arriba">
+<meta name="gya-web-release" content="2026-12-11-buscador-usuarios">
+<meta name="gya-web-change" content="Buscador de usuarios en la lista de amigos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -182,7 +182,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=vip1202"></script>
+<script src="i18n.js?v=bu1204"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
 <script src="i18n-ru-menu.js?v=vip1188"></script>
@@ -1865,6 +1865,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <p class="sub usr-embudo" id="usrEmbudo" hidden></p>
   <p class="sub usr-embudo" id="usrPromoInstagram" hidden></p>
   <p class="sub usr-embudo" id="usrDelAnuncio" hidden></p>
+  <input type="search" id="usrBuscar" placeholder="🔍 Buscar usuario…" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:1rem">
   <div class="rk-lista" id="usrLista"></div>
   <p class="estado" id="usrEstado" style="margin-top:8px"></p>
   <button class="no" id="usrAgregar" style="display:none;width:100%;border-radius:14px;padding:12px;font-weight:700;margin-top:10px">➕ Agregar jugador a Social</button>
@@ -6385,7 +6386,7 @@ async function usrCargarLista(){
         fila2.appendChild(g);acc.appendChild(fila2);
       }
     }
-    cont.appendChild(d);
+    d.dataset.n=normApodo(f.apodo);cont.appendChild(d);
   });
   {const n=(data&&data.length)||0,t=$("usrTotal");if(t){t.textContent=n;t.hidden=!n;}$("usrEstado").textContent=n?"":"Todavía no hay usuarios.";}
   {const e=$("usrPaises");if(e){e.hidden=!esGonzalo()||!paisesSocial.size;const orden=["AR","UY",...[...paisesSocial.keys()].filter(k=>k!=="AR"&&k!=="UY").sort((a,b)=>nombrePaisSocial(a).localeCompare(nombrePaisSocial(b),"es"))];e.textContent=orden.filter(k=>paisesSocial.has(k)).map(k=>banderaSocial(k)+" "+paisesSocial.get(k)+" de "+nombrePaisSocial(k)).join(" · ");}}
@@ -13459,6 +13460,13 @@ el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("v
 <script src="liga-competitiva.js?v=etapas1076"></script>
 <script src="novedades.js?v=borrado1202"></script>
 <script>window.GyaCargaExtensiones.iniciar();</script>
+<script>/* 11/12/2026 (Gonzalo): buscador de usuarios en la lista. */
+(function(){const q=()=>document.getElementById("usrBuscar"),sin=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function filtrar(){const i=q(),l=document.getElementById("usrLista");if(!i||!l)return;const t=sin(i.value);
+  for(const d of l.querySelectorAll(".rk-fila")){const n=sin(d.dataset.n||d.querySelector("b")?.textContent);d.style.display=!t||n.includes(t)?"":"none";}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="usrBuscar")filtrar();});
+const ob=new MutationObserver(filtrar);const go=()=>{const l=document.getElementById("usrLista");if(l)ob.observe(l,{childList:true});};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>
 </body>
 </html>
 
