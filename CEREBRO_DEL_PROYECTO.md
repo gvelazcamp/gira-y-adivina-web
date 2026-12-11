@@ -3494,6 +3494,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logos traducidos dentro de los juegos (sw v1193)
+- `i18n.js`: el logo grande de adentro de Rosco, Silabario y Palabra Secreta (`assets/<juego>/logo.webp`) ahora usa la versión `logos-en`/`logos-ru`. Los logos de 100 Rioplatenses, Rueda de Letras, Frases en Giro y Memoria en Giro solo existen en español: en inglés y ruso se ocultan hasta tener los traducidos (pendiente: Gonzalo los pide a ChatGPT).
+- Palabra Secreta en inglés: «va en ese lugar» y «no está» traducidos.
+
 ### 11/12/2026 — Rosco en inglés: botones Skip/Speak (sw v1192)
 - `i18n.js`: se agregaron «Pasar»→Skip, «Hablar»→Speak, «Apagar»→Turn off (quedaban en español en el Rosco en inglés).
 
