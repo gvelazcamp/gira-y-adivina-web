@@ -7,6 +7,7 @@ let lang=q.get("lang");
 try{if(!["es","en","ru"].includes(lang))lang=localStorage.getItem("gya_menu_ru")==="1"?"ru":(localStorage.getItem("gya_idioma")||"es");}catch(_){}
 if(lang!=="en")return;
 const map=new Map(`Volver|Back
+Gana quien limpia primero las 5 cacas del rival.|Whoever cleans the rival's 5 poops first wins.
 Jugar|Play
 Dificultad:|Difficulty:
 Fácil|Easy

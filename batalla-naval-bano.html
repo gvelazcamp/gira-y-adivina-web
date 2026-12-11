@@ -109,9 +109,25 @@
   }
 }
 .online-lobby{max-width:500px;margin:3vh auto 0;display:grid;gap:14px}.online-lobby h2,.online-lobby p{margin:0}.online-lobby .actions{justify-content:center}.online-lobby input{width:100%;padding:10px;background:#082942;color:white;border:1px solid #63d6ef;border-radius:8px;font:inherit}.online-note{font-size:13px;color:#a9e9ff;margin:4px 0}.online-error{color:#ffc3ac}
-</style><script src="i18n-ru-games.js?v=pee1180"></script>
-<script src="i18n-en-games.js?v=2"></script>
+</style><script src="i18n-ru-games.js?v=pee1200"></script>
+<script src="i18n-en-games.js?v=3"></script>
 <style>html[lang="ru"] #endcover .art-fallback{display:block!important;position:absolute;left:0;right:0;bottom:3%;margin:0;background:#17102ee8;padding:.4em;color:#ffdd6a;text-align:center;z-index:2}</style>
+<style>/* Inicio nuevo de Pee vs Poop: mismo estilo que las bienvenidas de los demás juegos */
+body:has(.pv-home){background:radial-gradient(ellipse at top,#3a1f5c,#1a0e2e 60%,#120a24)}
+body:has(.pv-home) header{background:transparent;box-shadow:none;border:0}
+body:has(.pv-home) header h1{visibility:hidden}
+body:has(.pv-home) header button{background:#FFFFFF14;border:1px solid #FFFFFF22;box-shadow:none;color:#F6EFE2}
+.pv-home{display:grid;place-items:center;padding:8px 14px 18px}
+.pv-caja{width:min(100%,380px);background:#2A1A3C;border:1px solid #F5B30177;border-radius:22px;padding:14px 14px 16px;box-shadow:0 18px 45px #0008;text-align:center}
+.pv-logo{display:block;width:auto;max-width:min(82%,300px);max-height:24dvh;height:auto;margin:0 auto 10px;filter:drop-shadow(0 6px 10px #0009)}
+.pv-reglas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}
+.pv-reglas li{display:flex;gap:9px;align-items:flex-start;background:#FFFFFF0D;border-radius:12px;padding:8px 10px;color:#E4D8EB;font-size:.82rem;line-height:1.35;font-weight:600}
+.pv-reglas li span:first-child{flex:none}
+.pv-dif{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;color:#F6EFE2;font-size:.9rem}
+.pv-dif select{background:#1C1029;border:1px solid #F5B30188;border-radius:10px;padding:7px 12px;color:#F6EFE2;font-weight:800}
+.pv-jugar{display:block;width:100%;min-height:48px;margin:0 0 9px;border:0;border-radius:14px;background:#E5197C;color:#fff;font-size:1.05rem;font-weight:900;box-shadow:0 4px 0 #9c0f53}
+.pv-invitar{display:block;width:100%;min-height:42px;margin:0;border:1px solid #2ED3C6;border-radius:14px;background:#123a3d;color:#c9fff9;font-weight:800;box-shadow:none}
+</style>
 </head><body>
 <header><button id="back">← Volver</button><h1>PEE <span>VS POOP</span></h1><button id="sound" aria-label="Silenciar sonido" aria-pressed="false">🔊</button></header>
 <main id="app"></main>
@@ -183,7 +199,11 @@ let own=blank(),enemy=blank(),phase="home",vertical=false,selected=null,activeSi
 function cancel(){epoch++;clearTimeout(botTimer);botTimer=null;busy=false;}
 function button(id,label,cls=""){return '<button id="'+id+'" class="'+cls+'">'+label+'</button>'}
 function bind(id,fn){const el=document.getElementById(id);if(el)el.onclick=fn;}
-function home(){leaveOnline();cancel();phase="home";app.innerHTML='<section class="art-screen center"><div class="art-cover" id="startcover"><picture><source media="(orientation: portrait)" srcset="'+A+'inicio-vertical.png"><img id="startart" src="'+A+'inicio.png" alt="Pee vs Pop — Jugar"></picture><h2 class="art-fallback">Pee vs Poop</h2><button id="play" class="art-play" aria-label="Jugar"><span class="visually-hidden">▶ Jugar</span></button></div><div class="art-controls"><label>Dificultad: <select id="difficulty"><option value="facil">Fácil</option><option value="medio">Media</option><option value="dificil">Difícil</option></select></label></div><button id="inviteOnline">👥 Invitar a jugar</button><p class="art-summary">Escondé tus cinco cacas y encontrá las de '+(RIVAL_ONLINE||"la compu")+'. Si acertás, seguís jugando.</p></section>';const img=document.getElementById("startart"),cover=document.getElementById("startcover");img.onerror=()=>cover.classList.add("failed");if(img.complete&&!img.naturalWidth)cover.classList.add("failed");document.getElementById("difficulty").value=difficulty;bind("play",()=>{difficulty=document.getElementById("difficulty").value;setup();});bind("inviteOnline",()=>{if(embedded)parent.PeeVsPoop.duelo();else createOnline();});}
+function home(){leaveOnline();cancel();phase="home";
+ /* Inicio nuevo (11/12/2026, pedido de Gonzalo): logo y popup con el estilo de los demás juegos, en los 3 idiomas. */
+ let ru=false;try{ru=new URLSearchParams(location.search).get("lang")==="ru"||(!["es","en"].includes(new URLSearchParams(location.search).get("lang"))&&localStorage.getItem("gya_menu_ru")==="1");}catch(e){}
+ app.innerHTML='<section class="pv-home"><div class="pv-caja"><img class="pv-logo" src="'+A+(ru?'logo-ru.webp':'logo-es.webp')+'" alt="Pee vs Poop"><ul class="pv-reglas"><li><span>💩</span><span>Escondé tus cinco cacas y encontrá las de '+(RIVAL_ONLINE||"la compu")+'. Si acertás, seguís jugando.</span></li><li><span>🎯</span><span>Elegí una coordenada del inodoro rival.</span></li><li><span>🏆</span><span>Gana quien limpia primero las 5 cacas del rival.</span></li></ul><label class="pv-dif"><span>Dificultad:</span><select id="difficulty"><option value="facil">Fácil</option><option value="medio">Media</option><option value="dificil">Difícil</option></select></label><button id="play" class="pv-jugar">¡A jugar!</button><button id="inviteOnline" class="pv-invitar">👥 Invitar a jugar</button></div></section>';
+ document.getElementById("difficulty").value=difficulty;bind("play",()=>{difficulty=document.getElementById("difficulty").value;setup();});bind("inviteOnline",()=>{if(embedded)parent.PeeVsPoop.duelo();else createOnline();});}
 function setup(){cancel();phase="setup";own=blank();enemy=online?blank():randomBoard();vertical=false;shots=0;selectNextPlacement();renderSetup();}
 function boardHtml(b,name,show,interactive,placing=false){let s='<div class="board" id="board-'+name+'"><div class="toilet"></div><div class="grid"><span></span>';for(let c=1;c<=N;c++)s+='<span class="axis">'+c+'</span>';const len=placing?activeSize:0,preview=placing?visiblePlacement(selected,len,vertical):[],valid=placing&&selected!==null&&canPlace(b,cellsAt(selected,len,vertical));for(let r=0;r<N;r++){s+='<span class="axis">'+L[r]+'</span>';for(let c=0;c<N;c++){const i=r*N+c,st=b.shots.get(i),ship=b.ships.some(x=>x.cells.includes(i)),shown=st==="hit"||(ship&&show),active=selected===i&&!placing&&name==="enemy",cls=[st||"",shown&&!st?"ship":"",active?"selected":"",preview.includes(i)?(valid?"preview":"invalid"):""].join(" ");let icon=st==="miss"?"💦":st==="sunk"?"":shown?'<span class="poop" aria-hidden="true"></span>':preview.includes(i)?'<span class="poop ghost" aria-hidden="true"></span>':"";s+='<button class="cell '+cls+'" data-cell="'+i+'" aria-label="'+coord(i)+(st?", "+({miss:"agua",hit:"acierto",sunk:"limpio"}[st]):"")+'" '+(!interactive||st?"disabled":"")+'>'+icon+'</button>';}}return s+"</div></div>";}
 function bindGrid(name,fn){document.querySelectorAll("#board-"+name+" .cell:not(:disabled)").forEach(b=>b.onclick=()=>fn(+b.dataset.cell));}

@@ -3494,6 +3494,11 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Pee vs Poop: inicio nuevo (sw v1200)
+- Pedido de Gonzalo: cambiar todo lo que no es el juego al estilo de los demás. `home()` de `batalla-naval-bano.html` ya no usa la imagen `inicio.png`/`inicio-vertical.png` (tenía textos en español dibujados): ahora es el popup violeta de siempre (#2A1A3C, borde dorado, reglas en filas, botón rosa «¡A jugar!», selector de dificultad, «Invitar a jugar») con fondo violeta.
+- Logo nuevo hecho con HTML (fuente Rubik 900, mismo estilo amarillo con borde violeta): `assets/batalla-bano/logo-es.webp` (PEE VS POOP, sirve para español e inglés) y `logo-ru.webp` (ПИ-ПИ ПРОТИВ КАКАШЕК).
+- Regla nueva traducida en `i18n-en-games.js` e `i18n-ru-games.js` (v=pee1200). El juego en sí no se tocó.
+
 ### 11/12/2026 — Logo de 100 Rioplatenses en inglés y ruso (sw v1199)
 - `assets/logos-en/cien.webp` (100 NORTH AMERICANS SAY) y `assets/logos-ru/cien.webp` (100 РУССКИХ ГОВОРЯТ), de ChatGPT con fondo negro quitado; mapeados en `i18n.js` (juego y menú) y ya no se ocultan en inglés/ruso.
 
