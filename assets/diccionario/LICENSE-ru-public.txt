@@ -1,0 +1,17 @@
+Girá y Adiviná — Russian public vocabulary (non-Rosco games)
+
+1. Russian word frequency list
+Source: https://github.com/hingston/russian/blob/master/10000-russian-words-cyrillic-only.txt
+Data derived from the University of Leeds Corpus (http://corpus.leeds.ac.uk/frqc/internet-ru.num); editing and cleanup by hingston.
+License: Creative Commons Attribution 2.5, https://creativecommons.org/licenses/by/2.5/
+Source blob: 1cc9093ce51f8921e5c201f33377879488bffcd5
+Changes: normalized uppercase, Ё→Е, Cyrillic single words, length filter, deduplicated, basic unsuitable-word filter.
+
+2. OpenRussian.org — noun list
+Source: https://github.com/Badestrand/russian-dictionary/blob/master/nouns.csv
+Source blob: 202e6e19918681f1de061aa8b1839885721e60e9
+License: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Changes: extracted the bare noun field from the first 5000 data rows, intersected with the frequency list, normalized spelling, basic filtering and ranking. No definitions or translations redistributed.
+The derived noun list and adaptations of it are distributed under CC BY-SA 4.0. The derived frequency list retains CC BY 2.5. These data licenses do not alter the license of independent application code.
+
+The existing OpenCorpora dictionary remains subject to its separate attribution and license.
