@@ -150,6 +150,7 @@ No se corrigieron estos documentos en este trabajo: se registran las diferencias
 
 ### Métricas de Google Play para comparar (punto de partida)
 - **11/12/2026 (antes de la ficha nueva):** ~2.770 impresiones en la ficha → **165 instalaciones** (conversión ≈ 6 %). Dato que pasó Gonzalo desde Play Console.
+- **11/12/2026:** **254 usuarios jugando** (dato de Gonzalo).
 - Ese mismo día se cambió: 7 capturas nuevas, textos SEO, portada nueva, fichas es-419 / en-US / ru-RU con capturas propias y logos traducidos. Comparar en unas semanas (Play Console → Estadísticas → Conversión de la ficha) para ver si mejora el porcentaje.
 
 ### Pendientes que sí tienen fuente
