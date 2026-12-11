@@ -3494,6 +3494,9 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logo Bomb en inglés retocado (sw v1197)
+- `assets/logos-en/bomba-v2.webp`: se borró el reflejo naranja de abajo de la bomba (Gonzalo lo veía raro); `i18n.js` y `sw.js` apuntan al v2.
+
 ### 11/12/2026 — Logos rusos con fondo transparente + Puzzle y Pee vs Poop en inglés (sw v1196)
 - Gonzalo pidió PNG transparente, sin recuadros ni redondeos: `logos-ru/{canta-la-cancion,mimica,quien-soy,rosco}-juego.webp` y `palabra-secreta-v2.webp` rehechos con recorte automático de fondo (rembg, modelo isnet-general-use). Bomba y Qué número soy usan el original (ya era transparente).
 - Nuevo `i18n-en-games.js` (cargado en `puzzle.html` y `batalla-naval-bano.html`): traduce al inglés esas dos páginas sueltas, que antes solo tenían ruso.
