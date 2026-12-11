@@ -1160,12 +1160,13 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
 /* Imágenes con letras en español (11/12/2026): en inglés y ruso se cambian por su versión traducida
    y los carteles decorativos con texto en español se ocultan. Vale para todo el sitio (menú, juegos, tele). */
 (function(){
-  const IMG={"logo-tutti-frutti.svg":{en:"logo-tutti-frutti-en.svg",ru:"logo-tutti-frutti-ru.svg"},"logo-palabra-secreta.svg":{en:"logo-palabra-secreta-en.svg",ru:"logo-palabra-secreta-ru.svg"},"logo-agarrame-un-huevo-v2.png":{ru:"logo-agarrame-un-huevo-ru.png"}};
+  const IMG={"logo-tutti-frutti.svg":{"en":"assets/logos-en/tutti-frutti.webp","ru":"logo-tutti-frutti-ru.svg"},"logo-palabra-secreta.svg":{"en":"assets/logos-en/palabra-secreta.webp","ru":"logo-palabra-secreta-ru.svg"},"logo-agarrame-un-huevo-v2.png":{"ru":"logo-agarrame-un-huevo-ru.png","en":"assets/logos-en/agarrame-un-huevo.webp"},"logo-rosco-rioplatense.svg":{"en":"assets/logos-en/rosco-rioplatense.webp"},"assets/mimica/icono.webp":{"en":"assets/logos-en/mimica.webp"},"assets/canta/icono.webp":{"en":"assets/logos-en/canta-la-cancion.webp"},"assets/quien-soy/icono.webp":{"en":"assets/logos-en/quien-soy.webp"},"assets/bomba/icono.webp":{"en":"assets/logos-en/bomba.webp"},"assets/que-numero-soy/icono.webp":{"en":"assets/logos-en/que-numero-soy.webp"},"assets/gira-encaja/logo-v3.webp":{"en":"assets/logos-en/gira-encaja.webp"},"assets/palabras-cruzadas/logo-v2.webp":{"en":"assets/logos-en/palabras-cruzadas.webp"},"assets/linea-tiempo/logo.webp":{"en":"assets/logos-en/linea-tiempo.webp"},"logo-sopa-fugaz.svg":{"en":"assets/logos-en/sopa-fugaz.webp"},"logo-silabario-rioplatense.svg":{"en":"assets/logos-en/silabario-rioplatense.webp"}};
   const lang=()=>{try{if(window.GYA_RU||localStorage.getItem("gya_menu_ru")==="1")return "ru";}catch(e){}return window.GYA_IDIOMA==="en"?"en":"es";};
   function fix(img){const cur=img.getAttribute("src");if(!cur)return;let base=img.dataset.gyaSrcEs;
     if(!base||(cur!==base&&!Object.values(IMG).some(v=>Object.values(v).some(t=>cur.endsWith(t)))))base=cur;
-    const m=base.match(/(^|\/)(logo-[a-z-]+(?:-v2)?\.(?:svg|png))(\?.*)?$/);
-    if(m&&IMG[m[2]]){img.dataset.gyaSrcEs=base;const t=IMG[m[2]][lang()];const want=t?base.slice(0,m.index+m[1].length)+t:base;if(cur!==want)img.setAttribute("src",want);}
+    const path=base.split(/[?#]/,1)[0];
+    const key=Object.keys(IMG).find(k=>path===k||path.endsWith("/"+k));
+    if(key){img.dataset.gyaSrcEs=base;const t=IMG[key][lang()];const want=t?path.slice(0,path.length-key.length)+t:base;if(cur!==want)img.setAttribute("src",want);}
     if(img.matches(".deco-mas-disfrutar,.deco-pequenos-desafios"))img.style.display=lang()==="es"?"":"none";}
   const all=r=>{if(r.tagName==="IMG")fix(r);r.querySelectorAll?.("img").forEach(fix);};
   window.gyaImgIdioma=()=>document.body&&all(document.body);
