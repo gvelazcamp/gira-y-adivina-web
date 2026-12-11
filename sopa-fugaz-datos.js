@@ -394,3 +394,6 @@ se marca en los dos tableros|отмечается на обоих полях
  [/^(Sopa clásica|Sopa giratoria) · Nivel (\d+)$/,(_,m,n)=>(m==="Sopa clásica"?"Классический филворд":"Крутящийся филворд")+" · Уровень "+n],
  [/^Los dos buscan en la misma sopa, cada uno en su celular\. Lo que encuentra uno se marca en los dos tableros\. ¡Completenla antes de que se acabe el tiempo!$/,()=>"Вы оба ищете в одном филворде, каждый на своём телефоне. Что находит один — отмечается на обоих полях. Соберите его, пока не кончилось время!"]
 ]);
+
+/* Public dictionary — additional everyday vocabulary, separate from existing topics. */
+SOPA_DATOS_RU.categorias.push({nombre:"Предметы вокруг нас",palabras:["АТМОСФЕРА","БИНОКЛЬ","БРАСЛЕТ","ВАННА","ВЕСЛО","ВОРОТНИК","ГАЛЕРЕЯ","ГРИБ","ЗАБОР","ЗАПИСЬ","КАБЛУК","КАНЦЕЛЯРИЯ","КЛАВИША","КЛЮЧ","КОЛЕСО","КОЛЬЦО","КОШЕЛЕК","КРЫЛЬЦО","КУВШИН","МОСТ","ОБЛОЖКА","ПАУТИНА","ПЕЧКА","ПРИБОР","ПРОВОД","ПУГОВИЦА","РАМА","РЕШЕТКА","РУЛЬ","СКАМЕЙКА","СОКРОВИЩЕ","СУНДУК","ТУМБОЧКА","УЗОР","ФЛАГ","ЦЕПОЧКА","ШЛЕМ","ЩЕТКА","ЯЩИК"]});
