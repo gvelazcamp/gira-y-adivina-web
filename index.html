@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-11-truco-solo-es">
-<meta name="gya-web-change" content="Truco Uruguayo oculto en inglés y ruso (celular, online y TV)">
+<meta name="gya-web-release" content="2026-12-11-amigos-online-arriba">
+<meta name="gya-web-change" content="Lista de amigos: los conectados siempre arriba">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -6318,7 +6318,11 @@ async function usrCargarLista(){
   {const cuando=f=>{let e=f.estado_juego;if(typeof e==="string"){try{e=JSON.parse(e);}catch(_){e=null;}}
       let u=null;try{u=JSON.parse(e?.localStorage?.gya_ultimo_juego||"null");}catch(_){}
       return Math.max(Number(u&&u.t)||0,f.actualizado_en?new Date(f.actualizado_en).getTime()||0:0);};
-    (data||[]).sort((a,b)=>cuando(b)-cuando(a));}
+    /* 11/12/2026 (Gonzalo): siempre arriba los que están conectados (vos primero), después por último juego. */
+    const enLinea=f=>{let e=f.estado_juego;if(typeof e==="string"){try{e=JSON.parse(e);}catch(_){e=null;}}
+      return !!(f.actualizado_en&&(AHORA-new Date(f.actualizado_en).getTime())<VENTANA_ONLINE_MS&&e?.presenciaMapa?.visible!==false);};
+    const yo=f=>misClaves.includes(normApodo(f.apodo));
+    (data||[]).sort((a,b)=>(yo(b)-yo(a))||(enLinea(b)-enLinea(a))||(cuando(b)-cuando(a)));}
   let delAnuncio=0;
   const paisesSocial=new Map();
   const nombresPaisSocial=typeof Intl.DisplayNames==="function"?new Intl.DisplayNames(["es"],{type:"region"}):null;

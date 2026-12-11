@@ -612,6 +612,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 11/12/2026 — Amigos: conectados arriba
+- Qué: en la lista de amigos/usuarios, primero vos, después los conectados (punto verde) y luego por último juego.
+- Por qué: pedido de Gonzalo.
+- Archivos: index.html, sw.js (v1203).
+
 ### 11/12/2026 — Truco Uruguayo solo en español
 - Qué: Truco oculto para inglés y ruso en el lobby, «Jugar online», la presentación del registro y la Sala TV (tele.js juegosSala).
 - Por qué: pedido de Gonzalo.
