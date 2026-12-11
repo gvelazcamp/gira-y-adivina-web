@@ -3482,3 +3482,7 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 
 ### 11/12/2026 — Logos en inglés en las páginas /en/ (sw v1182)
 - Las 17 páginas de `en/` usan `assets/logos-en/<juego>.webp` (también en og:image y datos estructurados). Sin versión en inglés todavía: Ahorcado, 100 Rioplatenses, Frases en Giro, Memoria en Giro, Rueda de Letras, Impostor, Puzzle, Memoria Guardián.
+
+### 11/12/2026 — Nombres en inglés iguales a los logos (sw v1183)
+- EN: «El Rosco» → «The Alphabet Wheel», «¡Agarrame un huevo!» → «Catch an Egg!», «Mímica rioplatense» → «Charades» (como dicen los logos de `assets/logos-en/`). RU tele: «Хватай яйцо» → «Лови яйцо» como el logo.
+- Los 8 juegos sin logo en inglés (Ahorcado, 100 Rioplatenses, Frases en Giro, Memoria en Giro, Rueda de Letras, Impostor, Puzzle, Memoria Guardián) no llevan texto en español en el logo; su nombre ya estaba traducido.

@@ -106,7 +106,7 @@ It's a tie!|Ничья!
 STOP! Esperando a los demás…|СТОП! Ждём остальных…
 STOP! Waiting for the others…|СТОП! Ждём остальных…
 📱 On your phone: Continue or Appeal if you were misunderstood|📱 На телефоне: «Дальше» или «Оспорить», если тебя не так поняли
-Grab an Egg!|Хватай яйцо!
+Catch an Egg!|Лови яйцо!
 Word|Слово
 Next word ▶|Следующее слово ▶
 Spinning…|Крутится…
@@ -435,8 +435,8 @@ The Wheel, the Rosco and more on a giant screen. Everyone with their own phone.|
 NEW!|НОВИНКА!
 ¡Nuevo juego!|Новая игра!
 New game!|Новая игра!
-¡Agárrame un huevo!|Хватай яйцо!
-Grab an Egg!|Хватай яйцо!
+¡Agárrame un huevo!|Лови яйцо!
+Catch an Egg!|Лови яйцо!
 ¡Las gallinas se escaparon!|Курицы сбежали!
 The hens escaped!|Курицы сбежали!
 6 mapas y un millón de huevos.|6 карт и миллион яиц.
@@ -745,8 +745,8 @@ Los demás: hagan la mímica de la frase, ¡sin hablar!|Остальные: по
 Everyone else: act out the phrase, no talking!|Остальные: покажите фразу, без слов!
 adivinó|угадал
 guessed|угадал
-Agarrame un huevo en TV|«Хватай яйцо» на ТВ
-Grab an Egg on TV|«Хватай яйцо» на ТВ
+Agarrame un huevo en TV|«Лови яйцо» на ТВ
+Catch an Egg on TV|«Лови яйцо» на ТВ
 Más herramientas|Ещё инструменты
 More tools|Ещё инструменты
 ↩ Atrás|↩ Назад
