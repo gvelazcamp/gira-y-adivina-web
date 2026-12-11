@@ -219,7 +219,7 @@ const SilabarioRioplatense=(()=>{
   }
   function panel(titulo,detalle,acciones,dibujo){
     const p=$("#sbPanel");p.innerHTML='<div class="sf-panel">'+(dibujo?'<img class="sb-panel-dibujo" src="'+ARTE(dibujo)+'" alt="" draggable="false">':"")+'<h3></h3><p></p><div class="sf-acciones"></div></div>';
-    p.querySelector("h3").textContent=titulo;p.querySelector("p").textContent=detalle;
+    p.querySelector("h3").textContent=window.GyaGameLocale?.text(titulo)??titulo;p.querySelector("p").textContent=window.GyaGameLocale?.text(detalle)??detalle;
     const cont=p.querySelector(".sf-acciones");
     acciones.forEach(([texto,accion],i)=>{const b=document.createElement("button");b.type="button";b.textContent=texto;if(i===0)b.className="sf-principal";b.onclick=()=>accion(b);cont.appendChild(b);});
     p.hidden=false;
@@ -284,7 +284,7 @@ const SilabarioRioplatense=(()=>{
     document.addEventListener("visibilitychange",visibilidad);ultimo=performance.now();intervalo=setInterval(tic,SILABARIO_CONFIG.ticMs);iniciarMusicaJuego();
     const acciones=[["Jugar nivel "+nivel,iniciar]];if(nivel>1)acciones.push(["Practicar desde el nivel 1",()=>{nivel=1;iniciar();}]);
     acciones.push(["Jugar con un amigo 👥",iniciarDuelo]);
-    panel(T("Silabario Rioplatense","Syllable Board"),T("Un tablero de ","A ")+config.columnas+"×"+config.columnas+T(" con todas las sílabas de las respuestas de este nivel. Tocá en orden las sílabas que arman cada respuesta. Tras cada acierto aparecen sílabas nuevas y aumentan las distractoras. El tablero se reordena entre preguntas y si te quedás trabado. Si no sabés, tocá Pasar. Respondé bien la mayoría para avanzar de nivel. Jugás gratis, sin gastar vidas ni monedas. Mejor: "," board with all the syllables of this level's answers. Tap, in order, the syllables that make up each answer. After each correct answer new syllables appear and more decoys are added. The board reshuffles between questions and if you get stuck. If you don't know, tap Skip. Answer most of them correctly to advance. Free to play, no lives or coins used. Best: ")+datos.mejor+T(" puntos."," points."),acciones,"personaje");
+    panel(T("Silabario Rioplatense","Syllable Board"),(window.GyaGameLocale?.lookup("Un tablero de "+config.columnas+"×"+config.columnas+" con todas las sílabas de las respuestas de este nivel. Mejor: "+datos.mejor+" puntos.")??(T("Un tablero de ","A ")+config.columnas+"×"+config.columnas+T(" con todas las sílabas de las respuestas de este nivel. Tocá en orden las sílabas que arman cada respuesta. Tras cada acierto aparecen sílabas nuevas y aumentan las distractoras. El tablero se reordena entre preguntas y si te quedás trabado. Si no sabés, tocá Pasar. Respondé bien la mayoría para avanzar de nivel. Jugás gratis, sin gastar vidas ni monedas. Mejor: "," board with all the syllables of this level's answers. Tap, in order, the syllables that make up each answer. After each correct answer new syllables appear and more decoys are added. The board reshuffles between questions and if you get stuck. If you don't know, tap Skip. Answer most of them correctly to advance. Free to play, no lives or coins used. Best: ")+datos.mejor+T(" puntos."," points."))),acciones,"personaje");
   }
   function salir(){
     clearInterval(intervalo);intervalo=null;document.removeEventListener("visibilitychange",visibilidad);
