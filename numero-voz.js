@@ -25,9 +25,18 @@ window.NumeroVoz=(()=>{
     if(!match)return null;const a=match[1]?numbers.get(match[1]):1,b=match[2]?numbers.get(match[2]):0;
     return Number.isInteger(a)&&a>0&&Number.isInteger(b)?a*1000+b:null;
   }
+  const normRu=t=>String(t??"").toLowerCase().normalize("NFC").replace(/ё/g,"е").replace(/[-–—]/g," ").replace(/\s+/g," ").trim();
+  const ruSmall="ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать".split(" ");
+  const ruTens=["","","двадцать","тридцать","сорок","пятьдесят","шестьдесят","семьдесят","восемьдесят","девяносто"];
+  const ruHundreds=["","сто","двести","триста","четыреста","пятьсот","шестьсот","семьсот","восемьсот","девятьсот"];
+  function numeroRu(t){let s=normRu(t).replace(/^(?:(?:это|ответ|в|думаю|я думаю)\s+)+/,"").replace(/\s+г(?:од|оду|ода)?\.?$/,"").replace(/[.!?,;:]+$/,"").trim();
+   if(/^\d{1,6}$/.test(s))return +s;if(/^\d{1,3}(?:[., ]\d{3})+$/.test(s))return +s.replace(/[., ]/g,"");
+   const ord={"первом":"один","первый":"один","втором":"два","второй":"два","третьем":"три","третий":"три","четвертом":"четыре","четвертый":"четыре","пятом":"пять","пятый":"пять","шестом":"шесть","шестой":"шесть","седьмом":"семь","седьмой":"семь","восьмом":"восемь","восьмой":"восемь","девятом":"девять","девятый":"девять","десятом":"десять","десятый":"десять","девяностом":"девяносто","шестидесятом":"шестьдесят","сороковом":"сорок","тридцатом":"тридцать","двадцатом":"двадцать","двухтысячном":"две тысячи","двухтысячный":"две тысячи"};
+   s=s.split(" ").map(x=>ord[x]||x).join(" ");let total=0,part=0;
+   for(const w of s.split(" ")){if(!w)return null;if(/^тысяч(?:а|и|у)?$/.test(w)){total+=(part||1)*1000;part=0;continue;}let n=ruSmall.indexOf(w);if(w==="одна"||w==="одно")n=1;if(w==="две")n=2;if(n>=0){part+=n;continue;}n=ruTens.indexOf(w);if(n>=2){part+=n*10;continue;}n=ruHundreds.indexOf(w);if(n>=1){part+=n*100;continue;}return null;}return total+part;}
   function crearTele(T,update,{SND,podioTele,local=false}){
     let phase='config',players=[],turn=0,round=1,remaining=30000,deadline=0,started=false,current=null,serial=0,reading=null,timer=null,generation=0,dead=false,manual=false,notice='',last='',arming=0;
-    const ingles=window.GYA_IDIOMA==='en';
+    const ruso=!!window.GyaRuMenuActive?.(),ingles=!ruso&&window.GYA_IDIOMA==='en';
     const used=new Set(),epoch=Math.random().toString(36).slice(2),name=()=>players[turn]?.n||'',mic=()=>players[turn]?.mic||T.mando;
     const token=()=>epoch+':'+round+':'+turn+':'+serial;
     const connected=()=>T.jug.filter(j=>!j.espejo);
@@ -41,14 +50,14 @@ window.NumeroVoz=(()=>{
       timer=setTimeout(()=>{
         if(dead||gen!==generation||phase!=='reading')return;
         if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||(typeof window.sonidoPermitido==='function'&&!sonidoPermitido())){notice='Leé la pregunta en voz alta';listen();return;}
-        const u=new SpeechSynthesisUtterance(current.pregunta);reading=u;u.lang=ingles?'en-US':'es-UY';u.rate=1.08;
+        const u=new SpeechSynthesisUtterance(current.pregunta);reading=u;u.lang=ruso?'ru-RU':ingles?'en-US':'es-UY';u.rate=1.08;
         try{const voice=window.obtenerVozMasculina?.(u.lang);if(voice)u.voice=voice;}catch(e){}
         const done=()=>{if(!dead&&reading===u&&gen===generation)listen();};u.onend=done;u.onerror=done;
         try{speechSynthesis.speak(u);timer=setTimeout(()=>{if(reading===u){cancelRead();listen();}},14000);}catch(e){done();}
       },350+espera);/* espera: deja terminar el sonido de acierto antes de leer (06/12) */
     }
     function next(espera=0){
-      const all=(ingles?window.NUMERO_VOZ_DATOS_EN:window.NUMERO_VOZ_DATOS)||[];if(!all.length){notice='No se pudieron cargar las preguntas';phase='paused';changed();return;}
+      const all=(ruso?window.NUMERO_VOZ_DATOS_RU:ingles?window.NUMERO_VOZ_DATOS_EN:window.NUMERO_VOZ_DATOS)||[];if(!all.length){notice='No se pudieron cargar las preguntas';phase='paused';changed();return;}
       let pool=window.Vistas?Vistas.filtrar('numero_voz_preguntas',all,q=>q.id):all;pool=pool.filter(q=>!used.has(q.id));
       if(!pool.length){used.clear();pool=all;}
       current=(!used.size&&pool.find(q=>q.id==='guerra-1939'))||pool[Math.floor(Math.random()*pool.length)];used.add(current.id);
@@ -78,8 +87,8 @@ window.NumeroVoz=(()=>{
       if(m.a==='nv_paso'&&(active||moderator||spectator)){SND.turno();next();return;}
       if(m.a==='nv_resp'&&active){
         const alts=(Array.isArray(m.alts)?m.alts:[]).slice(0,5).map(x=>String(x).slice(0,120));last=alts[0]||'';
-        if(alts.some(x=>(ingles?/^(pass|skip|next|i don't know)$/:/^(paso|pasar|pasapalabra|siguiente|no se)$/).test(norm(x).replace(/[.,!?¿¡]+$/g,'')))){SND.turno?.();next();return;}
-        if(alts.some(x=>(ingles?numeroEn(x):numero(x))===current.respuesta)){score();return;}
+        if(alts.some(x=>(ruso?/^(пас|пропуск|дальше|не знаю)$/:ingles?/^(pass|skip|next|i don't know)$/:/^(paso|pasar|pasapalabra|siguiente|no se)$/).test(norm(x).replace(/[.,!?¿¡]+$/g,'')))){SND.turno?.();next();return;}
+        if(alts.some(x=>(ruso?numeroRu(x):ingles?numeroEn(x):numero(x))===current.respuesta)){score();return;}
         notice='Probá otra vez';SND.mal?.();changed();
       }
     }
@@ -89,7 +98,7 @@ window.NumeroVoz=(()=>{
       if(phase==='arming'&&(arming+=dt)>8000)pause('No llegó el audio. Activá el micrófono o continuá desde el control.');
       if(['playing','arming','reading'].includes(phase)&&!T.jug.some(j=>j.pid===mic()))pause('Se desconectó el celular del jugador.');
     }
-    function cel(){return{pantalla:'numero-voz',idioma:ingles?'en':'es',fase:phase,ronda:round,quien:name(),turno:turn,token:token(),resta:Math.ceil(remaining/1000),escucha:!manual&&['arming','playing'].includes(phase)?mic():null,activo:mic(),pregunta:current?.pregunta||'',jug:players.length?players.map(p=>({n:p.n,pts:p.pts})):connected().map(j=>({n:j.n,pts:0})),aviso:notice,oi:last,manual};}
+    function cel(){return{pantalla:'numero-voz',idioma:ruso?'ru':ingles?'en':'es',fase:phase,ronda:round,quien:name(),turno:turn,token:token(),resta:Math.ceil(remaining/1000),escucha:!manual&&['arming','playing'].includes(phase)?mic():null,activo:mic(),pregunta:current?.pregunta||'',jug:players.length?players.map(p=>({n:p.n,pts:p.pts})):connected().map(j=>({n:j.n,pts:0})),aviso:notice,oi:last,manual};}
     function pintar(root){
       if(['reading','arming','playing','paused'].includes(phase)&&current){
         root.innerHTML=`<section class="nv-tv nv-number-only"><div class="nv-answer" style="--nv-digits:${String(current.respuesta).length}">${current.respuesta}</div></section>`;return;
@@ -108,7 +117,7 @@ window.NumeroVoz=(()=>{
     function sendAnswer(alts,token){send('nv_resp',{token,alts});}
     function start(){
       if(!wanted||rec||!permitted||document.hidden||!hasMic())return;
-      const C=window.SpeechRecognition||window.webkitSpeechRecognition,r=new C(),token=model.token;rec=r;micToken=token;r.lang=model?.idioma==='en'?'en-US':'es-UY';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+      const C=window.SpeechRecognition||window.webkitSpeechRecognition,r=new C(),token=model.token;rec=r;micToken=token;r.lang=model?.idioma==='ru'?'ru-RU':model?.idioma==='en'?'en-US':'es-UY';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
       r.onaudiostart=()=>{if(rec!==r)return;listening=true;send('nv_listo',{token});const el=root.querySelector('.nv-mic-state');if(el)el.textContent='🎙 Te escucho';};
       r.onresult=e=>{
         if(rec!==r)return;
@@ -125,7 +134,7 @@ window.NumeroVoz=(()=>{
     }
     function permission(done){
       const C=window.SpeechRecognition||window.webkitSpeechRecognition;if(!C)return;
-      stop();const r=new C();rec=r;r.lang=model?.idioma==='en'?'en-US':'es-UY';
+      stop();const r=new C();rec=r;r.lang=model?.idioma==='ru'?'ru-RU':model?.idioma==='en'?'en-US':'es-UY';
       r.onstart=()=>{if(rec!==r)return;permitted=true;permissionNotice='';try{localStorage.setItem('gya_tele_mic','1');}catch(e){}r.onerror=r.onend=null;rec=null;try{r.abort();}catch(e){}view='';paint(model,lastCab,lastMando);if(typeof done==='function')done();};
       r.onerror=()=>{if(rec!==r)return;r.onerror=r.onend=null;rec=null;try{r.abort();}catch(e){}permitted=false;try{localStorage.removeItem('gya_tele_mic');}catch(e){}permissionNotice=local?'No se pudo activar el micrófono. Podés jugar con toques.':'No se pudo activar el micrófono. Podés marcar desde el control.';view='';paint(model,lastCab,lastMando);};try{r.start();}catch(e){r.onerror?.();}
     }
