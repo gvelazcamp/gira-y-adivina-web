@@ -22,7 +22,8 @@ function block(el,locale=lang()){
 }
 function restore(){for(const [el,v] of saved)if(el.isConnected&&el.innerHTML===v.translated)el.innerHTML=v.old;saved.clear();}
 function text(es,en,html=false){const l=lang();if(l==="es")return es;return lookup(es,l,html)??(en==null?null:lookup(en,l,html))??(l==="ru"?(window.gyaRu?.(es)??es):(en??window.gyaEsAEn?.(es)??es));}
-window.GyaGameLocale={lang,lookup,block,restore,text};
+function paint(root){if(!root||lang()==="es")return;for(const el of root.querySelectorAll("p,h1,h2,h3,h4,em,li,small,strong,span,button,label")){if(block(el))continue;if(el.children.length||el.closest("[data-no-ru],[contenteditable],.dl-chat-lista,.tf-chat-lista,#chatLista"))continue;const old=el.textContent,v=lookup(old);if(v!==null&&v!==old){if(!saved.has(el))saved.set(el,{old:el.innerHTML,translated:""});el.textContent=v;saved.get(el).translated=el.innerHTML;}}}
+window.GyaGameLocale={lang,lookup,block,restore,text,paint};
 })();
 /* Idioma de los menús (Español / English). El contenido del juego (frases,
    dichos, palabras de las extensiones) queda en español a propósito.
@@ -1123,7 +1124,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text};
   /* Ruso (10/12/2026): traduce español→inglés aunque el idioma activo sea español; i18n-ru-juegos.js lo usa de puente. */
   window.gyaEsAEn=function(t){const prev=idioma;idioma="en";try{return traducirTexto(t);}finally{idioma=prev;}};
   window.gyaEn=function(){return window.GYA_IDIOMA==="en";};
-  window.gyaT=function(es,en){return window.GYA_IDIOMA==="en"?en:es;};
+  window.gyaT=function(es,en){return window.GYA_IDIOMA==="en"?(window.GyaGameLocale?.lookup(es,"en",/<[^>]+>/.test(String(es)))??en):es;};
   window.gyaTexto=function(es){return window.GYA_IDIOMA==="en"&&EN[es]?EN[es]:es;};
   window.gyaCambiarIdioma=function(nuevo,persistir=true){nuevo=nuevo==="en"?"en":"es";if(persistir)try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
     if(nuevo===idioma)return;idioma=nuevo;window.GYA_IDIOMA=nuevo;if(nuevo==="en")activar();else desactivar();
