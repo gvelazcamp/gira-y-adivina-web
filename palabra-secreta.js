@@ -75,7 +75,7 @@ const PalabraSecreta=(()=>{
   const dics={};
   const NORM=t=>RU()?String(t||"").trim().toUpperCase().replace(/Ё/g,"Е"):String(t||"").trim().toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u0001/g,"Ñ");
   function diccionario(l){l=l.toLowerCase();const pre=RU()?"ru":modoEn()?"en":"es",k=pre+l;if(!dics[k])dics[k]=fetch("assets/diccionario/"+pre+"-"+(pre==="ru"?l.codePointAt(0):l)+".txt").then(r=>r.ok?r.text():null).then(t=>t==null?null:new Set(t.split("\n").map(NORM))).catch(()=>null);return dics[k];}
-  async function valeLarga(w){if(esSecreta(w))return true;const d=await diccionario(w[0]);if(!d)return true;
+  async function valeLarga(w){if(esSecreta(w)||(RU()&&window.GyaRuDictionary?.has(w)))return true;const d=await diccionario(w[0]);if(!d)return true;
     return d.has(w)||(w.endsWith("S")&&d.has(w.slice(0,-1)))||(w.endsWith("ES")&&d.has(w.slice(0,-2)));}
   function nueva(objetivo,nivel=0){const repeticiones=repeticionesDelNivel(nivel),reloj=!repeticiones&&relojDelNivel(nivel);return{objetivo,nivel,max:repeticiones?MAX:reloj?5+(objetivo.length>5?1:0):nivel?intentosPermitidos(nivel)+(objetivo.length>5?1:0):MAX,repeticiones,...(reloj?{reloj:true}:{}),dia:indiceDia(),intentos:[],terminada:false,gano:false};}
   const conReloj=()=>!!partida?.reloj&&!duelo&&!colaborativo;
