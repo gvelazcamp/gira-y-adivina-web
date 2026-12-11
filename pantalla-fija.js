@@ -50,7 +50,7 @@ const PantallaFija=(()=>{
      sin bloquear el "atrás". Se corta con salir(). */
   function prender(){siempre=true;pedirWake();}
   function salir(){
-    document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());
+    document.querySelectorAll(".pf-bienv,.pf-confirmar").forEach(x=>x.remove());
     siempre=false;desactivar();soltarWake();
     /* Al volver al menú de Extensiones, el modo TV sigue seleccionado.
        Quien cierra Extensiones es el encargado de desbloquearlo. */
