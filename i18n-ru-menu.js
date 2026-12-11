@@ -419,7 +419,8 @@ Memoria en Giro|Игра на память
 Frases en Giro|Фразы
 Línea del tiempo|Хронология
 100 Rioplatenses|100 респондентов
-Pee vs Poop|Pee vs Poop
+Pee vs Poop|Пи-пи против какашек
+Pee vs Pop|Пи-пи против какашек
 Cierre: 00:00 del|Закрытие: 00:00
 (Uruguay)|(Уругвай)
 1.º puesto|1-е место
