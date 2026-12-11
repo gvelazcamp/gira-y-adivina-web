@@ -60,7 +60,7 @@ const PantallaFija=(()=>{
   /* Popup de bienvenida al entrar a un juego de previa: logo grande + cómo
      se juega + "¡A jugar!". La pantalla completa se pide al cerrarlo, así el
      aviso de Chrome no tapa nada importante. o={logo,alt,items:[[emoji,html]],dibujo?,sinFija?,alCerrar?}: dibujo = escena "como.webp"; sinFija = no pide pantalla completa al cerrar (juegos que no la usan). */
-  const ruTexto=t=>window.GyaRuMenuActive?.()?(window.gyaRu?.(t)??t):t;
+  const ruTexto=t=>window.GyaGameLocale?.text(t,undefined,/<[^>]+>/.test(String(t)))??t;
   function bienvenida(contenedor,o){
     document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());
     const c=document.createElement("div");c.className="pf-bienv";
