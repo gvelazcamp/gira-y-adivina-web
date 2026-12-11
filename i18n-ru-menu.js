@@ -508,6 +508,9 @@ function paintVitrina(){
   const lema=v.querySelector(".pv-lema");if(lema)lema.textContent="Более 20 игр: играй один, с друзьями, онлайн или на телевизоре";
   const juegos=v.querySelector(".pv-juegos");
   if(juegos){const span=document.createElement("span"),img=document.createElement("img"),txt=document.createElement("small");img.src="logo-agarrame-un-huevo-ru.png";img.alt="";txt.textContent="Лови яйцо!";span.append(img,txt);if(juegos.firstElementChild)juegos.firstElementChild.replaceWith(span);else juegos.append(span);}
+  /* Íconos con letras en español → versión rusa; y los nombres no se cortan a la mitad de la palabra. */
+  if(juegos){for(const im of juegos.querySelectorAll("img")){const src=im.getAttribute("src");if(src==="logo-tutti-frutti.svg")im.src="logo-tutti-frutti-ru.svg";else if(src==="logo-palabra-secreta.svg")im.src="logo-palabra-secreta-ru.svg";}
+    for(const sm of juegos.querySelectorAll("small")){sm.style.overflowWrap="normal";sm.style.wordBreak="keep-all";sm.style.fontSize=".6rem";sm.style.letterSpacing="-.01em";if(sm.textContent.trim()==="Tutti Frutti")sm.textContent="Тутти Фрутти";}}
   const tele=v.querySelector(".pv-tele");if(tele)tele.textContent="📺 На ТВ · 🌐 Онлайн · 👥 С друзьями";
   const em=v.querySelector(".pv-empeza");if(em)em.textContent="Создай игрока и начни играть 👇";
 }

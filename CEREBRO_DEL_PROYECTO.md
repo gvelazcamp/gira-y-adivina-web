@@ -3454,3 +3454,7 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Arreglo aparte: la ✕ del cartel de bienvenida de Tutti Frutti quedaba debajo de la ✕ de salir en el celular (fallaba el test «mobile» de CI) → el cartel deja lugar al encabezado (extensiones.css).
 - sw v1170.
 
+### 11/12/2026 — Pantalla de inicio en ruso (vitrina del perfil)
+- Gonzalo vio español en la vitrina del alta (íconos de juegos): `logo-tutti-frutti-ru.svg` («А» + «СТОП!») y `logo-palabra-secreta-ru.svg` (СЛОВО/ЛАМПА/КОШКА). `paintVitrina()` en i18n-ru-menu.js (v7) cambia esos íconos, pone «Тутти Фрутти» y achica los nombres para que no se corten a la mitad («Секретн/ое», «Виселиц/а»).
+- sw v1171.
+
