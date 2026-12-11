@@ -100,7 +100,7 @@ const MemoriaEnGiro=(()=>{
     const tarjeta=document.createElement("div");tarjeta.className="mg-panel";
     if(dibujo){const im=document.createElement("img");im.className="mgx-panel-dibujo";im.src=ARTE(dibujo);im.alt="";im.draggable=false;tarjeta.appendChild(im);}
     const h=document.createElement("h3");h.textContent=titulo;
-    const p=document.createElement("p");p.textContent=detalle;
+    const p=document.createElement("p");p.textContent=window.GyaGameLocale?.text(detalle)??detalle;
     const b=document.createElement("button");b.type="button";b.className="mg-principal";b.textContent=botonTexto;b.onclick=accion;
     tarjeta.append(h,p,b);
     (Array.isArray(alternativas)?alternativas:[alternativas]).forEach(alt=>{if(!alt)return;const otro=document.createElement("button");otro.type="button";otro.textContent=alt.texto;otro.onclick=alt.accion;tarjeta.appendChild(otro);});
