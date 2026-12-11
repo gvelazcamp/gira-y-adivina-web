@@ -131,6 +131,11 @@ LA HISTORIA COMIENZA|НАЧАЛО ИСТОРИИ
 ¡Las gallinas se escaparon!|Куры сбежали!
 Alguien dejó escapar a las gallinas. Ahora tenés un millón de huevos por recoger. ¡Buena suerte!|Кто-то выпустил кур. Теперь тебе предстоит собрать миллион яиц. Удачи!
 Empezar a jugar|Начать игру
+¿Cómo se juega?|Как играть?
+Apuntá a un huevo y tocá Agarrar.|Наведи на яйцо и нажми «Взять».
+Llevalo a la limpiadora y tocá Depositar: así ganás plata.|Отнеси его в мойку и нажми «Сдать яйца» — так ты зарабатываешь деньги.
+Juntar de a uno es solo al principio: con la plata comprá en la tienda herramientas que juntan muchos huevos a la vez.|Собирать по одному яйцу нужно только в начале: на заработанные деньги купи в магазине инструменты, которые собирают много яиц сразу.
+Para caminar usá las flechas o dejá el dedo apretado en la pantalla hacia donde quieras ir. Deslizá el dedo para mirar.|Чтобы идти, используй стрелки или удерживай палец на экране там, куда хочешь пойти. Проведи пальцем, чтобы осмотреться.
 Ocultar tutorial|Скрыть обучение
 Mostrar tutorial|Показать обучение
 LIMPIADORA|МОЙКА ЯИЦ
