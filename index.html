@@ -79,10 +79,10 @@
   window.GyaCargaExtensiones={abrir,listo,esperar,iniciar,cargados:nombres=>nombres.every(n=>cargados.has(n)),preparar:id=>esperar(grupos[id]||[],()=>true)};
 })();
 </script>
-<script src="gya-ads-live.js?v=11"></script>
+<script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="11/12/2026 · Tienda en ruso e inglés: avatares, marcos y pase (sw v1187)">
-<meta name="gya-web-change" content="En ruso e inglés la tienda ahora también vende avatares especiales, marcos de avatar y el pase de mini-juegos mensual y anual, todo traducido.">
+<meta name="gya-web-release" content="11/12/2026 · Pase VIP: mini-juegos sin perder vidas + sin publicidad (sw v1188)">
+<meta name="gya-web-change" content="El pase mensual (US$ 2,99) y anual (US$ 14,99) ahora se llama Pase VIP: todos los mini-juegos sin perder vidas y sin publicidad. Se sacó el «Sin publicidad» de por vida de la tienda.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -182,10 +182,10 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=tienda1187"></script>
+<script src="i18n.js?v=vip1188"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
-<script src="i18n-ru-menu.js?v=tienda1187"></script>
+<script src="i18n-ru-menu.js?v=vip1188"></script>
 <script src="i18n-ru-games.js?v=pee1180"></script>
 <script src="i18n-ru-juegos.js?v=loc1170"></script>
 <script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=sala1181"></script><script src="i18n-ru-tele.js?v=2"></script>
@@ -2079,7 +2079,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 /* Russian shop: minigame currency and paid ad removal; no regional or profile accessories. */
 #ruShopIntro,#ruShopDaily,#ruShopEnergy{display:none}
 html.gya-egg #ruShopIntro,html.gya-egg #ruShopDaily,html.gya-egg #ruShopEnergy{display:block}
-html.gya-egg #setupVidas,html.gya-egg #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
+#capaTienda .tn-item:has([data-producto="sin_publicidad"]),html.gya-egg #setupVidas,html.gya-egg #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
 html.gya-egg #setupMonedas .txt-monedas{font-size:.7em}
 html.gya-egg #capaTienda.ver{z-index:48}
 html.gya-egg #confirmCompra{z-index:60}
@@ -2153,12 +2153,12 @@ html.gya-egg #capaSocial #socialRuIntro{display:block!important}
   </div>
   <div class="tn-item tn-card tn-real tn-pase">
   <div class="tn-card-img" style="display:grid;place-items:center;font-size:2.4rem">🔓</div>
-  <div class="tn-card-info"><b>Pase de extensiones · mensual</b><span>Todos los juegos de Extensiones sin fichas</span></div>
+  <div class="tn-card-info"><b>Pase VIP · mensual</b><span>Todos los mini-juegos sin perder vidas ⚡ + sin publicidad</span></div>
   <button class="tn-comprar-real" data-producto="pase_extensiones">$2.99</button>
   </div>
   <div class="tn-item tn-card tn-real tn-pase">
   <div class="tn-card-img" style="display:grid;place-items:center;font-size:2.4rem">🏆</div>
-  <div class="tn-card-info"><b>Pase de extensiones · anual</b><span>Un año sin fichas · ahorrás más del 50%</span></div>
+  <div class="tn-card-info"><b>Pase VIP · anual</b><span>Todos los mini-juegos sin perder vidas ⚡ + sin publicidad · ahorrás más del 50%</span></div>
   <button class="tn-comprar-real" data-producto="pase_extensiones_anual">$14.99</button>
   </div>
   </div>
@@ -2390,8 +2390,8 @@ html.gya-egg #capaSocial #socialRuIntro{display:block!important}
 
 <div class="capa" id="capaPase"><div class="caja" style="max-width:340px;position:relative">
   <div style="width:108px;height:108px;margin:16px auto 14px;border-radius:28px;background:radial-gradient(circle at 35% 30%,#7B3FE4,#3A1868 70%);display:flex;align-items:center;justify-content:center;font-size:3.4rem;box-shadow:0 8px 20px #00000055,inset 0 2px 0 #FFFFFF22">🔓</div>
-  <h2>Pase de extensiones</h2>
-  <p>Desbloqueá <b>todos los juegos de Extensiones</b> de Girá y Adiviná: jugá sin fichas ⚡ y sin esperar.</p>
+  <h2>Pase VIP</h2>
+  <p>Jugá todos los mini-juegos sin perder vidas ⚡ y sin publicidad.</p>
   <button class="btn-grande cta-jugar pase-btn" data-producto="pase_extensiones" style="margin-bottom:10px">
     <span class="cta-play">⚡</span>
     <span class="cta-txt"><b>Mensual · <span class="pase-precio">US$ 2,99</span></b><small>Se renueva cada mes · cancelás cuando quieras</small></span>
@@ -5016,7 +5016,7 @@ function paseExtActivo(){return (meta.paseExtHasta||0)>Date.now();}
 window.paseExtActivo=paseExtActivo;
 /* Abre el popup del pase (desde el cartel de "sin fichas"). Solo dentro
    de la app de Google Play, que es donde se puede cobrar. */
-window.abrirPaseExt=()=>{if(!tnDigitalGoods&&!(window.GyaPaypal&&GyaPaypal.disponible())){mostrarToast("🔓","El Pase de extensiones se compra desde la app de Google Play");return;}$("capaPase").classList.add("ver");};
+window.abrirPaseExt=()=>{if(!tnDigitalGoods&&!(window.GyaPaypal&&GyaPaypal.disponible())){mostrarToast("🔓","El Pase VIP se compra desde la app de Google Play");return;}$("capaPase").classList.add("ver");};
 window.paseExtDisponible=()=>!!tnDigitalGoods&&!paseExtActivo()&&!paseExtTester();
 let tnDigitalGoods=null;
 async function tnInicializarBilling(){
@@ -5076,7 +5076,7 @@ window.GyaPaypal=(()=>{
     $("confirmCompraNo").onclick=()=>{$("confirmCompra").style.display="none";};
     $("confirmCompraSi").onclick=async()=>{$("confirmCompra").style.display="none";try{const s=obtenerSupa();await s.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"?comprar="+encodeURIComponent(sku)}});}catch(e){mostrarToast("⚠️","No se pudo abrir Google");}};
   }
-  const NOMBRE={monedas_500:"500 monedas",monedas_1350:"1350 monedas",monedas_3500:"3500 monedas",monedas_8500:"8500 monedas",vidas_llenas:"Vidas llenas",vidas_infinitas_30min:"Vidas infinitas 30 min",vidas_infinitas_24h:"Vidas infinitas 24 h",sin_publicidad:"Sin publicidad (para siempre)",pase_extensiones:"Pase de extensiones · 31 días, pago único, NO se renueva",pase_extensiones_anual:"Pase de extensiones · 366 días, pago único, NO se renueva"};
+  const NOMBRE={monedas_500:"500 monedas",monedas_1350:"1350 monedas",monedas_3500:"3500 monedas",monedas_8500:"8500 monedas",vidas_llenas:"Vidas llenas",vidas_infinitas_30min:"Vidas infinitas 30 min",vidas_infinitas_24h:"Vidas infinitas 24 h",sin_publicidad:"Sin publicidad (para siempre)",pase_extensiones:"Pase VIP (mini-juegos sin vidas + sin publicidad) · 31 días, pago único, NO se renueva",pase_extensiones_anual:"Pase VIP (mini-juegos sin vidas + sin publicidad) · 366 días, pago único, NO se renueva"};
   const PRECIO={monedas_500:"0,99",monedas_1350:"1,99",monedas_3500:"4,99",monedas_8500:"9,99",vidas_llenas:"0,99",vidas_infinitas_30min:"3,49",vidas_infinitas_24h:"5,99",sin_publicidad:"2,99",pase_extensiones:"2,99",pase_extensiones_anual:"14,99"};
   /* En el navegador el pase es un pago único (PayPal no renueva solo): se aclara antes de pagar. */
   function textosWeb(){if(!disponible())return;
@@ -5085,7 +5085,7 @@ window.GyaPaypal=(()=>{
     document.querySelectorAll('.pase-btn[data-producto="pase_extensiones_anual"] small').forEach(e=>e.textContent="366 días · pago único, no se renueva");
     document.querySelectorAll('.pase-btn[data-producto="pase_extensiones_anual"] b').forEach(e=>{e.firstChild&&(e.firstChild.textContent="366 días · ");});
     document.querySelectorAll('.tn-comprar-real[data-producto^="pase_extensiones"]').forEach(btn=>{const i=btn.parentNode.querySelector(".tn-card-info");if(!i)return;const an=btn.dataset.producto.endsWith("anual");
-      i.querySelector("b").textContent="Pase de extensiones · "+(an?"366":"31")+" días";i.querySelector("span").textContent="Pago único con PayPal · no se renueva";});}
+      i.querySelector("b").textContent="Pase VIP · "+(an?"366":"31")+" días";i.querySelector("span").textContent="Todos los mini-juegos sin perder vidas ⚡ + sin publicidad · pago único PayPal";});}
   setTimeout(textosWeb,800);
   async function comprar(sku){
     if(!TN_PRODUCTOS_REALES[sku])return;
@@ -13196,7 +13196,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=ru1166"></script>
+<script src="extensiones.js?v=vip1188"></script>
 <script src="egg-play-identity.js?v=2"></script>
 <script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>

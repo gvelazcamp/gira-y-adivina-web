@@ -81,7 +81,8 @@ function noTV(){
 function eligible(reward=false){
   try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");
     const gonzalo=typeof esGonzalo==="function"?esGonzalo():(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
-    return noTV()&&(!m?.sinAnuncios||gonzalo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
+    const pase=(Number(m?.paseExtHasta)||0)>Date.now();/* 11/12/2026: el Pase VIP también saca la publicidad */
+    return noTV()&&((!m?.sinAnuncios&&!pase)||gonzalo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
   }catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};

@@ -3494,6 +3494,12 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Pase VIP (sw v1188)
+- Pedido de Gonzalo: el «Pase de extensiones» pasa a llamarse **Pase VIP** (mensual US$ 2,99 · anual US$ 14,99; SKUs `pase_extensiones` y `pase_extensiones_anual`, sin cambios). Descripción en las dos: «Todos los mini-juegos sin perder vidas ⚡ + sin publicidad».
+- Ahora el pase también saca la publicidad: `gya-ads-live.js` (`eligible`) y `egg-premium.js` (`noAds`) miran `meta.paseExtHasta`.
+- Se ocultó de la tienda «Sin publicidad · US$ 2,99 de por vida» (CSS `#capaTienda .tn-item:has([data-producto="sin_publicidad"])`); el que ya lo compró lo conserva.
+- Traducido en ruso («VIP-пропуск») e inglés («VIP pass»). Pendiente: el nombre del producto en Play Console sigue siendo «Pase de extensiones» (se cambia por el puente si Gonzalo quiere).
+
 ### 11/12/2026 — Tienda RU/EN: avatares, marcos y pase (sw v1187)
 - Pedido de Gonzalo: en la plataforma del huevo (ruso e inglés, `html.gya-egg`) la tienda ocultaba avatares premium, marcos y el pase de extensiones. Ahora se muestran (se sacaron esos selectores del CSS de `html.gya-egg`).
 - El pase se llama «Пропуск мини-игр» / «Mini-games pass» (31 y 366 días; quita la energía ⚡ de las mini-juegos). «Sin publicidad» sigue siendo de por vida (no hay versión mensual/anual).

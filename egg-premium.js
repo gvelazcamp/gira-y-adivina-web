@@ -28,7 +28,7 @@ window.createEggPremium=function(ctx){
  const has=sku=>!!uid&&(!s.eggPremiumAccount||s.eggPremiumAccount===uid)&&receipts.some(r=>r.sku===sku);
  const canAd=()=>!ctx.tv&&ctx.active()&&!document.hidden&&window.GYAAdsNativeProvider?.ready()===true;
  const status=msg=>{$('eggPremiumStatus').textContent=msg};
- function noAds(){try{return has('egg_no_ads')||JSON.parse(localStorage.getItem('gya_mundo_meta')||'{}').sinAnuncios===true}catch{return has('egg_no_ads')}}
+ function noAds(){try{const m=JSON.parse(localStorage.getItem('gya_mundo_meta')||'{}');return has('egg_no_ads')||m.sinAnuncios===true||(Number(m.paseExtHasta)||0)>Date.now()}catch{return has('egg_no_ads')}}
  function card(root,title,desc,label,disabled,fn,free){const el=document.createElement('div');el.className='eggPremiumCard'+(free?' free':'');const b=document.createElement('b'),d=document.createElement('small'),bt=document.createElement('button');b.textContent=title;d.textContent=desc;bt.type='button';bt.textContent=label;bt.disabled=disabled;bt.onclick=fn;el.append(b,d,bt);root.append(el)}
  function render(){if(!open)return;
  const final=focusSku==='egg_final_map',journey=$('eggFinalJourney');$('eggPremium').classList.toggle('finalOffer',final);journey.hidden=!final;if(final&&ctx.renderFinalJourney){const key=window.GYA_IDIOMA+'|'+s.zoneTaken.join(',')+'|'+s.pen+'|'+Math.floor((s.realPlaySeconds||0)/60);if(journey.dataset.key!==key){ctx.renderFinalJourney(journey);journey.dataset.key=key;}}

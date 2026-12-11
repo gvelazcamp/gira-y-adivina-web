@@ -183,6 +183,17 @@ EQUIPADO ✓|ВЫБРАНО ✓
 EQUIPAR|ВЫБРАТЬ
 COMPRAR 🪙 #|КУПИТЬ 🪙 #
 COMPRAR|КУПИТЬ
+Pase VIP · mensual|VIP-пропуск · месяц
+Pase VIP · anual|VIP-пропуск · год
+Todos los mini-juegos sin perder vidas ⚡ + sin publicidad|Все мини-игры без траты энергии ⚡ + без рекламы
+Todos los mini-juegos sin perder vidas ⚡ + sin publicidad · ahorrás más del 50%|Все мини-игры без траты энергии ⚡ + без рекламы · экономия больше 50%
+Pase VIP|VIP-пропуск
+Pase VIP · 31 días|VIP-пропуск · 31 день
+Pase VIP · 366 días|VIP-пропуск · 366 дней
+Todos los mini-juegos sin perder vidas ⚡ + sin publicidad · pago único PayPal|Все мини-игры без траты энергии ⚡ + без рекламы · разовый платёж PayPal
+El Pase VIP se compra desde la app de Google Play|VIP-пропуск покупается в приложении Google Play
+Pase VIP (mini-juegos sin vidas + sin publicidad) · 31 días, pago único, NO se renueva|VIP-пропуск (мини-игры без энергии + без рекламы) · 31 день, разовый платёж, НЕ продлевается
+Pase VIP (mini-juegos sin vidas + sin publicidad) · 366 días, pago único, NO se renueva|VIP-пропуск (мини-игры без энергии + без рекламы) · 366 дней, разовый платёж, НЕ продлевается
 Pase de extensiones · 31 días|Пропуск мини-игр · 31 день
 Pase de extensiones · 366 días|Пропуск мини-игр · 366 дней
 Pago único con PayPal · no se renueva|Разовый платёж PayPal · без автопродления
