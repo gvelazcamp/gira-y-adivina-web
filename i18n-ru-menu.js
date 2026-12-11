@@ -5,6 +5,14 @@ const KEY="gya_menu_ru";
 const params=new URLSearchParams(location.search),explicit=params.get("lang");
 const on=()=>{try{return explicit==="ru"||(!["es","en"].includes(explicit)&&(localStorage.getItem(KEY)==="1"||(!localStorage.getItem("gya_idioma")&&/^ru(?:-|$)/i.test(navigator.language||""))));}catch(e){return explicit==="ru";}};
 window.GyaRuMenuActive=on;
+/* Inglés = misma plataforma que el ruso (Gonzalo, 11/12/2026): juego principal Catch an Egg!,
+   tienda de monedas de mini-juegos y «Jugar con amigos» solo para entrar con código. */
+const enEgg=()=>{if(on())return false;try{if(explicit==="en")return true;if(explicit==="es")return false;}catch(e){}return window.GYA_IDIOMA==="en";};
+const egg=()=>on()||enEgg();
+window.GyaEggPlatform=egg;
+const L=(ru,en)=>on()?ru:en;
+const EN_EGG={"Monedas, marcos y más":"Mini-game coins and energy","Ofertas diarias":"Buy coins / remove ads","Monedas: se ganan jugando y sirven para comprar en la Tienda":"Mini-game coins: refill your energy","Monedas":"Mini-game coins","Monedas para usar en los juegos de extensiones":"Coins for mini-games","Girá, pedí una consonante y adiviná la frase antes que el otro.":"Collect a million eggs and play 20+ mini-games."};
+if(enEgg())window.gyaEnAgregar?.(EN_EGG);
 if(on()){
   try{localStorage.setItem(KEY,"1");localStorage.setItem("gya_idioma","es");}catch(e){}
   window.gyaCambiarIdioma?.("es",false);document.documentElement.lang="ru";
@@ -557,17 +565,17 @@ function select(id){
 window.GyaRuMenuSelect=select;
 window.GyaRuMenuOpenEgg=function(){
   if(window.GyaCampaign?.active&&window.GyaCampaign.lang==="ru"){void window.GyaCampaign.open();return;}
-  location.assign(new URL("agarrame-un-huevo.html?lang=ru",location.href).href);
+  location.assign(new URL("agarrame-un-huevo.html?lang="+(on()?"ru":"en"),location.href).href);
 };
 function paintPrincipal(){
   const b=document.getElementById("bBot");if(!b)return;
   const t=b.querySelector(".cta-txt");if(t&&!t.dataset.ruPrincipal){
     t.dataset.ruPrincipal="1";t.replaceChildren();
-    const name=document.createElement("b");name.textContent="Лови яйцо!";
-    const main=document.createElement("small");main.textContent="Главная игра · Играть сейчас";
-    const desc=document.createElement("small");desc.textContent="Собери миллион яиц!";
+    const name=document.createElement("b");name.textContent=L("Лови яйцо!","Catch an Egg!");
+    const main=document.createElement("small");main.textContent=L("Главная игра · Играть сейчас","Main game · Play now");
+    const desc=document.createElement("small");desc.textContent=L("Собери миллион яиц!","Collect a million eggs!");
     t.append(name,main,desc);
-    const play=b.querySelector(".cta-play");if(play){const img=document.createElement("img");img.src="logo-agarrame-un-huevo-ru.png";img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:8px";play.replaceChildren(img);}
+    const play=b.querySelector(".cta-play");if(play){const img=document.createElement("img");img.src=L("logo-agarrame-un-huevo-ru.png","assets/logos-en/agarrame-un-huevo.webp");img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:8px";play.replaceChildren(img);}
   }
   const r=document.getElementById("rondas");if(r)r.style.display="none";
   /* Carteles decorativos con letras en español (imágenes): en ruso no se muestran. */
@@ -578,12 +586,13 @@ function paintPrincipal(){
 function paintVitrina(){
   const v=document.getElementById("perfilVitrina");if(!v||v.dataset.ruVitrina)return;
   v.dataset.ruVitrina="1";
-  const lema=v.querySelector(".pv-lema");if(lema)lema.textContent="Более 20 игр: играй один, с друзьями, онлайн или на телевизоре";
+  const lema=v.querySelector(".pv-lema");if(lema)lema.textContent=L("Более 20 игр: играй один, с друзьями, онлайн или на телевизоре","20+ games: play solo, with friends, online or on TV");
   const juegos=v.querySelector(".pv-juegos");
-  if(juegos){const span=document.createElement("span"),img=document.createElement("img"),txt=document.createElement("small");img.src="logo-agarrame-un-huevo-ru.png";img.alt="";txt.textContent="Лови яйцо!";span.append(img,txt);if(juegos.firstElementChild)juegos.firstElementChild.replaceWith(span);else juegos.append(span);}
+  if(juegos){const span=document.createElement("span"),img=document.createElement("img"),txt=document.createElement("small");img.src=L("logo-agarrame-un-huevo-ru.png","assets/logos-en/agarrame-un-huevo.webp");img.alt="";txt.textContent=L("Лови яйцо!","Catch an Egg!");span.append(img,txt);if(juegos.firstElementChild)juegos.firstElementChild.replaceWith(span);else juegos.append(span);}
   /* Íconos con letras en español → versión rusa; y los nombres no se cortan a la mitad de la palabra. */
-  if(juegos){for(const im of juegos.querySelectorAll("img")){const src=im.getAttribute("src");if(src==="logo-tutti-frutti.svg")im.src="logo-tutti-frutti-ru.svg";else if(src==="logo-palabra-secreta.svg")im.src="logo-palabra-secreta-ru.svg";}
+  if(juegos&&on()){for(const im of juegos.querySelectorAll("img")){const src=im.getAttribute("src");if(src==="logo-tutti-frutti.svg")im.src="logo-tutti-frutti-ru.svg";else if(src==="logo-palabra-secreta.svg")im.src="logo-palabra-secreta-ru.svg";}
     for(const sm of juegos.querySelectorAll("small")){sm.style.overflowWrap="normal";sm.style.wordBreak="keep-all";sm.style.fontSize=".6rem";sm.style.letterSpacing="-.01em";if(sm.textContent.trim()==="Tutti Frutti")sm.textContent="Тутти Фрутти";}}
+  if(!on())return;
   const tele=v.querySelector(".pv-tele");if(tele)tele.textContent="📺 На ТВ · 🌐 Онлайн · 👥 С друзьями";
   const em=v.querySelector(".pv-empeza");if(em)em.textContent="Создай игрока и начни играть 👇";
 }
@@ -591,8 +600,8 @@ let obs=null;
 function activarMonedasRu(){
  const el=document.getElementById("setupMonedas");if(!el||el.dataset.ruCoinInfo)return;
  el.dataset.ruCoinInfo="1";el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";
- el.setAttribute("aria-label","Монеты мини-игр. Нажми, чтобы узнать, для чего они нужны.");
- const abrir=()=>{if(!on())return;let dlg=document.getElementById("ruCoinInfoDialog");if(!dlg){dlg=document.createElement("dialog");dlg.id="ruCoinInfoDialog";dlg.style.cssText="width:min(88vw,360px);box-sizing:border-box;border:1px solid #f5b301;border-radius:20px;padding:24px;background:#2a1940;color:#f6efe2;text-align:center;font:inherit;z-index:2147483647";dlg.innerHTML='<h2 style="color:#f5b301;margin:0 0 12px">🪙 Монеты мини-игр</h2><p style="line-height:1.5;margin:0 0 18px">Используй эти монеты в мини-играх из раздела «Все игры», чтобы пополнять энергию ⚡ и продолжать играть.</p><button type="button" style="width:100%;border:0;border-radius:12px;background:#f5b301;color:#160b24;padding:12px;font:700 16px system-ui">Понятно</button>';dlg.querySelector("button").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});document.body.appendChild(dlg);}if(!dlg.open)dlg.showModal();};
+ el.setAttribute("aria-label",L("Монеты мини-игр. Нажми, чтобы узнать, для чего они нужны.","Mini-game coins. Tap to learn what they are for."));
+ const abrir=()=>{if(!egg())return;let dlg=document.getElementById("ruCoinInfoDialog");if(!dlg){dlg=document.createElement("dialog");dlg.id="ruCoinInfoDialog";dlg.style.cssText="width:min(88vw,360px);box-sizing:border-box;border:1px solid #f5b301;border-radius:20px;padding:24px;background:#2a1940;color:#f6efe2;text-align:center;font:inherit;z-index:2147483647";dlg.innerHTML='<h2 style="color:#f5b301;margin:0 0 12px">'+L("🪙 Монеты мини-игр","🪙 Mini-game coins")+'</h2><p style="line-height:1.5;margin:0 0 18px">'+L("Используй эти монеты в мини-играх из раздела «Все игры», чтобы пополнять энергию ⚡ и продолжать играть.","Use these coins in the mini-games from «More games» to refill energy ⚡ and keep playing.")+'</p><button type="button" style="width:100%;border:0;border-radius:12px;background:#f5b301;color:#160b24;padding:12px;font:700 16px system-ui">'+L("Понятно","Got it")+'</button>';dlg.querySelector("button").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});document.body.appendChild(dlg);}if(!dlg.open)dlg.showModal();};
  el.addEventListener("click",abrir);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});
 }
 /* «Войти по коду» en ruso (Gonzalo, 11/12/2026): entrar a la sala de cualquier juego que les pasen.
@@ -602,10 +611,10 @@ function ruEntrarCodigo(){
   let dlg=document.getElementById("ruSalaDialog");
   if(!dlg){dlg=document.createElement("dialog");dlg.id="ruSalaDialog";
     dlg.style.cssText="position:fixed;inset:0;margin:auto;height:fit-content;width:min(92vw,400px);max-height:88dvh;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px;background:#2a1940;color:#f6efe2;font:inherit;z-index:2147483647";
-    dlg.innerHTML='<h2 style="color:#ffc928;margin:0 0 6px;text-align:center">🎟️ Войти по коду</h2><p style="margin:0 0 12px;text-align:center;opacity:.85;line-height:1.35">Введи код комнаты, который тебе прислали, и выбери игру.</p>'
-      +'<input id="ruSalaCodigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Код: ABCD" style="width:100%;box-sizing:border-box;text-align:center;font:800 1.6rem system-ui;letter-spacing:.3em;text-transform:uppercase;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#160b24;color:#fff">'
+    dlg.innerHTML='<h2 style="color:#ffc928;margin:0 0 6px;text-align:center">'+L("🎟️ Войти по коду","🎟️ Join with code")+'</h2><p style="margin:0 0 12px;text-align:center;opacity:.85;line-height:1.35">'+L("Введи код комнаты, который тебе прислали, и выбери игру.","Enter the room code you were sent and choose the game.")+'</p>'
+      +'<input id="ruSalaCodigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="'+L("Код: ABCD","Code: ABCD")+'" style="width:100%;box-sizing:border-box;text-align:center;font:800 1.6rem system-ui;letter-spacing:.3em;text-transform:uppercase;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#160b24;color:#fff">'
       +'<p id="ruSalaAviso" style="min-height:1.2em;margin:6px 0;color:#ff8a8a;text-align:center;font-size:.85rem"></p><div id="ruSalaJuegos" style="display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto"></div>'
-      +'<button type="button" id="ruSalaCerrar" style="width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:transparent;color:inherit;padding:12px;font:700 1rem system-ui">Закрыть</button>';
+      +'<button type="button" id="ruSalaCerrar" style="width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:transparent;color:inherit;padding:12px;font:700 1rem system-ui">'+L("Закрыть","Close")+'</button>';
     document.body.appendChild(dlg);
     dlg.querySelector("#ruSalaCerrar").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});}
   const ext=window.EXTENSIONES||[],cont=dlg.querySelector("#ruSalaJuegos"),inp=dlg.querySelector("#ruSalaCodigo"),aviso=dlg.querySelector("#ruSalaAviso");
@@ -614,16 +623,16 @@ function ruEntrarCodigo(){
     const b=document.createElement("button");b.type="button";
     b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;color:inherit;font:700 1rem system-ui;cursor:pointer";
     b.innerHTML='<img alt="" style="width:38px;height:38px;object-fit:contain;flex:none;border-radius:9px"><span></span>';
-    b.querySelector("img").src=x.icono||"assets/logo.webp";const nom=x.nombre==="Tutti Frutti"?"Тутти Фрутти":(window.gyaRu?.(x.nombre,true)||x.nombre);b.querySelector("span").textContent=nom;
-    b.onclick=()=>{const cod=inp.value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{4}$/.test(cod)){aviso.textContent="Код — это 4 символа, как тебе прислали.";inp.focus();return;}
-      const u=new URL(location.origin+location.pathname);u.searchParams.set("lang","ru");
+    b.querySelector("img").src=x.icono||"assets/logo.webp";const nom=on()?(x.nombre==="Tutti Frutti"?"Тутти Фрутти":(window.gyaRu?.(x.nombre,true)||x.nombre)):(window.gyaEsAEn?.(x.nombre)||x.nombre);b.querySelector("span").textContent=nom;
+    b.onclick=()=>{const cod=inp.value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{4}$/.test(cod)){aviso.textContent=L("Код — это 4 символа, как тебе прислали.","The code has 4 characters, as you were sent.");inp.focus();return;}
+      const u=new URL(location.origin+location.pathname);u.searchParams.set("lang",on()?"ru":"en");
       if(clave==="tutti")u.searchParams.set("tutti",cod);else{u.searchParams.set("duelo",clave);u.searchParams.set("sala",cod);}
       location.href=u.toString();};
     cont.appendChild(b);}
   document.getElementById("capaJugarOnlineMenu")?.classList.remove("ver");
   if(!dlg.open)dlg.showModal();setTimeout(()=>inp.focus(),50);
 }
-document.addEventListener("click",e=>{if(on()&&e.target.closest?.("#bMenuEntrarCodigo")){e.stopImmediatePropagation();e.preventDefault();ruEntrarCodigo();}},true);
+document.addEventListener("click",e=>{if(egg()&&e.target.closest?.("#bMenuEntrarCodigo")){e.stopImmediatePropagation();e.preventDefault();ruEntrarCodigo();}},true);
 function activar(){
   document.documentElement.lang="ru";paintPrincipal();paintVitrina();activarMonedasRu();
   const ids=["setup","capaModoOnline","capaJugarOnlineMenu","capaSalaTVMenu","lobby","tvLobby","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog","modalPackRecibido","capaActualizar","cuentaCapa","capaChat","capaBienvenidaTV","capaRuleta","logroToast","xGlobalCerrar","capaBienvenida"];
@@ -635,6 +644,15 @@ function activar(){
   }
   pintarChip();
 }
+function activarEgg(){
+  if(!enEgg())return;
+  document.documentElement.classList.add("gya-egg");paintPrincipal();paintVitrina();activarMonedasRu();
+  const set=(id,html)=>{const e=document.getElementById(id);if(e&&e.dataset.enEgg!=="1"){e.innerHTML=html;e.dataset.enEgg="1";}};
+  set("ruShopIntro","Mini-game coins · a separate balance from «Catch an Egg!».<br>⚡ 400 coins = 3 energy when it runs out in the chosen mini-game.<br>🎬 Watch an ad to get 1 energy, if an ad is available.");
+  set("ruShopEnergy","⚡ Choose a mini-game and refill energy");
+  const intro=document.getElementById("socialRuIntro");if(intro){const h=intro.querySelector("h2"),p=intro.querySelector("p");if(h)h.textContent="Girá y Adiviná Community";if(p)p.textContent="Find friends and play together!";}
+}
+window.GyaEggActivar=activarEgg;
 function pintarChip(){
   const ru=on();
   document.querySelectorAll("#idiomasChip [data-idioma],#perfilIdiomas [data-perfil-idioma]").forEach(b=>{
@@ -657,8 +675,15 @@ function boot(){
     if(id==="ru"||on()){ev.preventDefault();ev.stopImmediatePropagation();select(id);}
   },true);
   
-  if(on())activar();else pintarChip();
+  if(on()){document.documentElement.classList.add("gya-egg");activar();}else{pintarChip();activarEgg();setTimeout(activarEgg,1500);}
 }
-document.addEventListener("gya-idioma",()=>{if(on())document.documentElement.lang="ru";setTimeout(pintarChip,0);});
+let eraEgg=null;
+document.addEventListener("gya-idioma",()=>{if(on())document.documentElement.lang="ru";setTimeout(pintarChip,0);
+  if(on())return;
+  if(enEgg()){window.gyaEnAgregar?.(EN_EGG);setTimeout(activarEgg,0);eraEgg=true;return;}
+  /* De inglés a español: la plataforma vuelve a la rueda; se recarga salvo en pleno alta del perfil. */
+  if(document.documentElement.classList.contains("gya-egg")){const perfilAbierto=(()=>{const pp=document.getElementById("pantPerfil");return pp&&getComputedStyle(pp).display!=="none";})();
+    if(!perfilAbierto){const u=new URL(location.href);if(u.searchParams.get("lang")==="en")u.searchParams.delete("lang");location.replace(u.href);}}
+});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();

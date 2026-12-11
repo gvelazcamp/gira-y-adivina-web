@@ -3486,3 +3486,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 ### 11/12/2026 — Nombres en inglés iguales a los logos (sw v1183)
 - EN: «El Rosco» → «The Alphabet Wheel», «¡Agarrame un huevo!» → «Catch an Egg!», «Mímica rioplatense» → «Charades» (como dicen los logos de `assets/logos-en/`). RU tele: «Хватай яйцо» → «Лови яйцо» como el logo.
 - Los 8 juegos sin logo en inglés (Ahorcado, 100 Rioplatenses, Frases en Giro, Memoria en Giro, Rueda de Letras, Impostor, Puzzle, Memoria Guardián) no llevan texto en español en el logo; su nombre ya estaba traducido.
+
+### 11/12/2026 — Inglés con la misma plataforma que el ruso (sw v1184)
+- Pedido de Gonzalo: en inglés el juego principal es Catch an Egg!, con la misma tienda y sala que el ruso.
+- `window.GyaEggPlatform()` (en `i18n-ru-menu.js`) = ruso o inglés. Los comportamientos que antes miraban `GyaRuMenuActive()` ahora miran `GyaEggPlatform()`: botón principal → `agarrame-un-huevo.html?lang=en|ru`, tienda de monedas de mini-juegos (CSS `html.gya-egg`), regalo diario/energía, avatares, sin popups de la rueda al inicio, anuncios con premio, «Jugar con amigos» solo «Entrar con código» con la ventana de elegir juego.
+- Textos en inglés de esa plataforma: `activarEgg()` y `EN_EGG` (se suman al diccionario con `window.gyaEnAgregar`).
+- Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
+- El español no cambia: sigue con la rueda como juego principal.

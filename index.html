@@ -79,10 +79,10 @@
   window.GyaCargaExtensiones={abrir,listo,esperar,iniciar,cargados:nombres=>nombres.every(n=>cargados.has(n)),preparar:id=>esperar(grupos[id]||[],()=>true)};
 })();
 </script>
-<script src="gya-ads-live.js?v=10"></script>
+<script src="gya-ads-live.js?v=11"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="11/12/2026 · Nombres en inglés iguales a los logos (sw v1183)">
-<meta name="gya-web-change" content="En inglés los nombres coinciden con los logos nuevos: The Alphabet Wheel (Rosco), Catch an Egg! y Charades. En ruso la tele dice «Лови яйцо!» como el logo.">
+<meta name="gya-web-release" content="11/12/2026 · Inglés con Catch an Egg! como juego principal (sw v1184)">
+<meta name="gya-web-change" content="En inglés funciona igual que en ruso: el juego principal es Catch an Egg!, la tienda es de monedas de mini-juegos y energía, y «Play with friends» solo tiene «Join with code» para entrar a la sala de cualquier juego.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -182,10 +182,10 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=idi1183"></script>
+<script src="i18n.js?v=egg1184"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
-<script src="i18n-ru-menu.js?v=sala1181"></script>
+<script src="i18n-ru-menu.js?v=egg1184"></script>
 <script src="i18n-ru-games.js?v=pee1180"></script>
 <script src="i18n-ru-juegos.js?v=loc1170"></script>
 <script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=sala1181"></script><script src="i18n-ru-tele.js?v=2"></script>
@@ -2078,29 +2078,29 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 <style>
 /* Russian shop: minigame currency and paid ad removal; no regional or profile accessories. */
 #ruShopIntro,#ruShopDaily,#ruShopEnergy{display:none}
-html[lang="ru"] #ruShopIntro,html[lang="ru"] #ruShopDaily,html[lang="ru"] #ruShopEnergy{display:block}
-html[lang="ru"] #setupVidas,html[lang="ru"] #capaTienda #tituloAvatares,html[lang="ru"] #capaTienda #avatarPremiumGrid,html[lang="ru"] #capaTienda #tituloMarcos,html[lang="ru"] #capaTienda #frameGrid,html[lang="ru"] #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
-html[lang="ru"] #setupMonedas .txt-monedas{font-size:.7em}
-html[lang="ru"] #capaTienda.ver{z-index:48}
-html[lang="ru"] #confirmCompra{z-index:60}
-html[lang="ru"] #ruShopIntro{margin:0 0 8px;color:#E9DAFF;font-size:.86rem;text-align:center;line-height:1.4}
-html[lang="ru"] #ruShopDaily,html[lang="ru"] #ruShopEnergy{width:100%;margin:6px 0;padding:10px;border-radius:12px;color:#fff;background:#362451;border:1px solid #FFFFFF33;font-weight:700}
-html[lang="ru"] #capaTienda .tn-pase,
-html[lang="ru"] #capaTienda [data-ru-regional],
-html[lang="ru"] #capaTienda .tn-pack-img,
-html[lang="ru"] #capaTienda #tituloTableros,
-html[lang="ru"] #capaTienda #tableroGrid,
-html[lang="ru"] #capaTienda #tituloCuadrosTablero,
-html[lang="ru"] #capaTienda #cuadroTableroGrid,
-html[lang="ru"] #capaTienda #tituloRuedas,
-html[lang="ru"] #capaTienda #ruedaGrid,
-html[lang="ru"] #capaTienda #tituloSobres,
-html[lang="ru"] #capaTienda #sobresGrid,
-html[lang="ru"] #capaTienda #tituloPunteros,
-html[lang="ru"] #capaTienda #punteroTiendaGrid,
-html[lang="ru"] #capaMas #bRoscoPalabras{display:none!important}
-html[lang="ru"] #capaSocial #socialPromoRegional{display:none!important}
-html[lang="ru"] #capaSocial #socialRuIntro{display:block!important}
+html.gya-egg #ruShopIntro,html.gya-egg #ruShopDaily,html.gya-egg #ruShopEnergy{display:block}
+html.gya-egg #setupVidas,html.gya-egg #capaTienda #tituloAvatares,html.gya-egg #capaTienda #avatarPremiumGrid,html.gya-egg #capaTienda #tituloMarcos,html.gya-egg #capaTienda #frameGrid,html.gya-egg #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
+html.gya-egg #setupMonedas .txt-monedas{font-size:.7em}
+html.gya-egg #capaTienda.ver{z-index:48}
+html.gya-egg #confirmCompra{z-index:60}
+html.gya-egg #ruShopIntro{margin:0 0 8px;color:#E9DAFF;font-size:.86rem;text-align:center;line-height:1.4}
+html.gya-egg #ruShopDaily,html.gya-egg #ruShopEnergy{width:100%;margin:6px 0;padding:10px;border-radius:12px;color:#fff;background:#362451;border:1px solid #FFFFFF33;font-weight:700}
+html.gya-egg #capaTienda .tn-pase,
+html.gya-egg #capaTienda [data-ru-regional],
+html.gya-egg #capaTienda .tn-pack-img,
+html.gya-egg #capaTienda #tituloTableros,
+html.gya-egg #capaTienda #tableroGrid,
+html.gya-egg #capaTienda #tituloCuadrosTablero,
+html.gya-egg #capaTienda #cuadroTableroGrid,
+html.gya-egg #capaTienda #tituloRuedas,
+html.gya-egg #capaTienda #ruedaGrid,
+html.gya-egg #capaTienda #tituloSobres,
+html.gya-egg #capaTienda #sobresGrid,
+html.gya-egg #capaTienda #tituloPunteros,
+html.gya-egg #capaTienda #punteroTiendaGrid,
+html.gya-egg #capaMas #bRoscoPalabras{display:none!important}
+html.gya-egg #capaSocial #socialPromoRegional{display:none!important}
+html.gya-egg #capaSocial #socialRuIntro{display:block!important}
 </style>
 <div class="capa" id="capaTienda"><div class="caja tn-caja">
   <h2>🛍️ Tienda</h2>
@@ -3839,7 +3839,7 @@ function mundoActualizarHud(){
   if($("mhMonedas"))$("mhMonedas").textContent="🪙 "+meta.monedas+" monedas";
   if($("jgMonedas"))$("jgMonedas").textContent="🪙 "+meta.monedas+" monedas";
   if($("setupVidas")){$("setupVidas").innerHTML=vidasInfinitasActivas()?"❤️ <b>∞</b>":"❤️ <b>"+meta.vidas+"</b>"+(vidasPremioLiga()?" + <b>"+vidasPremioLiga()+" ⚡</b>":"");$("setupVidas").title=vidasInfinitasActivas()?"Vidas infinitas · "+textoVidasInfinitas():vidasPremioLiga()?"Saldo de premio compartido con extensiones":"";}
-  if($("setupMonedas")){const ru=!!window.GyaRuMenuActive?.();$("setupMonedas").innerHTML="🪙 <b>"+meta.monedas+"</b><i class=\"txt-monedas\"> "+(ru?"монет мини-игр":"monedas")+"</i>";if(ru)$("setupMonedas").title="Монеты мини-игр: для пополнения энергии";}
+  if($("setupMonedas")){const ru=!!window.GyaRuMenuActive?.(),en=!ru&&!!window.GyaEggPlatform?.();$("setupMonedas").innerHTML="🪙 <b>"+meta.monedas+"</b><i class=\"txt-monedas\"> "+(ru?"монет мини-игр":en?"mini-game coins":"monedas")+"</i>";if(ru)$("setupMonedas").title="Монеты мини-игр: для пополнения энергии";else if(en)$("setupMonedas").title="Mini-game coins: refill your energy";}
   if($("setupRacha"))$("setupRacha").innerHTML="🔥 <b>"+meta.diaRacha+"</b>";
   if($("bTorneosBadge")){
     const tk=meta.ticketsTorneo||0;
@@ -4052,7 +4052,7 @@ function tutChequearBienvenida(){
     if(avisoPlayWeb(tutChequearBienvenida))return;
     if(gyaInicioParaInstalacion()&&mostrarPromptIOS(tutChequearBienvenida))return;
   }
-  if(window.GyaRuMenuActive?.()){
+  if(window.GyaEggPlatform?.()){
     window.GyaCampaign?.track("visit");
     if(!perfilExiste()){abrirPerfil(()=>{$("setup").style.display="block";window.GyaCampaign?.track("registration");empujarRanking();},true);return;}
     empujarRanking();return;
@@ -4870,6 +4870,7 @@ function otorgarSobreSorpresa(garantizado){
   return cual;
 }
 function tnActualizar(){tnMostrarTarjetasPase();
+  if(window.GyaEggPlatform?.()&&!window.GyaRuMenuActive?.()){const daily=$("ruShopDaily");if(daily){daily.disabled=!gratisDiariaPuedeReclamar();daily.textContent=daily.disabled?"🎁 Next gift: "+(window.gyaEsAEn?.(gratisDiariaTextoEspera())||gratisDiariaTextoEspera()):"🎁 Daily gift · +80 coins";}const title=$("tituloDineroReal");if(title)title.textContent="💳 Buy coins / remove ads";const sub=$("tiendaSubInicio");if(sub)sub.textContent="Mini-game coins and energy";}
   if(window.GyaRuMenuActive?.()){const daily=$("ruShopDaily");if(daily){daily.disabled=!gratisDiariaPuedeReclamar();daily.textContent=daily.disabled?"🎁 Следующий подарок: "+gratisDiariaTextoEspera():"🎁 Ежедневный подарок · +80 монет";}const title=$("tituloDineroReal");if(title)title.textContent="💳 Купить монеты / убрать рекламу";const sub=$("tiendaSubInicio");if(sub)sub.textContent="Монеты мини-игр и энергия";}
   regenerarVidas();
   $("tnMonedas").textContent=meta.monedas;
@@ -5207,8 +5208,8 @@ function tnAgregarPreciosReales(){
 }
 tnAgregarPreciosReales();
 $("tnCerrar").onclick=()=>$("capaTienda").classList.remove("ver");
-$("ruShopDaily").onclick=()=>{if(window.GyaRuMenuActive?.())recogerMonedasGratis();};
-$("ruShopEnergy").onclick=()=>{if(!window.GyaRuMenuActive?.())return;$("capaTienda").classList.remove("ver");window.GyaCargaExtensiones?.abrir();};
+$("ruShopDaily").onclick=()=>{if(window.GyaEggPlatform?.())recogerMonedasGratis();};
+$("ruShopEnergy").onclick=()=>{if(!window.GyaEggPlatform?.())return;$("capaTienda").classList.remove("ver");window.GyaCargaExtensiones?.abrir();};
 $("seccionTiendaCerrar").onclick=()=>{
   if(seccionTiendaTipo==="sobres"){
     const grid=$("sobresGrid"),cont=$("seccionTiendaContenido");
@@ -6116,7 +6117,7 @@ function actualizarSocialAdmin(){
 }
 document.addEventListener("gya-auth-changed",()=>{actualizarSocialAdmin();actualizarAccesoPruebas();document.body.classList.toggle("gonzalo-admin",esGonzalo());const b=$("bEstadisticasAdmin");if(b)b.style.display=esGonzalo()?"":"none";});
 $("bSocial").onclick=$("bSocialGrande").onclick=()=>{
-  $("socialCiudadInfo").textContent=window.GyaRuMenuActive?.()?"Нажми «Далее», чтобы увидеть друзей и пригласить их в игру.":"Tu avance: "+miAvanceMapa()+". Tocá «Seguir» para ver a tus amigos e invitarlos a jugar.";
+  $("socialCiudadInfo").textContent=window.GyaRuMenuActive?.()?"Нажми «Далее», чтобы увидеть друзей и пригласить их в игру.":window.GyaEggPlatform?.()?"Tap «Continue» to see your friends and invite them to play.":"Tu avance: "+miAvanceMapa()+". Tocá «Seguir» para ver a tus amigos e invitarlos a jugar.";
   /* «Ver el avance de los jugadores» (la lista de TODOS los usuarios) es solo para Gonzalo (09/11): los demás ven el cartel y «Cerrar». */
   actualizarSocialAdmin();void window.GyaCuenta?.verificarAuth?.().then(actualizarSocialAdmin);
   $("socialComunidad").textContent=gyaT("🌎 Comunidad","🌎 Community");
@@ -6611,7 +6612,7 @@ function equiparAvatarPremium(id){
 }
 function tnRenderAvataresPremium(contId,soloBasicos){
   const cont=$(contId||"avatarPremiumGrid");if(!cont)return;cont.innerHTML="";
-  const catalogo=window.GyaRuMenuActive?.()?AVATARES_PREMIUM.filter(a=>!["avatar-35","avatar-38","avatar-40"].includes(a.id)):AVATARES_PREMIUM;
+  const catalogo=window.GyaEggPlatform?.()?AVATARES_PREMIUM.filter(a=>!["avatar-35","avatar-38","avatar-40"].includes(a.id)):AVATARES_PREMIUM;
   const lista=soloBasicos?tiendaFiltrar("avatar",catalogo.filter(a=>a.basico)).slice(0,4):
     tiendaFiltrar("avatar",catalogo);
   lista.forEach(a=>{
@@ -9258,7 +9259,7 @@ chequearRachaDiaria();
 if(perfilExiste())$("miNombre").value=perfil.nombre;
 
 $("bBot").onclick=()=>{
-  if(window.GyaRuMenuActive?.()){if(!perfilExiste()){abrirPerfil(()=>window.GyaRuMenuOpenEgg?.(),true);return;}window.GyaRuMenuOpenEgg?.();return;}
+  if(window.GyaEggPlatform?.()){if(!perfilExiste()){abrirPerfil(()=>window.GyaRuMenuOpenEgg?.(),true);return;}window.GyaRuMenuOpenEgg?.();return;}
   vinoDeJugarOnline=false;
   if(tutRuletaPendiente()){tutMarcarBienvenidaVista();bienvenidaDesdeJugar=true;$("capaBienvenida").classList.add("ver");return;}
   if(!perfilExiste()){abrirPerfil(()=>verMundo());return;}
@@ -13104,7 +13105,7 @@ $("fBoton").onclick=()=>{
     .then(()=>{iconosListos=true;intentarCerrar();});
 })();
 function pdChequearAutoPopup(){
-  if(window.GyaRuMenuActive?.())return;
+  if(window.GyaEggPlatform?.())return;
   /* Una promoción diaria de inicio: campaña temporal o alternancia habitual. La Partida Diaria sigue accesible. */
   if(!esMismoDiaDeAlta())window.Tele?.mostrarInicio?.();
 }

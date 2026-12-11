@@ -130,7 +130,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Escribí la primera palabra que pensás":"Type the first word you think of","💡 Ya tenés todas las letras en su lugar.":"💡 You already have all the letters in place.","Ver el tablero":"See the board",
   "🗓️ Palabra del día · igual para todos · 6 intentos":"🗓️ Word of the day · same for everyone · 6 tries","🗓️ Palabra del día: hoy es la misma para todos. ¡Suerte!":"🗓️ Word of the day: it's the same for everyone today. Good luck!",
   "📲 Compartir la del día":"📲 Share today's","🤝 Desafiá a otro amigo":"🤝 Challenge another friend","🤝 Desafiá a un amigo con esta palabra":"🤝 Challenge a friend with this word","Otra palabra juntos":"Another word together",
-  "¡PALABRA ENCONTRADA!":"WORD FOUND!","¡INTENTOS AGOTADOS!":"OUT OF TRIES!","⚠️ ¡No pierdas la racha!":"⚠️ Don't lose your streak!","Resultado copiado. ¡Compartilo!":"Result copied. Share it!","Elegí un juego:":"Pick a game:","🔍 Buscar juego…":"🔍 Search game…","No hay juegos con ese nombre.":"No games with that name.","🌐 Rival online":"🌐 Online rival","Tutti Frutti, El Rosco, Ahorcado y más":"Tutti Frutti, El Rosco, Hangman and more",
+  "¡PALABRA ENCONTRADA!":"WORD FOUND!","¡INTENTOS AGOTADOS!":"OUT OF TRIES!","⚠️ ¡No pierdas la racha!":"⚠️ Don't lose your streak!","Resultado copiado. ¡Compartilo!":"Result copied. Share it!","Elegí un juego:":"Pick a game:","🔍 Buscar juego…":"🔍 Search game…","No hay juegos con ese nombre.":"No games with that name.","🌐 Rival online":"🌐 Online rival","Tutti Frutti, El Rosco, Ahorcado y más":"Tutti Frutti, The Alphabet Wheel, Hangman and more",
   "Pantallas":"Screens","Jugá en modo TV":"Play in TV mode","Usar modo TV":"Use TV mode",
   "Los juegos se adaptan al formato horizontal para aprovechar mejor la pantalla.":"Games adapt to a horizontal layout to make better use of the screen.",
   "En los juegos que permiten hablar, te recomendamos activar el micrófono. Si preferís escribir, podés usar el teclado adaptado del juego.":"For games with voice input, we recommend turning on the microphone. If you prefer to type, you can use the game's adapted keyboard.",
@@ -1032,6 +1032,9 @@ PREFIJOS.unshift([/^Tu avance: 🗺️ Todavía no empezó el mapa · (\S+)(\. T
 Object.assign(EN,{"Sala lista · esperando celulares…":"Room ready · waiting for phones…","Conectando con la TV…":"Connecting to the TV…"});
 PREFIJOS.unshift([/^Buscando la sala (.+)…$/,"Looking for room $1…"],[/^Buscando Sala TV (.+)…$/,"Looking for TV Room $1…"],[/^Conectado como (.+)\. Esperando que la TV inicie…$/,"Connected as $1. Waiting for the TV to start…"],[/^Invitando a (.+)…$/,"Inviting $1…"],[/^Esperando que (.+) acepte…$/,"Waiting for $1 to accept…"]);
 const MAPA=new Map();for(const k in EN)MAPA.set(norm(k),EN[k]);
+/* Inglés con la plataforma de Catch an Egg! (i18n-ru-menu.js): permite redefinir algunos textos. */
+MAPA.set(norm("🤝 Equipo"),"🤝 Team");MAPA.set(norm("Mejor: Simulador 3D"),"Best: 3D simulator");MAPA.set(norm("Simulador 3D"),"3D simulator");
+window.gyaEnAgregar=o=>{for(const k in o)MAPA.set(norm(k),o[k]);};
   const PREFIJO_RE=/^[\s\p{Extended_Pictographic}️‍]+/u;
   function traducirTexto(t){
     if(idioma!=="en")return null;
