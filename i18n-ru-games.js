@@ -11,7 +11,7 @@ const map=new Map("Pee vs Poop|Pee vs Pop\nVolver|Назад\nJugar|Играть
 const norm=v=>v.replace(/\s+/g," ").trim();
 function translate(v){
  const s=String(v??"");if(!active()||!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(s))return s;
- const n=norm(s);let out=map.get(n);
+ const n=norm(s);let out=window.GyaGameLocale?.lookup(s,"ru",/<[^>]+>/.test(s))??map.get(n);
  if(out===undefined){const nums=n.match(/\d+(?:[.,]\d+)*/g)||[],pat=n.replace(/\d+(?:[.,]\d+)*/g,"#");if(map.has(pat)){let i=0;out=map.get(pat).replace(/#/g,()=>nums[i++]??"#");}}
  if(out===undefined&&n.includes(" · ")){const p=n.split(" · "),r=p.map(translate);if(r.some((x,i)=>x!==p[i]))out=r.join(" · ");}
  if(out===undefined){const m=n.match(/^[\s\p{Extended_Pictographic}️‍▶⟵←✓›✕❓]+/u);if(m&&m[0].length<n.length){const t=n.slice(m[0].length).trim(),r=translate(t);if(r!==t)out=m[0]+r;}}
@@ -32,11 +32,12 @@ function translate(v){
  return out===undefined||out===n?s:s.match(/^\s*/)[0]+out+s.match(/\s*$/)[0];
 }
 window.GyaRuGameT=translate;
-window.GyaGameT=(es,en)=>active()?translate(es):typeof window.gyaT==="function"?window.gyaT(es,en):es;
+window.GyaGameT=(es,en)=>active()?(window.GyaGameLocale?.lookup(es,"ru",/<[^>]+>/.test(String(es)))??(()=>{const t=window.gyaT?.(es,en);return t!=null&&t!==es&&t!==en?t:translate(es);})()):typeof window.gyaT==="function"?window.gyaT(es,en):es;
 const skip="script,style,canvas,textarea,input,[contenteditable],#chatLista,#chatBurbuja,.tl-jugadores,.tl-nombre,.lg-standing b";
 function walk(n){
- if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip)){const v=translate(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
+ if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip)){if(window.GyaGameLocale?.block(n.parentElement,"ru"))return;const v=translate(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
  if(n.nodeType!==1||n.closest?.("script,style,canvas,[contenteditable],#chatLista,#chatBurbuja,.tl-jugadores,.tl-nombre"))return;
+ if(window.GyaGameLocale?.block(n,"ru"))return;
  for(const a of ["placeholder","aria-label","title","alt"])if(n.hasAttribute(a)){const v=n.getAttribute(a),t=translate(v);if(v!==t)n.setAttribute(a,t);}
  if(!n.matches("input,textarea"))for(const c of n.childNodes)walk(c);
 }
