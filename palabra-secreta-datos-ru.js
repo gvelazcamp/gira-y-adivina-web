@@ -151,3 +151,6 @@ Turn on microphone|Включить микрофон`,[
  [/^I got it in (\d+) tr(?:y|ies)(.*)$/,(_,k,r)=>"Я угадал за "+pop(k)+r],
  [/^Not enough coins: the lifesaver costs (.+)$/,(_,c)=>"Не хватает монет: спасательный круг стоит "+c]
 ]);})();
+
+/* Additional public Russian nouns are valid attempts; the daily answer order stays unchanged. */
+if(window.GyaRuDictionary)for(const word of window.GyaRuDictionary.nouns(5))PALABRA_VALIDAS_EN.add(word);
