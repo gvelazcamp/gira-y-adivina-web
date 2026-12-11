@@ -403,7 +403,7 @@ const Extensiones=(()=>{
       });
     }).observe(contenido,{childList:true,subtree:true});
     shell.querySelector("#extAtras").onclick=()=>vista==="lobby"?cerrar():abrirLobby();
-    shell.querySelector("#extCerrar").onclick=cerrar;
+    shell.querySelector("#extCerrar").onclick=ev=>{ev.preventDefault();ev.stopPropagation();cerrar();};
     shell.querySelector("#extTV").onclick=()=>seleccionarModo(modoTVElegido?"celular":"tv");
     shell.addEventListener("focusin",()=>{ajustarTeclado();setTimeout(ajustarTeclado,350);});
     shell.addEventListener("focusout",()=>setTimeout(ajustarTeclado,150));
@@ -412,6 +412,8 @@ const Extensiones=(()=>{
     window.addEventListener("resize",ajustarTeclado);
     document.addEventListener("keydown",e=>{
       if(shell.hidden)return;
+      // Let the native button activation handle Enter/Space on the shared header.
+      if((e.key==="Enter"||e.key===" ")&&e.target.closest?.("#extAtras,#extCerrar,#extTV"))return;
       /* El canvas de encajar administra sus flechas, giro y pausa. */
       if(vista==="gira-encaja"&&e.target.closest?.('.ge-game'))return;
       if(vista==="palabras-cruzadas"&&document.querySelector(".pc-juego dialog[open]"))return;
@@ -570,8 +572,35 @@ const Extensiones=(()=>{
       if(ok){contenido.replaceChildren();return iniciar();}estadoCarga(ext,true);return false;
     }).catch(err=>{if(solicitud===solicitudCarga&&vista===id&&!shell.hidden)estadoCarga(ext,true);return false;});
   }
-  function salirJuego(){if(shell)delete shell.dataset.juego;for(const juego of [window.PeeVsPoop,window.LineaTiempo,window.GiraEncaja,window.PalabrasCruzadas,window.AhoraCaigo,window.SopaFugaz,window.RuedaDeLetras,window.PalabraSecreta,window.FrasesEnGiro,window.MemoriaEnGiro,window.RoscoRioplatense,window.SilabarioRioplatense,window.CienRioplatenses,window.AhorcadoRioplatense,window.ContraRelojRioplatense,window.MoonTap,window.DueloConocimiento,window.Puzzle,window.QueNumeroSoy,window.QuienSoy,window.Bomba,window.Impostor,window.TratoSucio,window.Mimica,window.CantaLaCancion,window.TuttiFrutti])if(juego)try{juego.salir?.();}catch(err){console.warn("No se pudo cerrar una extensión",err);}}
-  function cerrar(){++solicitudCarga;if(!shell)return;cerrarAvisoTV();salirJuego();Fichas.enJuego("");vista="lobby";modoTVElegido=false;versionModo++;salirTV();shell.hidden=true;shell.classList.remove("ext-teclado-abierto");shell.style.top="";shell.style.height="";shell.style.bottom="";document.body.classList.remove("ext-abierta");vista="";if(typeof sincronizarMusica==="function")sincronizarMusica();}
+  /* Close only the extension that owns the visible screen. Other loaded modules
+     may own global listeners, fullscreen and shared room state. */
+  function salirJuego(){
+    const id=vista;
+    if(shell)delete shell.dataset.juego;
+    const nombre=MODULOS_CARGA[id]?.[0]||(id==="batalla-naval-bano"?"PeeVsPoop":null);
+    if(nombre)try{window[nombre]?.salir?.();}catch(err){console.warn("No se pudo cerrar la extensión",id,err);}
+    // Always clear shared fixed-screen state after leaving, even if a module failed.
+    if(id&&id!=="lobby")try{window.PantallaFija?.salir?.();}catch(err){console.warn("No se pudo liberar pantalla fija",err);}
+    if(contenido)contenido.replaceChildren();
+  }
+  let cerrando=false;
+  function cerrar(){
+    ++solicitudCarga;if(!shell||cerrando)return;
+    cerrando=true;
+    try{
+      cerrarAvisoTV();
+      salirJuego();
+    }finally{
+      vista="";modoTVElegido=false;++versionModo;
+      try{Fichas.enJuego("");}catch(err){console.warn(err);}
+      try{salirTV();}catch(err){console.warn(err);}
+      shell.hidden=true;shell.classList.remove("ext-teclado-abierto");
+      shell.style.top="";shell.style.height="";shell.style.bottom="";
+      document.body.classList.remove("ext-abierta","pf-activo");
+      cerrando=false;
+      if(typeof sincronizarMusica==="function")sincronizarMusica();
+    }
+  }
   return{abrirLobby,abrirJuego,cerrar,prepararDueloTV};
 })();
 window.Extensiones=Extensiones;
