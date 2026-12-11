@@ -120,8 +120,8 @@ const FrasesEnGiro=(()=>{
     const capa=raiz.querySelector("#fgPanel");capa.replaceChildren();capa.hidden=false;
     const tarjeta=document.createElement("div");tarjeta.className="fg-panel";
     if(dibujo){const im=document.createElement("img");im.className="fg-panel-dibujo";im.src=ARTE(dibujo);im.alt="";im.draggable=false;tarjeta.appendChild(im);}
-    const h=document.createElement("h3");h.textContent=titulo;
-    const p=document.createElement("p");p.textContent=detalle;
+    const h=document.createElement("h3");h.textContent=window.GyaGameLocale?.text(titulo)??titulo;
+    const p=document.createElement("p");p.textContent=window.GyaGameLocale?.text(detalle)??detalle;
     const acciones=document.createElement("div");acciones.className="fg-panel-acciones";
     const b=document.createElement("button");b.type="button";b.className="fg-principal";b.textContent=principal;b.onclick=accion;acciones.appendChild(b);
     (Array.isArray(secundarios)?secundarios:[secundarios]).forEach(sec=>{if(!sec)return;const otro=document.createElement("button");otro.type="button";otro.textContent=sec.texto;otro.onclick=sec.accion;acciones.appendChild(otro);});
