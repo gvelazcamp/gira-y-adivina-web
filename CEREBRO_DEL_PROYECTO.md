@@ -3494,10 +3494,14 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logos de Ahorcado y Tutti Frutti en inglés y ruso (sw v1190)
+- Qué se hizo: logos traducidos hechos con ChatGPT: `assets/logos-en/ahorcado.webp` (HANGMAN), `assets/logos-ru/ahorcado.webp` (ВИСЕЛИЦА), `assets/logos-en/tutti-stop.webp` (STOP: en inglés Tutti Frutti se llama STOP) y `assets/logos-ru/tutti-frutti-v2.webp` (ТУТТИ ФРУТТИ). Se agregaron al mapa de imágenes por idioma de `i18n.js` (`assets/ahorcado/logo.webp`, `assets/tutti/logo.webp`, `logo-ahorcado-rioplatense.svg`, `logo-tutti-frutti.svg`). En español no cambia nada.
+- Archivos: i18n.js (v=vip1190), sw.js, index.html, agarrame-un-huevo.html, assets/logos-en, assets/logos-ru.
+
 ### 11/12/2026 — Logo de Agarrame un huevo centrado (sw v1189)
 - Pedido de Gonzalo: en el menú de `agarrame-un-huevo.html` el logo estaba chico y pegado a la izquierda. Ahora va centrado y más grande (`#start #mainMenu h1.eggLogo img{margin:0 auto;width:min(100%,300px,36vh)}`), en ES, EN y RU.
 - Ficha de Play (es-ES) actualizada por el puente (11/12, workflow `[subir-ficha]`, run 48864377827): 7 capturas nuevas con frase (inicio, Tutti Frutti, tele, Rosco, Ahorcado, huevo, puzzle de a dos) y descripción corta/completa pensadas para SEO (Tutti Frutti/Basta, Rosco, Ahorcado, juegos de palabras, previa, Android TV). Título sin cambios. Archivos en `chatgpt-claude-puente/google-play/ficha/`.
-- Mismo día: título de la tienda cambiado a **«Gira y Adivina: Tutti Frutti»** (es-ES y es-419) y nuevas fichas **es-419** (mismos textos) y **en-US** («Spin & Guess: Word Party Games», textos propios en inglés), workflow `[fichas-idiomas]` (run 48865612511). Las fichas nuevas usan por ahora las capturas en español de la ficha principal. La descripción aclara que se juega online contra personas reales (salas y Liga).
+- Mismo día: título de la tienda cambiado a «Gira y Adivina: Tutti Frutti» y después **vuelto a «Gira y Adivina Rioplatense»** por pedido de Gonzalo (commit 7ae2d66, run 48876524679); fichas y nuevas fichas **es-419** (mismos textos) y **en-US** (título final «Gira y Adivina: Word Games», textos propios en inglés), workflow `[fichas-idiomas]` (run 48865612511). Las fichas nuevas usan por ahora las capturas en español de la ficha principal. La descripción aclara que se juega online contra personas reales (salas y Liga).
 - Portada nueva (feature graphic 1024×500) subida a es-ES, es-419 (logo Girá y Adiviná + 8 juegos, «¡+20 juegos con amigos y en la tele!») y en-US (logo Catch an Egg! + logos en inglés), workflow `[portadas]` (run 48871741546). Países: disponible en 177 países + «resto del mundo» (incluye UY, AR, US, BR, ES, MX). Categoría y etiquetas de la tienda no se pueden cambiar por API: las cambia Gonzalo a mano.
 
 ### 11/12/2026 — Pase VIP (sw v1188)
