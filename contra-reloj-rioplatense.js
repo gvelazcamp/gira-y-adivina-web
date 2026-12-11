@@ -337,7 +337,7 @@ const ContraRelojRioplatense=(()=>{
     if(!document.getElementById("crrEstilos")){const st=document.createElement("style");st.id="crrEstilos";st.textContent=CSS;document.head.appendChild(st);}
     raiz=document.createElement("div");raiz.className="crr";
     raiz.innerHTML='<button type="button" class="ext-volver" id="crr-volver">⟵ Extensiones</button><main class="crr-app">'+HTML+EXTRA+'</main>';
-    contenedor.appendChild(raiz);
+    contenedor.appendChild(raiz);window.GyaGameLocale?.paint(raiz);
     /* Juego de previa: pantalla completa y sin apagarse mientras está abierto;
        durante una partida local, "atrás" bloqueado y salir pide confirmación. */
     if(window.PantallaFija){PantallaFija.entrar();PantallaFija.prender();}
