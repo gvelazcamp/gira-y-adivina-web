@@ -3460,3 +3460,9 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Después (sw v1172): «← Cambiar nombre» en ruso (i18n-ru-menu v8), el cartel de novedad del huevo (tele.js `#popTeleNov`) usa `logo-agarrame-un-huevo-ru.png` en ruso, y los carteles decorativos `.deco-mas-disfrutar` / `.deco-pequenos-desafios` (imágenes con letras en español) se ocultan en ruso.
 - Imágenes guía en ruso para difusión (no van en el juego): «Как начать играть» (nombre, país, avatar) y «Где игра?» (flecha a «Лови яйцо!»). Se arman con capturas reales + HTML (scratchpad, `guia.cjs`).
 
+
+### 11/12/2026 — Inicio en inglés sin español (sw v1173)
+- Íconos nuevos `logo-tutti-frutti-en.svg` (STOP!) y `logo-palabra-secreta-en.svg` (WORDS/GUESS/HAPPY); también en las páginas `/en/`.
+- Al final de `i18n.js` hay un localizador de imágenes (`window.gyaImgIdioma`): cambia esos logos (y el del huevo en ruso) según el idioma y vuelve a los originales en español; oculta `.deco-mas-disfrutar`/`.deco-pequenos-desafios` fuera del español.
+- Frase del inicio en inglés completa («The Río de la Plata wheel and 20+ games…»).
+- El logo «¡Agarrame un huevo!» no tiene versión en inglés (queda el original).

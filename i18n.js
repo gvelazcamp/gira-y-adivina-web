@@ -791,7 +791,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "👥 Mis amigos": "👥 My friends",
   "Los que invitaste vos o los que te invitaron. Desde acá los invitás a una partida.": "Friends you've invited or who invited you. Invite them to play from here.",
   "➕ Invitar amigos por WhatsApp": "➕ Invite friends via WhatsApp",
-  "para jugar solo, con amigos, online o en la tele": "play solo, with friends, online or on TV",
+  "para jugar solo, con amigos, online o en la tele": "to play solo, with friends, online or on TV","La ruleta rioplatense y": "The Río de la Plata wheel and","+20 juegos": "20+ games",
   "📺 Se juega en la tele · 🌐 Online · 👥 Con amigos": "📺 Play on TV · 🌐 Online · 👥 With friends",
   "Creá tu jugador y empezá a jugar 👇": "Create your player and start playing 👇",
   "🔄 ¿Ya jugás en otro celular, en la app o en la compu?": "🔄 Already playing on another phone, in the app or on your computer?",
@@ -1144,7 +1144,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   window.gyaEn=function(){return window.GYA_IDIOMA==="en";};
   window.gyaT=function(es,en){return window.GYA_IDIOMA==="en"?(window.GyaGameLocale?.lookup(es,"en",/<[^>]+>/.test(String(es)))??en):es;};
   window.gyaTexto=function(es){return window.GYA_IDIOMA==="en"&&EN[es]?EN[es]:es;};
-  window.gyaCambiarIdioma=function(nuevo,persistir=true){nuevo=nuevo==="en"?"en":"es";if(persistir)try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
+  window.gyaCambiarIdioma=function(nuevo,persistir=true){nuevo=nuevo==="en"?"en":"es";setTimeout(()=>window.gyaImgIdioma?.(),0);if(persistir)try{localStorage.setItem("gya_idioma",nuevo);}catch(e){}
     if(nuevo===idioma)return;idioma=nuevo;window.GYA_IDIOMA=nuevo;if(nuevo==="en")activar();else desactivar();
     try{document.dispatchEvent(new CustomEvent("gya-idioma",{detail:nuevo}));}catch(e){}};
   // Se invoca en el alta, una vez elegido el país. Una bandera elegida expresamente tiene prioridad.
@@ -1156,4 +1156,19 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
     return inicial;
   };
   if(idioma==="en")activar();
+})();
+/* Imágenes con letras en español (11/12/2026): en inglés y ruso se cambian por su versión traducida
+   y los carteles decorativos con texto en español se ocultan. Vale para todo el sitio (menú, juegos, tele). */
+(function(){
+  const IMG={"logo-tutti-frutti.svg":{en:"logo-tutti-frutti-en.svg",ru:"logo-tutti-frutti-ru.svg"},"logo-palabra-secreta.svg":{en:"logo-palabra-secreta-en.svg",ru:"logo-palabra-secreta-ru.svg"},"logo-agarrame-un-huevo-v2.png":{ru:"logo-agarrame-un-huevo-ru.png"}};
+  const lang=()=>{try{if(window.GYA_RU||localStorage.getItem("gya_menu_ru")==="1")return "ru";}catch(e){}return window.GYA_IDIOMA==="en"?"en":"es";};
+  function fix(img){const cur=img.getAttribute("src");if(!cur)return;let base=img.dataset.gyaSrcEs;
+    if(!base||(cur!==base&&!Object.values(IMG).some(v=>Object.values(v).some(t=>cur.endsWith(t)))))base=cur;
+    const m=base.match(/(^|\/)(logo-[a-z-]+(?:-v2)?\.(?:svg|png))(\?.*)?$/);
+    if(m&&IMG[m[2]]){img.dataset.gyaSrcEs=base;const t=IMG[m[2]][lang()];const want=t?base.slice(0,m.index+m[1].length)+t:base;if(cur!==want)img.setAttribute("src",want);}
+    if(img.matches(".deco-mas-disfrutar,.deco-pequenos-desafios"))img.style.display=lang()==="es"?"":"none";}
+  const all=r=>{if(r.tagName==="IMG")fix(r);r.querySelectorAll?.("img").forEach(fix);};
+  window.gyaImgIdioma=()=>document.body&&all(document.body);
+  function start(){all(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==="attributes")fix(m.target);else m.addedNodes.forEach(n=>n.nodeType===1&&all(n));}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["src"]});}
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
