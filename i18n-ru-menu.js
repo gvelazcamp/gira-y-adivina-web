@@ -182,6 +182,14 @@ Rockero Barbudo|Бородатый рокер
 EQUIPADO ✓|ВЫБРАНО ✓
 EQUIPAR|ВЫБРАТЬ
 COMPRAR 🪙 #|КУПИТЬ 🪙 #
+COMPRAR|КУПИТЬ
+Pase de extensiones · 31 días|Пропуск мини-игр · 31 день
+Pase de extensiones · 366 días|Пропуск мини-игр · 366 дней
+Pago único con PayPal · no se renueva|Разовый платёж PayPal · без автопродления
+Pase de extensiones · mensual|Пропуск мини-игр · месяц
+Pase de extensiones · anual|Пропуск мини-игр · год
+Todos los juegos de Extensiones sin fichas|Все мини-игры без энергии
+Un año sin fichas · ahorrás más del 50%|Год без энергии · экономия больше 50%
 Comprar|Купить
 Comprado|Куплено
 Equipar|Выбрать

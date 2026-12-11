@@ -3494,6 +3494,11 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Tienda RU/EN: avatares, marcos y pase (sw v1187)
+- Pedido de Gonzalo: en la plataforma del huevo (ruso e inglés, `html.gya-egg`) la tienda ocultaba avatares premium, marcos y el pase de extensiones. Ahora se muestran (se sacaron esos selectores del CSS de `html.gya-egg`).
+- El pase se llama «Пропуск мини-игр» / «Mini-games pass» (31 y 366 días; quita la energía ⚡ de las mini-juegos). «Sin publicidad» sigue siendo de por vida (no hay versión mensual/anual).
+- Traducciones nuevas: botones «КУПИТЬ/BUY», «EQUIP», nombres y descripciones de marcos y avatares en inglés (`i18n.js`), textos del pase en ruso (`i18n-ru-menu.js`).
+
 ### 11/12/2026 — Anuncio del Rosco: respuesta con un toque (sw v1186)
 - `rosco-promo.html`: de 355 que llegaban solo 25 probaban (había que escribir «ZORRO» con el teclado). Ahora hay 3 botones grandes (ZAPALLO · ZORRO · ZORZAL); el incorrecto se tacha y se puede volver a probar.
 - Arriba aparece Doña Rosa con un globo «¡Ayudame con la última letra!». Todo entra sin scroll (probado en 360×560, 360×640 y 412×780).

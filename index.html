@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=11"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="11/12/2026 · Anuncio del Rosco: se responde con un toque (sw v1186)">
-<meta name="gya-web-change" content="La página del anuncio de Doña Rosa y El Rosco ahora se juega con 3 botones grandes (sin teclado) y muestra a Doña Rosa arriba pidiendo ayuda.">
+<meta name="gya-web-release" content="11/12/2026 · Tienda en ruso e inglés: avatares, marcos y pase (sw v1187)">
+<meta name="gya-web-change" content="En ruso e inglés la tienda ahora también vende avatares especiales, marcos de avatar y el pase de mini-juegos mensual y anual, todo traducido.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -182,10 +182,10 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=egg1185"></script>
+<script src="i18n.js?v=tienda1187"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
-<script src="i18n-ru-menu.js?v=egg1184"></script>
+<script src="i18n-ru-menu.js?v=tienda1187"></script>
 <script src="i18n-ru-games.js?v=pee1180"></script>
 <script src="i18n-ru-juegos.js?v=loc1170"></script>
 <script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=sala1181"></script><script src="i18n-ru-tele.js?v=2"></script>
@@ -2079,13 +2079,12 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 /* Russian shop: minigame currency and paid ad removal; no regional or profile accessories. */
 #ruShopIntro,#ruShopDaily,#ruShopEnergy{display:none}
 html.gya-egg #ruShopIntro,html.gya-egg #ruShopDaily,html.gya-egg #ruShopEnergy{display:block}
-html.gya-egg #setupVidas,html.gya-egg #capaTienda #tituloAvatares,html.gya-egg #capaTienda #avatarPremiumGrid,html.gya-egg #capaTienda #tituloMarcos,html.gya-egg #capaTienda #frameGrid,html.gya-egg #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
+html.gya-egg #setupVidas,html.gya-egg #capaTienda .tn-item:has([data-producto^="vidas_"]){display:none!important}
 html.gya-egg #setupMonedas .txt-monedas{font-size:.7em}
 html.gya-egg #capaTienda.ver{z-index:48}
 html.gya-egg #confirmCompra{z-index:60}
 html.gya-egg #ruShopIntro{margin:0 0 8px;color:#E9DAFF;font-size:.86rem;text-align:center;line-height:1.4}
 html.gya-egg #ruShopDaily,html.gya-egg #ruShopEnergy{width:100%;margin:6px 0;padding:10px;border-radius:12px;color:#fff;background:#362451;border:1px solid #FFFFFF33;font-weight:700}
-html.gya-egg #capaTienda .tn-pase,
 html.gya-egg #capaTienda [data-ru-regional],
 html.gya-egg #capaTienda .tn-pack-img,
 html.gya-egg #capaTienda #tituloTableros,
