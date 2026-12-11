@@ -3457,4 +3457,6 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 ### 11/12/2026 — Pantalla de inicio en ruso (vitrina del perfil)
 - Gonzalo vio español en la vitrina del alta (íconos de juegos): `logo-tutti-frutti-ru.svg` («А» + «СТОП!») y `logo-palabra-secreta-ru.svg` (СЛОВО/ЛАМПА/КОШКА). `paintVitrina()` en i18n-ru-menu.js (v7) cambia esos íconos, pone «Тутти Фрутти» y achica los nombres para que no se corten a la mitad («Секретн/ое», «Виселиц/а»).
 - sw v1171.
+- Después (sw v1172): «← Cambiar nombre» en ruso (i18n-ru-menu v8), el cartel de novedad del huevo (tele.js `#popTeleNov`) usa `logo-agarrame-un-huevo-ru.png` en ruso, y los carteles decorativos `.deco-mas-disfrutar` / `.deco-pequenos-desafios` (imágenes con letras en español) se ocultan en ruso.
+- Imágenes guía en ruso para difusión (no van en el juego): «Как начать играть» (nombre, país, avatar) y «Где игра?» (flecha a «Лови яйцо!»). Se arman con capturas reales + HTML (scratchpad, `guia.cjs`).
 

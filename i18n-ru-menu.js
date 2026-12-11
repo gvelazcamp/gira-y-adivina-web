@@ -79,6 +79,7 @@ Otros territorios|Другие территории
 Ahora elegí tu avatar|Теперь выбери аватар
 Elegí tu avatar|Выбери аватар
 Cambiar nombre|Изменить имя
+← Cambiar nombre|← Изменить имя
 CONTINUAR|ПРОДОЛЖИТЬ
 Cerrar|Закрыть
 Volver|Назад
@@ -501,6 +502,8 @@ function paintPrincipal(){
     const play=b.querySelector(".cta-play");if(play){const img=document.createElement("img");img.src="logo-agarrame-un-huevo-ru.png";img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:8px";play.replaceChildren(img);}
   }
   const r=document.getElementById("rondas");if(r)r.style.display="none";
+  /* Carteles decorativos con letras en español (imágenes): en ruso no se muestran. */
+  document.querySelectorAll(".deco-mas-disfrutar,.deco-pequenos-desafios").forEach(e=>e.style.display="none");
 }
 function paintVitrina(){
   const v=document.getElementById("perfilVitrina");if(!v||v.dataset.ruVitrina)return;
