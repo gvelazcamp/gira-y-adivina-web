@@ -1029,6 +1029,8 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   /* Auditoría del menú (sw v1174) */
 Object.assign(EN,{"Pase de extensiones · 31 días":"Extensions pass · 31 days","Pase de extensiones · 366 días":"Extensions pass · 366 days","Palabras del Rosco":"Rosco words","🔤 Palabras del Rosco":"🔤 Rosco words","🗺️ Todavía no empezó el mapa":"🗺️ Map not started yet"});
 PREFIJOS.unshift([/^Tu avance: 🗺️ Todavía no empezó el mapa · (\S+)(\. Tocá «Seguir» para ver a tus amigos e invitarlos a jugar\.)?$/,(_,b,t)=>"Your progress: 🗺️ Map not started yet · "+b+(t?". Tap «Continue» to see your friends and invite them to play.":"")],[/^🗺️ Todavía no empezó el mapa · (\S+)$/,"🗺️ Map not started yet · $1"]);
+Object.assign(EN,{"Sala lista · esperando celulares…":"Room ready · waiting for phones…","Conectando con la TV…":"Connecting to the TV…"});
+PREFIJOS.unshift([/^Buscando la sala (.+)…$/,"Looking for room $1…"],[/^Buscando Sala TV (.+)…$/,"Looking for TV Room $1…"],[/^Conectado como (.+)\. Esperando que la TV inicie…$/,"Connected as $1. Waiting for the TV to start…"],[/^Invitando a (.+)…$/,"Inviting $1…"],[/^Esperando que (.+) acepte…$/,"Waiting for $1 to accept…"]);
 const MAPA=new Map();for(const k in EN)MAPA.set(norm(k),EN[k]);
   const PREFIJO_RE=/^[\s\p{Extended_Pictographic}️‍]+/u;
   function traducirTexto(t){

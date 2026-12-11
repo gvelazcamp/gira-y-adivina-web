@@ -3474,3 +3474,7 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Ojo: en ruso «Играть с друзьями → Создать комнату» abre la sala de la rueda clásica, cuyas frases son en español. Gonzalo decidió dejarla visible (sw v1178) y se tradujeron los mensajes de espera/conexión de la sala (`#estado`).
 - Las pantallas de la rueda (mapa, eventos, tutorial) no se ven desde el menú ruso y siguen en español.
 - (sw v1176) `tests/idiomas.cjs` ahora también recorre el menú principal y sus ventanas (en ruso e inglés); `node tests/idiomas.cjs menu` revisa solo el menú. En inglés se tradujeron «Tu avance: mapa sin empezar» y el Pase de extensiones.
+
+### 11/12/2026 — Ruso: «Jugar con amigos» solo para entrar (sw v1179)
+- Gonzalo: en ruso queda el botón «Jugar con amigos» pero sin «Crear sala»; solo «Entrar con código» (si alguien les pasa una sala, entran por ahí). Se oculta `#bMenuCrearSala` en `paintPrincipal()` de `i18n-ru-menu.js`.
+- En inglés se tradujeron los mensajes de la sala: buscando sala / Sala TV, invitando, esperando que acepte, conectado como.

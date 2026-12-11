@@ -570,6 +570,8 @@ function paintPrincipal(){
   }
   const r=document.getElementById("rondas");if(r)r.style.display="none";
   /* Carteles decorativos con letras en español (imágenes): en ruso no se muestran. */
+  /* «Jugar con amigos» en ruso: solo «Entrar con código», sin «Crear sala» (Gonzalo, 11/12/2026). */
+  const crear=document.getElementById("bMenuCrearSala");if(crear)crear.style.display="none";
   document.querySelectorAll(".deco-mas-disfrutar,.deco-pequenos-desafios,#rkMiCiudadSetup").forEach(e=>e.style.display="none");
 }
 function paintVitrina(){
