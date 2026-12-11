@@ -460,7 +460,7 @@ const ContraRelojOnline=(()=>{
     setTimeout(()=>{
       if(!escuchaOn)return;
       try{
-        sr=new SRc();sr.lang="es-UY";sr.continuous=true;sr.interimResults=true;
+        sr=new SRc();sr.lang=window.GyaRuMenuActive?.()?"ru-RU":window.GYA_IDIOMA==="en"?"en-US":"es-UY";sr.continuous=true;sr.interimResults=true;
         sr.onresult=e=>{
           let fin="",par="";
           for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript||"";if(e.results[i].isFinal)fin+=" "+t;else par+=" "+t;}
