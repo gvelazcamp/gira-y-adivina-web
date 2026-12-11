@@ -492,7 +492,8 @@
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
     const soloVale=id=>id==="reloj"||id==="barril"||id==="huevo";
-    const juegosSala=()=>JUEGOS.filter(j=>!soloVale(j.id)||puedeTiro());
+    const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());
+    const juegosSala=()=>JUEGOS.filter(j=>(!soloVale(j.id)||puedeTiro())&&!(j.id==="truco"&&noEs())); /* 11/12/2026: Truco solo en español */
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
     function sacarJugador(pid){const j=T.jug.find(x=>x.pid===pid);if(!j)return;T.jug=T.jug.filter(x=>x.pid!==pid);T.sacados.add(pid);

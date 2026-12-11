@@ -612,6 +612,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 11/12/2026 — Truco Uruguayo solo en español
+- Qué: Truco oculto para inglés y ruso en el lobby, «Jugar online», la presentación del registro y la Sala TV (tele.js juegosSala).
+- Por qué: pedido de Gonzalo.
+- Archivos: extensiones.js, tele.js, index.html, sw.js (v1202).
+
 ### 03/12/2026 — Juegos en la tele: Penales (beta solo Vale/Gonzalo)
 - Qué: idea de Gonzalo. Arco en 8 zonas (4 arriba, 4 abajo). Cada jugador elige en el celular su pateador y su golero entre 8 y 8 personajes **inventados** (nada de futbolistas reales por derechos de imagen; caras dibujadas por código, `penCara`/`penFoto`). En cada penal el que patea y el que ataja eligen zona a escondidas (8 s; si no eligen, al azar); la tele anima carrera, patada y estirada. Ángulos de arriba (1 y 4): 20 % palo/afuera; golero en la zona de al lado (misma fila): 30 % ataja. 5 cada uno, gana el que no puede ser alcanzado; empate → muerte súbita. Con un celular se juega contra «La Compu». Juegan los 2 primeros de la sala.
 - Archivos: tele.js v121 (PEN_GOL, PEN_PAT, juegoPenalesTV, crearPenalesCel; `soloVale` incluye "penales"), assets/penales-tv/logo.svg, index.html, sw.js v845, tests/tele-penales.cjs, tests/tele-tiro.cjs (19 juegos).

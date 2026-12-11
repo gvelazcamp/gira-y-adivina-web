@@ -191,7 +191,7 @@ const EXTENSIONES=[
 ];
 function extensionVisible(ext){
   /* 10/12/2026: Silabario y 100 Rioplatenses ya tienen versión en inglés; Truco Uruguayo sigue oculto en inglés (solo español). */
-  if(window.GYA_IDIOMA==="en"&&["truco-uruguayo"].includes(ext.id))return false;
+  if((window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive()))&&["truco-uruguayo"].includes(ext.id))return false; /* 11/12/2026: Truco solo en español (ni inglés ni ruso) */
   if(ext.soloUsuarios){let n="";try{n=(perfil&&perfil.nombre||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}catch(e){}return ext.soloUsuarios.includes(n);}
   if(!ext.soloGonzalo)return true;
   return typeof esGonzalo==="function"&&esGonzalo();
