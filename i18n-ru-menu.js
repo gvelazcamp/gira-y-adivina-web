@@ -445,6 +445,57 @@ Recargar|Пополнить
 Sacar publicidad|Убрать рекламу
 No hay un anuncio disponible en este momento.|Сейчас реклама недоступна.`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
+/* Auditoría del menú ruso (sw v1174) */
+`Novedades, # novedades sin leer|Новости, непрочитанных: #
+Novedades, # novedad sin leer|Новости, непрочитанных: #
+Novedades|Новости
+Cerrar|Закрыть
+Escondé tus cacas y limpiá las del rival por coordenadas|Спрячь свои какашки и убери чужие по координатам
+ej: Fede|напр.: Федя
+Todavía no tenés amigos acá. Invitá a alguien por WhatsApp: cuando entre con tu link, aparece en esta lista.|Здесь пока нет друзей. Пригласи кого-нибудь через WhatsApp: когда он зайдёт по твоей ссылке, появится в этом списке.
+Imagen descargada. ¡Compartila donde quieras!|Картинка скачана. Делись где хочешь!
+Inicio de sesión no disponible|Вход недоступен
+No se pudo comprobar la conexión con Google. Tu partida sigue guardada en este dispositivo.|Не удалось проверить подключение к Google. Твой прогресс сохранён на этом устройстве.
+Reintentar|Повторить
+Reintentar conexión|Повторить подключение
+Entrá con Google para competir y guardar tu ranking. Tu partida actual se conserva.|Войди через Google, чтобы соревноваться и сохранять рейтинг. Текущий прогресс сохранится.
+Guardá tu partida|Сохрани свой прогресс
+Tocá para continuar|Нажми, чтобы продолжить
+¡RECIBISTE!|ТЫ ПОЛУЧИЛ!
+Genial|Отлично
+¡Hay una versión nueva!|Вышла новая версия!
+Actualizá Girá y Adiviná en Play Store para tener todo lo nuevo y que el juego ande mejor. Es gratis y tu partida no se pierde.|Обнови Girá y Adiviná в Play Store, чтобы получить всё новое и чтобы игра работала лучше. Это бесплатно, прогресс не пропадёт.
+Actualizar ahora|Обновить сейчас
+Más tarde|Позже
+SALA|КОМНАТА
+Pasale este código a la otra persona|Передай этот код другому игроку
+Enviar invitación por WhatsApp|Отправить приглашение в WhatsApp
+Copiar invitación|Скопировать приглашение
+Entrar a la sala|Войти в комнату
+Pedile el código a quien creó la sala.|Попроси код у того, кто создал комнату.
+Volver al inicio|На главную
+SALA TV|ТВ-КОМНАТА
+Dejá esta pantalla abierta en la televisión. Cada persona entra desde su celular con el código.|Оставь этот экран открытым на телевизоре. Каждый входит со своего телефона по коду.
+Comenzar partida|Начать игру
+Chat de sala|Чат комнаты
+Enviar|Отправить
+Escribí un mensaje…|Напиши сообщение…
+# sin leer|Непрочитанных: #
+Nueva|Новое
+Marcar como leída|Отметить прочитанным
+Jugar ahora|Играть сейчас
+Ahora no|Не сейчас
+Ver el avance de los jugadores|Прогресс игроков
+Instagram de Girá y Adiviná|Instagram Girá y Adiviná
+¡Nuevo juego: Agárrame un huevo!|Новая игра: Лови яйцо!
+Recorré los mapas, recolectá huevos y desbloqueá mejoras. Encontralo en Jugá más juegos de Girá y Adiviná.|Проходи карты, собирай яйца и открывай улучшения. Ищи в разделе «Больше игр Girá y Adiviná».
+¡Nueva función: Comunidad!|Новая функция: Сообщество!
+Entrá en Social → Comunidad para conocer jugadores, publicar invitaciones en el Muro y conversar en el chat general.|Зайди в «Соцсеть» → «Сообщество», чтобы знакомиться с игроками, публиковать приглашения на стене и общаться в общем чате.
+Abrir Comunidad|Открыть Сообщество
+¡Liga competitiva online!|Онлайн-лига!
+Competí en los juegos de la liga, sumá puntos y ascendé en el ranking. Encontrala en el menú principal.|Соревнуйся в играх лиги, набирай очки и поднимайся в рейтинге. Ищи её в главном меню.
+Ir a la Liga|В лигу
+· Nueva|· Новое`.split("\n").forEach(l=>{const[a,b]=l.split("|");if(!map.has(a))map.set(a,b);});
 /* RU online and profile coin info */
 "Elegí un juego:|Выбери игру:\nBuscar juego…|Поиск игры…\nNo hay juegos con ese nombre.|Игры с таким названием не найдены.\nRival online|Соперник онлайн\nJugá 1 contra 1 a la distancia, cada uno desde su celular.|Играй один на один на расстоянии, каждый со своего телефона.\nJugá con varios celulares usando la tele como pantalla grande.|Играйте с нескольких телефонов, используя телевизор как большой экран.\nCrear sala (la pantalla es la tele)|Создать комнату (этот экран — телевизор)\nEntrar con código (jugás desde tu celular)|Войти по коду (играй с телефона)\nGirá y Adiviná · Ruleta|Крути и угадывай · Колесо\nGirá y Adiviná · Velocidad|Крути и угадывай · На скорость\nLas letras aparecen solas: resolvé antes que se acabe el tiempo|Буквы открываются сами: угадай фразу до истечения времени\nMonedas para usar en los juegos de extensiones|Монеты для мини-игр\nMonedas: se ganan jugando y sirven para comprar en la Tienda|Монеты мини-игр: для пополнения энергии\nМонеты мини-игр: для пополнения энергии|Монеты мини-игр: для пополнения энергии\nCon este código|С этим кодом\nCódigo de sala|Код комнаты\nCrear partida|Создать игру\nUnirme|Присоединиться\nUnirse|Присоединиться\nCódigo|Код\nTu nombre|Твоё имя\nCopiar código|Копировать код\nCopiar enlace|Копировать ссылку\nEsperando jugadores…|Ожидание игроков…\nEsperando al rival…|Ожидание соперника…\nJugar con un amigo|Играть с другом".split("\n").forEach(l=>{const [k,v]=l.split("|");map.set(k,v);});
 const norm=s=>s.replace(/\s+/g," ").trim();
@@ -503,7 +554,7 @@ function paintPrincipal(){
   }
   const r=document.getElementById("rondas");if(r)r.style.display="none";
   /* Carteles decorativos con letras en español (imágenes): en ruso no se muestran. */
-  document.querySelectorAll(".deco-mas-disfrutar,.deco-pequenos-desafios").forEach(e=>e.style.display="none");
+  document.querySelectorAll(".deco-mas-disfrutar,.deco-pequenos-desafios,#rkMiCiudadSetup").forEach(e=>e.style.display="none");
 }
 function paintVitrina(){
   const v=document.getElementById("perfilVitrina");if(!v||v.dataset.ruVitrina)return;
@@ -527,7 +578,7 @@ function activarMonedasRu(){
 }
 function activar(){
   document.documentElement.lang="ru";paintPrincipal();paintVitrina();activarMonedasRu();
-  const ids=["setup","capaModoOnline","capaJugarOnlineMenu","capaSalaTVMenu","lobby","tvLobby","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog"];
+  const ids=["setup","capaModoOnline","capaJugarOnlineMenu","capaSalaTVMenu","lobby","tvLobby","pantPerfil","capaRecuperar","capaTraer","capaMas","logroToast","capaSocial","capaAmigos","capaComunidadSocial","capaContacto","capaInvJuego","capaInvitacion","capaRanking","capaTienda","capaSeccionTienda","capaSinVidas","confirmCompra","capaLogros","capaRecords","capaObjetivos","capaNovedades","modalPackItem","gyaLigaDialog","modalPackRecibido","capaActualizar","cuentaCapa","capaChat","capaBienvenidaTV","capaRuleta","logroToast","xGlobalCerrar","capaBienvenida"];
   const opt={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]};
   if(!obs){obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList"){for(const n of m.addedNodes)walk(n);}else walk(m.target);}});
     const bind=root=>{if(root){walk(root);obs.observe(root,opt);}};

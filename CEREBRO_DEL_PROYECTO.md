@@ -3466,3 +3466,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Al final de `i18n.js` hay un localizador de imágenes (`window.gyaImgIdioma`): cambia esos logos (y el del huevo en ruso) según el idioma y vuelve a los originales en español; oculta `.deco-mas-disfrutar`/`.deco-pequenos-desafios` fuera del español.
 - Frase del inicio en inglés completa («The Río de la Plata wheel and 20+ games…»).
 - El logo «¡Agarrame un huevo!» no tiene versión en inglés (queda el original).
+
+### 11/12/2026 — Auditoría del menú en ruso (sw v1174)
+- Recorrido automático por todas las ventanas a las que se llega en ruso (menú, tienda, social, liga, cuenta, novedades, salas, ruleta, objetivos, logros, récords).
+- Traducido lo que quedaba: novedades (si una novedad nueva no tiene traducción rusa se muestra la versión en inglés), sala con amigos, cuenta de Google, liga, lista de amigos vacía, aviso de nueva versión, regalo de la tienda, «Cerrar» de los ✕, descripción de Pee vs Poop.
+- En ruso se oculta «Tu avance» del Ranking (es del mapa de la rueda).
+- Ojo: en ruso «Играть с друзьями → Создать комнату» abre la sala de la rueda clásica, cuyas frases son en español. Pendiente decidir qué juego ofrecer ahí.
+- Las pantallas de la rueda (mapa, eventos, tutorial) no se ven desde el menú ruso y siguen en español.
