@@ -3494,6 +3494,11 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logos rusos con fondo transparente + Puzzle y Pee vs Poop en inglés (sw v1196)
+- Gonzalo pidió PNG transparente, sin recuadros ni redondeos: `logos-ru/{canta-la-cancion,mimica,quien-soy,rosco}-juego.webp` y `palabra-secreta-v2.webp` rehechos con recorte automático de fondo (rembg, modelo isnet-general-use). Bomba y Qué número soy usan el original (ya era transparente).
+- Nuevo `i18n-en-games.js` (cargado en `puzzle.html` y `batalla-naval-bano.html`): traduce al inglés esas dos páginas sueltas, que antes solo tenían ruso.
+- Pendiente: la portada de Pee vs Poop (`assets/batalla-bano/inicio.png`) trae «Volver», «Dificultad», la frase de las cacas y «JUGAR» dibujados en la imagen; hace falta versión en inglés y ruso (ChatGPT).
+
 ### 11/12/2026 — Más logos traducidos sin fondo + precarga en inglés/ruso (sw v1195)
 - `i18n.js`: mapa de imágenes por idioma ampliado a los logos de bienvenida de Bomba, Canta la Canción, Mímica, Qué número soy, Quién soy, Sopa Fugaz y Puzzle (ruso). Versiones sin recuadro para usar dentro del juego: `logos-ru/{rosco-juego,canta-la-cancion-juego,mimica-juego,quien-soy-juego,palabra-secreta-v2}.webp` (se sacó el fondo blanco u oscuro de las esquinas).
 - En inglés/ruso, al cargar la página se bajan de antemano todos los logos traducidos de ese idioma (antes tardaban unos segundos la primera vez). `sw.js` también los lista en `LOGOS_IDIOMA`.
