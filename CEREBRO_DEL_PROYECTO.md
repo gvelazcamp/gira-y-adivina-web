@@ -3494,6 +3494,9 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Pasar de inglés a español recarga la página (vuelve la rueda), salvo en pleno alta del perfil.
 - El español no cambia: sigue con la rueda como juego principal.
 
+### 11/12/2026 — Logo de 100 Rioplatenses en inglés y ruso (sw v1199)
+- `assets/logos-en/cien.webp` (100 NORTH AMERICANS SAY) y `assets/logos-ru/cien.webp` (100 РУССКИХ ГОВОРЯТ), de ChatGPT con fondo negro quitado; mapeados en `i18n.js` (juego y menú) y ya no se ocultan en inglés/ruso.
+
 ### 11/12/2026 — Logo de Impostor en inglés y ruso (sw v1198)
 - `assets/logos-en/impostor.webp` (IMPOSTER) y `assets/logos-ru/impostor.webp` (САМОЗВАНЕЦ), hechos con ChatGPT; mapeados en `i18n.js` (logo del juego y del menú) y precargados en `sw.js`.
 
