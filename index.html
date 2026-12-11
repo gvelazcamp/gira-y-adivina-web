@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=10"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="11/12/2026 · Control de idiomas + textos en inglés (sw v1169)">
-<meta name="gya-web-change" content="En inglés quedan traducidos textos que seguían en español (Palabras Cruzadas, Rosco, Ahorcado, Sopa Fugaz, ¿Qué número soy?, Rueda de Letras). Nuevo control automático que revisa todos los juegos en inglés y ruso en cada cambio.">
+<meta name="gya-web-release" content="11/12/2026 · La tele en ruso (sw v1170)">
+<meta name="gya-web-change" content="La tele (Sala TV y Android TV) ahora tiene bandera rusa 🇷🇺: menú, juegos y celulares conectados en ruso, y en inglés se tradujeron los textos de la tele que seguían en español. Arreglada la ✕ del cartel de Tutti Frutti, que quedaba tapada en el celular.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -182,13 +182,13 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=idi1169"></script>
+<script src="i18n.js?v=idi1170"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
 <script src="i18n-ru-menu.js?v=6"></script>
 <script src="i18n-ru-games.js?v=loc1158"></script>
-<script src="i18n-ru-juegos.js?v=loc1158"></script>
-<script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=4"></script>
+<script src="i18n-ru-juegos.js?v=loc1170"></script>
+<script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=4"></script><script src="i18n-ru-tele.js?v=1"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -234,8 +234,8 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <!-- Hojas de estilo sin bloquear el primer dibujo (con internet lento la
      pantalla de carga quedaba oscura y vacía hasta que bajaban). El juego
      queda tapado por la pantalla de carga hasta que termina de cargar. -->
-<link rel="preload" as="style" href="extensiones.css?v=exit1165" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="extensiones.css?v=exit1165"></noscript>
+<link rel="preload" as="style" href="extensiones.css?v=tf1170" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="extensiones.css?v=tf1170"></noscript>
 <link rel="stylesheet" href="rosco-horizontal.css?v=11">
 <link rel="stylesheet" href="ruleta-horizontal.css?v=2">
 <link rel="stylesheet" href="ahorcado-horizontal.css?v=2">
@@ -13216,7 +13216,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=loc1159"></script>
 <script src="numero-voz.js?v=loc1159"></script>
-<script src="tele.js?v=223"></script>
+<script src="tele.js?v=224"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */

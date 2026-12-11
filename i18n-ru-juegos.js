@@ -10,7 +10,7 @@ let ru=false;try{ru=localStorage.getItem("gya_menu_ru")==="1";}catch(e){}
 window.GYA_RU=ru;
 window.GYA_RU_JUEGOS=["ahorcado-rioplatense","palabra-secreta","sopa-fugaz","rosco-rioplatense","tutti-frutti"];
 const MAP=new Map(),REGLAS=[];
-const RAICES="#extShell,.pf-capa,.pf-bienv,.pf-confirmar,.pantalla-fija,.dl-capa,.dl-badge,.dl-propuesta,.dl-chat,.tf-chat,.ps-salida,.lt-compartir-capa,.fx-capa,#popProbaOtro,#popTeleNov,.tf-pop,.tf-modos,[data-ru-raiz]";
+const RAICES="#extShell,.pf-capa,.pf-bienv,.pf-confirmar,.pantalla-fija,.dl-capa,.dl-badge,.dl-propuesta,.dl-chat,.tf-chat,.ps-salida,.lt-compartir-capa,.fx-capa,#popProbaOtro,#popTeleNov,.tf-pop,.tf-modos,#teleTV,#teleCel,[data-ru-raiz]";
 const norm=s=>String(s).replace(/\s+/g," ").trim();
 window.gyaRuAgregar=function(txt,reglas){for(const l of String(txt).split("\n")){const i=l.indexOf("|");if(i>0)MAP.set(norm(l.slice(0,i)),l.slice(i+1).trim());}if(reglas)REGLAS.push(...reglas);
   if(ru&&window.gyaRuPintar&&document.body)setTimeout(()=>document.querySelectorAll(RAICES).forEach(window.gyaRuPintar),0);};
@@ -49,12 +49,13 @@ window.gyaTexto=function(es){const r=exacto(es,null);return r!==undefined?bordes
 window.gyaEn=function(){return window.GYA_IDIOMA==="en"||enJuegos();};
 const SKIP="script,style,textarea,canvas,input,[contenteditable],[data-no-ru],.dl-chat-previa,#dlChatLista,.dl-chat-msg,.dl-chat-lista,.tf-chat-lista";
 const ATR=["placeholder","title","aria-label","alt"];
+const fb=n=>{const e=n.nodeType===1?n:n.parentElement;return enJuegos()||!!e?.closest?.("#teleTV,#teleCel");};
 function walk(n){
-  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SKIP)){if(window.GyaGameLocale?.block(p,"ru"))return;const v=enRuso(n.nodeValue,enJuegos());if(v!==n.nodeValue)n.nodeValue=v;}return;}
+  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SKIP)){if(window.GyaGameLocale?.block(p,"ru"))return;const v=enRuso(n.nodeValue,fb(n));if(v!==n.nodeValue)n.nodeValue=v;}return;}
   if(n.nodeType!==1)return;
-  if(n.matches(SKIP)){if(n.matches("input,textarea")&&!n.closest("[data-no-ru]"))for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,enJuegos());if(t!==v)n.setAttribute(a,t);}return;}
+  if(n.matches(SKIP)){if(n.matches("input,textarea")&&!n.closest("[data-no-ru]"))for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,fb(n));if(t!==v)n.setAttribute(a,t);}return;}
   if(window.GyaGameLocale?.block(n,"ru"))return;
-  for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,enJuegos());if(t!==v)n.setAttribute(a,t);}
+  for(const a of ATR)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=enRuso(v,fb(n));if(t!==v)n.setAttribute(a,t);}
   for(const c of n.childNodes)walk(c);
 }
 window.gyaRuPintar=walk;

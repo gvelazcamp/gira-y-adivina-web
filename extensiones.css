@@ -1622,3 +1622,5 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
    During active full-screen rounds keep the existing in-game exit confirmation. */
 body:not(.pf-activo) #extShell:has(.pf-bienv,.tf-bienv:not([hidden]),.cr-bienv:not([hidden]),.ps-mic-aviso:not([hidden]),.sf-panel-capa:not([hidden]),.fg-panel-capa:not([hidden]),.mg-panel-capa:not([hidden]),.rr-panel-capa:not([hidden])) .ext-header{z-index:10001;pointer-events:none}
 body:not(.pf-activo) #extShell:has(.pf-bienv,.tf-bienv:not([hidden]),.cr-bienv:not([hidden]),.ps-mic-aviso:not([hidden]),.sf-panel-capa:not([hidden]),.fg-panel-capa:not([hidden]),.mg-panel-capa:not([hidden]),.rr-panel-capa:not([hidden])) .ext-header :is(#extCerrar,#extAtras){pointer-events:auto;touch-action:manipulation}
+/* 11/12/2026: la ✕ del cartel de bienvenida de Tutti Frutti quedaba debajo de la ✕ de salir del encabezado (en celular). */
+body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--safe-top)) + 58px)}

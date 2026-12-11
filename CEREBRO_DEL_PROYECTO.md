@@ -3442,6 +3442,15 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 ### 11/12/2026 — Control automático de idiomas
 - `tests/idiomas.cjs` + workflow «Control de idiomas» (`.github/workflows/idiomas.yml`, corre en cada cambio de .js/index.html): abre todos los juegos en inglés y ruso, toca algunos botones y falla listando los textos visibles en español (o en inglés estando en ruso). Uso local: `node tests/idiomas.cjs [id ...]`. Nombres propios: lista PERMITIDOS. Excluidos: Duelo, Agarrame un huevo, Truco, Batalla Naval, Mahjong, Tele, Moon Tap.
 - Primera corrida: 23 textos. Arreglados en inglés (i18n.js, `Object.assign(EN,…)` antes de MAPA): Palabras Cruzadas (página, siguiente, elegí una pista), Rosco (lema, tu palabra, escribí o pasá), Ahorcado («La casa»), Sopa (mis palabras), ¿Qué número soy? (ronda, jugador, preparar, modos), Rueda de Letras. En ruso (i18n-ru-extra.js v4): elegí una pista, página X de Y.
-- Regla escrita arriba en «Regla de idiomas». Pendiente: la tele en ruso (bandera 🇷🇺 + textos de tele.js), pedido por Gonzalo.
+- Regla escrita arriba en «Regla de idiomas». (La tele en ruso se hizo después, ver abajo.)
 - sw v1169.
+
+### 11/12/2026 — La tele en ruso
+- Bandera 🇷🇺 en la tele (tele.js, junto a 🇪🇸/🇺🇸): pasa por `GyaRuMenuSelect` (recarga con `?lang=ru`); estando en ruso, ES/EN también salen por ahí. El celular que se une hereda el idioma (`tele/index.html` ya tenía ruso y pasa `lang`).
+- `#teleTV` y `#teleCel` se sumaron a las raíces del traductor ruso (i18n-ru-juegos.js); ahí, si falta el ruso, queda en inglés (nunca en español).
+- Diccionario nuevo `i18n-ru-tele.js`: ~650 frases de la tele y de los celulares (menú, presentaciones de Giro, Rosco con apelaciones, Silabario, Frases, Sopa, Memoria, Rueda, Puzzle, Mímica, Quién soy, Tiro, Sapo, Penales, Truco, Reloj, Barril) + reglas con nombres («Juega Ana», «Sala X · Ana»…). El inglés de esas mismas frases se agregó en i18n.js (bloque «Tele y celulares conectados») + reglas en `PREFIJOS`.
+- En ruso, "Archivo Black" no tiene cirílico: i18n-ru-tele.js agrega Rubik como respaldo en las reglas CSS (antes salía con letra de serifa).
+- Queda pendiente: el CONTENIDO de los juegos de la tele (pistas del Rosco, frases, categorías, palabras de la sopa, etc.) sigue en español también en inglés; los juegos de la tele usan sus propios datos en español.
+- Arreglo aparte: la ✕ del cartel de bienvenida de Tutti Frutti quedaba debajo de la ✕ de salir en el celular (fallaba el test «mobile» de CI) → el cartel deja lugar al encabezado (extensiones.css).
+- sw v1170.
 
