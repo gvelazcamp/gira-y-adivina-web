@@ -9,7 +9,7 @@ const root=path.join(__dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.json':'application/json','.txt':'text/plain','.mp3':'audio/mpeg'};
 const NO_REVISAR=new Set(['duelo-conocimiento','agarrame-un-huevo','truco-uruguayo','batalla-naval-bano','mahjong','tele','moon-tap']);
 /* Nombres propios / marcas que pueden quedar en letras latinas. */
-const PERMITIDOS=[/Gir[áa] y Adivin[áa]/gi,/WhatsApp/g,/Pee vs Po+p/g,/Tutti Frutti/g,/\bIvan\b/g,/\bTest\b/g,/\bTV\b/g,/\bGoogle\b/g,/\bBOT\b/g,/\bOK\b/g,/\bWikipedia\b/g,/Rioplatense?s?/g,/El Rosco/g];
+const PERMITIDOS=[/Google Play/g,/Piri[áa]polis|Punta del Este|Tacuarembó|Paysandú|San José( de Mayo)?|Cabo Polonio|Fray Bentos|Treinta y Tres|Cerro Largo|Colonia del Sacramento|Río de la Plata/g,/Gir[áa] y Adivin[áa]/gi,/WhatsApp/g,/Pee vs Po+p/g,/Tutti Frutti/g,/\bIvan\b/g,/\bTest\b/g,/\bTV\b/g,/\bGoogle\b/g,/\bBOT\b/g,/\bOK\b/g,/\bWikipedia\b/g,/Rioplatense?s?/g,/El Rosco/g];
 const ES=/[¿¡ñÑ]|[a-z][áéíóú]|[áéíóú][a-z]|\b(de|la|el|que|los|las|una|por|para|con|del|tocá|elegí|escribí|jugar|palabras?|ronda|puntos|jugador(es)?|vidas|letras?|pista|borrar|volver|siguiente|empezar|tenés|podés|acá)\b/i;
 const EN=/\b(the|and|your|you|tap|play|start|next|back|score|round|words?|points|players?|lives|letters?|hint|choose|write|again|level)\b/i;
 const juegosPedidos=process.argv.slice(2);
@@ -55,7 +55,21 @@ const TO=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Err
       }})(),70000);}catch(e){}
     await TO(c.close(),8000).catch(()=>{});
   }
+  /* Menú principal y sus ventanas (11/12/2026): mismas reglas, en todo lo visible. */
+  if(!juegosPedidos.length||juegosPedidos.includes('menu')){
+    const pasos=[['inicio',[]],['jugar online',['#bOnline']],['tele',['#bTV']],['social',['#bSocialGrande']],['amigos',['#bSocialGrande','#capaSocial button >> nth=0']],['con amigos',['#bJugarOnline']],['crear sala',['#bJugarOnline','#bMenuCrearSala']],['entrar con código',['#bJugarOnline','#bMenuEntrarCodigo']],['tienda',['#bTienda']],['ruleta',['#bRuleta']],['ranking',['#bRanking']],['objetivos',['#bObjetivos']],['más opciones',['#bMasOpciones']],['novedades',['#bNovedades']],['logros',['#bLogrosMini']]];
+    const textosMenu=p=>TO(p.evaluate(()=>{const out=new Set();const vis=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0||e.hidden)return false}return true};
+      const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const el=n.parentElement;if(!el||el.closest('script,style,svg,input,textarea,#gyaVersionAdmin,#extShell,#newsAdmin,#capaPruebas,#perfilNombreTxt'))continue;if(!vis(el))continue;const r=el.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>innerHeight*3)continue;const s=n.nodeValue.replace(/\s+/g,' ').trim();if(/[A-Za-zÁÉÍÓÚáéíóúÑñ]{3,}/.test(s))out.add(s)}
+      document.querySelectorAll('input[placeholder]').forEach(e=>{if(vis(e)&&e.getBoundingClientRect().width)out.add(e.placeholder)});return [...out]}),8000).catch(()=>[]);
+    for(const idioma of ['ru','en'])for(const [nom,clics] of pasos){
+      const {c,p}=await abrir(idioma);console.log('· '+idioma+' menú: '+nom);
+      try{await TO((async()=>{await p.waitForTimeout(2500);for(const s of ['#pwSeguir','.gh-no'])await p.click(s,{timeout:700}).catch(()=>{});
+        for(const x of clics){await p.click(x,{timeout:3000});await p.waitForTimeout(1200);}
+        await p.waitForTimeout(1200);revisar(idioma,'menú',await textosMenu(p),nom);})(),40000);}catch(e){console.log('   (no se pudo abrir: '+nom+')');}
+      await TO(c.close(),8000).catch(()=>{});
+    }
+  }
   await browser.close();server.close();
   if(fallas.length){console.log('\nTEXTOS SIN TRADUCIR: '+fallas.length+' (lista arriba)');console.log('\nAgregar la traducción (inglés: i18n.js · ruso: i18n-ru-extra.js) o, si es un nombre propio, sumarlo a PERMITIDOS en tests/idiomas.cjs.');process.exitCode=1;}
-  else console.log('PASS idiomas: '+ids.length+' juegos en inglés y ruso sin textos en español a la vista');
+  else console.log('PASS idiomas: '+ids.length+' juegos y el menú en inglés y ruso sin textos en español a la vista');
 })().catch(e=>{console.error(e);process.exitCode=1;});

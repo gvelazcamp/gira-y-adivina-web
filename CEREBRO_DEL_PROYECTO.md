@@ -3473,3 +3473,4 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - En ruso se oculta «Tu avance» del Ranking (es del mapa de la rueda).
 - Ojo: en ruso «Играть с друзьями → Создать комнату» abre la sala de la rueda clásica, cuyas frases son en español. Pendiente decidir qué juego ofrecer ahí.
 - Las pantallas de la rueda (mapa, eventos, tutorial) no se ven desde el menú ruso y siguen en español.
+- (sw v1176) `tests/idiomas.cjs` ahora también recorre el menú principal y sus ventanas (en ruso e inglés); `node tests/idiomas.cjs menu` revisa solo el menú. En inglés se tradujeron «Tu avance: mapa sin empezar» y el Pase de extensiones.
