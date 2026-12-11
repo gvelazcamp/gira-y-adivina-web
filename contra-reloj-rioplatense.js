@@ -15,12 +15,12 @@ const ContraRelojRioplatense=(()=>{
   const $=s=>raiz?raiz.querySelector(s.replace(/#([A-Za-z])/g,"#crr-$1")):null;
   function pantalla(id){PANTALLAS.forEach(s=>{const el=$(s);if(el)el.hidden=s!==id;});const sh=document.getElementById("extShell");if(sh)sh.scrollTop=0;}
   function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9Ñ ]+/g," ").replace(/\s+/g," ").trim();}
+  function norm(s){if(window.GyaRuMenuActive?.())return String(s||"").normalize("NFC").toUpperCase().replace(/Ё/g,"Е").replace(/[^А-Я0-9 ]+/g," ").replace(/\s+/g," ").trim();return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9Ñ ]+/g," ").replace(/\s+/g," ").trim();}
   function contiene(texto,termino){
     const t=" "+norm(texto)+" ",w=norm(termino);if(!w)return false;
     return t.includes(" "+w+" ")||t.includes(" "+w+"S ")||t.includes(" "+w+"ES ")||t.includes(" "+w.replace(/ /g,"")+" ");
   }
-  function tarjetas(){const t=window.CONTRA_RELOJ_TARJETAS;return Array.isArray(t)&&t.length?t:[["MATE","RAMBLA","TANGO","ASADO","MURGA"]];}
+  function tarjetas(){const t=window.GyaRuMenuActive?.()?window.CONTRA_RELOJ_TARJETAS_RU:window.GYA_IDIOMA==='en'?window.CONTRA_RELOJ_TARJETAS_EN:window.CONTRA_RELOJ_TARJETAS;return Array.isArray(t)&&t.length?t:[["MATE","RAMBLA","TANGO","ASADO","MURGA"]];}
   function mezclar(lista){const a=[...lista];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   const puntaje=(h,d)=>Math.max(0,h-d);
   const tirarValor=()=>Math.floor(Math.random()*3);
@@ -114,7 +114,7 @@ const ContraRelojRioplatense=(()=>{
     if(audioUrl){try{URL.revokeObjectURL(audioUrl);}catch(e){}audioUrl="";}
     if(mic&&!(ANDROID&&SR_DISPONIBLE())){try{grabador=new MediaRecorder(mic);grabador.ondataavailable=e=>{if(e.data?.size)trozos.push(e.data);};grabador.start();}catch(e){grabador=null;}}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return false;
-    voz=new SR();voz.lang="es-UY";voz.continuous=true;voz.interimResults=true;voz.maxAlternatives=1;
+    voz=new SR();voz.lang=window.GyaRuMenuActive?.()?"ru-RU":window.GYA_IDIOMA==="en"?"en-US":"es-UY";voz.continuous=true;voz.interimResults=true;voz.maxAlternatives=1;
     let fallos=0;
     voz.onstart=()=>estado("● ÁRBITRO ESCUCHANDO…");
     voz.onresult=e=>{
@@ -142,7 +142,7 @@ const ContraRelojRioplatense=(()=>{
       if(err==="not-allowed"||err==="service-not-allowed"){estado("ÁRBITRO SIN PERMISO DE MICRÓFONO");arbTarjeta=null;}
       else if(err==="audio-capture")estado("ÁRBITRO APAGADO: el micrófono lo usa la voz. Los rivales marcan a mano con ⚠ MARCAR");
       else if(err==="network")estado("ÁRBITRO: SIN INTERNET PARA ESCUCHAR");
-      else if(err==="language-not-supported"&&voz){voz.lang="es-AR";}
+      else if(err==="language-not-supported"&&voz){voz.lang=window.GyaRuMenuActive?.()?"ru-RU":window.GYA_IDIOMA==="en"?"en-GB":"es-AR";}
       else estado("ÁRBITRO CON PROBLEMAS ("+err+")");
     };
     voz.onend=()=>{if(arbTarjeta&&voz&&fallos<6){setTimeout(()=>{if(arbTarjeta&&voz){try{voz.start();}catch(e){}}},fallos?400:60);}};
