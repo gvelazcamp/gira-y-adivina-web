@@ -495,6 +495,16 @@ Abrir Comunidad|Открыть Сообщество
 ¡Liga competitiva online!|Онлайн-лига!
 Competí en los juegos de la liga, sumá puntos y ascendé en el ranking. Encontrala en el menú principal.|Соревнуйся в играх лиги, набирай очки и поднимайся в рейтинге. Ищи её в главном меню.
 Ir a la Liga|В лигу
+Sala lista. Esperando al otro jugador…|Комната готова. Ждём второго игрока…
+Sala lista · esperando celulares…|Комната готова · ждём телефоны…
+Conectando con la TV…|Подключаемся к телевизору…
+Conectando…|Подключаемся…
+El código tiene 4 caracteres.|В коде 4 символа.
+Escribí el código que aparece en la televisión.|Введи код, который показан на телевизоре.
+No se pudo conectar a internet para invitar. Probá con otra red (datos del celular).|Не удалось подключиться к интернету для приглашения. Попробуй другую сеть (мобильный интернет).
+No se pudo conectar a internet para la sala. Probá con otra red (datos del celular).|Не удалось подключиться к интернету для комнаты. Попробуй другую сеть (мобильный интернет).
+No se pudo conectar con la TV. Revisá el código o la conexión.|Не удалось подключиться к телевизору. Проверь код или подключение.
+No se pudo conectar. Probá con otra red (datos del celular).|Не удалось подключиться. Попробуй другую сеть (мобильный интернет).
 · Nueva|· Новое`.split("\n").forEach(l=>{const[a,b]=l.split("|");if(!map.has(a))map.set(a,b);});
 /* RU online and profile coin info */
 "Elegí un juego:|Выбери игру:\nBuscar juego…|Поиск игры…\nNo hay juegos con ese nombre.|Игры с таким названием не найдены.\nRival online|Соперник онлайн\nJugá 1 contra 1 a la distancia, cada uno desde su celular.|Играй один на один на расстоянии, каждый со своего телефона.\nJugá con varios celulares usando la tele como pantalla grande.|Играйте с нескольких телефонов, используя телевизор как большой экран.\nCrear sala (la pantalla es la tele)|Создать комнату (этот экран — телевизор)\nEntrar con código (jugás desde tu celular)|Войти по коду (играй с телефона)\nGirá y Adiviná · Ruleta|Крути и угадывай · Колесо\nGirá y Adiviná · Velocidad|Крути и угадывай · На скорость\nLas letras aparecen solas: resolvé antes que se acabe el tiempo|Буквы открываются сами: угадай фразу до истечения времени\nMonedas para usar en los juegos de extensiones|Монеты для мини-игр\nMonedas: se ganan jugando y sirven para comprar en la Tienda|Монеты мини-игр: для пополнения энергии\nМонеты мини-игр: для пополнения энергии|Монеты мини-игр: для пополнения энергии\nCon este código|С этим кодом\nCódigo de sala|Код комнаты\nCrear partida|Создать игру\nUnirme|Присоединиться\nUnirse|Присоединиться\nCódigo|Код\nTu nombre|Твоё имя\nCopiar código|Копировать код\nCopiar enlace|Копировать ссылку\nEsperando jugadores…|Ожидание игроков…\nEsperando al rival…|Ожидание соперника…\nJugar con un amigo|Играть с другом".split("\n").forEach(l=>{const [k,v]=l.split("|");map.set(k,v);});
@@ -511,6 +521,12 @@ function tr(v){
   if(r===undefined&&/^¿Comprar .+ por 🪙 \d+\?$/.test(n)){const m=n.match(/^¿Comprar (.+) por 🪙 (\d+)\?$/);r="Купить "+tr(m[1])+" за 🪙 "+m[2]+"?";}
   if(r===undefined&&/^¿Comprar .+ por US\$ .+ con PayPal\?$/.test(n)){const m=n.match(/^¿Comprar (.+) por US\$ (.+) con PayPal\?$/);r="Купить "+tr(m[1])+" за "+m[2]+" USD через PayPal?";}
   if(r===undefined&&/^\+\d+ monedas$/.test(n))r=n.replace("monedas","монет");
+  if(r===undefined){let m;
+    if(m=n.match(/^Buscando la sala (.+)…$/))r="Ищем комнату "+m[1]+"…";
+    else if(m=n.match(/^Buscando Sala TV (.+)…$/))r="Ищем ТВ-комнату "+m[1]+"…";
+    else if(m=n.match(/^Conectado como (.+)\. Esperando que la TV inicie…$/))r="Ты вошёл как "+m[1]+". Ждём, когда телевизор начнёт игру…";
+    else if(m=n.match(/^Esperando que (.+) acepte…$/))r="Ждём, пока "+m[1]+" примет приглашение…";
+    else if(m=n.match(/^Invitando a (.+)…$/))r="Приглашаем "+m[1]+"…";}
   return r===undefined?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
 }
 window.GyaRuMenu=tr;

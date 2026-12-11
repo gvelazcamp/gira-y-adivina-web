@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1177";
+const CACHE_NAME = "gya-cache-v1178";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 const ESPERA_RED_MS = 4000;
@@ -29,7 +29,7 @@ APP_SHELL.push('./assets/gira-encaja/observatory-in-the-clouds-v1.mp3','./gira-e
 
 /* La instalación no compite con la descarga de todos los juegos/medios.
    Cada recurso que se usa se guarda con el fetch normal. */
-const CORE_SHELL=["./ru-diccionario-publico.js?v=1","./i18n-ru-games.js?v=loc1158","./international-campaign.js?v=5","./i18n-ru-egg.js?v=4","./i18n-ru-menu.js?v=9","./i18n-ru-juegos.js?v=loc1170","./i18n-ru-extra.js?v=4","./i18n-ru-tele.js?v=1","./index.html","./manifest.json","./i18n.js?v=logosru1177","./extensiones.js?v=ru1166","./extensiones.css?v=tf1170","./icono-192.png"];
+const CORE_SHELL=["./ru-diccionario-publico.js?v=1","./i18n-ru-games.js?v=loc1158","./international-campaign.js?v=5","./i18n-ru-egg.js?v=4","./i18n-ru-menu.js?v=10","./i18n-ru-juegos.js?v=loc1170","./i18n-ru-extra.js?v=4","./i18n-ru-tele.js?v=1","./index.html","./manifest.json","./i18n.js?v=logosru1177","./extensiones.js?v=ru1166","./extensiones.css?v=tf1170","./icono-192.png"];
 async function guardarCore(){
   const c=await caches.open(CACHE_NAME);
   await Promise.allSettled(CORE_SHELL.map(async path=>{
