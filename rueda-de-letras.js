@@ -4,7 +4,7 @@ const RUEDA_CONFIG={
   avanzado:{letras:7,palabrasBase:10,palabrasMax:12,min:4,max:7,margenInicial:1,margenPaso:.05,margenPiso:.75}
 };
 const RuedaDeLetras=(()=>{
-  const CLAVE="gya_rueda_de_letras",azar=n=>Math.floor(Math.random()*n);
+  const CLAVE=window.GyaRuMenuActive?.()?"gya_rueda_de_letras_ru":"gya_rueda_de_letras",azar=n=>Math.floor(Math.random()*n);
   /* Dibujos en assets/rueda-letras/ (hoja de ChatGPT recortada). */
   const ARTE=n=>"assets/rueda-letras/"+n+".webp",ico=n=>'<img class="rl-ico" src="'+ARTE(n)+'" alt="" draggable="false">';
   let datos=cargar(),raiz=null,nivel=1,puntos=0,ronda=null,letras=[],hechas=new Set(),extrasEncontradas=new Set(),encontradasRonda=[],camino=[],arrastrando=false,jugando=false,girando=false,centros=[],usadasSesion=new Set(),duelo=false;
@@ -19,7 +19,7 @@ const RuedaDeLetras=(()=>{
     }catch(e){}
   }
   function detenerMusicaJuego(){try{if(audioMusica&&!audioMusica.paused)audioMusica.pause();}catch(e){}}
-  function cargar(){try{const d=JSON.parse(localStorage.getItem(CLAVE)||"null");if(d)return{mejor:Number(d.mejor)||0,nivelMax:Number(d.nivelMax)||1,completadas:Number(d.completadas)||0,tiempos:Array.isArray(d.tiempos)?d.tiempos:[],coleccion:[...new Set((Array.isArray(d.coleccion)?d.coleccion:[]).filter(w=>typeof w==="string"&&/^[A-Z]{3,7}$/.test(w)))],pistas:Number.isFinite(Number(d.pistas))?Number(d.pistas):RUEDA_CONFIG.pistasIniciales,extrasPista:Number(d.extrasPista)||0};}catch(e){}return{mejor:0,nivelMax:1,completadas:0,tiempos:[],coleccion:[],pistas:RUEDA_CONFIG.pistasIniciales,extrasPista:0};}
+  function cargar(){try{const d=JSON.parse(localStorage.getItem(CLAVE)||"null");if(d)return{mejor:Number(d.mejor)||0,nivelMax:Number(d.nivelMax)||1,completadas:Number(d.completadas)||0,tiempos:Array.isArray(d.tiempos)?d.tiempos:[],coleccion:[...new Set((Array.isArray(d.coleccion)?d.coleccion:[]).filter(w=>typeof w==="string"&&/^[A-ZА-ЯЁ]{3,7}$/.test(w)))],pistas:Number.isFinite(Number(d.pistas))?Number(d.pistas):RUEDA_CONFIG.pistasIniciales,extrasPista:Number(d.extrasPista)||0};}catch(e){}return{mejor:0,nivelMax:1,completadas:0,tiempos:[],coleccion:[],pistas:RUEDA_CONFIG.pistasIniciales,extrasPista:0};}
   function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}}
   function mejorPuntaje(){return datos.mejor;}
   function configNivel(n){if(RUEDA_CONFIG.niveles[n])return RUEDA_CONFIG.niveles[n];const a=RUEDA_CONFIG.avanzado,p=n-5;return{letras:a.letras,palabras:Math.min(a.palabrasMax,a.palabrasBase+Math.floor(Math.max(0,p)/2)),min:a.min,max:a.max,margen:Math.max(a.margenPiso,a.margenInicial-p*a.margenPaso)};}
@@ -27,7 +27,7 @@ const RuedaDeLetras=(()=>{
   function elegir(n){
     const c=configNivel(n),alcanza=d=>d.palabras.filter(w=>w!==d.base&&w.length>=c.min&&w.length<=c.max).length>=c.palabras-1;
     /* Solo ruedas con suficientes palabras comunes para el nivel. */
-    const idioma=window.GYA_IDIOMA==="en"&&typeof RUEDA_DATOS_EN!=="undefined"?"en":"es",banco=idioma==="en"?RUEDA_DATOS_EN:RUEDA_DATOS;
+    const idioma=window.GyaRuMenuActive?.()&&typeof RUEDA_DATOS_RU!=="undefined"?"ru":window.GYA_IDIOMA==="en"&&typeof RUEDA_DATOS_EN!=="undefined"?"en":"es",banco=idioma==="ru"?RUEDA_DATOS_RU:idioma==="en"?RUEDA_DATOS_EN:RUEDA_DATOS;
     let fuentes=banco.filter(d=>d.base.length===c.letras&&alcanza(d));if(!fuentes.length)fuentes=banco.filter(d=>d.base.length===c.letras);
     const noVistas=Vistas.filtrar("rueda",fuentes,d=>d.base);
     const sinRepetirSesion=noVistas.filter(d=>!usadasSesion.has(d.base));
@@ -146,7 +146,7 @@ const RuedaDeLetras=(()=>{
       if(typeof logroDesbloquear==="function"){logroDesbloquear("ruedaPrimera");if(w===ronda.base&&performance.now()-inicio<10000)logroDesbloquear("ruedaBaseRapida");}
       if(duelo)Duelo.enviarProgreso({hechas:hechas.size,total:ronda.palabras.length});
       if(hechas.size===ronda.palabras.length)terminar(true);
-    }else if((ronda.idioma==="en"&&typeof RUEDA_DICCIONARIO_EN!=="undefined"?RUEDA_DICCIONARIO_EN:RUEDA_DICCIONARIO).has(w)||(ronda.todas||[]).includes(w)){
+    }else if((ronda.idioma==="ru"?RUEDA_DICCIONARIO_RU:ronda.idioma==="en"&&typeof RUEDA_DICCIONARIO_EN!=="undefined"?RUEDA_DICCIONARIO_EN:RUEDA_DICCIONARIO).has(w)||(ronda.todas||[]).includes(w)){
       extrasEncontradas.add(w);
       const ganados=w.length*RUEDA_CONFIG.puntosExtraPorLetra;
       puntos+=ganados;puntosRonda+=ganados;guardarEnCajon(w);
