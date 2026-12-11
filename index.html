@@ -11,7 +11,7 @@
   const cargados=new Set(),fallidos=new Map(),enCurso=new Map(),cola=[...populares,...Object.keys(grupos).filter(id=>!populares.includes(id))];
   const ruta=u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname.split("/").pop():"";}catch(_){return "";}};
   const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-  const idioma=(es,en)=>window.GYA_IDIOMA==="en"?en:es;
+  const idioma=(es,en,ru)=>window.GYA_IDIOMA==="ru"&&ru?ru:window.GYA_IDIOMA==="en"?en:es;
   let pendiente=false,tiempo=0,activo=0,iniciado=false,prioridad=0,programado=0;
   function estado(t){const b=document.getElementById("bExtensiones");if(!b)return;let el=document.getElementById("extCargaEstado");if(!el){el=document.createElement("span");el.id="extCargaEstado";el.setAttribute("role","status");el.style.cssText="display:block;color:#fff;font-size:.8rem;margin-top:4px";b.querySelector(".cta-txt")?.append(el);}el.textContent=t||"";el.hidden=!t;b.setAttribute("aria-busy",String(!!t&&pendiente));}
   document.addEventListener("load",ev=>{if(ev.target?.tagName!=="SCRIPT")return;const n=ruta(ev.target.src);if(n){cargados.add(n);fallidos.delete(n);}},true);
@@ -31,9 +31,9 @@
   function listo(){if(!pendiente)return;pendiente=false;clearTimeout(tiempo);estado("");const b=document.getElementById("bExtensiones");if(b)delete b.dataset.pendiente;window.Extensiones?.abrirLobby();}
   function abrir(){
     if(window.Extensiones){pendiente=false;clearTimeout(tiempo);estado("");window.Extensiones.abrirLobby();return;}
-    pendiente=true;estado(idioma("Preparando juegos…","Getting games ready…"));clearTimeout(tiempo);
+    pendiente=true;estado(idioma("Preparando juegos…","Getting games ready…","Готовим игры…"));clearTimeout(tiempo);
     if(fallidos.has("extensiones.js"))void cargar("extensiones.js",true);
-    tiempo=setTimeout(()=>{if(!pendiente)return;pendiente=false;estado(idioma("Tocá para reintentar la carga.","Tap to retry loading."));},18000);
+    tiempo=setTimeout(()=>{if(!pendiente)return;pendiente=false;estado(idioma("Tocá para reintentar la carga.","Tap to retry loading.","Нажми, чтобы попробовать ещё раз."));},18000);
   }
   async function prepararLista(nombres,urgente=false){
     for(const n of nombres){
@@ -52,13 +52,27 @@
   const lenta=()=>{const c=navigator.connection;return !!(c&&(c.saveData||/2g|3g/.test(c.effectiveType||"")));};
   function programar(){
     if(!iniciado||programado||prioridad||!cola.length||document.hidden||navigator.onLine===false)return;
-    if(lenta())return;
-    if(document.querySelector("#pantPerfil")?.style.display==="block"||document.body?.classList.contains("ext-abierta")||document.getElementById("splash")){
+    /* En la lista de juegos se sigue precargando (así entran de una); solo se
+       pausa mientras se juega uno, para no robarle red. */
+    if(document.querySelector("#pantPerfil")?.style.display==="block"||document.getElementById("extShell")?.dataset.juego||document.getElementById("splash")){
       programado=setTimeout(()=>{programado=0;programar();},3500);return;
     }
-    while(activo<2&&cola.length){const id=cola.shift();activo++;prepararLista(grupos[id]||[],false).catch(()=>false).finally(()=>{activo--;programar();});}
+    /* Con datos lentos solo se precarga con la lista de juegos abierta (de a uno). */
+    if(lenta()&&!document.body?.classList.contains("ext-abierta")){programado=setTimeout(()=>{programado=0;programar();},3500);return;}
+    const max=lenta()?1:2;while(activo<max&&cola.length){const id=cola.shift();activo++;prepararLista(grupos[id]||[],false).then(ok=>{if(ok&&!lenta())return imagenes(grupos[id]||[]);}).catch(()=>false).finally(()=>{activo--;programar();});}
   }
-  function iniciar(){if(iniciado)return;iniciado=true;setTimeout(programar,1800);}
+  /* Imágenes que usa cada juego: se piden de antemano (quedan en la caché del
+     celular) para que al entrar no aparezcan de a poco. */
+  const imgVistas=new Set();
+  async function imagenes(nombres){
+    for(const n of nombres){
+      const src=recursos[n];if(!src)continue;
+      let txt="";try{txt=await (await fetch(src)).text();}catch(_){continue;}
+      const lista=[...new Set((txt.match(/(?:assets\/|logo-)[A-Za-z0-9_\/.-]+\.(?:webp|png|svg|jpe?g)/g)||[]))].filter(u=>!u.includes("${")&&!imgVistas.has(u)).slice(0,60);
+      for(const u of lista){imgVistas.add(u);await new Promise(r=>{const i=new Image();i.decoding="async";i.onload=i.onerror=r;i.src=u;setTimeout(r,4000);});}
+    }
+  }
+  function iniciar(){if(iniciado)return;iniciado=true;setTimeout(programar,600);}
   window.addEventListener("online",()=>{if(pendiente&&fallidos.has("extensiones.js"))void cargar("extensiones.js",true);programar();});
   document.addEventListener("visibilitychange",programar);
   navigator.connection?.addEventListener?.("change",programar);
@@ -67,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=10"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="11/12/2026 · ¡Agarrame un huevo!: menú, ayuda y caminar con el dedo (sw v1158)">
-<meta name="gya-web-change" content="¡Agarrame un huevo!: el menú tiene los colores de Girá y Adiviná, respeta la música apagada del inicio, explica cómo se juega (también desde ¿Cómo se juega?) y se puede caminar dejando el dedo apretado en la pantalla.">
+<meta name="gya-web-release" content="11/12/2026 · Juegos que entran de una (sw v1160)">
+<meta name="gya-web-change" content="Los juegos y sus imágenes se precargan mientras estás en la lista de juegos, así entran de una sin «Preparando el juego…». Si alguno igual tarda, se ve su logo en vez del cartel en español.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -170,7 +184,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
 <script src="i18n.js?v=loc1159"></script>
 <script src="international-campaign.js?v=5"></script>
-<script src="i18n-ru-egg.js?v=2"></script>
+<script src="i18n-ru-egg.js?v=4"></script>
 <script src="i18n-ru-menu.js?v=6"></script>
 <script src="i18n-ru-games.js?v=loc1158"></script>
 <script src="i18n-ru-juegos.js?v=loc1158"></script>
@@ -13150,7 +13164,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=loc1158"></script>
+<script src="extensiones.js?v=loc1160"></script>
 <script src="egg-play-identity.js?v=2"></script>
 <script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>

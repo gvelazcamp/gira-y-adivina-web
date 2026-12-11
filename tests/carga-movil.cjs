@@ -64,12 +64,12 @@ const profiles = [{name:'3G',type:'3g',latency:250,bytesPerSec:180000},{name:'4G
           await page.locator('#avatarGrid button').first().click();
           await page.locator('#perfilContinuar').click();
           await page.waitForFunction(()=>localStorage.getItem('gya_nombre')==='PruebaRed');
+          if(network.type==='3g')assert(!seen.includes('tutti-frutti.js'),'registration should not download all game scripts on 3G');
           await page.locator('#bExtensiones').click();
           await page.locator('#extShell').waitFor({state:'visible'});
           const expected=await page.evaluate(()=>window.EXTENSIONES.filter(extensionVisible).length);
           const actual=await page.locator('#extSecciones .ext-tarjeta').count();
           assert.equal(actual,expected,'all eligible games are shown even before their scripts load');
-          if(network.type==='3g')assert(!seen.includes('tutti-frutti.js'),'registration should not download all game scripts on 3G');
           await page.locator('.ext-tarjeta[data-ext="tutti-frutti"]').first().click();
           await page.locator('#tfBots').waitFor({state:'attached',timeout:45000});
           assert(seen.filter(n=>n==='tutti-frutti-datos.js').length>=2,'temporary failure automatically retried');

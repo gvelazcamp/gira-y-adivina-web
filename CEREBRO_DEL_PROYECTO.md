@@ -3420,3 +3420,10 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - Qué: el menú (y sus submenús e intro) usa la paleta de Girá y Adiviná (noche/oro, Outfit y Archivo Black); si en el inicio la música está apagada (`gya_musica=off`) el juego arranca sin música ni efectos; la intro explica cómo se juega (agarrar, depositar, que de a uno es solo al principio y la tienda vende herramientas que juntan muchos, cómo caminar) y el menú suma «¿Cómo se juega?»; dejando el dedo apretado ~0,3 s en la pantalla se camina hacia ese punto (deslizar sigue girando la cámara).
 - Archivos: agarrame-un-huevo.html, i18n.js (v36), i18n-ru-egg.js (v4), sw.js (v1158), index.html.
 - Sin tocar el deslizado de html/body (el gesto es solo sobre el canvas del juego, que ya manejaba toques).
+
+### 11/12/2026 — Juegos que entran de una (sin «Preparando el juego…»)
+- Qué: la precarga de Extensiones (`GyaCargaExtensiones` en index.html) ya no se frena con la lista de juegos abierta (solo mientras se juega uno), arranca a los 0,6 s, y después de cada juego pide también sus imágenes (las rutas `assets/…`/`logo-…` que aparecen en su .js). Con datos lentos (2G/3G/ahorro) precarga de a uno y solo con la lista abierta. Tocar una tarjeta (pointerdown) ya empieza a bajar ese juego. Si igual hace falta esperar, se muestra el logo del juego en vez del texto (que no estaba en ruso); «Volver a juegos» aparece a los 5 s. El Duelo de Conocimiento muestra solo su logo al cargar.
+- sw.js: las versiones `?v=` de APP_SHELL estaban viejas (sopa, rosco, tutti, novedades) y faltaban rosco-ru, tutti-ru, línea del tiempo y gira-encaja: sincronizadas con index.html.
+- Prueba: tras 8 s en la lista, los 23 juegos abren sin cartel de carga. tests/carga-movil.cjs: el control de «no bajar todo en 3G» se hace ahora antes de abrir la lista (en la lista sí se precarga).
+- Archivos: index.html, extensiones.js (loc1160), sw.js (v1160), tests/carga-movil.cjs.
+

@@ -93,7 +93,7 @@ const DueloConocimiento={
     }
     const marco=document.createElement("div");marco.className="dc-marco";
     const carga=document.createElement("div");carga.className="dc-cargando";carga.setAttribute("role","status");
-    carga.innerHTML='<img src="logo-duelo-conocimiento.webp" alt=""><b>Preparando Duelo de Conocimiento…</b><i aria-hidden="true"></i><small>En un momento empieza el desafío</small><button type="button" hidden>Reintentar</button>';
+    carga.innerHTML='<img src="logo-duelo-conocimiento.webp" alt=""><i aria-hidden="true"></i><small></small><button type="button" hidden>Reintentar</button>';
     const frame=document.createElement("iframe");
     const invitacion=new URLSearchParams(location.search).get("duelo_conocimiento");
     frame.src="duelo-conocimiento.html?v=30"+(/^[A-HJ-NP-Z2-9]{4}$/i.test(invitacion||"")?"&sala="+invitacion.toUpperCase():"");
@@ -310,14 +310,15 @@ window.Fichas=Fichas;
 const Extensiones=(()=>{
   let shell=null,contenido=null,vista="",solicitudCarga=0;
   const MODULOS_CARGA={"tutti-frutti":["TuttiFrutti","duelo-extensiones.js","pantalla-fija.js","tutti-frutti-datos.js","tutti-frutti-datos-ru.js","tutti-frutti.js"],"puzzle":["Puzzle","puzzle.js"],"palabra-secreta":["PalabraSecreta","duelo-extensiones.js","palabra-secreta-sala.js","palabra-secreta-datos.js","palabra-secreta.js"],"palabras-cruzadas":["PalabrasCruzadas","palabras-cruzadas-datos.js","palabras-cruzadas.js"],"linea-tiempo":["LineaTiempo","linea-tiempo-datos.js","linea-tiempo.js"],"gira-encaja":["GiraEncaja","gira-encaja-preguntas.js","gira-encaja.js"],"ahora-caigo":["AhoraCaigo","ahora-caigo-datos.js","ahora-caigo.js"],"frases-en-giro":["FrasesEnGiro","frases-en-giro-datos.js","frases-en-giro.js"],"memoria-en-giro":["MemoriaEnGiro","memoria-en-giro.js"],"rosco-rioplatense":["RoscoRioplatense","rosco-rioplatense-datos.js","rosco-english-datos.js","rosco-russian-datos.js","rosco-rioplatense.js"],"silabario-rioplatense":["SilabarioRioplatense","silabario-rioplatense-datos.js","silabario-rioplatense.js"],"cien-rioplatenses":["CienRioplatenses","cien-rioplatenses-datos.js","cien-rioplatenses.js"],"ahorcado-rioplatense":["AhorcadoRioplatense","ahorcado-rioplatense-datos.js","ahorcado-rioplatense.js"],"contra-reloj-rioplatense":["ContraRelojRioplatense","contra-reloj-rioplatense-datos.js","contra-reloj-rioplatense-voz.js","contra-reloj-rioplatense-online.js","contra-reloj-rioplatense.js"],"tele":["Tele","tele.js"],"trato-sucio":["TratoSucio","trato-sucio.js"],"impostor":["Impostor","impostor-datos.js","impostor.js"],"mimica":["Mimica","mimica-datos.js","mimica.js"],"canta-la-cancion":["CantaLaCancion","canta-la-cancion-datos.js","canta-la-cancion.js"],"sopa-fugaz":["SopaFugaz","sopa-fugaz-datos.js","sopa-fugaz.js"],"quien-soy":["QuienSoy","quien-soy-datos.js","quien-soy.js"],"bomba":["Bomba","bomba.js"],"que-numero-soy":["QueNumeroSoy","que-numero-soy.js"],"rueda-de-letras":["RuedaDeLetras","rueda-de-letras-datos.js","rueda-de-letras-diccionario.js","rueda-de-letras.js"],"moon-tap":["MoonTap","moon-tap.js"]};
-  function textoCarga(es,en){return window.GYA_IDIOMA==="en"?en:es;}
+  function textoCarga(es,en,ru){return window.GYA_IDIOMA==="ru"&&ru?ru:window.GYA_IDIOMA==="en"?en:es;}
   function estadoCarga(ext,fallo){
     contenido.replaceChildren();const panel=document.createElement("div");panel.className="ext-hero";panel.setAttribute("role","status");
     const titulo=document.createElement("h2");titulo.textContent=ext.nombre;
-    const msg=document.createElement("p");msg.textContent=fallo?textoCarga("No pudimos cargar este juego. Podés reintentar sin salir de la app.","This game could not load. You can retry without leaving the app."):textoCarga("Preparando el juego…","Getting the game ready…");
+    const msg=document.createElement("p");msg.textContent=fallo?textoCarga("No pudimos cargar este juego. Podés reintentar sin salir de la app.","This game could not load. You can retry without leaving the app.","Не удалось загрузить игру. Попробуй ещё раз, не выходя из приложения."):"";
+    if(!fallo&&ext.icono){const img=document.createElement("img");img.src=ext.icono;img.alt="";img.style.cssText="width:96px;height:96px;object-fit:contain;display:block;margin:10px auto";panel.append(img);}
     panel.append(titulo,msg);
-    if(fallo){const b=document.createElement("button");b.type="button";b.className="btn-grande";b.textContent=textoCarga("Reintentar","Retry");b.onclick=()=>abrirJuego(ext.id);panel.append(b);}
-    const volver=document.createElement("button");volver.type="button";volver.className="btn-grande sec";volver.textContent=textoCarga("Volver a juegos","Back to games");volver.onclick=()=>abrirLobby();panel.append(volver);contenido.append(panel);
+    if(fallo){const b=document.createElement("button");b.type="button";b.className="btn-grande";b.textContent=textoCarga("Reintentar","Retry","Повторить");b.onclick=()=>abrirJuego(ext.id);panel.append(b);}
+    const volver=document.createElement("button");volver.type="button";volver.className="btn-grande sec";volver.textContent=textoCarga("Volver a juegos","Back to games","Назад к играм");if(!fallo){volver.style.visibility="hidden";setTimeout(()=>{volver.style.visibility=""},5000);}volver.onclick=()=>abrirLobby();panel.append(volver);contenido.append(panel);
   }
   let modoTVElegido=false,versionModo=0;
   let avisoTV=null,focoAntesAvisoTV=null;
@@ -488,7 +489,7 @@ const Extensiones=(()=>{
       const tocar=ev=>{ev.preventDefault();ev.stopPropagation();alternarFavorito(ext.id,b);};
       cor.addEventListener("click",tocar);cor.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" ")tocar(ev);});
       b.appendChild(cor);
-      b.onclick=()=>abrirJuego(ext.id);
+      b.onclick=()=>abrirJuego(ext.id);b.addEventListener("pointerdown",()=>{try{window.GyaCargaExtensiones?.preparar(ext.id);}catch(_){}},{passive:true});
     }
     if(ext.insignia){const ins=document.createElement("span");ins.className="ext-insignia";ins.textContent=ext.insignia;b.appendChild(ins);}
     return b;
