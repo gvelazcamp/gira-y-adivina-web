@@ -5421,6 +5421,7 @@ function lgAbrir(){
 $("bLogros").onclick=lgAbrir;
 $("lgCerrar").onclick=()=>$("capaLogros").classList.remove("ver");
 function recAbrir(){
+  hubHeading("capaRecords","📊 Récords","📊 Records","📊 Рекорды","recCerrar");
   const cont=$("recLista");cont.innerHTML="";
   const filas=[
     {icono:"🔥",nombre:"Racha de días jugados",desc:"Mejor racha: "+meta.mejorRachaDias+" día"+(meta.mejorRachaDias===1?"":"s")+" — hoy llevás "+meta.diaRacha},
@@ -5437,11 +5438,22 @@ function recAbrir(){
   if(window.PalabraSecreta)filas.push({icono:"🟩",nombre:"Palabra Secreta",desc:"Racha actual: "+window.PalabraSecreta.rachaActual()+" días"});
   if(window.FrasesEnGiro)filas.push({icono:"🌀",nombre:"Frases en Giro",desc:"Mejor puntaje: "+window.FrasesEnGiro.mejorPuntaje()+" puntos"});
   if(window.MemoriaEnGiro)filas.push({icono:"🌟",nombre:"Memoria en Giro",desc:"Mejor puntaje: "+window.MemoriaEnGiro.mejorPuntaje()+" puntos"});
+  function descLocal(l){
+    const es=l.desc,lang=hubLang();if(lang==="es")return es;
+    if(l.nombre==="Racha de días jugados")return hubT(es,"Best streak: "+meta.mejorRachaDias+" days · Current: "+meta.diaRacha,"Лучшая серия: "+meta.mejorRachaDias+" · Текущая: "+meta.diaRacha);
+    if(l.nombre==="Racha de victorias seguidas"&&meta.mejorRachaVictorias)return hubT(es,"Best streak: "+meta.mejorRachaVictorias+" wins in a row","Лучшая серия побед: "+meta.mejorRachaVictorias);
+    if(l.nombre==="Monedas ganadas en total")return hubT(es,(meta.monedasGanadasTotal||0)+" 🪙 earned since you started",(meta.monedasGanadasTotal||0)+" 🪙 заработано за всё время");
+    if(l.nombre==="Uruguay conquistado")return hubT(es,ganados.size+" / "+MUNDO.length+" destinations conquered",ganados.size+" / "+MUNDO.length+" мест пройдено");
+    if(l.nombre.startsWith("Colección "))return hubT(es,es.replace("coleccionables","collectibles"),es.replace("coleccionables","предметов"));
+    const score=es.match(/^Mejor puntaje: (\d+) puntos$/);if(score)return hubT(es,"Best score: "+score[1]+" points","Рекорд: "+score[1]+" очк.");
+    const streak=es.match(/^Racha actual: (\d+) días$/);if(streak)return hubT(es,"Current streak: "+streak[1]+" days","Текущая серия: "+streak[1]+" дн.");
+    return hubT(es);
+  }
   (hubLang()==="ru"?filas.filter(l=>l.nombre!=="Uruguay conquistado"&&!l.nombre.startsWith("Colección ")):filas).forEach(l=>{
     const d=document.createElement("div");
     d.className="lg-item";
     d.innerHTML='<div class="lg-icono">'+l.icono+'</div>'+
-      '<div class="lg-info"><b>'+hubT(l.nombre)+'</b><span>'+hubT(l.desc)+'</span></div>';
+      '<div class="lg-info"><b>'+(l.nombre.startsWith('Colección ')?hubT(l.nombre,'Collection: '+l.nombre.slice(10),'Коллекция: '+l.nombre.slice(10)):hubT(l.nombre))+'</b><span>'+descLocal(l)+'</span></div>';
     cont.appendChild(d);
   });
   $("capaRecords").classList.add("ver");
