@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — PRUEBA: barra de carga arriba (solo con link)
+- Gonzalo veía dos cargas: la línea blanca de Chrome (mientras baja la página, no se puede sacar desde el juego) y nuestra barra naranja abajo. Prueba: con `?splash_arriba=1` (queda en `gya_splash_arriba`; `?splash_arriba=0` la apaga) la barra del splash pasa arriba, 3 px, blanca, como continuación de la de Chrome. Para todos los demás no cambia nada. Si le gusta, se deja para todos.
+- Pendiente (idea 2, requiere versión nueva de la app en Play, solo si Gonzalo lo pide): splash nativo del TWA con la misma imagen para tapar la pantalla oscura inicial.
+
 ### 12/12/2026 — Publicidad: vuelve «Ya tenés una consola», el Rosco queda guardado
 - Gonzalo cambió el anuncio de Instagram: volvió a activar el de la tele/consola. Se reactivó `GyaPromoConsola` (index.html) con grupo nuevo «promo_consola_20261212» y clave local nueva, contando desde el 12/12 00:00 (la primera tanda 05–09/12 sigue en «promo_consola_20261205»). Mismo embudo: llegaron · vieron el cartel · probaron (por juego) · volvieron · se les pidió perfil · se registraron + nombres.
 - En 👥 Usuarios (solo Gonzalo) el cuadro muestra la consola; las estadísticas del Rosco de Doña Rosa (grupo `embudo_rosa_rosco`, 09/12–12/12) quedan detrás del botón «📁 Ver publicidad anterior» (`verPromoRoscoGuardada`).

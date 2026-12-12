@@ -87,6 +87,12 @@
 <meta name="gya-web-change" content="Social (Gonzalo): vuelve la medición de la publicidad «Ya tenés una consola» desde hoy; la del Rosco queda guardada detrás de un botón.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
+<script>/* 12/12/2026 PRUEBA solo para Gonzalo: barra de carga arriba, finita y blanca, para que siga a la línea de Chrome.
+   Se prende abriendo ?splash_arriba=1 una vez (queda guardado; Chrome y la app comparten el guardado) y se apaga con ?splash_arriba=0. */
+try{const v=new URLSearchParams(location.search).get("splash_arriba");if(v==="1")localStorage.setItem("gya_splash_arriba","1");if(v==="0")localStorage.removeItem("gya_splash_arriba");
+if(localStorage.getItem("gya_splash_arriba")==="1")document.documentElement.classList.add("splash-arriba");}catch(e){}</script>
+<style>html.splash-arriba #splashBarra{top:0;bottom:auto;left:0;transform:none;width:100%;height:3px;border:0;border-radius:0;background:transparent;opacity:1!important}
+html.splash-arriba #splashBarra i{background:#fff;box-shadow:0 0 8px #ffffffaa;border-radius:0}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
 (function(){
   const K="promo_ig_20261202_v1",G="promo_ig_20261202";
