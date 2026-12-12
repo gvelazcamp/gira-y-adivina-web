@@ -26,7 +26,7 @@ const RoscoRioplatense=(()=>{
   function contieneIngles(items,vistas,alCambiar){const used=new Set(items.map(d=>d.palabra)),idx=mezclar(items.map((_,i)=>i).filter(i=>!items[i].contiene));for(const i of idx.slice(0,Math.max(0,Math.round(items.length*.2)-items.filter(d=>d.contiene).length))){const old=items[i],ops=BANCO_EN().filter(d=>d.letra!==old.letra&&!used.has(d.palabra)&&d.palabra.replace(/[^A-ZА-Я]/g,"").indexOf(old.letra)>0);const fresh=ops.filter(d=>!vistas.has(d.palabra));const d=mezclar(fresh.length?fresh:ops)[0];if(d){const next={...d,letra:old.letra,contiene:true};alCambiar(old,next);used.add(next.palabra);items[i]=next}}}
 
   let datos=cargar(),raiz=null,shell=null,items=[],estados=[],respuestas=[],actual=-1,destino=-1,angulo=0;
-  let nivel=1,config=null,fase="inicio",tiempo=0,espera=0,ultimo=0,intervalo=null,ultimoTac=0,duelo=false,usadasSesion=new Set();
+  let nivel=1,config=null,fase="inicio",tiempo=0,espera=0,ultimo=0,intervalo=null,ultimoTac=0,duelo=false,usadasSesion=new Set(),soUsadaRr=false;
   let audioMusica=null,reconocimiento=null,escuchando=false,altoLibre=0;
   /* Voz y teclado del Rosco para todos los jugadores. */
   let avisoTiempoG=false,pruebaG=false,vozG=false,vozLeyendoG=false,vozTimerG=null,vozResultadoTimerG=null,vozMensajeG="",vozPistaG=null,vozSilenciosG=0,vozStreamG=null,vozGeneracionG=0,vozPaseTimerG=null,vozErrorTimerG=null,vozErrorPendienteG=null;
@@ -563,7 +563,7 @@ const RoscoRioplatense=(()=>{
     if(pruebaG&&vozG)leerPistaG();
     else hablarPista(pistaHablada(d));
   }
-  function iniciar(){fijarIdioma(idiomaElegido());if(window.Fichas&&!Fichas.usar("rosco-rioplatense",iniciar))return;
+  function iniciar(){fijarIdioma(idiomaElegido());if(window.Fichas&&!Fichas.usar("rosco-rioplatense",iniciar))return;soUsadaRr=false;
     /* La presentación aparece antes de arrancar la partida. */
     const empezar=()=>{if(!raiz)return;duelo=false;config=configNivel(nivel);items=armarRonda();guardar();arrancarRonda();};
     /* La rueda arranca cuando ya se fue la presentación (antes empezaba a girar por detrás del fundido). */
@@ -738,7 +738,15 @@ const RoscoRioplatense=(()=>{
     const ahora=performance.now(),dt=Math.max(0,ahora-ultimo);ultimo=ahora;
     if(!raiz||document.hidden||fase==="inicio"||fase==="fin")return;
     if((fase==="resolver"||fase==="respuesta")&&!vozLeyendoG){
-      tiempo=Math.max(0,tiempo-dt);if(tiempo===0){terminar();return;}
+      tiempo=Math.max(0,tiempo-dt);if(tiempo===0){
+        if(!duelo&&!pruebaG&&!soUsadaRr&&window.SegundaOportunidad&&pendientes().length){
+          soUsadaRr=true;const prev=fase;fase="pausa-so";try{$("#rrEntrada").blur();}catch(e){}
+          SegundaOportunidad.ofrecer(gyaT("Se terminó el tiempo. ¿Querés <b>30 segundos más</b> para completar el rosco?","Time's up. Want <b>30 more seconds</b> to finish?"),
+            ()=>{if(fase==="fin")return;tiempo=30000;ultimo=performance.now();if(fase==="pausa-so")fase=prev;hud();ajustarPantalla();},
+            ()=>{if(fase==="pausa-so")fase=prev;terminar();});
+          return;
+        }
+        terminar();return;}
     }
     if(fase==="giro"){
       espera-=dt;ultimoTac+=dt;

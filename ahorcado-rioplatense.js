@@ -22,7 +22,7 @@ const AhorcadoRioplatense=(()=>{
   let erroresDuo={host:0,guest:0},ganadas={host:0,guest:0};
   /* En equipo (12/12/2026): los dos juegan la MISMA palabra con UN solo muñeco y puntos compartidos;
      cualquiera toca letras cuando quiere (viajan como en "por turnos": la lista completa de letras). */
-  let equipoAh=false,ahEquipoArr=null;
+  let equipoAh=false,ahEquipoArr=null,soUsadaAh=false;
   const otro=q=>q==="host"?"guest":"host";
   function miniSVG(color){return'<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M10 122H80M30 122V10H85V26" stroke="#F6EFE2" stroke-width="5" stroke-linecap="round" fill="none"/><g stroke="'+color+'" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="85" cy="36" r="10"/><path d="M85 46V80"/><path d="M85 54L68 68"/><path d="M85 54L102 68"/><path d="M85 80L70 102"/><path d="M85 80L100 102"/></g></svg>';}
   function pintarMinis(){
@@ -199,7 +199,16 @@ const AhorcadoRioplatense=(()=>{
   }
   function marcarError(){
     $("#p"+errores)?.classList.add("on");errores++;
-    if(errores>=AHORCADO_CONFIG.vidas)terminarPalabra(false);
+    if(errores>=AHORCADO_CONFIG.vidas){
+      if(!duelo&&!turnos&&!equipoAh&&!soUsadaAh&&window.SegundaOportunidad&&fase==="jugando"){
+        soUsadaAh=true;const yo=palabra;
+        SegundaOportunidad.ofrecer(gyaT("Te ahorcaron. ¿Querés <b>un error más</b> para salvar esta palabra?","You got hanged. Want <b>one more miss</b> to save this word?"),
+          ()=>{if(palabra!==yo||fase!=="jugando")return;errores--;$("#p"+errores)?.classList.remove("on");},
+          ()=>{if(palabra===yo)terminarPalabra(false);});
+        return;
+      }
+      terminarPalabra(false);
+    }
   }
   function tocarLetra(L,remoto){
     if(fase!=="jugando"||adivinadas.has(L))return;
@@ -265,7 +274,7 @@ const AhorcadoRioplatense=(()=>{
     if(n<AHORCADO_CONFIG.palabras)setTimeout(()=>{$("#ahSiguiente").hidden=false;},AHORCADO_CONFIG.pausaMs);
     else setTimeout(terminar,1200);
   }
-  function iniciar(){if(window.Fichas&&!Fichas.usar("ahorcado-rioplatense",iniciar))return;resultadosAh=[];duelo=false;turnos=false;equipoAh=false;palabrasDuelo=null;n=0;puntos=0;usadas=[];fase="girando";$("#ahPanel").hidden=true;siguientePalabra();}
+  function iniciar(){if(window.Fichas&&!Fichas.usar("ahorcado-rioplatense",iniciar))return;soUsadaAh=false;resultadosAh=[];duelo=false;turnos=false;equipoAh=false;palabrasDuelo=null;n=0;puntos=0;usadas=[];fase="girando";$("#ahPanel").hidden=true;siguientePalabra();}
   // modo: "turnos" (misma palabra, de a una letra cada uno) o "carrera"
   // (mismas palabras, cada uno en su tablero). Lo decide quien crea la sala.
   function iniciarDuelo(modo){

@@ -692,3 +692,34 @@ try{
     },1500);
   }
 }catch(e){}
+/* 12/12/2026 — 🛟 Segunda oportunidad de los mini-juegos (pedido de Gonzalo).
+   Cuando perdés jugando SOLO, cada juego llama SegundaOportunidad.ofrecer(texto, alSeguir, alTerminar)
+   una vez por partida. Usa un 🛟 guardado (meta.salvavidasMini, se compran en la Tienda) o se paga
+   en el momento con 🪙 PRECIO. Nunca en equipo ni contra un amigo (lo controla cada juego). */
+window.SegundaOportunidad=(function(){
+  const PRECIO=300;
+  const T=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
+  function stock(){try{return meta.salvavidasMini||0;}catch(e){return 0;}}
+  function monedas(){try{return recursosInfinitosGonzalo()?1e9:meta.monedas;}catch(e){return 0;}}
+  function ofrecer(texto,alSeguir,alTerminar){
+    try{if(!window.meta&&typeof meta==="undefined"){alTerminar();return;}}catch(e){alTerminar();return;}
+    document.querySelectorAll(".so-capa").forEach(x=>x.remove());
+    const n=stock(),puede=n>0||monedas()>=PRECIO;
+    const c=document.createElement("div");c.className="fx-capa so-capa";
+    c.innerHTML='<div class="fx-caja"><div style="font-size:3rem;line-height:1;margin-bottom:6px">🛟</div><h3>'+T("¡Segunda oportunidad!","Second chance!")+'</h3><p>'+texto+'</p>'+
+      '<button type="button" class="fx-principal" id="soSi"'+(puede?'':' disabled style="opacity:.55"')+'>'+(n>0?T("🛟 Usar salvavidas · te quedan ","🛟 Use a lifesaver · you have ")+n:T("🛟 Seguir jugando · 🪙 ","🛟 Keep playing · 🪙 ")+PRECIO)+'</button>'+
+      (!puede?'<p style="font-size:.8rem;margin:-2px 0 8px">'+T("Te faltan monedas. Conseguí salvavidas 🛟 en la Tienda.","Not enough coins. Get lifesavers 🛟 in the Shop.")+'</p>':'')+
+      '<button type="button" class="fx-volver" id="soNo">'+T("No, terminar","No, end it")+'</button></div>';
+    (document.getElementById("extShell")||document.body).appendChild(c);
+    let hecho=false;const fin=(seguir)=>{if(hecho)return;hecho=true;c.remove();try{(seguir?alSeguir:alTerminar)();}catch(e){console.error(e);}};
+    c.querySelector("#soSi").onclick=()=>{
+      if(stock()>0){meta.salvavidasMini=stock()-1;}
+      else{if(monedas()<PRECIO)return;gastarMonedas(PRECIO);}
+      try{guardarMeta();}catch(e){}
+      if(typeof mostrarToast==="function")mostrarToast("🛟",T("¡Seguís jugando!","Keep going!"));
+      fin(true);
+    };
+    c.querySelector("#soNo").onclick=()=>fin(false);
+  }
+  return {ofrecer,PRECIO,stock};
+})();

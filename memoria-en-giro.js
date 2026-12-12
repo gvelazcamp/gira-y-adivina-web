@@ -20,7 +20,7 @@ const MemoriaEnGiro=(()=>{
   /* En equipo (12/12/2026): un solo tablero para los dos. Cada uno da vuelta sus cartas, pero los pares
      encontrados, el reloj, los puntos y los giros los lleva el anfitrión y los reparte (así las cartas
      quedan en el mismo lugar en los dos celulares). */
-  let eqMg=null;
+  let soUsadaMg=false;let eqMg=null;
   const compaMg=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||gyaT("Tu compañero","Your teammate");
   function avisarMg(fin){if(!eqMg?.host||!config)return;if(fin)eqMg.fin=fin;try{Duelo.enviarProgreso({t:"mg-eq",k:eqMg.k,ord:cartas.map(c=>c.id),enc:cartas.filter(c=>c.encontrada).map(c=>c.id),ms:Math.round(tiempoMs),pts:puntos,gr:girosRestantes,fin:eqMg.fin||null});}catch(e){}}
   function recibirMg(m){
@@ -150,7 +150,7 @@ const MemoriaEnGiro=(()=>{
     (Array.isArray(alternativas)?alternativas:[alternativas]).forEach(alt=>{if(!alt)return;const otro=document.createElement("button");otro.type="button";otro.textContent=alt.texto;if(alt.eq)otro.dataset.equipo=alt.eq;otro.onclick=alt.accion;tarjeta.appendChild(otro);});
     capa.appendChild(tarjeta);
   }
-  function comenzar(){if(window.Fichas&&!Fichas.usar("memoria-en-giro",comenzar))return;if(eqMg)salirEqMg();duelo=false;config=configNivel(nivel);nuevasCartas();arrancarRonda();}
+  function comenzar(){if(window.Fichas&&!Fichas.usar("memoria-en-giro",comenzar))return;soUsadaMg=false;if(eqMg)salirEqMg();duelo=false;config=configNivel(nivel);nuevasCartas();arrancarRonda();}
   function arrancarRonda(){
     pares=0;racha=0;fallos=0;girosRestantes=MEMORIA_GIRO_GIROS;
     primera=null;segunda=null;tiempoMs=config.segundos*1000;vistaMs=config.vista*1000;
@@ -256,7 +256,15 @@ const MemoriaEnGiro=(()=>{
         falloMs-=paso;
         if(falloMs<=0){primera=null;segunda=null;fase="juego";pintarCartas();}
       }
-      if(tiempoMs<=0){if(eqMg&&!eqMg.host)return;terminar(false);return;}
+      if(tiempoMs<=0){if(eqMg&&!eqMg.host)return;
+        if(!eqMg&&!duelo&&!soUsadaMg&&window.SegundaOportunidad){
+          soUsadaMg=true;fase="pausa-so";const cfg=config;
+          SegundaOportunidad.ofrecer(gyaT("Se terminó el tiempo. ¿Querés <b>20 segundos más</b> para encontrar los pares?","Time's up. Want <b>20 more seconds</b> to find the pairs?"),
+            ()=>{if(config!==cfg||fase!=="pausa-so")return;tiempoMs=20000;primera=null;segunda=null;fase="juego";pintarCartas();},
+            ()=>{if(config!==cfg||fase!=="pausa-so")return;fase="juego";terminar(false);});
+          return;
+        }
+        terminar(false);return;}
       if(fase==="juego"&&primera===null&&giroMs<=0&&puedeGirar()&&!(eqMg&&!eqMg.host))iniciarGiro();
     }else if(fase==="giro"){
       animacionMs-=paso;if(animacionMs<=0)terminarGiro();

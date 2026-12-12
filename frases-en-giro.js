@@ -18,7 +18,7 @@ const FrasesEnGiro=(()=>{
   let jugando=false,girando=false,intervalo=null,giroTimer=null,ultimoTic=0,ocultoDesde=0,token=0,duelo=false;
   /* En equipo (12/12/2026): los dos arman LA MISMA frase, cada uno en su celular, con chat para ponerse
      de acuerdo. Manda el anfitrión: el compañero propone (lugares y «Comprobar») y él reparte el estado. */
-  let eqFg=null;
+  let soUsadaFg=false;let eqFg=null;
   const compaFg=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||gyaT("tu compañero","your teammate");
   function validoFg(esp){if(!Array.isArray(esp)||esp.length!==espacios.length)return false;const v=new Set();for(const x of esp){if(x===null)continue;if(!Number.isInteger(x)||!ficha(x)||v.has(x))return false;v.add(x);}return true;}
   function avisarFg(fin){if(!eqFg?.host||!frase)return;if(fin)eqFg.fin=fin;try{Duelo.enviarProgreso({t:"fg-eq",f:frase.texto,esp:espacios,err:errores,ms:Math.round(tiempoMs),pts:puntos,fin:eqFg.fin||null});}catch(e){}}
@@ -174,7 +174,7 @@ const FrasesEnGiro=(()=>{
     espacios=Array(palabras.length).fill(null);
   }
   function comenzar(){
-    if(window.Fichas&&!Fichas.usar("frases-en-giro",comenzar))return;
+    if(window.Fichas&&!Fichas.usar("frases-en-giro",comenzar))return;soUsadaFg=false;
     if(eqFg)salirEqFg();duelo=false;token++;clearTimeout(giroTimer);
     frase=elegir(nivel);datos.recientes.push(frase.id);datos.recientes=datos.recientes.slice(-FRASES_GIRO_CONFIG.recientesMax);guardar();
     arrancarRonda();
@@ -249,7 +249,7 @@ const FrasesEnGiro=(()=>{
     const enSuLugar=elegidas.filter((palabra,i)=>palabra===correctas[i]).length;
     errores++;tiempoMs=Math.max(0,tiempoMs-FRASES_GIRO_CONFIG.penalidadErrorMs);
     sonidoErrorExt();if(typeof vibrar==="function")vibrar(50);
-    if(errores>=FRASES_GIRO_CONFIG.intentos||tiempoMs<=0){terminar(false,errores>=FRASES_GIRO_CONFIG.intentos?"intentos":"tiempo");return;}
+    if(errores>=FRASES_GIRO_CONFIG.intentos||tiempoMs<=0){perderFg(errores>=FRASES_GIRO_CONFIG.intentos?"intentos":"tiempo");return;}
     espacios.fill(null);ordenBanco=mezclar(ordenBanco);
     avisar("❌ "+enSuLugar+" de "+correctas.length+" palabras estaban en su lugar. Perdiste un intento y 10 segundos. Rearmá la frase: te quedan "+(FRASES_GIRO_CONFIG.intentos-errores)+" intentos.",true);
     dibujar();if(eqFg)avisarFg();
@@ -272,12 +272,19 @@ const FrasesEnGiro=(()=>{
       },FRASES_GIRO_CONFIG.giroAnimacionMs/2);
     },FRASES_GIRO_CONFIG.giroAnimacionMs/2);
   }
+  function perderFg(motivo){
+    if(eqFg||duelo||soUsadaFg||!window.SegundaOportunidad){terminar(false,motivo);return;}
+    soUsadaFg=true;jugando=false;const fr=frase;
+    SegundaOportunidad.ofrecer(motivo==="intentos"?gyaT("Agotaste los 3 intentos. ¿Querés <b>un intento más</b> y 15 segundos extra?","You used all 3 attempts. Want <b>one more try</b> and 15 extra seconds?"):gyaT("Se terminó el tiempo. ¿Querés <b>20 segundos más</b>?","Time's up. Want <b>20 more seconds</b>?"),
+      ()=>{if(frase!==fr||!raiz)return;if(motivo==="intentos")errores=Math.max(0,FRASES_GIRO_CONFIG.intentos-1);tiempoMs=Math.max(0,tiempoMs)+(motivo==="intentos"?15000:20000);ultimoTic=performance.now();jugando=true;hud();},
+      ()=>{if(frase!==fr||!raiz)return;jugando=true;terminar(false,motivo);});
+  }
   function tic(){
     const ahora=performance.now();
     if(!jugando){ultimoTic=ahora;return;}
     if(document.hidden){if(!ocultoDesde)ocultoDesde=ahora;ultimoTic=ahora;return;}
     tiempoMs-=Math.max(0,ahora-ultimoTic);ultimoTic=ahora;
-    if(tiempoMs<=0){tiempoMs=0;if(eqFg&&!eqFg.host){hud();return;}terminar(false,"tiempo");return;}
+    if(tiempoMs<=0){tiempoMs=0;if(eqFg&&!eqFg.host){hud();return;}perderFg("tiempo");return;}
     if(!girando&&ahora>=proximoGiro)girar();
     hud();
   }

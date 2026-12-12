@@ -17,7 +17,7 @@ const SilabarioRioplatense=(()=>{
   let nivel=1,config=null,fase="inicio",tiempo=0,tiempoTotal=0,espera=0,ultimo=0,intervalo=null,duelo=false;
   /* En equipo (12/12/2026): las mismas respuestas para los dos, cada uno con su tablero. Lo que contesta
      uno queda marcado en el otro (y se saltea); el reloj lo lleva el anfitrión y los aciertos son de los dos. */
-  let eqSb=null;
+  let soUsadaSb=false;let eqSb=null;
   const compaSb=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||T("Tu compañero","Your teammate");
   function avisarSb(fin){if(!eqSb)return;if(fin)eqSb.fin=1;try{Duelo.enviarProgreso({t:"sb-eq",k:eqSb.k,est:estados,ms:eqSb.host?Math.round(tiempo):null,fin:eqSb.host&&eqSb.fin?1:0});}catch(e){}}
   function recibirSb(m){
@@ -234,7 +234,7 @@ const SilabarioRioplatense=(()=>{
     renderRespuesta(items[actual]);hud();
     reordenar(()=>{bloqueado=false;hud();});
   }
-  function iniciar(){if(window.Fichas&&!Fichas.usar("silabario-rioplatense",iniciar))return;if(eqSb)salirEqSb();duelo=false;config=configNivel(nivel);items=armarRonda();arrancarRonda();}
+  function iniciar(){if(window.Fichas&&!Fichas.usar("silabario-rioplatense",iniciar))return;soUsadaSb=false;if(eqSb)salirEqSb();duelo=false;config=configNivel(nivel);items=armarRonda();arrancarRonda();}
   function arrancarRonda(){
     estados=items.map(()=>"pendiente");fichas=construirFichas(config.fichas);
     actual=-1;tiempoTotal=Math.round(items.length*SILABARIO_CONFIG.segundosPorPalabra*config.margen)*1000;tiempo=tiempoTotal;
@@ -311,7 +311,15 @@ const SilabarioRioplatense=(()=>{
     const ahora=performance.now(),dt=Math.max(0,ahora-ultimo);ultimo=ahora;
     if(!raiz||document.hidden||fase==="inicio"||fase==="fin")return;
     if(fase==="jugando"||fase==="respuesta"){
-      tiempo=Math.max(0,tiempo-dt);if(tiempo===0){if(eqSb&&!eqSb.host)return;terminar();return;}
+      tiempo=Math.max(0,tiempo-dt);if(tiempo===0){if(eqSb&&!eqSb.host)return;
+        if(!eqSb&&!duelo&&!soUsadaSb&&window.SegundaOportunidad&&pendientes().length){
+          soUsadaSb=true;const prev=fase;fase="pausa-so";
+          SegundaOportunidad.ofrecer(T("Se terminó el tiempo. ¿Querés <b>30 segundos más</b> para completar el tablero?","Time's up. Want <b>30 more seconds</b> to finish the board?"),
+            ()=>{if(fase==="fin")return;tiempo=30000;ultimo=performance.now();if(fase==="pausa-so")fase=prev;},
+            ()=>{if(fase==="pausa-so")fase=prev;terminar();});
+          return;
+        }
+        terminar();return;}
     }
     if(fase==="jugando"&&!bloqueado){
       tiempoPregunta+=dt;if(tiempoPregunta>=SILABARIO_CONFIG.distraccionMs)distraer();

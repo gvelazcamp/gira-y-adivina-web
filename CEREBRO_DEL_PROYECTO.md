@@ -612,6 +612,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — 🛟 Segunda oportunidad en los mini-juegos
+- Pedido de Gonzalo (idea para vender cosas de los mini-juegos). `window.SegundaOportunidad.ofrecer(texto,alSeguir,alTerminar)` en `extensiones.js`: ventana «¡Segunda oportunidad!»; usa un salvavidas guardado (`meta.salvavidasMini`) o cobra 🪙 300 en el momento. Una vez por partida/nivel y nunca en equipo ni contra un amigo.
+- Qué da cada juego: Ahorcado = un error más (por palabra ahorcada, 1 por partida); 100 Rioplatenses = un intento más en el panel (1 por partida); Rosco +30 s; Silabario +30 s; Memoria +20 s; Sopa Fugaz +20 s; Frases en Giro +20 s (tiempo) o un intento más +15 s (intentos). Rueda de Letras no tiene (no se pierde) ni Palabra Secreta.
+- Tienda: sección «🛟 Segunda oportunidad · Mini-juegos» después de Escudos: 1 salvavidas 🪙 250 (`salvavidas_1`), 5 salvavidas 🪙 1000 (`salvavidas_5`).
+- Probado con Playwright (tiempo acelerado): Ahorcado, 100 Rioplatenses, Memoria, Frases, Silabario y Sopa Fugaz muestran la ventana, cobran/descuentan y no la vuelven a ofrecer. El Rosco no se pudo probar automático (presentación con voz); su código es igual al de Silabario.
+
 ### 12/12/2026 — Tienda: Ofertas diarias en 3 secciones
 - Idea de Gonzalo. Orden (pedido de Gonzalo): 1) «💳 Ofertas diarias» = monedas + Sin publicidad; 2) «⚡ Mini-juegos · Extensiones» (`#tituloPaseVip`) = Pase VIP mensual/anual; 3) «🎡 Juego principal · La Rueda» = vidas llenas / infinitas 30 min / 24 h. Títulos con `tn-real tn-sub-sep` (se ocultan en iPhone sin pago y en `html.gya-egg`); `#tituloPaseVip` se oculta junto con las tarjetas del pase para testers. Precios sin cambios.
 

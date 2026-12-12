@@ -35,7 +35,7 @@ const SopaFugaz=(()=>{
   let escaleras=new Set(),conDibujo=new Set(),todoDibujos=false,modo="clasica";
   let nivel=1,puntaje=0,tiempoMs=0,duracionMs=0,ultimaMarca=0,pistas=0,pistaTimer=null,pausado=false;
   let mudanzaMs=0,proximaMudanza=0,mudando=false,trasladoTimer=null;
-  let jugando=false,arrastre=null,camino=[],rastro=[],intervalo=null,token=0,ultimoTic=0,ocultoDesde=0,categoria="",duelo=false,equipo=null;
+  let jugando=false,arrastre=null,camino=[],rastro=[],intervalo=null,token=0,ultimoTic=0,ocultoDesde=0,categoria="",duelo=false,equipo=null,soUsadaSf=false;
   let audioMusica=null;
   function iniciarMusicaJuego(){
     try{
@@ -275,7 +275,7 @@ const SopaFugaz=(()=>{
   }
   function armar(c){objetivos=elegirPalabras(c,mascara);construir(c);objetivos=objetivos.filter(w=>ubicadas[w]);elegirDibujos(c);Vistas.marcar(VISTAS,objetivos);}
   function iniciarRonda(){
-    if(window.Fichas&&!Fichas.usar("sopa-fugaz",iniciarRonda))return;
+    if(window.Fichas&&!Fichas.usar("sopa-fugaz",iniciarRonda))return;soUsadaSf=false;
     duelo=false;if(equipo)clearInterval(equipo.sync);equipo=null;
     const c=prepararRonda();armar(c);arrancarRonda(c);
   }
@@ -347,7 +347,15 @@ const SopaFugaz=(()=>{
     if(!jugando||pausado){ultimoTic=ahora;return;}
     if(document.hidden){if(!ocultoDesde)ocultoDesde=ahora;ultimoTic=ahora;return;}
     tiempoMs-=Math.max(0,ahora-ultimoTic);ultimoTic=ahora;
-    if(tiempoMs<=0){tiempoMs=0;terminar(false);return;}
+    if(tiempoMs<=0){tiempoMs=0;
+      if(!equipo&&!duelo&&!soUsadaSf&&window.SegundaOportunidad){
+        soUsadaSf=true;pausado=true;arrastre=null;const desdeSo=performance.now();
+        SegundaOportunidad.ofrecer(gyaT("Se terminó el tiempo. ¿Querés <b>20 segundos más</b> para encontrar las palabras?","Time's up. Want <b>20 more seconds</b> to find the words?"),
+          ()=>{if(!jugando)return;tiempoMs=20000;ultimoTic=performance.now();try{proximaMudanza+=ultimoTic-desdeSo;}catch(e){}pausado=false;actualizarHUD();},
+          ()=>{pausado=false;terminar(false);});
+        return;
+      }
+      terminar(false);return;}
     actualizarHUD();
     if(modo==="giratoria"){actualizarMudanza(ahora);
       if(!mudando&&ahora>=proximaMudanza){if(arrastre!==null&&ahora<proximaMudanza+SOPA_CONFIG.giratoria.graciaArrastreMs)return;mudar();}}

@@ -23,7 +23,7 @@ const CienRioplatenses=(()=>{
   let duelo=false,preguntasDuelo=null;
   /* En equipo (12/12/2026): las mismas 3 preguntas y UN solo panel para los dos. Lo que encuentra uno
      aparece en el otro; los errores se suman entre los dos (3 por ronda) y los puntos son compartidos. */
-  let equipo=null;
+  let equipo=null,soUsadaCr=false;
   function estadoEq(cerrada){return{t:"cr-eq",r:ronda,enc:encontradas.map(b=>b?1:0),e:equipo?equipo.errYo:0,c:cerrada||fase==="rondaTerminada"?1:0};}
   function avisarEq(){if(equipo&&ronda>0)try{Duelo.enviarProgreso(estadoEq());}catch(e){}}
   function recibirEq(m){
@@ -135,7 +135,7 @@ const CienRioplatenses=(()=>{
     if(!raiz||!shell)return;
     if(document.activeElement===$("#crEntrada"))$("#crForm").scrollIntoView({block:"nearest"});
   }
-  function iniciar(){if(!duelo&&window.Fichas&&!Fichas.usar("cien-rioplatenses",iniciar))return;if(!duelo&&equipo){clearInterval(equipo.latido);equipo=null;}ronda=0;puntos=0;usadasPartida=[];resumen=[];fin=null;finalRes=null;{const z=$("#crEscenaFinal");if(z){z.hidden=true;z.innerHTML="";}}$("#crFinal").hidden=true;girar();}
+  function iniciar(){if(!duelo&&window.Fichas&&!Fichas.usar("cien-rioplatenses",iniciar))return;if(!duelo&&equipo){clearInterval(equipo.latido);equipo=null;}soUsadaCr=false;ronda=0;puntos=0;usadasPartida=[];resumen=[];fin=null;finalRes=null;{const z=$("#crEscenaFinal");if(z){z.hidden=true;z.innerHTML="";}}$("#crFinal").hidden=true;girar();}
   function elegirPreguntaParaDuelo(yaElegidas){
     const pool=CIEN_PREGUNTAS.filter(p=>!yaElegidas.includes(p.id));
     const categorias=CIEN_CATEGORIAS.filter(c=>pool.some(p=>p.categoria===c.id));
@@ -220,7 +220,14 @@ const CienRioplatenses=(()=>{
       if(equipo){equipo.errYo++;errores=Math.min(CIEN_CONFIG.maxErrores,equipo.errYo+equipo.errOtro);}else errores++;mostrarMensaje(tCien("✕ Esa respuesta no está en este panel.","✕ That answer is not on this board."),"error");
       sonidoErrorExt();if(typeof vibrar==="function")vibrar([40,30,40]);
     }
-    hud();avisarEq();if(encontradas.every(Boolean)||errores>=CIEN_CONFIG.maxErrores)cerrarRonda();else enfocar();
+    hud();avisarEq();
+    if(!encontradas.every(Boolean)&&errores>=CIEN_CONFIG.maxErrores&&!equipo&&!duelo&&!soUsadaCr&&window.SegundaOportunidad){
+      soUsadaCr=true;const pq=pregunta;
+      SegundaOportunidad.ofrecer(tCien("Llegaste a 3 errores. ¿Querés <b>un intento más</b> en este panel?","You reached 3 misses. Want <b>one more try</b> on this board?"),
+        ()=>{if(pregunta!==pq)return;errores--;hud();enfocar();},()=>{if(pregunta===pq)cerrarRonda();});
+      return;
+    }
+    if(encontradas.every(Boolean)||errores>=CIEN_CONFIG.maxErrores)cerrarRonda();else enfocar();
   }
   function cerrarRonda(){
     if(fase!=="responder")return;fase="rondaTerminada";$("#crEntrada").blur();$("#crForm").hidden=true;$("#crRendirse").hidden=true;
