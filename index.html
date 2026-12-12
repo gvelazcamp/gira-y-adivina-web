@@ -83,15 +83,12 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-promo-consola">
-<meta name="gya-web-change" content="Social (Gonzalo): vuelve la medición de la publicidad «Ya tenés una consola» desde hoy; la del Rosco queda guardada detrás de un botón.">
+<meta name="gya-web-release" content="2026-12-12-splash-sin-barra">
+<meta name="gya-web-change" content="Pantalla de carga: solo la imagen, sin barra propia (la línea de Chrome hace de carga).">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
-<script>/* 12/12/2026 PRUEBA solo para Gonzalo: splash sin barra propia (solo la imagen; la línea de Chrome hace de carga).
-   Se prende abriendo ?splash_arriba=1 una vez (queda guardado; Chrome y la app comparten el guardado) y se apaga con ?splash_arriba=0. */
-try{const v=new URLSearchParams(location.search).get("splash_arriba");if(v==="1")localStorage.setItem("gya_splash_arriba","1");if(v==="0")localStorage.removeItem("gya_splash_arriba");
-if(localStorage.getItem("gya_splash_arriba")==="1")document.documentElement.classList.add("splash-arriba");}catch(e){}</script>
-<style>/* 12/12/2026 prueba v3 (Gonzalo): sin barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */html.splash-arriba #splashBarra{display:none!important}</style>
+
+<style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
 (function(){
   const K="promo_ig_20261202_v1",G="promo_ig_20261202";
@@ -7605,10 +7602,6 @@ document.querySelectorAll("#idiomasChip [data-idioma]").forEach(b=>{b.onclick=()
 document.addEventListener("gya-idioma",pintarIdioma);pintarIdioma();
 $("bIdioma").onclick=()=>{if(typeof gyaCambiarIdioma==="function")gyaCambiarIdioma(window.GYA_IDIOMA==="en"?"es":"en");};
 /* Panel privado: la función de Supabase vuelve a validar la identidad del dueño. */
-/* 12/12/2026: la prueba de la barra de carga arriba se prende sola para Gonzalo (una vez; ?splash_arriba=0 la apaga y no vuelve). */
-(async()=>{for(let i=0;i<10;i++){try{await window.GyaCuenta?.verificarAuth?.();}catch(e){}
-  if(esGonzalo()){try{if(!localStorage.getItem("gya_splash_arriba_auto")){localStorage.setItem("gya_splash_arriba","1");localStorage.setItem("gya_splash_arriba_auto","1");}}catch(e){}return;}
-  await new Promise(r=>setTimeout(r,3000));}})();
 async function actualizarAccesoEstadisticas(){
   const b=$("bEstadisticasAdmin");if(!b)return;
   b.style.display=esGonzalo()?"":"none";
