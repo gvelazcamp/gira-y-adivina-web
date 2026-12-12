@@ -148,7 +148,7 @@ ciudades_playas|ciudades|Un balneario uruguayo para veranear|Punta del Este:30:p
 ciudades_frontera|ciudades|Una ciudad uruguaya de frontera|Rivera:30:;Chuy:24:;Salto:18:;Artigas:12:;Paysandú:9:paysandu;Fray Bentos:7:
 ciudades_turismo|ciudades|Algo que visita un turista en Colonia|Faro:30:el faro;Calle de los Suspiros:24:suspiros;Murallas:18:muralla,portón,porton;Puerto:12:;Plaza:9:plaza mayor;Museos:7:museo
 playa_vender|playa|Algo que venden en la playa|Helados:30:helado;Churros:24:churro;Choclos:18:choclo;Bebidas:12:refresco,agua;Alfajores:9:alfajor;Bizcochos:7:
-playa_animales|playa|Un animal que ves en la playa|Gaviota:30:gaviotas;Perro:24:perros;Cangrejo:18:cangrejos;Medusa:12:aguaviva,aguavivas;Lobo marino:9:lobos,lobo,lobos marinos,foca,focas,leon marino,leones marinos;Caracol:7:caracoles
+playa_animales|playa|Un animal que ves en la playa|Gaviota:30:gaviotas;Perro:24:perros;Cangrejo:18:cangrejos;Pez:12:peces,pescado,pescados,pececito,pececitos,mojarra,mojarras;Lobo marino:9:lobos,lobo,lobos marinos,foca,focas,leon marino,leones marinos;Caracol:7:caracoles
 musica_fogon|musica|Algo que no falta en un fogón con guitarra|Guitarra:30:;Canciones:24:cantar;Fuego:18:leña;Mate:12:;Amigos:9:;Bombo:7:
 musica_recital|musica|Algo que llevás a un recital|Entrada:30:ticket;Celular:24:;Plata:18:dinero;Agua:12:;Campera:9:abrigo;Bandera:7:
 viajes_problemas|viajes|Algo que sale mal en un viaje|Perder la valija:30:valija;Retraso:24:demora;Llueve:18:lluvia;Se pincha la rueda:12:rueda;Olvidarse algo:9:olvido;Mareo:7:
