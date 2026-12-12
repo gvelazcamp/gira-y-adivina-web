@@ -130,12 +130,12 @@ Ofertas diarias|Ежедневные предложения
 Paquete chico|Маленький набор
 # + # de regalo|# + # в подарок
 Vidas llenas al instante|Мгновенное восстановление жизней
-Para cuando no tenés monedas|Когда не хватает монет
+Recargá las vidas de la Rueda|Когда не хватает монет
 Vidas infinitas # min|Безлимитные жизни на # мин
 Vidas infinitas #hs|Безлимитные жизни на # ч
 Vidas infinitas # h|Безлимитные жизни на # ч
-Jugá sin límite un rato|Играй без ограничений
-Jugá sin límite por un día|Играй без ограничений весь день
+Jugá la Rueda sin límite un rato|Играй без ограничений
+Jugá la Rueda sin límite por un día|Играй без ограничений весь день
 Jugá todo el día sin límite|Играй весь день без ограничений
 Sin publicidad|Без рекламы
 Sacá los anuncios para siempre|Отключи рекламу навсегда
@@ -185,12 +185,12 @@ COMPRAR 🪙 #|КУПИТЬ 🪙 #
 COMPRAR|КУПИТЬ
 Pase VIP · mensual|VIP-пропуск · месяц
 Pase VIP · anual|VIP-пропуск · год
-Todos los mini-juegos sin perder vidas ⚡ + sin publicidad|Все мини-игры без траты энергии ⚡ + без рекламы
-Todos los mini-juegos sin perder vidas ⚡ + sin publicidad · ahorrás más del 50%|Все мини-игры без траты энергии ⚡ + без рекламы · экономия больше 50%
+Todos los mini-juegos con energía ⚡ infinita + sin publicidad|Все мини-игры без траты энергии ⚡ + без рекламы
+Todos los mini-juegos con energía ⚡ infinita + sin publicidad · ahorrás más del 50%|Все мини-игры без траты энергии ⚡ + без рекламы · экономия больше 50%
 Pase VIP|VIP-пропуск
 Pase VIP · 31 días|VIP-пропуск · 31 день
 Pase VIP · 366 días|VIP-пропуск · 366 дней
-Todos los mini-juegos sin perder vidas ⚡ + sin publicidad · pago único PayPal|Все мини-игры без траты энергии ⚡ + без рекламы · разовый платёж PayPal
+Todos los mini-juegos con energía ⚡ infinita + sin publicidad · pago único PayPal|Все мини-игры без траты энергии ⚡ + без рекламы · разовый платёж PayPal
 El Pase VIP se compra desde la app de Google Play|VIP-пропуск покупается в приложении Google Play
 Pase VIP (mini-juegos sin vidas + sin publicidad) · 31 días, pago único, NO se renueva|VIP-пропуск (мини-игры без энергии + без рекламы) · 31 день, разовый платёж, НЕ продлевается
 Pase VIP (mini-juegos sin vidas + sin publicidad) · 366 días, pago único, NO se renueva|VIP-пропуск (мини-игры без энергии + без рекламы) · 366 дней, разовый платёж, НЕ продлевается
