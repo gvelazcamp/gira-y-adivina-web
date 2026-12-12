@@ -612,6 +612,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Ruleta de premios: ⚡ en inglés y ruso
+- Qué: en EN/RU las porciones «❤️ 1» dicen «⚡ 1» y el premio da +1 ficha ⚡ en cada juego (Fichas.regalar, tope 3). En español sigue la vida ❤️.
+- Por qué: pedido de Gonzalo (en EN/RU se usan los rayitos).
+- Archivos: index.html, extensiones.js (v=rw1206), sw.js (v1206).
+
 ### 11/12/2026 — Buscador de usuarios
 - Qué: campo «🔍 Buscar usuario…» arriba de la lista de usuarios (#usrBuscar); filtra por nombre sin tildes, mantiene el filtro al recargar la lista.
 - Por qué: pedido de Gonzalo.

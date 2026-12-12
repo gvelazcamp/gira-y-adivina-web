@@ -304,7 +304,9 @@ const Fichas=(()=>{
   function enJuego(id){vistaActual=id||"";clearInterval(timerChip);pintarChip();if(cobra(vistaActual)&&!creador())timerChip=setInterval(pintarChip,1000);}
   /* Texto para la tarjeta del juego en la lista de Extensiones. */
   function etiqueta(id){if(!cobra(id))return"";if(creador())return"⚡⚡⚡";const d=de(id),ms=falta(id);return (d.n>0?"⚡".repeat(d.n)+(d.n<MAX?' · +1 '+tx('en','in','через')+' '+reloj(ms):""):tx("⚡ 0 · vuelve en ","⚡ 0 · back in ","⚡ 0 · через ")+reloj(ms))+(window.GyaLigaRewards?.available()>0?" · +"+window.GyaLigaRewards.available()+" ⚡ Liga":"");}
-  return{usar,enJuego,etiqueta,cobra,de,libre:()=>!activo()};
+  /* 12/12/2026 (Gonzalo): premio ⚡ de la Ruleta en inglés/ruso: +n fichas en cada juego (sin pasar de 3). */
+  function regalar(n=1){JUEGOS.forEach(id=>{const d=de(id);d.n=Math.min(MAX,d.n+n);if(d.n>=MAX)d.prox=0;});guardar();try{pintarChip();}catch(e){}}
+  return{usar,enJuego,etiqueta,cobra,de,regalar,libre:()=>!activo()};
 })();
 window.Fichas=Fichas;
 const Extensiones=(()=>{
