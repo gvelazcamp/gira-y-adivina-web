@@ -276,7 +276,7 @@ window.PalabrasCruzadas=(()=>{
       b.setAttribute("aria-label",`Fila ${f+1}, columna ${c+1}: ${datos.letras[k]||"vacía"}${cursor===k?(bloqueada(k)?", seleccionada":", escribís aquí"):""}${datos.ayudas.includes(k)?", ayuda fija, no editable":errores.has(k)?", letra incorrecta":verdes.has(k)?", letra correcta, no editable":""}`);b.onclick=()=>tocar(k);g.appendChild(b);
     }
     if(foco)g.querySelector('[data-casilla="'+cursor+'"]').focus({preventScroll:true});
-    raiz.querySelector("#pcNivel").textContent="Nivel "+(crucigrama.nivel||banco().indexOf(crucigrama)+1)+" · "+(crucigrama.dificultad||"Inicial");
+    raiz.querySelector("#pcNivel").textContent=(window.gyaT?gyaT("Nivel ","Level "):"Nivel ")+(crucigrama.nivel||banco().indexOf(crucigrama)+1)+" · "+(crucigrama.dificultad||"Inicial");
     raiz.querySelector("#pcProgreso").textContent="Resueltas: "+ganadas.length+" / "+palabras.length;
     raiz.querySelector("#pcDireccion").textContent="Pista "+seleccionada.numero+" · "+(seleccionada.direccion==="H"?"Horizontal →":"Vertical ↓");
     raiz.querySelector("#pcPista").textContent=seleccionada.pista;

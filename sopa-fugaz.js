@@ -531,6 +531,10 @@ const SopaFugaz=(()=>{
       filas:objetivos.map(w=>({emoji:halladas.has(w)?"✅":"❌",texto:w,estado:halladas.has(w)?"ok":"mal"})),
       texto:"🔎 Sopa Fugaz · nivel "+nivel+" · "+halladas.size+"/"+objetivos.length+" palabras · "+puntaje+" puntos."});
   }
+  const AYUDA_EN={
+    clasica:"Find all the words before the clock runs out. Drag your finger: they can be horizontal, vertical, diagonal, backwards and, from level 4, in zigzag steps (follow the path). Some are shown as a picture: guess which word it is and find it. Every few levels the board changes shape. Words never repeat.",
+    giratoria:"Find the words before the clock runs out, but watch out: every few seconds the grid spins and the letters move. If you're marking a word, the move waits for you a moment."
+  };
   const AYUDA={
     clasica:"Encontrá todas las palabras antes de que se acabe el reloj. Arrastrá el dedo: pueden estar horizontales, verticales, en diagonal, al revés y, desde el nivel 4, en escalerita (seguí el camino). Algunas se muestran con un dibujo: adiviná cuál es y buscala. Cada pocos niveles el tablero cambia de forma. Las palabras no se repiten nunca.",
     giratoria:"Encontrá las palabras antes de que se acabe el reloj, pero ojo: cada pocos segundos la sopa gira y las letras se mudan de lugar. Si estás marcando una palabra, la mudanza te espera un ratito."
@@ -564,7 +568,7 @@ const SopaFugaz=(()=>{
     raiz.querySelector("#sfPausa").onclick=pausar;
     raiz.querySelector("#sfAyuda").onclick=()=>{
       if(jugando){mostrarToast("🔎",modo==="giratoria"?"Marcá en línea recta. Cada pocos segundos las letras se mudan.":"Marcá en línea recta (también diagonal y al revés). Las escaleritas se marcan siguiendo el camino.");return;}
-      mostrarPanel("¿Cómo se juega?",AYUDA[modo],"Elegir modo",elegirModo,false,null,"mascota");
+      mostrarPanel("¿Cómo se juega?",gyaT(AYUDA[modo],AYUDA_EN[modo]),"Elegir modo",elegirModo,false,null,"mascota");
     };
     intervalo=setInterval(tic,SOPA_CONFIG.ticMs);
     document.addEventListener("visibilitychange",alVolver);

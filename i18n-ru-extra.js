@@ -143,4 +143,105 @@ Colaborativo|Вместе`,[
  [/^\.? ?Esperando que el anfitrión empiece…$/,"Ждём, пока хозяин комнаты начнёт…"],
  [/^Sala de$/,"Комната"]
 ]);
+window.gyaRuAgregar(`Level #|Уровень #
+points ×#|очки ×#
+Round # of #|Круг # из #
+Tap the microphone and sing a bit of a song with the word. You have|Нажми на микрофон и спой кусочек песни с этим словом. У тебя есть
+; if you finish early, tap|; если закончишь раньше, нажми
+Topic:|Тема:
+Complete the crossword|Разгадай кроссворд
+Warming up|Разминка
+Doing well|Неплохо
+Spicy|Жарко
+Ace|Ас
+Master|Мастер
+Find all the words before the clock runs out. Drag your finger: they can be horizontal, vertical, diagonal, backwards and, from level 4, in zigzag steps (follow the path). Some are shown as a picture: guess which word it is and find it. Every few levels the board changes shape. Words never repeat.|Найди все слова, пока не кончилось время. Веди пальцем: они могут быть по горизонтали, вертикали, диагонали, задом наперёд, а с 4-го уровня — лесенкой (следуй по пути). Некоторые показаны картинкой: угадай слово и найди его. Каждые несколько уровней поле меняет форму. Слова никогда не повторяются.
+Find the words before the clock runs out, but watch out: every few seconds the grid spins and the letters move. If you're marking a word, the move waits for you a moment.|Найди слова, пока не кончилось время, но осторожно: каждые несколько секунд поле поворачивается и буквы переезжают. Если ты отмечаешь слово, переезд немного подождёт.
+Voice referee:|Судья по голосу:
+If the word is right, it beeps and passes by itself|Если слово верное, раздаётся сигнал и ход переходит сам
+Player #:|Игрок #:
+collaborative|совместно
+puntos ×#|очки ×#
+Vuelta # de #|Круг # из #
+Tocá el micrófono y cantá un pedacito de una canción con la palabra. Tenés|Нажми на микрофон и спой кусочек песни с этим словом. У тебя есть
+; si terminás antes, tocá|; если закончишь раньше, нажми
+Terminé|Готово
+Racha de # día seguido — +#|Серия # день подряд — +#
+Racha de # días seguidos — +#|Серия # дней подряд — +#
+Árbitro por voz:|Судья по голосу:
+Si la palabra está bien, suena y pasa sola|Если слово верное, раздаётся сигнал и ход переходит сам
+Jugador #:|Игрок #:
+colaborativo|совместно
+Tema:|Тема:
+Completá el crucigrama|Разгадай кроссворд
+Arrancando|Разминка
+Va bien|Неплохо
+Picante|Жарко
+Crack|Ас
+Maestro|Мастер
+RESPUESTA OCULTA|СКРЫТЫЙ ОТВЕТ
+El tema de esta ronda es…|Тема этого раунда…
+Tu respuesta para el panel|Твой ответ для табло
+Tu respuesta…|Твой ответ…
+Me rindo · mostrar respuestas|Сдаюсь · показать ответы
+🔥 RONDA FINAL|🔥 ФИНАЛЬНЫЙ РАУНД
+Meta entre los dos:|Цель на двоих:
+Pregunta|Вопрос
+Vos|Ты
+puntos de la partida|очки за игру
+Paso 1 de 3|Шаг 1 из 3
+Paso 2 de 3|Шаг 2 из 3
+Paso 3 de 3|Шаг 3 из 3
+Leé la pista:|Прочитай подсказку:
+«Lugar donde vivís»|«Место, где ты живёшь»
+(4 letras). Tocá sus casillas violetas y escribí CASA. El borde violeta muestra dónde va la próxima letra.|(4 буквы). Нажми на её фиолетовые клетки и впиши слово. Фиолетовая рамка показывает, куда пойдёт следующая буква.
+Falta la última A de CASA. La S se comparte con SOL.|Не хватает последней буквы. Пересекающиеся слова делят одну букву.
+CASA horizontal comparte la S con SOL vertical. Falta la A en la casilla con borde violeta.|Горизонтальное слово делит букву с вертикальным. В клетке с фиолетовой рамкой не хватает буквы.
+Anterior|Назад
+Blanco:|Белый:
+Violeta:|Фиолетовый:
+Borde violeta:|Фиолетовая рамка:
+Verde ✓:|Зелёный ✓:
+Rojo ×:|Красный ×:
+Dorado:|Золотой:
+Revelar letra|Открыть букву
+revisa las letras escritas.|проверяет вписанные буквы.
+escribe una por vos. Hay tres ayudas por crucigrama.|впишет одну за тебя. На кроссворд три подсказки.
+permite elegir otra palabra. En un cruce, usá|позволяет выбрать другое слово. На пересечении используй
+En las grillas grandes, la vista sigue tu casilla.|На больших сетках вид следует за твоей клеткой.
+muestra el tablero completo.|показывает всё поле.
+De a una, con tiempo para acomodarlas|По одной, со временем, чтобы разложить
+Nivel #|Уровень #
+HIDDEN ANSWER|СКРЫТЫЙ ОТВЕТ
+This round's topic is…|Тема этого раунда…
+Your answer for the board|Твой ответ для табло
+Your answer…|Твой ответ…
+I give up · show answers|Сдаюсь · показать ответы
+🔥 FINAL ROUND|🔥 ФИНАЛЬНЫЙ РАУНД
+Goal for both:|Цель на двоих:
+Question|Вопрос
+You|Ты
+game points|очки за игру
+Step 1 of 3|Шаг 1 из 3
+Step 2 of 3|Шаг 2 из 3
+Step 3 of 3|Шаг 3 из 3
+Read the clue:|Прочитай подсказку:
+«Place where you live»|«Место, где ты живёшь»
+(4 letters). Tap its purple squares and type the word. The purple border shows where the next letter goes.|(4 буквы). Нажми на её фиолетовые клетки и впиши слово. Фиолетовая рамка показывает, куда пойдёт следующая буква.
+The last letter is missing. Crossing words share a letter.|Не хватает последней буквы. Пересекающиеся слова делят одну букву.
+A horizontal word shares a letter with a vertical word. The square with the purple border is missing a letter.|Горизонтальное слово делит букву с вертикальным. В клетке с фиолетовой рамкой не хватает буквы.
+Previous|Назад
+White:|Белый:
+Purple:|Фиолетовый:
+Purple border:|Фиолетовая рамка:
+Green ✓:|Зелёный ✓:
+Red ×:|Красный ×:
+Gold:|Золотой:
+Reveal letter|Открыть букву
+checks the letters you typed.|проверяет вписанные буквы.
+types one for you. There are three hints per crossword.|впишет одну за тебя. На кроссворд три подсказки.
+lets you choose another word. At a crossing, use|позволяет выбрать другое слово. На пересечении используй
+On big grids, the view follows your square.|На больших сетках вид следует за твоей клеткой.
+shows the whole board.|показывает всё поле.
+One at a time, with time to place them|По одной, со временем, чтобы разложить`);
 })();

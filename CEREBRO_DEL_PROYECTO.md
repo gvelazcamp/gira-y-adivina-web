@@ -612,6 +612,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Barrido de traducciones EN/RU en los juegos
+- Qué: recorrido automático (Playwright) de todos los juegos en inglés y ruso buscando texto en español. Traducido: 100 Rioplatenses (RESPUESTA OCULTA, Me rindo, ronda final, «puntos ×»), guía de Crucigramas, ayuda de Sopa Fugaz, Rueda de Letras (Tema, rangos), Canta la Canción, Bomba, Gira y Encaja, racha, «Jugador #». Diccionarios: i18n.js (EN), i18n-ru-extra.js e i18n-ru-games.js (RU, claves en español e inglés).
+- Ojo: NO cambiar gyaT en i18n-ru-juegos.js para que devuelva inglés en todos los juegos: rompe el ruso de los juegos que se traducen desde el español (se probó y se revirtió).
+- Script del barrido: scratchpad crawl.cjs (abre cada juego, toca los botones de empezar y junta textos visibles).
+- Archivos: cien-rioplatenses.js, palabras-cruzadas.js, sopa-fugaz.js, rueda-de-letras.js, i18n.js, i18n-ru-extra.js, i18n-ru-games.js (v=tr1210), sw.js (v1210).
+
 ### 12/12/2026 — Ruleta del Ahorcado y presentación centradas
 - Qué: las categorías de la ruleta del Ahorcado giran pegadas a su gajo (se sacó su animación aparte, que las corría/amontonaba); los juegos de la presentación del registro quedan centrados (sin Truco eran 5 y quedaban a la izquierda).
 - Archivos: extensiones.css (v=ah1209), index.html, sw.js (v1209).

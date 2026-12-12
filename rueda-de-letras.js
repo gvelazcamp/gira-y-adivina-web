@@ -112,7 +112,7 @@ const RuedaDeLetras=(()=>{
   function pintarRango(){const el=raiz&&raiz.querySelector("#rlRango");if(!el||!ronda)return;
     const max=ronda.palabras.reduce((s,w)=>s+w.length*RUEDA_CONFIG.puntosPorLetra,0)+(ronda.palabras.includes(ronda.base)?RUEDA_CONFIG.bonoBase:0);
     const f=max?puntosRonda/max:0,completa=hechas.size===ronda.palabras.length,k=completa?4:Math.min(3,Math.floor(f*4));
-    el.innerHTML='<b>'+ico("r"+(k+1))+RANGOS[k]+'</b><span>'+RANGOS.map((r,i)=>'<i class="'+(i<=k?"ok":"")+'"></i>').join("")+'</span><small>'+puntosRonda+' pts</small>';}
+    el.innerHTML='<b>'+ico("r"+(k+1))+gyaT(RANGOS[k],["Warming up","Doing well","Spicy","Ace","Master"][k])+'</b><span>'+RANGOS.map((r,i)=>'<i class="'+(i<=k?"ok":"")+'"></i>').join("")+'</span><small>'+puntosRonda+' pts</small>';}
   function pistas(){grilla();return;const p=raiz.querySelector("#rlPistas");p.replaceChildren();ronda.palabras.forEach(w=>{const d=document.createElement("div");d.className="rl-pista"+(hechas.has(w)?" hecho":"");d.textContent=hechas.has(w)?w:"• ".repeat(w.length).trim();d.setAttribute("aria-label",hechas.has(w)?w:`Palabra de ${w.length} letras`);p.appendChild(d);});}
   function mostrarCajon(ultima=""){
     raiz.querySelector("#rlColeccionCount").textContent=datos.coleccion.length;
@@ -165,7 +165,7 @@ const RuedaDeLetras=(()=>{
   function arrancarRonda(){
     clearInterval(intervalo);clearTimeout(giroTimer);
     if(ronda.centro){const resto=[...ronda.base];resto.splice(resto.indexOf(ronda.centro),1);letras=[...mezclar(resto),ronda.centro];}else letras=mezclar([...ronda.base]);
-    puntosRonda=0;{const t=raiz.querySelector("#rlTema");if(t)t.textContent=(ronda.tema?"Tema: "+ronda.tema:"Completá el crucigrama")+(ronda.centro?" · Todas llevan la "+ronda.centro+" del medio":"");}
+    puntosRonda=0;{const t=raiz.querySelector("#rlTema");if(t)t.textContent=(ronda.tema?gyaT("Tema: ","Topic: ")+ronda.tema:gyaT("Completá el crucigrama","Complete the crossword"))+(ronda.centro?gyaT(" · Todas llevan la "+ronda.centro+" del medio"," · All use the middle "+ronda.centro):"");}
     hechas=new Set();reveladas=new Set();extrasEncontradas=new Set();encontradasRonda=[];camino=[];arrastrando=false;girando=false;errores=0;duracionMs=tiempoRonda(ronda.palabras,nivel);tiempoMs=duracionMs;jugando=true;inicio=ultimo=performance.now();raiz.querySelector("#rlPanel").hidden=true;raiz.querySelector("#rlRueda").classList.remove("spin","error");raiz.querySelector("#rlCajon").open=false;mensaje("Deslizá por la rueda");pistas();mostrarCajon();rueda();hud();raiz.querySelectorAll(".rl-reloj").forEach(x=>x.hidden=!duelo);raiz.querySelector(".rl-hud").classList.toggle("sin-reloj",!duelo);if(duelo)intervalo=setInterval(tic,RUEDA_CONFIG.ticMs);if(typeof objSumar==="function")objSumar("ruedaRonda",1);
     if(duelo){
       Duelo.mostrarBadge();Duelo.actualizarBadge("0/"+ronda.palabras.length);
