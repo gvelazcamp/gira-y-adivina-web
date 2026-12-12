@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Objetivos: 3 juegos del día y Unite a la Liga
+- Qué: los "Jugá a …" ahora son solo 3 por día (elegidos por día con objHash, iguales para todos) y dan 🪙 30 cada uno. Nuevo objetivo de una sola vez "Unite a la Liga competitiva" (🪙 100): liga-competitiva.js llama window.gyaObjLigaUnido() cuando la liga da acceso; se guarda en gya_objetivos_ranking (ligaUnido/ligaReclamada).
+- PENDIENTE: "Unite a la sociedad de monedas": Gonzalo tiene que decir qué es/dónde está (no se encontró en el código).
+
 ### 12/12/2026 — Objetivos "Jugá a …" para todas las extensiones
 - Qué: objExtGoals() en index.html agrega un objetivo diario "Jugá a <juego>" (id jugar_<extId>, meta 1, sin premio como los otros de extensiones) por cada extensión visible para ese usuario/idioma que no tenga objetivo propio. Se marca al abrir el juego (extensiones.js abrirJuego → objSumar). Truco no aparece en inglés/ruso; los soloGonzalo solo para Gonzalo.
 

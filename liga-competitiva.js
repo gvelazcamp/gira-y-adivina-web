@@ -219,7 +219,7 @@ async function auth(force=false){
  if(uid!==sessionUser){sessionUser=uid;accessError="";restore()}
  if(!uid){authRetrying=false;accessError="Entrá con Google para competir y guardar tu ranking. Tu partida actual se conserva.";restore();return}
  let a=await api("access");if(a?.allowed!==true&&panel?.open){let alias="";try{alias=localStorage.getItem("gya_nombre")||""}catch(_){}a=await registerPlayer(sb,alias)}if(a?.allowed!==true){accessError="Entrá a la liga para activar tu perfil competitivo.";restore();return}
- const wasPermitted=permitted;permitted=true;authRetrying=false;accessError="";syncMenu();if(panel?.open)render();if(!wasPermitted||panel?.open)await refresh(true);window.GyaLigaRewards.refresh(!wasPermitted);if(panel?.open)window.GyaLigaRewards.getDirectory().then(()=>{if(panel?.open)render()})
+ const wasPermitted=permitted;permitted=true;try{window.gyaObjLigaUnido?.()}catch(_){}authRetrying=false;accessError="";syncMenu();if(panel?.open)render();if(!wasPermitted||panel?.open)await refresh(true);window.GyaLigaRewards.refresh(!wasPermitted);if(panel?.open)window.GyaLigaRewards.getDirectory().then(()=>{if(panel?.open)render()})
  }catch(e){
   // A failed request is not a sign-out; retain last confirmed account and match.
   if(networkError(e)){
