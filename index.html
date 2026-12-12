@@ -2,6 +2,7 @@
 <html lang="es" translate="no">
 <head>
 <meta name="google" content="notranslate">
+<style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>
 /* Arranque por etapas: menú/registro primero; catálogo completo y juego elegido prioritario. */
 (function(){
@@ -83,10 +84,9 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-splash-suave">
-<meta name="gya-web-change" content="Pantalla de carga más suave: sin zoom ni destello al pasar al menú.">
+<meta name="gya-web-release" content="2026-12-12-sin-boton-publi">
+<meta name="gya-web-change" content="Usuarios: se sacó el botón de la publicidad anterior. Carga: el fondo violeta se pinta antes.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
-<style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -6565,10 +6565,6 @@ async function usrCargarLista(){
         const pas=k=>new Set(de(k).map(f=>String(f.apodo).slice(k.length,k.length+36))).size;
         e.innerHTML="📣 <b>Publicidad «¿Tenés una tele? ¡Ya tenés una consola!»</b> (desde 12/12): "+vis.length+" llegaron · "+pas("pv_")+" vieron el cartel · "+pro.length+" probaron un juego"+(pro.length?" ("+Object.entries(cuenta).map(([k,n])=>rkEsc(NOM[k]||k)+" "+n).join(", ")+")":"")+" · "+pas("fv_")+" volvieron del juego · "+pas("rv_")+" se les pidió perfil · <b>"+reg.length+" se registraron</b>"+(vis.length?" · "+(100*reg.length/vis.length).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes únicos por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(n=>rkEsc(String(n))).join(", "):"");
       }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad de la consola.";}
-      {const bt=document.createElement("button");bt.type="button";bt.textContent="📁 Ver publicidad anterior (Rosco · Doña Rosa)";bt.style.cssText="display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;font-size:.85rem";
-        const caja=document.createElement("p");caja.className="sub usr-embudo";caja.hidden=true;
-        bt.onclick=()=>{caja.hidden=!caja.hidden;if(!caja.hidden&&!caja.dataset.ok){caja.dataset.ok="1";verPromoRoscoGuardada(caja);}};
-        e.append(bt,caja);}
 
     }
   }

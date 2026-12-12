@@ -623,7 +623,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 12/12/2026 — Publicidad: vuelve «Ya tenés una consola», el Rosco queda guardado
 - Gonzalo cambió el anuncio de Instagram: volvió a activar el de la tele/consola. Se reactivó `GyaPromoConsola` (index.html) con grupo nuevo «promo_consola_20261212» y clave local nueva, contando desde el 12/12 00:00 (la primera tanda 05–09/12 sigue en «promo_consola_20261205»). Mismo embudo: llegaron · vieron el cartel · probaron (por juego) · volvieron · se les pidió perfil · se registraron + nombres.
-- En 👥 Usuarios (solo Gonzalo) el cuadro muestra la consola; las estadísticas del Rosco de Doña Rosa (grupo `embudo_rosa_rosco`, 09/12–12/12) quedan detrás del botón «📁 Ver publicidad anterior» (`verPromoRoscoGuardada`).
+- En 👥 Usuarios (solo Gonzalo) el cuadro muestra la consola; las estadísticas del Rosco de Doña Rosa (grupo `embudo_rosa_rosco`, 09/12–12/12) quedan guardadas en la base; Gonzalo pidió sacar el botón «Ver publicidad anterior» (la función `verPromoRoscoGuardada` quedó en index.html sin botón).
 
 ### 12/12/2026 — 🛟 Segunda oportunidad en los mini-juegos
 - Pedido de Gonzalo (idea para vender cosas de los mini-juegos). `window.SegundaOportunidad.ofrecer(texto,alSeguir,alTerminar)` en `extensiones.js`: ventana «¡Segunda oportunidad!»; usa un salvavidas guardado (`meta.salvavidasMini`) o cobra 🪙 300 en el momento. Una vez por partida/nivel y nunca en equipo ni contra un amigo.
