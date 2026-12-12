@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-juegos-del-dia-fila">
-<meta name="gya-web-change" content="Prueba (solo Gonzalo): Juegos del día en una fila como las rondas">
+<meta name="gya-web-release" content="2026-12-12-juegos-del-dia-todos">
+<meta name="gya-web-change" content="Juegos del día en el inicio para todos (es/en/ru)">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3849,8 +3849,7 @@ function objActualizarBadge(){
   b.textContent=pendientes>0?pendientes:"";
 }
 function pintarJuegosDia(){const c=$("juegosDia");if(!c)return;
-  let ok=false;try{ok=esGonzalo();}catch(e){} /* prueba solo Gonzalo (en los 3 idiomas); para todos: sacar esta condición */
-  const g=ok?objExtGoals():[];if(!g.length){c.hidden=true;return;}
+  const g=objExtGoals(); /* 12/12/2026: para todos, en los 3 idiomas */if(!g.length){c.hidden=true;return;}
   const o=objObtenerHoy(),medianoche=new Date();medianoche.setHours(24,0,0,0);const h=Math.max(0,Math.floor((medianoche-Date.now())/3600000));
   c.innerHTML='<div class="jd-tit"><span>'+hubT("🎯 Juegos del día","🎯 Games of the day","🎯 Игры дня")+'</span><small>'+hubT("cambian en "+h+"h","new in "+h+"h","новые через "+h+" ч")+'</small></div><div class="jd-fila"></div>';
   g.forEach(d=>{const ext=(window.EXTENSIONES||[]).find(x=>"jugar_"+x.id===d.id),hecho=o.reclamados.includes(d.id),listo=(o[d.id]||0)>=1;
