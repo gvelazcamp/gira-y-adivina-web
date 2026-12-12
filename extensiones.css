@@ -1624,3 +1624,16 @@ body:not(.pf-activo) #extShell:has(.pf-bienv,.tf-bienv:not([hidden]),.cr-bienv:n
 body:not(.pf-activo) #extShell:has(.pf-bienv,.tf-bienv:not([hidden]),.cr-bienv:not([hidden]),.ps-mic-aviso:not([hidden]),.sf-panel-capa:not([hidden]),.fg-panel-capa:not([hidden]),.mg-panel-capa:not([hidden]),.rr-panel-capa:not([hidden])) .ext-header :is(#extCerrar,#extAtras){pointer-events:auto;touch-action:manipulation}
 /* 11/12/2026: la ✕ del cartel de bienvenida de Tutti Frutti quedaba debajo de la ✕ de salir del encabezado (en celular). */
 body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--safe-top)) + 58px)}
+
+/* 12/12/2026 (Gonzalo): Ahorcado en vertical: al girar solo la ruleta (sin teclado) y al jugar entra todo sin scroll, sin logo. */
+@media (orientation:portrait){
+  .ah-game.ah-girando .ah-teclado,.ah-game.ah-girando .ah-palabra,.ah-game.ah-girando .ah-feedback{display:none}
+  .ah-game.ah-girando .ah-titulo,.ah-game.ah-jugando .ah-titulo{display:none}
+  .ah-game.ah-jugando .ah-cat-titulo{margin:4px 0 0;font-size:1.2rem}
+  .ah-game.ah-jugando .ah-figura{width:min(44vw,24svh,190px)}
+  .ah-game.ah-jugando .ah-top{margin:2px 0}
+  .ah-game.ah-jugando .ah-palabra{margin:4px 0}
+  .ah-game.ah-jugando .ah-feedback{min-height:0;margin:2px 0}
+  .ah-game.ah-jugando .ah-teclado{gap:5px}
+  .ah-game.ah-jugando .ah-teclado button{min-height:0;height:min(44px,5.6svh);padding:0}
+}
