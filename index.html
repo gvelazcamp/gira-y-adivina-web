@@ -83,8 +83,8 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-splash-sin-barra">
-<meta name="gya-web-change" content="Pantalla de carga: solo la imagen, sin barra propia (la línea de Chrome hace de carga).">
+<meta name="gya-web-release" content="2026-12-12-splash-suave">
+<meta name="gya-web-change" content="Pantalla de carga más suave: sin zoom ni destello al pasar al menú.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 
@@ -281,10 +281,10 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 /* Carga como cualquier juego (Gonzalo, 22/10): negro → la ilustración con la barra → menú. */
 #splash{position:fixed;inset:0;z-index:2147483000;background:#160B24;
  display:grid;place-items:center;transition:opacity .35s ease;overflow:hidden}
-#splash.ido{opacity:0;transform:scale(1.08);pointer-events:none;transition:opacity .5s ease,transform .5s ease}
+#splash.ido{opacity:0;pointer-events:none;transition:opacity .4s ease}
 #splash::before{content:"";position:absolute;inset:0;background-image:url('assets/splash.webp?v=4');
  background-size:contain;background-repeat:no-repeat;background-position:center;opacity:0;transform:scale(1.018);
- transition:opacity .75s ease,transform 1.1s ease}
+ transition:opacity .4s ease,transform .8s ease}
 #splash.img-lista::before{opacity:1;transform:scale(1)}
 #splash.img-saliendo::before,#splash.img-saliendo #splashBarra{opacity:0;transition:opacity .3s ease}
 #splashPre img,#splashPre b{display:none}
@@ -13214,7 +13214,7 @@ $("fBoton").onclick=()=>{
      grande aparece encima, y se cierra recién con los iconos del menú listos. La barra llega
      al 100% antes de mostrar el menú. Si se abrió hace menos de 20 min, es corta. */
   let volvio=false;try{volvio=Date.now()-(+localStorage.getItem("ga_ultima_apertura")||0)<20*60000;localStorage.setItem("ga_ultima_apertura",String(Date.now()));}catch(e){}
-  const MIN_ESPERA=volvio?350:1400,MIN_SPLASH_GRANDE=volvio?800:1800;   /* la ilustración se ve siempre (Gonzalo: "el splash que más quiero es este") */
+  const MIN_ESPERA=volvio?350:1400,MIN_SPLASH_GRANDE=volvio?1200:1800;   /* la ilustración se ve siempre (Gonzalo: "el splash que más quiero es este") */
   const cap=$("splash"),barra=$("splashBarra").firstElementChild;
   const splashPrincipal=matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
   let yaCerrado=false,tSplashGrande=0,imagenLista=false,iconosListos=false;

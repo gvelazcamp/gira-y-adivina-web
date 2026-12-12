@@ -614,6 +614,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 12/12/2026 — Splash sin barra para todos
 - Gonzalo probó la v3 y pidió ponerla para todos: `#splashBarra{display:none!important}` (index.html). Se ve solo la imagen; en la app la línea de Chrome hace de carga. Se borraron la marca `gya_splash_arriba`, `?splash_arriba` y el auto-encendido para Gonzalo. Aviso dado: en la web o cuando abre rápido puede verse la imagen quieta 1–2 s sin nada que se mueva.
+- «Destello» al arrancar (Gonzalo): la imagen entraba con fundido de 0,75 s, se veía poco (0,8 s al reabrir) y salía con zoom ×1,08 encima del menú. Ahora entra en 0,4 s, se queda al menos 1,2 s al reabrir y sale con un fundido simple de 0,4 s, sin zoom.
 
 ### 12/12/2026 — PRUEBA: barra de carga arriba (solo con link) → v3: sin barra propia
 - v3 (pedido de Gonzalo después de ver los videos): con la marca `gya_splash_arriba` el splash NO muestra barra (ni naranja ni blanca); se ve solo la imagen y la línea de Chrome hace de carga. Lo de abajo describe las versiones anteriores de la prueba.
