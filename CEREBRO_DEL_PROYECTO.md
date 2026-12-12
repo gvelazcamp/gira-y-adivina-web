@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — 100 Rioplatenses: «foca» vale como Lobo marino
+- En «Un animal que ves en la playa», Lobo marino acepta lobo, foca(s), león/leones marino(s).
+
 ### 12/12/2026 — En equipo: Frases en Giro, Memoria, Silabario y Rueda de Letras
 - Botón «🤝 Jugar en equipo» (salas frases-colab, memoria-colab, silabario-colab, rueda-colab) con chat. Frases: la misma frase, manda el anfitrión (el compañero propone lugares y «Comprobar»), reloj del anfitrión. Memoria: mismo tablero, cada uno da vuelta sus cartas, pares/reloj/puntos/giros los reparte el anfitrión. Silabario: mismas respuestas, cada uno con su tablero; lo que contesta uno queda resuelto en el otro. Rueda de Letras: mismo crucigrama sin reloj; ocultas, extras y pistas se destapan en los dos. El anfitrión arranca la siguiente ronda. Ya son 11 juegos en «Colaborativos».
 
