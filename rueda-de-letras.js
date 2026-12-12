@@ -9,6 +9,36 @@ const RuedaDeLetras=(()=>{
   const ARTE=n=>"assets/rueda-letras/"+n+".webp",ico=n=>'<img class="rl-ico" src="'+ARTE(n)+'" alt="" draggable="false">';
   let datos=cargar(),raiz=null,nivel=1,puntos=0,ronda=null,letras=[],hechas=new Set(),extrasEncontradas=new Set(),encontradasRonda=[],camino=[],arrastrando=false,jugando=false,girando=false,centros=[],usadasSesion=new Set(),duelo=false;
   let reveladas=new Set(),puntosRonda=0;
+  /* En equipo (12/12/2026): un solo crucigrama para los dos, sin reloj. Lo que encuentra uno (ocultas,
+     extras y letras de pista) se destapa en el otro; los puntos son compartidos. */
+  let equipoRl=null;
+  const compaRl=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||gyaT("Tu compañero","Your teammate");
+  function avisarRl(){if(equipoRl&&ronda&&jugando)try{Duelo.enviarProgreso({t:"rl-eq",b:ronda.base,h:[...hechas],x:[...extrasEncontradas],rv:[...reveladas]});}catch(e){}}
+  function recibirRl(m){
+    if(!equipoRl||!raiz||!ronda||!jugando||!m||m.t!=="rl-eq"||m.b!==ronda.base)return;
+    let ult="",nuevas=new Set();
+    for(const k of Array.isArray(m.rv)?m.rv:[])if(typeof k==="string"&&!reveladas.has(k)){reveladas.add(k);nuevas.add(k);}
+    for(const w of Array.isArray(m.h)?m.h:[])if(ronda.palabras.includes(w)&&!hechas.has(w)){hechas.add(w);const g=w.length*RUEDA_CONFIG.puntosPorLetra+(w===ronda.base?RUEDA_CONFIG.bonoBase:0);puntos+=g;puntosRonda+=g;guardarEnCajon(w);celdasDe(ronda.cruz.puestas.find(p=>p.w===w)).forEach(x=>nuevas.add(x.k));ult=w;}
+    for(const w of Array.isArray(m.x)?m.x:[])if(typeof w==="string"&&!extrasEncontradas.has(w)&&!ronda.palabras.includes(w)){extrasEncontradas.add(w);const g=w.length*RUEDA_CONFIG.puntosExtraPorLetra;puntos+=g;puntosRonda+=g;guardarEnCajon(w);ult=ult||w;}
+    if(!nuevas.size&&!ult)return;
+    revisarCompletas();grilla(nuevas);hud();if(ult){mensaje("🤝 "+compaRl()+gyaT(" encontró "," found ")+ult);feedback();}
+    if(hechas.size===ronda.palabras.length)terminar(true);
+  }
+  function rondaEquipoRl(){if(!equipoRl?.host||!raiz)return;token++;ronda=elegir(nivel);Duelo.enviarRonda({ronda,nivel,eq:1});arrancarRonda();}
+  function iniciarEquipoRl(){
+    if(typeof Duelo==="undefined")return;
+    Duelo.mostrarLobby("Rueda de Letras","rueda-colab",{titulo:gyaT("Jugar en equipo","Play as a team"),sub:gyaT("Un crucigrama · Entre los dos","One crossword · Together"),frase:gyaT("te invita a jugar en equipo","invites you to play as a team"),
+      detalle:gyaT("🤝 <b>EN EQUIPO</b>: los dos completan <b>el mismo crucigrama</b>, cada uno con su rueda. Lo que encuentra uno <b>se destapa al instante en el otro</b>. Sin reloj y con chat para ponerse de acuerdo.","🤝 <b>AS A TEAM</b>: you both fill <b>the same crossword</b>, each with your own wheel. What one finds <b>is revealed instantly for the other</b>. No timer, with chat to coordinate."),
+      onListo:soyHost=>{
+        if(!raiz)return;
+        duelo=false;if(equipoRl)clearInterval(equipoRl.latido);equipoRl={host:soyHost};equipoRl.latido=setInterval(avisarRl,2500);
+        Duelo.mostrarBadge();try{Duelo.activarChat();}catch(e){}Duelo.actualizarBadge("🤝 "+gyaT("juntos","together"));
+        Duelo.onProgresoRival(recibirRl);
+        try{Duelo.onRivalSeFue(()=>{if(equipoRl&&typeof mostrarToast==="function")mostrarToast("👋",compaRl()+gyaT(" salió del equipo"," left the team"));});}catch(e){}
+        if(soyHost){nivel=1;puntos=0;rondaEquipoRl();}
+        else Duelo.onRondaRecibida(d=>{if(d?.ronda?.base&&Array.isArray(d.ronda.palabras)&&d.ronda.cruz){token++;ronda=d.ronda;nivel=Number(d.nivel)||1;arrancarRonda();}});
+      }});
+  }
   let tiempoMs=0,duracionMs=0,ultimo=0,intervalo=null,giroTimer=null,errores=0,inicio=0,ocultoDesde=0,token=0;
   let audioMusica=null;
   function iniciarMusicaJuego(){
@@ -98,7 +128,7 @@ const RuedaDeLetras=(()=>{
     const ocultas=[];for(const p of ronda.cruz.puestas)if(!hechas.has(p.w))for(const x of celdasDe(p))if(!visible(x.k)&&!ocultas.includes(x.k))ocultas.push(x.k);
     if(!ocultas.length)return;
     const clave=ocultas[azar(ocultas.length)];reveladas.add(clave);datos.pistas--;guardar();
-    revisarCompletas();grilla(new Set([clave]));mensaje("💡 Te mostré una letra");feedback();
+    revisarCompletas();grilla(new Set([clave]));mensaje("💡 Te mostré una letra");feedback();avisarRl();
     if(hechas.size===ronda.palabras.length)terminar(true);
   }
   function tiempoRonda(palabras,n){const c=configNivel(n),largo=palabras.reduce((s,w)=>s+w.length,0)/palabras.length;return Math.round(palabras.length*(RUEDA_CONFIG.segundosBase+RUEDA_CONFIG.segundosPorLetra*largo)*c.margen*1000);}
@@ -145,14 +175,14 @@ const RuedaDeLetras=(()=>{
       if(typeof objSumar==="function")objSumar("ruedaPalabras",1);
       if(typeof logroDesbloquear==="function"){logroDesbloquear("ruedaPrimera");if(w===ronda.base&&performance.now()-inicio<10000)logroDesbloquear("ruedaBaseRapida");}
       if(duelo)Duelo.enviarProgreso({hechas:hechas.size,total:ronda.palabras.length});
-      if(hechas.size===ronda.palabras.length)terminar(true);
+      avisarRl();if(hechas.size===ronda.palabras.length)terminar(true);
     }else if((ronda.idioma==="ru"?RUEDA_DICCIONARIO_RU:ronda.idioma==="en"&&typeof RUEDA_DICCIONARIO_EN!=="undefined"?RUEDA_DICCIONARIO_EN:RUEDA_DICCIONARIO).has(w)||(ronda.todas||[]).includes(w)||(ronda.idioma==="ru"&&(!ronda.centro||w.includes(ronda.centro))&&window.GyaRuDictionary?.has(w)&&window.GyaRuDictionary.fits(ronda.base,w))){
       extrasEncontradas.add(w);
       const ganados=w.length*RUEDA_CONFIG.puntosExtraPorLetra;
       puntos+=ganados;puntosRonda+=ganados;guardarEnCajon(w);
       /* Como en Words of Wonders: las palabras extra llenan el cajón y cada 3 dan una pista. */
       datos.extrasPista++;let premio="";if(datos.extrasPista>=RUEDA_CONFIG.extrasPorPista){datos.extrasPista=0;datos.pistas++;premio=" · ¡+1 💡!";}guardar();
-      grilla();hud();feedback();mensaje(w+" extra · +"+ganados+" puntos"+premio);
+      grilla();hud();feedback();mensaje(w+" extra · +"+ganados+" puntos"+premio);avisarRl();
     }else{
       errores++;mensaje("Esa palabra no está en el diccionario");
       const r=raiz.querySelector("#rlRueda");r.classList.remove("error");void r.offsetWidth;r.classList.add("error");
@@ -161,7 +191,7 @@ const RuedaDeLetras=(()=>{
   function girar(){if(!jugando||arrastrando||girando)return;girando=true;const r=raiz.querySelector("#rlRueda");r.classList.add("spin");sonido();const t=++token;giroTimer=setTimeout(()=>{if(t!==token)return;letras=ronda&&ronda.centro?[...mezclar(letras.slice(0,-1)),letras.at(-1)]:mezclar(letras);rueda();r.classList.remove("spin");girando=false;giroTimer=null;},RUEDA_CONFIG.giroMs);}
   function tic(){if(!jugando||document.hidden)return;const ahora=performance.now();tiempoMs=Math.max(0,tiempoMs-(ahora-ultimo));ultimo=ahora;hud();if(!tiempoMs)terminar(false);}
   function visibilidad(){if(document.hidden){detenerMusicaJuego();ocultoDesde=performance.now();}else{iniciarMusicaJuego();if(jugando){ultimo=performance.now();ocultoDesde=0;}}}
-  function comenzar(){if(window.Fichas&&!Fichas.usar("rueda-de-letras",comenzar))return;duelo=false;token++;ronda=elegir(nivel);arrancarRonda();}
+  function comenzar(){if(window.Fichas&&!Fichas.usar("rueda-de-letras",comenzar))return;if(equipoRl){clearInterval(equipoRl.latido);equipoRl=null;try{Duelo.salir();}catch(e){}}duelo=false;token++;ronda=elegir(nivel);arrancarRonda();}
   function arrancarRonda(){
     clearInterval(intervalo);clearTimeout(giroTimer);
     if(ronda.centro){const resto=[...ronda.base];resto.splice(resto.indexOf(ronda.centro),1);letras=[...mezclar(resto),ronda.centro];}else letras=mezclar([...ronda.base]);
@@ -181,6 +211,13 @@ const RuedaDeLetras=(()=>{
     }});
   }
   function terminar(gano){if(!jugando)return;jugando=false;if(!duelo)window.GYAAds?.complete("rueda-de-letras");clearInterval(intervalo);intervalo=null;if(gano){if(duelo)puntos+=Math.ceil(tiempoMs/1000)*RUEDA_CONFIG.puntosSegundo;datos.completadas++;datos.nivelMax=Math.max(datos.nivelMax,nivel+1);if(errores===0&&typeof logroDesbloquear==="function")logroDesbloquear("ruedaPerfecta");}datos.mejor=Math.max(datos.mejor,puntos);datos.tiempos.push({nivel,base:ronda.base,segundos:Math.round((duracionMs-tiempoMs)/1000),ganada:gano});datos.tiempos=datos.tiempos.slice(-60);guardar();hud();
+    if(equipoRl){
+      avisarRl();
+      panel(gyaT("¡Rueda completada juntos! 🤝","Wheel completed together! 🤝"),hechas.size+"/"+ronda.palabras.length+gyaT(" ocultas · "," hidden · ")+extrasEncontradas.size+gyaT(" extra · "," extra · ")+puntos+gyaT(" puntos entre los dos"," points together"),
+        equipoRl.host?gyaT("🤝 Siguiente rueda juntos","🤝 Next wheel together"):gyaT("⏳ Esperá a que ","⏳ Wait for ")+compaRl()+gyaT(" siga"," to continue"),equipoRl.host?()=>{nivel++;rondaEquipoRl();}:()=>{},
+        [gyaT("⟵ Salir del equipo","⟵ Leave the team"),()=>{if(equipoRl)clearInterval(equipoRl.latido);equipoRl=null;abrir(raiz);}],"completada");
+      window.GYAAds?.complete("rueda-de-letras");return;
+    }
     if(duelo){
       Duelo.enviarFinal({valor:puntos});
       Duelo.mostrarResultado({valor:puntos},{etiqueta:"puntos de la ronda",onVolver:()=>{duelo=false;abrir(raiz);}});
@@ -204,8 +241,8 @@ const RuedaDeLetras=(()=>{
   }
   /* Un color distinto por palabra encontrada (foto de compartir). */
   function coloresRl(){const P=[["#F5B301","#1E1033"],["#37D6C0","#1E1033"],["#7B3FE4","#fff"],["#E5197C","#fff"],["#2ED18A","#1E1033"],["#FF8A3D","#1E1033"],["#3DA5FF","#1E1033"],["#B66DFF","#fff"]];const o={};let n=0;ronda.palabras.forEach(w=>{if(hechas.has(w)){const c=P[n++%P.length];o[w]={fondo:c[0],texto:c[1]};}});return o;}
-  function abrir(contenedor){salir();datos=cargar();usadasSesion=new Set();raiz=contenedor;pantalla();panel("Rueda de Letras","Arrastrá entre letras para formar palabras y completar el crucigrama. Sin apuro: no hay reloj. ¿Trabado? Usá 💡 Pista. Las palabras extra caen en tu cajón y cada 3 te ganan una pista.","Empezar",()=>{nivel=1;puntos=0;comenzar();},["Jugar con un amigo 👥",iniciarDuelo],"personaje");document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();}
-  function salir(){jugando=false;clearInterval(intervalo);clearTimeout(giroTimer);intervalo=null;giroTimer=null;token++;document.removeEventListener("visibilitychange",visibilidad);detenerMusicaJuego();if(typeof Duelo!=="undefined")Duelo.salir();duelo=false;raiz=null;}
+  function abrir(contenedor){salir();datos=cargar();usadasSesion=new Set();raiz=contenedor;pantalla();panel("Rueda de Letras","Arrastrá entre letras para formar palabras y completar el crucigrama. Sin apuro: no hay reloj. ¿Trabado? Usá 💡 Pista. Las palabras extra caen en tu cajón y cada 3 te ganan una pista.","Empezar",()=>{nivel=1;puntos=0;comenzar();},["Jugar con un amigo 👥",iniciarDuelo],"personaje");{const b=document.createElement("button");b.type="button";b.textContent="🤝 Jugar en equipo";b.dataset.equipo="rueda-colab";b.onclick=iniciarEquipoRl;raiz.querySelector("#rlPanel .sf-acciones")?.insertBefore(b,raiz.querySelector("#rlPanel .sf-acciones").children[1]||null);}document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();}
+  function salir(){jugando=false;clearInterval(intervalo);clearTimeout(giroTimer);intervalo=null;giroTimer=null;token++;document.removeEventListener("visibilitychange",visibilidad);detenerMusicaJuego();if(typeof Duelo!=="undefined")Duelo.salir();duelo=false;if(equipoRl)clearInterval(equipoRl.latido);equipoRl=null;raiz=null;}
   return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel,tiempoRonda,elegir};
 })();
 window.RuedaDeLetras=RuedaDeLetras;

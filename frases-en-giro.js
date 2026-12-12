@@ -16,6 +16,44 @@ const FrasesEnGiro=(()=>{
   let datos=cargar(),raiz=null,frase=null,fichas=[],ordenBanco=[],espacios=[];
   let nivel=1,puntos=0,racha=0,errores=0,tiempoMs=0,duracionMs=0,giroMs=0,proximoGiro=0;
   let jugando=false,girando=false,intervalo=null,giroTimer=null,ultimoTic=0,ocultoDesde=0,token=0,duelo=false;
+  /* En equipo (12/12/2026): los dos arman LA MISMA frase, cada uno en su celular, con chat para ponerse
+     de acuerdo. Manda el anfitrión: el compañero propone (lugares y «Comprobar») y él reparte el estado. */
+  let eqFg=null;
+  const compaFg=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||gyaT("tu compañero","your teammate");
+  function validoFg(esp){if(!Array.isArray(esp)||esp.length!==espacios.length)return false;const v=new Set();for(const x of esp){if(x===null)continue;if(!Number.isInteger(x)||!ficha(x)||v.has(x))return false;v.add(x);}return true;}
+  function avisarFg(fin){if(!eqFg?.host||!frase)return;if(fin)eqFg.fin=fin;try{Duelo.enviarProgreso({t:"fg-eq",f:frase.texto,esp:espacios,err:errores,ms:Math.round(tiempoMs),pts:puntos,fin:eqFg.fin||null});}catch(e){}}
+  function cambioFg(){if(!eqFg||!frase)return;if(eqFg.host)avisarFg();else try{Duelo.enviarProgreso({t:"fg-acc",f:frase.texto,esp:espacios});}catch(e){}}
+  function recibirFg(m){
+    if(!eqFg||!raiz||!frase||!m)return;
+    if(eqFg.host){
+      if(m.t!=="fg-acc"||m.f!==frase.texto||!jugando||girando)return;
+      if(validoFg(m.esp)){espacios=m.esp.slice();avisar("🤝 "+compaFg()+gyaT(" movió una palabra."," moved a word."));dibujar();}
+      if(m.ok&&!espacios.includes(null))comprobar();else avisarFg();
+      return;
+    }
+    if(m.t!=="fg-eq"||m.f!==frase.texto||!jugando)return;
+    if(validoFg(m.esp))espacios=m.esp.slice();
+    const err=Number(m.err)||0;if(err>errores){avisar(gyaT("❌ No era así. Rearmen la frase: les quedan ","❌ Not quite. Rebuild it: ")+Math.max(0,FRASES_GIRO_CONFIG.intentos-err)+gyaT(" intentos."," tries left."),true);sonidoErrorExt();}
+    errores=err;if(Number.isFinite(m.ms))tiempoMs=m.ms;puntos=Number(m.pts)||0;
+    if(m.fin){terminar(!!m.fin.g,m.fin.m,true);return;}
+    dibujar();
+  }
+  function rondaFg(){if(!eqFg?.host||!raiz)return;eqFg.fin=null;token++;clearTimeout(giroTimer);frase=elegir(nivel);Duelo.enviarRonda({frase,nivel,eq:1});arrancarRonda();avisarFg();}
+  function iniciarEquipoFg(){
+    if(typeof Duelo==="undefined")return;
+    Duelo.mostrarLobby("Frases en Giro","frases-colab",{titulo:gyaT("Jugar en equipo","Play as a team"),sub:gyaT("Una frase · Entre los dos","One sentence · Together"),frase:gyaT("te invita a jugar en equipo","invites you to play as a team"),
+      detalle:gyaT("🤝 <b>EN EQUIPO</b>: los dos arman <b>la misma frase</b>, cada uno en su celular. Lo que pone uno <b>aparece al instante en el otro</b>. Usen el <b>💬 chat</b> para ponerse de acuerdo antes de comprobar.","🤝 <b>AS A TEAM</b>: you both build <b>the same sentence</b>, each on your own phone. What one places <b>appears instantly for the other</b>. Use the <b>💬 chat</b> to agree before checking."),
+      onListo:soyHost=>{
+        if(!raiz)return;
+        duelo=false;if(eqFg)clearInterval(eqFg.latido);eqFg={host:soyHost,fin:null};eqFg.latido=setInterval(()=>avisarFg(),1500);
+        Duelo.mostrarBadge();try{Duelo.activarChat();}catch(e){}Duelo.actualizarBadge("🤝 "+gyaT("juntos","together"));
+        Duelo.onProgresoRival(recibirFg);
+        try{Duelo.onRivalSeFue(()=>{if(eqFg&&typeof mostrarToast==="function")mostrarToast("👋",compaFg()+gyaT(" salió del equipo"," left the team"));});}catch(e){}
+        if(soyHost){nivel=1;puntos=0;racha=0;rondaFg();}
+        else Duelo.onRondaRecibida(d=>{if(d?.frase?.texto&&Array.isArray(d.frase.trampas)){token++;clearTimeout(giroTimer);frase=d.frase;nivel=Number(d.nivel)||1;arrancarRonda();}});
+      }});
+  }
+  function salirEqFg(){if(eqFg)clearInterval(eqFg.latido);eqFg=null;try{Duelo.salir();}catch(e){}}
   let audioMusica=null;
   function iniciarMusicaJuego(){
     try{
@@ -90,7 +128,7 @@ const FrasesEnGiro=(()=>{
       b.textContent=id===null?String(i+1):ficha(id).palabra;
       b.setAttribute("aria-label",id===null?"Lugar "+(i+1)+" vacío":"Lugar "+(i+1)+": "+ficha(id).palabra+". Tocar para quitar");
       b.disabled=!jugando||girando||id===null;
-      b.onclick=()=>{espacios[i]=null;avisar("Elegí la palabra que va en el lugar "+(i+1)+".");dibujar();};
+      b.onclick=()=>{espacios[i]=null;avisar("Elegí la palabra que va en el lugar "+(i+1)+".");dibujar();cambioFg();};
       zona.appendChild(b);
     });
   }
@@ -104,7 +142,7 @@ const FrasesEnGiro=(()=>{
       b.onclick=()=>{
         const lugar=espacios.indexOf(null);if(lugar<0)return;
         espacios[lugar]=id;avisar(espacios.includes(null)?"Tocá una ficha para sumarla. Tocá una colocada para cambiarla.":"Frase completa. ¿La comprobamos?");
-        sonido(590);dibujar();
+        sonido(590);dibujar();cambioFg();
       };
       zona.appendChild(b);
     });
@@ -124,7 +162,7 @@ const FrasesEnGiro=(()=>{
     const p=document.createElement("p");p.textContent=window.GyaGameLocale?.text(detalle)??detalle;
     const acciones=document.createElement("div");acciones.className="fg-panel-acciones";
     const b=document.createElement("button");b.type="button";b.className="fg-principal";b.textContent=principal;b.onclick=accion;acciones.appendChild(b);
-    (Array.isArray(secundarios)?secundarios:[secundarios]).forEach(sec=>{if(!sec)return;const otro=document.createElement("button");otro.type="button";otro.textContent=sec.texto;otro.onclick=sec.accion;acciones.appendChild(otro);});
+    (Array.isArray(secundarios)?secundarios:[secundarios]).forEach(sec=>{if(!sec)return;const otro=document.createElement("button");otro.type="button";otro.textContent=sec.texto;if(sec.eq)otro.dataset.equipo=sec.eq;otro.onclick=sec.accion;acciones.appendChild(otro);});
     tarjeta.append(h,p,acciones);capa.appendChild(tarjeta);
   }
   function prepararFichas(c){
@@ -137,7 +175,7 @@ const FrasesEnGiro=(()=>{
   }
   function comenzar(){
     if(window.Fichas&&!Fichas.usar("frases-en-giro",comenzar))return;
-    duelo=false;token++;clearTimeout(giroTimer);
+    if(eqFg)salirEqFg();duelo=false;token++;clearTimeout(giroTimer);
     frase=elegir(nivel);datos.recientes.push(frase.id);datos.recientes=datos.recientes.slice(-FRASES_GIRO_CONFIG.recientesMax);guardar();
     arrancarRonda();
   }
@@ -160,8 +198,9 @@ const FrasesEnGiro=(()=>{
       else Duelo.onRondaRecibida(datos=>{frase=datos.frase;nivel=datos.nivel;arrancarRonda();});
     }});
   }
-  function terminar(gano,motivo){
+  function terminar(gano,motivo,remoto){
     if(!jugando)return;
+    const ptsEq=puntos;
     jugando=false;if(!duelo)window.GYAAds?.complete('frases-en-giro');girando=false;token++;clearTimeout(giroTimer);raiz.querySelector("#fgBanco").classList.remove("gira");
     const puntosPerdidos=gano?0:puntos;
     if(gano){
@@ -170,7 +209,16 @@ const FrasesEnGiro=(()=>{
       sonidoAcierto();
       if(typeof vibrar==="function")vibrar([30,40,55]);
     }else{racha=0;puntos=0;sonidoErrorExt();if(typeof vibrar==="function")vibrar(85);}
+    if(remoto)puntos=gano?ptsEq:0;
     datos.mejor=Math.max(datos.mejor,puntos);guardar();dibujar();
+    if(eqFg){
+      if(eqFg.host)avisarFg({g:gano?1:0,m:motivo||""});
+      if(gano)nivel++;
+      panel(gano?gyaT("¡Frase armada juntos! 🤝","Sentence built together! 🤝"):gyaT("Se les escapó esta frase","This one got away"),(gano?"“"+frase.texto+"” · ":gyaT("La frase era: “","The sentence was: “")+frase.texto+"”. ")+puntos+gyaT(" puntos entre los dos"," points together"),
+        eqFg.host?(gano?gyaT("🤝 Siguiente frase juntos","🤝 Next sentence together"):gyaT("🤝 Otra frase juntos","🤝 Another sentence together")):gyaT("⏳ Esperá a que ","⏳ Wait for ")+compaFg()+gyaT(" siga"," to continue"),eqFg.host?rondaFg:()=>{},
+        [{texto:gyaT("⟵ Salir del equipo","⟵ Leave the team"),accion:()=>{salirEqFg();abrir(raiz.parentElement);}}],gano?"armada":"perdio");
+      return;
+    }
     if(duelo){
       Duelo.enviarFinal({valor:puntos});
       Duelo.mostrarResultado({valor:puntos},{etiqueta:gano?"puntos · ganó la frase":"puntos · no llegó a armarla",onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});
@@ -194,6 +242,7 @@ const FrasesEnGiro=(()=>{
   }
   function comprobar(){
     if(!jugando||girando||espacios.includes(null))return;
+    if(eqFg&&!eqFg.host){try{Duelo.enviarProgreso({t:"fg-acc",f:frase.texto,esp:espacios,ok:1});}catch(e){}avisar(gyaT("Comprobando…","Checking…"));return;}
     const correctas=frase.texto.split(" ");
     const elegidas=espacios.map(id=>ficha(id).palabra);
     if(elegidas.every((palabra,i)=>palabra===correctas[i])){terminar(true);return;}
@@ -203,7 +252,7 @@ const FrasesEnGiro=(()=>{
     if(errores>=FRASES_GIRO_CONFIG.intentos||tiempoMs<=0){terminar(false,errores>=FRASES_GIRO_CONFIG.intentos?"intentos":"tiempo");return;}
     espacios.fill(null);ordenBanco=mezclar(ordenBanco);
     avisar("❌ "+enSuLugar+" de "+correctas.length+" palabras estaban en su lugar. Perdiste un intento y 10 segundos. Rearmá la frase: te quedan "+(FRASES_GIRO_CONFIG.intentos-errores)+" intentos.",true);
-    dibujar();
+    dibujar();if(eqFg)avisarFg();
   }
   function girar(){
     if(!jugando||girando)return;
@@ -228,7 +277,7 @@ const FrasesEnGiro=(()=>{
     if(!jugando){ultimoTic=ahora;return;}
     if(document.hidden){if(!ocultoDesde)ocultoDesde=ahora;ultimoTic=ahora;return;}
     tiempoMs-=Math.max(0,ahora-ultimoTic);ultimoTic=ahora;
-    if(tiempoMs<=0){tiempoMs=0;terminar(false,"tiempo");return;}
+    if(tiempoMs<=0){tiempoMs=0;if(eqFg&&!eqFg.host){hud();return;}terminar(false,"tiempo");return;}
     if(!girando&&ahora>=proximoGiro)girar();
     hud();
   }
@@ -244,16 +293,17 @@ const FrasesEnGiro=(()=>{
     contenedor.appendChild(raiz);
     raiz.querySelector("#fgVolver").onclick=()=>Extensiones.abrirLobby();
     raiz.querySelector("#fgComprobar").onclick=comprobar;
-    raiz.querySelector("#fgVaciar").onclick=()=>{espacios.fill(null);avisar("Empezá de nuevo: tocá las palabras en orden.");dibujar();};
+    raiz.querySelector("#fgVaciar").onclick=()=>{espacios.fill(null);avisar("Empezá de nuevo: tocá las palabras en orden.");dibujar();cambioFg();};
     intervalo=setInterval(tic,FRASES_GIRO_CONFIG.ticMs);document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();
     panel("Frases en Giro",gyaT("Armá frases disparatadas tocando las palabras en orden. Cada giro mezcla las fichas libres; lo que ya colocaste queda seguro. Desde el nivel 2 aparecen palabras señuelo. Tenés 3 intentos: cada error te quita 10 segundos y te obliga a rearmar la frase. Si perdés, se corta la racha y los puntos de esta partida.","Build silly sentences by tapping the words in order. Each spin shuffles the free tiles; what you already placed stays safe. From level 2, decoy words appear. You have 3 tries: each mistake costs you 10 seconds and forces you to rebuild the sentence. If you lose, your streak and this game's points are gone."),"Jugar nivel "+nivel,comenzar,
-      [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"Jugar con un amigo 👥",accion:iniciarDuelo}],"personaje");
+      [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"🤝 Jugar en equipo",accion:iniciarEquipoFg,eq:"frases-colab"},{texto:"Jugar con un amigo 👥",accion:iniciarDuelo}],"personaje");
   }
   function salir(){
     jugando=false;girando=false;token++;clearInterval(intervalo);clearTimeout(giroTimer);intervalo=null;giroTimer=null;
     document.removeEventListener("visibilitychange",visibilidad);
     detenerMusicaJuego();
     if(typeof Duelo!=="undefined")Duelo.salir();
+    if(eqFg)clearInterval(eqFg.latido);eqFg=null;
     duelo=false;raiz=null;frase=null;fichas=[];ordenBanco=[];espacios=[];
   }
   return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel,elegir};

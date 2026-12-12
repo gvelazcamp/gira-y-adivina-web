@@ -17,6 +17,50 @@ const MemoriaEnGiro=(()=>{
   let datos=cargar(),raiz=null,cartas=[],config=null,nivel=1,puntos=0,pares=0,racha=0,fallos=0,girosRestantes=MEMORIA_GIRO_GIROS;
   let fase="inicio",primera=null,segunda=null,tiempoMs=0,vistaMs=0,falloMs=0,giroMs=0,animacionMs=0,recuerdoMs=0;
   let intervalo=null,ultimoTic=0,mensaje="",duelo=false;
+  /* En equipo (12/12/2026): un solo tablero para los dos. Cada uno da vuelta sus cartas, pero los pares
+     encontrados, el reloj, los puntos y los giros los lleva el anfitrión y los reparte (así las cartas
+     quedan en el mismo lugar en los dos celulares). */
+  let eqMg=null;
+  const compaMg=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||gyaT("Tu compañero","Your teammate");
+  function avisarMg(fin){if(!eqMg?.host||!config)return;if(fin)eqMg.fin=fin;try{Duelo.enviarProgreso({t:"mg-eq",k:eqMg.k,ord:cartas.map(c=>c.id),enc:cartas.filter(c=>c.encontrada).map(c=>c.id),ms:Math.round(tiempoMs),pts:puntos,gr:girosRestantes,fin:eqMg.fin||null});}catch(e){}}
+  function recibirMg(m){
+    if(!eqMg||!raiz||!config||!m)return;
+    if(eqMg.host){
+      if(m.t!=="mg-acc"||m.k!==eqMg.k||fase==="ganado"||fase==="perdido")return;
+      if(m.err){tiempoMs=Math.max(0,tiempoMs-3000);avisar(compaMg()+gyaT(" se equivocó · −3 s"," missed · −3 s"));}
+      else if(Number.isInteger(m.par)){const cs=cartas.filter(c=>c.par===m.par&&!c.encontrada);
+        if(cs.length===2){cs.forEach(c=>c.encontrada=true);if(primera!==null&&cartas[primera].encontrada)primera=null;pares++;racha++;puntos+=60+racha*15;sonarPar();avisar("🤝 "+compaMg()+gyaT(" encontró un par"," found a pair"));pintarCartas();if(pares===config.pares){terminar(true);return;}}}
+      avisarMg();return;
+    }
+    if(m.t!=="mg-eq"||m.k!==eqMg.k||fase==="ganado"||fase==="perdido")return;
+    const porId=new Map(cartas.map(c=>[c.id,c]));
+    if(!Array.isArray(m.ord)||m.ord.length!==cartas.length||!m.ord.every(id=>porId.has(id)))return;
+    const enc=new Set(Array.isArray(m.enc)?m.enc:[]),cambio=m.ord.some((id,i)=>cartas[i].id!==id);
+    if(cambio){cartas=m.ord.map(id=>porId.get(id));primera=null;segunda=null;}
+    let nuevo=false;cartas.forEach(c=>{if(enc.has(c.id)&&!c.encontrada){c.encontrada=true;nuevo=true;}});
+    if(primera!==null&&cartas[primera]?.encontrada)primera=null;
+    pares=cartas.filter(c=>c.encontrada).length/2;if(Number.isFinite(m.ms))tiempoMs=m.ms;puntos=Number(m.pts)||0;girosRestantes=Number(m.gr)||0;
+    if(m.fin){terminar(!!m.fin.g,true);return;}
+    if(cambio&&fase!=="vista"){recuerdoMs=config.vistaGiro*1000;fase="recuerdo";avisar(gyaT("¡Giro! Miren dónde quedaron las cartas pendientes.","Spin! Memorize where the unmatched cards went."));dibujarTablero();}
+    else if(nuevo){avisar("🤝 "+compaMg()+gyaT(" encontró un par"," found a pair"));sonarPar();pintarCartas();}
+    else actualizarHud();
+  }
+  function rondaMg(){if(!eqMg?.host||!raiz)return;eqMg.fin=null;eqMg.k=Math.random().toString(36).slice(2,8);config=configNivel(nivel);nuevasCartas();Duelo.enviarRonda({cartas,nivel,k:eqMg.k,eq:1});arrancarRonda();avisarMg();}
+  function iniciarEquipoMg(){
+    if(typeof Duelo==="undefined")return;
+    Duelo.mostrarLobby("Memoria en Giro","memoria-colab",{titulo:gyaT("Jugar en equipo","Play as a team"),sub:gyaT("Un tablero · Entre los dos","One board · Together"),frase:gyaT("te invita a jugar en equipo","invites you to play as a team"),
+      detalle:gyaT("🤝 <b>EN EQUIPO</b>: los dos juegan <b>el mismo tablero</b>, cada uno en su celular. Los pares que encuentra uno <b>quedan fijos en el otro</b> y el reloj es de los dos. Repártanse las cartas por el 💬 chat.","🤝 <b>AS A TEAM</b>: you both play <b>the same board</b>, each on your own phone. Pairs one finds <b>stay matched for the other</b> and the timer is shared. Split the cards using the 💬 chat."),
+      onListo:soyHost=>{
+        if(!raiz)return;
+        duelo=false;if(eqMg)clearInterval(eqMg.latido);eqMg={host:soyHost,fin:null,k:""};eqMg.latido=setInterval(()=>avisarMg(),1000);
+        Duelo.mostrarBadge();try{Duelo.activarChat();}catch(e){}Duelo.actualizarBadge("🤝 "+gyaT("juntos","together"));
+        Duelo.onProgresoRival(recibirMg);
+        try{Duelo.onRivalSeFue(()=>{if(eqMg&&typeof mostrarToast==="function")mostrarToast("👋",compaMg()+gyaT(" salió del equipo"," left the team"));});}catch(e){}
+        if(soyHost){nivel=1;puntos=0;rondaMg();}
+        else Duelo.onRondaRecibida(d=>{if(Array.isArray(d?.cartas)&&d.cartas.length>=6&&typeof d.k==="string"){eqMg.k=d.k;nivel=Number(d.nivel)||1;config=configNivel(nivel);cartas=d.cartas.map(c=>({...c,encontrada:false}));arrancarRonda();}});
+      }});
+  }
+  function salirEqMg(){if(eqMg)clearInterval(eqMg.latido);eqMg=null;try{Duelo.salir();}catch(e){}}
   let audioMusica=null;
   function iniciarMusicaJuego(){
     try{
@@ -103,10 +147,10 @@ const MemoriaEnGiro=(()=>{
     const p=document.createElement("p");p.textContent=window.GyaGameLocale?.text(detalle)??detalle;
     const b=document.createElement("button");b.type="button";b.className="mg-principal";b.textContent=botonTexto;b.onclick=accion;
     tarjeta.append(h,p,b);
-    (Array.isArray(alternativas)?alternativas:[alternativas]).forEach(alt=>{if(!alt)return;const otro=document.createElement("button");otro.type="button";otro.textContent=alt.texto;otro.onclick=alt.accion;tarjeta.appendChild(otro);});
+    (Array.isArray(alternativas)?alternativas:[alternativas]).forEach(alt=>{if(!alt)return;const otro=document.createElement("button");otro.type="button";otro.textContent=alt.texto;if(alt.eq)otro.dataset.equipo=alt.eq;otro.onclick=alt.accion;tarjeta.appendChild(otro);});
     capa.appendChild(tarjeta);
   }
-  function comenzar(){if(window.Fichas&&!Fichas.usar("memoria-en-giro",comenzar))return;duelo=false;config=configNivel(nivel);nuevasCartas();arrancarRonda();}
+  function comenzar(){if(window.Fichas&&!Fichas.usar("memoria-en-giro",comenzar))return;if(eqMg)salirEqMg();duelo=false;config=configNivel(nivel);nuevasCartas();arrancarRonda();}
   function arrancarRonda(){
     pares=0;racha=0;fallos=0;girosRestantes=MEMORIA_GIRO_GIROS;
     primera=null;segunda=null;tiempoMs=config.segundos*1000;vistaMs=config.vista*1000;
@@ -128,8 +172,18 @@ const MemoriaEnGiro=(()=>{
       else Duelo.onRondaRecibida(datos=>{nivel=datos.nivel;config=configNivel(nivel);cartas=datos.cartas;arrancarRonda();});
     }});
   }
-  function terminar(gano){
+  function terminar(gano,remoto){
     if(fase==="ganado"||fase==="perdido")return;
+    if(eqMg){
+      const ph=puntos;fase=gano?"ganado":"perdido";primera=null;segunda=null;
+      if(!remoto){if(gano)puntos+=Math.ceil(tiempoMs/1000)*4;else puntos=0;avisarMg({g:gano?1:0});}else puntos=ph;
+      if(gano){datos.mejor=Math.max(datos.mejor,puntos);datos.nivelMax=Math.max(datos.nivelMax,nivel+1);guardar();nivel++;if(typeof sonarSFX==="function")sonarSFX("festejo");}
+      pintarCartas();window.GYAAds?.complete("memoria-en-giro");
+      panel(gano?gyaT("¡Todos los pares juntos! 🤝","All pairs together! 🤝"):gyaT("Se terminó el tiempo","Time’s up"),(gano?"":gyaT("Encontraron ","You found ")+pares+gyaT(" de "," of ")+config.pares+gyaT(" pares. "," pairs. "))+puntos+gyaT(" puntos entre los dos."," points together."),
+        eqMg.host?(gano?gyaT("🤝 Siguiente nivel juntos","🤝 Next level together"):gyaT("🤝 Otra ronda juntos","🤝 Another round together")):gyaT("⏳ Esperá a que ","⏳ Wait for ")+compaMg()+gyaT(" siga"," to continue"),eqMg.host?rondaMg:()=>{},
+        [{texto:gyaT("⟵ Salir del equipo","⟵ Leave the team"),accion:()=>{salirEqMg();abrir(raiz.parentElement);}}],gano?"pares":"tiempo");
+      return;
+    }
     const puntosPrevios=puntos;fase=gano?"ganado":"perdido";if(!duelo)window.GYAAds?.complete("memoria-en-giro");primera=null;segunda=null;
     if(gano){
       const bonus=Math.ceil(tiempoMs/1000)*4;puntos+=bonus;
@@ -158,15 +212,18 @@ const MemoriaEnGiro=(()=>{
     if(primera===null){primera=i;sonar(450,.06,.04);pintarCartas();return;}
     segunda=i;pintarCartas();
     if(cartas[primera].par===cartas[segunda].par){
+      const parId=cartas[primera].par;
       cartas[primera].encontrada=true;cartas[segunda].encontrada=true;
       pares++;racha++;const premio=60+racha*15;puntos+=premio;
       primera=null;segunda=null;sonarPar();
       avisar(gyaT("¡Par encontrado! +","Pair found! +")+premio+gyaT(" puntos"," points")+(racha>1?gyaT(" · racha de "," · streak of ")+racha:""));
       if(duelo)Duelo.enviarProgreso({pares,total:config.pares});
-      if(pares===config.pares){terminar(true);return;}
+      if(eqMg){if(eqMg.host)avisarMg();else try{Duelo.enviarProgreso({t:"mg-acc",k:eqMg.k,par:parId});}catch(e){}}
+      if(pares===config.pares&&!(eqMg&&!eqMg.host)){terminar(true);return;}
       pintarCartas();
     }else{
       fase="fallo";fallos++;racha=0;falloMs=850;tiempoMs=Math.max(0,tiempoMs-3000);
+      if(eqMg){if(eqMg.host)avisarMg();else try{Duelo.enviarProgreso({t:"mg-acc",k:eqMg.k,err:1});}catch(e){}}
       if(typeof vibrar==="function")vibrar(60);
       avisar("No son iguales. −3 segundos. "+(puedeGirar()?"Mirá bien antes del próximo giro.":"Probá otra pareja."));
       pintarCartas();
@@ -185,7 +242,7 @@ const MemoriaEnGiro=(()=>{
     indices.forEach((i,j)=>{cartas[i]=nuevas[j];});
     giroMs=config.giro*1000;recuerdoMs=config.vistaGiro*1000;fase="recuerdo";
     avisar(gyaT("Mirá de nuevo dónde quedaron las cartas pendientes. Te quedan ","Memorize the new positions of unmatched cards. You have ")+girosRestantes+gyaT(" giros con pista."," hint spins left."));
-    dibujarTablero();
+    dibujarTablero();if(eqMg?.host)avisarMg();
   }
   function tic(){
     const ahora=performance.now(),paso=Math.max(0,ahora-ultimoTic);ultimoTic=ahora;
@@ -199,8 +256,8 @@ const MemoriaEnGiro=(()=>{
         falloMs-=paso;
         if(falloMs<=0){primera=null;segunda=null;fase="juego";pintarCartas();}
       }
-      if(tiempoMs<=0){terminar(false);return;}
-      if(fase==="juego"&&primera===null&&giroMs<=0&&puedeGirar())iniciarGiro();
+      if(tiempoMs<=0){if(eqMg&&!eqMg.host)return;terminar(false);return;}
+      if(fase==="juego"&&primera===null&&giroMs<=0&&puedeGirar()&&!(eqMg&&!eqMg.host))iniciarGiro();
     }else if(fase==="giro"){
       animacionMs-=paso;if(animacionMs<=0)terminarGiro();
     }else if(fase==="recuerdo"){
@@ -216,12 +273,13 @@ const MemoriaEnGiro=(()=>{
     raiz.innerHTML='<button type="button" class="ext-volver" id="mgVolver">⟵ Extensiones</button><div class="mg-titulo mgx-titulo"><h2 class="mgx-logo-h"><img class="mgx-logo" src="'+ARTE("logo")+'" alt="Memoria en Giro" draggable="false"></h2><p>Recordá los símbolos y encontrá sus parejas.</p></div><div class="mg-hud"><div><small>Nivel</small><b id="mgNivel">1</b></div><div><small>Pares</small><b id="mgPares">0/3</b></div><div><small>Puntos</small><b id="mgPuntos">0</b></div><div><small>'+ico("reloj")+'Tiempo</small><b id="mgTiempo">45</b></div></div><div class="mg-bar"><i id="mgTiempoBarra"></i></div><p class="mg-fallas" id="mgFallas"></p><div class="mg-tablero" id="mgTablero" aria-label="Tablero de cartas"></div><p class="mg-mensaje" id="mgMensaje" role="status" aria-live="polite"></p><p class="mg-giro-texto" id="mgGiroTexto"></p><div class="mg-bar giro"><i id="mgGiroBarra"></i></div><div class="mg-panel-capa" id="mgPanel"></div>';
     contenedor.appendChild(raiz);raiz.querySelector("#mgVolver").onclick=()=>Extensiones.abrirLobby();ultimoTic=performance.now();intervalo=setInterval(tic,50);document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();
     panel("Memoria en Giro","Primero ves todas las cartas. Cuando se tapen, encontrá los pares antes de que termine el tiempo. Tenés 3 giros con pista: solo giran las cartas pendientes y luego podés verlas unos segundos más. Después el tablero queda quieto. Una pareja equivocada te quita 3 segundos. Estos corazones no gastan vidas del juego principal.","Jugar nivel "+nivel,comenzar,
-      [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"Jugar con un amigo 👥",accion:iniciarDuelo}],"personaje");
+      [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"🤝 Jugar en equipo",accion:iniciarEquipoMg,eq:"memoria-colab"},{texto:"Jugar con un amigo 👥",accion:iniciarDuelo}],"personaje");
   }
   function salir(){
     clearInterval(intervalo);intervalo=null;document.removeEventListener("visibilitychange",visibilidad);
     detenerMusicaJuego();
     if(typeof Duelo!=="undefined")Duelo.salir();
+    if(eqMg)clearInterval(eqMg.latido);eqMg=null;
     duelo=false;raiz=null;cartas=[];config=null;fase="inicio";
   }
   return{duelo:iniciarDuelo,abrir,salir,mejorPuntaje,configNivel};

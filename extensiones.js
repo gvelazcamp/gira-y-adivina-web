@@ -449,13 +449,13 @@ const Extensiones=(()=>{
   const SECCIONES_LOBBY=[
     {id:"populares",titulo:"🔥 Más populares",sub:"Los que más se juegan",ids:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle"]},
     {id:"amigo",titulo:"⚔️ Desafiá a un amigo",sub:"1 vs 1, cada uno en su celular",ids:["ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]},
-    {id:"equipo",titulo:"🤝 Colaborativos",sub:"Jueguen juntos en el mismo tablero",ids:["sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses"]},
+    {id:"equipo",titulo:"🤝 Colaborativos",sub:"Jueguen juntos en el mismo tablero",ids:["sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"]},
     {id:"desafios",titulo:"🏆 Desafíos",sub:"Superá tus récords",ids:[]},
     {id:"previa",titulo:"🎉 Juegos de previa",sub:"Para jugar en grupo con un solo celular",ids:[]}
   ];
   /* Cómo se puede jugar cada juego: etiquetas debajo del logo y filtros de arriba del lobby. */
   const MODOS_JUEGO={
-    equipo:["palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses"],
+    equipo:["palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"],
     amigo:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]
   };
   const FILTROS_LOBBY=[{id:"todos",texto:"Todos"},{id:"equipo",texto:"🤝 En equipo",sub:"Jueguen juntos en el mismo tablero"},{id:"amigo",texto:"⚔️ Vs amigo",sub:"Desafiá a un amigo, cada uno en su celular"},{id:"previa",texto:"🎉 Previa",sub:"Para jugar en grupo con un solo celular"}];

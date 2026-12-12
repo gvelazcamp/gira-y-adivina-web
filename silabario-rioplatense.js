@@ -15,6 +15,42 @@ const SilabarioRioplatense=(()=>{
   const CLAVE="gya_silabario_rioplatense";
   let datos=cargar(),raiz=null,items=[],estados=[],fichas=[],elegidas=[],actual=-1,bloqueado=false,tiempoPregunta=0,usadasSesion=new Set();
   let nivel=1,config=null,fase="inicio",tiempo=0,tiempoTotal=0,espera=0,ultimo=0,intervalo=null,duelo=false;
+  /* En equipo (12/12/2026): las mismas respuestas para los dos, cada uno con su tablero. Lo que contesta
+     uno queda marcado en el otro (y se saltea); el reloj lo lleva el anfitrión y los aciertos son de los dos. */
+  let eqSb=null;
+  const compaSb=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||T("Tu compañero","Your teammate");
+  function avisarSb(fin){if(!eqSb)return;if(fin)eqSb.fin=1;try{Duelo.enviarProgreso({t:"sb-eq",k:eqSb.k,est:estados,ms:eqSb.host?Math.round(tiempo):null,fin:eqSb.host&&eqSb.fin?1:0});}catch(e){}}
+  function recibirSb(m){
+    if(!eqSb||!raiz||!m||m.t!=="sb-eq"||m.k!==eqSb.k||fase==="fin"||!Array.isArray(m.est)||m.est.length!==estados.length)return;
+    let cambio=false;
+    m.est.forEach((e,i)=>{if(estados[i]!=="pendiente"||(e!=="acierto"&&e!=="error"))return;
+      estados[i]=e;cambio=true;
+      fichas.filter(f=>f.palabraIdx===i).forEach(f=>{if(f.el){f.el.disabled=true;f.el.classList.remove("elegida");f.el.classList.add("usada");}if(e==="acierto")f.reponer=true;});
+      if(i===actual&&fase==="jugando"){elegidas.forEach(f=>{if(f.palabraIdx!==i&&f.el){f.el.disabled=false;f.el.classList.remove("elegida");}});elegidas=[];fase="respuesta";espera=SILABARIO_CONFIG.pausaMs;
+        mensaje("🤝 "+compaSb()+(e==="acierto"?T(" la acertó: "," got it: "):T(" no la sacó: "," missed it: "))+items[i].respuesta,e==="acierto"?"acierto":"error");}
+      else mensaje("🤝 "+compaSb()+(e==="acierto"?T(" acertó "," got ")+items[i].respuesta:T(" falló una"," missed one")),e==="acierto"?"acierto":"");
+    });
+    if(!eqSb.host&&Number.isFinite(m.ms))tiempo=m.ms;
+    if(cambio){if(eqSb.host)avisarSb();hud();}
+    if(m.fin&&!eqSb.host){terminar();return;}
+    if(cambio&&!pendientes().length&&fase!=="respuesta")terminar();
+  }
+  function rondaSb(){if(!eqSb?.host||!raiz)return;eqSb.fin=0;eqSb.k=Math.random().toString(36).slice(2,8);config=configNivel(nivel);items=armarRonda();Duelo.enviarRonda({items,config,k:eqSb.k,eq:1});arrancarRonda();}
+  function iniciarEquipoSb(){
+    if(typeof Duelo==="undefined")return;
+    Duelo.mostrarLobby(T("Silabario Rioplatense","Syllable Board"),"silabario-colab",{titulo:T("Jugar en equipo","Play as a team"),sub:T("Las mismas respuestas · Entre los dos","Same answers · Together"),frase:T("te invita a jugar en equipo","invites you to play as a team"),
+      detalle:T("🤝 <b>EN EQUIPO</b>: los dos tienen <b>las mismas respuestas</b>, cada uno con su tablero. La que contesta uno <b>queda resuelta en el otro</b> y se pasa a otra. Repártanse por el 💬 chat y terminen antes del tiempo.","🤝 <b>AS A TEAM</b>: you both get <b>the same answers</b>, each with your own board. One answered by either of you <b>is solved for both</b>. Split them via 💬 chat and finish before time runs out."),
+      onListo:soyHost=>{
+        if(!raiz)return;
+        duelo=false;if(eqSb)clearInterval(eqSb.latido);eqSb={host:soyHost,k:"",fin:0};eqSb.latido=setInterval(()=>{if(eqSb?.host&&fase!=="inicio")avisarSb();},1500);
+        Duelo.mostrarBadge();try{Duelo.activarChat();}catch(e){}Duelo.actualizarBadge("🤝 "+T("juntos","together"));
+        Duelo.onProgresoRival(recibirSb);
+        try{Duelo.onRivalSeFue(()=>{if(eqSb&&typeof mostrarToast==="function")mostrarToast("👋",compaSb()+T(" salió del equipo"," left the team"));});}catch(e){}
+        if(soyHost){nivel=1;rondaSb();}
+        else Duelo.onRondaRecibida(d=>{if(Array.isArray(d?.items)&&d.items.length&&d.config&&typeof d.k==="string"){eqSb.k=d.k;eqSb.fin=0;config=d.config;items=d.items;arrancarRonda();}});
+      }});
+  }
+  function salirEqSb(){if(eqSb)clearInterval(eqSb.latido);eqSb=null;try{Duelo.salir();}catch(e){}}
   let audioMusica=null;
   /* Dibujos en assets/silabario/ (hoja de ChatGPT recortada). */
   const ARTE=n=>"assets/silabario/"+n+".webp",ico=n=>'<img class="sb-ico" src="'+ARTE(n)+'" alt="" draggable="false">';
@@ -175,6 +211,7 @@ const SilabarioRioplatense=(()=>{
     mensaje(ok?T("¡Bien! +100 puntos · ","Nice! +100 points · ")+item.respuesta:T("Era ","It was ")+item.respuesta,ok?"acierto":"error");
     hud();
     if(duelo)Duelo.enviarProgreso({aciertos:conteo("acierto"),total:items.length});
+    avisarSb();
   }
   function pasar(){if(fase==="jugando"&&!bloqueado)siguiente();}
   function distraer(){
@@ -197,7 +234,7 @@ const SilabarioRioplatense=(()=>{
     renderRespuesta(items[actual]);hud();
     reordenar(()=>{bloqueado=false;hud();});
   }
-  function iniciar(){if(window.Fichas&&!Fichas.usar("silabario-rioplatense",iniciar))return;duelo=false;config=configNivel(nivel);items=armarRonda();arrancarRonda();}
+  function iniciar(){if(window.Fichas&&!Fichas.usar("silabario-rioplatense",iniciar))return;if(eqSb)salirEqSb();duelo=false;config=configNivel(nivel);items=armarRonda();arrancarRonda();}
   function arrancarRonda(){
     estados=items.map(()=>"pendiente");fichas=construirFichas(config.fichas);
     actual=-1;tiempoTotal=Math.round(items.length*SILABARIO_CONFIG.segundosPorPalabra*config.margen)*1000;tiempo=tiempoTotal;
@@ -221,7 +258,7 @@ const SilabarioRioplatense=(()=>{
     const p=$("#sbPanel");p.innerHTML='<div class="sf-panel">'+(dibujo?'<img class="sb-panel-dibujo" src="'+ARTE(dibujo)+'" alt="" draggable="false">':"")+'<h3></h3><p></p><div class="sf-acciones"></div></div>';
     p.querySelector("h3").textContent=window.GyaGameLocale?.text(titulo)??titulo;p.querySelector("p").textContent=window.GyaGameLocale?.text(detalle)??detalle;
     const cont=p.querySelector(".sf-acciones");
-    acciones.forEach(([texto,accion],i)=>{const b=document.createElement("button");b.type="button";b.textContent=texto;if(i===0)b.className="sf-principal";b.onclick=()=>accion(b);cont.appendChild(b);});
+    acciones.forEach(([texto,accion,eq],i)=>{const b=document.createElement("button");b.type="button";b.textContent=texto;if(eq)b.dataset.equipo=eq;if(i===0)b.className="sf-principal";b.onclick=()=>accion(b);cont.appendChild(b);});
     p.hidden=false;
   }
   /* Un color distinto por palabra encontrada (para la foto de compartir). */
@@ -231,6 +268,15 @@ const SilabarioRioplatense=(()=>{
     const aciertos=conteo("acierto"),errores=conteo("error"),faltan=pendientes().length;
     const bonus=faltan===0?Math.max(0,Math.ceil(tiempo/1000))*SILABARIO_CONFIG.bonoSegundo:0;
     const puntos=aciertos*SILABARIO_CONFIG.puntosAcierto+bonus;
+    if(eqSb){
+      if(eqSb.host)avisarSb(true);
+      const avanzaEq=faltan===0&&aciertos>=Math.ceil(items.length*SILABARIO_CONFIG.proporcionAvance);
+      datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
+      panel(faltan?T("¡Se terminó el tiempo!","Time's up!"):T("¡Tablero terminado juntos! 🤝","Board finished together! 🤝"),aciertos+T(" aciertos · "," correct · ")+errores+T(" errores · "," mistakes · ")+faltan+T(" sin responder · "," unanswered · ")+puntos+T(" puntos entre los dos."," points together."),
+        [eqSb.host?[avanzaEq?T("🤝 Siguiente nivel juntos","🤝 Next level together"):T("🤝 Otra ronda juntos","🤝 Another round together"),()=>{if(avanzaEq)nivel++;rondaSb();}]:[T("⏳ Esperá a que ","⏳ Wait for ")+compaSb()+T(" siga"," to continue"),()=>{}],
+         [T("⟵ Salir del equipo","⟵ Leave the team"),()=>{salirEqSb();abrir(raiz.parentElement);}]],faltan?"tiempo":"perfecto");
+      window.GYAAds?.complete("silabario-rioplatense");return;
+    }
     if(duelo){
       datos.mejor=Math.max(datos.mejor,puntos);guardar();hud();
       Duelo.enviarFinal({valor:aciertos});
@@ -265,7 +311,7 @@ const SilabarioRioplatense=(()=>{
     const ahora=performance.now(),dt=Math.max(0,ahora-ultimo);ultimo=ahora;
     if(!raiz||document.hidden||fase==="inicio"||fase==="fin")return;
     if(fase==="jugando"||fase==="respuesta"){
-      tiempo=Math.max(0,tiempo-dt);if(tiempo===0){terminar();return;}
+      tiempo=Math.max(0,tiempo-dt);if(tiempo===0){if(eqSb&&!eqSb.host)return;terminar();return;}
     }
     if(fase==="jugando"&&!bloqueado){
       tiempoPregunta+=dt;if(tiempoPregunta>=SILABARIO_CONFIG.distraccionMs)distraer();
@@ -283,7 +329,7 @@ const SilabarioRioplatense=(()=>{
     $("#sbEscuchar").onclick=()=>{if(actual>=0&&typeof hablar==="function")hablar(items[actual].pista,audioMusica);};
     document.addEventListener("visibilitychange",visibilidad);ultimo=performance.now();intervalo=setInterval(tic,SILABARIO_CONFIG.ticMs);iniciarMusicaJuego();
     const acciones=[["Jugar nivel "+nivel,iniciar]];if(nivel>1)acciones.push(["Practicar desde el nivel 1",()=>{nivel=1;iniciar();}]);
-    acciones.push(["Jugar con un amigo 👥",iniciarDuelo]);
+    acciones.push(["🤝 Jugar en equipo",iniciarEquipoSb,"silabario-colab"]);acciones.push(["Jugar con un amigo 👥",iniciarDuelo]);
     panel(T("Silabario Rioplatense","Syllable Board"),(window.GyaGameLocale?.lookup("Un tablero de "+config.columnas+"×"+config.columnas+" con todas las sílabas de las respuestas de este nivel. Mejor: "+datos.mejor+" puntos.")??(T("Un tablero de ","A ")+config.columnas+"×"+config.columnas+T(" con todas las sílabas de las respuestas de este nivel. Tocá en orden las sílabas que arman cada respuesta. Tras cada acierto aparecen sílabas nuevas y aumentan las distractoras. El tablero se reordena entre preguntas y si te quedás trabado. Si no sabés, tocá Pasar. Respondé bien la mayoría para avanzar de nivel. Jugás gratis, sin gastar vidas ni monedas. Mejor: "," board with all the syllables of this level's answers. Tap, in order, the syllables that make up each answer. After each correct answer new syllables appear and more decoys are added. The board reshuffles between questions and if you get stuck. If you don't know, tap Skip. Answer most of them correctly to advance. Free to play, no lives or coins used. Best: ")+datos.mejor+T(" puntos."," points."))),acciones,"personaje");
   }
   function salir(){
@@ -292,6 +338,7 @@ const SilabarioRioplatense=(()=>{
     if(typeof sincronizarMusica==="function")sincronizarMusica();
     detenerMusicaJuego();
     if(typeof Duelo!=="undefined")Duelo.salir();
+    if(eqSb)clearInterval(eqSb.latido);eqSb=null;
     duelo=false;raiz=null;fase="inicio";items=[];estados=[];fichas=[];elegidas=[];
   }
   return{duelo:iniciarDuelo,abrir,salir,configNivel,mejorPuntaje:()=>cargar().mejor};
