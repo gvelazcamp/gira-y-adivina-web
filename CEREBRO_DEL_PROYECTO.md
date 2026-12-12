@@ -614,7 +614,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 12/12/2026 — Inicio sin 3/5/7 rondas ni botón Tutorial
 - Qué: los botones de rondas y ❓ Tutorial del inicio quedan con `hidden` (no borrados; la fila #rondas se oculta sola). El juego principal queda en 3 rondas. Texto del tutorial ya no menciona elegir rondas.
-- PENDIENTE (Gonzalo dice cómo): dónde poner rondas y cómo mostrar el tutorial (idea: al entrar por primera vez al juego principal/mapa).
+- Tutorial: Gonzalo pidió flujo Juego principal → tutorial → elegir mapa. Ya salía la bienvenida/tutorial la 1.ª vez al tocar Juego principal; ahora al terminar el tutorial va directo al mapa (tutDesdeJugar). PENDIENTE: dónde poner las rondas.
 
 ### 12/12/2026 — Objetivos: 3 juegos del día y Unite a la Liga
 - Qué: los "Jugá a …" ahora son solo 3 por día (elegidos por día con objHash, iguales para todos) y dan 🪙 30 cada uno. Nuevo objetivo de una sola vez "Unite a la Liga competitiva" (🪙 100): liga-competitiva.js llama window.gyaObjLigaUnido() cuando la liga da acceso; se guarda en gya_objetivos_ranking (ligaUnido/ligaReclamada).

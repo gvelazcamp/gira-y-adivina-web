@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-sin-rondas-tutorial">
-<meta name="gya-web-change" content="Inicio: se sacan 3/5/7 rondas y el botón Tutorial">
+<meta name="gya-web-release" content="2026-12-12-tutorial-al-mapa">
+<meta name="gya-web-change" content="Primera vez: Juego principal → tutorial → elegir mapa">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3834,10 +3834,10 @@ $("peIrEventos").onclick=()=>{$("capaPromoEventos").classList.remove("ver");peGu
 $("peMasTarde").onclick=()=>{$("capaPromoEventos").classList.remove("ver");peGuardar({visto:true});};
 /* Usuario nuevo: primero nombre + avatar + país (así queda registrado en
    Social aunque cierre la app a mitad del tutorial) y después el tutorial. */
-$("bienvenidaTutorial").onclick=()=>{$("capaBienvenida").classList.remove("ver");bienvenidaDesdeJugar=false;
+$("bienvenidaTutorial").onclick=()=>{$("capaBienvenida").classList.remove("ver");tutDesdeJugar=bienvenidaDesdeJugar;bienvenidaDesdeJugar=false;
   if(!perfilExiste()){abrirPerfil(()=>iniciarTutorial(true),true);return;}
   iniciarTutorial();};
-let bienvenidaDesdeJugar=false;
+let bienvenidaDesdeJugar=false,tutDesdeJugar=false; /* 12/12/2026: si el tutorial salió al tocar Juego principal, al terminar va al mapa */
 function tutRuletaPendiente(){try{return localStorage.getItem("gya_bienvenida_vista")!=="1";}catch(e){return false;}}
 function bienvenidaContinuarSinTutorial(){
   $("capaBienvenida").classList.remove("ver");
@@ -12617,7 +12617,9 @@ $("fSalir").onclick=()=>{
   if(tutRecienTerminado){
     const pedirPerfil=tutorialUsuarioNuevo&&!perfilExiste();
     tutRecienTerminado=false;tutorialUsuarioNuevo=false;
-    if(pedirPerfil){abrirPerfil(()=>{$("setup").style.display="block";},true);return;}
+    const alMapa=tutDesdeJugar;tutDesdeJugar=false;
+    if(pedirPerfil){abrirPerfil(()=>{$("setup").style.display="block";if(alMapa)verMundo();},true);return;}
+    if(alMapa){verMundo();return;}
     if(!esMismoDiaDeAlta())window.Tele?.mostrarInicio?.();
   }
 };
