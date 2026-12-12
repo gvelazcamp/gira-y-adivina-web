@@ -599,3 +599,15 @@ const Duelo=(()=>{
   return{carreraBot,esLigaReal:()=>!!ligaReal,ligaPartidaId:()=>ligaReal?.id||null,prepararLigaReal:liga=>{ligaPendiente=liga;botLigaPendiente=null;botSeleccionPendiente=null;botPedido=0;},prepararBotLiga:liga=>{botLigaPendiente=liga;botSeleccionPendiente=null;botPedido=Date.now();},prepararBot:(rival,game)=>{botLigaPendiente=null;botSeleccionPendiente=rival&&game?{rival,game}:null;botPedido=Date.now();},contraBot:()=>!!bot,BOT_JUEGOS,invitarCon,abrirInvitacion,hayInvitacion:()=>!!invitacion,invitacionPara:j=>!!(invitacion&&invitacion.juego===j),onRivalSeFue:cb=>{cbChau=cb;},mostrarLobby,enviarRonda,onRondaRecibida,enviarProgreso,onProgresoRival,rivalConectado,soyAnfitrion,salaActual,activarChat,enviarChat,proponer,onVoto:cb=>{if(chat)chat.cbVoto=cb;},abrirChat,leerPartida,guardarPartida,mostrarBadge,actualizarBadge,enviarFinal,mostrarResultado,estaActivo,rivalActual,salir};
 })();
 window.Duelo=Duelo;
+/* 12/12/2026: barra fija abajo del juego para invitar a un amigo (equipo o duelo) mientras jugás solo. */
+window.GyaBarraInvitar=function(cont,o){
+  const T=(a,b)=>typeof gyaT==="function"?gyaT(a,b):a;
+  const bar=document.createElement("div");bar.className="gya-invitar-barra";
+  bar.style.cssText="display:flex;flex-direction:column;gap:7px;width:100%;max-width:520px;margin:12px auto 8px;padding:0 4px;box-sizing:border-box";
+  const est="width:100%;padding:10px 8px;min-height:40px;background:#FFFFFF10;border:1px solid #FFFFFF2A;border-radius:12px;color:#EDE3F7;font:700 .82rem 'Outfit',sans-serif;cursor:pointer";
+  const b1=document.createElement("button");b1.type="button";b1.style.cssText=est;b1.textContent=T("🤝 Invitar a un amigo a jugar en equipo","🤝 Invite a friend to play as a team");b1.onclick=()=>o.equipo();
+  const b2=document.createElement("button");b2.type="button";b2.style.cssText=est;b2.textContent=T("👥 Jugar con un amigo","👥 Play with a friend");b2.onclick=()=>o.duelo();
+  bar.append(b1,b2);
+  const tick=()=>{if(!o.vivo()||!cont.isConnected){bar.remove();clearInterval(iv);return;}if(bar.parentNode!==cont)cont.appendChild(bar);bar.hidden=!!o.oculto();bar.style.display=bar.hidden?"none":"flex";};
+  const iv=setInterval(tick,700);tick();
+};

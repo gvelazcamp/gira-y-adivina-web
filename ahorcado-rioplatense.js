@@ -384,7 +384,7 @@ const AhorcadoRioplatense=(()=>{
       +'<div class="ah-teclado" id="ahTeclado"></div>'
       +'<button type="button" class="ah-siguiente" id="ahSiguiente" hidden>Siguiente palabra ▶</button>'
       +'<div class="sf-panel-capa" id="ahPanel" hidden></div>';
-    contenedor.appendChild(raiz);
+    contenedor.appendChild(raiz);{const rz=raiz;window.GyaBarraInvitar?.(raiz,{equipo:()=>iniciarEquipo(),duelo:()=>iniciarDuelo("turnos"),oculto:()=>!!(equipoAh||duelo),vivo:()=>raiz===rz});}
     $("#ahVolver").onclick=()=>Extensiones.abrirLobby();
     construirRueda();construirTeclado();
     $("#ahTeclado").addEventListener("click",e=>{const l=e.target?.dataset?.l;if(l)tocarLetra(l);});
