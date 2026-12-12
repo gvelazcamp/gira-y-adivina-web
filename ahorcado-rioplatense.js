@@ -324,7 +324,7 @@ const AhorcadoRioplatense=(()=>{
     const lista=[];for(let i=0;i<AHORCADO_CONFIG.palabras;i++)lista.push(elegirPalabra(lista));
     Duelo.enviarRonda({palabras:lista,modo:"equipo",idioma:local});ahEquipoArr(lista,local);
   }
-  const OPCIONES_AMIGO=[["🤝 Jugar en equipo",()=>iniciarEquipo(),"ahorcado-colab"],["👥 Con un amigo · Por turnos",()=>iniciarDuelo("turnos")],["👥 Con un amigo · Carrera",()=>iniciarDuelo("carrera")]];
+  const OPCIONES_AMIGO=[["🤝 Jugá colaborativo con tu amigo",()=>iniciarEquipo(),"ahorcado-colab"],["⚔️ Contra un amigo · Por turnos",()=>iniciarDuelo("turnos")],["⚔️ Contra un amigo · Carrera",()=>iniciarDuelo("carrera")]];
   function terminar(){
     if(!duelo||equipoAh)window.GYAAds?.complete("ahorcado-rioplatense");
     if(equipoAh){

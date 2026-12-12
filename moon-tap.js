@@ -290,7 +290,7 @@ function loop(now){const dt=Math.min(.035,(now-last)/1000||.016);last=now;elapse
     contenedor.appendChild(raiz);
     q("mtVolver").onclick=()=>Extensiones.abrirLobby();
     iniciarJuego();
-    panel("Moon Tap","Tocá la pantalla (o LANZAR) para batear. La pelota tiene que llegar a la zona dorada justo cuando pasa el punto amarillo. Los celestes son trampa y cada error te resta un acierto. 15 niveles. Récord: "+mejor+" puntos.",[["Jugar",jugar],["👥 Jugar con un amigo",iniciarDuelo]]);
+    panel("Moon Tap","Tocá la pantalla (o LANZAR) para batear. La pelota tiene que llegar a la zona dorada justo cuando pasa el punto amarillo. Los celestes son trampa y cada error te resta un acierto. 15 niveles. Récord: "+mejor+" puntos.",[["Jugar",jugar],["⚔️ Jugá contra un amigo",iniciarDuelo]]);
   }
   function salir(){
     if(raf)cancelAnimationFrame(raf);raf=0;

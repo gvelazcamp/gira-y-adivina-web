@@ -296,7 +296,7 @@ const FrasesEnGiro=(()=>{
     raiz.querySelector("#fgVaciar").onclick=()=>{espacios.fill(null);avisar("Empezá de nuevo: tocá las palabras en orden.");dibujar();cambioFg();};
     intervalo=setInterval(tic,FRASES_GIRO_CONFIG.ticMs);document.addEventListener("visibilitychange",visibilidad);iniciarMusicaJuego();
     panel("Frases en Giro",gyaT("Armá frases disparatadas tocando las palabras en orden. Cada giro mezcla las fichas libres; lo que ya colocaste queda seguro. Desde el nivel 2 aparecen palabras señuelo. Tenés 3 intentos: cada error te quita 10 segundos y te obliga a rearmar la frase. Si perdés, se corta la racha y los puntos de esta partida.","Build silly sentences by tapping the words in order. Each spin shuffles the free tiles; what you already placed stays safe. From level 2, decoy words appear. You have 3 tries: each mistake costs you 10 seconds and forces you to rebuild the sentence. If you lose, your streak and this game's points are gone."),"Jugar nivel "+nivel,comenzar,
-      [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"🤝 Jugar en equipo",accion:iniciarEquipoFg,eq:"frases-colab"},{texto:"Jugar con un amigo 👥",accion:iniciarDuelo}],"personaje");
+      [nivel>1?{texto:"Empezar desde el nivel 1",accion:()=>{nivel=1;puntos=0;comenzar();}}:null,{texto:"🤝 Jugá colaborativo con tu amigo",accion:iniciarEquipoFg,eq:"frases-colab"},{texto:"⚔️ Jugá contra un amigo",accion:iniciarDuelo}],"personaje");
   }
   function salir(){
     jugando=false;girando=false;token++;clearInterval(intervalo);clearTimeout(giroTimer);intervalo=null;giroTimer=null;

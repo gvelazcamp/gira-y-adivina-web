@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Botones de inicio: colaborativo / contra un amigo
+- En todos los juegos, «Jugar en equipo»/«Jugar colaborativo» → «🤝 Jugá colaborativo con tu amigo» y «Jugar con un amigo» → «⚔️ Jugá contra un amigo» (Ahorcado: «⚔️ Contra un amigo · Por turnos/Carrera»). Claves de i18n actualizadas. La barra de abajo sigue con «Pedile ayuda a un amigo y jueguen juntos».
+
 ### 12/12/2026 — Textos de la barra de invitar
 - Pedido de Gonzalo: «🤝 Pedile ayuda a un amigo y jueguen juntos» (equipo) y «⚔️ Jugá contra un amigo» (duelo), en `GyaBarraInvitar` y en `#crOnline` de 100 Rioplatenses.
 

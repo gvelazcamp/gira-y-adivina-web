@@ -345,7 +345,7 @@ Seguir|Продолжить
 ⚖️ ¿Es lo que dijiste?|⚖️ Ты это сказал?
 ✅ Sí, eso dije|✅ Да, я так сказал
 ❌ No, me equivoqué|❌ Нет, я ошибся
-Jugar con un amigo 👥|Играть с другом 👥
+⚔️ Jugá contra un amigo|Играть с другом 👥
 Practicar desde el nivel 1|Тренироваться с 1-го уровня
 ¡Se terminó el tiempo!|Время вышло!
 Rosco terminado|Круг пройден

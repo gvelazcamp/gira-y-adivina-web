@@ -544,7 +544,7 @@ const SopaFugaz=(()=>{
   function elegirModo(){
     jugando=false;token++;clearTimeout(trasladoTimer);mudando=false;
     mostrarPanel("¿Cómo querés jugar?","🔎 Clásica: tablero gigante, formas, escaleritas y dibujos.\n🌀 Giratoria: las letras se mudan cada pocos segundos.","🔎 Sopa clásica",()=>jugarModo("clasica"),false,
-      [{texto:"🌀 Sopa giratoria",accion:()=>jugarModo("giratoria"),clase:"sf-modo-giro"},{texto:"🤝 Jugar en equipo",accion:iniciarEquipo,clase:"sf-modo-equipo"},{texto:"Jugar con un amigo",accion:iniciarDuelo,dibujo:"duelo",clase:"sf-modo-amigo"}],"mascota");
+      [{texto:"🌀 Sopa giratoria",accion:()=>jugarModo("giratoria"),clase:"sf-modo-giro"},{texto:"🤝 Jugá colaborativo con tu amigo",accion:iniciarEquipo,clase:"sf-modo-equipo"},{texto:"⚔️ Jugá contra un amigo",accion:iniciarDuelo,dibujo:"duelo",clase:"sf-modo-amigo"}],"mascota");
     raiz.querySelector(".sf-modo-equipo")?.setAttribute("data-equipo","sopa-colab");
   }
   function abrir(contenedor){

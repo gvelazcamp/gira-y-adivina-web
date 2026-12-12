@@ -338,7 +338,7 @@ El reloj está parado y el tablero tapado.|Часы остановлены, по
 Sopa clásica|Классический филворд
 Sopa giratoria|Крутящийся филворд
 Sopa giratoria 🌀|Крутящийся филворд 🌀
-🤝 Jugar en equipo|🤝 Играть командой
+🤝 Jugá colaborativo con tu amigo|🤝 Играть командой
 Jugar en equipo|Играть командой
 Jugar con un amigo|Играть с другом
 Elegir modo|Выбрать режим

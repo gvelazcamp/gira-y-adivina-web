@@ -45,7 +45,7 @@
     clearInterval(reloj);reloj=null;estado=null;
     const opciones=[{id:"mezcla",nombre:"Mezcla",emoji:"🎲",n:D().reduce((a,t)=>a+t.hechos.length,0)}].concat(D().map(t=>({id:t.id,nombre:t.nombre,emoji:t.emoji,n:t.hechos.length})));
     raiz.innerHTML='<div class="lt-hud"><span>Nivel <b>'+nivelGuardado()+'</b></span><span>Récord <b>'+record()+'</b></span><button type="button" class="lt-ayuda" aria-label="Cómo se juega">❓</button></div>'+
-      '<button type="button" class="lt-equipo-btn" data-equipo="linea-colab">🤝 Jugar en equipo</button><button type="button" class="lt-duelo-btn">👥 Jugar con un amigo</button>'+
+      '<button type="button" class="lt-equipo-btn" data-equipo="linea-colab">🤝 Jugá colaborativo con tu amigo</button><button type="button" class="lt-duelo-btn">⚔️ Jugá contra un amigo</button>'+
       '<p class="lt-tema-titulo">Elegí un tema</p><div class="lt-temas">'+opciones.map(o=>'<button type="button" data-tema="'+o.id+'"><span>'+o.emoji+'</span><b>'+esc(o.nombre)+'</b><small>'+o.n+gyaT(" hechos"," events")+'</small></button>').join("")+'</div>';
     raiz.querySelector(".lt-ayuda").onclick=como;
     raiz.querySelector(".lt-duelo-btn").onclick=iniciarDuelo;

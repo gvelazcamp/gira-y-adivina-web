@@ -673,7 +673,7 @@ const RoscoRioplatense=(()=>{
     config=configNivel(nivel);
     const acciones=[["Jugar nivel "+nivel,iniciar]];
     if(nivel>1)acciones.push(["Practicar desde el nivel 1",()=>{nivel=1;iniciar();}]);
-    acciones.push(["Jugar con un amigo 👥",iniciarDuelo]);
+    acciones.push(["⚔️ Jugá contra un amigo",iniciarDuelo]);
     if(ingles()){panel("The Word Wheel",config.letras+" letters and "+config.segundos+" seconds. Read each clue and type or say the answer. Pass to return later. Get at least "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" correct and answer every letter to advance. Best: "+datos.mejor+" points.",acciones,"personaje");const credits=document.createElement("a");credits.href="rosco-english-LICENSE.txt";credits.target="_blank";credits.rel="noopener";credits.textContent="Dictionary: Open English WordNet (CC BY 4.0)";if(RUSO())credits.hidden=true;credits.style.cssText="font-size:11px;color:inherit;opacity:.85;display:block;margin-top:8px";$("#rrPanel .rr-panel")?.appendChild(credits);if(!credits.isConnected)$("#rrPanel").appendChild(credits);}else panel("El Rosco Rioplatense",config.letras+" letras y "+config.segundos+" segundos. Leé cada pista y escribí la palabra: tenés un intento por letra. Pasar la deja para después. El reloj se pausa al girar. Acertá al menos "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" y respondé todas para avanzar. Jugás gratis, sin gastar vidas ni monedas. Mejor: "+datos.mejor+" puntos.",acciones,"personaje");
     $(".rr-principal")?.focus({preventScroll:true});ajustarPantalla();
   }
