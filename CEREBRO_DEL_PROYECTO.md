@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Objetivos "Jugá a …" para todas las extensiones
+- Qué: objExtGoals() en index.html agrega un objetivo diario "Jugá a <juego>" (id jugar_<extId>, meta 1, sin premio como los otros de extensiones) por cada extensión visible para ese usuario/idioma que no tenga objetivo propio. Se marca al abrir el juego (extensiones.js abrirJuego → objSumar). Truco no aparece en inglés/ruso; los soloGonzalo solo para Gonzalo.
+
 ### 12/12/2026 — Objetivo diario "Compartí el juego" (⚡ 1)
 - Qué: nuevo objetivo diario id "compartir" (meta 1, campo rayos:1) que da ⚡ 1 vía Fichas.regalar en todos los idiomas. Se marca con cualquier compartir que use csCompartirImagen (y en Compartir el juego / Pedile una vida). Cuenta para "Completá los 8 objetivos"; en ruso también aparece.
 

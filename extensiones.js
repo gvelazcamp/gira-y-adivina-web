@@ -562,6 +562,7 @@ const Extensiones=(()=>{
       void window.GyaTV?.alternar("ext").then(()=>pintarTV());
     shell.querySelector("#extTitulo").textContent=ext.nombre;
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
+      try{if(typeof objSumar==="function")objSumar("jugar_"+ext.id,1);}catch(_){}
       try{ext.abrir(contenido);shell.scrollTop=0;return true;}
       catch(err){console.warn("Extensión no disponible",id,err);Fichas.enJuego("");estadoCarga(ext,true);return false;}
     };

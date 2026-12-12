@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-compartir-rayo">
-<meta name="gya-web-change" content="Nuevo objetivo diario: Compartí el juego (premio ⚡ 1)">
+<meta name="gya-web-release" content="2026-12-12-objetivos-juegos">
+<meta name="gya-web-change" content="Objetivos: Jugá a cada juego de Más juegos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3638,7 +3638,11 @@ function hubLang(){return window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="e
 function hubT(es,en,ru){const lang=hubLang(),v=HUB_COPY.get(es);return lang==="ru"?(ru??v?.[1]??es):lang==="en"?(en??v?.[0]??es):es;}
 function hubHeading(id,es,en,ru,closeId){const root=$(id),h=root?.querySelector("h2");if(h)h.textContent=hubT(es,en,ru);const b=$(closeId);if(b)b.textContent=hubT("Cerrar");}
 const HUB_EXTENSION_GOALS=new Set(["compartir","sopaRonda","sopaPalabras","ruedaRonda","ruedaPalabras","palabraDiaria","roscoLetras","cienRonda"]);
-function hubObjetivos(){return hubLang()==="ru"?OBJETIVOS.filter(d=>HUB_EXTENSION_GOALS.has(d.id)||d.id==="rankingUnirse"||d.id==="rankingTop"):OBJETIVOS;}
+/* 12/12/2026: un objetivo "Jugá a …" por cada extensión visible que no tenga uno propio (se marca al abrirla, en extensiones.js abrirJuego). */
+const OBJ_EXT_CUBIERTAS=new Set(["sopa-fugaz","rueda-de-letras","palabra-secreta","rosco-rioplatense","cien-rioplatenses","tele"]);
+function objExtGoals(){try{return(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:0}));}catch(e){return[];}}
+function objNombre(d){if(!d.juego)return hubT(d.nombre);const l=hubLang(),n=(typeof window.gyaTexto==="function"?window.gyaTexto(d.juego):d.juego)||d.juego;return l==="ru"?"Сыграй: "+n:l==="en"?"Play "+n:d.nombre;}
+function hubObjetivos(){return(hubLang()==="ru"?OBJETIVOS.filter(d=>HUB_EXTENSION_GOALS.has(d.id)||d.id==="rankingUnirse"||d.id==="rankingTop"):OBJETIVOS).concat(objExtGoals());}
 function hubDiarios(){return hubLang()==="ru"?hubObjetivos().filter(d=>HUB_EXTENSION_GOALS.has(d.id)):OBJETIVOS_DIARIOS;}
 const HUB_MAP_LOGROS=new Set(["tutorial","paso1","paso4","durazno100","montevideo100","piriapolis100","punta100","salto100","tacuarembo100","polonio100","colonia100","centenario100"]);
 function hubLogros(){return hubLang()==="ru"?LOGROS.filter(l=>!HUB_MAP_LOGROS.has(l.id)):LOGROS;}
@@ -3788,7 +3792,7 @@ function objRender(){
     const val=Math.min(o[d.id]||0,d.meta),lista=val>=d.meta,hecho=o.reclamados.includes(d.id);
     const el=document.createElement("div");
     el.className="lg-item";
-    el.innerHTML='<div class="lg-icono">'+d.icono+'</div><div class="lg-info"><b>'+hubT(d.nombre)+'</b>'+
+    el.innerHTML='<div class="lg-icono">'+d.icono+'</div><div class="lg-info"><b>'+objNombre(d)+'</b>'+
       '<span>'+(d.id==="rankingUnirse"?hubT("Se completa una sola vez"):d.id==="rankingTop"?
         (objetivosRanking.topPendiente?hubT("Premio pendiente por entrar al Top 3"):objetivosRanking.topDentro===true?
           hubT("Completado · Volvé a ganar al salir y reingresar al Top 3"):hubT("Volvé a entrar al Top 3 para ganar el premio")):
@@ -13205,7 +13209,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=rw1206"></script>
+<script src="extensiones.js?v=ob1217"></script>
 <script src="egg-play-identity.js?v=2"></script>
 <script src="cuenta.js?v=14"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
