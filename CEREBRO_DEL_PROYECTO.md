@@ -612,6 +612,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Contenido para AdSense («contenido de poco valor»)
+- Qué: AdSense rechazó girayadivina.com por contenido de poco valor. Se ampliaron las 34 páginas de /juegos/ (consejos, ejemplo de partida, para quién es, preguntas frecuentes), se creó el Diccionario rioplatense (/diccionario/, 24 letras, 671 palabras del Rosco con tildes corregidas), Sobre nosotros y Contacto, enlaces en el pie de todas las páginas y en el noscript del inicio, sitemap actualizado y robots.txt oculta archivos internos (.md, .zip, imágenes sueltas, scripts, supabase, etc.).
+- Generador: scripts/adsense/gen.py (texto en contenido.py, tildes en tildes.txt). Volver a correrlo si cambian las palabras del Rosco.
+- PENDIENTE: pedir la revisión en AdSense (tildar «Confirmo…» y «Solicitar revisión») 2–3 semanas después del 12/12/2026, cuando Google haya indexado las páginas nuevas.
+- Archivos: juegos/*.html, diccionario/*, sobre-nosotros.html, contacto.html, sitemap.xml, robots.txt, index.html, sw.js (v1211).
+
 ### 12/12/2026 — Barrido de traducciones EN/RU en los juegos
 - Qué: recorrido automático (Playwright) de todos los juegos en inglés y ruso buscando texto en español. Traducido: 100 Rioplatenses (RESPUESTA OCULTA, Me rindo, ronda final, «puntos ×»), guía de Crucigramas, ayuda de Sopa Fugaz, Rueda de Letras (Tema, rangos), Canta la Canción, Bomba, Gira y Encaja, racha, «Jugador #». Diccionarios: i18n.js (EN), i18n-ru-extra.js e i18n-ru-games.js (RU, claves en español e inglés).
 - Ojo: NO cambiar gyaT en i18n-ru-juegos.js para que devuelva inglés en todos los juegos: rompe el ruso de los juegos que se traducen desde el español (se probó y se revirtió).

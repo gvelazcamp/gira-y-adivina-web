@@ -6,5 +6,17 @@ Disallow: /ps.html
 Disallow: /promo/
 Disallow: /tests/
 Disallow: /android-v20/
+Disallow: /*.md$
+Disallow: /*.zip$
+Disallow: /undefined
+Disallow: /Imagen
+Disallow: /file_
+Disallow: /scripts/
+Disallow: /supabase/
+Disallow: /migracion/
+Disallow: /prototipos-tele/
+Disallow: /presentacion-y-locucion-extensiones/
+Disallow: /store-screenshots/
+Disallow: /contenido/
 
 Sitemap: https://girayadivina.com/sitemap.xml
