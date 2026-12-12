@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Aviso "Disponible en Google Play" (AdSense)
+- Qué: recuadro "Disponible en Google Play · juegos para toda la familia" con enlace a la app, en sobre-nosotros.html (vía gen.py) y en el texto noscript del inicio. No se ve en el juego.
+
 ### 12/12/2026 — Sección Notas (artículos) para AdSense
 - Qué: nueva sección /notas/ con 6 artículos originales (truco uruguayo, lunfardo, juegos de previa, candombe y carnaval, cómo ganar al ahorcado, juegos de palabras para chicos). Enlace "Notas" en el pie de todas las páginas, en el inicio (noscript) y en el sitemap. Se generan con scripts/adsense/notas.py + gen.py.
 - PENDIENTE: sumar 1–2 notas por semana (agregar a NOTAS en notas.py y correr gen.py) para mostrar sitio activo.
