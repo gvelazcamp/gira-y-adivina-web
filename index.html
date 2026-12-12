@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-objetivo-comunidad">
-<meta name="gya-web-change" content="Objetivo: Unite a la Comunidad (100 monedas)">
+<meta name="gya-web-release" content="2026-12-12-sin-rondas-tutorial">
+<meta name="gya-web-change" content="Inicio: se sacan 3/5/7 rondas y el botón Tutorial">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -182,7 +182,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=tr1210"></script>
+<script src="i18n.js?v=rd1220"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
 <script src="i18n-ru-menu.js?v=vip1188"></script>
@@ -983,6 +983,8 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
  font-weight:700;flex:1;font-size:.86rem;white-space:nowrap}
 .rondas button[aria-pressed="true"]{background:var(--oro);color:var(--tinta);border-color:var(--oro)}
 .rondas .tuto-btn{border-color:var(--agua);color:var(--agua)}
+.rondas button[hidden]{display:none!important}
+#rondas:not(:has(button:not([hidden]))){display:none}
 .btn-grande{background:var(--magenta);color:#fff;font-weight:700;font-size:1.1rem;padding:15px 28px;
  border-radius:16px;box-shadow:0 5px 0 #8E0D4B;width:100%;margin-bottom:10px}
 .btn-grande.sec{background:#2A1A3C;box-shadow:0 5px 0 #150C1F;color:var(--crema)}
@@ -1661,10 +1663,10 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   </div>
   <div class="campo" id="campoNombre"><span>Tu nombre</span><input id="miNombre" placeholder="escribí tu nombre" maxlength="12" autocomplete="off"></div>
   <div class="rondas" id="rondas">
-    <button data-r="3" aria-pressed="true">3 rondas</button>
-    <button data-r="5" aria-pressed="false">5 rondas</button>
-    <button data-r="7" aria-pressed="false">7 rondas</button>
-    <button id="bTutorial" type="button" class="tuto-btn">❓ Tutorial</button>
+    <button hidden data-r="3" aria-pressed="true">3 rondas</button>
+    <button hidden data-r="5" aria-pressed="false">5 rondas</button>
+    <button hidden data-r="7" aria-pressed="false">7 rondas</button>
+    <button hidden id="bTutorial" type="button" class="tuto-btn">❓ Tutorial</button>
   </div>
   <button class="btn-grande cta-jugar" id="bBot">
     <span class="cta-play">▶</span>
@@ -2533,7 +2535,7 @@ html.gya-egg #capaSocial #socialRuIntro{display:block!important}
   <div class="tuto-lista">
     <div class="tuto-item"><span class="tuto-ico">🎡</span><div><b>Girá la ruleta</b><p>Girá la ruleta para descubrir qué te toca:</p><ul><li>💰 Dinero: se suma a tu acumulado.</li><li>💥 Quiebra: perdés todo el dinero acumulado.</li><li>⏭️ Perdés el turno: pasa al siguiente jugador.</li></ul><p>Si te toca dinero, elegí una consonante para revelar las letras de la frase.</p><p>También podés:</p><ul><li>Comprar una vocal.</li><li>Pedir una pista (disponible una sola vez por partida).</li></ul></div></div>
     <div class="tuto-item"><span class="tuto-ico">🔤</span><div><b>Adiviná la frase</b><p>Con las letras que van saliendo, tratá de descubrirla. Tocá "Resolver" para arriesgarte y decir la frase completa cuando quieras.</p></div></div>
-    <div class="tuto-item"><span class="tuto-ico">▶️</span><div><b>¡Jugar ahora!</b><p>Jugás solo en tu celular, contra la máquina, avanzando por el Mapa de Uruguay. Elegís 3, 5 o 7 rondas y arrancás al toque.</p></div></div>
+    <div class="tuto-item"><span class="tuto-ico">▶️</span><div><b>¡Jugar ahora!</b><p>Jugás solo en tu celular, contra la máquina, avanzando por el Mapa de Uruguay. Arrancás al toque.</p></div></div>
     <div class="tuto-item"><span class="tuto-ico">📬</span><div><b>Sellos, sobres y colecciones</b><p>Cada ciudad tiene un pasaporte con 5 sellos:</p><ul><li>Ganás una partida → sumás un sello.</li><li>El último sello es especial: se gana venciendo al rival de esa ciudad.</li><li style="color:#fff">Cada vez que acertás 3 frases en esa ciudad (no hace falta ganar la partida) te regalan un sobre.</li><li style="color:#fff">Cada sobre te da un coleccionable nuevo, hasta juntarlos todos.</li></ul></div></div>
     <div class="tuto-item"><span class="tuto-ico">🌐</span><div><b>Jugar online</b><p>Te empareja al instante con otro jugador conectado, cada uno desde su propio celular.</p></div></div>
     <div class="tuto-item"><span class="tuto-ico">👥</span><div><b>Jugar con amigos</b><p>Creás una sala y le pasás el código a un amigo para jugar 1 contra 1 a la distancia.</p></div></div>

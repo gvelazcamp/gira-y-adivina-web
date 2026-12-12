@@ -173,7 +173,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "También podés:":"You can also:","Comprar una vocal.":"Buy a vowel.","Pedir una pista (disponible una sola vez por partida).":"Ask for a hint (only once per match).",
   "Adiviná la frase":"Guess the phrase",
   "Con las letras que van saliendo, tratá de descubrirla. Tocá \"Resolver\" para arriesgarte y decir la frase completa cuando quieras.":"Use the letters that appear to figure it out. Tap \"Resolver\" (Solve) whenever you want to try the full phrase.",
-  "Jugás solo en tu celular, contra la máquina, avanzando por el Mapa de Uruguay. Elegís 3, 5 o 7 rondas y arrancás al toque.":"You play alone on your phone against the computer, moving across the Map of Uruguay. Choose 3, 5 or 7 rounds and start right away.",
+  "Jugás solo en tu celular, contra la máquina, avanzando por el Mapa de Uruguay. Arrancás al toque.":"You play alone on your phone against the computer, moving across the Map of Uruguay. Start right away.",
   "Sellos, sobres y colecciones":"Stamps, packs and collections","Cada ciudad tiene un pasaporte con 5 sellos:":"Each city has a passport with 5 stamps:",
   "Ganás una partida → sumás un sello.":"Win a match → get a stamp.","El último sello es especial: se gana venciendo al rival de esa ciudad.":"The last stamp is special: you get it by beating that city's rival.",
   "Cada vez que acertás 3 frases en esa ciudad (no hace falta ganar la partida) te regalan un sobre.":"Every time you guess 3 phrases in that city (you don't need to win the match) you get a pack.",

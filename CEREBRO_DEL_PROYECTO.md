@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Inicio sin 3/5/7 rondas ni botón Tutorial
+- Qué: los botones de rondas y ❓ Tutorial del inicio quedan con `hidden` (no borrados; la fila #rondas se oculta sola). El juego principal queda en 3 rondas. Texto del tutorial ya no menciona elegir rondas.
+- PENDIENTE (Gonzalo dice cómo): dónde poner rondas y cómo mostrar el tutorial (idea: al entrar por primera vez al juego principal/mapa).
+
 ### 12/12/2026 — Objetivos: 3 juegos del día y Unite a la Liga
 - Qué: los "Jugá a …" ahora son solo 3 por día (elegidos por día con objHash, iguales para todos) y dan 🪙 30 cada uno. Nuevo objetivo de una sola vez "Unite a la Liga competitiva" (🪙 100): liga-competitiva.js llama window.gyaObjLigaUnido() cuando la liga da acceso; se guarda en gya_objetivos_ranking (ligaUnido/ligaReclamada).
 - Hecho: "sociedad de monedas" era la Comunidad → objetivo de una sola vez "Unite a la Comunidad" (🪙 100), se marca en enter() de Comunidad vía window.gyaObjUnido("comunidad").
