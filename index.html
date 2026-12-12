@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-bienvenida-nueva">
-<meta name="gya-web-change" content="Nuevo cartel de bienvenida del tutorial (3 idiomas)">
+<meta name="gya-web-release" content="2026-12-12-objetivos-en-sin-ruleta">
+<meta name="gya-web-change" content="Inglés: objetivos y logros sin la ruleta, igual que ruso">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3705,10 +3705,12 @@ function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);return(wind
 function objNombre(d){if(!d.juego)return hubT(d.nombre);const l=hubLang(),n=(typeof window.gyaTexto==="function"?window.gyaTexto(d.juego):d.juego)||d.juego;return l==="ru"?"Сыграй: "+n:l==="en"?"Play "+n:d.nombre;}
 window.gyaObjUnido=function(k){try{if(!objetivosRanking[k+"Unido"]){objetivosRanking[k+"Unido"]=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
 window.gyaObjLigaUnido=function(){try{if(!objetivosRanking.ligaUnido){objetivosRanking.ligaUnido=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
-function hubObjetivos(){return(hubLang()==="ru"?OBJETIVOS.filter(d=>HUB_EXTENSION_GOALS.has(d.id)||d.id==="rankingUnirse"||d.id==="ligaUnirse"||d.id==="comunidadUnirse"||d.id==="rankingTop"):OBJETIVOS).concat(objExtGoals());}
-function hubDiarios(){return hubLang()==="ru"?hubObjetivos().filter(d=>HUB_EXTENSION_GOALS.has(d.id)):OBJETIVOS_DIARIOS;}
+/* 12/12/2026: inglés y ruso = plataforma Catch an Egg (sin ruleta): mismos objetivos/logros sin la ruleta. */
+function hubEgg(){try{return !!window.GyaEggPlatform?.();}catch(e){return hubLang()==="ru";}}
+function hubObjetivos(){return(hubEgg()?OBJETIVOS.filter(d=>HUB_EXTENSION_GOALS.has(d.id)||d.id==="rankingUnirse"||d.id==="ligaUnirse"||d.id==="comunidadUnirse"||d.id==="rankingTop"):OBJETIVOS).concat(objExtGoals());}
+function hubDiarios(){return hubEgg()?hubObjetivos().filter(d=>HUB_EXTENSION_GOALS.has(d.id)):OBJETIVOS_DIARIOS;}
 const HUB_MAP_LOGROS=new Set(["tutorial","paso1","paso4","durazno100","montevideo100","piriapolis100","punta100","salto100","tacuarembo100","polonio100","colonia100","centenario100"]);
-function hubLogros(){return hubLang()==="ru"?LOGROS.filter(l=>!HUB_MAP_LOGROS.has(l.id)):LOGROS;}
+function hubLogros(){return hubEgg()?LOGROS.filter(l=>!HUB_MAP_LOGROS.has(l.id)):LOGROS;}
 function hubLogrosGanados(){return hubLogros().filter(l=>logrosGanados.has(l.id)).length;}
 
 const OBJETIVOS=[
@@ -3829,7 +3831,7 @@ function objActualizarBadge(){
   const o=objObtenerHoy();
   let pendientes=hubObjetivos().filter(d=>(o[d.id]||0)>=d.meta&&!o.reclamados.includes(d.id)).length;
   if(hubDiarios().length&&hubDiarios().every(d=>o.reclamados.includes(d.id))&&!o.reclamados.includes("todos"))pendientes++;
-  if(hubLang()!=="ru"&&pdEstadoHoy()==="pospuesto")pendientes++;
+  if(!hubEgg()&&pdEstadoHoy()==="pospuesto")pendientes++;
   b.textContent=pendientes>0?pendientes:"";
 }
 function objRender(){
@@ -3840,7 +3842,7 @@ function objRender(){
   const hh=Math.floor(rest/3600000),mm=Math.floor(rest%3600000/60000);
   $("objReinicio").textContent=hubT("Los objetivos diarios se reinician en "+hh+"h "+mm+"min","Daily goals reset in "+hh+"h "+mm+"m","До сброса заданий: "+hh+" ч "+mm+" мин");
   const cont=$("objLista");cont.innerHTML="";
-  if(hubLang()!=="ru"&&pdEstadoHoy()==="pospuesto"){
+  if(!hubEgg()&&pdEstadoHoy()==="pospuesto"){
     const dPD=document.createElement("div");
     dPD.className="lg-item destacado";
     dPD.innerHTML='<div class="lg-icono">🎁</div><div class="lg-info"><b>'+hubT("Partida Diaria")+'</b>'+
@@ -3880,7 +3882,7 @@ objActualizarBadge();
 $("objLista").addEventListener("click",e=>{
   const b=e.target.closest(".obj-reclamar");if(!b||b.disabled)return;
   const id=b.dataset.id;
-  if(id==="partida_diaria"&&hubLang()!=="ru"){$("capaObjetivos").classList.remove("ver");iniciarPartidaDiaria();return;}
+  if(id==="partida_diaria"&&!hubEgg()){$("capaObjetivos").classList.remove("ver");iniciarPartidaDiaria();return;}
   if(id==="todos")objReclamarTodos();else objReclamar(id);
 });
 let ptVistaPrueba=false;
@@ -5473,7 +5475,7 @@ function logroDesbloquear(id){
    progreso real y se desbloquea lo que corresponda, para que no
    quede ningún logro "trabado" con algo que ya cumpliste. */
 function logrosSincronizar(){
-  if(hubLang()!=="ru"){
+  if(!hubEgg()){
   if(hechos("durazno")>=1)logroDesbloquear("paso1");
   if(hechos("durazno")>=4)logroDesbloquear("paso4");
   MUNDO.forEach(d=>{if(ganados.has(d.id))logroDesbloquear(d.id+"100");});
@@ -5527,7 +5529,7 @@ function recAbrir(){
     const streak=es.match(/^Racha actual: (\d+) días$/);if(streak)return hubT(es,"Current streak: "+streak[1]+" days","Текущая серия: "+streak[1]+" дн.");
     return hubT(es);
   }
-  (hubLang()==="ru"?filas.filter(l=>l.nombre!=="Uruguay conquistado"&&!l.nombre.startsWith("Colección ")):filas).forEach(l=>{
+  (hubEgg()?filas.filter(l=>l.nombre!=="Uruguay conquistado"&&!l.nombre.startsWith("Colección ")):filas).forEach(l=>{
     const d=document.createElement("div");
     d.className="lg-item";
     d.innerHTML='<div class="lg-icono">'+l.icono+'</div>'+
