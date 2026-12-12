@@ -7607,6 +7607,10 @@ document.querySelectorAll("#idiomasChip [data-idioma]").forEach(b=>{b.onclick=()
 document.addEventListener("gya-idioma",pintarIdioma);pintarIdioma();
 $("bIdioma").onclick=()=>{if(typeof gyaCambiarIdioma==="function")gyaCambiarIdioma(window.GYA_IDIOMA==="en"?"es":"en");};
 /* Panel privado: la función de Supabase vuelve a validar la identidad del dueño. */
+/* 12/12/2026: la prueba de la barra de carga arriba se prende sola para Gonzalo (una vez; ?splash_arriba=0 la apaga y no vuelve). */
+(async()=>{for(let i=0;i<10;i++){try{await window.GyaCuenta?.verificarAuth?.();}catch(e){}
+  if(esGonzalo()){try{if(!localStorage.getItem("gya_splash_arriba_auto")){localStorage.setItem("gya_splash_arriba","1");localStorage.setItem("gya_splash_arriba_auto","1");}}catch(e){}return;}
+  await new Promise(r=>setTimeout(r,3000));}})();
 async function actualizarAccesoEstadisticas(){
   const b=$("bEstadisticasAdmin");if(!b)return;
   b.style.display=esGonzalo()?"":"none";
