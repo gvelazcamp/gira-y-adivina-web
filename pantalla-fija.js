@@ -70,7 +70,7 @@ const PantallaFija=(()=>{
       '<ul>'+o.items.map(([e,t])=>'<li><span>'+e+'</span><em>'+ruTexto(t)+'</em></li>').join("")+'</ul>'+
       '<button type="button" class="pf-bienv-ok">'+gyaT("¡A jugar!","Let\'s play!")+'</button></div>';
     const cerrar=()=>{c.remove();if(o.sinFija){if(o.alCerrar)o.alCerrar();}else entrar();};
-    c.querySelector(".pf-bienv-ok").onclick=cerrar;c.querySelector(".pf-bienv-x").onclick=cerrar;
+    c.querySelector(".pf-bienv-ok").onclick=cerrar;/* La ✕ vuelve a Extensiones (regla de Gonzalo 12/12/2026); «¡A jugar!» entra. */c.querySelector(".pf-bienv-x").onclick=()=>{c.remove();try{window.Extensiones?.abrirLobby();}catch(_){}};
     c.addEventListener("click",e=>{if(e.target===c)cerrar();});
     (contenedor||document.body).appendChild(c);window.GyaGameLocale?.paint(c);
   }

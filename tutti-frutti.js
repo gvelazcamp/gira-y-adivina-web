@@ -104,7 +104,7 @@ const TuttiFrutti=(()=>{
         <button type="button" class="mg-principal" id="tfBienvOk">¡A jugar!</button></div></div>`;
     ajustesEventos();
     { const bienv=q("tfBienvenida"),cerrar=()=>{bienv.hidden=true;PantallaFija.entrar({completa:false});};
-      q("tfBienvOk").onclick=cerrar;q("tfBienvX").onclick=cerrar;bienv.onclick=e=>{if(e.target===bienv)cerrar();};
+      q("tfBienvOk").onclick=cerrar;q("tfBienvX").onclick=()=>{try{window.Extensiones?.abrirLobby();}catch(_){}};bienv.onclick=e=>{if(e.target===bienv)cerrar();};
       q("tfAyudaBtn").onclick=()=>{bienv.hidden=false;};
       /* Sale siempre al entrar al juego (no al volver de una partida). La
          pantalla completa se pide al cerrarlo: así el aviso de Chrome

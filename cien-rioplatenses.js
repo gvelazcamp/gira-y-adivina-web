@@ -307,7 +307,7 @@ const CienRioplatenses=(()=>{
     $("#crJugar").onclick=iniciar;$("#crOtra").onclick=iniciar;$("#crCompartir").onclick=e=>compartir(e.currentTarget);
     $("#crDuelo").onclick=iniciarDuelo;if(ru())$("#crDuelo").hidden=true;
     const bienv=$("#crBienvenida"),cerrarBienv=()=>{bienv.hidden=true;};
-    $("#crBienvOk").onclick=cerrarBienv;$("#crBienvX").onclick=cerrarBienv;bienv.onclick=e=>{if(e.target===bienv)cerrarBienv();};
+    $("#crBienvOk").onclick=cerrarBienv;$("#crBienvX").onclick=()=>{bienv.hidden=true;try{window.Extensiones?.abrirLobby();}catch(_){}};bienv.onclick=e=>{if(e.target===bienv)cerrarBienv();};
     $("#crAyudaBtn").onclick=()=>{bienv.hidden=false;};
     $("#crEscuchar").onclick=()=>{if(pregunta){if(ru())leerRuso(pregunta.pregunta);else if(typeof hablar==="function")hablar(pregunta.pregunta,audioMusica);}};
     $("#crForm").onsubmit=e=>{e.preventDefault();enviar();};$("#crRendirse").onclick=cerrarRonda;

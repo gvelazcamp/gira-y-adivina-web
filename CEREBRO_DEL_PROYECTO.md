@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — La ✕ de los popups de bienvenida vuelve a Extensiones
+- Regla de Gonzalo: toda ✕ de popup de bienvenida de un juego vuelve a Extensiones (no entra al juego); el botón «¡A jugar!» es el que entra. Aplicado en 100 Rioplatenses (crBienvX), Tutti Frutti (tfBienvX), PantallaFija.bienvenida (pf-bienv-x: Impostor, Mímica, Bomba, Quién soy, Canta, Qué número, Línea del tiempo, Encajá, Ahora Caigo, Palabras Cruzadas) y Puzzle. Juegos nuevos con popup de bienvenida: respetar esto.
+
 ### 12/12/2026 — Juegos precargados al entrar
 - La precarga de las extensiones arranca ya con el splash (antes esperaba a que se fuera), de a 3 juegos a la vez, y los 3 «Juegos del día» van primero (GyaCargaExtensiones.priorizar). Tocar un juego del día lo carga con prioridad. Objetivo de Gonzalo: que todos los juegos entren de una, sin pantalla de carga.
 
