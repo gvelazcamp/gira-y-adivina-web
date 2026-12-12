@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Jugar online sin ruleta en inglés/ruso
+- Qué: abrirModoOnline() no incluye "Girá y Adiviná · Ruleta/Velocidad" cuando hubEgg() (inglés/ruso). Truco ya no salía (extensionVisible). La Liga nunca tuvo la ruleta (solo extensiones y el duelo de preguntas).
+
 ### 12/12/2026 — Objetivos/logros de inglés sin ruleta (como ruso)
 - Qué: hubObjetivos/hubDiarios/hubLogros, Partida Diaria en objetivos, logrosSincronizar y récords ahora usan hubEgg() (window.GyaEggPlatform: inglés y ruso = Catch an Egg) en vez de hubLang()==="ru". Inglés ya no muestra objetivos de la ruleta (Jugá 2 partidas, Girá la rueda, Comprá vocal, sobres, etc.). hubPremios (ruleta de premios) sigue igual.
 

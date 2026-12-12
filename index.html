@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-objetivos-en-sin-ruleta">
-<meta name="gya-web-change" content="Inglés: objetivos y logros sin la ruleta, igual que ruso">
+<meta name="gya-web-release" content="2026-12-12-online-sin-ruleta-en-ru">
+<meta name="gya-web-change" content="Jugar online sin la ruleta en inglés y ruso">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -9400,6 +9400,7 @@ function jugarOnlineFalso(velocidad,seleccion=null){
 function abrirModoOnline(){
   const L=[{n:"Girá y Adiviná · Ruleta",d:"Girá, resolvé y recorré Uruguay y Argentina",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(false)},
     {n:"Girá y Adiviná · Velocidad",d:"Las letras aparecen solas: resolvé antes que se acabe el tiempo",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(true)}];
+  if(typeof hubEgg==="function"&&hubEgg())L.length=0; /* 12/12/2026: en inglés/ruso no hay ruleta en Jugar online */
   try{(window.EXTENSIONES||[]).forEach(x=>{if(x.estado!=="disponible"||x.grupo==="previa"||x.id==="duelo-conocimiento"/* Gonzalo 07/12: los de previa (un solo celular), Contra Reloj y Duelo no van en online */||(typeof extensionVisible==="function"&&!extensionVisible(x)))return;
     const BOT={"rosco-rioplatense":"RoscoRioplatense","silabario-rioplatense":"SilabarioRioplatense","sopa-fugaz":"SopaFugaz","rueda-de-letras":"RuedaDeLetras","memoria-en-giro":"MemoriaEnGiro","cien-rioplatenses":"CienRioplatenses","frases-en-giro":"FrasesEnGiro","ahorcado-rioplatense":"AhorcadoRioplatense","palabra-secreta":"PalabraSecreta","linea-tiempo":"LineaTiempo"}[x.id];
     /* 07/12/2026: los juegos con duelo 1 vs 1 se juegan contra un rival bot "online" (duelo-extensiones.js, Duelo.prepararBot). */
