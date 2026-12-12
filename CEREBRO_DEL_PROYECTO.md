@@ -614,7 +614,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 12/12/2026 — Objetivos: 3 juegos del día y Unite a la Liga
 - Qué: los "Jugá a …" ahora son solo 3 por día (elegidos por día con objHash, iguales para todos) y dan 🪙 30 cada uno. Nuevo objetivo de una sola vez "Unite a la Liga competitiva" (🪙 100): liga-competitiva.js llama window.gyaObjLigaUnido() cuando la liga da acceso; se guarda en gya_objetivos_ranking (ligaUnido/ligaReclamada).
-- PENDIENTE: "Unite a la sociedad de monedas": Gonzalo tiene que decir qué es/dónde está (no se encontró en el código).
+- Hecho: "sociedad de monedas" era la Comunidad → objetivo de una sola vez "Unite a la Comunidad" (🪙 100), se marca en enter() de Comunidad vía window.gyaObjUnido("comunidad").
 
 ### 12/12/2026 — Objetivos "Jugá a …" para todas las extensiones
 - Qué: objExtGoals() en index.html agrega un objetivo diario "Jugá a <juego>" (id jugar_<extId>, meta 1, sin premio como los otros de extensiones) por cada extensión visible para ese usuario/idioma que no tenga objetivo propio. Se marca al abrir el juego (extensiones.js abrirJuego → objSumar). Truco no aparece en inglés/ruso; los soloGonzalo solo para Gonzalo.
