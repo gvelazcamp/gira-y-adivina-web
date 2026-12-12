@@ -612,7 +612,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
-### 12/12/2026 — Aviso "Disponible en Google Play" (AdSense)
+### 12/12/2026 — Aviso "Disponible en Google Play · Apto para todo público" (AdSense; clasificación verificada en la ficha pública de Play)
 - Qué: recuadro "Disponible en Google Play · juegos para toda la familia" con enlace a la app, en sobre-nosotros.html (vía gen.py) y en el texto noscript del inicio. No se ve en el juego.
 
 ### 12/12/2026 — Sección Notas (artículos) para AdSense
