@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-tutorial-sin-superponer">
-<meta name="gya-web-change" content="Tutorial: nunca se superpone con otro cartel">
+<meta name="gya-web-release" content="2026-12-12-bienvenida-nueva">
+<meta name="gya-web-change" content="Nuevo cartel de bienvenida del tutorial (3 idiomas)">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -2428,12 +2428,70 @@ html.gya-egg #capaSocial #socialRuIntro{display:block!important}
   <button class="no" id="peMasTarde" style="width:100%;border-radius:12px;padding:12px;font-weight:700">Más tarde</button>
 </div></div>
 
-<div class="capa" id="capaBienvenida"><div class="caja" style="max-width:380px;padding:0;background:transparent;border:none;border-radius:20px;overflow:hidden;position:relative">
-  <img loading="lazy" src="assets/tutorial/bienvenida.webp" alt="Aprendé en 30 segundos: girás la ruleta, elegís una letra, adivinás y ganás" style="width:100%;display:block">
-  <button id="bienvenidaCerrarX" aria-label="Cerrar" style="position:absolute;left:86.5%;top:3%;width:11%;aspect-ratio:1;background:transparent;border:none;padding:0"></button>
-  <button id="bienvenidaTutorial" style="position:absolute;left:6.5%;top:69.5%;width:87%;height:12%;background:transparent;border:none;padding:0"></button>
-  <button id="bienvenidaCerrar" style="position:absolute;left:12%;top:82.5%;width:76%;height:6.5%;background:transparent;border:none;padding:0"></button>
+<div class="capa" id="capaBienvenida"><div class="caja bv-caja">
+  <button class="bv-x" id="bienvenidaCerrarX" aria-label="Cerrar">✕</button>
+  <div class="bv-kick" data-bv="BIENVENIDO A GIRÁ Y ADIVINÁ">BIENVENIDO A GIRÁ Y ADIVINÁ</div>
+  <h2 class="bv-tit"><span data-bv="Aprendé en">Aprendé en</span> <em data-bv="30 segundos">30 segundos</em></h2>
+  <p class="bv-sub" data-bv="Una partida de práctica, sin perder nada">Una partida de práctica, sin perder nada</p>
+  <div class="bv-demo">
+    <img class="bv-rueda" src="assets/tutorial/rueda-tutorial.webp" alt="">
+    <div class="bv-panel"><div class="bv-cat" data-bv="🧉 COSTUMBRES">🧉 COSTUMBRES</div>
+      <div class="bv-fila"><span>T</span><span class="bv-nv">O</span><span>M</span><span class="bv-nv">A</span><span>R</span></div>
+      <div class="bv-fila"><span>M</span><span class="bv-nv">A</span><span>T</span><span class="bv-oc">E</span></div></div>
+  </div>
+  <div class="bv-pasos">
+    <div class="bv-p"><span class="bv-n">1</span><div><b data-bv="Girá la ruleta">Girá la ruleta</b><small data-bv="Sumá plata o cuidate de la Quiebra">Sumá plata o cuidate de la Quiebra</small></div><span class="bv-ico">🎡</span></div>
+    <div class="bv-p"><span class="bv-n">2</span><div><b data-bv="Elegí letras">Elegí letras</b><small data-bv="Consonantes gratis, vocales se compran">Consonantes gratis, vocales se compran</small></div><span class="bv-ico">🔤</span></div>
+    <div class="bv-p"><span class="bv-n">3</span><div><b data-bv="Resolvé la frase">Resolvé la frase</b><small data-bv="Ganá la ronda y llevate monedas">Ganá la ronda y llevate monedas</small></div><span class="bv-ico">🏆</span></div>
+  </div>
+  <button class="bv-cta" id="bienvenidaTutorial"><i>▶</i><span data-bv="Empezar tutorial">Empezar tutorial</span></button>
+  <button class="bv-sin" id="bienvenidaCerrar" data-bv="Jugar sin tutorial">Jugar sin tutorial</button>
+  <div class="bv-pie" data-bv="Después elegís tu primer destino en el mapa 🗺️">Después elegís tu primer destino en el mapa 🗺️</div>
 </div></div>
+<style>
+/* 12/12/2026: bienvenida rehecha en HTML (antes era una imagen solo en español) */
+#capaBienvenida .bv-caja{position:relative;max-width:360px;width:92vw;border-radius:26px;padding:22px 18px 18px;text-align:left;color:#F6EFE2;font-family:Outfit,sans-serif;
+ background:radial-gradient(120% 70% at 50% 0%,#3b1d6e 0%,#1d0f35 55%,#150a27 100%);border:0;box-shadow:0 0 0 1.5px #8b5cf6aa,0 20px 60px #000a,inset 0 1px 0 #ffffff22;overflow:hidden}
+#capaBienvenida .bv-x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:1.5px solid #ffffff33;background:#ffffff10;color:#fff;font-size:18px;padding:0;z-index:2}
+#capaBienvenida .bv-kick{font-size:11px;letter-spacing:.16em;color:#c4b5fd;text-align:center;font-weight:800;padding:0 34px}
+#capaBienvenida .bv-tit{font-family:"Archivo Black",sans-serif;font-size:29px;line-height:1.05;margin:6px 0 2px;text-align:center;color:#F6EFE2}
+#capaBienvenida .bv-tit em{font-style:normal;color:#FFD23F;text-shadow:0 0 18px #ffd23f66}
+#capaBienvenida .bv-sub{text-align:center;color:#d8cbea;font-size:14px;margin:0 0 12px}
+#capaBienvenida .bv-demo{display:flex;align-items:center;gap:10px;background:#0f0820aa;border:1px solid #ffffff14;border-radius:18px;padding:10px 12px;margin-bottom:10px}
+#capaBienvenida .bv-rueda{flex:none;width:96px;height:auto;filter:drop-shadow(0 0 10px #ffd23f55);animation:bvLate 2.4s ease-in-out infinite}
+@keyframes bvLate{50%{transform:scale(1.05)}}
+#capaBienvenida .bv-panel{flex:1;display:grid;gap:6px}
+#capaBienvenida .bv-fila{display:flex;gap:4px;justify-content:center}
+#capaBienvenida .bv-fila span{width:22px;height:28px;border-radius:5px;background:#f4ecff;color:#1d0f35;font:900 16px/28px "Archivo Black",sans-serif;text-align:center;box-shadow:inset 0 -2px 0 #0002}
+#capaBienvenida .bv-fila .bv-oc{background:#4c2a86;color:transparent}
+#capaBienvenida .bv-fila .bv-nv{animation:bvAparece 4s infinite}
+@keyframes bvAparece{0%,45%{background:#4c2a86;color:transparent}55%,100%{background:#FFD23F;color:#1d0f35}}
+#capaBienvenida .bv-cat{font-size:11px;text-align:center;color:#c4b5fd;font-weight:800;letter-spacing:.08em}
+#capaBienvenida .bv-pasos{display:grid;gap:8px;margin-bottom:14px}
+#capaBienvenida .bv-p{display:flex;gap:12px;align-items:center;background:#ffffff0c;border:1px solid #ffffff14;border-radius:14px;padding:9px 12px}
+#capaBienvenida .bv-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 15px "Archivo Black",sans-serif;color:#1d0f35}
+#capaBienvenida .bv-p:nth-child(1) .bv-n{background:#ff3ea5;color:#fff}#capaBienvenida .bv-p:nth-child(2) .bv-n{background:#22d3ee}#capaBienvenida .bv-p:nth-child(3) .bv-n{background:#FFD23F}
+#capaBienvenida .bv-p b{display:block;font-size:15px}#capaBienvenida .bv-p small{color:#cfc1e4;font-size:13px}
+#capaBienvenida .bv-ico{margin-left:auto;font-size:22px}
+#capaBienvenida .bv-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px;font:800 19px Outfit,sans-serif;color:#fff;
+ background:linear-gradient(180deg,#ff5cb4,#e01e84);box-shadow:0 6px 0 #9d0f5b,0 10px 24px #ff3ea566;animation:bvLate 1.6s ease-in-out infinite}
+#capaBienvenida .bv-cta i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:13px}
+#capaBienvenida .bv-sin{width:100%;margin-top:12px;background:transparent;border:1.5px solid #ffffff2a;color:#e9ddff;border-radius:14px;padding:12px;font:700 15px Outfit,sans-serif}
+#capaBienvenida .bv-pie{text-align:center;margin-top:10px;font-size:12.5px;color:#bba9d6}
+</style>
+<script>
+(()=>{const T={"BIENVENIDO A GIRÁ Y ADIVINÁ":["WELCOME TO SPIN & GUESS","ДОБРО ПОЖАЛОВАТЬ"],"Aprendé en":["Learn in","Научись за"],"30 segundos":["30 seconds","30 секунд"],
+"Una partida de práctica, sin perder nada":["A practice game, nothing to lose","Тренировочная игра, ничего не теряешь"],"🧉 COSTUMBRES":["🧉 CUSTOMS","🧉 ОБЫЧАИ"],
+"Girá la ruleta":["Spin the wheel","Крути колесо"],"Sumá plata o cuidate de la Quiebra":["Win money or watch out for Bankrupt","Получай деньги, но берегись банкротства"],
+"Elegí letras":["Pick letters","Выбирай буквы"],"Consonantes gratis, vocales se compran":["Consonants are free, vowels cost money","Согласные бесплатно, гласные покупаются"],
+"Resolvé la frase":["Solve the phrase","Разгадай фразу"],"Ganá la ronda y llevate monedas":["Win the round and earn coins","Выиграй раунд и получи монеты"],
+"Empezar tutorial":["Start tutorial","Начать обучение"],"Jugar sin tutorial":["Play without tutorial","Играть без обучения"],
+"Después elegís tu primer destino en el mapa 🗺️":["Then you pick your first stop on the map 🗺️","Потом выберешь первую точку на карте 🗺️"]};
+const capa=document.getElementById("capaBienvenida");if(!capa)return;
+const pintar=()=>{let l="es";try{l=typeof hubLang==="function"?hubLang():"es";}catch(e){}
+ capa.querySelectorAll("[data-bv]").forEach(el=>{const k=el.dataset.bv,v=T[k];el.textContent=l==="en"&&v?v[0]:l==="ru"&&v?v[1]:k;});};
+new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(capa,{attributes:true,attributeFilter:["class"]});})();
+</script>
 
 <div class="capa" id="capaObjetivos"><div class="caja rk-caja">
   <h2>🎯 Objetivos diarios</h2>

@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Cartel de bienvenida del tutorial rehecho
+- Qué: #capaBienvenida ya no es una imagen con botones invisibles: es HTML (clases bv-*) con la ruleta del cartel viejo recortada (assets/tutorial/rueda-tutorial.webp — ojo: el nombre NO puede contener "bienvenida", i18n.js reemplaza esas imágenes en inglés), panel TOMAR MATE con letras que aparecen, 3 pasos y botones Empezar tutorial / Jugar sin tutorial (mismos ids). Textos en es/en/ru vía data-bv + MutationObserver. Aprobado por Gonzalo.
+
 ### 12/12/2026 — Tutorial sin carteles superpuestos
 - Qué: al iniciar el tutorial se cierran todos los carteles (.capa.ver) y, si durante el tutorial se abre alguno, el foquito/bocadillo se esconde hasta que lo cierren (tutorialTick reintenta cada 500 ms). Gonzalo vio "Tocá acá para girar" encima del cartel de Escudos.
 
