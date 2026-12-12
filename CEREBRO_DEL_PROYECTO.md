@@ -613,7 +613,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
 ### 12/12/2026 — Tienda: Ofertas diarias en 3 secciones
-- Idea de Gonzalo. «💳 Ofertas diarias» = monedas + Sin publicidad; «🎡 Juego principal · La Rueda» = vidas llenas / infinitas 30 min / 24 h; «⚡ Mini-juegos · Extensiones» (`#tituloPaseVip`) = Pase VIP mensual/anual. Títulos con `tn-real tn-sub-sep` (se ocultan en iPhone sin pago y en `html.gya-egg`); `#tituloPaseVip` se oculta junto con las tarjetas del pase para testers. Precios sin cambios.
+- Idea de Gonzalo. Orden (pedido de Gonzalo): 1) «💳 Ofertas diarias» = monedas + Sin publicidad; 2) «⚡ Mini-juegos · Extensiones» (`#tituloPaseVip`) = Pase VIP mensual/anual; 3) «🎡 Juego principal · La Rueda» = vidas llenas / infinitas 30 min / 24 h. Títulos con `tn-real tn-sub-sep` (se ocultan en iPhone sin pago y en `html.gya-egg`); `#tituloPaseVip` se oculta junto con las tarjetas del pase para testers. Precios sin cambios.
 
 ### 12/12/2026 — Energía ⚡ vs Vidas ❤️ (solo textos)
 - Gonzalo se mareaba entre rayitos y vidas. Ahora: ⚡ = «Energía» de los mini-juegos (cartel «¡Te quedaste sin energía ⚡!», «Recargar energía»); ❤️ = Vidas de la Rueda. Pase VIP: «Todos los mini-juegos con energía ⚡ infinita + sin publicidad». Tarjetas de vidas: «Jugá la Rueda sin límite…», «Recargá las vidas de la Rueda». Precios sin cambios. Claves de i18n/i18n-ru-menu actualizadas.
