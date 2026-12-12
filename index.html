@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-tutorial-al-mapa">
-<meta name="gya-web-change" content="Primera vez: Juego principal → tutorial → elegir mapa">
+<meta name="gya-web-release" content="2026-12-12-revisar-primera-vez">
+<meta name="gya-web-change" content="?revisar=1: Juego principal como la primera vez">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -9283,7 +9283,7 @@ if(perfilExiste())$("miNombre").value=perfil.nombre;
 $("bBot").onclick=()=>{
   if(window.GyaEggPlatform?.()){if(!perfilExiste()){abrirPerfil(()=>window.GyaRuMenuOpenEgg?.(),true);return;}window.GyaRuMenuOpenEgg?.();return;}
   vinoDeJugarOnline=false;
-  if(tutRuletaPendiente()){tutMarcarBienvenidaVista();bienvenidaDesdeJugar=true;$("capaBienvenida").classList.add("ver");return;}
+  if(tutRuletaPendiente()||window.gyaRevisarPrimeraVez){window.gyaRevisarPrimeraVez=false;tutMarcarBienvenidaVista();bienvenidaDesdeJugar=true;$("capaBienvenida").classList.add("ver");return;}
   if(!perfilExiste()){abrirPerfil(()=>verMundo());return;}
   verMundo();
 };
@@ -13088,8 +13088,8 @@ $("fBoton").onclick=()=>{
          comportamiento normal de nadie más. */
       let revisar=false;try{revisar=new URLSearchParams(location.search).get("revisar")==="1";}catch(e){}
       if(revisar){
-        setTimeout(()=>{$("capaBienvenida").classList.add("ver");},900);
-        setTimeout(()=>{$("capaPromoTienda").classList.add("ver");},4000);
+        /* 12/12/2026: ahora ?revisar=1 hace que el próximo toque en Juego principal se comporte como la primera vez (bienvenida → tutorial → mapa). */
+        window.gyaRevisarPrimeraVez=true;
         return;
       }
       /* Debug para previsualizar la pantalla de "nombre y avatar

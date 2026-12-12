@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — ?revisar=1 muestra la primera vez de Juego principal
+- Qué: abrir girayadivina.com/?revisar=1 hace que el próximo toque en Juego principal se comporte como la primera vez (bienvenida → tutorial → mapa), para que Gonzalo lo revise con su cuenta. Antes ?revisar=1 abría la bienvenida sola al cargar y el promo de Tienda.
+
 ### 12/12/2026 — Inicio sin 3/5/7 rondas ni botón Tutorial
 - Qué: los botones de rondas y ❓ Tutorial del inicio quedan con `hidden` (no borrados; la fila #rondas se oculta sola). El juego principal queda en 3 rondas. Texto del tutorial ya no menciona elegir rondas.
 - Tutorial: Gonzalo pidió flujo Juego principal → tutorial → elegir mapa. Ya salía la bienvenida/tutorial la 1.ª vez al tocar Juego principal; ahora al terminar el tutorial va directo al mapa (tutDesdeJugar). PENDIENTE: dónde poner las rondas.
