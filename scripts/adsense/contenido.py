@@ -11,7 +11,7 @@ C["rosco"] = (
  "El Rosco es ideal para quienes disfrutan de los programas de preguntas de la tele, para docentes que quieren repasar vocabulario rioplatense en clase y para familias que juegan por turnos con un solo celular. Los tres niveles van de palabras cotidianas a desafíos de lunfardo y costumbres del campo.",
  [("¿Cuántas definiciones tiene el Rosco?","El banco tiene más de 650 definiciones originales escritas para el juego, repartidas en todas las letras y en tres niveles de dificultad. Se van sumando nuevas con frecuencia."),
   ("¿Puedo jugar contra un amigo?","Sí. Podés desafiar a un amigo con el mismo rosco y comparar quién acierta más, o jugar un duelo en vivo cada uno desde su celular."),
-  ("¿Dónde veo el significado de las palabras?","En el <a href=\"/diccionario/\">Diccionario rioplatense</a> de Girá y Adiviná están las palabras del Rosco ordenadas por letra, con su definición.")])
+  ("¿Hay niveles?","Sí, tres niveles: palabras cotidianas, intermedias y un nivel desafío con lunfardo y costumbres del campo.")])
 
 C["palabra-secreta"] = (
  ["Empezá con una palabra que tenga vocales distintas y consonantes comunes (por ejemplo, con A, E, O, R, S): en un solo intento descartás muchas letras.",

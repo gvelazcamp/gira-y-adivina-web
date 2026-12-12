@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Se sacó el Diccionario rioplatense
+- Qué: Gonzalo pidió sacarlo porque mostraba todas las respuestas del Rosco. Se borró /diccionario/, sus enlaces (pie, inicio, Rosco) y del sitemap; gen.py ya no lo genera. Lo demás para AdSense sigue (páginas de juegos ampliadas, Sobre nosotros, Contacto, robots).
+- Archivos: juegos/*.html, sobre-nosotros.html, contacto.html, index.html, sitemap.xml, scripts/adsense/*, sw.js (v1212).
+
 ### 12/12/2026 — Contenido para AdSense («contenido de poco valor»)
 - Qué: AdSense rechazó girayadivina.com por contenido de poco valor. Se ampliaron las 34 páginas de /juegos/ (consejos, ejemplo de partida, para quién es, preguntas frecuentes), se creó el Diccionario rioplatense (/diccionario/, 24 letras, 671 palabras del Rosco con tildes corregidas), Sobre nosotros y Contacto, enlaces en el pie de todas las páginas y en el noscript del inicio, sitemap actualizado y robots.txt oculta archivos internos (.md, .zip, imágenes sueltas, scripts, supabase, etc.).
 - Generador: scripts/adsense/gen.py (texto en contenido.py, tildes en tildes.txt). Volver a correrlo si cambian las palabras del Rosco.
