@@ -234,8 +234,8 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <!-- Hojas de estilo sin bloquear el primer dibujo (con internet lento la
      pantalla de carga quedaba oscura y vacía hasta que bajaban). El juego
      queda tapado por la pantalla de carga hasta que termina de cargar. -->
-<link rel="preload" as="style" href="extensiones.css?v=ah1208" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="extensiones.css?v=ah1208"></noscript>
+<link rel="preload" as="style" href="extensiones.css?v=ah1209" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="extensiones.css?v=ah1209"></noscript>
 <link rel="stylesheet" href="rosco-horizontal.css?v=11">
 <link rel="stylesheet" href="ruleta-horizontal.css?v=2">
 <link rel="stylesheet" href="ahorcado-horizontal.css?v=2">
@@ -334,7 +334,7 @@ html{background:#160B24}
 @media(max-width:600px){#pantPerfil .pv-logo{width: min(24vw,100px);height:auto;display:block;margin:0 auto 3px;filter:drop-shadow(0 5px 12px #0008)}}
 #pantPerfil .pv-lema{margin:12px 8px 16px;font-size:1rem;line-height:1.5;color:#f1e8ff}
 #pantPerfil .pv-lema b{color:#FFC928}
-#pantPerfil .pv-juegos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0}
+#pantPerfil .pv-juegos{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0}#pantPerfil .pv-juegos>span{flex:0 1 calc((100% - 50px)/6);min-width:0}
 #pantPerfil .pv-juegos span{display:flex;flex-direction:column;align-items:center;gap:6px;background:#ffffff10;border:1px solid #ffffff1f;border-radius:12px;padding:8px 2px;min-width:0}
 #pantPerfil .pv-juegos img{width:46px;height:46px;max-width:100%;object-fit:contain;border-radius:9px}
 #pantPerfil .pv-juegos small{font-size:.72rem;line-height:1.25;color:#e6dcf5;text-align:center;overflow-wrap:anywhere}

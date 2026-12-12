@@ -1640,3 +1640,6 @@ body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--saf
 
 /* 12/12/2026 (Gonzalo): Ahorcado: los 3 cuadritos de arriba centrados. */
 .ah-game .sf-hud{grid-template-columns:repeat(3,minmax(0,150px));justify-content:center}
+
+/* 12/12/2026 (Gonzalo): las categorías giran pegadas a su gajo (antes se animaban aparte y quedaban corridas o amontonadas). */
+.ah-cat{transition:none!important}
