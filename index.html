@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-revisar-primera-vez">
-<meta name="gya-web-change" content="?revisar=1: Juego principal como la primera vez">
+<meta name="gya-web-release" content="2026-12-12-tutorial-sin-superponer">
+<meta name="gya-web-change" content="Tutorial: nunca se superpone con otro cartel">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3930,6 +3930,8 @@ let tutTimerPaso=-1,tutAvanzando=false;
 function tutorialTick(){
   if(!enTutorial||!S)return;
   if(animando){tutOcultarSpotlight();return;}
+  /* 12/12/2026: si hay un cartel abierto, el foquito se esconde hasta que lo cierren (nunca dos cosas superpuestas). */
+  if(document.querySelector(".capa.ver,dialog[open]")){tutOcultarSpotlight();setTimeout(tutorialTick,500);return;}
   if(tutAvanzando)return;
   const actual=TUT_PASOS[tutPasoActual];
   if(actual&&actual.listo()){
@@ -3957,8 +3959,7 @@ let tutRecienTerminado=false,tutorialUsuarioNuevo=false;
 function iniciarTutorial(nuevo){
   detenerPartidaAnterior();
   tutorialUsuarioNuevo=nuevo===true||!perfilExiste();
-  $("capaBienvenida").classList.remove("ver");
-  $("capaTutorial").classList.remove("ver");
+  document.querySelectorAll(".capa.ver").forEach(c=>c.classList.remove("ver"));
   ptGuardarEstado("vista");
   destino=null;pasoActual=null;modo="bot";miJug=0;vinoDeJugarOnline=false;esPartidaDiaria=false;
   rondasElegidas=1;

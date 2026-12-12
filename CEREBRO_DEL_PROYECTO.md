@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Tutorial sin carteles superpuestos
+- Qué: al iniciar el tutorial se cierran todos los carteles (.capa.ver) y, si durante el tutorial se abre alguno, el foquito/bocadillo se esconde hasta que lo cierren (tutorialTick reintenta cada 500 ms). Gonzalo vio "Tocá acá para girar" encima del cartel de Escudos.
+
 ### 12/12/2026 — ?revisar=1 muestra la primera vez de Juego principal
 - Qué: abrir girayadivina.com/?revisar=1 hace que el próximo toque en Juego principal se comporte como la primera vez (bienvenida → tutorial → mapa), para que Gonzalo lo revise con su cuenta. Antes ?revisar=1 abría la bienvenida sola al cargar y el promo de Tienda.
 
