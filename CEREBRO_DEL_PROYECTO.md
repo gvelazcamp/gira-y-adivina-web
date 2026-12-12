@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Juegos precargados al entrar
+- La precarga de las extensiones arranca ya con el splash (antes esperaba a que se fuera), de a 3 juegos a la vez, y los 3 «Juegos del día» van primero (GyaCargaExtensiones.priorizar). Tocar un juego del día lo carga con prioridad. Objetivo de Gonzalo: que todos los juegos entren de una, sin pantalla de carga.
+
 ### 12/12/2026 — Puzzle: la ✕ del «Cómo jugar» sale
 - La ✕ del popup que sale al entrar ahora vuelve al lobby (antes arrancaba el juego). Si se abre con «?» en medio de la partida, la ✕ solo lo cierra (puzzle.html, tutoAlEntrar).
 

@@ -54,12 +54,12 @@
     if(!iniciado||programado||prioridad||!cola.length||document.hidden||navigator.onLine===false)return;
     /* En la lista de juegos se sigue precargando (así entran de una); solo se
        pausa mientras se juega uno, para no robarle red. */
-    if(document.querySelector("#pantPerfil")?.style.display==="block"||document.getElementById("extShell")?.dataset.juego||document.getElementById("splash")){
+    if(document.querySelector("#pantPerfil")?.style.display==="block"||document.getElementById("extShell")?.dataset.juego){
       programado=setTimeout(()=>{programado=0;programar();},3500);return;
     }
     /* Con datos lentos solo se precarga con la lista de juegos abierta (de a uno). */
     if(lenta()&&!document.body?.classList.contains("ext-abierta")){programado=setTimeout(()=>{programado=0;programar();},3500);return;}
-    const max=lenta()?1:2;while(activo<max&&cola.length){const id=cola.shift();activo++;prepararLista(grupos[id]||[],false).then(ok=>{if(ok&&!lenta())return imagenes(grupos[id]||[]);}).catch(()=>false).finally(()=>{activo--;programar();});}
+    const max=lenta()?1:3;while(activo<max&&cola.length){const id=cola.shift();activo++;prepararLista(grupos[id]||[],false).then(ok=>{if(ok&&!lenta())return imagenes(grupos[id]||[]);}).catch(()=>false).finally(()=>{activo--;programar();});}
   }
   /* Imágenes que usa cada juego: se piden de antemano (quedan en la caché del
      celular) para que al entrar no aparezcan de a poco. */
@@ -76,13 +76,15 @@
   window.addEventListener("online",()=>{if(pendiente&&fallidos.has("extensiones.js"))void cargar("extensiones.js",true);programar();});
   document.addEventListener("visibilitychange",programar);
   navigator.connection?.addEventListener?.("change",programar);
-  window.GyaCargaExtensiones={abrir,listo,esperar,iniciar,cargados:nombres=>nombres.every(n=>cargados.has(n)),preparar:id=>esperar(grupos[id]||[],()=>true)};
+  window.GyaCargaExtensiones={abrir,listo,esperar,iniciar,cargados:nombres=>nombres.every(n=>cargados.has(n)),preparar:id=>esperar(grupos[id]||[],()=>true),
+    /* Pasa estos juegos al frente de la precarga (Juegos del día, el que se está por tocar). */
+    priorizar:(ids,ya)=>{ids=(ids||[]).filter(id=>grupos[id]);for(const id of ids.slice().reverse()){const i=cola.indexOf(id);if(i>=0)cola.splice(i,1);if(!(grupos[id]||[]).every(n=>cargados.has(n)))cola.unshift(id);}if(ya)ids.forEach(id=>void prepararLista(grupos[id]||[],true));programar();}};
 })();
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-puzzle-cruz">
-<meta name="gya-web-change" content="La ✕ del Cómo jugar del Puzzle sale del juego">
+<meta name="gya-web-release" content="2026-12-12-juegos-precargados">
+<meta name="gya-web-change" content="Todos los juegos se cargan apenas entrás a la app, así abren de una">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3857,9 +3859,10 @@ function pintarJuegosDia(){const c=$("juegosDia");if(!c)return;
     b.innerHTML=d.icono.replace(/style="[^"]*"/,"")+'<b class="jd-b">'+(hecho?"✓":listo?hubT("Cobrar","Claim","Забрать"):"🪙30")+'</b><span class="jd-t"><span></span><em>'+(hecho?hubT("✓ Cobrado","✓ Claimed","✓ Получено"):listo?hubT("🪙 Cobrar","🪙 Claim","🪙 Забрать"):"🪙 30")+'</em></span>';
     const nm=String(ext?ext.nombre:d.juego);let tn=nm;try{if(hubLang()!=="es"&&typeof window.gyaTexto==="function")tn=window.gyaTexto(nm)||nm;}catch(e){}
     b.querySelector(".jd-t span").textContent=tn.replace(/ Rioplatense$/,"").replace(/^¡(.*)!$/,"$1");
+    b.onpointerdown=()=>{try{if(ext&&!(listo&&!hecho))window.GyaCargaExtensiones?.priorizar([ext.id],true);}catch(e){}};
     b.onclick=()=>{if(listo&&!hecho){objAbrir();return;}try{Extensiones.abrirJuego(ext.id);}catch(e){}};
     c.querySelector(".jd-fila").appendChild(b);});
-  c.hidden=false;}
+  c.hidden=false;try{window.GyaCargaExtensiones?.priorizar(g.map(d=>d.id.replace(/^jugar_/,"")));}catch(e){}}
 setTimeout(pintarJuegosDia,2500);
 function objRender(){
   hubHeading("capaObjetivos","🎯 Objetivos diarios","🎯 Daily goals","🎯 Ежедневные задания","objCerrar");
