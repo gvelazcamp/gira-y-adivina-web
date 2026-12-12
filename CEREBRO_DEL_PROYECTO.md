@@ -614,7 +614,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 12/12/2026 — Juegos del día en el inicio (prueba solo Gonzalo)
 - Qué: #juegosDia (donde estaban 3/5/7 rondas) muestra los 3 "Jugá a…" del día de Objetivos con 🪙 30; tocar entra al juego, si ya está listo abre Objetivos para cobrar. Solo esGonzalo() y en español (no egg). pintarJuegosDia() se llama desde objActualizarBadge.
-- PENDIENTE: si Gonzalo lo aprueba, sacar la condición esGonzalo() para todos.
+- Rediseño: una sola fila de 38px igual a la vieja fila 3/5/7 rondas+Tutorial (sin título, etiqueta 🪙30/Cobrar/✓), textos en es/en/ru (hubT, gyaTexto). PENDIENTE: si Gonzalo lo aprueba, sacar la condición esGonzalo() en pintarJuegosDia para todos.
 
 ### 12/12/2026 — Jugar online sin ruleta en inglés/ruso
 - Qué: abrirModoOnline() no incluye "Girá y Adiviná · Ruleta/Velocidad" cuando hubEgg() (inglés/ruso). Truco ya no salía (extensionVisible). La Liga nunca tuvo la ruleta (solo extensiones y el duelo de preguntas).

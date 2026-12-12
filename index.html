@@ -81,8 +81,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-juegos-del-dia-gonzalo">
-<meta name="gya-web-change" content="Prueba (solo Gonzalo): Juegos del día en el inicio">
+<meta name="gya-web-release" content="2026-12-12-juegos-del-dia-fila">
+<meta name="gya-web-change" content="Prueba (solo Gonzalo): Juegos del día en una fila como las rondas">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -1669,17 +1669,17 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <button hidden id="bTutorial" type="button" class="tuto-btn">❓ Tutorial</button>
   </div>
   <div id="juegosDia" hidden></div>
-  <style>/* 12/12/2026: Juegos del día (prueba solo Gonzalo) — compacto, una sola fila */
-  #juegosDia{margin:0 0 12px;padding:8px 9px 9px;border-radius:14px;background:linear-gradient(135deg,#2a1650,#1c0f36);border:1px solid #ffffff1c}
-  #juegosDia .jd-tit{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:#F6EFE2;margin:0 2px 7px}
-  #juegosDia .jd-tit small{font-weight:600;color:#c4b5fd;font-size:11px}
-  #juegosDia .jd-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #juegosDia button{display:flex;align-items:center;gap:7px;padding:7px 7px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1a;color:#F6EFE2;font:700 13px Outfit,sans-serif;line-height:1.12;text-align:left;min-width:0}
-  #juegosDia button img{flex:none;width:36px;height:36px;object-fit:contain;border-radius:8px}
-  #juegosDia button .jd-t{display:flex;flex-direction:column;min-width:0}
-  #juegosDia button .jd-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #juegosDia button em{font-style:normal;font-size:12px;white-space:nowrap;color:#FFD23F;font-weight:800}
-  #juegosDia button.hecho{opacity:.6}#juegosDia button.hecho em{color:#5eead4}
+  <style>/* 12/12/2026: Juegos del día — una fila del mismo alto que la vieja fila 3/5/7 rondas + Tutorial */
+  #juegosDia{display:flex;gap:6px;margin:4px 0 clamp(8px,2dvh,16px)}
+  #juegosDia .jd-tit{display:none}
+  #juegosDia .jd-fila{display:contents}
+  #juegosDia button{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#00000033;border:1px solid #FFFFFF1F;color:#F6EFE2;border-radius:12px;padding:5px 7px;height:38px;font:700 .8rem Outfit,sans-serif;text-align:left}
+  #juegosDia button img{flex:none;width:26px;height:26px;object-fit:contain;border-radius:7px}
+  #juegosDia button .jd-t{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #juegosDia button .jd-t em{display:none}
+  #juegosDia button .jd-b{position:absolute;top:-7px;right:-3px;background:var(--oro,#F5B301);color:#1d0f35;font:800 10px/1 Outfit,sans-serif;padding:3px 5px;border-radius:8px;box-shadow:0 2px 6px #0006}
+  #juegosDia button.hecho{opacity:.6}#juegosDia button.hecho .jd-b{background:#5eead4}
+  #juegosDia button.listo .jd-b{background:#22c55e;color:#fff}
   </style>
   <button class="btn-grande cta-jugar" id="bBot">
     <span class="cta-play">▶</span>
@@ -3849,14 +3849,15 @@ function objActualizarBadge(){
   b.textContent=pendientes>0?pendientes:"";
 }
 function pintarJuegosDia(){const c=$("juegosDia");if(!c)return;
-  let ok=false;try{ok=esGonzalo()&&!hubEgg();}catch(e){}
+  let ok=false;try{ok=esGonzalo();}catch(e){} /* prueba solo Gonzalo (en los 3 idiomas); para todos: sacar esta condición */
   const g=ok?objExtGoals():[];if(!g.length){c.hidden=true;return;}
   const o=objObtenerHoy(),medianoche=new Date();medianoche.setHours(24,0,0,0);const h=Math.max(0,Math.floor((medianoche-Date.now())/3600000));
-  c.innerHTML='<div class="jd-tit"><span>🎯 Juegos del día</span><small>cambian en '+h+'h</small></div><div class="jd-fila"></div>';
+  c.innerHTML='<div class="jd-tit"><span>'+hubT("🎯 Juegos del día","🎯 Games of the day","🎯 Игры дня")+'</span><small>'+hubT("cambian en "+h+"h","new in "+h+"h","новые через "+h+" ч")+'</small></div><div class="jd-fila"></div>';
   g.forEach(d=>{const ext=(window.EXTENSIONES||[]).find(x=>"jugar_"+x.id===d.id),hecho=o.reclamados.includes(d.id),listo=(o[d.id]||0)>=1;
-    const b=document.createElement("button");b.type="button";b.className=hecho?"hecho":"";
-    b.innerHTML=d.icono.replace(/style="[^"]*"/,"")+'<span class="jd-t"><span></span><em>'+(hecho?"✓ Cobrado":listo?"🪙 Cobrar":"🪙 30")+'</em></span>';
-    b.querySelector(".jd-t span").textContent=String(ext?ext.nombre:d.juego).replace(/ Rioplatense$/,"").replace(/^¡(.*)!$/,"$1");
+    const b=document.createElement("button");b.type="button";b.className=hecho?"hecho":listo?"listo":"";
+    b.innerHTML=d.icono.replace(/style="[^"]*"/,"")+'<b class="jd-b">'+(hecho?"✓":listo?hubT("Cobrar","Claim","Забрать"):"🪙30")+'</b><span class="jd-t"><span></span><em>'+(hecho?hubT("✓ Cobrado","✓ Claimed","✓ Получено"):listo?hubT("🪙 Cobrar","🪙 Claim","🪙 Забрать"):"🪙 30")+'</em></span>';
+    const nm=String(ext?ext.nombre:d.juego);let tn=nm;try{if(hubLang()!=="es"&&typeof window.gyaTexto==="function")tn=window.gyaTexto(nm)||nm;}catch(e){}
+    b.querySelector(".jd-t span").textContent=tn.replace(/ Rioplatense$/,"").replace(/^¡(.*)!$/,"$1");
     b.onclick=()=>{if(listo&&!hecho){objAbrir();return;}try{Extensiones.abrirJuego(ext.id);}catch(e){}};
     c.querySelector(".jd-fila").appendChild(b);});
   c.hidden=false;}
