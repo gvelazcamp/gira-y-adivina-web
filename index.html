@@ -87,13 +87,11 @@
 <meta name="gya-web-change" content="Social (Gonzalo): vuelve la medición de la publicidad «Ya tenés una consola» desde hoy; la del Rosco queda guardada detrás de un botón.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
-<script>/* 12/12/2026 PRUEBA solo para Gonzalo: barra de carga arriba, finita y blanca, para que siga a la línea de Chrome.
+<script>/* 12/12/2026 PRUEBA solo para Gonzalo: splash sin barra propia (solo la imagen; la línea de Chrome hace de carga).
    Se prende abriendo ?splash_arriba=1 una vez (queda guardado; Chrome y la app comparten el guardado) y se apaga con ?splash_arriba=0. */
 try{const v=new URLSearchParams(location.search).get("splash_arriba");if(v==="1")localStorage.setItem("gya_splash_arriba","1");if(v==="0")localStorage.removeItem("gya_splash_arriba");
 if(localStorage.getItem("gya_splash_arriba")==="1")document.documentElement.classList.add("splash-arriba");}catch(e){}</script>
-<style>html.splash-arriba #splashBarra{position:fixed;top:env(safe-area-inset-top,0px);bottom:auto;left:0;transform:none;width:100%;height:2px;border:0;border-radius:0;background:#ffffff33;box-shadow:none;opacity:1!important}
-html.splash-arriba #splashBarra i{background:#fff;box-shadow:none;border-radius:0;width:32%;animation-name:splashCargaArriba!important}
-@keyframes splashCargaArriba{from{width:32%}to{width:88%}}</style>
+<style>/* 12/12/2026 prueba v3 (Gonzalo): sin barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */html.splash-arriba #splashBarra{display:none!important}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
 (function(){
   const K="promo_ig_20261202_v1",G="promo_ig_20261202";
