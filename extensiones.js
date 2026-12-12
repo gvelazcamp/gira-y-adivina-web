@@ -562,7 +562,7 @@ const Extensiones=(()=>{
       void window.GyaTV?.alternar("ext").then(()=>pintarTV());
     shell.querySelector("#extTitulo").textContent=ext.nombre;
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
-      try{if(typeof objSumar==="function")objSumar("jugar_"+ext.id,1);}catch(_){}
+      objJugadoArmar(ext.id);
       try{ext.abrir(contenido);shell.scrollTop=0;return true;}
       catch(err){console.warn("Extensión no disponible",id,err);Fichas.enJuego("");estadoCarga(ext,true);return false;}
     };
@@ -577,7 +577,23 @@ const Extensiones=(()=>{
   }
   /* Close only the extension that owns the visible screen. Other loaded modules
      may own global listeners, fullscreen and shared room state. */
+  /* Objetivo «Jugá a …»: no cuenta al abrir. Cuenta al llegar al final de la partida
+     (pantalla con «Compartir resultado») o, en los juegos sin final así, tras 3 minutos jugando. */
+  const OBJ_CON_FINAL=new Set(["ahora-caigo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","gira-encaja","memoria-en-giro","palabras-cruzadas","rosco-rioplatense","rueda-de-letras","silabario-rioplatense","sopa-fugaz","tutti-frutti"]);
+  let objTimer=0,objActual="",objHecho=false;
+  function objJugadoSumar(id){if(objHecho||id!==objActual||vista!==id)return;objHecho=true;clearInterval(objTimer);try{if(typeof objSumar==="function")objSumar("jugar_"+id,1);}catch(_){}}
+  function objJugadoArmar(id){
+    objEngancharFinal();clearInterval(objTimer);objActual=id;objHecho=false;
+    if(OBJ_CON_FINAL.has(id))return;
+    let seg=0;objTimer=setInterval(()=>{if(vista!==id||shell.hidden){clearInterval(objTimer);return;}if(document.visibilityState==="visible"&&(seg+=5)>=180)objJugadoSumar(id);},5000);
+  }
+  function objEngancharFinal(){
+    const C=window.CompartirResultado;if(!C||C.__obj)return;C.__obj=true;const b=C.boton;
+    C.boton=function(){try{if(vista&&OBJ_CON_FINAL.has(vista))objJugadoSumar(vista);}catch(_){}return b.apply(this,arguments);};
+  }
+  objEngancharFinal();document.addEventListener("DOMContentLoaded",objEngancharFinal);
   function salirJuego(){
+    clearInterval(objTimer);objActual="";
     const id=vista;
     if(shell)delete shell.dataset.juego;
     const nombre=MODULOS_CARGA[id]?.[0]||(id==="batalla-naval-bano"?"PeeVsPoop":null);

@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — «Jugá a …» cuenta al terminar
+- Antes contaba al abrir el juego. Ahora: en los 12 juegos con final «Compartir resultado» cuenta al llegar a esa pantalla; en el resto, tras 3 minutos jugando con la pantalla visible (extensiones.js, objJugadoArmar/OBJ_CON_FINAL).
+
 ### 12/12/2026 — Juegos del día para todos
 - Qué: Gonzalo aprobó: #juegosDia (fila de 3 juegos del día con 🪙30) ahora se ve para todos en español, inglés y ruso. El inicio entra sin scroll.
 
