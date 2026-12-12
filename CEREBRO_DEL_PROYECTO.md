@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Textos de la barra de invitar
+- Pedido de Gonzalo: «🤝 Pedile ayuda a un amigo y jueguen juntos» (equipo) y «⚔️ Jugá contra un amigo» (duelo), en `GyaBarraInvitar` y en `#crOnline` de 100 Rioplatenses.
+
 ### 12/12/2026 — Barra «Invitar a un amigo» en los juegos de equipo
 - `window.GyaBarraInvitar(cont,{equipo,duelo,oculto,vivo})` en `duelo-extensiones.js`: agrega abajo del juego «🤝 Invitar a un amigo a jugar en equipo» y «👥 Jugar con un amigo»; se oculta en equipo/duelo. Usada en Ahorcado, Frases en Giro, Memoria en Giro, Silabario y Rueda de Letras (100 Rioplatenses tiene la suya, `#crOnline`).
 

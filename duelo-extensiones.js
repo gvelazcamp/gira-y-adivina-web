@@ -605,8 +605,8 @@ window.GyaBarraInvitar=function(cont,o){
   const bar=document.createElement("div");bar.className="gya-invitar-barra";
   bar.style.cssText="display:flex;flex-direction:column;gap:7px;width:100%;max-width:520px;margin:12px auto 8px;padding:0 4px;box-sizing:border-box";
   const est="width:100%;padding:10px 8px;min-height:40px;background:#FFFFFF10;border:1px solid #FFFFFF2A;border-radius:12px;color:#EDE3F7;font:700 .82rem 'Outfit',sans-serif;cursor:pointer";
-  const b1=document.createElement("button");b1.type="button";b1.style.cssText=est;b1.textContent=T("🤝 Invitar a un amigo a jugar en equipo","🤝 Invite a friend to play as a team");b1.onclick=()=>o.equipo();
-  const b2=document.createElement("button");b2.type="button";b2.style.cssText=est;b2.textContent=T("👥 Jugar con un amigo","👥 Play with a friend");b2.onclick=()=>o.duelo();
+  const b1=document.createElement("button");b1.type="button";b1.style.cssText=est;b1.textContent=T("🤝 Pedile ayuda a un amigo y jueguen juntos","🤝 Ask a friend for help and play together");b1.onclick=()=>o.equipo();
+  const b2=document.createElement("button");b2.type="button";b2.style.cssText=est;b2.textContent=T("⚔️ Jugá contra un amigo","⚔️ Play against a friend");b2.onclick=()=>o.duelo();
   bar.append(b1,b2);
   const tick=()=>{if(!o.vivo()||!cont.isConnected){bar.remove();clearInterval(iv);return;}if(bar.parentNode!==cont)cont.appendChild(bar);bar.hidden=!!o.oculto();bar.style.display=bar.hidden?"none":"flex";};
   const iv=setInterval(tick,700);tick();
