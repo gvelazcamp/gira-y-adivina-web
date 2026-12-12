@@ -110,6 +110,8 @@ points: 7 − tries (0 if you don't find it)|очки: 7 − попытки (0, 
 🎙️ Permission…|🎙️ Разрешение…
 🤝 Challenge another friend|🤝 Вызвать другого друга
 Turn on microphone|Включить микрофон`,[
+ [/^Played: (\d+) · Won: (\d+) · Streak: (\d+) · Best: (\d+)$/,(_,a,b,c,d)=>"Сыграно: "+a+" · Побед: "+b+" · Серия: "+c+" · Рекорд: "+d],
+ [/^(\d+) tr(?:y|ies): (\d+)$/,(_,a,b)=>"С "+a+"-й попытки: "+b],
  [/^Level (\d+) · (\d+) tries$/,(_,a,b)=>"Уровень "+a+" · "+pop(b)],
  [/^Streak: (\d+) · Best: (\d+) · Won: (\d+)$/,(_,a,b,c)=>"Серия: "+a+" · Рекорд: "+b+" · Побед: "+c],
  [/^there's another (.)$/,(_,l)=>"есть ещё одна "+l],

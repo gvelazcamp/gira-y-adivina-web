@@ -1637,3 +1637,6 @@ body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--saf
   .ah-game.ah-jugando .ah-teclado{gap:5px}
   .ah-game.ah-jugando .ah-teclado button{min-height:0;height:min(44px,5.6svh);padding:0}
 }
+
+/* 12/12/2026 (Gonzalo): Ahorcado: los 3 cuadritos de arriba centrados. */
+.ah-game .sf-hud{grid-template-columns:repeat(3,minmax(0,150px));justify-content:center}

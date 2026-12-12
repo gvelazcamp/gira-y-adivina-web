@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Ahorcado HUD centrado + estadísticas de Palabra Secreta en ruso
+- Qué: los 3 cuadros (Palabra/Puntos/Mejor) del Ahorcado centrados; en ruso las estadísticas de Palabra Secreta («Played… / 1 try») ahora salen en ruso.
+- Archivos: extensiones.css (v=ah1208), palabra-secreta-datos-ru.js (v=st1208), sw.js (v1208).
+
 ### 12/12/2026 — Ahorcado: ruleta sola y sin scroll
 - Qué: en vertical, al girar solo se ve la ruleta (sin teclado ni casillas); en la partida se sacó el logo y el texto, horca y teclado más chicos para que entre sin scroll en ES/EN/RU.
 - Por qué: pedido de Gonzalo.
