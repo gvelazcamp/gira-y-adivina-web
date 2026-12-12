@@ -83,8 +83,8 @@
 </script>
 <script src="gya-ads-live.js?v=12"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-cruz-vuelve">
-<meta name="gya-web-change" content="La ✕ de los popups de bienvenida de los juegos vuelve a Extensiones">
+<meta name="gya-web-release" content="2026-12-12-rosco-del-dia">
+<meta name="gya-web-change" content="Juegos del día: el Rosco reemplaza a Línea del tiempo">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -3716,7 +3716,7 @@ const HUB_EXTENSION_GOALS=new Set(["compartir","sopaRonda","sopaPalabras","rueda
 /* 12/12/2026: un objetivo "Jugá a …" por cada extensión visible que no tenga uno propio (se marca al abrirla, en extensiones.js abrirJuego). */
 const OBJ_EXT_CUBIERTAS=new Set(["sopa-fugaz","rueda-de-letras","palabra-secreta","rosco-rioplatense","cien-rioplatenses","tele"]);
 function objHash(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
-function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);return(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).sort((a,b)=>objHash(a.id+dia)-objHash(b.id+dia)).slice(0,3).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:30}));}catch(e){return[];}}
+function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);return(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).sort((a,b)=>objHash(a.id+dia)-objHash(b.id+dia)).reduce((L,x,i,T)=>{if(i===0){L=T.slice(0,3);const k=L.findIndex(y=>y.id==="linea-tiempo"),r=(window.EXTENSIONES||[]).find(y=>y.id==="rosco-rioplatense"&&y.estado==="disponible");if(k>=0&&r&&!L.includes(r))L[k]=r;}return L;},[]).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:30}));}catch(e){return[];}}
 function objNombre(d){if(!d.juego)return hubT(d.nombre);const l=hubLang(),n=(typeof window.gyaTexto==="function"?window.gyaTexto(d.juego):d.juego)||d.juego;return l==="ru"?"Сыграй: "+n:l==="en"?"Play "+n:d.nombre;}
 window.gyaObjUnido=function(k){try{if(!objetivosRanking[k+"Unido"]){objetivosRanking[k+"Unido"]=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
 window.gyaObjLigaUnido=function(){try{if(!objetivosRanking.ligaUnido){objetivosRanking.ligaUnido=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
