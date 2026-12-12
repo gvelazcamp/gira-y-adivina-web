@@ -83,8 +83,8 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-12-segunda-oportunidad">
-<meta name="gya-web-change" content="🛟 Segunda oportunidad en los mini-juegos: al perder jugando solo podés seguir (un error más o más tiempo) con un salvavidas o 🪙 300. Salvavidas nuevos en la Tienda.">
+<meta name="gya-web-release" content="2026-12-12-promo-consola">
+<meta name="gya-web-change" content="Social (Gonzalo): vuelve la medición de la publicidad «Ya tenés una consola» desde hoy; la del Rosco queda guardada detrás de un botón.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
 <script>/* Promoción Instagram 02/12/2026: enlace marcado o tráfico probable desde Instagram/Meta al enlace genérico. */
@@ -125,8 +125,32 @@
   visita();document.addEventListener("visibilitychange",visita);window.addEventListener("online",visita);
 })();
 </script>
-<script>/* Campaña «Ya tenés una consola» cerrada el 09/12/2026. Se conservan sus filas históricas en gya_ranking y la interfaz para llamadas de versiones anteriores, sin registrar nuevos eventos. */
-window.GyaPromoConsola={paso:function(){},probo:function(){},registro:async function(){}};
+<script>/* Publicidad «Ya tenés una consola» REACTIVADA el 12/12/2026 (Gonzalo volvió a prenderla; estadísticas desde hoy).
+   La primera tanda (05/12–09/12) quedó en el grupo «promo_consola_20261205». Esta cuenta aparte en «promo_consola_20261212»:
+   quién llega con ?probar=1 o desde Instagram/Facebook, qué juego prueba y quién se registra (con su nombre). */
+(function(){
+  const K="promo_consola_20261212",G="promo_consola_20261212";
+  const q=new URLSearchParams(location.search),ua=navigator.userAgent||"",ref=document.referrer||"",utm=(q.get("utm_source")||"").toLowerCase();
+  const meta=/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/(^|[./])(instagram|facebook)\.com(?:[/:]|$)/i.test(ref)||/^(ig|instagram|fb|facebook)$/.test(utm)||q.has("fbclid");
+  const llega=!q.has("promo_rosco")&&(q.get("probar")==="1"||(meta&&!q.has("cap")&&q.get("rosa")!=="1"))&&Date.now()>=Date.parse("2026-12-12T00:00:00-03:00");
+  const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||"null");}catch(e){return null;}};
+  const guardar=p=>{try{localStorage.setItem(K,JSON.stringify(p));return true;}catch(e){return false;}};
+  const enviar=(p,etapa,extra)=>{const key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
+    return fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,
+      headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
+      body:JSON.stringify({grupo:G,apodo:({visita:"v_",probo:"p_",registro:"r_",popup:"pv_",fin:"fv_",pidio:"rv_"}[etapa]||"x_")+p.id+(etapa==="probo"&&extra&&extra.juego?"_"+extra.juego:""),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,
+        estado_juego:Object.assign({etapa,link:p.link,t:Date.now()},extra||{}),actualizado_en:new Date().toISOString()})}).then(r=>r.ok).catch(()=>false);};
+  async function visita(){if(document.visibilityState!=="visible")return;let p=leer();
+    if(llega&&!p){let existente=false;try{existente=!!localStorage.getItem("gya_nombre");}catch(e){}
+      p={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),nuevo:!existente,link:q.get("probar")==="1"?"probar":"instagram"};if(!guardar(p))return;}
+    if(p&&!p.visita&&await enviar(p,"visita")){const a=leer();if(a&&a.id===p.id){a.visita=true;guardar(a);}}}
+  window.GyaPromoConsola={
+    paso:function(etapa){const p=leer();if(!p)return;p.pasos=p.pasos||{};if(p.pasos[etapa])return;p.pasos[etapa]=1;guardar(p);enviar(p,etapa);},
+    probo:function(juego){const p=leer();if(!p)return;p.juegos=p.juegos||[];if(!p.juegos.includes(juego))p.juegos.push(juego);guardar(p);enviar(p,"probo",{juego});},
+    registro:async function(nombre){const p=leer();if(!p||!p.nuevo||p.registrado||Date.now()-p.t>14*86400000)return;
+      if(await enviar(p,"registro",{nombre:String(nombre||"").slice(0,20),juegos:p.juegos||[]})){const a=leer();if(a&&a.id===p.id){a.registrado=true;guardar(a);}}}};
+  visita();document.addEventListener("visibilitychange",visita);
+})();
 </script>
 <script>/* Doña Rosa (08/11/2026): el que viene del anuncio (o de ?rosa=1) va primero a rosa.html, una página liviana
    que aparece en 1 o 2 segundos (este juego tarda unos 11 en un celular con 4G). ROSA_CAP tiene que ser igual a CAPITULO.id de rosa.js. */
@@ -6404,6 +6428,21 @@ async function usrTraerFilas(supa){
   });
   return r;
 }
+/* 12/12/2026: estadísticas de la publicidad del Rosco de Doña Rosa (09/12–12/12) guardadas detrás de un botón. */
+async function verPromoRoscoGuardada(e){const supa=obtenerSupa();if(!supa){e.textContent="Sin conexión.";return;}
+    e.textContent="Cargando publicidad anterior del Rosco…";
+      try{
+        const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","embudo_rosa_rosco").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
+        const estados=filas.map(f=>f.estado_juego||{}),n=k=>estados.filter(s=>!!s[k]).length;
+        const visitas=n("llego"),jugadores=n("jugo"),ganadores=n("gano"),registro=n("registro"),continuaron=estados.filter(s=>s.gano&&s.rosco).length;
+        const nombres=estados.filter(s=>s.registro&&s.nombre).sort((a,b)=>Number(b.registro)-Number(a.registro)).map(s=>s.nombre);
+        e.replaceChildren();const titulo=document.createElement("b");titulo.textContent="📁 Publicidad anterior «Doña Rosa · El Rosco» (09/12 al 12/12, guardada)";e.append(titulo,document.createElement("br"));
+        e.append(visitas+" llegaron · "+jugadores+" probaron · "+ganadores+" superaron el nivel 1",document.createElement("br"),n("reg_ofrecido")+" vieron el registro · "+n("guardar_elegido")+" eligieron guardar su progreso",document.createElement("br"));
+        const altas=document.createElement("b");altas.textContent=registro+" se registraron";e.append(altas," · "+continuaron+" entraron al Rosco con nivel 2 desbloqueado"+(visitas?" · "+(100*registro/visitas).toFixed(1).replace(".",",")+"% conversión":""),document.createElement("br"));
+        const nota=document.createElement("small");nota.style.opacity=".75";nota.textContent="Visitantes únicos por navegador; incluye pruebas propias. No son impresiones de Instagram.";e.append(nota);
+        if(nombres.length){e.append(document.createElement("br"),"👤 "+nombres.join(", "));}
+      }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Rosco.";}
+}
 async function usrCargarLista(){
   if(!esGonzalo())return;
   const supa=obtenerSupa();
@@ -6515,18 +6554,19 @@ async function usrCargarLista(){
   /* 06/12/2026 (Gonzalo): se sacaron los cuadros de Doña Rosa y de la promo del 02/12; queda la publicidad nueva. */
   {const v1=$("usrEmbudo");if(v1)v1.hidden=true;const v2=$("usrDelAnuncio");if(v2)v2.hidden=true;}
   if(esGonzalo()){
-    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando publicidad del Rosco de Doña Rosa…";
-      try{
-        const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","embudo_rosa_rosco").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
-        const estados=filas.map(f=>f.estado_juego||{}),n=k=>estados.filter(s=>!!s[k]).length;
-        const visitas=n("llego"),jugadores=n("jugo"),ganadores=n("gano"),registro=n("registro"),continuaron=estados.filter(s=>s.gano&&s.rosco).length;
-        const nombres=estados.filter(s=>s.registro&&s.nombre).sort((a,b)=>Number(b.registro)-Number(a.registro)).map(s=>s.nombre);
-        e.replaceChildren();const titulo=document.createElement("b");titulo.textContent="📣 Publicidad «Doña Rosa · El Rosco» (desde 09/12)";e.append(titulo,document.createElement("br"));
-        e.append(visitas+" llegaron · "+jugadores+" probaron · "+ganadores+" superaron el nivel 1",document.createElement("br"),n("reg_ofrecido")+" vieron el registro · "+n("guardar_elegido")+" eligieron guardar su progreso",document.createElement("br"));
-        const altas=document.createElement("b");altas.textContent=registro+" se registraron";e.append(altas," · "+continuaron+" entraron al Rosco con nivel 2 desbloqueado"+(visitas?" · "+(100*registro/visitas).toFixed(1).replace(".",",")+"% conversión":""),document.createElement("br"));
-        const nota=document.createElement("small");nota.style.opacity=".75";nota.textContent="Visitantes únicos por navegador; incluye pruebas propias. No son impresiones de Instagram.";e.append(nota);
-        if(nombres.length){e.append(document.createElement("br"),"👤 "+nombres.join(", "));}
-      }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Rosco.";}
+    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando la publicidad «Ya tenés una consola»…";
+      try{const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","promo_consola_20261212").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
+        const de=k=>filas.filter(f=>String(f.apodo).startsWith(k));
+        const vis=de("v_"),proF=de("p_"),reg=de("r_"),cuenta={};proF.forEach(f=>{const j=(f.estado_juego||{}).juego;if(j)cuenta[j]=(cuenta[j]||0)+1;});const pro=[...new Set(proF.map(f=>String(f.apodo).slice(2,38)))];
+        const NOM={"tutti-frutti":"Tutti Frutti","palabra-secreta":"Palabra Secreta","rosco-rioplatense":"Rosco","ahorcado-rioplatense":"Ahorcado"};
+        const nombres=reg.map(f=>(f.estado_juego||{}).nombre).filter(Boolean);
+        const pas=k=>new Set(de(k).map(f=>String(f.apodo).slice(k.length,k.length+36))).size;
+        e.innerHTML="📣 <b>Publicidad «¿Tenés una tele? ¡Ya tenés una consola!»</b> (desde 12/12): "+vis.length+" llegaron · "+pas("pv_")+" vieron el cartel · "+pro.length+" probaron un juego"+(pro.length?" ("+Object.entries(cuenta).map(([k,n])=>rkEsc(NOM[k]||k)+" "+n).join(", ")+")":"")+" · "+pas("fv_")+" volvieron del juego · "+pas("rv_")+" se les pidió perfil · <b>"+reg.length+" se registraron</b>"+(vis.length?" · "+(100*reg.length/vis.length).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes únicos por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(n=>rkEsc(String(n))).join(", "):"");
+      }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad de la consola.";}
+      {const bt=document.createElement("button");bt.type="button";bt.textContent="📁 Ver publicidad anterior (Rosco · Doña Rosa)";bt.style.cssText="display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;font-size:.85rem";
+        const caja=document.createElement("p");caja.className="sub usr-embudo";caja.hidden=true;
+        bt.onclick=()=>{caja.hidden=!caja.hidden;if(!caja.hidden&&!caja.dataset.ok){caja.dataset.ok="1";verPromoRoscoGuardada(caja);}};
+        e.append(bt,caja);}
 
     }
   }
