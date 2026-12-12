@@ -2,7 +2,8 @@ import re, os, json, html, subprocess, sys
 R = "/home/user/gira-y-adivina-web"
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "contenido.py")).read())
 FOOT_OLD = '<footer>© Girá y Adiviná Rioplatense · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>'
-FOOT = '<footer>© Girá y Adiviná Rioplatense · <a href="/juegos/">Juegos</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>'
+FOOT_PREV = '<footer>© Girá y Adiviná Rioplatense · <a href="/juegos/">Juegos</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>'
+FOOT = '<footer>© Girá y Adiviná Rioplatense · <a href="/juegos/">Juegos</a> · <a href="/notas/">Notas</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>'
 MARK = "<!--contenido-ampliado-->"
 e = html.escape
 
@@ -39,7 +40,7 @@ for f in sorted(os.listdir(f"{R}/juegos")):
                 s = s.replace(anchor, b + anchor, 1); break
         if "h3{" not in s:
             s = s.replace("</style>", "h3{color:#F6EFE2;font-size:18px;margin:16px 0 4px}ul li{margin:6px 0}</style>", 1)
-    s = s.replace(FOOT_OLD, FOOT)
+    s = s.replace(FOOT_OLD, FOOT).replace(FOOT_PREV, FOOT)
     open(p, "w").write(s)
 
 # ---------- plantilla común ----------
@@ -81,9 +82,23 @@ pagina("contacto.html", "Contacto | Girá y Adiviná Rioplatense",
        "<p>Respondemos todos los mensajes, normalmente en pocos días.</p>",
        [("Girá y Adiviná", "/"), ("Contacto", None)])
 
+# ---------- notas ----------
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "notas.py")).read())
+for slug, tit, desc, sub, fecha, cuerpo in NOTAS:
+    otras = "".join(f'<li><a href="/notas/{s2}.html">{e(t2)}</a></li>' for s2, t2, *_ in NOTAS if s2 != slug)
+    pagina(f"notas/{slug}.html", tit + " | Girá y Adiviná", desc, tit, sub,
+           f'<p class="sub">Publicado el {fecha}</p>\n' + cuerpo + f"<h2>Más notas</h2><ul>{otras}</ul>",
+           [("Girá y Adiviná", "/"), ("Notas", "/notas/"), (tit, None)])
+lista = "".join(f'<h2><a href="/notas/{s2}.html">{e(t2)}</a></h2><p>{e(d2)}</p>' for s2, t2, d2, *_ in NOTAS)
+pagina("notas/index.html", "Notas sobre juegos y cultura rioplatense | Girá y Adiviná",
+       "Artículos sobre juegos de palabras, truco, lunfardo, carnaval y cultura del Río de la Plata.",
+       "Notas", "Juegos, palabras y cultura del Río de la Plata",
+       "<p>Artículos escritos por el equipo de Girá y Adiviná sobre juegos, palabras y costumbres rioplatenses.</p>" + lista,
+       [("Girá y Adiviná", "/"), ("Notas", None)])
+
 # ---------- sitemap ----------
 sm = open(f"{R}/sitemap.xml").read()
-nuevos = ["sobre-nosotros.html", "contacto.html"]
+nuevos = ["sobre-nosotros.html", "contacto.html", "notas/"] + [f"notas/{n[0]}.html" for n in NOTAS]
 add = "".join(f"  <url><loc>https://girayadivina.com/{u}</loc><lastmod>2026-12-12</lastmod></url>\n" for u in nuevos if f"/{u}<" not in sm)
 sm = re.sub(r"  <url><loc>https://girayadivina.com/diccionario/[^\n]*\n", "", sm)
 sm = sm.replace("</urlset>", add + "</urlset>")
