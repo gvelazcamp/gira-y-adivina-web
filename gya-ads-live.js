@@ -119,6 +119,8 @@ function pruebaGonzalo(game){
   return true;
 }
 function complete(game,key){
+  /* Aviso de partida terminada (objetivos «Jugá a …»), también desde el iframe del Puzzle. */
+  try{window.gyaPartidaTerminada?.(game);if(window.parent!==window)window.parent.gyaPartidaTerminada?.(game);}catch(_){}
   if(pruebaGonzalo(game))return true;
   if(!ready()||document.hidden||!game||window.GyaLigaRewards?.noAds())return false;
   const now=Date.now();

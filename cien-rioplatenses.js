@@ -21,6 +21,51 @@ const CienRioplatenses=(()=>{
   let datos=cargar(),raiz=null,shell=null,fase="inicio",ronda=0,puntos=0,errores=0,pregunta=null,encontradas=[];
   let usadasPartida=[],resumen=[],angulo=0,espera=0,ultimo=0,tacMs=0,intervalo=null,categoriaActual=null;
   let duelo=false,preguntasDuelo=null;
+  /* En equipo (12/12/2026): las mismas 3 preguntas y UN solo panel para los dos. Lo que encuentra uno
+     aparece en el otro; los errores se suman entre los dos (3 por ronda) y los puntos son compartidos. */
+  let equipo=null;
+  function estadoEq(cerrada){return{t:"cr-eq",r:ronda,enc:encontradas.map(b=>b?1:0),e:equipo?equipo.errYo:0,c:cerrada||fase==="rondaTerminada"?1:0};}
+  function avisarEq(){if(equipo&&ronda>0)try{Duelo.enviarProgreso(estadoEq());}catch(e){}}
+  function recibirEq(m){
+    if(!equipo||!raiz||!m||m.t!=="cr-eq"||!Number.isInteger(m.r))return;
+    if(m.r>ronda){if(fase==="rondaTerminada"&&m.r===ronda+1)girar();equipo.pend=m;return;}
+    if(m.r<ronda)return;
+    if(fase!=="responder"){equipo.pend=m;return;}
+    aplicarEq(m);
+  }
+  function aplicarEq(m){
+    if(!equipo||m.r!==ronda||fase!=="responder"||!Array.isArray(m.enc))return;
+    let nuevo=false;
+    m.enc.forEach((b,i)=>{if(b===1&&i<encontradas.length&&!encontradas[i]){encontradas[i]=true;puntos+=pregunta.respuestas[i].puntos*CIEN_CONFIG.multiplicadores[ronda-1];revelar(i);nuevo=true;}});
+    const eo=Math.max(equipo.errOtro,Math.min(CIEN_CONFIG.maxErrores,Number(m.e)||0));
+    if(eo>equipo.errOtro){equipo.errOtro=eo;mostrarMensaje(nombreCompa()+tCien(" probó una que no está."," tried one that isn't there."),"error");}
+    errores=Math.min(CIEN_CONFIG.maxErrores,equipo.errYo+equipo.errOtro);
+    if(nuevo){mostrarMensaje(tCien("✓ ¡","✓ ")+nombreCompa()+tCien(" encontró una!"," found one!"),"acierto");if(typeof bip==="function")bip(740,.16,"sine",.06);}
+    hud();
+    if(m.c===1||encontradas.every(Boolean)||errores>=CIEN_CONFIG.maxErrores)cerrarRonda();
+  }
+  const nombreCompa=()=>(typeof Duelo!=="undefined"&&Duelo.rivalActual?.()?.nombre)||tCien("Tu compañero","Your teammate");
+  function rondaEquipo(){
+    if(!equipo?.host)return;
+    const ids=[];for(let i=0;i<CIEN_CONFIG.rondas;i++)ids.push(elegirPreguntaParaDuelo(ids).id);
+    preguntasDuelo=ids;Duelo.enviarRonda({ids,equipo:1});iniciar();
+  }
+  function iniciarEquipo(){
+    if(ru()){mostrarToast("ℹ️","Русская версия пока доступна в одиночном режиме.");return;}
+    if(typeof Duelo==="undefined")return;
+    Duelo.mostrarLobby("100 Rioplatenses Dicen","cien-colab",{titulo:tCien("Jugar en equipo","Play as a team"),sub:tCien("Un panel · Entre los dos","One board · Together"),frase:tCien("te invita a jugar en equipo","invites you to play as a team"),
+      detalle:tCien("🤝 <b>EN EQUIPO</b>: los dos ven <b>el mismo panel</b>, cada uno en su celular. Lo que encuentra uno <b>aparece al instante en el otro</b>. Los 3 errores por ronda son <b>entre los dos</b> y los puntos, compartidos.","🤝 <b>AS A TEAM</b>: you both see <b>the same board</b>, each on your own phone. What one finds <b>appears instantly for the other</b>. The 3 misses per round are <b>shared</b>, and so are the points."),
+      onListo:soyHost=>{
+        if(!raiz)return;
+        duelo=true;if(equipo)clearInterval(equipo.latido);
+        equipo={host:soyHost,errYo:0,errOtro:0,pend:null};equipo.latido=setInterval(avisarEq,2000);
+        Duelo.mostrarBadge();try{Duelo.activarChat();}catch(e){}Duelo.actualizarBadge("🤝 "+tCien("juntos","together"));
+        Duelo.onProgresoRival(recibirEq);
+        try{Duelo.onRivalSeFue(()=>{if(equipo&&typeof mostrarToast==="function")mostrarToast("👋",nombreCompa()+tCien(" salió del equipo"," left the team"));});}catch(e){}
+        if(soyHost)rondaEquipo();
+        else Duelo.onRondaRecibida(d=>{if(Array.isArray(d?.ids)&&d.ids.length===CIEN_CONFIG.rondas&&d.ids.every(id=>CIEN_PREGUNTAS.some(p=>p.id===id))){preguntasDuelo=d.ids;fase="inicio";iniciar();}});
+      }});
+  }
   /* Ronda final (06/11/2026, Gonzalo): después de la ronda 3, Giro contesta 5 preguntas rápidas y después entrás
      vos con 25 s para las mismas 5 sin repetir lo que dijo Giro. Si entre los dos llegan a la meta, premio. */
   const FINAL={preguntas:5,segundos:25,meta:150,premio:200,pesosGiro:[.15,.2,.2,.17,.13,.08]};
@@ -90,7 +135,7 @@ const CienRioplatenses=(()=>{
     if(!raiz||!shell)return;
     if(document.activeElement===$("#crEntrada"))$("#crForm").scrollIntoView({block:"nearest"});
   }
-  function iniciar(){if(!duelo&&window.Fichas&&!Fichas.usar("cien-rioplatenses",iniciar))return;ronda=0;puntos=0;usadasPartida=[];resumen=[];fin=null;finalRes=null;{const z=$("#crEscenaFinal");if(z){z.hidden=true;z.innerHTML="";}}$("#crFinal").hidden=true;girar();}
+  function iniciar(){if(!duelo&&window.Fichas&&!Fichas.usar("cien-rioplatenses",iniciar))return;if(!duelo&&equipo){clearInterval(equipo.latido);equipo=null;}ronda=0;puntos=0;usadasPartida=[];resumen=[];fin=null;finalRes=null;{const z=$("#crEscenaFinal");if(z){z.hidden=true;z.innerHTML="";}}$("#crFinal").hidden=true;girar();}
   function elegirPreguntaParaDuelo(yaElegidas){
     const pool=CIEN_PREGUNTAS.filter(p=>!yaElegidas.includes(p.id));
     const categorias=CIEN_CATEGORIAS.filter(c=>pool.some(p=>p.categoria===c.id));
@@ -115,7 +160,7 @@ const CienRioplatenses=(()=>{
     if(!raiz||fase==="giro"||fase==="seleccion"||ronda>=CIEN_CONFIG.rondas)return;
     pregunta=duelo?CIEN_PREGUNTAS.find(p=>p.id===preguntasDuelo[ronda]):elegirPregunta();if(!pregunta)return;
     if(!duelo)marcarDisponibles();categoriaActual=CIEN_CATEGORIAS.find(c=>c.id===pregunta.categoria);
-    ronda++;errores=0;encontradas=pregunta.respuestas.map(()=>false);fase="giro";
+    ronda++;errores=0;encontradas=pregunta.respuestas.map(()=>false);fase="giro";if(equipo){equipo.errYo=0;equipo.errOtro=0;avisarEq();}
     usadasPartida.push(pregunta.id);datos.usadas.push(pregunta.id);guardar();
     $("#crEscenaRuleta").hidden=false;$("#crEscenaPanel").hidden=true;$("#crIntro").hidden=true;$("#crSiguiente").hidden=true;
     $("#crEntrada").blur();$("#crForm").hidden=true;$("#crRendirse").hidden=true;$("#crEntrada").value="";
@@ -148,7 +193,8 @@ const CienRioplatenses=(()=>{
       fila.className="cr-respuesta";fila.id="crRespuesta"+i;num.textContent=i+1;txt.textContent=tCien("RESPUESTA OCULTA","HIDDEN ANSWER");pts.textContent="?";
       fila.append(num,txt,pts);tablero.appendChild(fila);
     });
-    mostrarMensaje(tCien("Buscá las 6 respuestas. Tenés 3 oportunidades de fallar.","Find the 6 answers. You have 3 chances to miss."));hud();if(shell)shell.scrollTop=0;ajustarPantalla();
+    mostrarMensaje(equipo?tCien("Busquen las 6 respuestas entre los dos. Tienen 3 errores entre los dos.","Find the 6 answers together. You have 3 shared misses."):tCien("Buscá las 6 respuestas. Tenés 3 oportunidades de fallar.","Find the 6 answers. You have 3 chances to miss."));hud();if(shell)shell.scrollTop=0;ajustarPantalla();
+    if(equipo?.pend){const m=equipo.pend;equipo.pend=null;if(m.r===ronda)aplicarEq(m);}
   }
   function revelar(i,pendiente=false){
     const fila=$("#crRespuesta"+i),r=pregunta.respuestas[i];fila.classList.add(pendiente?"pendiente":"acierto");
@@ -171,10 +217,10 @@ const CienRioplatenses=(()=>{
       if(typeof vibrar==="function")vibrar(25);
       if(typeof logroDesbloquear==="function")logroDesbloquear("cienPrimera");
     }else{
-      errores++;mostrarMensaje(tCien("✕ Esa respuesta no está en este panel.","✕ That answer is not on this board."),"error");
+      if(equipo){equipo.errYo++;errores=Math.min(CIEN_CONFIG.maxErrores,equipo.errYo+equipo.errOtro);}else errores++;mostrarMensaje(tCien("✕ Esa respuesta no está en este panel.","✕ That answer is not on this board."),"error");
       sonidoErrorExt();if(typeof vibrar==="function")vibrar([40,30,40]);
     }
-    hud();if(encontradas.every(Boolean)||errores>=CIEN_CONFIG.maxErrores)cerrarRonda();else enfocar();
+    hud();avisarEq();if(encontradas.every(Boolean)||errores>=CIEN_CONFIG.maxErrores)cerrarRonda();else enfocar();
   }
   function cerrarRonda(){
     if(fase!=="responder")return;fase="rondaTerminada";$("#crEntrada").blur();$("#crForm").hidden=true;$("#crRendirse").hidden=true;
@@ -189,7 +235,7 @@ const CienRioplatenses=(()=>{
     siguiente.textContent=ronda<CIEN_CONFIG.rondas?tCien("Girar la ruleta · puntos ×","Spin the wheel · points ×")+CIEN_CONFIG.multiplicadores[ronda]:conFinal?tCien("🔥 Ronda final con Giro","🔥 Final round with Giro"):tCien("Ver mi resultado","See my result");
     siguiente.onclick=ronda<CIEN_CONFIG.rondas?girar:conFinal?rondaFinal:terminar;
     if(ronda===CIEN_CONFIG.rondas){datos.mejor=Math.max(datos.mejor,puntos);guardar();}
-    if(duelo)Duelo.enviarProgreso({puntos});
+    if(equipo)avisarEq();else if(duelo)Duelo.enviarProgreso({puntos});
     hud();siguiente.focus({preventScroll:true});ajustarPantalla();
   }
   /* --- Ronda final --- */
@@ -259,16 +305,17 @@ const CienRioplatenses=(()=>{
     setTimeout(paso,700);
   }
   function terminar(){
-    if(fase!=="rondaTerminada")return;fase="fin";if(!duelo)window.GYAAds?.complete("cien-rioplatenses");
+    if(fase!=="rondaTerminada")return;fase="fin";if(!duelo||equipo)window.GYAAds?.complete("cien-rioplatenses");
     if(resumen.every(r=>r.aciertos===6&&r.errores===0)&&typeof logroDesbloquear==="function")logroDesbloquear("cienPerfecta");
-    if(duelo){
+    if(duelo&&!equipo){
       Duelo.enviarFinal({valor:puntos});
       Duelo.mostrarResultado({valor:puntos},{etiqueta:tCien("puntos de la partida","game points"),onVolver:()=>{duelo=false;abrir(raiz.parentElement);}});
       return;
     }
     $("#crEscenaPanel").hidden=true;$("#crSiguiente").hidden=true;$("#crFinal").hidden=false;mostrarMensaje("");
     $("#crFinalDibujo").src=ARTE(puntos>=datos.mejor&&puntos>0?"record":resumen.some(r=>r.aciertos>=4)?"gano":"perdio");
-    $("#crResultadoPuntos").textContent=puntos;$("#crResultadoMarca").textContent=tCien("Tu mejor marca: ","Your best score: ")+datos.mejor+tCien(" puntos"," points");
+    $("#crResultadoPuntos").textContent=puntos;$("#crResultadoMarca").textContent=equipo?tCien("🤝 Entre los dos, con ","🤝 Together with ")+nombreCompa():tCien("Tu mejor marca: ","Your best score: ")+datos.mejor+tCien(" puntos"," points");
+    $("#crOtra").textContent=equipo?(equipo.host?tCien("🤝 Otra partida juntos","🤝 Play again together"):tCien("⏳ Esperá a que ","⏳ Wait for ")+nombreCompa()+tCien(" arranque otra"," to start another")):tCien("Volver a girar ↻","Spin again ↻");
     const lista=$("#crResumen");lista.replaceChildren();
     resumen.forEach((r,i)=>{const p=document.createElement("p"),b=document.createElement("b"),span=document.createElement("span");b.textContent=tCien("Ronda ","Round ")+(i+1)+" · "+r.categoria;span.textContent=r.aciertos+"/6 · "+r.puntos+tCien(" puntos"," points");p.append(b,span);lista.appendChild(p);});
     if(finalRes){const p=document.createElement("p"),b=document.createElement("b"),span=document.createElement("span");b.textContent=tCien("🔥 Ronda final · ","🔥 Final round · ")+(finalRes.gano?tCien("¡ganada!","won!"):tCien("no llegaron","not reached"));span.textContent=finalRes.total+"/"+FINAL.meta+" · +"+(finalRes.vos+finalRes.premio)+tCien(" puntos"," points");p.append(b,span);lista.appendChild(p);}
@@ -301,11 +348,11 @@ const CienRioplatenses=(()=>{
   function abrir(contenedor){
     salir();datos=cargar();ronda=0;puntos=0;errores=0;angulo=0;fase="inicio";usadasPartida=[];prepararBanco();
     raiz=document.createElement("div");raiz.className="cr-game";
-    raiz.innerHTML='<button type="button" class="ext-volver" id="crVolver">⟵ Extensiones</button><header class="cr-titulo cr-titulo-arte"><h2 class="cr-logo-h"><img class="cr-logo" src="'+ARTE("logo")+'" alt="'+tCien("100 Rioplatenses Dicen","100 Survey Answers")+'" draggable="false"></h2></header><div class="cr-hud"><div><small>Ronda</small><b id="crRonda"></b></div><div><small>Puntos</small><b id="crPuntos"></b></div><div><small>Mejor</small><b id="crMejor"></b></div><div class="cr-multi"><small>Multiplicador</small><b id="crMultiplicador"></b></div></div><section id="crEscenaRuleta"><h3 id="crRuletaTitulo">¿Qué tema te toca?</h3><div id="crRuleta" class="cr-ruleta"><div class="cr-aro"><div id="crDisco"></div></div><div id="crLuces" aria-hidden="true"></div><div class="cr-puntero" aria-hidden="true"></div><div class="cr-centro"><strong>100</strong><span>DICEN</span></div></div><p id="crSeleccion" class="cr-seleccion" aria-live="polite">12 temas · una nueva sorpresa en cada giro</p><div id="crIntro"><button id="crJugar" class="cr-principal" type="button">Girar y jugar <span>↻</span></button><button id="crDuelo" class="cr-rendirse" type="button">Jugar con un amigo 👥</button><p class="cr-reglas">Descubrí las 6 respuestas del panel.<br>3 rondas · 3 errores por ronda · puntos ×1, ×2 y ×3<br>🔥 y al final, la ronda final con Giro</p><button type="button" class="cr-ayuda-btn" id="crAyudaBtn">❓ Cómo se juega</button></div></section><section id="crEscenaPanel" hidden><div class="cr-panel-cabecera"><span id="crCategoria"></span><div id="crFallos" role="img"><i><img src="'+ARTE("error")+'" alt=""></i><i><img src="'+ARTE("error")+'" alt=""></i><i><img src="'+ARTE("error")+'" alt=""></i></div></div><div class="voz-fila"><h3 id="crPregunta"></h3><button type="button" class="voz-btn" id="crEscuchar" aria-label="Escuchar la pregunta">🔊</button></div><div id="crTablero" class="cr-tablero"></div></section><section id="crEscenaFinal" class="cr-final-rapida" hidden></section><div id="crControles"><p id="crMensaje" class="cr-mensaje" role="status"></p><form id="crForm" autocomplete="off" hidden><label class="cr-sr" for="crEntrada">'+tCien("Tu respuesta para el panel","Your answer for the board")+'</label><div class="cr-fila"><input id="crEntrada" maxlength="80" placeholder=tCien("Tu respuesta…","Your answer…") autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send"><button id="crEnviar" type="submit">Enviar</button></div></form><button id="crRendirse" class="cr-rendirse" type="button" hidden>'+tCien("Me rindo · mostrar respuestas","I give up · show answers")+'</button><button id="crSiguiente" class="cr-principal" type="button" hidden></button></div><section id="crFinal" class="cr-final" hidden><img class="cr-final-dibujo" id="crFinalDibujo" src="'+ARTE("gano")+'" alt="" draggable="false"><small>¡LAS TRES RONDAS COMPLETAS!</small><h3>Así quedó tu partida</h3><strong id="crResultadoPuntos"></strong><span>puntos</span><p id="crResultadoMarca"></p><div id="crResumen"></div><button id="crOtra" class="cr-principal" type="button">Volver a girar ↻</button><button id="crCompartir" class="cr-boton" type="button">📲 Compartir resultado</button></section><p class="cr-nota">Edición de práctica · respuestas y puntajes de juego, sin encuesta real.</p><div id="crBienvenida" class="cr-bienv"><div class="cr-bienv-caja"><button type="button" class="cr-bienv-x" id="crBienvX" aria-label="Cerrar">✕</button><img class="cr-conductora" src="'+ARTE("personaje")+'" alt="" draggable="false"><h3>¡Bienvenidos a 100&nbsp;Rioplatenses Dicen!</h3><p class="cr-bienv-intro">La ruleta elige el tema y te hago una pregunta. Tenés que adivinar las <b>6 respuestas</b> que dio la gente.</p><ul><li><span>✍️</span><em>Escribí una respuesta y mandala: si está en el panel, sumás sus puntos.</em></li><li><span>❌</span><em>Tenés <b>3 errores</b> por ronda. Al tercero se revelan las que faltan.</em></li><li><span>🔥</span><em>Son <b>3 rondas</b> y los puntos valen ×1, ×2 y ×3.</em></li><li><span>👥</span><em>También podés jugar con un amigo.</em></li></ul><button type="button" class="cr-principal" id="crBienvOk">¡A jugar!</button></div></div>';
+    raiz.innerHTML='<button type="button" class="ext-volver" id="crVolver">⟵ Extensiones</button><header class="cr-titulo cr-titulo-arte"><h2 class="cr-logo-h"><img class="cr-logo" src="'+ARTE("logo")+'" alt="'+tCien("100 Rioplatenses Dicen","100 Survey Answers")+'" draggable="false"></h2></header><div class="cr-hud"><div><small>Ronda</small><b id="crRonda"></b></div><div><small>Puntos</small><b id="crPuntos"></b></div><div><small>Mejor</small><b id="crMejor"></b></div><div class="cr-multi"><small>Multiplicador</small><b id="crMultiplicador"></b></div></div><section id="crEscenaRuleta"><h3 id="crRuletaTitulo">¿Qué tema te toca?</h3><div id="crRuleta" class="cr-ruleta"><div class="cr-aro"><div id="crDisco"></div></div><div id="crLuces" aria-hidden="true"></div><div class="cr-puntero" aria-hidden="true"></div><div class="cr-centro"><strong>100</strong><span>DICEN</span></div></div><p id="crSeleccion" class="cr-seleccion" aria-live="polite">12 temas · una nueva sorpresa en cada giro</p><div id="crIntro"><button id="crJugar" class="cr-principal" type="button">Girar y jugar <span>↻</span></button><button id="crEquipo" class="cr-rendirse" type="button" data-equipo="cien-colab">🤝 Jugar en equipo</button><button id="crDuelo" class="cr-rendirse" type="button">Jugar con un amigo 👥</button><p class="cr-reglas">Descubrí las 6 respuestas del panel.<br>3 rondas · 3 errores por ronda · puntos ×1, ×2 y ×3<br>🔥 y al final, la ronda final con Giro</p><button type="button" class="cr-ayuda-btn" id="crAyudaBtn">❓ Cómo se juega</button></div></section><section id="crEscenaPanel" hidden><div class="cr-panel-cabecera"><span id="crCategoria"></span><div id="crFallos" role="img"><i><img src="'+ARTE("error")+'" alt=""></i><i><img src="'+ARTE("error")+'" alt=""></i><i><img src="'+ARTE("error")+'" alt=""></i></div></div><div class="voz-fila"><h3 id="crPregunta"></h3><button type="button" class="voz-btn" id="crEscuchar" aria-label="Escuchar la pregunta">🔊</button></div><div id="crTablero" class="cr-tablero"></div></section><section id="crEscenaFinal" class="cr-final-rapida" hidden></section><div id="crControles"><p id="crMensaje" class="cr-mensaje" role="status"></p><form id="crForm" autocomplete="off" hidden><label class="cr-sr" for="crEntrada">'+tCien("Tu respuesta para el panel","Your answer for the board")+'</label><div class="cr-fila"><input id="crEntrada" maxlength="80" placeholder=tCien("Tu respuesta…","Your answer…") autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send"><button id="crEnviar" type="submit">Enviar</button></div></form><button id="crRendirse" class="cr-rendirse" type="button" hidden>'+tCien("Me rindo · mostrar respuestas","I give up · show answers")+'</button><button id="crSiguiente" class="cr-principal" type="button" hidden></button></div><section id="crFinal" class="cr-final" hidden><img class="cr-final-dibujo" id="crFinalDibujo" src="'+ARTE("gano")+'" alt="" draggable="false"><small>¡LAS TRES RONDAS COMPLETAS!</small><h3>Así quedó tu partida</h3><strong id="crResultadoPuntos"></strong><span>puntos</span><p id="crResultadoMarca"></p><div id="crResumen"></div><button id="crOtra" class="cr-principal" type="button">Volver a girar ↻</button><button id="crCompartir" class="cr-boton" type="button">📲 Compartir resultado</button></section><p class="cr-nota">Edición de práctica · respuestas y puntajes de juego, sin encuesta real.</p><div id="crBienvenida" class="cr-bienv"><div class="cr-bienv-caja"><button type="button" class="cr-bienv-x" id="crBienvX" aria-label="Cerrar">✕</button><img class="cr-conductora" src="'+ARTE("personaje")+'" alt="" draggable="false"><h3>¡Bienvenidos a 100&nbsp;Rioplatenses Dicen!</h3><p class="cr-bienv-intro">La ruleta elige el tema y te hago una pregunta. Tenés que adivinar las <b>6 respuestas</b> que dio la gente.</p><ul><li><span>✍️</span><em>Escribí una respuesta y mandala: si está en el panel, sumás sus puntos.</em></li><li><span>❌</span><em>Tenés <b>3 errores</b> por ronda. Al tercero se revelan las que faltan.</em></li><li><span>🔥</span><em>Son <b>3 rondas</b> y los puntos valen ×1, ×2 y ×3.</em></li><li><span>👥</span><em>También podés jugar con un amigo.</em></li></ul><button type="button" class="cr-principal" id="crBienvOk">¡A jugar!</button></div></div>';
     contenedor.appendChild(raiz);window.GyaGameLocale?.paint(raiz);shell=raiz.closest(".ext-shell");shell?.classList.add("cr-abierta");dibujarRuleta();hud();
     $("#crVolver").onclick=()=>Extensiones.abrirLobby();
-    $("#crJugar").onclick=iniciar;$("#crOtra").onclick=iniciar;$("#crCompartir").onclick=e=>compartir(e.currentTarget);
-    $("#crDuelo").onclick=iniciarDuelo;if(ru())$("#crDuelo").hidden=true;
+    $("#crJugar").onclick=iniciar;$("#crOtra").onclick=()=>{if(equipo){if(equipo.host){$("#crFinal").hidden=true;rondaEquipo();}return;}iniciar();};$("#crCompartir").onclick=e=>compartir(e.currentTarget);
+    $("#crDuelo").onclick=iniciarDuelo;$("#crEquipo").onclick=iniciarEquipo;if(ru()){$("#crDuelo").hidden=true;$("#crEquipo").hidden=true;}
     const bienv=$("#crBienvenida"),cerrarBienv=()=>{bienv.hidden=true;};
     $("#crBienvOk").onclick=cerrarBienv;$("#crBienvX").onclick=()=>{bienv.hidden=true;try{window.Extensiones?.abrirLobby();}catch(_){}};bienv.onclick=e=>{if(e.target===bienv)cerrarBienv();};
     $("#crAyudaBtn").onclick=()=>{bienv.hidden=false;};
@@ -324,7 +371,7 @@ const CienRioplatenses=(()=>{
     detenerMusicaJuego();
     if(typeof sincronizarMusica==="function")sincronizarMusica();
     if(typeof Duelo!=="undefined")Duelo.salir();
-    duelo=false;preguntasDuelo=null;
+    duelo=false;preguntasDuelo=null;if(equipo)clearInterval(equipo.latido);equipo=null;
   }
   return{duelo:iniciarDuelo,abrir,salir,enviar,mejorPuntaje:()=>cargar().mejor,_final:()=>fin};
 })();

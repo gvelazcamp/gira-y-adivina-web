@@ -128,7 +128,7 @@ const Duelo=(()=>{
   let cliente=null,juego=null,sala=null,soyHost=false,rival=null,activo=false;
   /* Invitación por link: ?duelo=<juego>&sala=XXXX&de=<nombre> abre ese juego
      con el código cargado. En Palabra Secreta entra directamente a la sala. */
-  const DUELO_EXT={pee:"batalla-naval-bano",ahorcado:"ahorcado-rioplatense",cien:"cien-rioplatenses",frases:"frases-en-giro",memoria:"memoria-en-giro",rosco:"rosco-rioplatense",rueda:"rueda-de-letras",silabario:"silabario-rioplatense",sopa:"sopa-fugaz",palabra:"palabra-secreta","palabra-colaborativa":"palabra-secreta",moon:"moon-tap",puzzle:"puzzle",linea:"linea-tiempo","sopa-colab":"sopa-fugaz","cruzadas-colab":"palabras-cruzadas","linea-colab":"linea-tiempo"};
+  const DUELO_EXT={pee:"batalla-naval-bano",ahorcado:"ahorcado-rioplatense",cien:"cien-rioplatenses",frases:"frases-en-giro",memoria:"memoria-en-giro",rosco:"rosco-rioplatense",rueda:"rueda-de-letras",silabario:"silabario-rioplatense",sopa:"sopa-fugaz",palabra:"palabra-secreta","palabra-colaborativa":"palabra-secreta",moon:"moon-tap",puzzle:"puzzle",linea:"linea-tiempo","sopa-colab":"sopa-fugaz","cruzadas-colab":"palabras-cruzadas","linea-colab":"linea-tiempo","ahorcado-colab":"ahorcado-rioplatense","cien-colab":"cien-rioplatenses"};
   let invitacion=null,ligaPendiente=null,ligaReal=null;
   try{
     const q=new URLSearchParams(location.search),j=q.get("duelo"),s=(q.get("sala")||"").toUpperCase();

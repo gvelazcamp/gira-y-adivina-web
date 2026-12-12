@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 12/12/2026 — Ahorcado y 100 Rioplatenses en equipo
+- Botón «🤝 Jugar en equipo» (salas "ahorcado-colab" / "cien-colab" en DUELO_EXT; invitación por WhatsApp abre el botón data-equipo). Ahorcado: misma palabra, un solo muñeco, cualquiera toca letras (viajan como en "por turnos"), puntos compartidos, avanza solo entre palabras. 100 Rioplatenses: mismo panel, lo que encuentra uno aparece en el otro, 3 errores entre los dos por ronda, puntos compartidos; reenvía el estado cada 2 s. El anfitrión arranca «Otra partida juntos». Ambos aparecen en el filtro/sección «Colaborativos».
+- Objetivos «Jugá a …»: ahora cuentan cuando el juego llama GYAAds.complete (avisa a window.gyaPartidaTerminada), porque 100 Rioplatenses y Sopa Fugaz no usaban CompartirResultado.boton y nunca contaban. Fallback de 3 min para juegos que no avisan (Tele, Moon Tap, etc.).
+
 ### 12/12/2026 — Juegos del día: Rosco en lugar de Línea del tiempo
 - Pedido de Gonzalo: cuando el sorteo diario de objExtGoals saca Línea del tiempo, se reemplaza por El Rosco (si no estaba ya). Hoy quedan Tutti Frutti, Ahorcado y Rosco.
 

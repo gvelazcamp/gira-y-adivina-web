@@ -449,13 +449,13 @@ const Extensiones=(()=>{
   const SECCIONES_LOBBY=[
     {id:"populares",titulo:"🔥 Más populares",sub:"Los que más se juegan",ids:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle"]},
     {id:"amigo",titulo:"⚔️ Desafiá a un amigo",sub:"1 vs 1, cada uno en su celular",ids:["ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]},
-    {id:"equipo",titulo:"🤝 Colaborativos",sub:"Jueguen juntos en el mismo tablero",ids:["sopa-fugaz","palabras-cruzadas","linea-tiempo"]},
+    {id:"equipo",titulo:"🤝 Colaborativos",sub:"Jueguen juntos en el mismo tablero",ids:["sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses"]},
     {id:"desafios",titulo:"🏆 Desafíos",sub:"Superá tus récords",ids:[]},
     {id:"previa",titulo:"🎉 Juegos de previa",sub:"Para jugar en grupo con un solo celular",ids:[]}
   ];
   /* Cómo se puede jugar cada juego: etiquetas debajo del logo y filtros de arriba del lobby. */
   const MODOS_JUEGO={
-    equipo:["palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo"],
+    equipo:["palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses"],
     amigo:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]
   };
   const FILTROS_LOBBY=[{id:"todos",texto:"Todos"},{id:"equipo",texto:"🤝 En equipo",sub:"Jueguen juntos en el mismo tablero"},{id:"amigo",texto:"⚔️ Vs amigo",sub:"Desafiá a un amigo, cada uno en su celular"},{id:"previa",texto:"🎉 Previa",sub:"Para jugar en grupo con un solo celular"}];
@@ -577,10 +577,11 @@ const Extensiones=(()=>{
   }
   /* Close only the extension that owns the visible screen. Other loaded modules
      may own global listeners, fullscreen and shared room state. */
-  /* Objetivo «Jugá a …»: no cuenta al abrir. Cuenta al llegar al final de la partida
-     (pantalla con «Compartir resultado») o, en los juegos sin final así, tras 3 minutos jugando. */
-  const OBJ_CON_FINAL=new Set(["ahora-caigo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","gira-encaja","memoria-en-giro","palabras-cruzadas","rosco-rioplatense","rueda-de-letras","silabario-rioplatense","sopa-fugaz","tutti-frutti"]);
+  /* Objetivo «Jugá a …»: no cuenta al abrir. Cuenta al terminar una partida (GYAAds.complete avisa con
+     gyaPartidaTerminada, o al aparecer «Compartir resultado»); en los juegos que no avisan, tras 3 minutos jugando. */
+  const OBJ_CON_FINAL=new Set(["ahora-caigo","ahorcado-rioplatense","bomba","canta-la-cancion","cien-rioplatenses","contra-reloj-rioplatense","frases-en-giro","gira-encaja","impostor","linea-tiempo","memoria-en-giro","mimica","palabra-secreta","palabras-cruzadas","que-numero-soy","quien-soy","rosco-rioplatense","rueda-de-letras","silabario-rioplatense","sopa-fugaz","trato-sucio","tutti-frutti","puzzle","duelo-conocimiento"]);
   let objTimer=0,objActual="",objHecho=false;
+  window.gyaPartidaTerminada=()=>{try{if(vista&&vista!=="lobby")objJugadoSumar(vista);}catch(_){}};
   function objJugadoSumar(id){if(objHecho||id!==objActual||vista!==id)return;objHecho=true;clearInterval(objTimer);try{if(typeof objSumar==="function")objSumar("jugar_"+id,1);}catch(_){}}
   function objJugadoArmar(id){
     objEngancharFinal();clearInterval(objTimer);objActual=id;objHecho=false;
