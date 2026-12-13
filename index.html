@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-13-juegos-dia">
-<meta name="gya-web-change" content="Juegos del día de hoy: El Rosco, Tutti Frutti y Ahorcado.">
+<meta name="gya-web-release" content="2026-12-13-comunidad-menu">
+<meta name="gya-web-change" content="Inicio: Comunidad ocupa el lugar de Jugar con amigos (oculto por ahora).">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -210,10 +210,10 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=ene1245"></script>
+<script src="i18n.js?v=com1260"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
-<script src="i18n-ru-menu.js?v=ene1245"></script>
+<script src="i18n-ru-menu.js?v=com1260"></script>
 <script src="i18n-ru-games.js?v=txt1243"></script>
 <script src="i18n-ru-juegos.js?v=txt1243"></script>
 <script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=tr1210"></script><script src="i18n-ru-tele.js?v=2"></script>
@@ -1717,7 +1717,9 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <button class="menu-card mc-teal" id="bOnline"><span class="mc-ico"><img src="assets/social/online-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Jugar online</span><span class="mc-sub">Buscá un rival y arrancá ya</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-rosa" id="bTV"><span class="mc-ico"><img src="assets/social/tv-familia-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Sala TV / Familia</span><span class="mc-sub">Jugá todos juntos</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-rosa" id="bSocialGrande"><span class="mc-ico"><img src="assets/social/social-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Social</span><span class="mc-sub">Compartí y conectá con amigos</span></span><span class="mc-flecha">›</span></button>
-    <button class="menu-card mc-azul" id="bJugarOnline"><span class="mc-ico"><img src="assets/social/amigos-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Jugar con amigos</span><span class="mc-sub">Crear sala o entrar con código</span></span><span class="mc-flecha">›</span></button>
+    <button class="menu-card mc-azul" id="bComunidadMenu" type="button" onclick="document.getElementById('socialComunidad').click()"><span class="mc-ico"><img src="assets/social/amigos-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Comunidad</span><span class="mc-sub">Conocé jugadores y chateá</span></span><span class="mc-flecha">›</span></button>
+    <!-- 13/12/2026: Gonzalo pidió ocultar "Jugar con amigos" por ahora; Comunidad va en su lugar. -->
+    <button class="menu-card mc-azul" id="bJugarOnline" hidden style="display:none"><span class="mc-ico"><img src="assets/social/amigos-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Jugar con amigos</span><span class="mc-sub">Crear sala o entrar con código</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-verde" id="bTienda"><span class="mc-ico"><img src="assets/social/tienda-icono.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Tienda</span><span class="mc-sub" id="tiendaSubInicio">Monedas, marcos y más</span></span><span class="mc-flecha">›</span></button>
     <button class="menu-card mc-naranja" id="bTorneos"><span class="mc-ico">🏆</span><span class="mc-txt"><span class="mc-tit">Torneos</span><span class="mc-sub">Competí contra otros jugadores</span></span><span class="mc-flecha">›</span><span id="bTorneosBadge" class="rw-badge torneo-badge"></span></button>
     <button class="menu-card mc-celeste" id="bMenuEventosPrueba"><span class="mc-ico"><img src="assets/eventos/icono-evento.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span><span class="mc-txt"><span class="mc-tit">Liga competitiva online</span><span class="mc-sub">Competí y ascendé</span></span><span class="mc-flecha">›</span></button>

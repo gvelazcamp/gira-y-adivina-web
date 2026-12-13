@@ -268,7 +268,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Ese apodo ya lo usa otro jugador. Probá otro.":"That nickname is already taken. Try another one.","Elegí un apodo propio para el ranking.":"Choose your own nickname for the ranking.",
   "El ranking no está disponible ahora mismo.":"The ranking isn't available right now.","Unite al ranking de amigos":"Join the friends ranking","🎮 ¡Te invitaron a jugar!":"🎮 You've been invited to play!",
   "te invitó a una partida en línea.":"invited you to an online match.","🎮 Último juego:":"🎮 Last game:","recién":"just now","ayer":"yesterday",
-  "Crear sala":"Create room","Entrar con código":"Join with code","Crear sala o entrar con código":"Create a room or join with a code","Código":"Code","Pasale este código a la otra persona":"Give this code to the other person",
+  "Crear sala":"Create room","Comunidad":"Community","Conocé jugadores y chateá":"Meet players and chat","Entrar con código":"Join with code","Crear sala o entrar con código":"Create a room or join with a code","Código":"Code","Pasale este código a la otra persona":"Give this code to the other person",
   "Entrar a la sala":"Enter the room","Sala lista. Esperando al otro jugador…":"Room ready. Waiting for the other player…","El código tiene 4 caracteres.":"The code has 4 characters.",
   "Pedile el código a quien creó la sala.":"Ask the person who created the room for the code.","Conectando…":"Connecting…","Conectando con jugadores online":"Connecting with online players",
   "🌐 Buscando rival…":"🌐 Looking for a rival…","🌐 Jugar online":"🌐 Play online","👥 Jugar con amigos":"👥 Play with friends","📺 Sala TV / Familia":"📺 TV Room / Family",

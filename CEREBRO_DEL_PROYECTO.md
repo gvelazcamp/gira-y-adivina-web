@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 13/12/2026 — Comunidad en el lugar de Jugar con amigos
+- En el inicio se ocultó la tarjeta "Jugar con amigos" (`#bJugarOnline`, sigue en el código) y en su lugar está la tarjeta "Comunidad" (`#bComunidadMenu`, abre lo mismo que el botón Comunidad de Social). Para volver atrás: sacar `hidden style="display:none"` de `#bJugarOnline` y borrar `#bComunidadMenu`.
+
 ### 13/12/2026 — Nota nueva: El mate y sus códigos
 - Nota "El mate: costumbres y códigos de la ronda rioplatense" en Notas (scripts/adsense/notas.py), con enlaces a Tutti Frutti, 100 Rioplatenses y Sopa Fugaz.
 

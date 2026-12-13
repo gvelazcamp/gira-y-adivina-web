@@ -36,6 +36,7 @@ Social|Соцсеть
 Compartí y conectá con amigos|Делись и общайся с друзьями
 Jugar con amigos|Играть с друзьями
 Crear sala o entrar con código|Создать комнату или войти по коду
+Conocé jugadores y chateá|Знакомься с игроками и общайся
 Tienda|Магазин
 Monedas, marcos y más|Монеты, рамки и многое другое
 Torneos|Турниры
