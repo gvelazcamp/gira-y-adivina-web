@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 13/12/2026 — Juegos del día elegidos a mano
+- Para el día 20800 (hasta las 21 h de Uruguay del 13/12) los 3 Juegos del día son El Rosco, Tutti Frutti y Ahorcado (`OBJ_EXT_FIJOS` en index.html). Otros días siguen al azar.
+
 ### 12/12/2026 — Splash sin barra para todos
 - Gonzalo probó la v3 y pidió ponerla para todos: `#splashBarra{display:none!important}` (index.html). Se ve solo la imagen; en la app la línea de Chrome hace de carga. Se borraron la marca `gya_splash_arriba`, `?splash_arriba` y el auto-encendido para Gonzalo. Aviso dado: en la web o cuando abre rápido puede verse la imagen quieta 1–2 s sin nada que se mueva.
 - «Destello» al arrancar (Gonzalo): la imagen entraba con fundido de 0,75 s, se veía poco (0,8 s al reabrir) y salía con zoom ×1,08 encima del menú. Ahora entra en 0,4 s, se queda al menos 1,2 s al reabrir y sale con un fundido simple de 0,4 s, sin zoom.
