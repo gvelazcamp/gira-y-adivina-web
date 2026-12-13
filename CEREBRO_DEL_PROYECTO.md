@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 13/12/2026 — Nota nueva: El mate y sus códigos
+- Nota "El mate: costumbres y códigos de la ronda rioplatense" en Notas (scripts/adsense/notas.py), con enlaces a Tutti Frutti, 100 Rioplatenses y Sopa Fugaz.
+
 ### 13/12/2026 — Juegos del día elegidos a mano
 - Para el día 20800 (hasta las 21 h de Uruguay del 13/12) los 3 Juegos del día son El Rosco, Tutti Frutti y Ahorcado (`OBJ_EXT_FIJOS` en index.html). Otros días siguen al azar.
 
