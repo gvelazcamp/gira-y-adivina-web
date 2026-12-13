@@ -612,6 +612,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 13/12/2026 — Novedad: pedir reseña (solo Android)
+- `novedades.js`: novedad local `2026-12-13-resena-android` (⭐ «¿Te gusta Girá y Adiviná? ¡Dejanos tu reseña!») que solo ven los que juegan desde la app de Android (`gya_origen_app==="playstore"` o referrer android-app://). Botón «⭐ Dejar reseña» abre la ficha de Google Play. Sin premio a cambio (Google lo prohíbe).
+- La novedad de Comunidad ahora dice «Tocá Comunidad en el menú principal» (se corrige el texto al mostrarlo, `fixTxt`).
+
 ### 13/12/2026 — Sin Comunidad en Social
 - Se ocultó el botón "🌎 Comunidad" de la ventana Social (`#socialComunidad`, sigue en el código porque la tarjeta del inicio `#bComunidadMenu` lo usa para abrir).
 
