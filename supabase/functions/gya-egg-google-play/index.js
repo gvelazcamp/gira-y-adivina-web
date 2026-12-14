@@ -66,6 +66,16 @@ Deno.serve(async req=>{
    const linked=await db('rpc/gya_link_checkout_guest','POST',{p_hash:await hash(b.guest_key),p_uid:owner.uid});
    return out(linked,linked.ok?200:409);
   }
+  if(b.accion==='welcome_reserve'||b.accion==='welcome_release'){
+   if(!uuid(b.attempt))return out({error:'invalid_attempt'},400);
+   if(b.accion==='welcome_reserve'){
+    if(!checkoutAllowed())return out({error:'billing_disabled'},503);
+    const p=await db('gya_egg_products?sku=eq.pack_bienvenida&enabled=eq.true&select=sku');
+    if(!p.length)return out({error:'pack_disabled'},409);
+   }
+   const result=await db('rpc/gya_welcome_'+(b.accion==='welcome_reserve'?'reserve':'release'),'POST',{p_uid:owner.uid||null,p_hash:owner.guest||null,p_provider:'google_play',p_attempt:b.attempt});
+   return out(result,result.ok?200:409);
+  }
   if(b.accion==='salud'){
    // Explicit safety switch; no checkout is enabled before end-to-end testing.
    if(!checkoutAllowed())return out({ready:false});
