@@ -4,9 +4,9 @@ const uid='c2bb4da2-24be-4e27-bb50-7060b079bc8a',uid2='22222222-2222-4222-8222-2
 function json(x,status=200){return new Response(JSON.stringify(x),{status})}
 const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
 function fixture(){
- let enabled=true,handler,rows=[],purchases=new Map(),actions=[];
+ let enabled=true,handler,rows=[],purchases=new Map(),actions=[],reservations=new Map();
  const env={SUPABASE_URL:'https://mock.supabase.co',SUPABASE_ANON_KEY:'anon',SUPABASE_SERVICE_ROLE_KEY:'service',GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:JSON.stringify({client_email:'test@example.invalid',private_key:privateKey.export({type:'pkcs8',format:'pem'})})};
- const catalog={egg_cash_400:{sku:'egg_cash_400',benefit:{cash:400},consumable:true},egg_starter:{sku:'egg_starter',benefit:{cash:250,tool:6},consumable:false}};
+ const catalog={pack_bienvenida:{sku:'pack_bienvenida',benefit:{coins:1000,energy_hours:24,no_ads_hours:24,card:'gallina_dorada'},consumable:false},egg_cash_400:{sku:'egg_cash_400',benefit:{cash:400},consumable:true},egg_starter:{sku:'egg_starter',benefit:{cash:250,tool:6},consumable:false}};
  const fetch=async(url,opts={})=>{
   const u=new URL(url),method=opts.method||'GET',q=u.searchParams;
   if(u.host==='oauth2.googleapis.com')return json({access_token:'mock',expires_in:3600});
@@ -18,6 +18,13 @@ function fixture(){
    return json(p);
   }
   if(u.pathname==='/auth/v1/user'){const a=opts.headers.Authorization;return a==='Bearer a'?json({id:uid}):a==='Bearer b'?json({id:uid2}):json({},401)}
+  if(u.pathname.endsWith('/rpc/gya_welcome_reserve')||u.pathname.endsWith('/rpc/gya_welcome_release')){
+   const {p_uid,p_hash,p_attempt,p_provider}=JSON.parse(opts.body),owner=p_uid||p_hash;
+   if(u.pathname.endsWith('release')){if(reservations.get(owner)?.attempt===p_attempt)reservations.delete(owner);return json({ok:true})}
+   if(rows.some(r=>r.sku==='pack_bienvenida'&&(r.user_id===owner||r.guest_key_hash===owner)))return json({ok:false,error:'already_owned'});
+   if(reservations.has(owner))return json({ok:reservations.get(owner).attempt===p_attempt&&reservations.get(owner).provider===p_provider});
+   reservations.set(owner,{attempt:p_attempt,provider:p_provider});return json({ok:true});
+  }
   if(u.pathname.endsWith('/rpc/gya_link_checkout_guest')){
    const {p_hash,p_uid}=JSON.parse(opts.body);
    if(rows.some(r=>r.linked_guest_hash===p_hash&&r.user_id!==p_uid))return json({ok:false,error:'already_linked'});
@@ -32,7 +39,7 @@ function fixture(){
     if(!rows.some(r=>r.provider===x.provider&&r.provider_order_id===x.provider_order_id))rows.push({id:crypto.randomUUID(),revoked_at:null,delivery_ack_at:null,delivery_device:null,...x});
     return new Response(null,{status:201});
    }
-   const selected=rows.filter(r=>[...q.entries()].every(([k,v])=>k==='select'||k==='on_conflict'||(v==='is.null'?r[k]==null:v.startsWith('eq.')?String(r[k])===v.slice(3):true)));
+   const selected=rows.filter(r=>[...q.entries()].every(([k,v])=>k==='select'||k==='on_conflict'||(v==='is.null'?r[k]==null:v.startsWith('eq.')?String(r[k])===v.slice(3):v.startsWith('neq.')?String(r[k])!==v.slice(4):true)));
    if(method==='PATCH')for(const x of selected)Object.assign(x,JSON.parse(opts.body));
    return json(selected);
   }
@@ -57,3 +64,5 @@ test('guest device identity is independent of game sign in and persists',()=>{co
 test('web and Android recover the same verified ledger and cannot claim cash twice',async()=>{const f=fixture();f.rows.push({id:dev,provider:'paypal',user_id:uid,sku:'egg_cash_400',benefit:{cash:400},revoked_at:null,delivery_ack_at:null,delivery_device:null});const list=await f.call({accion:'egg_mis_compras'});assert.equal(list.compras[0].provider,'paypal');assert.equal((await f.call({accion:'egg_mis_compras'},'b')).compras.length,0);assert.equal((await f.call({accion:'egg_claim',id:dev,device:uid2})).acreditar,true);assert.equal((await f.call({accion:'egg_ack',id:dev,device:uid2})).ok,true);assert.equal((await f.call({accion:'egg_claim',id:dev,device:uid})).acreditar,false)});
 test('link changes local owner only after verified server result and durable save',async()=>{const source=fs.readFileSync('egg-play-identity.js','utf8'),w={};let known=true,requests=0;vm.runInNewContext(source,{window:w,Uint8Array,Array,encodeURIComponent,fetch:async(_url,opts)=>{requests++;assert.equal(opts.headers.Authorization,'Bearer token');return {ok:true,json:async()=>({ok:true,known})}}});const storage=new Map([['gya_nombre','Pepito21']]);const id=w.createEggPlayIdentity({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},a=>a.fill(123),()=>dev);id.key();assert.ok([...storage.keys()].some(k=>k.startsWith('eggPlayGuestCredential_v1_')));assert.equal([...storage.keys()].some(k=>k.startsWith('gya_egg_guest')),false);const session={user:{id:uid},access_token:'token'};assert.equal(await id.link(session,uid2,()=>true),false);assert.equal(requests,0);known=false;assert.equal(await id.link(session,id.id(),()=>true),false);assert.ok(id.read());known=true;await assert.rejects(id.link(session,id.id(),()=>false));assert.ok(id.read());let owner;assert.equal(await id.link(session,id.id(),next=>{owner=next;return true}),true);assert.equal(owner,uid);assert.equal(id.read(),null)});
 test('account sync excludes device credentials and uses one ledger',()=>{const account=fs.readFileSync('cuenta.js','utf8'),html=fs.readFileSync('index.html','utf8'),premium=fs.readFileSync('egg-premium.js','utf8');new vm.Script(account);assert.match(account,/await vincularComprasGranja\(uid\)/);assert.match(account,/gya_egg_purchase_device/);assert.match(html,/egg-play-identity\.js\?v=2/);assert.match(premium,/native\(\)\|\|ledger\?playEndpoint:endpoint/);});
+
+test('welcome purchase, receipt and four rewards only once for same owner',async()=>{const f=fixture(),token='welcome-token-12345678',g=(b,key=guestA)=>f.call({...b,guest_key:key},null);assert.equal((await g({accion:'welcome_reserve',attempt:dev})).ok,true);assert.equal((await g({accion:'welcome_reserve',attempt:uid2})).status,409);assert.equal((await g({accion:'welcome_release',attempt:dev})).ok,true);assert.equal((await g({accion:'welcome_reserve',attempt:uid2})).ok,true);f.seed(token,'pack_bienvenida');const r=await g({accion:'verify',sku:'pack_bienvenida',token});assert.equal(r.ok,true);assert.equal((await g({accion:'verify',sku:'pack_bienvenida',token},guestB)).status,409);assert.equal((await g({accion:'egg_claim',id:r.id,device:dev})).acreditar,false);const c=await g({accion:'welcome_claim',id:r.id,device:dev});assert.equal(c.acreditar,true);assert.deepEqual(c.fila.benefit,{coins:1000,energy_hours:24,no_ads_hours:24,card:'gallina_dorada'});assert.equal((await g({accion:'welcome_claim',id:r.id,device:uid2})).acreditar,false);assert.equal((await g({accion:'egg_ack',id:r.id,device:dev})).ok,false);assert.equal((await g({accion:'welcome_ack',id:r.id,device:dev})).ok,true);assert.equal((await g({accion:'welcome_claim',id:r.id,device:dev})).acreditar,false);assert.equal((await g({accion:'welcome_reserve',attempt:dev})).status,409);assert.deepEqual(f.actions,['acknowledge']);assert.equal(f.rows.length,1)});
