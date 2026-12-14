@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1276";
+const CACHE_NAME = "gya-cache-v1277";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 // 15/12/2026: 3 s (Gonzalo: con internet lento abrir lo guardado sin esperar tanto).
@@ -73,7 +73,7 @@ self.addEventListener("activate", (e) => {
             if (u.origin === self.location.origin && esArchivoAsset(u) && !(await assets.match(req))) {
               const r = await vieja.match(req);
               if (r && r.status === 200) await assets.put(req, r);
-            }else if(versionados.has(req.url)&&!(await nueva.match(req))){
+            }else if((versionados.has(req.url)||(u.origin===self.location.origin&&u.searchParams.has("v")&&/\.(?:js|css|html)$/i.test(u.pathname)))&&!(await nueva.match(req))){ /* 15/12/2026: se pasan TODOS los js/css con ?v= (antes solo los de la lista y cada actualización obligaba a bajar de nuevo los juegos: aparecía "Preparando…") */
               const r=await vieja.match(req);if(r&&r.status===200)await nueva.put(req,r);
             }
           }
@@ -162,6 +162,22 @@ self.addEventListener("fetch", (e) => {
           await caches.open(CACHE_NAME).then(c => c.put(e.request, resp.clone())).catch(() => {});
         return resp;
       }).catch(() => Response.error())
+    ));
+    return;
+  }
+
+  /* 15/12/2026 (Gonzalo: "que los juegos abran de una"): un js/css con ?v= nunca cambia
+     de contenido (cada cambio sube el ?v=), así que si ya está guardado se usa al instante.
+     Antes esperaba hasta 1,2 s a la red por cada archivo y el juego mostraba "Preparando…". */
+  if (url.origin === self.location.origin && url.searchParams.has("v") && /\.(?:js|css)$/i.test(url.pathname)) {
+    e.respondWith(caches.match(e.request).then(cached => cached ||
+      fetch(e.request, { cache: "no-store" }).then(resp => {
+        if (resp && resp.status === 200 && resp.type === "basic") {
+          const cl = resp.clone();
+          e.waitUntil(caches.open(CACHE_NAME).then(c => c.put(e.request, cl)).catch(() => {}));
+        }
+        return resp;
+      })
     ));
     return;
   }

@@ -620,6 +620,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Los juegos abren de una (sin "Preparando…")
+- **Qué:** `sw.js`: los js/css con `?v=` se sirven de lo guardado al instante (antes esperaban hasta 1,2 s la red por archivo). Al subir `CACHE_NAME` se pasan a la caché nueva TODOS los js/css/html con `?v=` (antes solo los de APP_SHELL, así que cada publicación obligaba a bajar de nuevo los juegos). Prueba: Rosco 73 ms, Impostor 128 ms, Sopa 59 ms hasta el popup.
+- **Regla:** como ahora un `?v=` guardado no se vuelve a pedir, **siempre** subir el `?v=` al cambiar un js/css (ya era parte del checklist).
+- **Por qué:** Gonzalo: "que los juegos no tengan que cargar, que abran de una" (antes entrabas y salía el popup directo).
+- **Archivos:** sw.js (gya-cache-v1277), index.html (meta).
+
 ### 15/12/2026 — Ruedita "Cargando…" más larga
 - **Qué:** la ruedita se ve al menos 2,8 s (antes 1,3 s) antes del splash grande; espera total mínima 4 s (3 s al volver); límite 11 s.
 - **Por qué:** Gonzalo pidió algún segundo más.
