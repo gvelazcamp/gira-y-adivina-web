@@ -10,6 +10,7 @@ const CAT:Record<string,{c:number,t:string,dias?:number,nc?:boolean}>={
   pase_extensiones:{c:299,t:'Pase de extensiones 31 días (sin renovación)',dias:31,nc:true},
   pase_extensiones_anual:{c:1499,t:'Pase de extensiones 366 días (sin renovación)',dias:366,nc:true}};
 Object.assign(CAT,{
+ pack_bienvenida:{c:130,t:'Pack de bienvenida',nc:true},
  egg_starter:{c:99,t:'Agarrame un huevo · Pack inicial',nc:true},
  egg_double_cash:{c:299,t:'Agarrame un huevo · Ganancias dobles',nc:true},
  egg_no_ads:{c:199,t:'Agarrame un huevo · Sin anuncios obligatorios',nc:true},
@@ -110,14 +111,15 @@ Deno.serve(async req=>{
     const u=await owner(req.headers.get('authorization')||'',b,a==='crear');
     if(!u)return res({error:'No se pudo verificar el perfil de compra'},401);
     if(!u.id){
-      if(a==='mis_compras'||a==='egg_pendientes')return res({compras:[]});
+      if(a==='mis_compras'||a==='egg_pendientes'||a==='welcome_pendientes')return res({compras:[]});
       return res({error:'Pedido inexistente'},404);
     }
     if(a==='crear'){
       const sku=String(b.sku||''),it=Object.hasOwn(CAT,sku)?CAT[sku]:null;if(!it)return res({error:'Producto inválido'},400);
-      if(sku.startsWith('egg_')){
+      if(sku.startsWith('egg_')||sku==='pack_bienvenida'){
         const products=await db('gya_egg_products?sku=eq.'+encodeURIComponent(sku)+'&select=enabled,usd_cents,consumable');
         const product=products[0];if(!product?.enabled||product.usd_cents!==it.c)return res({error:'Producto de granja aún no disponible'},409);
+        if(sku==='pack_bienvenida'){const hashKey=guestValid(b.guest_key)?await hash(b.guest_key):null;const filter=req.headers.get('authorization')?'user_id=eq.'+u.id:hashKey?'guest_key_hash=eq.'+hashKey:null;if(!filter)return res({error:'Perfil no verificado'},401);const owned=await db('gya_egg_purchases?'+filter+'&sku=eq.pack_bienvenida&select=id');if(owned.length)return res({error:'Ya compraste este pack.'},409);}
         if(!product.consumable){const existing=await db('gya_pagos?'+u.filter+'&sku=eq.'+encodeURIComponent(sku)+'&estado=in.(creado,completado)&select=order_id,estado,uid');if(existing.length){const old=existing[0];if(old.estado==='completado')return res({error:'Ya compraste este producto. Recuperá tus compras.'},409);
           const token=await ppToken();const lookup=await pp('/v2/checkout/orders/'+encodeURIComponent(old.order_id),token);
           if(lookup.ok){const order=lookup.j;const link=(order.links||[]).find((l:any)=>l.rel==='payer-action'||l.rel==='approve');if(['CREATED','PAYER_ACTION_REQUIRED'].includes(order.status)&&link?.href)return res({orderId:old.order_id,aprobar:link.href});if(['APPROVED','COMPLETED'].includes(order.status)){const done=await capturar(old.order_id,old.uid);return res({error:done.ok?'Compra confirmada. Recuperá tus compras.':'Pago pendiente. Revisá tus compras.'},409);}if(order.status!=='VOIDED')return res({error:'Orden pendiente. Revisá tus compras.'},409);}
@@ -153,11 +155,12 @@ Deno.serve(async req=>{
       await db(base+'&delivery_ack_at=is.null','PATCH',{delivery_ack_at:new Date().toISOString()},'return=minimal');
       return res({ok:true});
     }
+    if(a==='welcome_pendientes'){const rows=await db('gya_pagos?'+u.filter+'&sku=eq.pack_bienvenida&estado=eq.creado&select=order_id,sku&order=creado_en.desc&limit=10');return res({compras:rows});}
     if(a==='egg_pendientes'){const rows=await db('gya_pagos?'+u.filter+'&sku=like.egg_*&estado=eq.creado&select=order_id,sku&order=creado_en.desc&limit=20');return res({compras:rows});}
     if(a==='acreditar'){/* una sola vez en total: el que llega primero se lo lleva */
-      const oid=String(b.orderId||'');const up=await db('gya_pagos?order_id=eq.'+encodeURIComponent(oid)+'&'+u.filter+'&sku=not.like.egg_*&estado=eq.completado&acreditado_en=is.null','PATCH',{acreditado_en:new Date().toISOString()},'return=representation');
+      const oid=String(b.orderId||'');const up=await db('gya_pagos?order_id=eq.'+encodeURIComponent(oid)+'&'+u.filter+'&sku=not.like.egg_*&sku=neq.pack_bienvenida&estado=eq.completado&acreditado_en=is.null','PATCH',{acreditado_en:new Date().toISOString()},'return=representation');
       return res({acreditar:up.length===1,sku:up[0]?.sku||null});}
-    if(a==='mis_compras'){const x=await db('gya_pagos?'+u.filter+'&sku=not.like.egg_*&estado=in.(completado,creado)&select=order_id,sku,estado,acreditado_en,completado_en,creado_en&order=creado_en.desc&limit=200');
+    if(a==='mis_compras'){const x=await db('gya_pagos?'+u.filter+'&sku=not.like.egg_*&sku=neq.pack_bienvenida&estado=in.(completado,creado)&select=order_id,sku,estado,acreditado_en,completado_en,creado_en&order=creado_en.desc&limit=200');
       return res({compras:x.map((f:any)=>({...f,dias:CAT[f.sku]?.dias||0,noConsumible:!!CAT[f.sku]?.nc}))});}
     return res({error:'Acción'},400);
   }catch(e){console.error('gya-paypal',e instanceof Error?e.message:e);return res({error:'No se pudo completar. Probá de nuevo.'},500);}
