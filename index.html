@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="es" translate="no">
+<html lang="es" translate="no" class="gya-carga">
 <head>
 <meta name="google" content="notranslate">
-<style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}</style>
+<style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}/* 15/12/2026: pantalla de carga al instante (ruedita + "Cargando…"), dibujada en el fondo: se ve aunque el resto tarde en bajar. A los 8 s, aviso de conexión lenta. */html{--gya-cargador:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 300'%3E%3Ccircle cx='130' cy='105' r='73' fill='%23241239' stroke='%23F5B301' stroke-width='4'/%3E%3Cg%3E%3Cpath d='M130 105L130.0 39.0A66 66 0 0 1 176.7 58.3Z' fill='%23F5B301'/%3E%3Cpath d='M130 105L176.7 58.3A66 66 0 0 1 196.0 105.0Z' fill='%23E5197C'/%3E%3Cpath d='M130 105L196.0 105.0A66 66 0 0 1 176.7 151.7Z' fill='%2337D6C0'/%3E%3Cpath d='M130 105L176.7 151.7A66 66 0 0 1 130.0 171.0Z' fill='%237B3FE4'/%3E%3Cpath d='M130 105L130.0 171.0A66 66 0 0 1 83.3 151.7Z' fill='%23F5B301'/%3E%3Cpath d='M130 105L83.3 151.7A66 66 0 0 1 64.0 105.0Z' fill='%23E5197C'/%3E%3Cpath d='M130 105L64.0 105.0A66 66 0 0 1 83.3 58.3Z' fill='%2337D6C0'/%3E%3Cpath d='M130 105L83.3 58.3A66 66 0 0 1 130.0 39.0Z' fill='%237B3FE4'/%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 130 105' to='360 130 105' dur='2.2s' repeatCount='indefinite'/%3E%3C/g%3E%3Ccircle cx='130' cy='105' r='15' fill='%23F6EFE2' stroke='%23F5B301' stroke-width='4'/%3E%3Cpath d='M119 22L141 22L130 44Z' fill='%23F6EFE2' stroke='%23160B24' stroke-width='2'/%3E%3Cg font-family='system-ui,sans-serif' text-anchor='middle' fill='%23F6EFE2'%3E%3Ctext x='130' y='210' font-size='22' font-weight='800'%3ECargando%E2%80%A6%3C/text%3E%3C/g%3E%3C/svg%3E");--gya-lento:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 300'%3E%3Cg font-family='system-ui,sans-serif' text-anchor='middle' fill='%23F6EFE2'%3E%3Ctext x='130' y='245' font-size='15' fill='%23FFC928'%3ETu conexi%C3%B3n est%C3%A1 lenta, ya casi%E2%80%A6%3C/text%3E%3Ctext x='130' y='268' font-size='12' opacity='.7'%3ESlow connection, almost there%E2%80%A6%3C/text%3E%3C/g%3E%3C/svg%3E")}html.gya-carga,html.gya-carga #splash:not(.img-lista){background:#160B24;background-image:var(--gya-lento),var(--gya-cargador);background-position:center 42%;background-repeat:no-repeat;background-size:0 0,min(60vw,240px) auto;animation:gyaLento .1s 8s forwards}html.gya-carga{background-attachment:fixed}html.gya-carga #splash:not(.img-lista){animation-delay:5s}@keyframes gyaLento{to{background-size:min(60vw,240px) auto,min(60vw,240px) auto}}html.gya-carga.cargando body{background:transparent!important}#splashLento{display:none!important}</style>
 <script>
 /* Arranque por etapas: menú/registro primero; catálogo completo y juego elegido prioritario. */
 (function(){
@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-15-tele-solo-gonzalo">
-<meta name="gya-web-change" content="Tele: Truco, Tiro, Sapo y Duelo solo Gonzalo">
+<meta name="gya-web-release" content="2026-12-15-carga-lenta">
+<meta name="gya-web-change" content="Carga con internet lento: ruedita al instante, abre lo guardado, fotos con lugar reservado">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -380,6 +380,26 @@ html{background:#160B24}
   <div id="splashPre"><img src="data:image/webp;base64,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" alt="Girá y Adiviná" width="112" height="112"><b>Girá y Adiviná</b><small id="splashLento">Cargando… con internet lento puede tardar un poco<br>Loading… slow connection, please wait</small></div>
   <div id="splashBarra"><i></i></div>
 </div>
+<style>/* 15/12/2026: fotos de perfil con internet lento: mientras baja se ve un círculo; si falla, la inicial (antes quedaba un cuadro roto). */
+img.av:not(.av-ok),img.avatar-img:not(.av-ok),img.rk-avatar:not(.av-ok),img[src*="avatars/"]:not(.av-ok){background:radial-gradient(circle,#4A2470 0,#2A1442 70%);border-radius:50%}</style>
+<script>(function(){
+  const esAv=i=>i.tagName==="IMG"&&(/(^|\/)avatars\//i.test(i.getAttribute("src")||"")||i.matches(".av,.avatar-img,.rk-avatar,#perfilAvatarImg"));
+  const ok=i=>{if(i.naturalWidth)i.classList.add("av-ok");};
+  const inicial=i=>{const t=(i.alt||i.title||i.closest("[data-nombre]")?.dataset.nombre||"").trim();return t?t[0].toUpperCase():"";};
+  const dibujo=l=>"data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#3B1B5C'/>"+(l?"<text x='50' y='66' font-family='system-ui,sans-serif' font-size='46' font-weight='800' text-anchor='middle' fill='#F5B301'>"+l.replace(/[<&>'"]/g,"")+"</text>":"<circle cx='50' cy='38' r='17' fill='#F6EFE2' opacity='.85'/><path d='M18 88a32 28 0 0 1 64 0z' fill='#F6EFE2' opacity='.85'/>")+"</svg>");
+  document.addEventListener("load",e=>{const i=e.target;if(i&&i.tagName==="IMG"&&esAv(i))ok(i);},true);
+  document.addEventListener("error",e=>{
+    const i=e.target;if(!i||i.tagName!=="IMG"||!esAv(i))return;
+    const src=i.getAttribute("src")||"";if(!src||src.startsWith("data:"))return;
+    /* Con señal floja se reintenta una vez antes de poner la inicial. */
+    if(i.dataset.avReintento!==src){i.dataset.avReintento=src;setTimeout(()=>{if(i.getAttribute("src")===src){i.removeAttribute("src");i.setAttribute("src",src);}},2500);return;}
+    i.classList.add("av-ok");i.setAttribute("src",dibujo(inicial(i)));
+  },true);
+  const todos=()=>document.querySelectorAll("img").forEach(i=>{if(i.complete&&esAv(i))ok(i);});
+  document.addEventListener("DOMContentLoaded",todos);addEventListener("load",todos);
+  /* Si la pantalla de carga se quitó por otro camino, se saca también la ruedita del fondo. */
+  const tq=setInterval(()=>{if(!document.getElementById("splash")){document.documentElement.classList.remove("gya-carga");clearInterval(tq);}},1000);
+})();</script>
 <style>
 #fondoMundo{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;
  opacity:0;transition:opacity .6s}
@@ -1669,7 +1689,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   </div>
   <img src="assets/decor/mate.webp" alt="" class="deco-mate" aria-hidden="true">
   <img src="assets/decor/banderas.webp" alt="" class="deco-banderas" aria-hidden="true">
-  <img src="assets/logo-inicio.webp" alt="Girá y Adiviná Rioplatense" class="logo-inicio">
+  <img src="assets/logo-inicio-chico.webp" alt="Girá y Adiviná Rioplatense" class="logo-inicio">
   <p class="sub">Girá, pedí una consonante y adiviná la frase antes que el otro.</p>
   <div class="setup-topbar">
     <div class="perfil-chip" id="perfilChip">
@@ -1744,7 +1764,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <button class="btn-grande" id="bEntrarTV" style="display:none;margin-top:10px"><span class="btn-ico">📱</span><span class="btn-txt">Entrar a Sala TV</span></button>
   <button class="btn-grande" id="bCrear" style="display:none;margin-top:10px"><span class="btn-ico">👥</span><span class="btn-txt">Crear sala</span></button>
   <button class="btn-grande" id="bUnirse" style="display:none;margin-top:10px"><span class="btn-ico">🎟️</span><span class="btn-txt">Entrar con código</span></button>
-  <img src="assets/decor/tagline.webp" alt="Cultura. Amigos. Trivia. Rioplatense." class="deco-tagline">
+  <img src="assets/decor/tagline-chico.webp" alt="Cultura. Amigos. Trivia. Rioplatense." class="deco-tagline">
   <div class="setup-ola" aria-hidden="true">
     <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,100 1440,50 L1440,120 L0,120 Z" fill="#BFE3F5"></path></svg>
     <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="ola-blanca"><path d="M0,70 C260,20 520,110 780,60 C1040,10 1300,80 1440,40 L1440,120 L0,120 Z" fill="#F6EFE2"></path></svg>
@@ -1935,7 +1955,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 <div class="capa" id="capaInvitacion"><div class="caja" style="max-width:340px">
   <h2>🎮 ¡Te invitaron a jugar!</h2>
   <p class="sub" style="margin:6px 0 10px"><b id="invDe"></b> te invitó a jugar</p>
-  <div id="invJuego" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px;padding:8px 14px;border-radius:16px;background:#ffffff12;width:fit-content"><img id="invJuegoIco" src="assets/logo.webp" alt="" style="width:52px;height:52px;object-fit:contain"><b id="invJuegoNom" style="font-size:1.1rem">Girá y Adiviná</b></div>
+  <div id="invJuego" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px;padding:8px 14px;border-radius:16px;background:#ffffff12;width:fit-content"><img loading="lazy" id="invJuegoIco" src="assets/logo.webp" alt="" style="width:52px;height:52px;object-fit:contain"><b id="invJuegoNom" style="font-size:1.1rem">Girá y Adiviná</b></div>
   <div class="rk-acciones" style="margin-bottom:0">
     <button class="no" id="invRechazar">No, gracias</button>
     <button class="btn-grande" id="invAceptar" style="padding:9px 4px;font-size:.9rem">Aceptar</button>
@@ -1946,15 +1966,15 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <!-- 07/12/2026 (Gonzalo): la primera vez, arriba del nombre se presenta el juego (antes era un cartel aparte que tapaba).
        Solo muestra; el registro (nombre, país, avatar) sigue igual. -->
   <div id="perfilVitrina" class="pv-vitrina" hidden>
-    <img class="pv-logo" src="assets/logo-inicio.webp" alt="Girá y Adiviná Rioplatense">
+    <img class="pv-logo" src="assets/logo-inicio-chico.webp" alt="Girá y Adiviná Rioplatense">
     <p class="pv-lema">La ruleta rioplatense y <b>+20 juegos</b> para jugar solo, con amigos, online o en la tele</p>
     <div class="pv-juegos">
-      <span><img src="assets/logo.webp" alt=""><small>La Ruleta</small></span>
-      <span><img src="logo-tutti-frutti.svg" alt=""><small>Tutti Frutti</small></span>
-      <span><img src="logo-palabra-secreta.svg" alt=""><small>Palabra Secreta</small></span>
-      <span><img src="logo-rosco-rioplatense.svg" alt=""><small>El Rosco</small></span>
-      <span><img src="logo-ahorcado-rioplatense.svg" alt=""><small>Ahorcado</small></span>
-      <span class="pv-truco"><img src="assets/truco-tv/cartas/espada1.webp" alt=""><small>Truco</small></span><script>try{if(window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive()))document.currentScript.previousElementSibling.remove();}catch(e){}</script>
+      <span><img loading="lazy" src="assets/logo-chico.webp" alt=""><small>La Ruleta</small></span>
+      <span><img loading="lazy" src="logo-tutti-frutti.svg" alt=""><small>Tutti Frutti</small></span>
+      <span><img loading="lazy" src="logo-palabra-secreta.svg" alt=""><small>Palabra Secreta</small></span>
+      <span><img loading="lazy" src="logo-rosco-rioplatense.svg" alt=""><small>El Rosco</small></span>
+      <span><img loading="lazy" src="logo-ahorcado-rioplatense.svg" alt=""><small>Ahorcado</small></span>
+      <span class="pv-truco"><img loading="lazy" src="assets/truco-tv/cartas/espada1.webp" alt=""><small>Truco</small></span><script>try{if(window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive()))document.currentScript.previousElementSibling.remove();}catch(e){}</script>
     </div>
     <p class="pv-tele">📺 Se juega en la tele · 🌐 Online · 👥 Con amigos</p>
     <p class="pv-empeza">Creá tu jugador y empezá a jugar 👇</p>
@@ -2058,7 +2078,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
 <section id="pantDurazno">
   <h1 class="titulo" style="font-size:2.4rem" id="dzCiudadTitulo">DURAZNO</h1>
   <div class="dz-hud">
-    <div class="dz-jugador" id="dzJugador"><span class="avatar-wrap"><img id="dzJugadorAvatar" src="" alt=""><img class="avatar-frame" id="dzJugadorFrameImg" alt=""></span><span id="dzJugadorNombre"></span></div>
+    <div class="dz-jugador" id="dzJugador"><span class="avatar-wrap"><img loading="lazy" id="dzJugadorAvatar" src="" alt=""><img class="avatar-frame" id="dzJugadorFrameImg" alt=""></span><span id="dzJugadorNombre"></span></div>
     <div class="dz-vidas"><span id="dzVidas">❤️ 5</span><small id="dzProxima"></small></div>
     <div class="dz-monedas" id="dzMonedas" title="Monedas: se ganan jugando y sirven para comprar en la Tienda"><span id="dzMonedasNum">🪙 500</span><span class="dz-tip" id="dzMonedasTip">Monedas</span></div>
   </div>
@@ -2484,7 +2504,7 @@ html.gya-egg #capaSocial #socialRuIntro{display:block!important}
   <h2 class="bv-tit"><span data-bv="Aprendé en">Aprendé en</span> <em data-bv="30 segundos">30 segundos</em></h2>
   <p class="bv-sub" data-bv="Una partida de práctica, sin perder nada">Una partida de práctica, sin perder nada</p>
   <div class="bv-demo">
-    <img class="bv-rueda" src="assets/tutorial/rueda-tutorial.webp" alt="">
+    <img loading="lazy" class="bv-rueda" src="assets/tutorial/rueda-tutorial.webp" alt="">
     <div class="bv-panel"><div class="bv-cat" data-bv="🧉 COSTUMBRES">🧉 COSTUMBRES</div>
       <div class="bv-fila"><span>T</span><span class="bv-nv">O</span><span>M</span><span class="bv-nv">A</span><span>R</span></div>
       <div class="bv-fila"><span>M</span><span class="bv-nv">A</span><span>T</span><span class="bv-oc">E</span></div></div>
@@ -2721,7 +2741,7 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
   <button class="no" id="recNo" style="width:100%;border-radius:12px;padding:12px;font-weight:700">No soy yo, elijo otro nombre</button>
 </div></div>
 <div class="capa" id="capaInstalarIOS"><div class="caja pios-caja">
-  <img class="pios-ico" src="icono-192.png" alt="">
+  <img loading="lazy" class="pios-ico" src="icono-192.png" alt="">
   <h2>Instalá Girá y Adiviná</h2>
   <p class="pios-intro">Para jugar mejor (a pantalla completa, sin barra del navegador) agregalo a tu pantalla de inicio:</p>
   <div class="pios-pasos">
@@ -2752,7 +2772,7 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
 </div></div>
 
 <div class="capa" id="modalSobreConseguido"><div class="caja">
-  <img class="sobre-conseguido-img" id="sobreConseguidoImg" src="assets/collectibles/durazno/sobre-durazno.webp" alt="">
+  <img loading="lazy" class="sobre-conseguido-img" id="sobreConseguidoImg" src="assets/collectibles/durazno/sobre-durazno.webp" alt="">
   <h2 id="sobreConseguidoTit">🎁 ¡SOBRE DE DURAZNO CONSEGUIDO!</h2>
   <p id="sobreConseguidoTxt">¡Acertaste una frase!</p>
   <div class="fila">
@@ -2774,11 +2794,11 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
 
 <div class="capa" id="capaAbrirSobre"><div class="caja">
   <div id="sobreAnimFase">
-    <img class="sobre-anim-img" id="sobreAnimImg" src="assets/collectibles/durazno/sobre-durazno.webp" alt="">
+    <img loading="lazy" class="sobre-anim-img" id="sobreAnimImg" src="assets/collectibles/durazno/sobre-durazno.webp" alt="">
     <p class="col-resumen">Abriendo…</p>
   </div>
   <div id="sobrePremioFase" style="display:none">
-    <img class="col-premio-img" id="sobrePremioImg" src="" alt="">
+    <img loading="lazy" class="col-premio-img" id="sobrePremioImg" src="" alt="">
     <h2 id="sobrePremioTit"></h2>
     <p id="sobrePremioTxt"></p>
     <button class="no" id="sobrePremioCompartir" style="width:100%;border-radius:14px;padding:13px;font-weight:700;margin-bottom:10px">📤 Compartir</button>
@@ -2859,12 +2879,12 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
   </div>
   <div class="teclado" id="tvcTeclado"></div>
   <div class="poderes" id="tvcPoderes" style="display:none">
-    <button class="poder-btn" data-poder="hielo"><img src="assets/powers/power-hielo.webp" alt=""><span class="poder-nombre">Hielo</span><span class="poder-precio">🪙800</span></button>
-    <button class="poder-btn" data-poder="lodo"><img src="assets/powers/power-lodo.webp" alt=""><span class="poder-nombre">Lodo</span><span class="poder-precio">🪙800</span></button>
-    <button class="poder-btn" data-poder="escudo"><img src="assets/powers/power-escudo.webp" alt=""><span class="poder-nombre">Escudo</span><span class="poder-precio">🪙900</span></button>
-    <button class="poder-btn" data-poder="pista"><img src="assets/powers/power-pista.webp" alt=""><span class="poder-nombre">Pista</span><span class="poder-precio">🪙600</span></button>
-    <button class="poder-btn" data-poder="mate"><img src="assets/powers/power-mate.webp" alt=""><span class="poder-nombre">Mate</span><span class="poder-precio">🪙900</span></button>
-    <button class="poder-btn" data-poder="comodin"><img src="assets/powers/power-comodin.webp" alt=""><span class="poder-nombre">Comodín</span><span class="poder-precio">🪙1200</span></button>
+    <button class="poder-btn" data-poder="hielo"><img loading="lazy" src="assets/powers/power-hielo.webp" alt=""><span class="poder-nombre">Hielo</span><span class="poder-precio">🪙800</span></button>
+    <button class="poder-btn" data-poder="lodo"><img loading="lazy" src="assets/powers/power-lodo.webp" alt=""><span class="poder-nombre">Lodo</span><span class="poder-precio">🪙800</span></button>
+    <button class="poder-btn" data-poder="escudo"><img loading="lazy" src="assets/powers/power-escudo.webp" alt=""><span class="poder-nombre">Escudo</span><span class="poder-precio">🪙900</span></button>
+    <button class="poder-btn" data-poder="pista"><img loading="lazy" src="assets/powers/power-pista.webp" alt=""><span class="poder-nombre">Pista</span><span class="poder-precio">🪙600</span></button>
+    <button class="poder-btn" data-poder="mate"><img loading="lazy" src="assets/powers/power-mate.webp" alt=""><span class="poder-nombre">Mate</span><span class="poder-precio">🪙900</span></button>
+    <button class="poder-btn" data-poder="comodin"><img loading="lazy" src="assets/powers/power-comodin.webp" alt=""><span class="poder-nombre">Comodín</span><span class="poder-precio">🪙1200</span></button>
   </div>
   <div class="lodo-zona" id="tvcLodoZona" style="display:none">
     <canvas class="lodo-mancha" id="tvcLodoMancha"></canvas>
@@ -2937,12 +2957,12 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
         <button class="pista" id="bPista" style="display:none">💡 Pista</button>
       </div>
       <div class="poderes" id="poderesFila" style="display:none">
-        <button class="poder-btn" data-poder="hielo"><img src="assets/powers/power-hielo.webp" alt=""><span class="poder-nombre">Hielo</span><span class="poder-precio">🪙800</span></button>
-        <button class="poder-btn" data-poder="lodo"><img src="assets/powers/power-lodo.webp" alt=""><span class="poder-nombre">Lodo</span><span class="poder-precio">🪙800</span></button>
-        <button class="poder-btn" data-poder="escudo"><img src="assets/powers/power-escudo.webp" alt=""><span class="poder-nombre">Escudo</span><span class="poder-precio">🪙900</span></button>
-        <button class="poder-btn" data-poder="pista"><img src="assets/powers/power-pista.webp" alt=""><span class="poder-nombre">Pista</span><span class="poder-precio">🪙600</span></button>
-        <button class="poder-btn" data-poder="mate"><img src="assets/powers/power-mate.webp" alt=""><span class="poder-nombre">Mate</span><span class="poder-precio">🪙900</span></button>
-        <button class="poder-btn" data-poder="comodin"><img src="assets/powers/power-comodin.webp" alt=""><span class="poder-nombre">Comodín</span><span class="poder-precio">🪙1200</span></button>
+        <button class="poder-btn" data-poder="hielo"><img loading="lazy" src="assets/powers/power-hielo.webp" alt=""><span class="poder-nombre">Hielo</span><span class="poder-precio">🪙800</span></button>
+        <button class="poder-btn" data-poder="lodo"><img loading="lazy" src="assets/powers/power-lodo.webp" alt=""><span class="poder-nombre">Lodo</span><span class="poder-precio">🪙800</span></button>
+        <button class="poder-btn" data-poder="escudo"><img loading="lazy" src="assets/powers/power-escudo.webp" alt=""><span class="poder-nombre">Escudo</span><span class="poder-precio">🪙900</span></button>
+        <button class="poder-btn" data-poder="pista"><img loading="lazy" src="assets/powers/power-pista.webp" alt=""><span class="poder-nombre">Pista</span><span class="poder-precio">🪙600</span></button>
+        <button class="poder-btn" data-poder="mate"><img loading="lazy" src="assets/powers/power-mate.webp" alt=""><span class="poder-nombre">Mate</span><span class="poder-precio">🪙900</span></button>
+        <button class="poder-btn" data-poder="comodin"><img loading="lazy" src="assets/powers/power-comodin.webp" alt=""><span class="poder-nombre">Comodín</span><span class="poder-precio">🪙1200</span></button>
       </div>
       <div class="lodo-zona" id="lodoZona" style="display:none">
         <canvas class="lodo-mancha" id="lodoMancha"></canvas>
@@ -2998,7 +3018,7 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
         <span class="evento-card-info"><span class="evento-card-tipo">PREMIO SORPRESA</span><b>Evento diario</b>
           <small id="evDiarioEstado">3 rondas · Reintentá hasta ganar · Cada derrota cuesta 1 vida</small></span>
         <span class="evento-card-premios">
-          <span class="evento-card-premio-emoji"><img src="assets/eventos/ticket-icono.webp" alt="ticket de torneo"></span>
+          <span class="evento-card-premio-emoji"><img loading="lazy" src="assets/eventos/ticket-icono.webp" alt="ticket de torneo"></span>
         </span>
       </span>
     </span>
@@ -3012,7 +3032,7 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
         <span class="evento-card-info"><span class="evento-card-tipo">DESAFÍO DE LOCALIDAD</span><b id="evCiudadTit">Evento de ciudad</b>
           <small id="evCiudadEstado">3 rondas · Reintentá hasta ganar · Cada derrota cuesta 1 vida</small></span>
         <span class="evento-card-premios">
-          <span class="evento-card-premio-emoji"><img src="assets/eventos/ticket-icono.webp" alt="ticket de torneo"></span>
+          <span class="evento-card-premio-emoji"><img loading="lazy" src="assets/eventos/ticket-icono.webp" alt="ticket de torneo"></span>
         </span>
       </span>
     </span>
@@ -3026,7 +3046,7 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
         <span class="evento-card-info"><span class="evento-card-tipo">EVENTO DE FIN DE SEMANA</span><b>Desafío especial</b>
           <small id="evFindeEstado">5 rondas · Reintentá hasta ganar · Cada derrota cuesta 1 vida</small></span>
         <span class="evento-card-premios">
-          <span class="evento-card-premio-emoji"><img src="assets/eventos/ticket-icono.webp" alt="ticket de torneo"></span>
+          <span class="evento-card-premio-emoji"><img loading="lazy" src="assets/eventos/ticket-icono.webp" alt="ticket de torneo"></span>
         </span>
       </span>
     </span>
@@ -3076,17 +3096,17 @@ new MutationObserver(()=>{if(capa.classList.contains("ver"))pintar();}).observe(
   <div class="rtv-podio-foto">
     <img loading="lazy" fetchpriority="low" src="assets/salatv-resultados-fondo.webp" alt="Resultados — ¡Qué buena partida!">
     <div class="rtv-lugar" id="rtvLugar2">
-      <img class="rtv-fj rtv-fj-2" id="rtvFj2" src="" alt="">
+      <img loading="lazy" class="rtv-fj rtv-fj-2" id="rtvFj2" src="" alt="">
       <img loading="lazy" fetchpriority="low" class="rtv-costura rtv-costura-2" src="assets/salatv-resultados-costura-2.webp" alt="">
       <div class="rtv-placa-txt rtv-placa-2"><div class="rtv-nombre" id="rtvNom2"></div><div class="rtv-monto" id="rtvMonto2"></div></div>
     </div>
     <div class="rtv-lugar" id="rtvLugar1">
-      <img class="rtv-fj rtv-fj-1" id="rtvFj1" src="" alt="">
+      <img loading="lazy" class="rtv-fj rtv-fj-1" id="rtvFj1" src="" alt="">
       <img loading="lazy" fetchpriority="low" class="rtv-costura rtv-costura-1" src="assets/salatv-resultados-costura-1.webp" alt="">
       <div class="rtv-placa-txt rtv-placa-1"><div class="rtv-nombre" id="rtvNom1"></div><div class="rtv-monto" id="rtvMonto1"></div></div>
     </div>
     <div class="rtv-lugar" id="rtvLugar3">
-      <img class="rtv-fj rtv-fj-3" id="rtvFj3" src="" alt="">
+      <img loading="lazy" class="rtv-fj rtv-fj-3" id="rtvFj3" src="" alt="">
       <img loading="lazy" fetchpriority="low" class="rtv-costura rtv-costura-3" src="assets/salatv-resultados-costura-3.webp" alt="">
       <div class="rtv-placa-txt rtv-placa-3"><div class="rtv-nombre" id="rtvNom3"></div><div class="rtv-monto" id="rtvMonto3"></div></div>
     </div>
@@ -3755,7 +3775,7 @@ function objHash(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt
 /* 13/12/2026: Gonzalo eligió a mano los juegos de este día. */
 /* 14/12/2026: Gonzalo los quiere fijos todos los días. */
 const OBJ_EXT_FIJOS_SIEMPRE=["rosco-rioplatense","tutti-frutti","ahorcado-rioplatense"];
-function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);const fx=OBJ_EXT_FIJOS_SIEMPRE.map(id=>(window.EXTENSIONES||[]).find(x=>x.id===id&&x.estado==="disponible")).filter(Boolean);return(fx&&fx.length===3?fx:(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).sort((a,b)=>objHash(a.id+dia)-objHash(b.id+dia)).reduce((L,x,i,T)=>{if(i===0){L=T.slice(0,3);const k=L.findIndex(y=>y.id==="linea-tiempo"),r=(window.EXTENSIONES||[]).find(y=>y.id==="rosco-rioplatense"&&y.estado==="disponible");if(k>=0&&r&&!L.includes(r))L[k]=r;}return L;},[])).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:30}));}catch(e){return[];}}
+function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);const fx=OBJ_EXT_FIJOS_SIEMPRE.map(id=>(window.EXTENSIONES||[]).find(x=>x.id===id&&x.estado==="disponible")).filter(Boolean);return(fx&&fx.length===3?fx:(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).sort((a,b)=>objHash(a.id+dia)-objHash(b.id+dia)).reduce((L,x,i,T)=>{if(i===0){L=T.slice(0,3);const k=L.findIndex(y=>y.id==="linea-tiempo"),r=(window.EXTENSIONES||[]).find(y=>y.id==="rosco-rioplatense"&&y.estado==="disponible");if(k>=0&&r&&!L.includes(r))L[k]=r;}return L;},[])).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img loading="lazy" src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:30}));}catch(e){return[];}}
 function objNombre(d){if(!d.juego)return hubT(d.nombre);const l=hubLang(),n=(typeof window.gyaTexto==="function"?window.gyaTexto(d.juego):d.juego)||d.juego;return l==="ru"?"Сыграй: "+n:l==="en"?"Play "+n:d.nombre;}
 window.gyaObjUnido=function(k){try{if(!objetivosRanking[k+"Unido"]){objetivosRanking[k+"Unido"]=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
 window.gyaObjLigaUnido=function(){try{if(!objetivosRanking.ligaUnido){objetivosRanking.ligaUnido=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
@@ -4599,7 +4619,7 @@ function torneosRenderEscalera(){
 function torneosActualizar(){
   torneoComprobarTemporada();
   const tickets=meta.ticketsTorneo||0,bypass=esGonzalo();
-  const icoTk='<img class="ico-ticket" src="assets/eventos/ticket-icono.webp" alt="ticket">';
+  const icoTk='<img loading="lazy" class="ico-ticket" src="assets/eventos/ticket-icono.webp" alt="ticket">';
   $("torneosTickets").innerHTML=icoTk+gyaT(" Tenés "," You have ")+tickets+gyaT(" ticket"," tournament ticket")+(tickets===1?"":"s")+gyaT(" de torneo","")+(bypass?gyaT(" · acceso de prueba (Gonzalo)"," · test access (Gonzalo)"):"");
   $("torneosTemporada").textContent="⏳ Esta temporada termina en "+torneoTemporadaTexto();
   torneosRenderEscalera();
@@ -4702,10 +4722,10 @@ function resolverPremioRotativo(premio,cual){
     {tipo:"monedas",valor:150,nombre:"150 monedas extra"};
 }
 function premioConcretoVisualHTML(premio){
-  if(premio.tipo==="marco")return '<span class="avatar-wrap frame-preview evento-card-marco" aria-label="Marco de avatar '+premio.nombre+'" title="Marco de avatar '+premio.nombre+'"><img class="avatar-img" src="assets/avatars/'+(perfil.avatar||"avatar-01")+'.webp" alt=""><img class="avatar-frame ver" src="assets/frames/frame-'+premio.id+'.png" style="transform:none" alt=""></span>';
+  if(premio.tipo==="marco")return '<span class="avatar-wrap frame-preview evento-card-marco" aria-label="Marco de avatar '+premio.nombre+'" title="Marco de avatar '+premio.nombre+'"><img loading="lazy" class="avatar-img" src="assets/avatars/'+(perfil.avatar||"avatar-01")+'.webp" alt=""><img loading="lazy" class="avatar-frame ver" src="assets/frames/frame-'+premio.id+'.png" style="transform:none" alt=""></span>';
   if(premio.tipo==="ficha")return '<span class="ficha-skin-preview evento-card-marco" aria-label="Marco de tablero '+premio.nombre+'" title="Marco de tablero '+premio.nombre+'" style="background-image:url(\'assets/fichas/'+premio.id+'.webp\')"></span>';
-  if(premio.tipo==="puntero")return '<img class="evento-card-img" src="assets/punteros/puntero-'+premio.id+'.webp" alt="Puntero '+premio.nombre+'">';
-  if(premio.tipo==="coleccionable")return '<img class="evento-card-img" src="'+premio.img+'" alt="Coleccionable '+premio.nombre+'">';
+  if(premio.tipo==="puntero")return '<img loading="lazy" class="evento-card-img" src="assets/punteros/puntero-'+premio.id+'.webp" alt="Puntero '+premio.nombre+'">';
+  if(premio.tipo==="coleccionable")return '<img loading="lazy" class="evento-card-img" src="'+premio.img+'" alt="Coleccionable '+premio.nombre+'">';
   return '<span class="evento-card-premio-emoji" aria-label="'+premio.nombre+'" title="'+premio.nombre+'">🪙</span>';
 }
 function premioVisualHTML(premio,cual){return premioConcretoVisualHTML(resolverPremioRotativo(premio,cual));}
@@ -6084,7 +6104,7 @@ async function rkCargarTabla(){
     const avance=avanceMapaDeFila(f);
     d.className="rk-fila"+(f.apodo===rkPerfil.apodo?" yo":"");
     d.innerHTML='<div class="rk-puesto">'+(i+1)+'</div>'+
-      (f.avatar?'<img class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">':'')+
+      (f.avatar?'<img loading="lazy" class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">':'')+
       '<div class="rk-info"><b>'+rkEsc(f.apodo)+(f.apodo===rkPerfil.apodo?" (vos)":"")+'</b>'+
       '<span class="rk-ciudad">'+rkEsc(avance.texto)+'</span>'+
       '<span>🗺️ '+avance.ganadas+'/'+avance.total+' · 🏆 racha '+f.mejor_racha+' · 🏅 '+f.logros+'</span></div>'+
@@ -6101,7 +6121,7 @@ async function rkCargarTabla(){
         tarjetas(f.marcos_todos,FICHAS_SKIN,id=>
           '<span class="ficha-skin-preview" style="background-image:url(\'assets/fichas/'+rkEsc(id)+'.webp\')"></span>')+
         tarjetas(f.avatares_todos,AVATARES_PREMIUM,id=>
-          '<span class="avatar-wrap frame-preview"><img class="avatar-img" src="assets/avatars/'+rkEsc(id)+'.webp" alt=""></span>');
+          '<span class="avatar-wrap frame-preview"><img loading="lazy" class="avatar-img" src="assets/avatars/'+rkEsc(id)+'.webp" alt=""></span>');
       $("seccionTiendaContenido").innerHTML=html||'<p class="sub" style="grid-column:1/-1">Todavía no compró nada.</p>';
       $("capaSeccionTienda").classList.add("ver");
     };
@@ -6365,7 +6385,7 @@ async function amigosCargar(){
   [...vistos.entries()].forEach(([k,n])=>{
     const f=filas[k]||{},nom=f.apodo||n,t=f.actualizado_en?new Date(f.actualizado_en).getTime():0,online=t&&(AHORA-t)<180000;
     const d=document.createElement("div");d.className="rk-fila";
-    d.innerHTML=(f.avatar?'<span class="rk-avatar-wrap"><img class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">'+(online?'<span class="rk-online-dot"></span>':'')+'</span>':'')+
+    d.innerHTML=(f.avatar?'<span class="rk-avatar-wrap"><img loading="lazy" class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">'+(online?'<span class="rk-online-dot"></span>':'')+'</span>':'')+
       '<div class="rk-info"><b>'+rkEsc(nom)+'</b><span>'+(online?"🟢 Conectado":t?"⚪ Visto "+haceCuanto(t):"⚪ Todavía sin datos")+'</span></div>';
     const b=document.createElement("button");b.className="no";b.textContent="Invitar a jugar";
     b.style.cssText="flex-shrink:0;margin-left:8px;padding:8px 12px;font-size:.78rem;border-radius:10px";
@@ -6513,7 +6533,7 @@ async function usrCargarLista(){
     if(!ultimo||!ultimo.n)ultimo=null;
     const d=document.createElement("div");
     d.className="rk-fila";
-    d.innerHTML=(f.avatar?'<span class="rk-avatar-wrap"><img class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">'+(online?'<span class="rk-online-dot"></span>':'')+'</span>':'')+
+    d.innerHTML=(f.avatar?'<span class="rk-avatar-wrap"><img loading="lazy" class="rk-avatar" src="assets/avatars/'+rkEsc(f.avatar)+'.webp" alt="">'+(online?'<span class="rk-online-dot"></span>':'')+'</span>':'')+
       '<div class="rk-info"><b>'+rkEsc(f.apodo)+(soyYo?" (vos)":"")+'</b>'+(window.GyaLigaRewards?.aliasBadges(f.apodo)||"")+
 
       '<span class="rk-ciudad">'+rkEsc(pais.confirmado?"🌍 Es de "+nombrePaisSocial(pais.code)+" · "+banderaSocial(pais.code):avance.texto)+'</span>'+
@@ -6618,7 +6638,7 @@ function usrAgregarManual(){
   const grid=c.querySelector(".avatar-grid"),estado=c.querySelector(".estado"),inp=c.querySelector("input");
   const pintar=()=>{c.querySelectorAll("[data-p]").forEach(b=>b.style.outline=b.dataset.p===pais?"2px solid #FFC93C":"");
     grid.innerHTML="";AVATARES.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="avatar-opcion"+(av===id?" elegido":"");
-      b.innerHTML='<img src="assets/avatars/'+id+'.webp" alt="">';b.onclick=()=>{av=id;pintar();};grid.appendChild(b);});};
+      b.innerHTML='<img loading="lazy" src="assets/avatars/'+id+'.webp" alt="">';b.onclick=()=>{av=id;pintar();};grid.appendChild(b);});};
   pintar();
   c.addEventListener("click",async e=>{
     if(e.target===c||e.target.closest("button[data-x]")){c.remove();return;}
@@ -6719,8 +6739,8 @@ function tnRenderFrames(contId,soloBasicos){
     const equipado=frameEquipado===f.id;
     const card=document.createElement("div");card.className="frame-card";
     card.innerHTML='<span class="avatar-wrap frame-preview">'+
-      (miAvatar?'<img class="avatar-img" src="'+miAvatar+'" alt="">':'')+
-      (f.id?'<img class="avatar-frame ver" src="assets/mini/frames/frame-'+f.id+'.webp" alt="">':'')+
+      (miAvatar?'<img loading="lazy" class="avatar-img" src="'+miAvatar+'" alt="">':'')+
+      (f.id?'<img loading="lazy" class="avatar-frame ver" src="assets/mini/frames/frame-'+f.id+'.webp" alt="">':'')+
       '</span><b>'+f.nombre+'</b><span class="frame-desc">'+f.desc+'</span>'+
       '<button class="frame-btn'+(equipado?' equipado':poseido?' propio':'')+'">'+
       (equipado?"EQUIPADO ✓":poseido?"EQUIPAR":"COMPRAR 🪙 "+f.precio)+'</button>';
@@ -6789,7 +6809,7 @@ function tnRenderAvataresPremium(contId,soloBasicos){
     const equipado=perfil.avatar===a.id;
     const card=document.createElement("div");card.className="frame-card";
     card.innerHTML='<span class="avatar-wrap frame-preview">'+
-      '<img class="avatar-img" src="assets/avatars/'+a.id+'.webp" alt="">'+
+      '<img loading="lazy" class="avatar-img" src="assets/avatars/'+a.id+'.webp" alt="">'+
       '</span><b>'+a.nombre+'</b><span class="frame-desc">Avatar exclusivo de la tienda.</span>'+
       '<button class="frame-btn'+(equipado?' equipado':poseido?' propio':'')+'">'+
       (equipado?"EQUIPADO ✓":poseido?"EQUIPAR":"COMPRAR 🪙 "+a.precio)+'</button>';
@@ -7367,15 +7387,15 @@ $("packRecibidoOk").onclick=()=>{
    pack de cosméticos — mismo estilo que usan sus pantallas normales
    de la Tienda/Ranking, para que se vea de verdad lo que se ganó. */
 function packPreviewAvatar(id){
-  return '<img src="assets/avatars/'+id+'.webp" style="width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:0 auto">';
+  return '<img loading="lazy" src="assets/avatars/'+id+'.webp" style="width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:0 auto">';
 }
 function packPreviewMarco(idMarco,idAvatar){
   /* frame-preview trae un transform:scale(1.45) pensado para las tarjetas
      chicas de 64px de la tienda — acá, más grande, hace que el marco se
      salga de su caja y tape el texto de abajo. Se anula con transform:none. */
   return '<span class="avatar-wrap frame-preview" style="width:110px;height:110px;margin:0 auto;display:inline-block">'+
-    '<img class="avatar-img" src="assets/avatars/'+idAvatar+'.webp">'+
-    '<img class="avatar-frame ver" src="assets/frames/frame-'+idMarco+'.png" style="transform:none"></span>';
+    '<img loading="lazy" class="avatar-img" src="assets/avatars/'+idAvatar+'.webp">'+
+    '<img loading="lazy" class="avatar-frame ver" src="assets/frames/frame-'+idMarco+'.png" style="transform:none"></span>';
 }
 function packPreviewFicha(id){
   return '<span class="ficha-skin-preview" style="width:110px;height:110px;margin:0 auto;background-image:url(\'assets/fichas/'+id+'.webp\')"></span>';
@@ -7469,7 +7489,7 @@ function tnRenderPunteros(contId,soloBasicos){
   lista.forEach(p=>{
     const poseido=punterosComprados.has(p.id),equipado=punteroEquipado===p.id;
     const card=document.createElement("div");card.className="frame-card";
-    card.innerHTML='<span class="puntero-tienda-preview"><img src="assets/punteros/puntero-'+p.id+'.webp" alt="Puntero '+p.nombre+'"></span>'+
+    card.innerHTML='<span class="puntero-tienda-preview"><img loading="lazy" src="assets/punteros/puntero-'+p.id+'.webp" alt="Puntero '+p.nombre+'"></span>'+
       '<b>'+p.nombre+'</b><span class="frame-desc">Indicador especial para tus ruletas.</span>'+
       '<button class="frame-btn'+(equipado?' equipado':poseido?' propio':'')+'">'+
       (equipado?'EQUIPADO ✓':poseido?'EQUIPAR':'COMPRAR 🪙 '+p.precio)+'</button>';
@@ -7888,7 +7908,7 @@ function colRenderModal(cual){
     const tiene=tenidos.has(it.id);
     const card=document.createElement("div");
     card.className="col-card "+(tiene?"encontrado":"bloqueado");
-    card.innerHTML='<img src="'+it.img+'" alt="'+(tiene?it.nombre:"")+'">'+
+    card.innerHTML='<img loading="lazy" src="'+it.img+'" alt="'+(tiene?it.nombre:"")+'">'+
       '<b>'+(tiene?it.nombre.toUpperCase():"???")+'</b>'+
       (tiene?'<span class="col-check">✓ ENCONTRADO</span>':'<span class="col-candado">🔒</span>');
     cont.appendChild(card);
@@ -8684,7 +8704,7 @@ function dzAbrirPasaporte(){
     }
     const card=document.createElement("div");
     card.className="dz-sello-card "+estado;
-    card.innerHTML='<img src="'+s.img+'" alt="'+s.nombre+'" draggable="false">'+
+    card.innerHTML='<img loading="lazy" src="'+s.img+'" alt="'+s.nombre+'" draggable="false">'+
       (estado==="completado"?'<span class="check">✓</span>':'')+
       (estado==="bloqueado"?'<span class="candado">🔒</span>':'')+
       (estado==="actual"?'<span class="encurso">EN CURSO</span>':'');
@@ -9229,7 +9249,7 @@ function renderAvatarGrid(){
     const b=document.createElement("button");
     b.type="button";
     b.className="avatar-opcion"+(avatarElegido===id?" elegido":"");
-    b.innerHTML='<img src="assets/avatars/'+id+'.webp" alt="Avatar '+(i+1)+'">';
+    b.innerHTML='<img loading="lazy" src="assets/avatars/'+id+'.webp" alt="Avatar '+(i+1)+'">';
     b.onclick=()=>{avatarElegido=id;renderAvatarGrid();actualizarBotonPerfil();};
     cont.appendChild(b);
   });
@@ -9484,8 +9504,8 @@ function jugarOnlineFalso(velocidad,seleccion=null){
 /* 07/12/2026 (Gonzalo): "Jugar online" lista todos los juegos de la A a la Z. La Ruleta (normal y velocidad)
    y el Tutti Frutti buscan rival como antes; los demás se abren normal (solos o con un amigo). */
 function abrirModoOnline(){
-  const L=[{n:"Girá y Adiviná · Ruleta",d:"Girá, resolvé y recorré Uruguay y Argentina",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(false)},
-    {n:"Girá y Adiviná · Velocidad",d:"Las letras aparecen solas: resolvé antes que se acabe el tiempo",i:"assets/logo.webp",rival:1,go:()=>jugarOnlineFalso(true)}];
+  const L=[{n:"Girá y Adiviná · Ruleta",d:"Girá, resolvé y recorré Uruguay y Argentina",i:"assets/logo-chico.webp",rival:1,go:()=>jugarOnlineFalso(false)},
+    {n:"Girá y Adiviná · Velocidad",d:"Las letras aparecen solas: resolvé antes que se acabe el tiempo",i:"assets/logo-chico.webp",rival:1,go:()=>jugarOnlineFalso(true)}];
   if(typeof hubEgg==="function"&&hubEgg())L.length=0; /* 12/12/2026: en inglés/ruso no hay ruleta en Jugar online */
   try{(window.EXTENSIONES||[]).forEach(x=>{if(x.estado!=="disponible"||x.grupo==="previa"||x.id==="duelo-conocimiento"/* Gonzalo 07/12: los de previa (un solo celular), Contra Reloj y Duelo no van en online */||(typeof extensionVisible==="function"&&!extensionVisible(x)))return;
     const BOT={"rosco-rioplatense":"RoscoRioplatense","silabario-rioplatense":"SilabarioRioplatense","sopa-fugaz":"SopaFugaz","rueda-de-letras":"RuedaDeLetras","memoria-en-giro":"MemoriaEnGiro","cien-rioplatenses":"CienRioplatenses","frases-en-giro":"FrasesEnGiro","ahorcado-rioplatense":"AhorcadoRioplatense","palabra-secreta":"PalabraSecreta","linea-tiempo":"LineaTiempo"}[x.id];
@@ -9746,8 +9766,8 @@ function renderTVLobby(){
   $("tvCodigo").textContent=sala||"····";
   const lista=$("tvLista");lista.innerHTML="";
   familiaJugadores.forEach((j,i)=>{const d=document.createElement("div");d.className="tv-persona";
-    d.innerHTML=(j.av?'<span class="avatar-wrap"><img class="av ver" src="assets/avatars/'+j.av+'.webp" alt="">'+
-      (j.frame?'<img class="avatar-frame ver" src="assets/frames/frame-'+j.frame+'.png" alt="">':"")+'</span>':"")+(i+1)+". "+j.n;
+    d.innerHTML=(j.av?'<span class="avatar-wrap"><img loading="lazy" class="av ver" src="assets/avatars/'+j.av+'.webp" alt="">'+
+      (j.frame?'<img loading="lazy" class="avatar-frame ver" src="assets/frames/frame-'+j.frame+'.png" alt="">':"")+'</span>':"")+(i+1)+". "+j.n;
     lista.appendChild(d);});
   $("tvEstado").textContent=tvPartidaIniciada?"Partida en curso":(familiaJugadores.length+" jugador"+(familiaJugadores.length===1?"":"es")+" conectado"+(familiaJugadores.length===1?"":"s")+" · mínimo "+tvMinimo()+", máximo 6");
   $("bTVComenzar").disabled=tvPartidaIniciada||familiaJugadores.length<tvMinimo();
@@ -10307,7 +10327,7 @@ function invConectar(){
 /* Invitar a un amigo eligiendo el juego (Gonzalo, 09/11). «rueda» = partida de Girá y Adiviná (invEnviar, como siempre);
    «tutti» = sala de Tutti Frutti; el resto son duelos 1 vs 1 de duelo-extensiones.js (Duelo.invitarCon). El aviso
    viaja por el mismo tema MQTT de invitaciones con {juego, sala}; el invitado entra directo a esa sala. */
-const INV_JUEGOS=[{id:"gya",n:"Girá y Adiviná",i:"assets/logo.webp"},{id:"tutti",n:"Tutti Frutti",i:"logo-tutti-frutti.svg"},{id:"puzzle",n:"Puzzle en pareja",i:"logo-puzzle.svg"},
+const INV_JUEGOS=[{id:"gya",n:"Girá y Adiviná",i:"assets/logo-chico.webp"},{id:"tutti",n:"Tutti Frutti",i:"logo-tutti-frutti.svg"},{id:"puzzle",n:"Puzzle en pareja",i:"logo-puzzle.svg"},
   {id:"palabra",n:"Palabra Secreta",i:"assets/palabra-secreta/logo.webp"},{id:"palabra-colaborativa",n:"Palabra Secreta en equipo",i:"assets/palabra-secreta/logo.webp"},
   {id:"cruzadas-colab",n:"Palabras Cruzadas en equipo",i:"assets/palabras-cruzadas/logo-v2.webp"},{id:"sopa",n:"Sopa Fugaz",i:"assets/sopa/logo.webp"},{id:"sopa-colab",n:"Sopa Fugaz en equipo",i:"assets/sopa/logo.webp"},
   {id:"rosco",n:"El Rosco",i:"assets/rosco/logo.webp"},{id:"ahorcado",n:"Ahorcado",i:"logo-ahorcado-rioplatense.svg"},{id:"cien",n:"100 Rioplatenses",i:"logo-cien-rioplatenses.svg"},
@@ -10327,7 +10347,7 @@ function cmElegirRival(r){
 function invElegirJuego(apodoDestino){
   $("ijNombre").textContent=apodoDestino;const g=$("ijGrilla");g.innerHTML="";
   INV_JUEGOS.forEach(j=>{const b=document.createElement("button");b.className="no";b.style.cssText="padding:8px 4px;border-radius:16px;font-size:.78rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15";
-    b.innerHTML='<img src="'+j.i+'" alt="" style="width:62px;height:62px;object-fit:contain">'+j.n;b.onclick=()=>{$("capaInvJuego").classList.remove("ver");invEnviarJuego(apodoDestino,j.id);};g.appendChild(b);});
+    b.innerHTML='<img loading="lazy" src="'+j.i+'" alt="" style="width:62px;height:62px;object-fit:contain">'+j.n;b.onclick=()=>{$("capaInvJuego").classList.remove("ver");invEnviarJuego(apodoDestino,j.id);};g.appendChild(b);});
   $("capaInvJuego").classList.add("ver");
 }
 $("ijCancelar").onclick=()=>$("capaInvJuego").classList.remove("ver");
@@ -10392,7 +10412,7 @@ if(tvEnLink){
   /* Gonzalo (01/11/2026): "no entiendo por qué me hacés poner pin, nombre…". Viniendo de Juegos en la tele
      el celular no muestra código ni nombre: solo "Entrando a la Ruleta…" hasta que aparece el control. */
   if(qTV.get("tvauto")==="1"){const capa=document.createElement("div");capa.id="tvAutoCapa";
-    capa.innerHTML='<img src="assets/logo.webp" alt=""><span></span><h2>🎡 Entrando a la Ruleta…</h2><p>No tenés que hacer nada: la partida arranca sola.</p>';
+    capa.innerHTML='<img loading="lazy" src="assets/logo.webp" alt=""><span></span><h2>🎡 Entrando a la Ruleta…</h2><p>No tenés que hacer nada: la partida arranca sola.</p>';
     const poner=()=>{document.body.appendChild(capa);const t=setInterval(()=>{const c=$("tvControl");if(c&&c.style.display==="block"){clearInterval(t);capa.remove();}},400);};
     if(document.body)poner();else window.addEventListener("DOMContentLoaded",poner,{once:true});
     if(!$("miNombre").value.trim())$("miNombre").value=nTV||(perfil&&perfil.nombre)||"Jugador";}
@@ -11736,7 +11756,7 @@ function mostrarResultadosTV(){
   orden.slice(3).forEach((x,i)=>{
     const d=document.createElement("div");d.className="rtv-resto-fila";
     d.innerHTML='<span class="rtv-resto-puesto">'+(i+4)+'°</span>'+
-      '<img src="'+rtvAvatarImg(x.j.av)+'" alt="">'+
+      '<img loading="lazy" src="'+rtvAvatarImg(x.j.av)+'" alt="">'+
       '<span class="rtv-resto-nombre">'+rkEsc(x.j.n)+'</span>'+
       '<span class="rtv-resto-monto">'+BILLETE+'$'+x.j.tot+'</span>';
     resto.appendChild(d);
@@ -13229,7 +13249,7 @@ $("fBoton").onclick=()=>{
     const desdeSplash=tSplashGrande?performance.now()-tSplashGrande:0;
     const espera=Math.max(300,MIN_ESPERA-desdeInicio,MIN_SPLASH_GRANDE-desdeSplash);
     barra.style.transitionDuration=espera+"ms";barra.style.width="100%";
-    setTimeout(()=>{/* entra directo al juego: el menú ya está atrás y la carga se abre con un zoom suave (sin pasar por el violeta) */document.documentElement.classList.remove("cargando");cap.classList.add("ido");setTimeout(()=>cap.remove(),600);
+    setTimeout(()=>{/* entra directo al juego: el menú ya está atrás y la carga se abre con un zoom suave (sin pasar por el violeta) */document.documentElement.classList.remove("cargando","gya-carga");cap.classList.add("ido");setTimeout(()=>cap.remove(),600);
       /* Debug para revisar el video promo y el tutorial en una cuenta ya
          creada (que normalmente nunca los vuelve a ver): abrir el juego
          con ?revisar=1 en la URL los fuerza a los dos, sin tocar el
