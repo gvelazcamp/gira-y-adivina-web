@@ -18,6 +18,13 @@ function fixture(){
    return json(p);
   }
   if(u.pathname==='/auth/v1/user'){const a=opts.headers.Authorization;return a==='Bearer a'?json({id:uid}):a==='Bearer b'?json({id:uid2}):json({},401)}
+  if(u.pathname.endsWith('/rpc/gya_link_checkout_guest')){
+   const {p_hash,p_uid}=JSON.parse(opts.body);
+   if(rows.some(r=>r.linked_guest_hash===p_hash&&r.user_id!==p_uid))return json({ok:false,error:'already_linked'});
+   const selected=rows.filter(r=>r.guest_key_hash===p_hash&&r.user_id==null);
+   for(const r of selected)Object.assign(r,{user_id:p_uid,guest_key_hash:null,linked_guest_hash:p_hash});
+   return json({ok:true,known:rows.some(r=>r.linked_guest_hash===p_hash),linked:selected.length});
+  }
   if(u.pathname.endsWith('/gya_egg_products')){const p=catalog[q.get('sku')?.slice(3)];return json(p?[p]:[])}
   if(u.pathname.endsWith('/gya_egg_purchases')){
    if(method==='POST'){
