@@ -114,6 +114,9 @@ Deno.serve(async req=>{
       if(a==='mis_compras'||a==='egg_pendientes'||a==='welcome_pendientes')return res({compras:[]});
       return res({error:'Pedido inexistente'},404);
     }
+    const packAuth=!!req.headers.get('authorization');
+    const packOwner=async()=>({p_uid:packAuth?u.id:null,p_hash:!packAuth&&guestValid(b.guest_key)?await hash(b.guest_key):null,p_provider:'paypal'});
+    const releasePack=async(attempt:string)=>db('rpc/gya_welcome_release','POST',{...await packOwner(),p_attempt:attempt});
     if(a==='crear'){
       const sku=String(b.sku||''),it=Object.hasOwn(CAT,sku)?CAT[sku]:null;if(!it)return res({error:'Producto inválido'},400);
       if(sku.startsWith('egg_')||sku==='pack_bienvenida'){
@@ -125,14 +128,17 @@ Deno.serve(async req=>{
           if(lookup.ok){const order=lookup.j;const link=(order.links||[]).find((l:any)=>l.rel==='payer-action'||l.rel==='approve');if(['CREATED','PAYER_ACTION_REQUIRED'].includes(order.status)&&link?.href)return res({orderId:old.order_id,aprobar:link.href});if(['APPROVED','COMPLETED'].includes(order.status)){const done=await capturar(old.order_id,old.uid);return res({error:done.ok?'Compra confirmada. Recuperá tus compras.':'Pago pendiente. Revisá tus compras.'},409);}if(order.status!=='VOIDED')return res({error:'Orden pendiente. Revisá tus compras.'},409);}
           else if(lookup.status!==404)return res({error:'No se pudo verificar la orden pendiente'},502);
           await db('gya_pagos?order_id=eq.'+encodeURIComponent(old.order_id)+'&uid=eq.'+old.uid+'&estado=eq.creado','PATCH',{estado:'rechazado',detalle:'orden vencida'});
+          if(sku==='pack_bienvenida'){const locks=await db('gya_welcome_reservations?owner_id=eq.'+old.uid+'&provider=eq.paypal&select=attempt');if(locks[0])await releasePack(locks[0].attempt);}
         }}
       }
       const vuelta=sku.startsWith('egg_')?o+'/agarrame-un-huevo.html':ORIG.includes(o)?o+(String(b.ruta||'/').startsWith('/')?String(b.ruta||'/').slice(0,80):'/'):ORIG[0]+'/';
       const tok=await ppToken();
+      const attempt=sku==='pack_bienvenida'?crypto.randomUUID():null;
+      if(attempt){const lock=await db('rpc/gya_welcome_reserve','POST',{...await packOwner(),p_attempt:attempt});if(!lock.ok)return res({error:'Ya hay una compra del pack pendiente. Revisá tus compras.'},409);}
       const r=await pp('/v2/checkout/orders',tok,'POST',{intent:'CAPTURE',purchase_units:[{reference_id:sku,custom_id:u.id,description:'Girá y Adiviná · '+it.t,amount:{currency_code:'USD',value:(it.c/100).toFixed(2)}}],
         payment_source:{paypal:{experience_context:{brand_name:'Girá y Adiviná',user_action:'PAY_NOW',shipping_preference:'NO_SHIPPING',locale:'es-UY',return_url:vuelta+(vuelta.includes('?')?'&':'?')+'pago=ok',cancel_url:vuelta+(vuelta.includes('?')?'&':'?')+'pago=cancelado'}}}},'gya-crear-'+crypto.randomUUID());
-      if(!r.ok||!r.j.id)return res({error:'PayPal no respondió ('+r.status+')'},502);
-      await db('gya_pagos','POST',{order_id:r.j.id,uid:u.id,sku,cents:it.c,estado:'creado'},'return=minimal');
+      if(!r.ok||!r.j.id){if(attempt)await releasePack(attempt);return res({error:'PayPal no respondió ('+r.status+')'},502);}
+      try{await db('gya_pagos','POST',{order_id:r.j.id,uid:u.id,sku,cents:it.c,estado:'creado'},'return=minimal');}catch(e){if(attempt)await releasePack(attempt);throw e;}
       const link=(r.j.links||[]).find((l:any)=>l.rel==='payer-action'||l.rel==='approve');
       return res({orderId:r.j.id,aprobar:link?.href});}
     if(a==='capturar'){const oid=String(b.orderId||'');if(!/^[A-Z0-9]{1,64}$/i.test(oid))return res({error:'Pedido inválido'},400);const rows=await db('gya_pagos?order_id=eq.'+encodeURIComponent(oid)+'&'+u.filter+'&select=uid');if(!rows.length)return res({error:'Pedido inexistente'},404);const r:any=await capturar(oid,rows[0].uid);return res(r,r.code||200);}
@@ -151,7 +157,7 @@ Deno.serve(async req=>{
     if(a==='egg_ack'){
       const id=String(b.id||''),device=String(b.device||''),uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       if(!uuid.test(id)||!uuid.test(device))return res({error:'Identificador inválido'},400);
-      const base='gya_egg_purchases?id=eq.'+id+'&user_id=eq.'+u.id+'&delivery_device=eq.'+device+'&revoked_at=is.null';
+      const base='gya_egg_purchases?id=eq.'+id+'&user_id=eq.'+u.id+'&delivery_device=eq.'+device+'&revoked_at=is.null&sku=neq.pack_bienvenida';
       await db(base+'&delivery_ack_at=is.null','PATCH',{delivery_ack_at:new Date().toISOString()},'return=minimal');
       return res({ok:true});
     }
