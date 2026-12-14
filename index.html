@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-13-resena-android">
-<meta name="gya-web-change" content="Novedades: pedido de reseña solo en la app de Android; la de Comunidad ahora dice menú principal.">
+<meta name="gya-web-release" content="2026-12-14-juegos-dia-fijos">
+<meta name="gya-web-change" content="Juegos del día fijos: El Rosco, Tutti Frutti y Ahorcado.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -3753,8 +3753,9 @@ const HUB_EXTENSION_GOALS=new Set(["compartir","sopaRonda","sopaPalabras","rueda
 const OBJ_EXT_CUBIERTAS=new Set(["sopa-fugaz","rueda-de-letras","palabra-secreta","rosco-rioplatense","cien-rioplatenses","tele"]);
 function objHash(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 /* 13/12/2026: Gonzalo eligió a mano los juegos de este día. */
-const OBJ_EXT_FIJOS={20800:["rosco-rioplatense","tutti-frutti","ahorcado-rioplatense"]};
-function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);const fx=OBJ_EXT_FIJOS[dia]&&OBJ_EXT_FIJOS[dia].map(id=>(window.EXTENSIONES||[]).find(x=>x.id===id&&x.estado==="disponible")).filter(Boolean);return(fx&&fx.length===3?fx:(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).sort((a,b)=>objHash(a.id+dia)-objHash(b.id+dia)).reduce((L,x,i,T)=>{if(i===0){L=T.slice(0,3);const k=L.findIndex(y=>y.id==="linea-tiempo"),r=(window.EXTENSIONES||[]).find(y=>y.id==="rosco-rioplatense"&&y.estado==="disponible");if(k>=0&&r&&!L.includes(r))L[k]=r;}return L;},[])).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:30}));}catch(e){return[];}}
+/* 14/12/2026: Gonzalo los quiere fijos todos los días. */
+const OBJ_EXT_FIJOS_SIEMPRE=["rosco-rioplatense","tutti-frutti","ahorcado-rioplatense"];
+function objExtGoals(){try{const dia=Math.floor(Date.now()/86400000);const fx=OBJ_EXT_FIJOS_SIEMPRE.map(id=>(window.EXTENSIONES||[]).find(x=>x.id===id&&x.estado==="disponible")).filter(Boolean);return(fx&&fx.length===3?fx:(window.EXTENSIONES||[]).filter(x=>x.estado==="disponible"&&!OBJ_EXT_CUBIERTAS.has(x.id)&&(typeof extensionVisible!=="function"||extensionVisible(x))).sort((a,b)=>objHash(a.id+dia)-objHash(b.id+dia)).reduce((L,x,i,T)=>{if(i===0){L=T.slice(0,3);const k=L.findIndex(y=>y.id==="linea-tiempo"),r=(window.EXTENSIONES||[]).find(y=>y.id==="rosco-rioplatense"&&y.estado==="disponible");if(k>=0&&r&&!L.includes(r))L[k]=r;}return L;},[])).map(x=>({id:"jugar_"+x.id,nombre:"Jugá a "+x.nombre,juego:x.nombre,icono:'<img src="'+x.icono+'" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:10px">',meta:1,premio:30}));}catch(e){return[];}}
 function objNombre(d){if(!d.juego)return hubT(d.nombre);const l=hubLang(),n=(typeof window.gyaTexto==="function"?window.gyaTexto(d.juego):d.juego)||d.juego;return l==="ru"?"Сыграй: "+n:l==="en"?"Play "+n:d.nombre;}
 window.gyaObjUnido=function(k){try{if(!objetivosRanking[k+"Unido"]){objetivosRanking[k+"Unido"]=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
 window.gyaObjLigaUnido=function(){try{if(!objetivosRanking.ligaUnido){objetivosRanking.ligaUnido=true;guardarObjetivosRanking();objActualizarBadge();}}catch(e){}};
@@ -3891,7 +3892,7 @@ function objActualizarBadge(){
 function pintarJuegosDia(){const c=$("juegosDia");if(!c)return;
   const g=objExtGoals(); /* 12/12/2026: para todos, en los 3 idiomas */if(!g.length){c.hidden=true;return;}
   const o=objObtenerHoy(),medianoche=new Date();medianoche.setHours(24,0,0,0);const h=Math.max(0,Math.floor((medianoche-Date.now())/3600000));
-  c.innerHTML='<div class="jd-tit"><span>'+hubT("🎯 Juegos del día","🎯 Games of the day","🎯 Игры дня")+'</span><small>'+hubT("cambian en "+h+"h","new in "+h+"h","новые через "+h+" ч")+'</small></div><div class="jd-fila"></div>';
+  c.innerHTML='<div class="jd-tit"><span>'+hubT("🎯 Juegos del día","🎯 Games of the day","🎯 Игры дня")+'</span><small>'+hubT("premio nuevo en "+h+"h","new reward in "+h+"h","новая награда через "+h+" ч")+'</small></div><div class="jd-fila"></div>';
   g.forEach(d=>{const ext=(window.EXTENSIONES||[]).find(x=>"jugar_"+x.id===d.id),hecho=o.reclamados.includes(d.id),listo=(o[d.id]||0)>=1;
     const b=document.createElement("button");b.type="button";b.className=hecho?"hecho":listo?"listo":"";
     b.innerHTML=d.icono.replace(/style="[^"]*"/,"")+'<b class="jd-b">'+(hecho?"✓":listo?hubT("Cobrar","Claim","Забрать"):"🪙30")+'</b><span class="jd-t"><span></span><em>'+(hecho?hubT("✓ Cobrado","✓ Claimed","✓ Получено"):listo?hubT("🪙 Cobrar","🪙 Claim","🪙 Забрать"):"🪙 30")+'</em></span>';

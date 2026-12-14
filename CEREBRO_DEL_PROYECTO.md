@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 14/12/2026 — Juegos del día fijos
+- Los 3 Juegos del día de arriba del inicio quedan fijos todos los días: El Rosco, Tutti Frutti y Ahorcado (`OBJ_EXT_FIJOS_SIEMPRE` en index.html). Si alguno no está disponible, vuelve el sorteo diario.
+
 ### 13/12/2026 — Novedad: pedir reseña (solo Android)
 - `novedades.js`: novedad local `2026-12-13-resena-android` (⭐ «¿Te gusta Girá y Adiviná? ¡Dejanos tu reseña!») que solo ven los que juegan desde la app de Android (`gya_origen_app==="playstore"` o referrer android-app://). Botón «⭐ Dejar reseña» abre la ficha de Google Play. Sin premio a cambio (Google lo prohíbe).
 - La novedad de Comunidad ahora dice «Tocá Comunidad en el menú principal» (se corrige el texto al mostrarlo, `fixTxt`).
