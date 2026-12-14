@@ -5704,7 +5704,7 @@ function miAvanceMapa(){return avanceMapaDeFila({estado_juego:capturarEstadoJueg
    (gya_* y larueda_*) en Supabase (columna estado_juego), aparte de los campos
    resumen ya existentes, para poder restaurar un perfil exacto en otro dispositivo. */
 const ESTADO_JUEGO_EXCLUIR=new Set([
-  "gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending",
+  "gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending","gya_welcome_pending",
   "gya_ciudad", // ciudad real heredada: Social ahora muestra solo destinos del juego
   "gya_backup_antes_restaurar_gonzalo",
   "gya_admin_tienda_removidos_pendientes",
@@ -13389,7 +13389,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   window.GyaWelcomePack.init({profile:()=>perfilExiste()?alias():"",client:()=>obtenerSupa(),restore:(id,until)=>updateReceipt(id,until,0),grant:(id,n,until)=>updateReceipt(id,until,n),blocked:()=>document.documentElement.classList.contains("tele-modo")||document.documentElement.classList.contains("cargando")||!!window.GyaRuMenuActive?.()||(!document.getElementById("modalFin")?.classList.contains("ver")&&document.getElementById("setup")?.style.display==="none")});
 })();
 </script>
-<script src="cuenta.js?v=paypalguest1"></script>
+<script src="cuenta.js?v=welcome1"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=txt1242"></script>
 <script src="rosa.js?v=25"></script>
