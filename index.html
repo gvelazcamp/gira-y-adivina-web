@@ -82,6 +82,7 @@
     priorizar:(ids,ya)=>{ids=(ids||[]).filter(id=>grupos[id]);for(const id of ids.slice().reverse()){const i=cola.indexOf(id);if(i>=0)cola.splice(i,1);if(!(grupos[id]||[]).every(n=>cargados.has(n)))cola.unshift(id);}if(ya)ids.forEach(id=>void prepararLista(grupos[id]||[],true));programar();}};
 })();
 </script>
+<script src="gya-monetization.js?v=1" defer></script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
 <meta name="gya-web-release" content="2026-12-15-tele-solo-gonzalo">
@@ -5071,7 +5072,7 @@ function armarSeccionesColapsablesTienda(){
   });
 }
 armarSeccionesColapsablesTienda();
-$("bTienda").onclick=()=>{tnActualizar();tnRenderFrames("frameGrid",true);tnRenderAvataresPremium("avatarPremiumGrid",true);tnRenderTableros("tableroGrid",true);tnRenderCuadrosTablero("cuadroTableroGrid",true);tnRenderRuedas("ruedaGrid",true);tnRenderPunteros("punteroTiendaGrid",true);tiendaAdminPrepararItemsFijos();$("capaTienda").classList.add("ver");};
+$("bTienda").onclick=()=>{tnActualizar();tnRenderFrames("frameGrid",true);tnRenderAvataresPremium("avatarPremiumGrid",true);tnRenderTableros("tableroGrid",true);tnRenderCuadrosTablero("cuadroTableroGrid",true);tnRenderRuedas("ruedaGrid",true);tnRenderPunteros("punteroTiendaGrid",true);tiendaAdminPrepararItemsFijos();$("capaTienda").classList.add("ver");window.GyaMonetization?.emit("store_open");};
 $("tituloMarcos").onclick=()=>{
   seccionTiendaEsFrames=true;
   $("seccionTiendaTitulo").textContent=$("tituloMarcos").textContent;
@@ -5238,16 +5239,16 @@ window.GyaPaypal=(()=>{
   setTimeout(textosWeb,800);
   async function comprar(sku){
     if(!TN_PRODUCTOS_REALES[sku])return;
-    if(!await token()){pedirCuenta(sku);return;}
+    if(!await token()){window.GyaMonetization?.emit("auth_required",sku);pedirCuenta(sku);return;}
     const ok=await new Promise(res=>{$("confirmCompraTxt").textContent="¿Comprar "+NOMBRE[sku]+" por US$ "+PRECIO[sku]+" con PayPal?";$("confirmCompraSi").textContent="Pagar con PayPal";$("confirmCompra").style.display="flex";
       $("confirmCompraSi").onclick=()=>{$("confirmCompra").style.display="none";res(true);};$("confirmCompraNo").onclick=()=>{$("confirmCompra").style.display="none";res(false);};});
-    if(!ok)return;
-    mostrarToast("💳","Abriendo PayPal…");
+    if(!ok){window.GyaMonetization?.emit("cancel",sku);return;}
+    window.GyaMonetization?.emit("checkout_start",sku);mostrarToast("💳","Abriendo PayPal…");
     try{const j=await llamar({accion:"crear",sku,ruta:location.pathname});
       if(!j.aprobar)throw Error("sin link");
       try{localStorage.setItem("gya_paypal_pendiente",JSON.stringify({id:j.orderId,sku,t:Date.now()}));}catch(e){}
       location.href=j.aprobar;
-    }catch(e){if(e.sinCuenta)pedirCuenta(sku);else mostrarToast("⚠️","No se pudo abrir PayPal. Probá de nuevo.");}
+    }catch(e){window.GyaMonetization?.emit(e.sinCuenta?"auth_required":"error",sku);if(e.sinCuenta)pedirCuenta(sku);else mostrarToast("⚠️","No se pudo abrir PayPal. Probá de nuevo.");}
   }
   /* Da el premio si el servidor dice que esta compra todavía no se acreditó en ningún lado. */
   async function acreditar(c){
@@ -5265,14 +5266,14 @@ window.GyaPaypal=(()=>{
     try{
       const q=new URLSearchParams(location.search),vuelta=q.get("pago"),oid=q.get("token");
       if(vuelta){["pago","token","PayerID"].forEach(k=>q.delete(k));history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);}
-      if(vuelta==="cancelado"){mostrarToast("↩️","Pago cancelado, no se cobró nada");try{localStorage.removeItem("gya_paypal_pendiente");}catch(e){}}
+      if(vuelta==="cancelado"){try{window.GyaMonetization?.emit("cancel",JSON.parse(localStorage.getItem("gya_paypal_pendiente")||"null")?.sku||"store");}catch(_){}mostrarToast("↩️","Pago cancelado, no se cobró nada");try{localStorage.removeItem("gya_paypal_pendiente");}catch(e){}}
       let pend=null;try{pend=JSON.parse(localStorage.getItem("gya_paypal_pendiente")||"null");}catch(e){}
       const aCapturar=vuelta==="ok"&&oid?oid:(pend&&Date.now()-pend.t<3*3600000?pend.id:null);
       if(aCapturar&&vuelta!=="cancelado"){
         if(vuelta==="ok")mostrarToast("💳","Confirmando el pago…");
         const r=await llamar({accion:"capturar",orderId:aCapturar});
         if(r.ok||r.error){try{localStorage.removeItem("gya_paypal_pendiente");}catch(e){}}
-        if(r.ok&&r.fila){const c={...r.fila,dias:TN_PRODUCTOS_REALES[r.fila.sku]?.paseExtDias||0,noConsumible:!!TN_PRODUCTOS_REALES[r.fila.sku]?.noConsumible};await acreditar(c);mostrarToast("✅","¡Gracias por tu compra!");}
+        if(r.ok&&r.fila){const c={...r.fila,dias:TN_PRODUCTOS_REALES[r.fila.sku]?.paseExtDias||0,noConsumible:!!TN_PRODUCTOS_REALES[r.fila.sku]?.noConsumible};await acreditar(c);window.GyaMonetization?.emit("checkout_result",r.fila.sku);mostrarToast("✅","¡Gracias por tu compra!");}
       }
       const m=await llamar({accion:"mis_compras"});
       for(const c of (m.compras||[]))if(c.estado==="completado")await acreditar(c);
@@ -5296,10 +5297,11 @@ function tnOtorgarProductoReal(id){
   tnActualizar();
 }
 async function tnComprarReal(id){
+  window.GyaMonetization?.emit("product_select",id);
   if(!tnDigitalGoods){
     /* Navegador (compu, iPhone, PWA): PayPal. En la app de Play nunca se ofrece PayPal. */
     if(window.GyaPaypal&&GyaPaypal.disponible()){GyaPaypal.comprar(id);return;}
-    mostrarToast("🚧","Disponible solo en la app instalada desde Google Play");return;}
+    window.GyaMonetization?.emit("store_unavailable",id);mostrarToast("🚧","Disponible solo en la app instalada desde Google Play");return;}
   const p=TN_PRODUCTOS_REALES[id];
   try{
     const detalles=await tnDigitalGoods.getDetails([id]);
@@ -5308,13 +5310,14 @@ async function tnComprarReal(id){
     const paymentDetails={total:{label:item?item.title:id,
       amount:{currency:item?item.price.currency:"USD",value:item?item.price.value:"0"}}};
     const request=new PaymentRequest(paymentMethod,paymentDetails);
+    window.GyaMonetization?.emit("checkout_start",id);
     const response=await request.show();
     const token=response.details.token||response.details.purchaseToken;
     await response.complete("success");
     if(token&&tnDigitalGoods.consume&&!(p&&p.noConsumible))await tnDigitalGoods.consume(token);
-    tnOtorgarProductoReal(id);
+    tnOtorgarProductoReal(id);window.GyaMonetization?.emit("checkout_result",id);
   }catch(e){
-    if(e&&e.name==="AbortError")return;
+    if(e&&e.name==="AbortError"){window.GyaMonetization?.emit("cancel",id);return;}window.GyaMonetization?.emit("error",id);
     mostrarToast("⚠️","No se pudo completar la compra");
   }
 }
@@ -9834,7 +9837,7 @@ function recibirTVGuest(d){
 }
 /* Último juego jugado: se guarda en localStorage (gya_ultimo_juego), viaja
    en el respaldo estado_juego a Supabase y Social lo muestra. */
-function anotarUltimoJuego(nombre){try{localStorage.setItem("gya_ultimo_juego",JSON.stringify({n:String(nombre||"").slice(0,40),t:Date.now()}));}catch(e){}}
+function anotarUltimoJuego(nombre){try{localStorage.setItem("gya_ultimo_juego",JSON.stringify({n:String(nombre||"").slice(0,40),t:Date.now()}));}catch(e){}window.GyaMonetization?.emit("game_start");}
 window.anotarUltimoJuego=anotarUltimoJuego;
 function nombreJuegoRueda(){return(modo==="tvhost"||modo==="tvguest")?"Sala TV":(modo==="host"||modo==="guest")?"Girá y Adiviná con amigos":"Girá y Adiviná";}
 function iniciarPartidaJugadores(jugadores,cats){
