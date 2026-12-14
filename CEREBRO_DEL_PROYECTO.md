@@ -620,6 +620,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Cargando y splash más largos
+- **Qué:** la ruedita "Cargando…" se ve al menos 1,3 s; el splash grande al menos 2,8 s (2,2 s si volvió hace <20 min); espera total mínima 2,5 s (1,5 s al volver). Límite máximo 9,5 s.
+- **Por qué:** Gonzalo: "es como muy rápido".
+- **Archivos:** index.html, sw.js (gya-cache-v1275).
+
 ### 15/12/2026 — Carga con internet lento (auditoría)
 - **Qué:** (1) Pantalla de carga al instante: ruedita girando + "Cargando…" dibujada en el fondo de la página (`html.gya-carga`, SVG en el primer `<style>`), se ve desde el primer medio segundo aunque el resto tarde; a los 8 s agrega "Tu conexión está lenta, ya casi…". Se saca al cerrar el splash. (2) `sw.js`: el index ya no espera a guardarse entero antes de mostrarse (eso dejaba ~20 s de pantalla blanca al volver), se guarda atrás; la instalación espera hasta 90 s el index (antes 8 s y con señal floja nunca quedaba guardado); `ESPERA_RED_MS` 4 s → 3 s. (3) Fotos de perfil: círculo violeta mientras bajan, un reintento y después silueta/inicial. (4) 70 imágenes del HTML que no están en la primera pantalla con `loading="lazy"`. (5) Versiones chicas: `assets/logo-chico.webp` (350 KB → 14 KB), `logo-inicio-chico.webp` (156 → 51 KB), `decor/tagline-chico.webp` (71 → 30 KB).
 - **Por qué:** Gonzalo pidió que con internet muy lento la carga no se vea mal. Prueba simulada (1,2 s por pedido, 60 KB/s): antes 18 s de violeta vacío la primera vez y ~20 s de blanco al volver; ahora ruedita desde 0,5 s y al volver con copia guardada el menú en ~6 s de HTML.

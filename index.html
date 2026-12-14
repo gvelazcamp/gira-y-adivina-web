@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=eq1236"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="2026-12-15-carga-lenta">
-<meta name="gya-web-change" content="Carga con internet lento: ruedita al instante, abre lo guardado, fotos con lugar reservado">
+<meta name="gya-web-release" content="2026-12-15-splash-mas-largo">
+<meta name="gya-web-change" content="Cargando y splash un poco más largos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13236,7 +13236,7 @@ $("fBoton").onclick=()=>{
      grande aparece encima, y se cierra recién con los iconos del menú listos. La barra llega
      al 100% antes de mostrar el menú. Si se abrió hace menos de 20 min, es corta. */
   let volvio=false;try{volvio=Date.now()-(+localStorage.getItem("ga_ultima_apertura")||0)<20*60000;localStorage.setItem("ga_ultima_apertura",String(Date.now()));}catch(e){}
-  const MIN_ESPERA=volvio?350:1400,MIN_SPLASH_GRANDE=volvio?1200:1800;   /* la ilustración se ve siempre (Gonzalo: "el splash que más quiero es este") */
+  const MIN_ESPERA=volvio?1500:2500,MIN_SPLASH_GRANDE=volvio?2200:2800; /* 15/12/2026 (Gonzalo): un poco más largos, se veían muy rápido */   /* la ilustración se ve siempre (Gonzalo: "el splash que más quiero es este") */
   const cap=$("splash"),barra=$("splashBarra").firstElementChild;
   const splashPrincipal=matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
   let yaCerrado=false,tSplashGrande=0,imagenLista=false,iconosListos=false;
@@ -13282,14 +13282,16 @@ $("fBoton").onclick=()=>{
   };
   const intentarCerrar=()=>{if(imagenLista&&iconosListos)cerrar();};
   /* Registrar el límite antes de esperar imágenes: también cubre errores del navegador. */
-  setTimeout(cerrar,8000);
+  setTimeout(cerrar,9500);
   cap.onclick=()=>{if(imagenLista)cerrar();};
   {
     const im=new Image();
     im.onload=()=>{esperarImagen(im).then(()=>{
       if(yaCerrado)return;
+      /* La ruedita "Cargando…" se ve al menos 1,3 s desde que se abrió el juego. */
+      setTimeout(()=>{if(yaCerrado)return;
       cap.classList.add("img-lista");tSplashGrande=performance.now();
-      imagenLista=true;intentarCerrar();
+      imagenLista=true;intentarCerrar();},Math.max(0,1300-performance.now()));
     });};
     im.onerror=()=>{imagenLista=true;intentarCerrar();};
     im.src=splashPrincipal;
