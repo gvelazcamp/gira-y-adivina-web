@@ -276,6 +276,8 @@
     function mostrarRegreso(){
       const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
       let ultimo="";try{const raw=JSON.parse(localStorage.getItem("gya_ultimo_juego")||"null");ultimo=typeof raw==="string"?raw:raw?.n||"";}catch(e){}
+      /* 14/12/2026 (Gonzalo): esta semana (hasta el domingo 20/12 inclusive) el popup de inicio muestra Tutti Frutti a todos. */
+      if(Date.now()<new Date(2026,11,21).getTime())ultimo="tutti-frutti";
       const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
       const key=norm(ultimo);
       const ext=(window.EXTENSIONES||[]).find(x=>(norm(x.nombre)===key||norm(x.id)===key)&&x.estado==="disponible"&&(typeof extensionVisible!=="function"?!x.soloGonzalo&&!x.soloUsuarios:extensionVisible(x)));

@@ -615,6 +615,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **14/12/2026 — Celular como tele + «Yo también juego» (Gonzalo: casi ningún empezar partida andaba).** Con el celu de costado los botones de empezar quedaban fuera de la pantalla. (1) tele.js: en modo teleespejo, si un botón de empezar (▶…, ¡Empezar!, 15/20 malas y buenas, Jugar otra vez) no se ve, se repite en una barra fija abajo (#tlBarraEmp) que toca el original. (2) Truco en dos pasos en el celu del mando: personaje → «Siguiente ▶» → cómo juegan / voces / 15 o 20 (◀ Cambiar personaje). En teleespejo las cartas van arriba y más chicas. (3) Tiro al blanco: en el popup «Antes de jugar» hay «🎮 Juego con el control» (tiro_ready como:joy); elegir el celu (Calibrar/dedo) manda como:cel y ya no lo frena un control conectado. sw v1271.
 
+- **14/12/2026 — Popup de inicio «Continuá tu racha en…»: esta semana Tutti Frutti (Gonzalo).** tele.js mostrarRegreso: hasta el domingo 20/12/2026 inclusive el juego del popup es Tutti Frutti para todos, en vez del último jugado (gya_ultimo_juego). Desde el 21/12 vuelve solo al último juego. sw v1272.
+
 ### 14/12/2026 — ¿Quién soy? con voz
 - Como ¿Qué número soy?: mientras se juega, el celular escucha (SpeechRecognition, es-UY). Si el que adivina dice la palabra (o, en nombres largos, la palabra más larga, ej. «Suárez») marca ✅ solo; «paso/pasar/siguiente/no sé» pasa. Mismos sonidos fuertes y cartel ✔ que ¿Qué número soy? (festejo-frase.mp3). Anda con un celular y con un amigo (escucha el celu del que adivina y manda la marca). Toques y botones siguen igual.
 
