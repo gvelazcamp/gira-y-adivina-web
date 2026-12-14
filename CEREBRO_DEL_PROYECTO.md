@@ -620,6 +620,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Ruedita "Cargando…" más larga
+- **Qué:** la ruedita se ve al menos 2,8 s (antes 1,3 s) antes del splash grande; espera total mínima 4 s (3 s al volver); límite 11 s.
+- **Por qué:** Gonzalo pidió algún segundo más.
+- **Archivos:** index.html, sw.js (gya-cache-v1276).
+
 ### 15/12/2026 — Cargando y splash más largos
 - **Qué:** la ruedita "Cargando…" se ve al menos 1,3 s; el splash grande al menos 2,8 s (2,2 s si volvió hace <20 min); espera total mínima 2,5 s (1,5 s al volver). Límite máximo 9,5 s.
 - **Por qué:** Gonzalo: "es como muy rápido".
