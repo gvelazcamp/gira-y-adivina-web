@@ -2,7 +2,7 @@
 const PKG='io.github.gvelazcamp.twa';
 // Public checkout with a verified account or private device credential; emergency switch retained.
 const checkoutAllowed=()=>env('GOOGLE_PLAY_EGG_ENABLED')!=='false';
-const SKUS=new Set(['egg_starter','egg_double_cash','egg_no_ads','egg_cash_400','egg_cash_1600','egg_cash_7000','egg_final_map','egg_card_gallina_dorada','egg_card_trabajador_extra','egg_card_capacidad_extra']);
+const SKUS=new Set(['pack_bienvenida','egg_starter','egg_double_cash','egg_no_ads','egg_cash_400','egg_cash_1600','egg_cash_7000','egg_final_map','egg_card_gallina_dorada','egg_card_trabajador_extra','egg_card_capacidad_extra']);
 const origins=new Set(['https://girayadivina.com','https://www.girayadivina.com','https://gvelazcamp.github.io']);
 const env=(k)=>Deno.env.get(k)||'';
 const b64=(x)=>btoa(String.fromCharCode(...x)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
@@ -75,16 +75,18 @@ Deno.serve(async req=>{
    const rows=await db('gya_egg_purchases?'+ownerQuery(owner)+'&revoked_at=is.null&select='+safe);
    return out({compras:rows});
   }
-  if(b.accion==='egg_claim'||b.accion==='egg_ack'){
+  if(['egg_claim','egg_ack','welcome_claim','welcome_ack'].includes(b.accion)){
    if(!uuid(b.id)||!uuid(b.device))return out({error:'invalid_receipt'},400);
-   const q=rowQuery(owner,b.id);
-   if(b.accion==='egg_ack'){
+   const welcome=b.accion.startsWith('welcome_');
+   const q=rowQuery(owner,b.id)+(welcome?'&sku=eq.pack_bienvenida':'&sku=neq.pack_bienvenida');
+   if(b.accion==='egg_ack'||b.accion==='welcome_ack'){
     const rows=await db(q+'&delivery_device=eq.'+b.device+'&delivery_ack_at=is.null','PATCH',{delivery_ack_at:new Date().toISOString()},'return=representation');
     return out({ok:rows.length===1});
    }
    let rows=await db(q+'&delivery_device=is.null&delivery_ack_at=is.null','PATCH',{delivery_device:b.device,delivery_claimed_at:new Date().toISOString()},'return=representation');
    if(!rows.length)rows=await db(q+'&delivery_device=eq.'+b.device+'&delivery_ack_at=is.null&select='+safe);
-   if(!rows.length||!Number.isSafeInteger(rows[0].benefit?.cash)||rows[0].benefit.cash<=0)return out({acreditar:false});
+   const amount=welcome?rows[0]?.benefit?.coins:rows[0]?.benefit?.cash;
+   if(!rows.length||!Number.isSafeInteger(amount)||amount<=0)return out({acreditar:false});
    const {id,sku,benefit}=rows[0];return out({acreditar:true,fila:{id,sku,benefit}});
   }
   if(b.accion!=='verify'||!SKUS.has(b.sku)||typeof b.token!=='string'||b.token.length<12||b.token.length>4096)return out({error:'invalid_purchase'},400);
@@ -94,7 +96,8 @@ Deno.serve(async req=>{
   if(products.length!==1)return out({error:'invalid_product'},400);
   const product=products[0];
   const existing=await db('gya_egg_purchases?provider=eq.google_play&provider_order_id=eq.'+order+'&select=id,user_id,guest_key_hash,sku,revoked_at');
-  if(existing.length&&(existing[0].sku!==sku||(!owns(existing[0],owner)&&!(owner.guest&&existing[0].user_id==null&&!product.consumable))))return out({error:'receipt_already_bound'},409);
+  if(existing.length&&(existing[0].sku!==sku||(!owns(existing[0],owner)&&!(owner.guest&&existing[0].user_id==null&&!product.consumable&&sku!=='pack_bienvenida'))))return out({error:'receipt_already_bound'},409);
+  if(sku==='pack_bienvenida'&&!existing.length){const prior=await db('gya_egg_purchases?'+ownerQuery(owner)+'&sku=eq.pack_bienvenida&select=id');if(prior.length)return out({error:'welcome_already_owned'},409);}
   const purchase=await play(sku,token);
   if(purchase.purchaseState===2)return out({pending:true});
   if(purchase.purchaseState!==0){
