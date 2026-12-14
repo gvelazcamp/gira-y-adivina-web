@@ -511,12 +511,14 @@
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
     const soloVale=id=>id==="reloj"||id==="barril"||id==="huevo";
+    /* 15/12/2026 (Gonzalo): Truco, Tiro al blanco, El Sapo y Duelo de Conocimiento en la tele solo para Gonzalo. */
+    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
     const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());
-    const juegosSala=()=>JUEGOS.filter(j=>(!soloVale(j.id)||puedeTiro())&&!(j.id==="truco"&&noEs())); /* 11/12/2026: Truco solo en español */
+    const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!(j.id==="truco"&&noEs())); /* 11/12/2026: Truco solo en español */
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
     function sacarJugador(pid){const j=T.jug.find(x=>x.pid===pid);if(!j)return;T.jug=T.jug.filter(x=>x.pid!==pid);T.sacados.add(pid);
-      if(T.mando===pid)T.mando=T.jug[0]?T.jug[0].pid:null;if(soloVale(T.juego)&&!puedeTiro())volverMenu();for(let k=0;k<3;k++)setTimeout(()=>mandar({t:"echado",cod,para:pid}),k*300);sonar(300,.12,"sine",.05);pintar();difundir();
+      if(T.mando===pid)T.mando=T.jug[0]?T.jug[0].pid:null;if(bloqueado(T.juego))volverMenu();for(let k=0;k<3;k++)setTimeout(()=>mandar({t:"echado",cod,para:pid}),k*300);sonar(300,.12,"sine",.05);pintar();difundir();
       const prim=raiz.querySelector(".tl-sacar")||raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim)prim.focus({preventScroll:true});}
     const raiz=document.createElement("div");raiz.id="teleTV";raiz.className="tl-tv";document.body.appendChild(raiz);
     /* «⟵ Menú» siempre a mano en la tele, también con el control (29/11/2026, prueba de Vale): OK una vez lo
@@ -576,13 +578,13 @@
         if(!j){if(T.jug.length>=8)return;j={pid:m.pid,n};T.jug.push(j);sonar(880,.12,"triangle",.06);cambio=true;}
         if(m.niv&&typeof m.niv==="object")j.niv=m.niv;
         if(j.n!==n){j.n=n;cambio=true;}const pruebaTiro=m.pruebaTiro===true&&sinTilde(n)==="VALE";if(!!j.pruebaTiro!==pruebaTiro){j.pruebaTiro=pruebaTiro;cambio=true;}if(!!j.espejo!==(m.espejo===true)){j.espejo=m.espejo===true;cambio=true;}if(m.pj==="hombre"||m.pj==="mujer")j.pj=m.pj;if(/^avatar-\d{2}$/.test(m.av||""))j.av=m.av;if(Array.isArray(m.vr))j.vr=new Set(m.vr.slice(-3000).map(String));j.visto=Date.now();if(!T.mando||!T.jug.some(x=>x.pid===T.mando)){T.mando=m.pid;cambio=true;}
-        if(soloVale(T.juego)&&!puedeTiro()){volverMenu();return;}if(cambio){pintar();difundir();}return;
+        if(bloqueado(T.juego)){volverMenu();return;}if(cambio){pintar();difundir();}return;
       }
       const j=T.jug.find(x=>x.pid===m.pid);if(!j)return;j.visto=Date.now();
       if(m.t==="chau"){T.jug=T.jug.filter(x=>x.pid!==m.pid);if(T.mando===m.pid)T.mando=T.jug[0]?T.jug[0].pid:null;
         /* «🚪 Salir de la sala» en el celular (29/11/2026, Vale): si se fueron todos, la tele deja el juego y vuelve al menú con el código. */
-        if((soloVale(T.juego)&&!puedeTiro())||(m.salir&&!T.jug.length&&T.fase!=="menu")){volverMenu();return;}pintar();difundir();return;}
-      if(m.t==="tomar"){if(soloVale(T.juego)&&!esValeTiro(j))return;if(T.juego==="tutti"&&T.g&&!T.g.participa(m.pid))return;T.mando=m.pid;pintar();difundir();return;}
+        if(bloqueado(T.juego)||(m.salir&&!T.jug.length&&T.fase!=="menu")){volverMenu();return;}pintar();difundir();return;}
+      if(m.t==="tomar"){if((soloVale(T.juego)&&!esValeTiro(j))||(soloGonz(T.juego)&&!esGonzJ(j)))return;if(T.juego==="tutti"&&T.g&&!T.g.participa(m.pid))return;T.mando=m.pid;pintar();difundir();return;}
       if(m.t!=="accion")return;
       /* Micrófono de un celular prendido/apagado: la música de la tele se pausa mientras alguien habla. */
       if(m.a==="mic"){if(m.on)micTele[m.pid]=Date.now()+20000;else delete micTele[m.pid];return;}

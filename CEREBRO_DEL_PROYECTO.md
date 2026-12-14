@@ -617,6 +617,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **14/12/2026 — Popup de inicio «Continuá tu racha en…»: esta semana Tutti Frutti (Gonzalo).** tele.js mostrarRegreso: hasta el domingo 20/12/2026 inclusive el juego del popup es Tutti Frutti para todos, en vez del último jugado (gya_ultimo_juego). Desde el 21/12 vuelve solo al último juego. sw v1272.
 
+- **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
+
 ### 14/12/2026 — ¿Quién soy? con voz
 - Como ¿Qué número soy?: mientras se juega, el celular escucha (SpeechRecognition, es-UY). Si el que adivina dice la palabra (o, en nombres largos, la palabra más larga, ej. «Suárez») marca ✅ solo; «paso/pasar/siguiente/no sé» pasa. Mismos sonidos fuertes y cartel ✔ que ¿Qué número soy? (festejo-frase.mp3). Anda con un celular y con un amigo (escucha el celu del que adivina y manda la marca). Toques y botones siguen igual.
 
