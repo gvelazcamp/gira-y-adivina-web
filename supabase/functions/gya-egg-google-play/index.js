@@ -37,7 +37,7 @@ async function db(path,method='GET',body,prefer){
 }
 const safe='id,sku,verified_at,benefit,delivery_device,delivery_ack_at';
 const guestValid=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
-const ownerQuery=o=>o.uid?'user_id=eq.'+encodeURIComponent(o.uid):'provider=eq.google_play&user_id=is.null&guest_key_hash=eq.'+o.guest;
+const ownerQuery=o=>o.uid?'user_id=eq.'+encodeURIComponent(o.uid):'user_id=is.null&guest_key_hash=eq.'+o.guest;
 const owns=(row,o)=>o.uid?row.user_id===o.uid:row.user_id==null&&row.guest_key_hash===o.guest;
 const rowQuery=(o,id)=>'gya_egg_purchases?'+ownerQuery(o)+'&id=eq.'+encodeURIComponent(id)+'&revoked_at=is.null';
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
@@ -63,13 +63,8 @@ Deno.serve(async req=>{
   }
   if(b.accion==='link_guest'){
    if(!owner.uid||!guestValid(b.guest_key))return out({error:'authentication_required'},401);
-   const guest=await hash(b.guest_key);
-   const previous=await db('gya_egg_purchases?linked_guest_hash=eq.'+guest+'&select=user_id');
-   if(previous.some(r=>r.user_id!==owner.uid))return out({error:'already_linked'},409);
-   const rows=await db('gya_egg_purchases?provider=eq.google_play&user_id=is.null&guest_key_hash=eq.'+guest,'PATCH',{user_id:owner.uid,guest_key_hash:null,linked_guest_hash:guest},'return=representation');
-   const linked=await db('gya_egg_purchases?linked_guest_hash=eq.'+guest+'&select=user_id');
-   if(linked.some(r=>r.user_id!==owner.uid))return out({error:'already_linked'},409);
-   return out({ok:true,linked:rows.length,known:linked.length>0});
+   const linked=await db('rpc/gya_link_checkout_guest','POST',{p_hash:await hash(b.guest_key),p_uid:owner.uid});
+   return out(linked,linked.ok?200:409);
   }
   if(b.accion==='salud'){
    // Explicit safety switch; no checkout is enabled before end-to-end testing.
