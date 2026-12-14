@@ -461,6 +461,23 @@
      está dentro de tele/pantalla.html, los toques no eligen nada; se juega desde los controles. */
   try{if(window.parent!==window&&/\/tele\/pantalla\.html$/.test(window.parent.location.pathname))document.documentElement.classList.add("tele-en-celu");}catch(e){}
   if(P.get("teleespejo")==="1")document.documentElement.classList.add("tele-espejo");
+  /* 14/12/2026 (Gonzalo: «cuando soy la tele y también juego, casi ningún empezar partida anda»): con el celu de costado
+     los botones de empezar quedaban fuera de la pantalla. En ese modo, si un botón de empezar no se ve, se repite en una
+     barra fija abajo que toca el botón original. */
+  if(P.get("teleespejo")==="1")setInterval(()=>{
+    const r=document.getElementById("teleCel");let bar=document.getElementById("tlBarraEmp");
+    const RX=/^\s*(▶|¡Empezar|¡A jugar|🔄 Jugar otra vez|Jugar otra vez)|\d+ malas y \d+ buenas/;
+    const esconder=()=>{if(bar){bar.remove();}if(r)r.style.paddingBottom="";};
+    if(!r||document.querySelector("[data-tiro-tuto],[data-sapo-tuto]")){esconder();return;}
+    const H=innerHeight,orig=[...r.querySelectorAll("button")].filter(b=>!b.closest("#tlBarraEmp")&&!b.disabled&&b.offsetParent&&RX.test(b.textContent||""));
+    const fuera=orig.filter(b=>{const q=b.getBoundingClientRect();return q.bottom>H-(bar?bar.offsetHeight:0)-2||q.top<0;});
+    if(!fuera.length&&!(bar&&orig.some(b=>b.getBoundingClientRect().bottom>H-bar.offsetHeight-2))){esconder();return;}
+    const lista=(fuera.length?fuera:orig).map(b=>(b.textContent||"").trim()),sig=lista.join("|");
+    if(!bar||bar.parentNode!==r){bar=document.createElement("div");bar.id="tlBarraEmp";bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:#160B24F2;border-top:2px solid #F5B301";r.appendChild(bar);}
+    if(bar.dataset.sig!==sig){bar.dataset.sig=sig;bar.innerHTML="";lista.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="tl-boton tl-oro";b.style.cssText="flex:1;margin:0";b.textContent=t;
+      b.onclick=()=>{const o=[...r.querySelectorAll("button")].find(x=>!x.closest("#tlBarraEmp")&&!x.disabled&&(x.textContent||"").trim()===t);if(o)o.click();};bar.appendChild(b);});}
+    r.style.paddingBottom=(bar.offsetHeight+16)+"px";
+  },400);
 
   /* =====================================================================
      TELE (anfitrión): tiene el estado y lo manda a los celulares.
@@ -923,7 +940,7 @@
           ctx.fillStyle="#2a1650";ctx.fillRect(260,430,640,300);ctx.fillRect(1020,430,640,300);
           txt("🎮",580,520,90);txt("Con el control",580,620,52);txt("Apretá  ✖",580,690,40,"#9fd0ff");
           txt("📱",1340,520,90);txt("Moviendo el celu",1340,620,52);txt("Apretá  ⭕",1340,690,40,"#ff9f9f");
-          txt("(o tocá «Calibrar» en el celu)",960,820,36,"#e9dcff");return;}
+          txt("(o elegilo tocando en el celu)",960,820,36,"#e9dcff");return;}
         if(ctl==="joy"){txt("🎮 Movés la mira con el joystick",960,150,54,"#ffe14d");txt("Apuntale a la diana y soltá ✖ para disparar",960,215,34);}else{
         txt("🎯 Apuntale a la diana del medio y disparale",960,150,54,"#ffe14d");txt("Así queda calibrado y arranca el juego",960,215,34);}
         if(lastInput){const x=(aim.x+asis.x)*W,y=(aim.y+asis.y)*H;ctx.strokeStyle="#160b24";ctx.lineWidth=12;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,33,0,7);ctx.moveTo(x-48,y);ctx.lineTo(x-18,y);ctx.moveTo(x+18,y);ctx.lineTo(x+48,y);ctx.moveTo(x,y-48);ctx.lineTo(x,y-18);ctx.moveTo(x,y+18);ctx.lineTo(x,y+48);ctx.stroke();}
@@ -955,7 +972,8 @@
       if(m.a==="tiro_start"&&(fase==="config"||fase==="fin")){start();return;}
       if(m.token!==token)return;
       if(ctl==="joy"&&(m.a==="tiro_aim"||m.a==="tiro_ready"||m.a==="tiro_fire"))return;
-      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){/* Con control conectado no se saltea la pregunta. */if(!ctl&&hayControl())return;ctl="cel";startLevel(performance.now());SND.arranca();return;}
+      if(m.a==="tiro_ready"&&fase==="calibrar"&&m.como==="joy"){ctl="joy";input={x:.5,y:.5};gpAt=performance.now();gpCarga=0;notify("🎮 Jugás con el control · ✖ dispara",2200);return;}
+      if((m.a==="tiro_ready"||m.a==="tiro_fire")&&fase==="calibrar"){/* Con control conectado no se saltea la pregunta (salvo que se elija el celu tocando). */if(!ctl&&hayControl()&&m.como!=="cel")return;ctl="cel";startLevel(performance.now());SND.arranca();return;}
       if(fase==="calibrar"&&m.a==="tiro_aim"&&ctl!=="joy"&&tiroNum(m.x)&&tiroNum(m.y)&&Number.isSafeInteger(m.q)&&m.q>prevSeq){prevSeq=m.q;lastInput=performance.now();input={x:tiroLim(m.x,.025,.975),y:tiroLim(m.y,.13,.88)};return;}
       if(fase!=="juego")return;
       /* Con el control de Play en uso, la inclinación del celular no mueve la mira (si no, al soltar el joystick la mira se iba sola). */
@@ -1023,7 +1041,7 @@
       active=true;
       raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tiro-cel><h2>🏹 Mirá la tele</h2><p data-tiro-info></p><button type="button" class="tl-boton tl-oro" data-tiro-hold style="touch-action:none;font-size:1.5em;padding:18px">🏹 DISPARAR<br><small style="font-size:.55em;font-weight:600">tocá · mantené para más fuerza</small></button>'+sensHTML()+'<progress data-tiro-power max="1" value="0" style="width:100%;height:18px"></progress><p data-tiro-status>Arrastrá en el panel para apuntar, o activá los sensores.</p><div data-tiro-pad style="height:clamp(105px,23vh,210px);background:#24153e;border:2px solid #a47aff;border-radius:18px;position:relative;touch-action:none;overflow:hidden"><span data-tiro-dot style="position:absolute;width:22px;height:22px;border:3px solid white;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none"></span></div><button type="button" class="tl-boton tl-chico" data-tiro-cal>🎯 Recentrar mira</button><button type="button" class="tl-boton tl-chico" data-tiro-enable>Activar movimiento</button><button type="button" class="tl-boton tl-oro" data-tiro-ready>▶ Empezar partida</button>'+menu+'</div>';
       raiz.querySelector("[data-tiro-info]").textContent="Nivel "+(c.nivel+1)+" / 4 · "+c.score+" puntos · "+c.resta+" s";
-      const ready=raiz.querySelector("[data-tiro-ready]");ready.hidden=phase!=="calibrar";ready.onclick=()=>{if(mode==="motion"&&!cal){status("Calibrá la mira antes de empezar o usá el panel táctil.");return;}enviar("tiro_ready",{token});};
+      const ready=raiz.querySelector("[data-tiro-ready]");ready.hidden=phase!=="calibrar";ready.onclick=()=>{if(mode==="motion"&&!cal){status("Calibrá la mira antes de empezar o usá el panel táctil.");return;}enviar("tiro_ready",{token,como:"cel"});};
       {const be=raiz.querySelector("[data-tiro-enable]");be.onclick=enable;if(enabled&&mode==="motion")be.style.display="none";}
       raiz.querySelector("[data-tiro-cal]").onclick=()=>{if(enabled&&!lastOri){status("Todavía no llegan datos del giroscopio. Probá el control táctil.");return;}cal=lastOri;x=y=.5;vx=null;p=0;armed=false;tx(true);meter();status("Mira centrada. Mové el celular suavemente para apuntar.");};
       const pad=raiz.querySelector("[data-tiro-pad]"),hold=raiz.querySelector("[data-tiro-hold]");
@@ -1044,7 +1062,7 @@
       if(phase==="calibrar"){
         const ov=document.createElement("div");ov.setAttribute("data-tiro-tuto","");
         ov.style.cssText="position:fixed;inset:0;z-index:60;background:#0b0614f2;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
-        ov.innerHTML='<div style="width:min(420px,100%);background:#2a1a3c;border:2px solid #f5b301;border-radius:22px;padding:18px;text-align:center;color:#fff"><h2 style="margin:0 0 4px;color:#f5b301">🏹 Antes de jugar</h2><ol style="text-align:left;margin:8px 0 10px;padding-left:22px;line-height:1.5"><li>Agarrá el celular <b>firme y derecho</b>. No lo sueltes.</li><li><b>Calibrá:</b> apuntá al <b>centro de la tele</b> y tocá el botón. Así la mira queda donde vos apuntás.</li><li><b>Tirá:</b> acercá el celular al cuerpo para cargar y empujalo hacia la tele para disparar (o mantené apretado el botón y soltá).</li></ol><p data-tt-msg style="min-height:1.4em;color:#d7c8e5;margin:6px 0;font-weight:700"></p><button type="button" class="tl-boton tl-oro" data-tt-cal>🎯 Calibrar <small style="font-weight:600;opacity:.85">(tu celu es el arco 🏹)</small></button><button type="button" class="tl-boton tl-oro" data-tt-jugar style="display:none">▶ Jugar</button><button type="button" class="tl-boton tl-chico" data-tt-dedo>Jugar con el dedo <small>(sin mover el celu)</small></button></div>';
+        ov.innerHTML='<div style="width:min(420px,100%);background:#2a1a3c;border:2px solid #f5b301;border-radius:22px;padding:18px;text-align:center;color:#fff"><h2 style="margin:0 0 4px;color:#f5b301">🏹 Antes de jugar</h2><ol style="text-align:left;margin:8px 0 10px;padding-left:22px;line-height:1.5"><li>Agarrá el celular <b>firme y derecho</b>. No lo sueltes.</li><li><b>Calibrá:</b> apuntá al <b>centro de la tele</b> y tocá el botón. Así la mira queda donde vos apuntás.</li><li><b>Tirá:</b> acercá el celular al cuerpo para cargar y empujalo hacia la tele para disparar (o mantené apretado el botón y soltá).</li></ol><p data-tt-msg style="min-height:1.4em;color:#d7c8e5;margin:6px 0;font-weight:700"></p><button type="button" class="tl-boton tl-oro" data-tt-cal>🎯 Calibrar <small style="font-weight:600;opacity:.85">(tu celu es el arco 🏹)</small></button><button type="button" class="tl-boton tl-oro" data-tt-jugar style="display:none">▶ Jugar</button><button type="button" class="tl-boton tl-chico" data-tt-dedo>Jugar con el dedo <small>(sin mover el celu)</small></button><button type="button" class="tl-boton tl-chico" data-tt-joy>🎮 Juego con el control <small>(joystick)</small></button></div>';
         raiz.appendChild(ov);
         const msg=t=>{ov.querySelector("[data-tt-msg]").textContent=t;},bc=ov.querySelector("[data-tt-cal]"),bj=ov.querySelector("[data-tt-jugar]");let paso=0;
         const listo=t=>{msg(t);bc.style.display="none";bj.style.display="";};
@@ -1053,8 +1071,10 @@
             cal=lastOri;x=y=.5;vx=null;tx(true);meter();paso=1;bc.textContent="🎯 Le estoy apuntando: ¡listo!";msg("Mirá la tele: apuntale a la diana del medio y disparale (celu atrás y empujá) o tocá el botón.");return;}
           if(!lastOri){msg("Todavía no llegan datos del celular. Esperá un segundo y probá de nuevo.");return;}
           calibrarYa();};
-        bj.onclick=()=>{ov.remove();enviar("tiro_ready",{token});};
-        ov.querySelector("[data-tt-dedo]").onclick=()=>{mode="touch";ov.remove();enviar("tiro_ready",{token});};
+        bj.onclick=()=>{ov.remove();enviar("tiro_ready",{token,como:"cel"});};
+        ov.querySelector("[data-tt-dedo]").onclick=()=>{mode="touch";ov.remove();enviar("tiro_ready",{token,como:"cel"});};
+        /* 14/12/2026 (Gonzalo): elegir con un toque si se juega con el control o con el celu. */
+        ov.querySelector("[data-tt-joy]").onclick=()=>{ov.remove();enviar("tiro_ready",{token,como:"joy"});};
       }
       tx(true);
     }
@@ -1697,7 +1717,7 @@
     return{pintar,accion,cel,fin};
   }
   function crearTrucoCel(raiz,enviar,yo){
-    let view="",trN=5,trModo="1v1",trVoz=true;
+    let view="",trN=5,trModo="1v1",trVoz=true,trPaso=1;
     function parar(){view="";}
     function pintar(c,cab,mando,tomar){
       const yoJ=(c.jug||[]).find(j=>j.pid===yo),menuB=mando?'<button type="button" class="tl-boton tl-chico" data-tr-menu>⟵ Menú</button>':"";
@@ -1710,7 +1730,9 @@
         const elegir='<p style="font-weight:800;margin-bottom:4px">Elegí tu personaje</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">'+TR_PJ.map(p=>{
           const de=Object.entries(pjs).find(([k,x])=>k!==yo&&x.id===p.id),bloq=de&&TR_PJ.length>=2;
           return'<button type="button" data-tr-pj="'+p.id+'" '+(bloq?"disabled":"")+' style="padding:4px 2px;border-radius:12px;border:3px solid '+(mio===p.id?"#ffda42":"#ffffff22")+';background:'+(mio===p.id?"#3a2a08":"#0004")+';color:#fff;opacity:'+(bloq?.45:1)+'"><img src="'+trPjImg(p.id,2)+'" style="width:100%;height:70px;object-fit:contain;display:block"><span style="font-size:11px;font-weight:800;display:block;line-height:1.1">'+esc(p.n)+'</span>'+(bloq?'<span style="font-size:10px;display:block">'+esc(de[1].n)+'</span>':"")+'</button>';}).join("")+'</div>';
-        h=mando?'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p style="font-weight:800;margin-bottom:4px">¿Cómo juegan?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+['1v1','2v2'].map(x=>'<button type="button" class="tl-boton '+(trModo===x?"tl-oro":"")+'" data-tr-modo="'+x+'" style="margin:0;padding:10px;font-size:15px">'+(x==="1v1"?"👤 1 contra 1":"👥 En parejas (2 contra 2)")+'</button>').join("")+'</div><p style="font-size:13px;opacity:.8">'+(trModo==="2v2"?"Parejas: el 1.º y el 3.º de la sala contra el 2.º y el 4.º (con 2, juegan juntos contra la compu). Si faltan, completa la compu 🧉.":"Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.")+'</p><button type="button" class="tl-boton" data-tr-voz style="margin:0 0 8px">'+(trVoz?"🔊 Con voces (los jugadores hablan en la tele)":"🔇 Sin voces")+'</button><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button>'+menuB
+        /* 14/12/2026 (Gonzalo): en dos pasos para que entre en el celu de costado: 1) personaje, 2) cómo juegan y a cuánto. */
+        h=mando&&trPaso===1?'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<button type="button" class="tl-boton tl-oro" data-tr-sig>Siguiente ▶</button>'+menuB
+          :mando?'<h2>🃏 Truco Uruguayo</h2>'+resu+'<p style="font-weight:800;margin-bottom:4px">¿Cómo juegan?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+['1v1','2v2'].map(x=>'<button type="button" class="tl-boton '+(trModo===x?"tl-oro":"")+'" data-tr-modo="'+x+'" style="margin:0;padding:10px;font-size:15px">'+(x==="1v1"?"👤 1 contra 1":"👥 En parejas (2 contra 2)")+'</button>').join("")+'</div><p style="font-size:13px;opacity:.8">'+(trModo==="2v2"?"Parejas: el 1.º y el 3.º de la sala contra el 2.º y el 4.º (con 2, juegan juntos contra la compu). Si faltan, completa la compu 🧉.":"Juegan los 2 primeros de la sala. Si estás solo, contra Don Ramón 🧉.")+'</p><button type="button" class="tl-boton" data-tr-voz style="margin:0 0 8px">'+(trVoz?"🔊 Con voces (los jugadores hablan en la tele)":"🔇 Sin voces")+'</button><button type="button" class="tl-boton tl-oro" data-tr-start="15">15 malas y 15 buenas</button><button type="button" class="tl-boton" data-tr-start="20">20 malas y 20 buenas</button><button type="button" class="tl-boton tl-chico" data-tr-atras>◀ Cambiar personaje</button>'
           :'<h2>🃏 Truco Uruguayo</h2>'+resu+elegir+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-tr-tomar>Tomar el control</button>';
       }else if(!yoJ){h='<h2>🃏 Truco</h2>'+marca+'<p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;}
       else{
@@ -1745,8 +1767,10 @@
       const q=s=>raiz.querySelector(s),qa=s=>raiz.querySelectorAll(s);
       qa("[data-tr-pj]").forEach(b=>b.onclick=()=>enviar("tr_pj",{id:b.dataset.trPj}));
       qa("[data-tr-modo]").forEach(b=>b.onclick=()=>{trModo=b.dataset.trModo;view="";pintar(c,cab,mando,tomar);});
-      qa("[data-tr-start]").forEach(b=>b.onclick=()=>enviar("tr_start",{meta:+b.dataset.trStart,modo:trModo,voz:trVoz}));
+      qa("[data-tr-start]").forEach(b=>b.onclick=()=>(trPaso=1,enviar("tr_start",{meta:+b.dataset.trStart,modo:trModo,voz:trVoz})));
       qa("[data-tr-voz]").forEach(b=>b.onclick=()=>{trVoz=!trVoz;view="";pintar(c,cab,mando,tomar);});
+      if(q("[data-tr-sig]"))q("[data-tr-sig]").onclick=()=>{trPaso=2;view="";pintar(c,cab,mando,tomar);};
+      if(q("[data-tr-atras]"))q("[data-tr-atras]").onclick=()=>{trPaso=1;view="";pintar(c,cab,mando,tomar);};
       if(q("[data-tr-tomar]"))q("[data-tr-tomar]").onclick=tomar;
       if(q("[data-tr-menu]"))q("[data-tr-menu]").onclick=()=>enviar("menu");
       qa("[data-tr-carta]").forEach(b=>b.onclick=()=>{qa("[data-tr-carta]").forEach(x=>x.disabled=true);try{navigator.vibrate?.(30);}catch(e){}enviar("tr_carta",{token:c.token,i:+b.dataset.trCarta});});

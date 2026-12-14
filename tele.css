@@ -893,3 +893,9 @@ html.tele-espejo [data-pen-cel] .tl-boton{padding:6px 10px!important;font-size:1
 html.tele-espejo [data-pen-cel] div:has(>[data-pen-z]){aspect-ratio:auto!important;height:calc(100dvh - 145px)!important;max-width:calc((100dvh - 145px)*2.2);margin:0 auto;width:100%}
 html.tele-espejo [data-pen-z]{font-size:18px!important}
 }
+/* 14/12/2026 (Gonzalo): celu de costado que es tele y también juega: en Truco las cartas van arriba y más chicas para que se vean sin deslizar. */
+html.tele-espejo [data-tr-cel][data-fase="juego"]>*{order:2}
+html.tele-espejo [data-tr-cel][data-fase="juego"]>:first-child{order:0}
+html.tele-espejo [data-tr-cel][data-fase="juego"]>div:has(>[data-tr-carta]){order:1}
+html.tele-espejo [data-tr-carta] img{height:32vh;width:auto!important;max-width:100%;margin:0 auto}
+html.tele-espejo [data-tr-cel][data-fase="juego"] .tl-boton{padding:6px 8px!important;font-size:13px!important}
