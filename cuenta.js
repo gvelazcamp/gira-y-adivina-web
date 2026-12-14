@@ -2,7 +2,7 @@
    La tabla gya_cuentas tiene RLS por auth.uid(); nunca se une por nombre. */
 const Cuenta=(()=>{
   const TABLA="gya_cuentas",ID="gya_cuenta_usuario",REV="gya_cuenta_revision",FIRMA="gya_cuenta_firma";
-  const EXCLUIR=new Set(["gya_origen_app","gya_bienvenida_vista","gya_social_ocultos","gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending"]);
+  const EXCLUIR=new Set(["gya_origen_app","gya_bienvenida_vista","gya_social_ocultos","gya_egg_purchase_device","gya_egg_guest_key_v1","gya_egg_paypal_pending","gya_welcome_pending"]);
   let usuario=null,revision=0,firma="",ocupado=false,panelAbierto=false,pospuesto=false,habilitado=false,btnAjustes=null,inicioPendiente=null,temporizadorActivo=false;
   let pendienteConflicto=null,errorSync=null,reintentarEn=0,fallosSeguidos=0,ultimoIntento=0;
   let authCliente=null,authPendiente=null,authEpoca=0,authVerificadoEn=0,authReintentoEn=0,authEstado="checking",authCandidato=null,configRevisadaEn=0;
