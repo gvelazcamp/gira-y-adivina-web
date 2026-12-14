@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 14/12/2026 — Botón «💬 Jugar con un amigo»
+- En los juegos de un solo celular (Canta la Canción, Impostor, Mímica, ¿Quién soy?, Bomba, ¿Qué número soy?) el botón «Invitar por WhatsApp» ahora dice «💬 Jugar con un amigo». Hace lo mismo (manda el link ?ext= por WhatsApp; no hay sala). Gonzalo pensó en salas online para estos juegos y por ahora decidió solo el texto; ¿Qué número soy? queda con un solo celular.
+
 ### 14/12/2026 — Juegos del día fijos
 - Los 3 Juegos del día de arriba del inicio quedan fijos todos los días: El Rosco, Tutti Frutti y Ahorcado (`OBJ_EXT_FIJOS_SIEMPRE` en index.html). Si alguno no está disponible, vuelve el sorteo diario.
 

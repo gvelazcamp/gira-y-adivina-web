@@ -43,7 +43,7 @@ const Impostor=(()=>{
       <div class="qns-rangos imp-dos" id="impImp"><button type="button" data-n="1">${gyaT("1 impostor","1 impostor")}</button><button type="button" data-n="2">${gyaT("2 impostores","2 impostors")}</button></div>
       <div class="qs-sub">🗂️ ${gyaT("Tocá una categoría para repartir las palabras","Tap a category to deal the words")}</div>
       <div class="imp-tarjetas" id="impCats">${cats().map(c=>tarjeta(c.id,(gyaEn()?CORTO_EN:CORTO_ES)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
-      <button type="button" id="impWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button>
+      <button type="button" id="impWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button>
     </div>`;
     const pintar=()=>{
       q("impCant").textContent=cant;

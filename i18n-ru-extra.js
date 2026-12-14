@@ -12,6 +12,8 @@ Mejor: 1 vs 1|1 на 1
 Pee vs Poop|Пи-пи против какашек
 Pee vs Pop|Пи-пи против какашек
 💬 Invitar por WhatsApp|💬 Пригласить через WhatsApp
+💬 Jugar con un amigo|💬 Играть с другом
+Jugar con un amigo|Играть с другом
 12 temas · una nueva sorpresa en cada giro|12 тем · новый сюрприз в каждом раунде
 Descubrí las 6 respuestas del panel.|Открой все 6 ответов на табло.
 🔥 y al final, la ronda final con Giro|🔥 а в конце — финальный раунд с вращением

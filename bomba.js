@@ -65,7 +65,7 @@ const Bomba=(()=>{
       ${SR?`<button type="button" class="bb-voz" id="bbVoz"></button>`:""}
       ${preview?`<label class="bb-preview-select">${gyaT("Personajes · prueba","Characters · preview")} <select id="bbPreviewCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><small style="color:#ffdf83">Bomba · prueba Gonzalo v2</small>`:""}
       <button type="button" class="mg-principal" id="bbEmpezar">💣 ${gyaT("Empezar","Start")}</button>
-      <button type="button" id="bbWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button>
+      <button type="button" id="bbWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button>
     </div>`;
     if(preview){const c=q("bbPreviewCount");c.value=String(playerCount);c.onchange=()=>{playerCount=Math.min(4,Math.max(2,Number(c.value)||4));};const art=new Image();art.src="assets/bomba/personajes-prueba-v2.webp";}
     q("bbEmpezar").onclick=empezar;

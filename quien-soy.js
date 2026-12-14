@@ -36,7 +36,7 @@ const QuienSoy=(()=>{
       <div class="qns-rangos" id="qsTiempos">${TIEMPOS.map(t=>`<button type="button" data-t="${t}">${t} s</button>`).join("")}</div>
       <div class="qs-sub">${gyaT("Elegí la categoría para empezar","Pick a category to start")}</div>
       <div class="qs-cats qs-tarjetas">${cats.map(c=>tarjeta(c.id,(gyaEn()?{casa:"Home"}:CORTO)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
-      <button type="button" id="qsWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button>
+      <button type="button" id="qsWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button>
     </div>`;
     const pintarT=()=>raiz.querySelectorAll("#qsTiempos button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.t)===tiempo));pintarT();
     q("qsTiempos").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;tiempo=Number(b.dataset.t);guardar();pintarT();};

@@ -41,7 +41,7 @@ const CantaLaCancion=(()=>{
       <div class="qs-sub">🔁 ${gyaT("Vueltas","Rounds")}</div>
       <div class="qns-rangos" id="ctaV">${VUELTAS.map(t=>`<button type="button" data-v="${t}">${t} ${gyaT("vueltas","rounds")}</button>`).join("")}</div>
       <button type="button" class="mg-principal" id="ctaEmpezar">🎤 ${gyaT("Empezar","Start")}</button>
-      <button type="button" id="ctaWpp">💬 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button></div>`;
+      <button type="button" id="ctaWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button></div>`;
     PantallaFija.editorJugadores(q("ctaJug"),est,{min:2,max:12,alCambiar:guardar});
     const pintar=()=>{
       raiz.querySelectorAll("#ctaT button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.v)===tiempo));

@@ -65,7 +65,7 @@ const QueNumeroSoy=(()=>{
     micro.pintar(c,'<div class="nv-local-brand"><img src="assets/que-numero-soy/logo.webp" alt="¿Qué número soy?"><p>Adiviná el número · Preguntas por voz</p></div>',true);
     if(c.fase==='config'&&!controles.querySelector('[data-qns-tv]')){
       const b=document.createElement('button');b.type='button';b.className='tl-boton';b.dataset.qnsTv='';b.textContent='📺 Jugar en la tele';b.onclick=()=>window.Tele?.compartirPantalla();controles.querySelector('.nv-phone').append(b);
-      const invitar=document.createElement('button');invitar.type='button';invitar.className='tl-boton';invitar.textContent='💬 Invitar por WhatsApp';invitar.onclick=()=>PantallaFija.invitar('que-numero-soy','¿Qué número soy?');controles.querySelector('.nv-phone').append(invitar);
+      const invitar=document.createElement('button');invitar.type='button';invitar.className='tl-boton';invitar.textContent='💬 '+(window.gyaT?gyaT('Jugar con un amigo','Play with a friend'):'Jugar con un amigo');invitar.onclick=()=>PantallaFija.invitar('que-numero-soy','¿Qué número soy?');controles.querySelector('.nv-phone').append(invitar);
     }
   }
   function iniciar(){
