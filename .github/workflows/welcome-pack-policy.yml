@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,3 +31,8 @@ jobs:
             console.log(name+' OK '+n+' scripts');
           }
           JS
+      - name: Browser smoke test (no real charges)
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install chromium
+          node tests/welcome-pack-ui.cjs
