@@ -84,7 +84,7 @@ function eligible(reward=false){
     const alias=String(localStorage.getItem("gya_nombre")||"").trim().toLowerCase();
     const welcome=(Number(m?.welcomePackEntitlements?.[alias]?.until)||0)>Date.now();
     const pase=(Number(m?.paseExtHasta)||0)>Date.now()||welcome;/* 11/12/2026: el Pase VIP también saca la publicidad */
-    return noTV()&&((!m?.sinAnuncios&&!pase)||gonzalo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
+    return noTV()&&((!m?.sinAnuncios&&!pase)||(gonzalo&&!welcome)||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
   }catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};
@@ -121,7 +121,7 @@ function pruebaGonzalo(game){
   return true;
 }
 function complete(game,key){
-  try{const w=window.parent!==window?window.parent:window;w.GyaWelcomePack?.completed(game)}catch(_){}
+  try{const w=window.parent!==window?window.parent:window;w.GyaWelcomePack?.completed(game,key)}catch(_){}
   /* Aviso de partida terminada (objetivos «Jugá a …»), también desde el iframe del Puzzle. */
   try{window.gyaPartidaTerminada?.(game);if(window.parent!==window)window.parent.gyaPartidaTerminada?.(game);}catch(_){}
   if(pruebaGonzalo(game))return true;
