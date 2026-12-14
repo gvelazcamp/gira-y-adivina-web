@@ -23,7 +23,7 @@ const QuienSoy=(()=>{
     salir();cargar();
     raiz=document.createElement("section");raiz.className="qs";
     contenedor.appendChild(raiz);
-    PantallaFija.bienvenida(contenedor,{titulo:"¿Quién soy?",alt:"¿Quién soy?",dibujo:src("como"),items:[["1️⃣",gyaT("Elegí una categoría y ponete el celular en la <b>frente</b>, con la pantalla mirando a tus amigos (vos no la ves).","Pick a category and hold the phone on your <b>forehead</b>, screen facing your friends (you can't see it).")],["2️⃣",gyaT("Tus amigos ven la palabra y te la <b>describen sin decirla</b>.","Your friends see the word and <b>describe it without saying it</b>.")],["3️⃣",gyaT("Adiviná todas las que puedas antes de que se acabe el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")],["👆",gyaT("<b>Un toque</b> en cualquier lado si acertaste · <b>dos toques rápidos</b> para pasar.","<b>One tap</b> anywhere if you got it · <b>two quick taps</b> to skip.")],["🌐",gyaT("<b>Jugá con un amigo</b>: vos das vuelta el celular y tu amigo vota desde el suyo.","<b>Play with a friend</b>: you flip your phone and your friend votes from theirs.")]]});
+    PantallaFija.bienvenida(contenedor,{titulo:"¿Quién soy?",alt:"¿Quién soy?",dibujo:src("como"),items:[["1️⃣",gyaT("Elegí una categoría y ponete el celular en la <b>frente</b>, con la pantalla mirando a tus amigos (vos no la ves).","Pick a category and hold the phone on your <b>forehead</b>, screen facing your friends (you can't see it).")],["2️⃣",gyaT("Tus amigos ven la palabra y te la <b>describen sin decirla</b>.","Your friends see the word and <b>describe it without saying it</b>.")],["3️⃣",gyaT("Adiviná todas las que puedas antes de que se acabe el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")],["🎙️",gyaT("<b>Decí la palabra en voz alta</b> y el juego la reconoce solo (o <b>un toque</b> si acertaste · <b>dos toques</b> o «paso» para pasar).","<b>Say the word out loud</b> and the game recognizes it (or <b>one tap</b> if you got it · <b>two taps</b> or «skip» to pass).")],["🌐",gyaT("<b>Jugá con un amigo</b>: vos das vuelta el celular y tu amigo vota desde el suyo.","<b>Play with a friend</b>: you flip your phone and your friend votes from theirs.")]]});
     ARTE.forEach(n=>{const i=new Image();i.src=src(n);});
     inicio();
   }
@@ -61,7 +61,7 @@ const QuienSoy=(()=>{
     palabras=elegirPalabras(id);idx=0;resultados=[];
     raiz.innerHTML=`<div class="qns-pantalla qs-juego" id="qsJuego">
       <div class="qs-tope"><span id="qsCat">${cat.emoji} ${esc(cat.nombre)}</span><span class="qs-crono">${ico("reloj")}<b id="qsReloj">${tiempo}</b></span><button type="button" class="pf-salir" id="qsSalir">✕ ${gyaT("Salir","Exit")}</button></div>
-      <div class="qs-zona qs-toda"><span>${ico("ok")} ${gyaT("1 toque = ¡Acerté!","1 tap = Got it!")}</span><span>${ico("paso")} ${gyaT("2 toques = Paso","2 taps = Skip")}</span></div>
+      <div class="qs-zona qs-toda"><span>${ico("ok")} ${gyaT("1 toque o decila = ¡Acerté!","1 tap or say it = Got it!")}</span><span>${ico("paso")} ${gyaT("2 toques o «paso» = Paso","2 taps or «skip» = Skip")}</span></div>
       ${ico("frente","qs-frente")}
       <img class="qs-marca" id="qsMarca" alt="" draggable="false">
       <div class="qs-palabra" id="qsPalabra"></div>
@@ -79,7 +79,7 @@ const QuienSoy=(()=>{
     /* Cuenta regresiva para llegar a ponérselo en la frente. */
     let n=3;jugando=false;const pal=q("qsPalabra");pal.classList.add("qns-cuenta");q("qsPie").textContent=gyaT("Ponete el celular en la frente","Hold the phone on your forehead");q("qsPie").hidden=false;
     const paso=()=>{if(!raiz)return;if(n>0){pal.textContent=n;if(typeof bip==="function")bip(520,.08);n--;cuenta=setTimeout(paso,1000);return;}
-      pal.classList.remove("qns-cuenta");q("qsPie").hidden=true;q("qsJuego").classList.add("en-juego");jugando=true;fin=Date.now()+tiempo*1000;mostrar();reloj();};
+      pal.classList.remove("qns-cuenta");q("qsPie").hidden=true;q("qsJuego").classList.add("en-juego");jugando=true;fin=Date.now()+tiempo*1000;yaOidoK=-1;escucharLocal();mostrar();reloj();};
     paso();
   }
   function mostrar(){
@@ -94,18 +94,43 @@ const QuienSoy=(()=>{
     if(r<=0){terminar();return;}
     timer=setTimeout(reloj,200);
   }
+  /* 14/12/2026 (Gonzalo): como ¿Qué número soy?, el celular escucha. El que adivina dice la
+     palabra en voz alta y el juego la reconoce y marca ✅ solo (con los mismos sonidos fuertes y
+     el cartel ✔); «paso» pasa. Los toques y los botones siguen andando igual. */
+  const archivo=(f,max)=>{try{if(typeof window.sonidoPermitido==="function"&&!sonidoPermitido())return;const a=new Audio(f);a.volume=1;a.play().catch(()=>{});if(max)setTimeout(()=>{try{a.pause();}catch(e){}},max);}catch(e){}};
+  const fuerte=(f,d,t="sine")=>{try{window.bip?.(f,d,t,.22);}catch(e){}};
+  function cartel(txt,color,fondo){try{const el=document.createElement("div");el.textContent=txt;el.style.cssText="position:fixed;inset:0;display:grid;place-items:center;font:900 40vmin/1 system-ui;color:"+color+";background:"+fondo+";z-index:2147483000;pointer-events:none;transition:opacity .35s";document.body.append(el);setTimeout(()=>{el.style.opacity="0";},650);setTimeout(()=>el.remove(),1050);}catch(e){}}
+  const SND={ok(){cartel("✔","#4dff88","#0a4a2299");fuerte(660,.12);setTimeout(()=>fuerte(880,.12),110);setTimeout(()=>fuerte(1320,.25),220);archivo("assets/audio/festejo-frase.mp3",1300);try{window.vibrar?.(60);}catch(e){}},
+    paso(){cartel("⏭","#FFD65C","#4a3a0a88");fuerte(300,.18,"triangle");try{window.vibrar?.(20);}catch(e){}}};
+  const normV=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9ñ ]+/g," ").replace(/\s+/g," ").trim();
+  /* ¿Lo que oyó contiene la palabra? Nombres largos: alcanza con la palabra más larga (ej. «Suárez»). */
+  function dijo(oido,palabra){const o=" "+normV(oido)+" ",w=normV(palabra);if(!w)return false;if(o.includes(" "+w+" "))return true;
+    const partes=w.split(" ").filter(x=>x.length>=4&&!["de","del","la","los","las","el"].includes(x));if(partes.length>1){const larga=partes.sort((a,b)=>b.length-a.length)[0];if(larga.length>=5&&o.includes(" "+larga+" "))return true;}return false;}
+  const dijoPaso=oido=>/(^| )(paso|pasar|pasapalabra|siguiente|no se)( |$)/.test(normV(oido));
+  const Oido=(()=>{let rec=null,quiere=false,alOir=null,reint=0;
+    const hay=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+    function arrancar(){if(!quiere||rec||document.hidden||!hay())return;
+      const C=window.SpeechRecognition||window.webkitSpeechRecognition,r=new C();rec=r;r.lang=gyaEn()?"en-US":"es-UY";r.continuous=true;r.interimResults=true;r.maxAlternatives=4;
+      r.onresult=e=>{if(rec!==r)return;for(let i=e.resultIndex||0;i<e.results.length;i++){const alts=Array.from(e.results[i]).map(a=>String(a.transcript||""));if(alOir)alOir(alts,e.results[i].isFinal);}};
+      r.onerror=e=>{if(rec!==r)return;if(["not-allowed","service-not-allowed","audio-capture","language-not-supported"].includes(e.error)){quiere=false;}};
+      r.onend=()=>{if(rec!==r)return;rec=null;if(quiere)reint=setTimeout(arrancar,300);};
+      try{r.start();}catch(e){rec=null;reint=setTimeout(arrancar,700);}}
+    return{hay,prender(f){alOir=f;quiere=true;arrancar();},apagar(){quiere=false;alOir=null;clearTimeout(reint);if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;try{r.abort();}catch(e){}}}};})();
+  let yaOidoK=-1;
+  /* Escucha para el modo de un celular: compara con la palabra que está en pantalla. */
+  function escucharLocal(){if(!Oido.hay())return;Oido.prender((alts,fin)=>{if(!jugando)return;const w=palabras[idx];if(yaOidoK===idx)return;
+    if(alts.some(a=>dijo(a,w))){yaOidoK=idx;responder(true);return;}if(fin&&alts.some(dijoPaso)){yaOidoK=idx;responder(false);}});}
   function responder(ok){
     if(!jugando||Date.now()<bloqueoToque)return;
     bloqueoToque=Date.now()+250;
     resultados.push({w:palabras[idx],ok});Vistas.marcar("quien_soy",palabras[idx]);idx++;
     const j=q("qsJuego");j.classList.remove("flash-ok","flash-paso");void j.offsetWidth;j.classList.add(ok?"flash-ok":"flash-paso");
     const m=q("qsMarca");m.src=src(ok?"ok":"paso");m.classList.remove("pop");void m.offsetWidth;m.classList.add("pop");
-    if(typeof bip==="function"){if(ok){bip(660,.15,"sine",.06);bip(990,.22,"triangle",.04);}}
-    if(typeof vibrar==="function")vibrar(ok?30:15);
+    if(ok)SND.ok();else SND.paso();
     mostrar();
   }
   function terminar(){
-    clearTimeout(timer);clearTimeout(cuenta);clearTimeout(toqueEspera);toqueEspera=0;
+    Oido.apagar();clearTimeout(timer);clearTimeout(cuenta);clearTimeout(toqueEspera);toqueEspera=0;
     const habiaJugado=jugando||resultados.length;jugando=false;PantallaFija.desactivar();
     if(!raiz)return;
     if(!habiaJugado){inicio();return;}
@@ -161,6 +186,7 @@ const QuienSoy=(()=>{
     conectarSala(()=>{const hola=()=>{if(on&&!(on.s&&on.s.jug.some(j=>j.pid===on.pid)))mandar({t:"hola",nombre:yo()});};hola();on.timers.push(setInterval(hola,2000));});
   }
   function cerrarSala(){
+    try{Oido.apagar();}catch(e){}
     if(!on)return;const c=on.cli;
     try{if(c&&c.connected)c.publish(tema(),JSON.stringify({t:"chau",pid:on.pid}));}catch(e){}
     on.timers.forEach(t=>{clearInterval(t);clearTimeout(t);});clearTimeout(on.tSig);clearTimeout(on.tFin);clearTimeout(on.tReloj);
@@ -278,13 +304,17 @@ const QuienSoy=(()=>{
     }
     if(s.fase==="jugando"){
       pantallaOn(`<div style="display:flex;justify-content:space-between;align-items:center;font-weight:900"><span>${esc(nombreCat(s.cat))}</span><span>${ico("reloj")} <b id="qsRelojOn">${Math.ceil(s.dur/1000)}</b></span></div>
-        <p class="imp-ayuda" style="margin:8px 0 0">${yoAdivino?gyaT("📱 Ponete el celular en la frente · tu amigo vota","📱 Phone on your forehead · your friend votes"):gyaT("Describile a "+esc(nombreDe(s.adivina))+" sin decirla:","Describe it to "+esc(nombreDe(s.adivina))+" without saying it:")}</p>
+        <p class="imp-ayuda" style="margin:8px 0 0">${yoAdivino?gyaT("📱 Celu en la frente · decí la palabra en voz alta","📱 Phone on your forehead · say the word out loud"):gyaT("Describile a "+esc(nombreDe(s.adivina))+" sin decirla:","Describe it to "+esc(nombreDe(s.adivina))+" without saying it:")}</p>
         <div id="qsPalOn" style="font-family:'Archivo Black',sans-serif;font-size:${yoAdivino?"3.2rem":"2.3rem"};line-height:1.1;margin:18px 0;color:#FFD65C;word-break:break-word">${esc(s.palabra)}</div>
         <div class="qs-total"><b id="qsAcOn">${s.res.filter(r=>r.ok).length}</b> ${gyaT("aciertos","correct")}</div>
         ${yoAdivino?"":`<div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="qsOkOn" ${BTN_ON("#1E9B7A")}>✅ ${gyaT("Acertó","Got it")}</button><button type="button" id="qsPasoOn" ${BTN_ON("#4A3168")}>⏭ ${gyaT("Pasar","Skip")}</button></div>`}`);
       if(!yoAdivino){const marcar=ok=>{if(Date.now()<(on.bloq||0))return;on.bloq=Date.now()+400;mandar({t:"marca",ronda:s.ronda,k:on.s.k,ok});};q("qsOkOn").onclick=()=>marcar(true);q("qsPasoOn").onclick=()=>marcar(false);}
+      if(yoAdivino&&Oido.hay()){on.oidoK=-1;Oido.prender((alts,finl)=>{const t=on&&on.s;if(!t||t.fase!=="jugando"||t.adivina!==on.pid||on.oidoK===t.k)return;
+        if(alts.some(a=>dijo(a,t.palabra))){on.oidoK=t.k;mandar({t:"marca",ronda:t.ronda,k:t.k,ok:true});return;}
+        if(finl&&alts.some(dijoPaso)){on.oidoK=t.k;mandar({t:"marca",ronda:t.ronda,k:t.k,ok:false});}});}
       relojOn();return;
     }
+    Oido.apagar();
     if(s.fase==="resumen"){
       const ac=s.res.filter(r=>r.ok).length;
       if(typeof bip==="function"){bip(523,.15);setTimeout(()=>bip(784,.25),160);}
@@ -310,7 +340,7 @@ const QuienSoy=(()=>{
       const p=raiz.querySelector("#qsPalOn");if(p)p.textContent=s.palabra;
       const a=raiz.querySelector("#qsAcOn");if(a)a.textContent=s.res.filter(r=>r.ok).length;
       if(s.res.length>on.nRes){const ok=s.res[s.res.length-1].ok;on.nRes=s.res.length;
-        if(typeof bip==="function"&&ok){bip(660,.15,"sine",.06);bip(990,.22,"triangle",.04);}if(typeof vibrar==="function")vibrar(ok?30:15);
+        if(ok)SND.ok();else SND.paso();
         const z=raiz.querySelector(".qs-on");if(z){z.classList.remove("flash-ok","flash-paso");void z.offsetWidth;z.classList.add(ok?"flash-ok":"flash-paso");}}
     }
   }
@@ -326,7 +356,7 @@ const QuienSoy=(()=>{
     q("qsVolverOn").onclick=inicio;
   }
   function abrirInvitacion(sala,de){if(!raiz)return;setTimeout(()=>{if(raiz)unirse(String(sala).toUpperCase(),de);},300);}
-  function salir(){cerrarSala();clearTimeout(timer);clearTimeout(cuenta);clearTimeout(toqueEspera);toqueEspera=0;if(raiz||jugando)PantallaFija.salir();jugando=false;if(raiz)raiz.remove();raiz=null;}
+  function salir(){Oido.apagar();cerrarSala();clearTimeout(timer);clearTimeout(cuenta);clearTimeout(toqueEspera);toqueEspera=0;if(raiz||jugando)PantallaFija.salir();jugando=false;if(raiz)raiz.remove();raiz=null;}
   return{abrir,salir,abrirInvitacion,mejorPuntaje:()=>{cargar();return mejor;}};
 })();
 window.QuienSoy=QuienSoy;

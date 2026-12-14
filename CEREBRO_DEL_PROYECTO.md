@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 14/12/2026 — ¿Quién soy? con voz
+- Como ¿Qué número soy?: mientras se juega, el celular escucha (SpeechRecognition, es-UY). Si el que adivina dice la palabra (o, en nombres largos, la palabra más larga, ej. «Suárez») marca ✅ solo; «paso/pasar/siguiente/no sé» pasa. Mismos sonidos fuertes y cartel ✔ que ¿Qué número soy? (festejo-frase.mp3). Anda con un celular y con un amigo (escucha el celu del que adivina y manda la marca). Toques y botones siguen igual.
+
 ### 14/12/2026 — ¿Quién soy? con un amigo: «vos das vuelta el celular y tu amigo vota»
 - Pedido de Gonzalo: en el modo online el que adivina también ve la palabra grande en su pantalla (se pone el celu en la frente) y el amigo la ve en el suyo y vota ✅ Acertó / ⏭ Pasar. Textos del inicio, popup, sala y turnos actualizados.
 
