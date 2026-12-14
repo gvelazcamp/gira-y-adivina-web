@@ -12,7 +12,7 @@ function eligible(state,{now=Date.now(),context='home',ready=false,ownerKnown=fa
  if(context==='store')return true;
  if(context!=='home'&&context!=='finished')return false;
  if(s.cohort==='new'&&s.games<3)return false;
- if(!s.shown)return s.cohort==='existing'||context==='finished';
+ if(!s.shown)return s.cohort==='existing'||s.games>=3;
  return now>=s.nextAt;
 }
 function shown(state,now=Date.now()){const s=normalize(state);if(s.purchased)return s;const count=s.shown+1;return {...s,shown:count,lastShown:now,nextAt:now+(count===1?2:7)*DAY};}
