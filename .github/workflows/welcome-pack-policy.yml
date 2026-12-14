@@ -1,0 +1,19 @@
+name: Pack bienvenida policy
+on:
+  push:
+    branches: [pack-bienvenida-20261214]
+    paths: ['welcome-pack-policy.js','tests/welcome-pack-policy.cjs','.github/workflows/welcome-pack-policy.yml']
+  pull_request:
+    paths: ['welcome-pack-policy.js','tests/welcome-pack-policy.cjs','.github/workflows/welcome-pack-policy.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/welcome-pack-policy.cjs
