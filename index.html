@@ -82,7 +82,7 @@
     priorizar:(ids,ya)=>{ids=(ids||[]).filter(id=>grupos[id]);for(const id of ids.slice().reverse()){const i=cola.indexOf(id);if(i>=0)cola.splice(i,1);if(!(grupos[id]||[]).every(n=>cargados.has(n)))cola.unshift(id);}if(ya)ids.forEach(id=>void prepararLista(grupos[id]||[],true));programar();}};
 })();
 </script>
-<script src="gya-ads-live.js?v=eq1236"></script>
+<script src="gya-ads-live.js?v=welcome1"></script>
 <meta charset="UTF-8">
 <meta name="gya-web-release" content="2026-12-15-tele-solo-gonzalo">
 <meta name="gya-web-change" content="Tele: Truco, Tiro, Sapo y Duelo solo Gonzalo">
@@ -3699,14 +3699,14 @@ const guardarMeta=()=>{try{localStorage.setItem(METAK,JSON.stringify(meta));}cat
 function recursosInfinitosGonzalo(){try{return esGonzalo();}catch(e){return false;}}
 function puedePagarMonedas(precio){return recursosInfinitosGonzalo()||meta.monedas>=precio;}
 function gastarMonedas(precio){if(!recursosInfinitosGonzalo())meta.monedas-=precio;guardarMeta();refrescarMonedas();}
-const vidasInfinitasActivas=()=>recursosInfinitosGonzalo()||meta.vidasInfinitasHasta>Date.now();
+const vidasInfinitasActivas=()=>recursosInfinitosGonzalo()||meta.vidasInfinitasHasta>Date.now()||window.gyaWelcomeEnergyActive?.()===true;
 const vidasPremioLiga=()=>Math.max(0,Number(window.GyaLigaRewards?.available())||0);
 const vidasDisponibles=()=>meta.vidas+vidasPremioLiga();
 const tieneVidas=()=>vidasInfinitasActivas()||vidasDisponibles()>0;
 function textoVidasInfinitas(){
   if(recursosInfinitosGonzalo())return"tester Gonzalo";
   if(!vidasInfinitasActivas())return"";
-  const rest=Math.max(0,meta.vidasInfinitasHasta-Date.now()),mm=Math.floor(rest/60000),ss=Math.floor(rest%60000/1000);
+  const rest=Math.max(0,Math.max(meta.vidasInfinitasHasta||0,window.gyaWelcomeUntil?.()||0)-Date.now()),mm=Math.floor(rest/60000),ss=Math.floor(rest%60000/1000);
   return mm+":"+String(ss).padStart(2,"0");
 }
 function regenerarVidas(){
@@ -5265,6 +5265,7 @@ window.GyaPaypal=(()=>{
     if(!disponible()||!await sesion()&&!identidad())return;
     try{
       const q=new URLSearchParams(location.search),vuelta=q.get("pago"),oid=q.get("token");
+      if(localStorage.getItem("gya_welcome_pending")&&vuelta)return;
       if(vuelta){["pago","token","PayerID"].forEach(k=>q.delete(k));history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);}
       if(vuelta==="cancelado"){mostrarToast("↩️","Pago cancelado, no se cobró nada");try{localStorage.removeItem("gya_paypal_pendiente");}catch(e){}}
       let pend=null;try{pend=JSON.parse(localStorage.getItem("gya_paypal_pendiente")||"null");}catch(e){}
@@ -9194,6 +9195,7 @@ async function nombrePerfilDisponible(nombre,soloRanking){
   }catch(e){return true;}
 }
 function guardarPerfil(nombre,avatar,pais,ciudad,origen){
+  const nuevoPackPerfil=!perfilExiste();
   if(!perfilExiste()){
     if(origen)try{localStorage.setItem("gya_pais_origen",origen);}catch(e){}
     if(!window.GyaRuMenuActive?.()&&!window.GyaCampaign?.active)window.gyaAplicarIdiomaInicial?.(origen||pais);
@@ -9208,6 +9210,7 @@ function guardarPerfil(nombre,avatar,pais,ciudad,origen){
     localStorage.setItem("gya_ciudad",ciudad);
     localStorage.setItem("larueda_nombre",nombre);
   }catch(e){}
+  if(nuevoPackPerfil)window.GyaWelcomePack?.newProfile();
   $("miNombre").value=nombre;
   actualizarChipPerfil();
   logroDesbloquear("avatar");
@@ -13371,8 +13374,21 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=sala1267"></script>
+<script src="extensiones.js?v=welcome1"></script>
 <script src="egg-play-identity.js?v=2"></script>
+<script src="welcome-pack-policy.js?v=1"></script>
+<script src="welcome-pack.js?v=1"></script>
+<script>
+(function(){
+  const alias=()=>String(localStorage.getItem("gya_nombre")||"").trim().toLowerCase();
+  window.gyaWelcomeUntil=()=>{const r=meta.welcomePackEntitlements?.[alias()];return Number(r?.until)||0;};
+  window.gyaWelcomeEnergyActive=()=>window.gyaWelcomeUntil()>Date.now();
+  function commit(next){try{localStorage.setItem(METAK,JSON.stringify(next));Object.assign(meta,next);programarRankingSync();return true}catch(e){return false}}
+  function updateReceipt(id,until,coins){const name=alias();if(!name||!Number.isFinite(until))return false;const ent={...meta.welcomePackEntitlements};const already=Array.isArray(meta.welcomePackGranted)&&meta.welcomePackGranted.includes(id);ent[name]={id,until};const next={...meta,welcomePackEntitlements:ent};if(coins&&!already){next.monedas=(meta.monedas||0)+coins;next.monedasGanadasTotal=(meta.monedasGanadasTotal||0)+coins;next.welcomePackGranted=[...(meta.welcomePackGranted||[]),id]}
+    if(!commit(next))return false;try{refrescarMonedas();mundoActualizarHud();tnActualizar()}catch(e){}return coins&&!already?"new":"already";}
+  window.GyaWelcomePack.init({profile:()=>perfilExiste()?alias():"",client:()=>obtenerSupa(),restore:(id,until)=>updateReceipt(id,until,0),grant:(id,n,until)=>updateReceipt(id,until,n),blocked:()=>document.documentElement.classList.contains("tele-modo")||document.documentElement.classList.contains("cargando")||!!window.GyaRuMenuActive?.()||(!document.getElementById("modalFin")?.classList.contains("ver")&&document.getElementById("setup")?.style.display==="none")});
+})();
+</script>
 <script src="cuenta.js?v=paypalguest1"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=txt1242"></script>
