@@ -23,7 +23,7 @@ const QuienSoy=(()=>{
     salir();cargar();
     raiz=document.createElement("section");raiz.className="qs";
     contenedor.appendChild(raiz);
-    PantallaFija.bienvenida(contenedor,{titulo:"¿Quién soy?",alt:"¿Quién soy?",dibujo:src("como"),items:[["1️⃣",gyaT("Elegí una categoría y ponete el celular en la <b>frente</b>, con la pantalla mirando a tus amigos (vos no la ves).","Pick a category and hold the phone on your <b>forehead</b>, screen facing your friends (you can't see it).")],["2️⃣",gyaT("Tus amigos ven la palabra y te la <b>describen sin decirla</b>.","Your friends see the word and <b>describe it without saying it</b>.")],["3️⃣",gyaT("Adiviná todas las que puedas antes de que se acabe el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")],["👆",gyaT("<b>Un toque</b> en cualquier lado si acertaste · <b>dos toques rápidos</b> para pasar.","<b>One tap</b> anywhere if you got it · <b>two quick taps</b> to skip.")],["🌐",gyaT("¿Tu amigo está lejos? <b>Jugá con un amigo</b>: cada uno con su celular.","Friend far away? <b>Play with a friend</b>: each on their own phone.")]]});
+    PantallaFija.bienvenida(contenedor,{titulo:"¿Quién soy?",alt:"¿Quién soy?",dibujo:src("como"),items:[["1️⃣",gyaT("Elegí una categoría y ponete el celular en la <b>frente</b>, con la pantalla mirando a tus amigos (vos no la ves).","Pick a category and hold the phone on your <b>forehead</b>, screen facing your friends (you can't see it).")],["2️⃣",gyaT("Tus amigos ven la palabra y te la <b>describen sin decirla</b>.","Your friends see the word and <b>describe it without saying it</b>.")],["3️⃣",gyaT("Adiviná todas las que puedas antes de que se acabe el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")],["👆",gyaT("<b>Un toque</b> en cualquier lado si acertaste · <b>dos toques rápidos</b> para pasar.","<b>One tap</b> anywhere if you got it · <b>two quick taps</b> to skip.")],["🌐",gyaT("<b>Jugá con un amigo</b>: vos das vuelta el celular y tu amigo vota desde el suyo.","<b>Play with a friend</b>: you flip your phone and your friend votes from theirs.")]]});
     ARTE.forEach(n=>{const i=new Image();i.src=src(n);});
     inicio();
   }
@@ -36,7 +36,7 @@ const QuienSoy=(()=>{
       <div class="qns-rangos" id="qsTiempos">${TIEMPOS.map(t=>`<button type="button" data-t="${t}">${t} s</button>`).join("")}</div>
       <div class="qs-sub">📱 ${gyaT("Con un celular","One phone")}</div>
       <div class="qs-cats qs-tarjetas">${cats.map(c=>tarjeta(c.id,(gyaEn()?{casa:"Home"}:CORTO)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
-      <div class="qs-sub">🌐 ${gyaT("O jugá con un amigo, cada uno con su celular","Or play with a friend, each on their own phone")}</div>
+      <div class="qs-sub">🌐 ${gyaT("O jugá con un amigo: vos das vuelta el celular y tu amigo vota","Or play with a friend: you flip your phone and your friend votes")}</div>
       <button type="button" class="mg-principal" id="qsWpp">🌐 ${gyaT("Jugá con un amigo","Play with a friend")}</button>
       <div style="display:flex;gap:8px;margin-top:8px"><input id="qsCod" maxlength="4" placeholder="${gyaT("CÓDIGO","CODE")}" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;text-align:center;letter-spacing:.15em;font-weight:900;border-radius:12px;border:1px solid #ffffff33;background:#1B0F2A;color:#fff;padding:10px"><button type="button" id="qsUnir" style="flex:1">🔑 ${gyaT("Entrar con código","Join with code")}</button></div>
       <p class="imp-ayuda" id="qsEstado" role="status"></p>
@@ -232,7 +232,7 @@ const QuienSoy=(()=>{
   function lobbyOn(){
     const s=on.s,host=on.host,cats=window.QUIEN_SOY_CATEGORIAS||[];PantallaFija.desactivar();
     raiz.innerHTML=`<div class="mg-panel qs-panel"><h3>🌐 ${gyaT("Sala de ¿Quién soy?","Who am I? room")}</h3>
-      ${host?`<p>${gyaT("Invitá a tus amigos: cada uno juega <b>desde su celular</b>. El que adivina no ve la palabra; los demás la ven en su celular, se la describen y tocan ✅ si acertó. Pueden estar juntos o hablando por llamada.","Invite your friends: everyone plays <b>on their own phone</b>. The guesser doesn't see the word; the others see it, describe it and tap ✅ when they get it. Play together or over a call.")}</p>`
+      ${host?`<p>${gyaT("Invitá a tus amigos: cada uno juega <b>desde su celular</b>. El que adivina da vuelta el celular y se lo pone en la frente; los demás ven la palabra en su celular, se la describen y votan ✅ si acertó. Pueden estar juntos o hablando por llamada.","Invite your friends: everyone plays <b>on their own phone</b>. The guesser flips their phone onto their forehead; the others see the word, describe it and vote ✅ when they get it. Play together or over a call.")}</p>`
         :`<p>${on.de?gyaT("Sala de <b>"+esc(on.de)+"</b>. ","<b>"+esc(on.de)+"</b>'s room. "):""}${gyaT("Esperando que el anfitrión empiece…","Waiting for the host to start…")}</p>`}
       <div class="dl-codigo">${on.sala}</div>
       ${host?`<button type="button" id="qsInvWpp">📲 ${gyaT("Invitar por WhatsApp","Invite on WhatsApp")}</button><button type="button" id="qsCopiar">📋 ${gyaT("Copiar invitación","Copy invite")}</button>
@@ -269,8 +269,8 @@ const QuienSoy=(()=>{
     if(s.fase==="previa"){
       pantallaOn(`<p class="imp-ayuda">${vueltaTxt()} · ${esc(nombreCat(s.cat))}</p>
         <h3 style="margin:6px 0">${yoAdivino?gyaT("🤔 ¡Te toca adivinar!","🤔 Your turn to guess!"):gyaT("🗣️ Le toca adivinar a","🗣️ Up to guess:")+" "+esc(nombreDe(s.adivina))}</h3>
-        <p>${yoAdivino?gyaT("Vos <b>no vas a ver la palabra</b>. Tus amigos la ven en su celular y te la describen sin decirla. Decí en voz alta lo que pensás. Tenés <b>"+s.tiempo+" s</b>.","You <b>won't see the word</b>. Your friends see it and describe it without saying it. Say your guesses out loud. You have <b>"+s.tiempo+" s</b>.")
-          :gyaT("Vas a ver la palabra en tu celular: <b>describísela sin decirla</b>. Cuando acierte tocá <b>✅ Acertó</b>; si no sale, <b>⏭ Pasar</b>.","You'll see the word on your phone: <b>describe it without saying it</b>. When they get it tap <b>✅ Got it</b>; if not, <b>⏭ Skip</b>.")}</p>
+        <p>${yoAdivino?gyaT("Cuando toques «Estoy listo», <b>date vuelta el celular</b> y ponételo en la frente: la palabra sale en tu pantalla (vos no la mirás). Tu amigo también la ve en su celular, te la describe y <b>vota</b> si acertaste. Tenés <b>"+s.tiempo+" s</b>.","When you tap «I'm ready», <b>flip your phone</b> onto your forehead: the word shows on your screen (don't look). Your friend sees it too, describes it and <b>votes</b> whether you got it. You have <b>"+s.tiempo+" s</b>.")
+          :gyaT("Vas a ver la palabra en tu celular: <b>describísela sin decirla</b> y <b>votá</b>: <b>✅ Acertó</b> o <b>⏭ Pasar</b>.","You'll see the word on your phone: <b>describe it without saying it</b> and <b>vote</b>: <b>✅ Got it</b> or <b>⏭ Skip</b>.")}</p>
         ${yoAdivino?`<button type="button" id="qsListoOn" ${BTN_ON("#E5197C")}>▶ ${gyaT("¡Estoy listo!","I'm ready!")}</button>`:`<p class="imp-ayuda">${gyaT("Esperando que "+esc(nombreDe(s.adivina))+" toque «Estoy listo»…","Waiting for "+esc(nombreDe(s.adivina))+" to get ready…")}</p>`}
         ${marcadorOn()}`);
       if(yoAdivino)q("qsListoOn").onclick=()=>{q("qsListoOn").disabled=true;mandar({t:"listo"});};
@@ -278,8 +278,8 @@ const QuienSoy=(()=>{
     }
     if(s.fase==="jugando"){
       pantallaOn(`<div style="display:flex;justify-content:space-between;align-items:center;font-weight:900"><span>${esc(nombreCat(s.cat))}</span><span>${ico("reloj")} <b id="qsRelojOn">${Math.ceil(s.dur/1000)}</b></span></div>
-        <p class="imp-ayuda" style="margin:8px 0 0">${yoAdivino?gyaT("Adiviná: escuchá a tus amigos","Guess: listen to your friends"):gyaT("Describile a "+esc(nombreDe(s.adivina))+" sin decirla:","Describe it to "+esc(nombreDe(s.adivina))+" without saying it:")}</p>
-        <div id="qsPalOn" style="font-family:'Archivo Black',sans-serif;font-size:${yoAdivino?"5rem":"2.3rem"};line-height:1.1;margin:18px 0;color:#FFD65C;word-break:break-word">${yoAdivino?"❓":esc(s.palabra)}</div>
+        <p class="imp-ayuda" style="margin:8px 0 0">${yoAdivino?gyaT("📱 Ponete el celular en la frente · tu amigo vota","📱 Phone on your forehead · your friend votes"):gyaT("Describile a "+esc(nombreDe(s.adivina))+" sin decirla:","Describe it to "+esc(nombreDe(s.adivina))+" without saying it:")}</p>
+        <div id="qsPalOn" style="font-family:'Archivo Black',sans-serif;font-size:${yoAdivino?"3.2rem":"2.3rem"};line-height:1.1;margin:18px 0;color:#FFD65C;word-break:break-word">${esc(s.palabra)}</div>
         <div class="qs-total"><b id="qsAcOn">${s.res.filter(r=>r.ok).length}</b> ${gyaT("aciertos","correct")}</div>
         ${yoAdivino?"":`<div style="display:flex;gap:10px;margin-top:14px"><button type="button" id="qsOkOn" ${BTN_ON("#1E9B7A")}>✅ ${gyaT("Acertó","Got it")}</button><button type="button" id="qsPasoOn" ${BTN_ON("#4A3168")}>⏭ ${gyaT("Pasar","Skip")}</button></div>`}`);
       if(!yoAdivino){const marcar=ok=>{if(Date.now()<(on.bloq||0))return;on.bloq=Date.now()+400;mandar({t:"marca",ronda:s.ronda,k:on.s.k,ok});};q("qsOkOn").onclick=()=>marcar(true);q("qsPasoOn").onclick=()=>marcar(false);}
@@ -307,7 +307,7 @@ const QuienSoy=(()=>{
     if(!raiz||!on||!on.s)return;const s=on.s;pintarJugsOn();
     const m=raiz.querySelector("#qsMarc");if(m)m.outerHTML=marcadorOn();
     if(s.fase==="jugando"){
-      const p=raiz.querySelector("#qsPalOn");if(p&&s.adivina!==on.pid)p.textContent=s.palabra;
+      const p=raiz.querySelector("#qsPalOn");if(p)p.textContent=s.palabra;
       const a=raiz.querySelector("#qsAcOn");if(a)a.textContent=s.res.filter(r=>r.ok).length;
       if(s.res.length>on.nRes){const ok=s.res[s.res.length-1].ok;on.nRes=s.res.length;
         if(typeof bip==="function"&&ok){bip(660,.15,"sine",.06);bip(990,.22,"triangle",.04);}if(typeof vibrar==="function")vibrar(ok?30:15);
