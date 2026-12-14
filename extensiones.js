@@ -223,7 +223,7 @@ const Fichas=(()=>{
   // Gonzalo conserva el indicador de tres rayitos, pero no gasta fichas ni espera recargas.
   const creador=()=>{try{return typeof recursosInfinitosGonzalo==="function"&&recursosInfinitosGonzalo();}catch(e){return false;}};
   /* Con el Pase de extensiones (suscripción de Google Play, en index.html) no se gastan fichas. */
-  const conPase=()=>{try{return typeof window.paseExtActivo==="function"&&window.paseExtActivo();}catch(e){return false;}};
+  const conPase=()=>{try{return window.gyaWelcomeEnergyActive?.()===true||typeof window.paseExtActivo==="function"&&window.paseExtActivo();}catch(e){return false;}};
   const cobra=id=>activo()&&JUEGOS.includes(id)&&!conPase();
   let datos={};try{datos=JSON.parse(localStorage.getItem(CLAVE))||{};}catch(e){datos={};}
   const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}};
