@@ -23,19 +23,18 @@ const QuienSoy=(()=>{
     salir();cargar();
     raiz=document.createElement("section");raiz.className="qs";
     contenedor.appendChild(raiz);
-    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"¿Quién soy?",items:[["📱",gyaT("Ponete el celular en la <b>frente</b> sin mirar la pantalla.","Hold the phone on your <b>forehead</b> without looking at the screen.")],["🗣️",gyaT("Tus amigos te <b>describen</b> la palabra sin decirla.","Your friends <b>describe</b> the word without saying it.")],["👆",gyaT("<b>Un toque</b> si acertaste · <b>dos toques rápidos</b> para pasar.","<b>One tap</b> if you got it · <b>two quick taps</b> to skip.")],["⏱️",gyaT("Adiviná todas las que puedas antes de que se termine el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")]]});
+    PantallaFija.bienvenida(contenedor,{titulo:"¿Quién soy?",alt:"¿Quién soy?",dibujo:src("como"),items:[["1️⃣",gyaT("Elegí una categoría y ponete el celular en la <b>frente</b>, con la pantalla mirando a tus amigos (vos no la ves).","Pick a category and hold the phone on your <b>forehead</b>, screen facing your friends (you can't see it).")],["2️⃣",gyaT("Tus amigos ven la palabra y te la <b>describen sin decirla</b>.","Your friends see the word and <b>describe it without saying it</b>.")],["3️⃣",gyaT("Adiviná todas las que puedas antes de que se acabe el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")],["👆",gyaT("<b>Un toque</b> en cualquier lado si acertaste · <b>dos toques rápidos</b> para pasar.","<b>One tap</b> anywhere if you got it · <b>two quick taps</b> to skip.")],["🌐",gyaT("¿Tu amigo está lejos? <b>Jugá con un amigo</b>: cada uno con su celular.","Friend far away? <b>Play with a friend</b>: each on their own phone.")]]});
     ARTE.forEach(n=>{const i=new Image();i.src=src(n);});
     inicio();
   }
   function inicio(){
     cerrarSala();PantallaFija.desactivar();
     const cats=window.QUIEN_SOY_CATEGORIAS||[];
-    raiz.innerHTML=`<div class="mg-panel qs-panel">${ico("como","qs-como")}
-      <ol class="qs-pasos" style="text-align:left;margin:4px 0 10px;padding-left:22px;line-height:1.4"><li>${gyaT("Elegí una categoría y ponete el celular en la <b>frente</b>, con la pantalla mirando a tus amigos (vos no la ves).","Pick a category and hold the phone on your <b>forehead</b>, screen facing your friends (you can't see it).")}</li><li>${gyaT("Tus amigos ven la palabra y te la <b>describen sin decirla</b>.","Your friends see the word and <b>describe it without saying it</b>.")}</li><li>${gyaT("Adiviná todas las que puedas antes de que se acabe el <b>tiempo</b>.","Guess as many as you can before <b>time</b> runs out.")}</li></ol>
-      <div class="qns-nota qs-gestos"><span>${ico("ok")}<span>${gyaT("<b>Un toque</b> en cualquier lado si acertaste","<b>One tap</b> anywhere if you got it")}</span></span><span>${ico("paso")}<span>${gyaT("<b>Dos toques rápidos</b> para pasar","<b>Two quick taps</b> to skip")}</span></span></div>
+    raiz.innerHTML=`<div class="mg-panel qs-panel">
+      <h3 class="qs-titulo-cat" style="margin:0 0 10px;text-align:center;font-size:1.2rem">${gyaT("Elegí tu categoría y comenzá","Pick your category and start")}</h3>
       <div class="qs-sub">${ico("reloj")} ${gyaT("Tiempo","Time")}</div>
       <div class="qns-rangos" id="qsTiempos">${TIEMPOS.map(t=>`<button type="button" data-t="${t}">${t} s</button>`).join("")}</div>
-      <div class="qs-sub">📱 ${gyaT("Con un celular: elegí la categoría para empezar","One phone: pick a category to start")}</div>
+      <div class="qs-sub">📱 ${gyaT("Con un celular","One phone")}</div>
       <div class="qs-cats qs-tarjetas">${cats.map(c=>tarjeta(c.id,(gyaEn()?{casa:"Home"}:CORTO)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
       <div class="qs-sub">🌐 ${gyaT("O jugá con un amigo, cada uno con su celular","Or play with a friend, each on their own phone")}</div>
       <button type="button" class="mg-principal" id="qsWpp">🌐 ${gyaT("Jugá con un amigo","Play with a friend")}</button>

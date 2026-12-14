@@ -612,6 +612,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 14/12/2026 — ¿Quién soy?: explicación en el popup
+- El dibujo, los 3 pasos y los toques pasan al popup de entrada (PantallaFija.bienvenida con `dibujo`), que además avisa de «Jugá con un amigo». La pantalla del juego arranca con el título «Elegí tu categoría y comenzá», tiempo, categorías («📱 Con un celular») y abajo «🌐 Jugá con un amigo».
+
 ### 14/12/2026 — ¿Quién soy?: dos opciones (un celular / jugá con un amigo)
 - Explicación del inicio en 3 pasos. Las tarjetas de categoría quedan bajo «📱 Con un celular» (igual que siempre) y abajo «🌐 Jugá con un amigo» (sala de 4 letras, cada uno con su celular) + «🔑 Entrar con código». Link `?quien=<SALA>&de=<nombre>`; tema `gyaquien/<SALA>`; el anfitrión decide.
 - Online: el anfitrión elige categoría en la sala (40 s por turno según el tiempo elegido, 2 vueltas). El que adivina ve «❓» y el reloj; los demás ven la palabra y tocan «✅ Acertó» / «⏭ Pasar». Resumen por turno, puntos = aciertos, ganador y revancha. Probado con 2 páginas simuladas.
