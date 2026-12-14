@@ -1,19 +1,33 @@
-name: Pack bienvenida policy
+name: Pack bienvenida policy and billing
 on:
   push:
     branches: [pack-bienvenida-20261214]
-    paths: ['welcome-pack-policy.js','tests/welcome-pack-policy.cjs','.github/workflows/welcome-pack-policy.yml']
   pull_request:
-    paths: ['welcome-pack-policy.js','tests/welcome-pack-policy.cjs','.github/workflows/welcome-pack-policy.yml']
+    paths: ['welcome-pack*.js','tests/welcome-pack*.cjs','supabase/welcome-pack.sql','supabase/functions/gya-egg-google-play/**','supabase/functions/gya-paypal/**']
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/welcome-pack-policy.cjs
+      - run: node --test tests/welcome-pack-policy.cjs tests/egg-google-play.cjs tests/paypal-guest.cjs tests/egg-purchase-celebration.cjs tests/egg-rare-pickup.cjs
+      - name: Validate JS and HTML
+        run: |
+          for f in welcome-pack.js welcome-pack-policy.js gya-ads-live.js egg-premium.js extensiones.js cuenta.js sw.js; do node --check "$f"; done
+          node --experimental-vm-modules - <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          for(const name of ['agarrame-un-huevo.html','index.html']){
+            let n=0;
+            for(const m of fs.readFileSync(name,'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+              if(/\bsrc\s*=/.test(m[1])||/type\s*=\s*["'](?:application\/ld\+json|application\/json|importmap)["']/i.test(m[1]))continue;
+              if(/type\s*=\s*["']module["']/i.test(m[1]))new vm.SourceTextModule(m[2]);else new vm.Script(m[2]);
+              n++;
+            }
+            console.log(name+' OK '+n+' scripts');
+          }
+          JS
