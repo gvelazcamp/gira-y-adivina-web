@@ -612,6 +612,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **04/12/2026 — /tv ahora abre la tele nueva.** girayadivina.com/tv (el de las publicidades) redirige: en celular → `tele/` (entrar con código), en tele/PC → `tele/pantalla.html`. La Sala TV vieja de la Rueda pasó a `sala-rueda.html` (links viejos `tv.html?codigo=…` siguen yendo ahí; sala-tv.js, index.html y la Ruleta de tele.js actualizados).
 
+### 14/12/2026 — Canta la Canción online (sala)
+- Gonzalo eligió: Canta la Canción con sala online; Bomba, ¿Quién soy?, ¿Qué número soy?, Impostor y Mímica se quedan con un solo celular (botón «💬 Jugar con un amigo» = link por WhatsApp).
+- En Canta la Canción el botón ahora es «🌐 Jugar online con amigos» (crea sala de 4 letras) + campo «🔑 Entrar con código». Link `?canta=<SALA>&de=<nombre>` (extensiones.js). Transporte MultiBroker, tema `gyacanta/<SALA>`; el anfitrión manda el estado (`est`) y decide (turnos, palabras, votos, puntos).
+- El que canta graba en su celular (MediaRecorder, opus 24 kbps) y al terminar manda el audio en pedazos (`aud`, 15.000 caracteres base64, se reenvía una vez a los 2,5 s); el jurado lo escucha en su celular y vota 👍/👎. Si no llega el audio, deciden igual. El anfitrión tiene «Seguir sin esperar». Mayoría (empate vale) = 1 punto. Si alguien se va, se saltea; con menos de 2 termina.
+- Probado con 2 páginas simuladas (canal local en lugar de los servidores): sala, turno, grabación, audio que llega, voto, punto y siguiente turno OK. Falta probar con 2 celulares reales.
+
 ### 14/12/2026 — Botón «💬 Jugar con un amigo»
 - En los juegos de un solo celular (Canta la Canción, Impostor, Mímica, ¿Quién soy?, Bomba, ¿Qué número soy?) el botón «Invitar por WhatsApp» ahora dice «💬 Jugar con un amigo». Hace lo mismo (manda el link ?ext= por WhatsApp; no hay sala). Gonzalo pensó en salas online para estos juegos y por ahora decidió solo el texto; ¿Qué número soy? queda con un solo celular.
 
