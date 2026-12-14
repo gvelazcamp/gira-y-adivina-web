@@ -243,16 +243,15 @@ const Cuenta=(()=>{
     const alias=(localStorage.getItem("gya_nombre")||"").trim().toLowerCase();
     if(!alias)return;
     const key="gya_agarrame_huevo_v1_"+alias,raw=localStorage.getItem(key);
-    if(!raw)return;
-    const farm=JSON.parse(raw),device=()=>localStorage.getItem("gya_egg_purchase_device")||"";
+    const farm=raw?JSON.parse(raw):null,device=()=>localStorage.getItem("gya_egg_purchase_device")||"";
     const identity=window.createEggPlayIdentity(localStorage,a=>crypto.getRandomValues(a),device);
-    if(!identity.read()||farm.eggPremiumAccount&&farm.eggPremiumAccount!==identity.id()&&farm.eggPremiumAccount!==uid)return;
+    if(!identity.read()||farm?.eggPremiumAccount&&farm.eggPremiumAccount!==identity.id()&&farm.eggPremiumAccount!==uid)return;
     if(document.body.classList.contains("ext-abierta"))return;
     const session=(await cliente().auth.getSession()).data?.session;
     if(!session||session.user.id!==uid||usuario?.id!==uid)return;
-    await identity.link(session,farm.eggPremiumAccount,next=>{
+    await identity.link(session,farm?.eggPremiumAccount,next=>{
       if(usuario?.id!==next||localStorage.getItem(key)!==raw)return false;
-      farm.eggPremiumAccount=next;localStorage.setItem(key,JSON.stringify(farm));return true;
+      if(farm){farm.eggPremiumAccount=next;localStorage.setItem(key,JSON.stringify(farm));}return true;
     });
   }
   async function revisar(){
