@@ -128,6 +128,7 @@ function pruebaGonzalo(game){
 }
 function complete(game,key,opt){
   const tele=!!(opt&&opt.celTele);
+  if(!tele&&game!=="impostor")try{const host=window.parent!==window&&window.parent.GyaReferral?window.parent:window;host.GyaReferral?.completed(game);}catch(_){}
   /* Atribución de la partida real, independiente de la publicidad y su disponibilidad. */
   if(!tele)try{const host=window.parent!==window&&window.parent.GyaPinterest?window.parent:window;host.GyaPinterest?.played(game);}catch(_){} 
   /* Aviso de partida terminada (objetivos «Jugá a …»), también desde el iframe del Puzzle. */
