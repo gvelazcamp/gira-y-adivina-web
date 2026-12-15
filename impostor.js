@@ -134,7 +134,7 @@ const Impostor=(()=>{
       @media(max-height:620px) and (orientation:portrait){.imp .it-cat-screen .it-wrap>.it-sub{display:none}.imp .it-cat-screen>.it-wrap{grid-template-rows:auto auto auto minmax(0,1fr) auto}.imp .it-cat-screen .it-cat b{font-size:17px}.imp .it-cat-screen .it-cat small{font-size:9px}}
       @media(orientation:landscape){.imp .it-cat-screen>.it-wrap{width:min(100%,850px);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px}.imp .it-cat-screen .it-wrap>.it-sub{display:none}.imp .it-cat-screen .it-title{grid-column:1;grid-row:2;text-align:left;font-size:20px;align-self:center}.imp .it-cat-screen .it-tools{grid-column:2;grid-row:2}.imp .it-cat-screen .it-cats{grid-row:3;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}.imp .it-cat-screen .it-start{grid-row:4;display:grid;grid-template-columns:1fr 1fr;align-items:center}.imp .it-cat-screen .it-cat b{font-size:18px}.imp .it-cat-screen .it-cat strong{font-size:11px}.imp .it-cat-screen .it-cat small{font-size:10px}.imp .it-cat-screen #itJugar{min-height:38px}}
       .imp .it-record{text-align:center;color:#ffe39b;font-size:.9rem;font-weight:800}
-      .imp .it-centro{min-height:calc(100dvh - 110px);display:grid;place-items:center}.imp .it-centro .it-portada{margin:0 auto}
+      .imp .it-centro{min-height:calc(100dvh - 110px);display:grid;place-items:center;grid-template-columns:minmax(0,1fr)}.imp .it-centro .it-portada{margin:0 auto}
       .imp .it-portada{background:radial-gradient(120% 70% at 50% 0%,#5b2a86 0%,#2a1442 55%,#1b0d2c 100%);border:2px solid #f5b30166;border-radius:26px;box-shadow:0 18px 40px #0008,inset 0 1px 0 #ffffff22;margin-top:clamp(6px,2vh,18px);padding:clamp(14px,4vw,24px)}
       .imp .it-logo{display:block;width:min(70%,260px);height:auto;margin:-4px auto 0;filter:drop-shadow(0 8px 16px #000a)}
       .imp .it-portada .it-sub{font-size:clamp(15px,4.2vw,18px);font-weight:800;color:#ffe39b}
@@ -146,6 +146,17 @@ const Impostor=(()=>{
       .imp .it-mode2 em{display:inline-block;margin-top:8px;font-style:normal;font-size:.78rem;font-weight:800;background:#00000040;border-radius:99px;padding:3px 10px;color:#fff}
       .imp .it-mode2.it-new{border-color:#37d6c0;background:linear-gradient(145deg,#1f5a6e,#2d1d52)}
       .imp .it-record b{color:#f5b301;font-size:1.1em}
+      .imp .it-logo-chico{width:min(52%,190px)}
+      .imp .it-portada{grid-template-columns:minmax(0,1fr);max-width:100%}.imp .it-portada>*{min-width:0;max-width:100%}.imp .it-mode2>span{min-width:0}.imp .it-mode2 small{overflow-wrap:anywhere}.imp .it-unir button{flex:none}.imp .it-unir{grid-template-columns:minmax(0,1fr)}.imp .it-unir input{width:0}
+      .imp .it-trivia-tit{text-align:center;margin-top:-6px;font-weight:950;font-size:clamp(20px,6vw,28px);letter-spacing:.08em;color:#37d6c0;text-shadow:0 3px 0 #0006}
+      .imp .it-unir{display:grid;gap:8px;background:#00000030;border:1px dashed #f5b30188;border-radius:18px;padding:12px 14px}
+      .imp .it-unir strong{color:#ffe39b;font-size:1rem}
+      .imp .it-unir-fila{display:flex;gap:8px}
+      .imp .it-unir input{flex:1;min-width:0;font:inherit;font-size:18px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;text-align:center;color:#fff;background:#1b0d2c;border:2px solid #ffffff30;border-radius:14px;padding:10px}
+      .imp .it-unir input:focus{outline:none;border-color:#f5b301}
+      .imp .it-unir button{border:0;border-radius:14px;padding:0 16px;font:inherit;font-weight:950;color:#21112f;background:linear-gradient(100deg,#f5b301,#ffe39b);box-shadow:0 4px 0 #a96c09;cursor:pointer;min-height:44px}
+      .imp .it-unir small:empty{display:none}.imp .it-unir small{color:#ff8fa8;font-weight:800}
+      .imp .it-volver2{border:0;background:none;color:#cbbfd8;font:inherit;font-weight:800;padding:8px;cursor:pointer;min-height:44px}
       .imp .it-chip{background:#ffffff12;border-radius:12px;padding:7px 10px;white-space:nowrap;font-weight:850}
       .imp .it-bar{height:9px;background:#ffffff18;border-radius:20px;overflow:hidden}.imp .it-bar i{display:block;height:100%;background:linear-gradient(90deg,#37d6c0,#f5b301);border-radius:20px;transition:width .15s linear}
       .imp .it-question{text-align:center;display:grid;gap:7px;padding:clamp(10px,3vh,22px) 10px;background:#ffffff0a;border:1px solid #ffffff20;border-radius:20px}
@@ -182,11 +193,21 @@ const Impostor=(()=>{
     if(!esPrueba())return menuModos();
     if(!window.ImpostorConcurso){raiz.innerHTML='<div class="it-wrap"><p>No se cargó el concurso. Volvé a entrar al juego.</p><button id="itVolver" type="button">Volver</button></div>';q("itVolver").onclick=menuModos;return;}
     ImpostorConcurso.css();
+<<<<<<< Updated upstream
     raiz.innerHTML=`<section class="ic"><h2>IMPOSTOR TRIVIA</h2><div class="ic-grow">
       <button type="button" class="it-mode" id="itSolo"><span class="it-icon">🙋</span><span><strong>Jugar solo</strong><small>Récord personal · 3 energías</small></span></button>
       <button type="button" class="it-mode it-new" id="itCrearSala"><span class="it-icon">👥</span><span><strong>Crear sala</strong><small>De 2 a 12 jugadores · cada uno con su celular</small></span></button>
       <div class="it-mode" style="display:flex;flex-direction:column;align-items:stretch"><strong>🔑 Unirme a una sala</strong><div class="ic-line"><input id="itCodigo" placeholder="CÓDIGO" maxlength="6" autocomplete="off" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button type="button" id="itUnir">Entrar</button></div><small id="itError" role="status"></small></div>
       </div><button type="button" id="itVolver">← Modalidades</button></section>`;
+=======
+    /* 15/12/2026 (Gonzalo): mismo estilo que la portada (tarjeta centrada, logo y botones con dibujo). */
+    raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada">
+      <img class="it-logo it-logo-chico" src="assets/impostor/logo.webp" alt="Impostor"><div class="it-trivia-tit">🔎 TRIVIA</div><p class="it-sub">¿Solo o con amigos?</p>
+      <button type="button" class="it-mode it-mode2" id="itSolo"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Jugar solo</strong><small>Encontrá al intruso y superá tu récord.</small><em>🙋 3 vidas</em></span></button>
+      <button type="button" class="it-mode it-mode2 it-new" id="itCrearSala"><img src="assets/impostor/votar.webp" alt=""><span><strong>Crear sala</strong><small>Cada uno con su celular, gana el que más sabe.</small><em>👥 De 2 a 12</em></span></button>
+      <div class="it-unir"><strong>🔑 ¿Te pasaron un código?</strong><div class="it-unir-fila"><input id="itCodigo" placeholder="CÓDIGO" maxlength="6" autocomplete="off" autocapitalize="characters"><button type="button" id="itUnir">Entrar ▶</button></div><small id="itError" role="status"></small></div>
+      <button type="button" class="it-volver2" id="itVolver">← Modalidades</button></div></div>`;
+>>>>>>> Stashed changes
     q("itSolo").onclick=elegirCategoriasTrivia;
     q("itCrearSala").onclick=()=>abrirConcurso(true);
     q("itUnir").onclick=()=>{const c=q("itCodigo").value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){q("itError").textContent="Ingresá el código de 6 caracteres.";return;}abrirConcurso(false,c);};
