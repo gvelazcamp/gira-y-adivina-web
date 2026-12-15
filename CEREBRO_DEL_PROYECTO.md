@@ -623,6 +623,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — PC: alineado del usuario y aire en el mapa
+- En la partida de PC el marcador queda a la par de «Le toca a…» (la línea .serie vacía no ocupa lugar). En el mapa de la ciudad, 18px entre el nombre del lugar y la barra del usuario (solo PC).
+
 ### 15/12/2026 — PC: partida de la ruleta sin scroll
 - REGLA DE GONZALO: en la PC la partida entra entera sin scroll. Dos columnas (izq. marcador + tablero; der. aviso, reloj, botones, teclado, reacciones, abandonar), alturas con dvh. Bloque CSS al final del <style> de index.html, media (min-width:960px) and (hover:hover) and (pointer:fine) and landscape, sin tocar tvhost. Probado 1280×600, 1366×607/647, 1536×730, 1920×960.
 

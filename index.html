@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=act1292"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1306">
-<meta name="gya-web-change" content="PC: la partida de la ruleta entra entera sin scroll">
+<meta name="gya-web-release" content="v1307">
+<meta name="gya-web-change" content="PC: usuario alineado con el aviso y aire bajo el nombre de la ciudad">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1702,6 +1702,10 @@ body:not(.tvhost) #horizontalAyuda{display:none}
  body:not(.tvhost) #juego .teclado button{aspect-ratio:auto;height:clamp(32px,8.6dvh,64px);font-size:1.05rem}
  body:not(.tvhost) #juego .reacciones button{width:36px;height:36px}
  body:not(.tvhost) #juego .juego-abandonar{margin-top:2px}
+ /* El usuario arriba a la par de «Le toca a…»: la línea de serie vacía no ocupa lugar. */
+ body:not(.tvhost) #juego>.serie:empty{display:none}
+ /* Mapa de la ciudad: aire entre el nombre del lugar y la barra del usuario. */
+ #pantDurazno>#dzCiudadTitulo{margin-bottom:18px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
