@@ -73,10 +73,8 @@ const Impostor=(()=>{
   }));
   const coloresTrivia=["#f5b301","#37d6c0","#e5197c","#a88cff"];
   const emojiTrivia={"Fútbol":"⚽","Anime":"⚡","Dibujos animados":"🎬","Cine":"🍿","Música":"🎵","Geografía":"🌍","Cultura general":"💡","Animales":"🐾","Ciencia":"🔬","Comidas":"🍕","Videojuegos":"🎮","Deportes":"🏅","Historia":"🏛️"};
-  const temasTrivia=Object.keys(emojiTrivia),seleccionClave="gya_impostor_trivia_categorias";
-  let seleccionTrivia=temasTrivia.slice();
-  try{const guardadas=JSON.parse(localStorage.getItem(seleccionClave)||"null");if(Array.isArray(guardadas)&&guardadas.some(c=>temasTrivia.includes(c)))seleccionTrivia=temasTrivia.filter(c=>guardadas.includes(c));}catch(_){}
-  function guardarSeleccionTrivia(){try{localStorage.setItem(seleccionClave,JSON.stringify(seleccionTrivia));}catch(_){}}
+  const temasTrivia=Object.keys(emojiTrivia);
+  let seleccionTrivia=[];
   function listaTrivia(){
     const vistas=new Set();
     return mezclarTrivia(preguntasTrivia.filter(p=>seleccionTrivia.includes(p[0]))).filter(p=>{const k=p[0]+"|"+p[1];if(vistas.has(k))return false;vistas.add(k);return true;});
@@ -150,6 +148,7 @@ const Impostor=(()=>{
   }
   function elegirCategoriasTrivia(){
     pararTrivia();trivia=null;PantallaFija.desactivar();
+    seleccionTrivia=[];
     if(!esPrueba())return menuModos();
     estiloTrivia();
     raiz.innerHTML=`<div class="it-cat-screen"><div class="it-wrap"><button type="button" class="it-back" id="itVolver">← Modalidades</button><div class="it-kicker">IMPOSTOR TRIVIA</div><h2 class="it-title">Elegí categorías</h2><p class="it-sub">Jugá con tus favoritas o mezclalas todas.</p><div class="it-tools"><strong id="itCuenta"></strong><button class="it-back" type="button" id="itTodas">Todas</button><button class="it-back" type="button" id="itNinguna">Ninguna</button></div><div class="it-cats">${temasTrivia.map((c,i)=>`<button type="button" class="it-cat" data-cat-trivia="${esc(c)}" aria-pressed="false" style="--it-cat-color:${coloresTrivia[i%coloresTrivia.length]}"><i>✓</i><b>${emojiTrivia[c]}</b><strong>${esc(c)}</strong><small>${preguntasTrivia.filter(p=>p[0]===c).length} desafíos</small></button>`).join("")}</div><div class="it-start"><p class="it-sub" id="itTotal" aria-live="polite"></p><button type="button" class="it-action" id="itJugar">¡A jugar! ➜</button></div></div></div>`;
@@ -159,7 +158,6 @@ const Impostor=(()=>{
       const n=preguntasTrivia.filter(p=>seleccionTrivia.includes(p[0])).length;
       q("itTotal").textContent=n?n+" desafíos disponibles":"Seleccioná al menos una categoría.";
       q("itJugar").disabled=!n;
-      if(n)guardarSeleccionTrivia();
     };
     raiz.querySelectorAll("[data-cat-trivia]").forEach(b=>b.onclick=()=>{const c=b.dataset.catTrivia;seleccionTrivia=seleccionTrivia.includes(c)?seleccionTrivia.filter(x=>x!==c):temasTrivia.filter(x=>x===c||seleccionTrivia.includes(x));pintar();});
     q("itTodas").onclick=()=>{seleccionTrivia=temasTrivia.slice();pintar();};
