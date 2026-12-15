@@ -315,7 +315,7 @@ const Extensiones=(()=>{
   function textoCarga(es,en,ru){return (window.GYA_RU||window.GYA_IDIOMA==="ru")&&ru?ru:window.GYA_IDIOMA==="en"?en:es;}
   function estadoCarga(ext,fallo){
     contenido.replaceChildren();const panel=document.createElement("div");panel.className="ext-hero";panel.setAttribute("role","status");
-    const titulo=document.createElement("h2");titulo.textContent=ext.nombre;
+    const titulo=document.createElement("h2");titulo.textContent=ext.id==="impostor"?(window.ImpostorIdioma?.t(ext.nombre)??ext.nombre):ext.nombre;
     const msg=document.createElement("p");msg.textContent=fallo?textoCarga("No pudimos cargar este juego. Podés reintentar sin salir de la app.","This game could not load. You can retry without leaving the app.","Не удалось загрузить игру. Попробуй ещё раз, не выходя из приложения."):"";
     if(!fallo&&ext.icono){const img=document.createElement("img");img.src=ext.icono;img.alt="";img.style.cssText="width:96px;height:96px;object-fit:contain;display:block;margin:10px auto";panel.append(img);}
     panel.append(titulo,msg);
@@ -366,7 +366,7 @@ const Extensiones=(()=>{
     focoAntesAvisoTV=document.activeElement;
     const capa=document.createElement("div");capa.className="ext-tv-aviso";
     capa.setAttribute("role","dialog");capa.setAttribute("aria-modal","true");capa.setAttribute("aria-labelledby","extTvAvisoTitulo");
-    capa.innerHTML='<div class="ext-tv-aviso-caja"><div class="ext-tv-aviso-icono" aria-hidden="true">📺</div><h3 id="extTvAvisoTitulo">Jugá en modo TV</h3><p>Los juegos se adaptan al formato horizontal para aprovechar mejor la pantalla.</p><p>En los juegos que permiten hablar, te recomendamos activar el micrófono. Si preferís escribir, podés usar el teclado adaptado del juego.</p><small>El modo horizontal se activa al abrir un juego.</small><div class="ext-tv-aviso-acciones"><button type="button" data-tv="no">Ahora no</button><button type="button" data-tv="si">Usar modo TV</button></div></div>';
+    capa.innerHTML=`<div class="ext-tv-aviso-caja"><div class="ext-tv-aviso-icono" aria-hidden="true">📺</div><h3 id="extTvAvisoTitulo">${textoCarga("Jugá en modo TV","Play in TV mode","Играйте в режиме ТВ")}</h3><p>${textoCarga("Los juegos se adaptan al formato horizontal para aprovechar mejor la pantalla.","Games switch to landscape to make better use of the screen.","Игры адаптируются к горизонтальному формату, чтобы использовать всю площадь экрана.")}</p><p>${textoCarga("En los juegos que permiten hablar, te recomendamos activar el micrófono. Si preferís escribir, podés usar el teclado adaptado del juego.","For games with voice input, we recommend enabling the microphone. You can also use the in-game keyboard.","В играх с голосовым вводом рекомендуем включить микрофон. Если удобнее печатать, используйте игровую клавиатуру.")}</p><small>${textoCarga("El modo horizontal se activa al abrir un juego.","Landscape mode starts when you open a game.","Горизонтальный режим включается при запуске игры.")}</small><div class="ext-tv-aviso-acciones"><button type="button" data-tv="no">${textoCarga("Ahora no","Not now","Не сейчас")}</button><button type="button" data-tv="si">${textoCarga("Usar modo TV","Use TV mode","Использовать режим ТВ")}</button></div></div>`;
     capa.onclick=e=>{const boton=e.target.closest("button[data-tv]");if(!boton&&e.target!==capa)return;const activar=boton?.dataset.tv==="si";cerrarAvisoTV();if(activar)void seleccionarModo("tv");};
     shell.appendChild(capa);avisoTV=capa;
     capa.querySelector('[data-tv="si"]').focus({preventScroll:true});
@@ -391,7 +391,7 @@ const Extensiones=(()=>{
   function asegurar(){
     if(shell)return;
     shell=document.createElement("section");shell.id="extShell";shell.className="ext-shell";shell.hidden=true;
-    shell.innerHTML='<div class="ext-wrap"><header class="ext-header"><button class="ext-atras" id="extAtras" type="button" aria-label="Volver">‹</button><strong id="extTitulo">Extensiones</strong><span class="ext-fichas" id="extFichas" hidden></span><button class="ext-tv-mini" id="extTV" type="button" aria-label="Modo TV, horizontal opcional" title="Modo TV" aria-pressed="false" hidden>TV</button><button class="ext-cerrar" id="extCerrar" type="button" aria-label="Cerrar">✕</button></header><div id="extContenido"></div></div>';
+    shell.innerHTML=`<div class="ext-wrap"><header class="ext-header"><button class="ext-atras" id="extAtras" type="button" aria-label="${textoCarga("Volver","Back","Назад")}">‹</button><strong id="extTitulo">${textoCarga("Extensiones","Games","Игры")}</strong><span class="ext-fichas" id="extFichas" hidden></span><button class="ext-tv-mini" id="extTV" type="button" aria-label="${textoCarga("Modo TV, horizontal opcional","TV mode, optional landscape","Режим ТВ, горизонтальный экран")}" title="${textoCarga("Modo TV","TV mode","Режим ТВ")}" aria-pressed="false" hidden>TV</button><button class="ext-cerrar" id="extCerrar" type="button" aria-label="${textoCarga("Cerrar","Close","Закрыть")}">✕</button></header><div id="extContenido"></div></div>`;
     document.body.appendChild(shell);
     contenido=shell.querySelector("#extContenido");
     /* Todas las ventanitas de inicio/fin de los juegos llevan un "Volver"
@@ -560,7 +560,7 @@ const Extensiones=(()=>{
        el usuario eligió TV, nunca al seleccionar el modo en el menú. */
     if(id!=="duelo-conocimiento"&&modoTVDisponible()&&modoTVElegido&&!window.GyaTV?.activo("ext"))
       void window.GyaTV?.alternar("ext").then(()=>pintarTV());
-    shell.querySelector("#extTitulo").textContent=ext.nombre;
+    shell.querySelector("#extTitulo").textContent=id==="impostor"?(window.ImpostorIdioma?.t(ext.nombre)??ext.nombre):ext.nombre;
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
       objJugadoArmar(ext.id);
       try{ext.abrir(contenido);shell.scrollTop=0;return true;}
