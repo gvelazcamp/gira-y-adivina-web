@@ -1643,3 +1643,14 @@ body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--saf
 
 /* 12/12/2026 (Gonzalo): las categorías giran pegadas a su gajo (antes se animaban aparte y quedaban corridas o amontonadas). */
 .ah-cat{transition:none!important}
+/* 15/12/2026 (Gonzalo): el popup de inicio (Mímica, ¿Qué número soy? y demás de PantallaFija) entra SIEMPRE sin scroll en el celular vertical:
+   la caja nunca supera la pantalla y el logo es lo que se achica. */
+@media (orientation:portrait){
+  .pf-bienv{overflow:hidden}
+  .pf-bienv-caja{display:flex;flex-direction:column;max-height:calc(100dvh - 28px - var(--safe-top,0px) - var(--safe-bottom,0px))}
+  .pf-bienv-caja>.pf-bienv-logo{flex:0 1 auto;min-height:44px;max-height:min(30vh,26dvh);margin-bottom:clamp(3px,1dvh,10px)}
+  .pf-bienv-caja>.pf-bienv-dibujo{flex:0 1 auto;min-height:40px}
+  .pf-bienv-caja>ul{flex:none;gap:clamp(3px,.9dvh,7px);margin-bottom:clamp(6px,1.6dvh,14px)}
+  .pf-bienv-caja li{padding:clamp(4px,1dvh,8px) 10px;font-size:clamp(.7rem,1.85dvh,.82rem);line-height:1.28}
+  .pf-bienv-caja>.pf-bienv-ok{flex:none;min-height:clamp(38px,6dvh,48px)}
+}
