@@ -6,13 +6,13 @@ const KEY="gya_referral_pilot_v1",BASE="https://qfeubudlnoogwzozywph.supabase.co
 const titles={"rosco-rioplatense":"El Rosco","palabra-secreta":"Palabra Secreta","tutti-frutti":"Tutti Frutti","impostor":"Impostor Trivia","general":"Girá y Adiviná"};
 const pilot=()=>window.GyaCuenta?.esAdministrador?.()===true;
 const optout=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==="1";
-let client,attr=null,reporting=false;
+let client,attr=null,reporting=false,retry=false;
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(attr));return true}catch{return false}}
 async function call(b,auth=false){const h={apikey:API,"Content-Type":"application/json"};if(auth){if(!window.supabase)return null;client??=window.supabase.createClient(BASE,API);const {data}=await client.auth.getSession();if(!data.session?.access_token)return null;h.Authorization="Bearer "+data.session.access_token;}const r=await fetch(BASE+"/functions/v1/gya-referral-pilot",{method:"POST",headers:h,body:JSON.stringify(b),keepalive:!auth});if(!r.ok)throw Error("No disponible");return r.json()}
-async function sync(){if(!attr||optout()||reporting||Date.now()-attr.t>TTL)return;reporting=true;try{if(!attr.visited){await call({action:"visit",code:attr.code,visitor:attr.visitor});attr.visited=true;save();}const a=await call({action:attr.game?"reported":"claim",code:attr.code,visitor:attr.visitor,game:attr.game},true);if(a?.eligible&&attr.game){attr.reported=true;save();}}catch{}finally{reporting=false}}
+async function sync(){if(!attr||optout()||Date.now()-attr.t>TTL)return;if(reporting){retry=true;return;}reporting=true;try{if(!attr.visited){await call({action:"visit",code:attr.code,visitor:attr.visitor});attr.visited=true;save();}const a=await call({action:attr.game?"reported":"claim",code:attr.code,visitor:attr.visitor,game:attr.game},true);if(a?.eligible&&a.reported&&attr.game){attr.reported=true;save();}}catch{}finally{reporting=false;if(retry){retry=false;void sync()}}}
 function init(){if(optout())return;attr=read();if(attr&&Date.now()-attr.t>TTL)attr=null;const code=new URLSearchParams(location.search).get("invite");if(!attr&&/^[0-9a-f-]{36}$/i.test(code||"")&&globalThis.crypto?.randomUUID){attr={code,visitor:crypto.randomUUID(),t:Date.now()};if(!save()){attr=null;return;}}void sync();}
-function completed(game){if(!attr||attr.reported||!Object.hasOwn(titles,game)||game==="general")return;attr.game=game;save();void sync();}
+function completed(game){if(optout()||!attr||attr.reported||!Object.hasOwn(titles,game)||game==="general")return;attr.game=game;save();void sync();}
 function button(game){const b=document.createElement("button");b.type="button";b.className="cr-boton";b.textContent="👥 Desafiá a un amigo";b.hidden=!pilot();b.addEventListener("click",e=>{e.stopPropagation();void open(game)});return b;}
 function attach(anchor,game){if(!anchor||!pilot()||!Object.hasOwn(titles,game))return;if(anchor.parentElement?.querySelector("[data-referral-challenge]"))return;const b=button(game);b.dataset.referralChallenge="1";anchor.after(b);}
 async function open(game="general"){
