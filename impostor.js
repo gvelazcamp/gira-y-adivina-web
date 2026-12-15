@@ -15,7 +15,7 @@ const Impostor=(()=>{
   const q=id=>raiz.querySelector("#"+id);
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const cats=()=>window.IMPOSTOR_CATEGORIAS||[];
-  const nombre=i=>(nombres[i]||"").trim()||gyaT("Jugador ","Player ")+(i+1);
+  const nombre=i=>(nombres[i]||"").trim()||itT("Jugador ")+(i+1);
   function sonar(f,d,t,v){if(typeof bip==="function")bip(f,d,t,v);}
   /* Dibujos en assets/impostor/ (hoja hecha con ChatGPT, recortada en 9). */
   const ARTE=["logo","pasar","carta_dorso","carta_palabra","carta_impostor","ronda","votar","atrapado","gano_impostor"];
@@ -174,6 +174,7 @@ const Impostor=(()=>{
     document.head.appendChild(s);
   }
   const ITL=()=>window.ImpostorIdioma;
+  const logoImp=()=>ITL()?.idioma()==="ru"?"logo-impostor.svg":src("logo");
   const itT=v=>ITL()?.t(v)??v;
   const itC=v=>ITL()?.cat(v)??v;
   const itQ=v=>ITL()?.q(v)??v;
@@ -215,7 +216,7 @@ const Impostor=(()=>{
   function abrirConcurso(host,code){
     if(!raiz||host&&!esPrueba()||!window.ImpostorConcurso)return;
     cerrarConcurso();pararTrivia();trivia=null;PantallaFija.salir();ImpostorConcurso.css();
-    let nombre="Jugador";try{nombre=String(perfil?.nombre||"Jugador").slice(0,14);}catch(_){}
+    let nombre=itT("Jugador");try{nombre=String(perfil?.nombre||itT("Jugador")).slice(0,14);}catch(_){}
     salaConcurso=ImpostorConcurso.salaMovil(raiz,{host,code,nombre,volver:()=>{salaConcurso=null;if(!raiz)return;esPrueba()?menuTrivia():configurar();}});
   }
   function elegirCategoriasTrivia(){
@@ -256,7 +257,7 @@ const Impostor=(()=>{
       <div class="it-feedback" id="itFeedback" role="status" aria-live="polite">${itT("Elegí la opción que no pertenece al grupo.")}</div>
       <button type="button" class="it-action" id="itSiguiente" hidden>${itT("Siguiente ➜")}</button>
     </div></div>`;
-    PantallaFija.confirmar(q("itSalir"),menuModos,itT("¿Terminar la partida?"));
+    PantallaFija.confirmar(q("itSalir"),menuModos,itT("¿Terminar la partida?"),{si:itT("Sí, terminar"),no:itT("No, seguir jugando")});
     raiz.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>resolverTrivia(Number(b.dataset.it)));
     q("itSiguiente").onclick=()=>{if(trivia!==t||!t.bloqueada)return;t.i++;mostrarTrivia();};
     t.limite=Date.now()+TIEMPO_TRIVIA*1000;
@@ -298,21 +299,21 @@ const Impostor=(()=>{
   }
   function abrirClasico(contenedor){
     ARTE.forEach(n=>{const i=new Image();i.src=src(n);});   /* precarga: las dos cartas aparecen igual de rápido y nadie sospecha */
-    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Impostor",items:[["🃏",gyaT("Pasen el celular: cada uno ve su <b>carta en secreto</b>.","Pass the phone around: everyone sees their <b>card in secret</b>.")],["🕵️",gyaT("Todos tienen la <b>misma palabra</b> menos el impostor, que solo ve la categoría.","Everyone has the <b>same word</b> except the impostor, who only sees the category.")],["🗣️",gyaT("Por turnos, cada uno dice una palabra <b>relacionada</b> sin regalarla.","Take turns saying a <b>related</b> word without giving it away.")],["🗳️",gyaT("Al final <b>votan</b> quién es el impostor.","At the end you <b>vote</b> on who the impostor is.")]]});configurar();
+    PantallaFija.bienvenida(contenedor,{logo:logoImp(),alt:itT("Impostor"),textos:{ok:itT("¡A jugar!"),cerrar:itT("Cerrar")},items:[["🃏",itT("Pasen el celular: cada uno ve su <b>carta en secreto</b>.")],["🕵️",itT("Todos tienen la <b>misma palabra</b> menos el impostor, que solo ve la categoría.")],["🗣️",itT("Por turnos, cada uno dice una palabra <b>relacionada</b> sin regalarla.")],["🗳️",itT("Al final <b>votan</b> quién es el impostor.")]]});configurar();
   }
   function configurar(){
     PantallaFija.desactivar();ronda=null;
     raiz.innerHTML=`<div class="mg-panel imp-panel">
-      <p>${gyaT("Todos ven la misma palabra menos el impostor. Cada uno dice una palabra relacionada y votan quién es.","Everyone sees the same word except the impostor. Each person says a related word and you vote on who it is.")}</p>
-      <div class="qs-sub">👥 ${gyaT("Jugadores","Players")}</div>
+      <p>${itT("Todos ven la misma palabra menos el impostor. Cada uno dice una palabra relacionada y votan quién es.")}</p>
+      <div class="qs-sub">👥 ${itT("Jugadores")}</div>
       <div class="imp-cant"><button type="button" id="impMenos">−</button><b id="impCant">${cant}</b><button type="button" id="impMas">+</button></div>
       <div class="imp-nombres" id="impNombres"></div>
-      <div class="qs-sub">🕵️ ${gyaT("Impostores","Impostors")}</div>
-      <div class="qns-rangos imp-dos" id="impImp"><button type="button" data-n="1">${gyaT("1 impostor","1 impostor")}</button><button type="button" data-n="2">${gyaT("2 impostores","2 impostors")}</button></div>
-      <div class="qs-sub">🗂️ ${gyaT("Tocá una categoría para repartir las palabras","Tap a category to deal the words")}</div>
-      <div class="imp-tarjetas" id="impCats">${cats().map(c=>tarjeta(c.id,(gyaEn()?CORTO_EN:CORTO_ES)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
-      <button type="button" id="impWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button>
-      ${esPrueba()?`<button type="button" id="impModos">← Elegir modalidad</button>`:""}
+      <div class="qs-sub">🕵️ ${itT("Impostores")}</div>
+      <div class="qns-rangos imp-dos" id="impImp"><button type="button" data-n="1">${itT("1 impostor")}</button><button type="button" data-n="2">${itT("2 impostores")}</button></div>
+      <div class="qs-sub">🗂️ ${itT("Tocá una categoría para repartir las palabras")}</div>
+      <div class="imp-tarjetas" id="impCats">${cats().map(c=>tarjeta(c.id,ITL()?.idioma()==="ru"?c.nombre:(ITL()?.idioma()==="en"?CORTO_EN:CORTO_ES)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",itT("Mezcla"))}</div>
+      <button type="button" id="impWpp">💬 ${itT("Jugar con un amigo")}</button>
+      ${esPrueba()?`<button type="button" id="impModos">${itT("← Elegir modalidad")}</button>`:""}
     </div>`;
     const pintar=()=>{
       q("impCant").textContent=cant;
@@ -321,7 +322,7 @@ const Impostor=(()=>{
       const cont=q("impNombres"),previos=[...cont.querySelectorAll("input")].map(i=>i.value);
       previos.forEach((v,i)=>nombres[i]=v);
       cont.innerHTML="";
-      for(let i=0;i<cant;i++){const inp=document.createElement("input");inp.type="text";inp.maxLength=14;inp.placeholder=gyaT("Jugador ","Player ")+(i+1);inp.value=nombres[i]||"";inp.oninput=()=>{nombres[i]=inp.value;guardar();};cont.appendChild(inp);}
+      for(let i=0;i<cant;i++){const inp=document.createElement("input");inp.type="text";inp.maxLength=14;inp.placeholder=itT("Jugador ")+(i+1);inp.value=nombres[i]||"";inp.oninput=()=>{nombres[i]=inp.value;guardar();};cont.appendChild(inp);}
     };
     pintar();
     q("impMenos").onclick=()=>{if(cant>MIN){cant--;guardar();pintar();}};
@@ -350,14 +351,14 @@ const Impostor=(()=>{
     pase();
   }
   function pantallaJuego(html){
-    raiz.innerHTML=`<div class="qns-pantalla imp-juego"><button type="button" class="pf-salir" id="impSalir">✕ Salir</button>${html}</div>`;
-    PantallaFija.confirmar(q("impSalir"),configurar);
+    raiz.innerHTML=`<div class="qns-pantalla imp-juego"><button type="button" class="pf-salir" id="impSalir">${itT("✕ Salir")}</button>${html}</div>`;
+    PantallaFija.confirmar(q("impSalir"),configurar,itT("¿Terminar la partida?"),{si:itT("Sí, terminar"),no:itT("No, seguir jugando")});
   }
   /* Reparto: "Pasale el celular a X" → ver palabra → ocultar y pasar. */
   function pase(){
     const i=ronda.turno;
-    pantallaJuego(`<div class="imp-centro">${img("pasar")}<small>${i+1} ${gyaT("de","of")} ${cant}</small><div class="imp-quien">📱 ${gyaT("Pasale el celular a","Pass the phone to")}</div><div class="imp-nombre">${esc(nombre(i))}</div>
-      <p class="imp-ayuda">Que nadie más mire la pantalla</p><button type="button" class="bb-pasar" id="impVer">👁 Ver mi palabra</button></div>`);
+    pantallaJuego(`<div class="imp-centro">${img("pasar")}<small>${i+1} ${itT("de")} ${cant}</small><div class="imp-quien">📱 ${itT("Pasale el celular a")}</div><div class="imp-nombre">${esc(nombre(i))}</div>
+      <p class="imp-ayuda">${itT("Que nadie más mire la pantalla")}</p><button type="button" class="bb-pasar" id="impVer">${itT("👁 Ver mi palabra")}</button></div>`);
     q("impVer").onclick=ver;
   }
   function ver(){
@@ -366,23 +367,23 @@ const Impostor=(()=>{
     pantallaJuego(`<div class="imp-centro"><div class="imp-flip"><div class="imp-flip-in">
       <div class="imp-cara imp-dorso"><img src="${src("carta_dorso")}" alt="" draggable="false"></div>
       ${esImp
-      ?`<div class="imp-cara imp-fr-imp"><img src="${src("carta_impostor")}" alt="" draggable="false"><div class="imp-en-carta"><div class="imp-rol">${gyaT("SOS EL IMPOSTOR","YOU ARE THE IMPOSTOR")}</div><div class="imp-pista">${gyaT("Categoría","Category")}: ${ronda.cat.emoji} ${esc(ronda.cat.nombre)}</div></div></div></div></div>
-      <p class="imp-ayuda">Disimulá: escuchá a los demás y decí algo que encaje.</p>`
-      :`<div class="imp-cara imp-fr-civil"><img src="${src("carta_palabra")}" alt="" draggable="false"><div class="imp-en-carta"><small>Tu palabra es</small><div class="imp-palabra">${esc(ronda.palabra)}</div></div></div></div></div>
-      <p class="imp-ayuda">No la digas: decí algo relacionado.</p>`}
-      <button type="button" class="bb-pasar" id="impListo">${ultimo?gyaT("Ya la vi · Empezar ➜","Got it · Start ➜"):gyaT("Ya la vi · Ocultar y pasar ➜","Got it · Hide and pass ➜")}</button></div>`);
+      ?`<div class="imp-cara imp-fr-imp"><img src="${src("carta_impostor")}" alt="" draggable="false"><div class="imp-en-carta"><div class="imp-rol">${itT("SOS EL IMPOSTOR")}</div><div class="imp-pista">${itT("Categoría")}: ${ronda.cat.emoji} ${esc(ronda.cat.nombre)}</div></div></div></div></div>
+      <p class="imp-ayuda">${itT("Disimulá: escuchá a los demás y decí algo que encaje.")}</p>`
+      :`<div class="imp-cara imp-fr-civil"><img src="${src("carta_palabra")}" alt="" draggable="false"><div class="imp-en-carta"><small>${itT("Tu palabra es")}</small><div class="imp-palabra">${esc(ronda.palabra)}</div></div></div></div></div>
+      <p class="imp-ayuda">${itT("No la digas: decí algo relacionado.")}</p>`}
+      <button type="button" class="bb-pasar" id="impListo">${ultimo?itT("Ya la vi · Empezar ➜"):itT("Ya la vi · Ocultar y pasar ➜")}</button></div>`);
     /* Igual para todos (sin sonido): que nadie se dé cuenta de quién es el impostor. */
     if(typeof vibrar==="function")vibrar(20);
     q("impListo").onclick=()=>{ronda.turno++;if(ronda.turno<cant)pase();else charla();};
   }
   function charla(){
-    pantallaJuego(`<div class="imp-centro">${img("ronda")}<div class="imp-quien">🗣️ ${gyaT("Empieza","Starts")}</div><div class="imp-nombre">${esc(nombre(ronda.empieza))}</div>
-      <p class="imp-ayuda">${gyaT("En ronda, cada uno dice <b>una palabra</b> relacionada con la suya. Pueden dar 2 o 3 vueltas.","Go around the circle: everyone says <b>one word</b> related to theirs. You can do 2 or 3 rounds.")}<br>${cantImp===2?gyaT("Hay <b>2 impostores</b>","There are <b>2 impostors</b>"):gyaT("Hay <b>1 impostor</b>","There is <b>1 impostor</b>")} ${gyaT("entre ustedes","among you")} 👀</p>
-      <button type="button" class="bb-pasar" id="impVotar">🗳️ Ir a votar</button></div>`);
+    pantallaJuego(`<div class="imp-centro">${img("ronda")}<div class="imp-quien">🗣️ ${itT("Empieza")}</div><div class="imp-nombre">${esc(nombre(ronda.empieza))}</div>
+      <p class="imp-ayuda">${itT("En ronda, cada uno dice <b>una palabra</b> relacionada con la suya. Pueden dar 2 o 3 vueltas.")}<br>${cantImp===2?itT("Hay <b>2 impostores</b>"):itT("Hay <b>1 impostor</b>")} ${itT("entre ustedes")} 👀</p>
+      <button type="button" class="bb-pasar" id="impVotar">${itT("🗳️ Ir a votar")}</button></div>`);
     q("impVotar").onclick=votar;
   }
   function votar(){
-    pantallaJuego(`<div class="imp-centro">${img("votar")}<div class="imp-quien">🗳️ ${gyaT("¿Quién es el impostor?","Who is the impostor?")}</div><p class="imp-ayuda">Pónganse de acuerdo y toquen al más votado</p>
+    pantallaJuego(`<div class="imp-centro">${img("votar")}<div class="imp-quien">🗳️ ${itT("¿Quién es el impostor?")}</div><p class="imp-ayuda">${itT("Pónganse de acuerdo y toquen al más votado")}</p>
       <div class="imp-votos">${[...Array(cant).keys()].map(i=>`<button type="button" data-i="${i}">${esc(nombre(i))}</button>`).join("")}</div></div>`);
     raiz.querySelector(".imp-votos").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)resultadoVoto(Number(b.dataset.i));};
   }
@@ -390,9 +391,9 @@ const Impostor=(()=>{
     const atrapado=ronda.impostores.includes(i);
     if(!atrapado){fin(false,i);return;}
     sonar(660,.15,"sine",.06);sonar(990,.25,"triangle",.04);
-    pantallaJuego(`<div class="imp-centro">${img("atrapado")}<div class="imp-carta"><div class="imp-rol imp-ok">🎯 ${gyaT("¡Atraparon a "+esc(nombre(i))+"!","You caught "+esc(nombre(i))+"!")}</div>
-      <p>Última chance: el impostor dice en voz alta cuál cree que es la palabra.</p></div>
-      <div class="imp-dos-btn"><button type="button" class="bb-pasar" id="impNo">❌ No adivinó</button><button type="button" class="bb-pasar imp-gris" id="impSi">✔ Adivinó</button></div></div>`);
+    pantallaJuego(`<div class="imp-centro">${img("atrapado")}<div class="imp-carta"><div class="imp-rol imp-ok">🎯 ${itT("¡Atraparon a")+" "+esc(nombre(i))+"!"}</div>
+      <p>${itT("Última chance: el impostor dice en voz alta cuál cree que es la palabra.")}</p></div>
+      <div class="imp-dos-btn"><button type="button" class="bb-pasar" id="impNo">${itT("❌ No adivinó")}</button><button type="button" class="bb-pasar imp-gris" id="impSi">${itT("✔ Adivinó")}</button></div></div>`);
     q("impNo").onclick=()=>fin(true,i);q("impSi").onclick=()=>fin(false,i,true);
   }
   function fin(ganaronCiviles,votado,adivino){
@@ -403,13 +404,13 @@ const Impostor=(()=>{
     partidas++;guardar();
     if(ganaronCiviles){sonar(523,.15);setTimeout(()=>sonar(659,.15),140);setTimeout(()=>sonar(784,.3),280);}
     else{sonar(330,.2,"sawtooth",.04);setTimeout(()=>sonar(220,.35,"sawtooth",.04),180);}
-    const titulo=ganaronCiviles?gyaT("🎉 ¡Ganaron los jugadores!","🎉 The players win!"):adivino?gyaT("😈 ¡El impostor adivinó la palabra!","😈 The impostor guessed the word!"):gyaT("😈 ¡Ganó el impostor!","😈 The impostor wins!");
+    const titulo=ganaronCiviles?itT("🎉 ¡Ganaron los jugadores!"):adivino?itT("😈 ¡El impostor adivinó la palabra!"):itT("😈 ¡Ganó el impostor!");
     const tabla=Object.entries(puntos).sort((a,b)=>b[1]-a[1]).map(([n,p])=>`<li><span>${esc(n)}</span><b>${p}</b></li>`).join("");
     pantallaJuego(`<div class="mg-panel imp-panel imp-fin">${img(ganaronCiviles?"atrapado":"gano_impostor")}<h3>${titulo}</h3>
-      <p>${imps.length>1?gyaT("Los impostores eran","The impostors were"):gyaT("El impostor era","The impostor was")} <b>${esc(imps.join(gyaT(" y "," and ")))}</b>.<br>${gyaT("La palabra era","The word was")} <b>${esc(ronda.palabra)}</b>.${!ganaronCiviles&&!adivino?`<br>${gyaT("Votaron a","You voted for")} ${esc(nombre(votado))}.`:""}</p>
-      <div class="qs-sub">🏆 Puntos</div><ul class="imp-tabla">${tabla}</ul>
-      <button type="button" class="mg-principal" id="impOtra">🔄 Otra ronda</button>
-      <button type="button" id="impCambiar">👥 Cambiar jugadores</button></div>`);
+      <p>${imps.length>1?itT("Los impostores eran"):itT("El impostor era")} <b>${esc(imps.join(itT(" y ")))}</b>.<br>${itT("La palabra era")} <b>${esc(ronda.palabra)}</b>.${!ganaronCiviles&&!adivino?`<br>${itT("Votaron a")} ${esc(nombre(votado))}.`:""}</p>
+      <div class="qs-sub">${itT("🏆 Puntos")}</div><ul class="imp-tabla">${tabla}</ul>
+      <button type="button" class="mg-principal" id="impOtra">${itT("🔄 Otra ronda")}</button>
+      <button type="button" id="impCambiar">${itT("👥 Cambiar jugadores")}</button></div>`);
     q("impOtra").onclick=nuevaRonda;q("impCambiar").onclick=configurar;
   }
   function salir(){cerrarConcurso();pararTrivia();trivia=null;if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
