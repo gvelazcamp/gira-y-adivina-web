@@ -126,8 +126,9 @@ function complete(game,key){
   const now=Date.now();
   if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
   else if(lastGame.get(game)&&now-lastGame.get(game)<1500)return false;
-  lastGame.set(game,now);state.count=Math.min(3,state.count+1);save();
-  if(state.count<3||queued||now-state.last<180000||now-state.attempt<30000)return false;
+  lastGame.set(game,now);state.count=Math.min(2,state.count+1);save();
+  /* 15/12/2026 (Gonzalo): anuncio después de la 2.ª partida (antes 3.ª); la recomendación «Probá otro» pasa a la 3.ª. */
+  if(state.count<2||queued||now-state.last<180000||now-state.attempt<30000)return false;
   queued=true;
   queueMicrotask(async()=>{queued=false;if(!ready()||document.hidden)return;
     state.attempt=Date.now();save();const shown=await show("interstitial");

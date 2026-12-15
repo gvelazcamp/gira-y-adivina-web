@@ -622,6 +622,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Anuncio en la 2.ª partida, recomendación en la 3.ª
+- **Qué:** se invirtió el orden: el anuncio entre partidas sale al terminar la 2.ª partida (antes la 3.ª; sigue la espera mínima de 3 min entre anuncios) y «¿Te gusta X? Probá Y» sale cada 3 partidas del mismo juego (antes cada 2).
+- **Por qué:** pedido de Gonzalo.
+- **Archivos:** gya-ads-live.js (ad1278), extensiones.js (rec1278), sw.js (gya-cache-v1278).
+
 ### 15/12/2026 — Los juegos abren de una (sin "Preparando…")
 - **Qué:** `sw.js`: los js/css con `?v=` se sirven de lo guardado al instante (antes esperaban hasta 1,2 s la red por archivo). Al subir `CACHE_NAME` se pasan a la caché nueva TODOS los js/css/html con `?v=` (antes solo los de APP_SHELL, así que cada publicación obligaba a bajar de nuevo los juegos). Prueba: Rosco 73 ms, Impostor 128 ms, Sopa 59 ms hasta el popup.
 - **Regla:** como ahora un `?v=` guardado no se vuelve a pedir, **siempre** subir el `?v=` al cambiar un js/css (ya era parte del checklist).

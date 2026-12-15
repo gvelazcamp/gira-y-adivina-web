@@ -625,7 +625,7 @@ const Extensiones=(()=>{
 })();
 window.Extensiones=Extensiones;
 /* «Probá otro» (07/12/2026, Gonzalo): después de 2 partidas terminadas del mismo juego, se sugiere uno parecido
-   («¿Te gusta Palabra Secreta? Probá Tutti Frutti»). Sale cada 2 partidas del mismo juego (pedido de Gonzalo).
+   («¿Te gusta Palabra Secreta? Probá Tutti Frutti»). Sale cada 3 partidas del mismo juego (15/12/2026, Gonzalo: anuncio en la 2.ª, recomendación en la 3.ª).
    Se engancha al aviso de fin de partida que ya mandan todos los juegos (GYAAds.complete). */
 (function(){
   const PARECIDO={"palabra-secreta":"tutti-frutti","tutti-frutti":"palabra-secreta","rosco-rioplatense":"silabario-rioplatense","silabario-rioplatense":"rosco-rioplatense",
@@ -660,7 +660,7 @@ window.Extensiones=Extensiones;
     }
   }
   function enganchar(){const o=window.GYAAds;if(!o||o.__probaOtro)return false;
-    window.GYAAds=Object.freeze({...o,__probaOtro:true,complete:(g,k)=>{try{if(g){cuenta[g]=(cuenta[g]||0)+1;if(cuenta[g]%2===0)sugerir(g);}}catch(e){}return o.complete(g,k);}});return true;}
+    window.GYAAds=Object.freeze({...o,__probaOtro:true,complete:(g,k)=>{try{if(g){cuenta[g]=(cuenta[g]||0)+1;if(cuenta[g]%3===0)sugerir(g);/* 15/12/2026: cada 3 (el anuncio va en la 2.ª) */}}catch(e){}return o.complete(g,k);}});return true;}
   /* En el navegador no hay anuncios (solo en la app de Play): se deja un aviso vacío para poder contar las partidas. */
   if(!window.GYAAds&&!window.GYAAdsNativeProvider)window.GYAAds=Object.freeze({complete:()=>false,ready:()=>false,reward:()=>Promise.resolve(false)});
   if(!enganchar()){let n=0;const t=setInterval(()=>{if(enganchar()||++n>60)clearInterval(t);},1000);}
