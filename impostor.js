@@ -161,7 +161,10 @@ const Impostor=(()=>{
     `;
     document.head.appendChild(s);
   }
+  let salaConcurso=null;
+  function cerrarConcurso(){if(salaConcurso){salaConcurso.cerrar();salaConcurso=null;}}
   function menuModos(){
+    cerrarConcurso();
     pararTrivia();trivia=null;ronda=null;PantallaFija.desactivar();
     if(!esPrueba()){configurar();return;}
     estiloTrivia();
@@ -171,7 +174,29 @@ const Impostor=(()=>{
       <button type="button" class="it-mode it-mode2 it-new" id="itTrivia"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones.</small><em>🙋 Solo · 3 vidas</em></span></button>
       <p class="it-record">🏆 Tu récord de Trivia: <b>${recordTrivia()}</b></p></div></div>`;
     q("itClasico").onclick=()=>abrirClasico(raiz.parentElement);
-    q("itTrivia").onclick=elegirCategoriasTrivia;
+    q("itTrivia").onclick=menuTrivia;
+  }
+
+  function menuTrivia(){
+    cerrarConcurso();pararTrivia();trivia=null;PantallaFija.desactivar();
+    if(!esPrueba())return menuModos();
+    if(!window.ImpostorConcurso){raiz.innerHTML='<div class="it-wrap"><p>No se cargó el concurso. Volvé a entrar al juego.</p><button id="itVolver" type="button">Volver</button></div>';q("itVolver").onclick=menuModos;return;}
+    ImpostorConcurso.css();
+    raiz.innerHTML=`<section class="ic"><h2>IMPOSTOR TRIVIA</h2><div class="ic-grow">
+      <button type="button" class="it-mode" id="itSolo"><span class="it-icon">🙋</span><span><strong>Jugar solo</strong><small>Récord personal · 3 vidas</small></span></button>
+      <button type="button" class="it-mode it-new" id="itCrearSala"><span class="it-icon">👥</span><span><strong>Crear sala</strong><small>De 2 a 12 jugadores · cada uno con su celular</small></span></button>
+      <div class="it-mode" style="display:flex;flex-direction:column;align-items:stretch"><strong>🔑 Unirme a una sala</strong><div class="ic-line"><input id="itCodigo" placeholder="CÓDIGO" maxlength="6" autocomplete="off" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button type="button" id="itUnir">Entrar</button></div><small id="itError" role="status"></small></div>
+      </div><button type="button" id="itVolver">← Modalidades</button></section>`;
+    q("itSolo").onclick=elegirCategoriasTrivia;
+    q("itCrearSala").onclick=()=>abrirConcurso(true);
+    q("itUnir").onclick=()=>{const c=q("itCodigo").value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){q("itError").textContent="Ingresá el código de 6 caracteres.";return;}abrirConcurso(false,c);};
+    q("itVolver").onclick=menuModos;
+  }
+  function abrirConcurso(host,code){
+    if(!raiz||host&&!esPrueba()||!window.ImpostorConcurso)return;
+    cerrarConcurso();pararTrivia();trivia=null;PantallaFija.desactivar();ImpostorConcurso.css();
+    let nombre="Jugador";try{nombre=String(perfil?.nombre||"Jugador").slice(0,14);}catch(_){}
+    salaConcurso=ImpostorConcurso.salaMovil(raiz,{host,code,nombre,volver:()=>{salaConcurso=null;if(!raiz)return;esPrueba()?menuTrivia():configurar();}});
   }
   function elegirCategoriasTrivia(){
     pararTrivia();trivia=null;PantallaFija.desactivar();
@@ -189,7 +214,7 @@ const Impostor=(()=>{
     raiz.querySelectorAll("[data-cat-trivia]").forEach(b=>b.onclick=()=>{const c=b.dataset.catTrivia;seleccionTrivia=seleccionTrivia.includes(c)?seleccionTrivia.filter(x=>x!==c):temasTrivia.filter(x=>x===c||seleccionTrivia.includes(x));pintar();});
     q("itTodas").onclick=()=>{seleccionTrivia=temasTrivia.slice();pintar();};
     q("itNinguna").onclick=()=>{seleccionTrivia=[];pintar();};
-    q("itVolver").onclick=menuModos;q("itJugar").onclick=iniciarTrivia;pintar();
+    q("itVolver").onclick=menuTrivia;q("itJugar").onclick=iniciarTrivia;pintar();
   }
   function iniciarTrivia(){
     if(!esPrueba())return menuModos();
@@ -367,7 +392,7 @@ const Impostor=(()=>{
       <button type="button" id="impCambiar">👥 Cambiar jugadores</button></div>`);
     q("impOtra").onclick=nuevaRonda;q("impCambiar").onclick=configurar;
   }
-  function salir(){pararTrivia();trivia=null;if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
-  return{abrir,salir,partidasJugadas:()=>{cargar();return partidas;}};
+  function salir(){cerrarConcurso();pararTrivia();trivia=null;if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
+  return{abrir,salir,abrirInvitacion:code=>{if(raiz&&/^[A-HJ-NP-Z2-9]{6}$/.test(code))abrirConcurso(false,code);},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.Impostor=Impostor;
