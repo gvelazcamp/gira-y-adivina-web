@@ -622,6 +622,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — PC: «Juegos del día» debajo de la barra del usuario
+- En la PC (media min-width 960px, puntero fino) `#juegosDia` va en la fila 2, columnas 2-3 (debajo de la barra del usuario) y el logo ocupa las filas 1-2 de la izquierda, más grande. Las tarjetas quedan en grilla completa 3×3 sin huecos. En el celular no cambia nada.
+
 ### 15/12/2026 — Invitá y ganá: avisos de que el invitado tiene que entrar con Google
 - Novedad para todos (local, soloEs) «🎁 ¡Nuevo: Invitá y ganá!» con botón «🎁 Invitar a un amigo» (target `invite` en novedades.js).
 - Novedad SOLO para el invitado (`soloInvitado`, usa `GyaReferral.pendiente()`: llegó con enlace, no informó partida ni cobró) «¡Tenés 50 monedas esperándote!» con «Conectar mi cuenta de Google». Desaparece sola al cumplir.

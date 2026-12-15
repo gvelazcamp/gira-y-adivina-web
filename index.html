@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=act1292"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1301">
-<meta name="gya-web-change" content="Popup Invitá y ganá centrado">
+<meta name="gya-web-release" content="v1302">
+<meta name="gya-web-change" content="PC: juegos del día debajo de la barra del usuario">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1721,6 +1721,8 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <style>/* 12/12/2026: Juegos del día — una fila del mismo alto que la vieja fila 3/5/7 rondas + Tutorial */
   #juegosDia{display:flex;gap:6px;margin:4px 0 clamp(8px,2dvh,16px)}
   #juegosDia .jd-tit{display:none}
+  /* 15/12/2026 (Gonzalo): en la PC, los 3 juegos del día van debajo de la barra del usuario; el logo ocupa las dos filas de la izquierda. */
+  @media (min-width:960px) and (min-height:450px) and (hover:hover) and (pointer:fine){html:not(.tele-modo) body:not(.tvhost) #setup>.logo-inicio{grid-row:1 / span 2;height:clamp(90px,19vh,150px)!important;width:min(260px,90%)!important}html:not(.tele-modo) body:not(.tvhost) #setup>#juegosDia{grid-column:2 / -1;grid-row:2;align-self:center;margin:0 0 clamp(4px,1.2dvh,10px)}html:not(.tele-modo) body:not(.tvhost) #setup>#juegosDia button{height:36px}}
   #juegosDia .jd-fila{display:contents}
   #juegosDia button{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#00000033;border:1px solid #FFFFFF1F;color:#F6EFE2;border-radius:12px;padding:5px 7px;height:38px;font:700 .8rem Outfit,sans-serif;text-align:left}
   #juegosDia button img{flex:none;width:26px;height:26px;object-fit:contain;border-radius:7px}
