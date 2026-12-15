@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=act1292"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1305">
-<meta name="gya-web-change" content="Nunca dos carteles apilados al entrar a un juego">
+<meta name="gya-web-release" content="v1306">
+<meta name="gya-web-change" content="PC: la partida de la ruleta entra entera sin scroll">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1678,6 +1678,30 @@ body:not(.tvhost) #horizontalAyuda{display:none}
  body:not(.tvhost) #juego .reacciones{margin:0}
  body:not(.tvhost) #capaRueda .ruedabox{width:min(65dvh,55vw)}
  body:not(.tvhost) #capaRueda{gap:8px;padding:6px}
+}
+/* 15/12/2026 (regla de Gonzalo): en la PC la partida entra entera sin scroll.
+   Dos columnas: a la izquierda marcador + tablero, a la derecha avisos, botones y teclado. */
+@media (min-width:960px) and (hover:hover) and (pointer:fine) and (orientation:landscape){
+ body:not(.tvhost) #juego[style*="block"]{display:grid!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;gap:6px 18px;
+  max-width:1280px;width:100%}
+ body:not(.tvhost) #juego>#jgHud,
+ body:not(.tvhost) #juego>.serie,
+ body:not(.tvhost) #juego>#horizontalAyuda,
+ body:not(.tvhost) #juego>.marcador-wrap,
+ body:not(.tvhost) #juego>.marco-selector,
+ body:not(.tvhost) #juego>.tablero{grid-column:1;min-width:0;margin-bottom:0}
+ body:not(.tvhost) #juego>.zona{grid-column:2;grid-row:1 / span 12;min-width:0;margin:0}
+ body:not(.tvhost) #juego .panel{gap:clamp(5px,1.1dvh,10px)}
+ body:not(.tvhost) #juego .marcador{margin-bottom:0}
+ body:not(.tvhost) #juego .tablero{display:flex;flex-direction:column;justify-content:center;
+  min-height:clamp(170px,56dvh,560px)}
+ body:not(.tvhost) #juego .aviso{min-height:0;padding:clamp(6px,1.2dvh,11px) 12px}
+ body:not(.tvhost) #juego .acciones button{padding:clamp(7px,1.4dvh,12px) 6px}
+ body:not(.tvhost) #juego .teclado{gap:clamp(3px,.6dvh,5px)}
+ body:not(.tvhost) #juego .teclado button{aspect-ratio:auto;height:clamp(32px,8.6dvh,64px);font-size:1.05rem}
+ body:not(.tvhost) #juego .reacciones button{width:36px;height:36px}
+ body:not(.tvhost) #juego .juego-abandonar{margin-top:2px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
