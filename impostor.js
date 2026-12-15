@@ -193,21 +193,13 @@ const Impostor=(()=>{
     if(!esPrueba())return menuModos();
     if(!window.ImpostorConcurso){raiz.innerHTML='<div class="it-wrap"><p>No se cargó el concurso. Volvé a entrar al juego.</p><button id="itVolver" type="button">Volver</button></div>';q("itVolver").onclick=menuModos;return;}
     ImpostorConcurso.css();
-<<<<<<< Updated upstream
-    raiz.innerHTML=`<section class="ic"><h2>IMPOSTOR TRIVIA</h2><div class="ic-grow">
-      <button type="button" class="it-mode" id="itSolo"><span class="it-icon">🙋</span><span><strong>Jugar solo</strong><small>Récord personal · 3 energías</small></span></button>
-      <button type="button" class="it-mode it-new" id="itCrearSala"><span class="it-icon">👥</span><span><strong>Crear sala</strong><small>De 2 a 12 jugadores · cada uno con su celular</small></span></button>
-      <div class="it-mode" style="display:flex;flex-direction:column;align-items:stretch"><strong>🔑 Unirme a una sala</strong><div class="ic-line"><input id="itCodigo" placeholder="CÓDIGO" maxlength="6" autocomplete="off" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button type="button" id="itUnir">Entrar</button></div><small id="itError" role="status"></small></div>
-      </div><button type="button" id="itVolver">← Modalidades</button></section>`;
-=======
     /* 15/12/2026 (Gonzalo): mismo estilo que la portada (tarjeta centrada, logo y botones con dibujo). */
     raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada">
       <img class="it-logo it-logo-chico" src="assets/impostor/logo.webp" alt="Impostor"><div class="it-trivia-tit">🔎 TRIVIA</div><p class="it-sub">¿Solo o con amigos?</p>
-      <button type="button" class="it-mode it-mode2" id="itSolo"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Jugar solo</strong><small>Encontrá al intruso y superá tu récord.</small><em>🙋 3 vidas</em></span></button>
+      <button type="button" class="it-mode it-mode2" id="itSolo"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Jugar solo</strong><small>Encontrá al intruso y superá tu récord.</small><em>⚡ 3 energías</em></span></button>
       <button type="button" class="it-mode it-mode2 it-new" id="itCrearSala"><img src="assets/impostor/votar.webp" alt=""><span><strong>Crear sala</strong><small>Cada uno con su celular, gana el que más sabe.</small><em>👥 De 2 a 12</em></span></button>
       <div class="it-unir"><strong>🔑 ¿Te pasaron un código?</strong><div class="it-unir-fila"><input id="itCodigo" placeholder="CÓDIGO" maxlength="6" autocomplete="off" autocapitalize="characters"><button type="button" id="itUnir">Entrar ▶</button></div><small id="itError" role="status"></small></div>
       <button type="button" class="it-volver2" id="itVolver">← Modalidades</button></div></div>`;
->>>>>>> Stashed changes
     q("itSolo").onclick=elegirCategoriasTrivia;
     q("itCrearSala").onclick=()=>abrirConcurso(true);
     q("itUnir").onclick=()=>{const c=q("itCodigo").value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){q("itError").textContent="Ingresá el código de 6 caracteres.";return;}abrirConcurso(false,c);};
