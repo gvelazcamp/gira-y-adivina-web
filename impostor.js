@@ -285,10 +285,12 @@ const Impostor=(()=>{
     pararTrivia();if(!esPrueba()||!trivia)return menuModos();
     const t=trivia,prev=recordTrivia(),mejor=Math.max(prev,t.puntos);
     window.GyaPinterest?.played('impostor-trivia');
+    window.GyaReferral?.completed("impostor");
     try{localStorage.setItem(TRIVIA_CLAVE,String(mejor));}catch(_){}
     PantallaFija.desactivar();
     raiz.innerHTML=`<div class="it-wrap"><div class="it-kicker">${itT("IMPOSTOR TRIVIA")}</div><h2 class="it-title">${itT("¡Partida terminada!")}</h2><div class="it-end"><span>${itT(t.puntos>prev?"🎉 ¡Nuevo récord!":"🏆 Tu resultado")}</span><div class="it-score">${t.puntos}</div><strong>${itT("PUNTOS")}</strong><p class="it-sub">${t.aciertos} ${itT("respuestas correctas de")} ${t.i} · ${itT("Récord:")} ${mejor}</p></div><button type="button" class="it-action" id="itOtra">${itT("🔄 Volver a jugar")}</button><button type="button" class="it-back" id="itMenu">${itT("← Elegir modalidad")}</button></div>`;
     q("itOtra").onclick=iniciarTrivia;q("itMenu").onclick=elegirCategoriasTrivia;
+    window.GyaReferral?.attach(q("itOtra"),"impostor");
   }
 
   function abrir(contenedor){
