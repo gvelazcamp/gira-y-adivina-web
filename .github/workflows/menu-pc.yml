@@ -1,0 +1,27 @@
+name: Control del menú de la PC
+# 15/12/2026 — REGLA DE GONZALO: el menú de la PC nunca se desconfigura (juegos del día debajo de la barra, grilla sin huecos).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - '*.css'
+      - 'tests/menu-pc.cjs'
+      - '.github/workflows/menu-pc.yml'
+jobs:
+  menu-pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/menu-pc.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-menu-pc
+          path: tests/capturas/
