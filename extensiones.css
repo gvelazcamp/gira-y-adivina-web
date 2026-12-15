@@ -1654,3 +1654,37 @@ body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--saf
   .pf-bienv-caja li{padding:clamp(4px,1dvh,8px) 10px;font-size:clamp(.7rem,1.85dvh,.82rem);line-height:1.28}
   .pf-bienv-caja>.pf-bienv-ok{flex:none;min-height:clamp(38px,6dvh,48px)}
 }
+/* 15/12/2026 (Gonzalo): la pantalla de armado de Mímica y de ¿Qué número soy? entra sin scroll en el celular vertical.
+   La ilustración/logo se achica con la altura de la pantalla y se ajustan márgenes y botones. */
+@media (orientation:portrait) and (max-width:600px){
+  #extContenido .mim-escena{padding-bottom:8px}
+  #extContenido .mim-cartel{padding-top:clamp(4px,1dvh,18px)}
+  #extContenido .mim-como-img{max-height:clamp(44px,calc(100dvh - 600px),200px);width:auto;margin-top:0;margin-bottom:4px}
+  #extContenido .mim-cartel p{font-size:clamp(.78rem,2dvh,.95rem)}
+  #extContenido .mim-caja{padding:8px 12px 10px}
+  #extContenido .mim-caja .qs-sub{margin:clamp(3px,.9dvh,10px) 2px 4px}
+  #extContenido .mim-caja .qns-rangos{margin-bottom:2px}
+  #extContenido .mim-caja .qns-rangos button,#extContenido .mim-caja .mg-principal,#extContenido .mim-dos button,#extContenido .mim .ext-panel-volver{padding-top:clamp(5px,1.1dvh,9px);padding-bottom:clamp(5px,1.1dvh,9px);min-height:0}
+  #extContenido .mim-caja .mg-principal,#extContenido .mim-dos button,#extContenido .mim .ext-panel-volver{margin-top:6px}
+  #extContenido .mim-dos button{font-size:.82rem;line-height:1.15}
+  #extContenido .nv-local-brand{margin-bottom:6px}
+  #extContenido .nv-local-brand img{max-height:clamp(48px,calc(100dvh - 648px),190px);width:auto;margin:0 auto;display:block}
+  #extContenido .nv-local .nv-phone{padding:clamp(10px,1.8dvh,18px)}
+  #extContenido .nv-local .nv-phone>p{margin:4px 0 6px;font-size:clamp(.78rem,2dvh,.95rem)}
+  #extContenido .nv-local .nv-names label{margin:4px 0}
+  #extContenido .nv-local .nv-names input{padding:clamp(6px,1.2dvh,12px)}
+  #extContenido .nv-local .nv-phone .tl-boton{padding:clamp(6px,1.2dvh,12px);margin-top:clamp(4px,.9dvh,12px)}
+  #extContenido .nv-local .nv-phone-scores{margin:4px 0}
+  #extContenido .nv-local .nv-phone{display:flex;flex-wrap:wrap;column-gap:8px;align-content:flex-start}
+  #extContenido .nv-local .nv-phone>*{flex:1 1 100%}
+  #extContenido .nv-local .nv-phone>.tl-boton:nth-last-child(-n+2):nth-child(n+4){flex:1 1 40%;font-size:.85rem}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:700px){
+  #extContenido .nv-local-brand p{display:none}
+  #extContenido .mim-cartel p{font-size:.76rem;margin:0}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:600px){
+  #extContenido .mim-caja .qs-sub{margin:2px 2px 3px}
+  #extContenido .nv-local .nv-phone>p{display:none}
+  #extContenido .nv-local .nv-phone h3{font-size:1rem}
+}

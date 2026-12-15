@@ -623,6 +623,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Mímica y ¿Qué número soy?: armado sin scroll
+- Pantallas de armado (después del cartel de bienvenida) entran sin scroll en celular vertical (360×560 a 412×800): imagen/logo y espacios se achican según el alto (extensiones.css, bloque al final, solo #extContenido).
+
 ### 15/12/2026 — Popup de inicio sin scroll (Mímica, ¿Qué número soy? y todos los de PantallaFija)
 - extensiones.css (final): en celular vertical `.pf-bienv-caja` es columna flex con alto máximo = pantalla; el logo se achica (min 44px) y textos/espacios se ajustan con dvh. Probado a 360×560, 360×640, 393×727 y 412×800: el botón «¡A jugar!» siempre visible, sin scroll.
 
