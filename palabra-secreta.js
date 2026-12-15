@@ -372,6 +372,7 @@ const PalabraSecreta=(()=>{
     const cerrar=document.createElement("button");cerrar.type="button";cerrar.className="ps-final-x";cerrar.setAttribute("aria-label","Ver el tablero");cerrar.textContent="✕";cerrar.onclick=ocultar;c.appendChild(cerrar);
     const compartir=document.createElement("button");compartir.type="button";compartir.className="ps-foto-compartir";compartir.textContent="📲 Compartir foto";compartir.onclick=compartirWhatsApp;c.appendChild(compartir);
     const reto=document.createElement("button");reto.type="button";reto.className="ps-reto-btn";reto.textContent="🤝 Desafiá a un amigo con esta palabra";reto.onclick=()=>compartirTexto(textoReto());c.appendChild(reto);
+    window.GyaReferral?.attach(reto,"palabra-secreta");
     const copiar=document.createElement("button");copiar.type="button";copiar.textContent="Copiar resultado";copiar.onclick=compartirResultado;c.appendChild(copiar);
     const jugar=document.createElement("button");jugar.type="button";jugar.className="ps-continuar";jugar.innerHTML=ico("extra")+(partida.gano?`Jugar nivel ${datos.nivel}`:`Otra palabra del nivel ${datos.nivel}`);jugar.onclick=siguienteNivel;c.appendChild(jugar);
   }
