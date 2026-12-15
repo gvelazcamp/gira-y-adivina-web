@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=act1292"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1304">
-<meta name="gya-web-change" content="Mímica y Qué número soy: pantalla de armado sin scroll">
+<meta name="gya-web-release" content="v1305">
+<meta name="gya-web-change" content="Nunca dos carteles apilados al entrar a un juego">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -4187,7 +4187,7 @@ function avisoPlayWeb(siguiente){
   /* Solo en la pantalla de inicio limpia: sin links de invitación (?ext=, ?tutti=…),
      sin una extensión abierta ni otra ventana encima. */
   let conParametros=false;try{conParametros=!gyaInicioParaInstalacion();}catch(e){conParametros=true;}
-  const libre=$("setup")&&$("setup").style.display!=="none"&&!document.body.classList.contains("ext-abierta")&&!document.querySelector(".capa.ver");
+  const libre=$("setup")&&$("setup").style.display!=="none"&&!document.body.classList.contains("ext-abierta")&&!document.querySelector(".capa.ver")&&!document.querySelector(".pf-bienv");
   /* 05/12/2026: el que llega desde Instagram/Facebook (video de la tele) no ve este cartel: va directo a probar un juego. */
   let deMeta=false;try{deMeta=/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent||"")||new URLSearchParams(location.search).has("fbclid");}catch(e){}
   if(!forzar&&(ya||(deMeta&&!window.GyaRuMenuActive?.())||conParametros||!libre||!esAndroidNavegador()))return false;
@@ -4210,6 +4210,15 @@ function avisoPlayWeb(siguiente){
   setTimeout(()=>{try{$("pwCaja").focus({preventScroll:true});}catch(e){}},60);
   return true;
 }
+/* 15/12/2026 (regla de Gonzalo): nunca dos carteles apilados. Si se abre un juego (o su cartel de
+   bienvenida) mientras está «¡Llevá el juego…!», ese cartel se va solo y no cuenta como visto. */
+(function(){
+  const sacar=()=>{const c=$("capaPlayWeb");if(!c||!c.classList.contains("ver"))return;
+    if(document.body.classList.contains("ext-abierta")||document.querySelector(".pf-bienv")){
+      c.classList.remove("ver");try{localStorage.removeItem("gya_aviso_play_web");sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}}};
+  const iniciar=()=>{try{new MutationObserver(sacar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}catch(e){}};
+  if(document.body)iniciar();else document.addEventListener("DOMContentLoaded",iniciar);
+})();
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
 function gyaInicioParaInstalacion(){
   const q=new URLSearchParams(location.search);
