@@ -24,18 +24,29 @@ const Mimica=(()=>{
   const nom=i=>(equipos[i]||"").trim()||(gyaEn()?POR_DEF_EN:POR_DEF_ES)[i];
   const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const sonar=(f,d,t,v)=>{if(typeof bip==="function")bip(f,d,t,v);};
+  /* Sonidos de ¿Qué número soy?: acierto y paso audibles sin mirar el celular. */
+  let efectoAudio=null,efectoTimers=[];
+  function cortarEfecto(){efectoTimers.forEach(clearTimeout);efectoTimers=[];if(efectoAudio){try{efectoAudio.pause();}catch(e){}efectoAudio=null;}}
+  function feedback(ok){
+    cortarEfecto();
+    if(typeof sonidoPermitido==="function"&&!sonidoPermitido())return;
+    if(ok){sonar(660,.12,"sine",.22);efectoTimers.push(setTimeout(()=>sonar(880,.12,"sine",.22),110),setTimeout(()=>sonar(1320,.25,"sine",.22),220));}
+    else sonar(170,.35,"square",.22);
+    try{const a=new Audio(ok?"assets/audio/festejo-frase.mp3":"assets/audio/error-extensiones.mp3");efectoAudio=a;a.volume=1;a.play().catch(()=>{});if(ok)efectoTimers.push(setTimeout(()=>{try{a.pause();}catch(e){}},1300));}catch(e){}
+  }
+  const jugadorTurno=()=>Math.floor(turnos/2)%2+1;
   const vib=n=>{if(typeof vibrar==="function")vibrar(n);};
   /* Arte en assets/mimica/ (hoja de ChatGPT recortada), tema teatro. */
   const src=n=>"assets/mimica/"+n+".webp";
   const img=(n,c)=>`<img class="${c}" src="${src(n)}" alt="" draggable="false">`;
   function abrir(contenedor){salir();cargar();raiz=document.createElement("section");raiz.className="mim";contenedor.appendChild(raiz);
-    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Mímica rioplatense",items:[["👥",gyaT("Dos equipos: uno <b>actúa sin hablar</b> y su equipo adivina.","Two teams: one <b>acts without speaking</b> and their team guesses.")],["🃏",gyaT("Salen frases cortas mezcladas: cada una que adivinan vale <b>1 punto</b>.","Short mixed phrases come up: each one they guess is worth <b>1 point</b>.")],["✔️",gyaT("Si adivinan sale otra; si se traban, <b>Pasar</b> (no suma).","If they guess it, another comes up; if stuck, <b>Skip</b> (no point).")],["🏆",gyaT("Gana el primer equipo que llega a los <b>puntos elegidos</b>.","The first team to reach the <b>chosen points</b> wins.")]]});
+    PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Mímica rioplatense",items:[["👥",gyaT("Cuatro personas, dos equipos. Uno <b>actúa con las manos libres</b> y su compañero adivina.","Four people, two teams. One <b>acts with hands free</b> and their teammate guesses.")],["🃏",gyaT("El rival sostiene el celular y muestra la frase solo a quien actúa.","The opposing team holds the phone and shows the phrase only to the actor.")],["✔️",gyaT("El rival marca <b>¡Adivinaron! +1</b> o <b>Pasar</b>. Cada opción tiene su sonido.","The opposing team taps <b>Guessed it! +1</b> or <b>Skip</b>. Each has a different sound.")],["🏆",gyaT("Cambien de equipo al terminar el tiempo y alternen quién actúa. Gana el equipo que alcanza la meta al cerrar una vuelta.","Switch teams when time is up and alternate actors. The team that reaches the target at the end of a round wins.")]]});
     ["fondo","foco","accion","aplausos","pasar","telon","trofeo"].forEach(n=>{const i=new Image();i.src=src(n);});
     configurar();}
   function configurar(){
     parar();PantallaFija.desactivar();
     raiz.innerHTML=`<div class="mim-escena"><div class="mim-telon"></div>
-      <div class="mim-cartel">${img("como","mim-como-img")}<p>${gyaT("Actuá <b>sin hablar</b>. Tu equipo adivina.","Act <b>without speaking</b>. Your team guesses.")}</p></div>
+      <div class="mim-cartel">${img("como","mim-como-img")}<p>${gyaT("Actuá <b>con las manos libres y sin hablar</b>. El rival maneja el celular.","Act <b>with hands free and without speaking</b>. The opposing team holds the phone.")}</p></div>
       <div class="mg-panel mim-caja"><div class="qs-sub">👥 ${gyaT("Equipos","Teams")}</div>
       <div class="mim-equipos">${[0,1].map(i=>`<label class="mim-eq" style="--c:${COLORES[i]}"><i></i><input id="mimE${i}" maxlength="14" placeholder="${(gyaEn()?POR_DEF_EN:POR_DEF_ES)[i]}" value="${esc(equipos[i])}"></label>`).join("")}</div>
       <div class="qs-sub">⏱️ ${gyaT("Tiempo por turno","Time per turn")}</div>
@@ -44,7 +55,7 @@ const Mimica=(()=>{
       <div class="qns-rangos" id="mimM">${METAS.map(m=>`<button type="button" data-v="${m}">${m} ${gyaT("pts","pts")}</button>`).join("")}</div>
       <button type="button" class="mg-principal" id="mimEmpezar">🎭 ${gyaT("Abrir el telón","Raise the curtain")}</button>
       <div class="mim-dos"><button type="button" id="mimComo">❓ ${gyaT("Cómo se juega","How to play")}</button><button type="button" id="mimWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button></div>
-      <div class="mim-como" id="mimComoTxt" hidden>${gyaT("<ol><li>Pasale el celular al que actúa; su equipo no mira.</li><li>Le sale una frase corta al azar: si la adivinan, suma 1 punto.</li><li>La actúa sin hablar ni señalar cosas. Si adivinan, ✔ y sale otra.</li><li>Si se traba, <b>Pasar</b> (no suma) y sale otra.</li><li>Cuando suena el tiempo, le toca al otro equipo.</li></ol>","<ol><li>Hand the phone to the actor; their team doesn't look.</li><li>A short random phrase comes up: if they guess it, +1 point.</li><li>Act it out without speaking or pointing at things. If they guess, ✔ and another comes up.</li><li>If stuck, <b>Skip</b> (no point) and another comes up.</li><li>When time is up, it's the other team's turn.</li></ol>")}</div></div></div>`;
+      <div class="mim-como" id="mimComoTxt" hidden>${gyaT("<ol><li>Formen dos equipos de dos y numeren a sus integrantes 1 y 2.</li><li>Un rival sostiene el celular y muestra la frase solo a quien actúa.</li><li>Actuá con las manos libres, sin hablar ni señalar objetos. Tu compañero adivina.</li><li>El rival toca <b>¡Adivinaron! +1</b> o <b>Pasar</b>. Suena un aviso distinto y sale otra frase. Pasar no suma ni resta.</li><li>Al terminar el tiempo, cambia el equipo. En su próximo turno actúa el otro integrante.</li><li>Gana el equipo que alcanza la meta y queda adelante al terminar una vuelta completa. Si empatan, siguen jugando.</li></ol>","<ol><li>Make two teams of two and number the members 1 and 2.</li><li>An opponent holds the phone and shows the phrase only to the actor.</li><li>Act with hands free, without speaking or pointing at objects. Your teammate guesses.</li><li>The opponent taps <b>Guessed it! +1</b> or <b>Skip</b>. Each plays a different sound and shows a new phrase. Skipping does not change the score.</li><li>When time is up, switch teams. On each team's next turn, its other member acts.</li><li>The team that reaches the target and leads at the end of a full round wins. If tied, keep playing.</li></ol>")}</div></div></div>`;
     const pintar=()=>{raiz.querySelectorAll("#mimT button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.v)===tiempo));raiz.querySelectorAll("#mimM button").forEach(b=>b.classList.toggle("activo",Number(b.dataset.v)===meta));};pintar();
     [0,1].forEach(i=>q("mimE"+i).oninput=e=>{equipos[i]=e.target.value;guardar();});
     q("mimT").onclick=e=>{const b=e.target.closest("button[data-v]");if(b){tiempo=Number(b.dataset.v);guardar();pintar();}};
@@ -56,7 +67,7 @@ const Mimica=(()=>{
   function empezar(){
     /* Frases cortas y sin artículos ("CEBAR MATE", "TENDER ROPA"), hasta 3 palabras: igual que en la tele (Gonzalo, 31/10/2026). */
     mazo=window.mimicaMazo();
-    idx=0;pts=[0,0];turno=0;turnos=0;PantallaFija.activar();previa();
+    idx=0;pts=[0,0];turno=0;turnos=0;bloqueo=0;PantallaFija.activar();previa();
   }
   function pantalla(html,clase){raiz.innerHTML=`<div class="qns-pantalla imp-juego mim-escena ${clase||""}" style="--c:${COLORES[turno]}"><button type="button" class="pf-salir" id="mimSalir">✕ Salir</button>${html}</div>`;PantallaFija.confirmar(q("mimSalir"),configurar);}
   const marcador=()=>`<div class="mim-marcador">${[0,1].map(i=>`<div class="${i===turno?"activo":""}" style="--c:${COLORES[i]}"><span>${esc(nom(i))}</span><b>${pts[i]}</b><i style="width:${Math.min(100,pts[i]/meta*100)}%"></i></div>`).join("")}</div>`;
@@ -64,7 +75,7 @@ const Mimica=(()=>{
   function previa(){
     pantalla(`<div class="mim-telon"></div><div class="imp-centro">${marcador()}
       <div class="mim-foco">${img("foco","mim-foco-img")}<div class="imp-quien">${gyaT("Sube al escenario","Take the stage")}</div><div class="imp-nombre mim-eqnom">${esc(nom(turno))}</div></div>
-      <p class="imp-ayuda">${gyaT("Pasale el celular al que actúa. Que su equipo <b>no mire</b> la pantalla.<br>Tienen <b>"+tiempo+" segundos</b>.","Hand the phone to the actor. Their team must <b>not look</b> at the screen.<br>You have <b>"+tiempo+" seconds</b>.")}</p>
+      <p class="imp-ayuda">${gyaT("Actúa el integrante <b>"+jugadorTurno()+"</b>.<br><b>"+esc(nom(1-turno))+"</b>: manejen el celular. Solo quien actúa ve la frase.<br>Tienen <b>"+tiempo+" segundos</b>.","Member <b>"+jugadorTurno()+"</b> acts.<br><b>"+esc(nom(1-turno))+"</b>: hold the phone. Only the actor sees the phrase.<br>You have <b>"+tiempo+" seconds</b>.")}</p>
       <button type="button" class="bb-pasar mim-listo" id="mimVer">${img("accion","mim-btn-img")}${gyaT("¡Acción!","Action!")}</button></div>`,"mim-previa");
     q("mimVer").onclick=()=>{hechas=[];jugando=true;fin=Date.now()+tiempo*1000;elegir();reloj();};
   }
@@ -75,16 +86,16 @@ const Mimica=(()=>{
     const t=actual.t,tam=t.length>30?"min(7.5vw,1.9rem)":t.length>20?"min(8.5vw,2.2rem)":t.length>12?"min(10vw,2.7rem)":"min(13vw,3.3rem)";
     pantalla(`<div class="mim-tope">${anillo()}<div><small>${esc(nom(turno))}</small><b>+${hechas.filter(h=>h.ok).length}</b></div></div>
       <div class="imp-centro mim-centro"><div class="mim-carta-abierta n0">
-      <div class="mim-frase" style="font-size:${tam}">${esc(t)}</div><small>${gyaT("Sin hablar · sin señalar cosas","No talking · no pointing at things")}</small></div>
+      <div class="mim-frase" style="font-size:${tam}">${esc(t)}</div><small>${gyaT("Solo quien actúa mira · sin hablar","Only the actor looks · no talking")}</small></div>
       <div class="mim-btns"><button type="button" class="bb-pasar imp-gris" id="mimPasar">${img("pasar","mim-btn-img")}${gyaT("Pasar","Skip")}</button><button type="button" class="bb-pasar mim-ok" id="mimOk">${img("aplausos","mim-btn-img")}${gyaT("¡Adivinaron! +1","Guessed it! +1")}</button></div></div>`,"mim-jugando");
     q("mimPasar").addEventListener("pointerdown",e=>{e.preventDefault();responder(false);});
     q("mimOk").addEventListener("pointerdown",e=>{e.preventDefault();responder(true);});
     pintarReloj();
   }
   function responder(ok){
-    if(!jugando||!actual||Date.now()<bloqueo)return;bloqueo=Date.now()+400;
+    if(!jugando||!actual||Date.now()<bloqueo)return;if(Date.now()>=fin){finTurno();return;}bloqueo=Date.now()+400;
     const p=1;hechas.push({t:actual.t,pts:p,ok});Vistas.marcar("mimica",actual.t);
-    if(ok){pts[turno]+=p;sonar(660,.15,"sine",.06);sonar(990,.22,"triangle",.04);vib(30);}else vib(15);
+    if(ok){pts[turno]+=p;vib(60);}else vib(15);feedback(ok);
     elegir();
   }
   function pintarReloj(){
@@ -98,7 +109,7 @@ const Mimica=(()=>{
     timer=setTimeout(reloj,150);
   }
   function finTurno(){
-    jugando=false;clearTimeout(timer);turnos++;pintarReloj.u=0;
+    jugando=false;clearTimeout(timer);cortarEfecto();turnos++;pintarReloj.u=0;
     sonar(523,.12);setTimeout(()=>sonar(392,.25),140);vib(200);
     const n=hechas.filter(h=>h.ok).length;
     const gano=turnos%2===0&&(pts[0]>=meta||pts[1]>=meta)&&pts[0]!==pts[1]?(pts[0]>pts[1]?0:1):-1;
@@ -117,7 +128,7 @@ const Mimica=(()=>{
       <button type="button" class="mg-principal" id="mimRevancha">🔄 ${gyaT("Revancha","Rematch")}</button><button type="button" id="mimCambiar">⚙️ ${gyaT("Cambiar equipos","Change teams")}</button></div>`);
     q("mimRevancha").onclick=empezar;q("mimCambiar").onclick=configurar;
   }
-  function parar(){jugando=false;clearTimeout(timer);}
+  function parar(){jugando=false;clearTimeout(timer);cortarEfecto();}
   function salir(){parar();if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;}
   return{abrir,salir,partidasJugadas:()=>{cargar();return partidas;}};
 })();
