@@ -85,7 +85,8 @@ function noTV(){
 function celTele(){try{return q.has("telecel")&&window.top===window&&!/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(navigator.userAgent);}catch(_){return false;}}
 function eligible(reward=false,tele=false){
   try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");
-    const gonzalo=typeof esGonzalo==="function"?esGonzalo():(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
+    /* 15/12/2026: Gonzalo ve anuncios con su perfil, con o sin Google (esGonzalo() exige Google desde el 09/12). */
+    const gonzalo=(typeof esGonzalo==="function"&&esGonzalo())||(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
     /* 15/12/2026 (Gonzalo): sus amigos probadores (Vale, Andrés, Mariela, Juan…) ven anuncios como todos, aunque tengan «sin anuncios»/Pase de prueba. */
     const nb=(localStorage.getItem("gya_nombre")||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
     const amigo=["andres","flor","grace","mari","mariela","meg","romina","ruben","vale","juan","juan e."].includes(nb);
