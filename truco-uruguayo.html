@@ -47,11 +47,10 @@ body>header{display:flex;align-items:center;justify-content:space-between;gap:8p
 #trReglasDialog .trr-count{font-size:12px;color:#e7d5af;white-space:nowrap}
 @media(max-height:440px){#trReglasDialog .trr-wrap{gap:5px;padding:8px}#trReglasDialog{font-size:12px}#trReglasDialog h3{margin-bottom:3px}#trReglasDialog button,#trReglasDialog select{padding:5px;font-size:12px}#trReglasDialog figure img{height:40px}}
 </style></head><body><header><a href="index.html?volverExtensiones=1">← Volver a extensiones</a></header><button type="button" id="trReglasBtn" class="tl-boton tl-chico" hidden>Reglas</button><main><div id="trucoMesa"></div><div id="trucoPanel"></div></main><script>const trParams=new URLSearchParams(location.search);if(!trParams.has("trucoSolo")){trParams.set("trucoSolo","1");history.replaceState(null,"","?"+trParams.toString());}if(window.parent!==window&&trParams.get("embedded")==="1")document.documentElement.classList.add("truco-embebido");window.trucoVolver=()=>{try{if(window.parent!==window&&window.parent.Extensiones){window.parent.Extensiones.abrirLobby();return;}}catch(e){}location.href="index.html?volverExtensiones=1";};</script><script src="tele.js?v=truco1298"></script><dialog id="trReglasDialog" aria-labelledby="trReglasTitulo"><div class="trr-wrap"><div class="trr-top"><h2 id="trReglasTitulo">🃏 Reglas del Truco</h2><button type="button" id="trReglasCerrar" aria-label="Cerrar reglas">✕</button></div><select id="trReglasTema" aria-label="Elegí una regla"></select><section class="trr-body" id="trReglasContenido" aria-live="polite"></section><div class="trr-nav"><button type="button" id="trReglasAnterior">◀ Anterior</button><span class="trr-count" id="trReglasNumero"></span><button type="button" class="trr-next" id="trReglasSiguiente">Siguiente ▶</button></div></div></dialog><script>
-/* 15/12/2026: piloto de reglas solo para la cuenta administradora verificada. No modifica el motor de Truco. */
+/* 15/12/2026: reglas disponibles para todos los jugadores. No modifica el motor de Truco. */
 (()=>{
 const btn=document.getElementById("trReglasBtn"),dlg=document.getElementById("trReglasDialog"),sel=document.getElementById("trReglasTema"),body=document.getElementById("trReglasContenido"),prev=document.getElementById("trReglasAnterior"),next=document.getElementById("trReglasSiguiente"),counter=document.getElementById("trReglasNumero");
-const project="https://qfeubudlnoogwzywph.supabase.co",key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7",admin="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
-let verified=false,epoch=0,page=0;
+let page=0;
 const panel=document.getElementById("trucoPanel");
 function colocar(){
  const siguiente=panel.querySelector("[data-tr-sig]");
@@ -61,34 +60,7 @@ function colocar(){
 new MutationObserver(colocar).observe(panel,{childList:true,subtree:true});
 document.querySelector("body>header a").addEventListener("click",e=>{e.preventDefault();window.trucoVolver();});
 colocar();
-function access(ok){verified=ok;btn.hidden=!ok;if(!ok&&dlg.open)dlg.close();colocar();}
-let sdkPromise=null;
-function sdk(){
- if(window.supabase?.createClient)return Promise.resolve(window.supabase);
- if(!sdkPromise)sdkPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="lib/supabase.min.js?v=2.45.4";s.onload=()=>resolve(window.supabase);s.onerror=()=>{sdkPromise=null;s.remove();reject(Error("SDK no disponible"));};document.head.append(s);});
- return sdkPromise;
-}
-let authClient=null;
-async function renovar(){
- const lib=await sdk();
- if(!authClient)authClient=lib.createClient(project,key,{auth:{autoRefreshToken:false,detectSessionInUrl:false,persistSession:true}});
- const result=await authClient.auth.getUser();
- return !result.error?result.data?.user:null;
-}
-async function check(){
- const e=++epoch;
- try{
-  if(window.parent!==window&&window.parent.GyaCuenta){access(window.parent.GyaCuenta.esAdministrador()===true);return verified;}
-  const session=JSON.parse(localStorage.getItem("sb-qfeubudlnoogwzywph-auth-token")||"null");
-  const token=session?.access_token;
-  if(!token||session?.user?.id!==admin){if(e===epoch)access(false);return false;}
-  const response=await fetch(project+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store"});
-  let user=response.ok?await response.json():null;
-  if(!user&&(response.status===401||response.status===403))user=await renovar();
-  if(e!==epoch)return false;
-  access(user?.id===admin);return verified;
- }catch(_){if(e===epoch)access(false);return false;}
-}
+btn.hidden=false;
 const cards=(...items)=>'<div class="trr-cards">'+items.map(([p,n])=>'<figure><img src="assets/truco-tv/cartas/'+p+n+'.webp?v=3" alt="'+n+' de '+p+'"><figcaption>'+n+' de '+p+'</figcaption></figure>').join("")+'</div>';
 const rank=["2 de la muestra","4 de la muestra","5 de la muestra","11 de la muestra","10 de la muestra","1 de espada","1 de basto","7 de espada","7 de oro","Los 3","Los 2 comunes","1 de copa y oro","Los 12 comunes","Los 11 comunes","Los 10 comunes","7 de copa y basto","Los 6","Los 5 comunes","Los 4 comunes"];
 const pages=[
@@ -106,14 +78,10 @@ const pages=[
 ];
 pages.forEach(([name],i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=(i+1)+". "+name;sel.append(option);});
 function render(i){page=Math.max(0,Math.min(pages.length-1,i));sel.value=String(page);body.innerHTML="<h3>"+pages[page][0]+"</h3>"+pages[page][1];body.scrollTop=0;prev.disabled=page===0;next.textContent=page===pages.length-1?"¡A jugar!":"Siguiente ▶";counter.textContent=(page+1)+" / "+pages.length;}
-btn.addEventListener("click",async()=>{if(!verified||!await check())return;render(0);if(!dlg.open)dlg.showModal();});
+btn.addEventListener("click",()=>{render(0);if(!dlg.open)dlg.showModal();});
 document.getElementById("trReglasCerrar").addEventListener("click",()=>dlg.close());
 prev.addEventListener("click",()=>render(page-1));next.addEventListener("click",()=>page===pages.length-1?dlg.close():render(page+1));sel.addEventListener("change",()=>render(Number(sel.value)));
 dlg.addEventListener("click",e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}});
-window.addEventListener("storage",e=>{if(e.key===null||e.key==="sb-qfeubudlnoogwzywph-auth-token"){access(false);check();}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
-try{if(window.parent!==window){const actualizar=()=>check();window.parent.document.addEventListener("gya-auth-changed",actualizar);window.addEventListener("pagehide",()=>window.parent.document.removeEventListener("gya-auth-changed",actualizar),{once:true});}}catch(e){}
-check();
 })();
 </script><script>
 /* No mostrar el marco hasta que el selector y el fondo estén dibujados. */
