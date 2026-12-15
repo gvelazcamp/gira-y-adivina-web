@@ -23,7 +23,7 @@ body[data-tr-fase="config"] #trucoPanel .tl-cel-caja>h2:first-child{display:none
 <script src="gya-ads-live.js?v=act1292"></script><link rel="canonical" href="https://girayadivina.com/truco-uruguayo.html">
 <style>
 #trReglasBtn[hidden]{display:none!important}
-body>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body>header{display:flex;align-items:center;justify-content:space-between;gap:8px}body>#trReglasBtn{display:none!important}
 #trReglasBtn{border:1px solid #e6bd58;border-radius:9px;background:#3d2a15;color:#ffe18b;font:800 13px system-ui;padding:5px 10px;white-space:nowrap;cursor:pointer}
 #trReglasDialog{box-sizing:border-box;width:min(94vw,620px);max-width:none;max-height:94dvh;margin:auto;padding:0;border:1px solid #cba34f;border-radius:18px;color:#fff5df;background:linear-gradient(150deg,#302014,#18120d);box-shadow:0 15px 70px #000b;font:15px/1.35 system-ui}
 #trReglasDialog::backdrop{background:#000b}
@@ -46,13 +46,36 @@ body>header{display:flex;align-items:center;justify-content:space-between;gap:8p
 #trReglasDialog .trr-rank span{padding:3px 5px;background:#ffffff0b;border-radius:5px}
 #trReglasDialog .trr-count{font-size:12px;color:#e7d5af;white-space:nowrap}
 @media(max-height:440px){#trReglasDialog .trr-wrap{gap:5px;padding:8px}#trReglasDialog{font-size:12px}#trReglasDialog h3{margin-bottom:3px}#trReglasDialog button,#trReglasDialog select{padding:5px;font-size:12px}#trReglasDialog figure img{height:40px}}
-</style></head><body><header><a href="index.html">← Volver a Girá y Adiviná</a><button type="button" id="trReglasBtn" hidden>📖 Reglas</button></header><main><div id="trucoMesa"></div><div id="trucoPanel">Cargando Truco Uruguayo…</div></main><script>if(!new URLSearchParams(location.search).has("trucoSolo"))history.replaceState(null,"","?trucoSolo=1");</script><script src="tele.js?v=todos1288"></script><dialog id="trReglasDialog" aria-labelledby="trReglasTitulo"><div class="trr-wrap"><div class="trr-top"><h2 id="trReglasTitulo">🃏 Reglas del Truco</h2><button type="button" id="trReglasCerrar" aria-label="Cerrar reglas">✕</button></div><select id="trReglasTema" aria-label="Elegí una regla"></select><section class="trr-body" id="trReglasContenido" aria-live="polite"></section><div class="trr-nav"><button type="button" id="trReglasAnterior">◀ Anterior</button><span class="trr-count" id="trReglasNumero"></span><button type="button" class="trr-next" id="trReglasSiguiente">Siguiente ▶</button></div></div></dialog><script>
+</style></head><body><header><a href="index.html?volverExtensiones=1">← Volver a extensiones</a></header><button type="button" id="trReglasBtn" class="tl-boton tl-chico" hidden>Reglas</button><main><div id="trucoMesa"></div><div id="trucoPanel">Cargando Truco Uruguayo…</div></main><script>if(!new URLSearchParams(location.search).has("trucoSolo"))history.replaceState(null,"","?trucoSolo=1");</script><script src="tele.js?v=todos1288"></script><dialog id="trReglasDialog" aria-labelledby="trReglasTitulo"><div class="trr-wrap"><div class="trr-top"><h2 id="trReglasTitulo">🃏 Reglas del Truco</h2><button type="button" id="trReglasCerrar" aria-label="Cerrar reglas">✕</button></div><select id="trReglasTema" aria-label="Elegí una regla"></select><section class="trr-body" id="trReglasContenido" aria-live="polite"></section><div class="trr-nav"><button type="button" id="trReglasAnterior">◀ Anterior</button><span class="trr-count" id="trReglasNumero"></span><button type="button" class="trr-next" id="trReglasSiguiente">Siguiente ▶</button></div></div></dialog><script>
 /* 15/12/2026: piloto de reglas solo para la cuenta administradora verificada. No modifica el motor de Truco. */
 (()=>{
 const btn=document.getElementById("trReglasBtn"),dlg=document.getElementById("trReglasDialog"),sel=document.getElementById("trReglasTema"),body=document.getElementById("trReglasContenido"),prev=document.getElementById("trReglasAnterior"),next=document.getElementById("trReglasSiguiente"),counter=document.getElementById("trReglasNumero");
 const project="https://qfeubudlnoogwzywph.supabase.co",key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7",admin="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
 let verified=false,epoch=0,page=0;
-function access(ok){verified=ok;btn.hidden=!ok;if(!ok&&dlg.open)dlg.close();}
+const panel=document.getElementById("trucoPanel");
+function colocar(){
+ const siguiente=panel.querySelector("[data-tr-sig]");
+ if(siguiente&&siguiente.nextElementSibling!==btn)siguiente.after(btn);
+ else if(!siguiente&&btn.parentElement!==document.body)document.body.append(btn);
+ panel.querySelectorAll("[data-tr-menu]").forEach(b=>{if(b.textContent!=="Volver")b.textContent="Volver";});
+}
+new MutationObserver(colocar).observe(panel,{childList:true,subtree:true});
+panel.addEventListener("click",e=>{if(e.target.closest("[data-tr-menu]")){e.preventDefault();e.stopImmediatePropagation();location.href="index.html?volverExtensiones=1";}},true);
+colocar();
+function access(ok){verified=ok;btn.hidden=!ok;if(!ok&&dlg.open)dlg.close();colocar();}
+let sdkPromise=null;
+function sdk(){
+ if(window.supabase?.createClient)return Promise.resolve(window.supabase);
+ if(!sdkPromise)sdkPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="lib/supabase.min.js?v=2.45.4";s.onload=()=>resolve(window.supabase);s.onerror=()=>{sdkPromise=null;s.remove();reject(Error("SDK no disponible"));};document.head.append(s);});
+ return sdkPromise;
+}
+let authClient=null;
+async function renovar(){
+ const lib=await sdk();
+ if(!authClient)authClient=lib.createClient(project,key,{auth:{autoRefreshToken:false,detectSessionInUrl:false,persistSession:true}});
+ const result=await authClient.auth.getUser();
+ return !result.error?result.data?.user:null;
+}
 async function check(){
  const e=++epoch;
  try{
@@ -60,7 +83,8 @@ async function check(){
   const token=session?.access_token;
   if(!token||session?.user?.id!==admin){if(e===epoch)access(false);return false;}
   const response=await fetch(project+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store"});
-  const user=response.ok?await response.json():null;
+  let user=response.ok?await response.json():null;
+  if(!user&&(response.status===401||response.status===403))user=await renovar();
   if(e!==epoch)return false;
   access(user?.id===admin);return verified;
  }catch(_){if(e===epoch)access(false);return false;}
