@@ -84,8 +84,11 @@ function celTele(){try{return q.has("telecel")&&window.top===window&&!/Android T
 function eligible(reward=false,tele=false){
   try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");
     const gonzalo=typeof esGonzalo==="function"?esGonzalo():(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
+    /* 15/12/2026 (Gonzalo): sus amigos probadores (Vale, Andrés, Mariela, Juan…) ven anuncios como todos, aunque tengan «sin anuncios»/Pase de prueba. */
+    const nb=(localStorage.getItem("gya_nombre")||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
+    const amigo=["andres","flor","grace","mari","mariela","meg","romina","ruben","vale","juan","juan e."].includes(nb);
     const pase=(Number(m?.paseExtHasta)||0)>Date.now();/* 11/12/2026: el Pase VIP también saca la publicidad */
-    return (noTV()||(tele&&celTele()))&&((!m?.sinAnuncios&&!pase)||gonzalo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
+    return (noTV()||(tele&&celTele()))&&((!m?.sinAnuncios&&!pase)||gonzalo||amigo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
   }catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};
