@@ -624,7 +624,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 15/12/2026 — Impostor: portada nueva (elegir modo)
 - **Qué:** la pantalla «Elegí cómo querés jugar» (Clásico / Trivia, hoy solo Gonzalo por `esPrueba`) pasa a una tarjeta estilo popup de Tutti Frutti: logo grande `assets/impostor/logo.webp`, dos botones con dibujo (carta_impostor / atrapado), etiqueta «En grupo · 1 celular» / «Solo · 3 vidas» y récord. Se sacó «GIRÁ Y ADIVINÁ · PRUEBA».
-- **Archivos:** impostor.js (port1280), sw.js (gya-cache-v1280).
+- **Archivos:** impostor.js (port1280; centrada en la pantalla en cen1281), sw.js (gya-cache-v1281).
 
 ### 15/12/2026 — Tele: anuncio en el celular cada 2 partidas
 - **Qué:** el celular que hace de control (`?telecel=`) cuenta las partidas que terminan en la tele (pantalla «fin», o vuelta al menú después de más de 90 s jugando) y, cada 2, muestra el anuncio entre partidas (nunca en medio), con las mismas reglas que en el celular: solo dentro de la app de Android, no con «sin anuncios»/Pase VIP, mínimo 3 min entre anuncios. Mientras un celular mira el anuncio, la tele muestra «⏸ Pausa publicitaria… ¡ya volvemos!» con los nombres (se va sola al terminar o a los 75 s). La tele nunca muestra anuncios.

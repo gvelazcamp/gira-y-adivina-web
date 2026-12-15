@@ -87,6 +87,7 @@ const Impostor=(()=>{
       .imp .it-mode .it-icon{font-size:30px;background:#ffffff13;border-radius:15px;display:grid;place-items:center;width:52px;height:52px}
       .imp .it-mode.it-new{border-color:#37d6c0aa;background:linear-gradient(145deg,#244c61,#30204f)}.imp .it-mode.it-new strong{color:#37d6c0}
       .imp .it-record{text-align:center;color:#ffe39b;font-size:.9rem;font-weight:800}
+      .imp .it-centro{min-height:calc(100dvh - 110px);display:grid;place-items:center}.imp .it-centro .it-portada{margin:0 auto}
       .imp .it-portada{background:radial-gradient(120% 70% at 50% 0%,#5b2a86 0%,#2a1442 55%,#1b0d2c 100%);border:2px solid #f5b30166;border-radius:26px;box-shadow:0 18px 40px #0008,inset 0 1px 0 #ffffff22;margin-top:clamp(6px,2vh,18px);padding:clamp(14px,4vw,24px)}
       .imp .it-logo{display:block;width:min(70%,260px);height:auto;margin:-4px auto 0;filter:drop-shadow(0 8px 16px #000a)}
       .imp .it-portada .it-sub{font-size:clamp(15px,4.2vw,18px);font-weight:800;color:#ffe39b}
@@ -118,10 +119,10 @@ const Impostor=(()=>{
     if(!esPrueba()){configurar();return;}
     estiloTrivia();
     /* 15/12/2026 (Gonzalo): portada más linda, estilo del popup de Tutti Frutti (logo grande + tarjetas con dibujo). */
-    raiz.innerHTML=`<div class="it-wrap it-portada"><img class="it-logo" src="assets/impostor/logo.webp" alt="Impostor"><p class="it-sub">¿Cómo querés jugar?</p>
+    raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada"><img class="it-logo" src="assets/impostor/logo.webp" alt="Impostor"><p class="it-sub">¿Cómo querés jugar?</p>
       <button type="button" class="it-mode it-mode2" id="itClasico"><img src="assets/impostor/carta_impostor.webp" alt=""><span><strong>Impostor clásico</strong><small>Pasen el celular y descubran quién tiene la palabra diferente.</small><em>👥 En grupo · 1 celular</em></span></button>
       <button type="button" class="it-mode it-mode2 it-new" id="itTrivia"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones.</small><em>🙋 Solo · 3 vidas</em></span></button>
-      <p class="it-record">🏆 Tu récord de Trivia: <b>${recordTrivia()}</b></p></div>`;
+      <p class="it-record">🏆 Tu récord de Trivia: <b>${recordTrivia()}</b></p></div></div>`;
     q("itClasico").onclick=()=>abrirClasico(raiz.parentElement);
     q("itTrivia").onclick=iniciarTrivia;
   }
