@@ -64,23 +64,23 @@ const PantallaFija=(()=>{
   function bienvenida(contenedor,o){
     document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());
     const c=document.createElement("div");c.className="pf-bienv";
-    c.innerHTML='<div class="pf-bienv-caja"><button type="button" class="pf-bienv-x" aria-label="Cerrar">✕</button>'+
+    c.innerHTML='<div class="pf-bienv-caja"><button type="button" class="pf-bienv-x" aria-label="'+(o.textos?.cerrar||gyaT("Cerrar","Close"))+'">✕</button>'+
       (o.logo?'<img class="pf-bienv-logo" src="'+o.logo+'" alt="'+ruTexto(o.alt||"")+'" draggable="false">':'<h2 class="pf-bienv-titulo">'+ruTexto(o.titulo||o.alt||"")+'</h2>')+
       (o.dibujo?'<img class="pf-bienv-dibujo" src="'+o.dibujo+'" alt="" draggable="false">':'')+
       '<ul>'+o.items.map(([e,t])=>'<li><span>'+e+'</span><em>'+ruTexto(t)+'</em></li>').join("")+'</ul>'+
-      '<button type="button" class="pf-bienv-ok">'+gyaT("¡A jugar!","Let\'s play!")+'</button></div>';
+      '<button type="button" class="pf-bienv-ok">'+(o.textos?.ok||gyaT("¡A jugar!","Let\'s play!"))+'</button></div>';
     const cerrar=()=>{c.remove();if(o.sinFija){if(o.alCerrar)o.alCerrar();}else entrar();};
     c.querySelector(".pf-bienv-ok").onclick=cerrar;/* La ✕ vuelve a Extensiones (regla de Gonzalo 12/12/2026); «¡A jugar!» entra. */c.querySelector(".pf-bienv-x").onclick=()=>{c.remove();try{window.Extensiones?.abrirLobby();}catch(_){}};
     c.addEventListener("click",e=>{if(e.target===c)cerrar();});
     (contenedor||document.body).appendChild(c);window.GyaGameLocale?.paint(c);
   }
   /* Botón ✕ Salir: pregunta "¿Terminar la partida?" con Sí / No. */
-  function confirmar(el,cb,texto=gyaT("¿Terminar la partida?","End the game?")){
+  function confirmar(el,cb,texto=gyaT("¿Terminar la partida?","End the game?"),textos=null){
     el.addEventListener("click",e=>{
       e.preventDefault();e.stopPropagation();
       if(document.querySelector(".pf-confirmar"))return;
       const c=document.createElement("div");c.className="pf-confirmar";
-      c.innerHTML='<div class="mg-panel pf-caja"><h3></h3><button type="button" class="mg-principal" data-r="si">'+gyaT("Sí, terminar","Yes, end it")+'</button><button type="button" data-r="no">'+gyaT("No, seguir jugando","No, keep playing")+'</button></div>';
+      c.innerHTML='<div class="mg-panel pf-caja"><h3></h3><button type="button" class="mg-principal" data-r="si">'+(textos?.si||gyaT("Sí, terminar","Yes, end it"))+'</button><button type="button" data-r="no">'+(textos?.no||gyaT("No, seguir jugando","No, keep playing"))+'</button></div>';
       c.querySelector("h3").textContent=ruTexto(texto);
       ["pointerdown","touchstart"].forEach(t=>c.addEventListener(t,ev=>ev.stopPropagation()));
       c.addEventListener("click",ev=>{ev.stopPropagation();const r=ev.target.closest("button[data-r]");if(!r&&ev.target!==c)return;c.remove();if(r&&r.dataset.r==="si")cb();});
