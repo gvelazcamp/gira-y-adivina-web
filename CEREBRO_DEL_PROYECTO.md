@@ -622,6 +622,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Tele: anuncio en el celular cada 2 partidas
+- **Qué:** el celular que hace de control (`?telecel=`) cuenta las partidas que terminan en la tele (pantalla «fin», o vuelta al menú después de más de 90 s jugando) y, cada 2, muestra el anuncio entre partidas (nunca en medio), con las mismas reglas que en el celular: solo dentro de la app de Android, no con «sin anuncios»/Pase VIP, mínimo 3 min entre anuncios. Mientras un celular mira el anuncio, la tele muestra «⏸ Pausa publicitaria… ¡ya volvemos!» con los nombres (se va sola al terminar o a los 75 s). La tele nunca muestra anuncios.
+- **Dónde:** gya-ads-live.js (`celTele()`, `complete(game,key,{celTele,alEmpezar,alTerminar})`), tele.js (`finPartidaCel` en el celular; acción `anuncio` + `pausaPublicidad()` en la tele).
+- **Por qué:** pedido de Gonzalo.
+- **Archivos:** gya-ads-live.js (tv1279), tele.js (pub1279), sw.js (gya-cache-v1279).
+
 ### 15/12/2026 — Anuncio en la 2.ª partida, recomendación en la 3.ª
 - **Qué:** se invirtió el orden: el anuncio entre partidas sale al terminar la 2.ª partida (antes la 3.ª; sigue la espera mínima de 3 min entre anuncios) y «¿Te gusta X? Probá Y» sale cada 3 partidas del mismo juego (antes cada 2).
 - **Por qué:** pedido de Gonzalo.

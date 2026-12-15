@@ -556,6 +556,19 @@
       if(hablan&&!musPausada){musPausada=true;const a=musTele;fundir(a,0,()=>{if(musPausada)try{a.pause();}catch(e){}});}
       else if(!hablan&&musPausada){musPausada=false;const a=musTele;a.play().then(()=>{if(musTele===a&&!musPausada)fundir(a,.2);}).catch(()=>{});}
     },400);
+    let pausaPubTimer=0;
+    function pausaPublicidad(){
+      const viendo=T.jug.filter(j=>j.anuncio&&Date.now()-j.anuncio<75000);
+      let c=document.getElementById("tlPausaPub");
+      if(!viendo.length){if(c)c.remove();clearTimeout(pausaPubTimer);return;}
+      if(!c){c=document.createElement("div");c.id="tlPausaPub";
+        c.style.cssText="position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#160B24EE;color:#F6EFE2;font-family:'Archivo Black',system-ui,sans-serif;text-align:center";
+        document.body.appendChild(c);}
+      const en=window.GYA_IDIOMA==="en";
+      c.innerHTML='<div style="font-size:clamp(40px,7vw,90px)">⏸</div><div style="font-size:clamp(26px,4vw,52px);color:#F5B301">'+(en?"Ad break… we'll be right back!":"Pausa publicitaria… ¡ya volvemos!")+'</div><div style="font-family:system-ui,sans-serif;font-size:clamp(16px,2vw,26px);opacity:.8"></div>';
+      c.lastChild.textContent=(en?"Watching on their phone: ":"Mirando en el celu: ")+viendo.map(j=>j.n).join(", ");
+      clearTimeout(pausaPubTimer);pausaPubTimer=setTimeout(pausaPublicidad,5000);
+    }
     function estadoCel(){
       if(T.fase==="menu")return{pantalla:"menu",juegos:juegosSala().map(j=>({id:j.id,nombre:j.nombre,ok:j.ok,icono:j.icono,desc:j.desc}))};
       if(T.fase==="ruleta")return{pantalla:"ruleta"};
@@ -581,6 +594,8 @@
         if(bloqueado(T.juego)){volverMenu();return;}if(cambio){pintar();difundir();}return;
       }
       const j=T.jug.find(x=>x.pid===m.pid);if(!j)return;j.visto=Date.now();
+      /* 15/12/2026: un celular está mostrando un anuncio entre partidas → cartel de pausa en la tele. */
+      if(m.t==="accion"&&m.a==="anuncio"){j.anuncio=m.on?Date.now():0;pausaPublicidad();return;}
       if(m.t==="chau"){T.jug=T.jug.filter(x=>x.pid!==m.pid);if(T.mando===m.pid)T.mando=T.jug[0]?T.jug[0].pid:null;
         /* «🚪 Salir de la sala» en el celular (29/11/2026, Vale): si se fueron todos, la tele deja el juego y vuelve al menú con el código. */
         if(bloqueado(T.juego)||(m.salir&&!T.jug.length&&T.fase!=="menu")){volverMenu();return;}pintar();difundir();return;}
@@ -3765,6 +3780,21 @@
     let tfRonda=0,tfCategoria=0,tfRespuestas=[],tfInicioReloj=0,tfSegundos=0,tfEnvio=0,tfCompleto=null;
     let pzUltimo={x:.5,y:.5},numeroVozCel=null,tiroCel=null,sapoCel=null,penCel=null,btCel=null,trCel=null,huevoCel=null;
     const mandar=m=>{if(red)red.mandar(m);};
+    /* 15/12/2026 (Gonzalo): anuncio en el celular cada 2 partidas terminadas en la tele, nunca en medio de una.
+       Cuenta una partida al llegar a la pantalla final («fin») o al volver al menú tras jugar más de 90 s.
+       El anuncio sale recién ahí (pantalla final o menú) y solo dentro de la app de Android (gya-ads-live.js). */
+    let pubJugando=0,pubFin="";
+    function finPartidaCel(m){
+      try{
+        const c=m.cel||{},clave=(m.juego||"")+"|"+(m.fase||"");
+        let termino=false;
+        if(m.fase==="juego"&&c.pantalla!=="fin"){if(!pubJugando)pubJugando=Date.now();pubFin="";}
+        else if(m.fase==="juego"&&c.pantalla==="fin"){if(pubFin!==clave){pubFin=clave;termino=!!pubJugando;}pubJugando=0;}
+        else if(m.fase==="menu"){if(pubJugando&&Date.now()-pubJugando>90000)termino=true;pubJugando=0;pubFin="";}
+        if(termino&&window.GYAAds)window.GYAAds.complete("tele-"+(m.juego||"juego"),{},{celTele:true,
+          alEmpezar:()=>mandar({t:"accion",a:"anuncio",on:true}),alTerminar:()=>mandar({t:"accion",a:"anuncio",on:false})});
+      }catch(e){}
+    }
     function pedirNombre(){
       raiz.innerHTML=`<div class="tl-cel-caja"><h2>📺 Sala de la tele</h2><p>Código <b>${codCel}</b></p><label>Tu nombre<input id="tlNombre" maxlength="14" value="${esc(nombre)}" placeholder="¿Cómo te llamás?"></label><button type="button" class="tl-boton tl-oro" id="tlEntrar">Entrar</button></div>`;
       const i=raiz.querySelector("#tlNombre");i.focus();
@@ -3783,7 +3813,7 @@
             if(K){try{const d=JSON.parse(localStorage.getItem(K[0])||"{}")||{};if(!(Number(d[K[1]])>=Number(m.n))){d[K[1]]=Number(m.n);localStorage.setItem(K[0],JSON.stringify(d));}}catch(e){}}return;}
           if(m.t==="cerrada"&&m.cod===codCel){if(ultimo&&(ultimo.cel||{}).pantalla==="ruleta")return;teleCaida("cerrada");return;}
           if(m.t==="estado"&&m.cod===codCel&&fueraDeSala)return;
-          if(m.t==="estado"&&m.cod===codCel){ultimo=m;visto=Date.now();try{localStorage.setItem("gya_tele_vinculada",codCel);}catch(e){}pintar();}});
+          if(m.t==="estado"&&m.cod===codCel){finPartidaCel(m);ultimo=m;visto=Date.now();try{localStorage.setItem("gya_tele_vinculada",codCel);}catch(e){}pintar();}});
       window.addEventListener("pagehide",()=>{try{mandar({t:"chau"});}catch(e){}});
     }
     /* La tele se cerró o no contesta (29/11/2026, Vale): ya no queda trabado; se puede reintentar o salir de la sala.

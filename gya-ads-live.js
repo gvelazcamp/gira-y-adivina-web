@@ -78,20 +78,23 @@ function noTV(){
 }
 /* Pedido del titular: Gonzalo quiere ver anuncios normalmente hasta nuevo aviso.
    No se modifica ni se elimina el beneficio comprado sin_publicidad. */
-function eligible(reward=false){
+/* 15/12/2026 (Gonzalo): el celular que hace de control de la tele (?telecel=) también muestra el anuncio
+   entre partidas (nunca en medio): solo dentro de la app de Android, nunca en la tele. */
+function celTele(){try{return q.has("telecel")&&window.top===window&&!/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(navigator.userAgent);}catch(_){return false;}}
+function eligible(reward=false,tele=false){
   try{const m=typeof meta!=="undefined"?meta:JSON.parse(localStorage.getItem("gya_mundo_meta")||"{}");
     const gonzalo=typeof esGonzalo==="function"?esGonzalo():(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";
     const pase=(Number(m?.paseExtHasta)||0)>Date.now();/* 11/12/2026: el Pase VIP también saca la publicidad */
-    return noTV()&&((!m?.sinAnuncios&&!pase)||gonzalo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
+    return (noTV()||(tele&&celTele()))&&((!m?.sinAnuncios&&!pase)||gonzalo||(reward&&(window.GyaEggPlatform||window.GyaRuMenuActive)?.()));
   }catch(_){return false;}
 }
 let state={count:0,last:0,attempt:0};
 try{const x=JSON.parse(sessionStorage.getItem(STORE)||"null");if(x&&Number.isFinite(x.count)&&Number.isFinite(x.last)&&Number.isFinite(x.attempt))state=x;}catch(_){}
 function save(){try{sessionStorage.setItem(STORE,JSON.stringify(state));}catch(_){}}
 let busy=false,queued=false;const seen=new WeakSet(),lastGame=new Map();
-function ready(prueba=false,reward=false){return eligible(reward)&&provider.ready()===true&&!busy;}
-async function show(kind,prueba=false){
-  if(!ready(prueba,kind==="rewarded")||document.hidden||(kind==="interstitial"&&!prueba&&window.GyaLigaRewards?.noAds()))return false;
+function ready(prueba=false,reward=false,tele=false){return eligible(reward,tele)&&provider.ready()===true&&!busy;}
+async function show(kind,prueba=false,tele=false){
+  if(!ready(prueba,kind==="rewarded",tele)||document.hidden||(kind==="interstitial"&&!prueba&&window.GyaLigaRewards?.noAds()))return false;
   busy=true;let music=false;
   try{if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
   catch(_){return false;}
@@ -118,11 +121,12 @@ function pruebaGonzalo(game){
   });
   return true;
 }
-function complete(game,key){
+function complete(game,key,opt){
+  const tele=!!(opt&&opt.celTele);
   /* Aviso de partida terminada (objetivos «Jugá a …»), también desde el iframe del Puzzle. */
   try{window.gyaPartidaTerminada?.(game);if(window.parent!==window)window.parent.gyaPartidaTerminada?.(game);}catch(_){}
-  if(pruebaGonzalo(game))return true;
-  if(!ready()||document.hidden||!game||window.GyaLigaRewards?.noAds())return false;
+  if(!tele&&pruebaGonzalo(game))return true;
+  if(!ready(false,false,tele)||document.hidden||!game||window.GyaLigaRewards?.noAds())return false;
   const now=Date.now();
   if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
   else if(lastGame.get(game)&&now-lastGame.get(game)<1500)return false;
@@ -130,8 +134,9 @@ function complete(game,key){
   /* 15/12/2026 (Gonzalo): anuncio después de la 2.ª partida (antes 3.ª); la recomendación «Probá otro» pasa a la 3.ª. */
   if(state.count<2||queued||now-state.last<180000||now-state.attempt<30000)return false;
   queued=true;
-  queueMicrotask(async()=>{queued=false;if(!ready()||document.hidden)return;
-    state.attempt=Date.now();save();const shown=await show("interstitial");
+  queueMicrotask(async()=>{queued=false;if(!ready(false,false,tele)||document.hidden)return;
+    state.attempt=Date.now();save();try{opt?.alEmpezar?.();}catch(_){}
+    let shown=false;try{shown=await show("interstitial",false,tele);}finally{try{opt?.alTerminar?.();}catch(_){}}
     if(shown){state.count=0;state.last=Date.now();save();}
   });
   return true;
