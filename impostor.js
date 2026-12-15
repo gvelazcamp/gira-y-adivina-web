@@ -174,7 +174,7 @@ const Impostor=(()=>{
     document.head.appendChild(s);
   }
   const ITL=()=>window.ImpostorIdioma;
-  const logoImp=()=>ITL()?.idioma()==="ru"?"logo-impostor.svg":src("logo");
+  const logoImp=()=>{const l=ITL()?.idioma();return l==="ru"||l==="en"?"assets/logos-"+l+"/impostor.webp":src("logo");};
   const itT=v=>ITL()?.t(v)??v;
   const itC=v=>ITL()?.cat(v)??v;
   const itQ=v=>ITL()?.q(v)??v;
@@ -188,7 +188,7 @@ const Impostor=(()=>{
     if(!esPrueba()){configurar();return;}
     estiloTrivia();
     /* 15/12/2026 (Gonzalo): portada más linda, estilo del popup de Tutti Frutti (logo grande + tarjetas con dibujo). */
-    raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada"><img class="it-logo" src="assets/impostor/logo.webp" alt="${itT("Impostor")}"><p class="it-sub">${itT("¿Cómo querés jugar?")}</p>
+    raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada"><img class="it-logo" src="${logoImp()}" alt="${itT("Impostor")}"><p class="it-sub">${itT("¿Cómo querés jugar?")}</p>
       <button type="button" class="it-mode it-mode2" id="itClasico"><img src="assets/impostor/carta_impostor.webp" alt=""><span><strong>${itT("Impostor clásico")}</strong><small>${itT("Pasen el celular y descubran quién tiene la palabra diferente.")}</small><em>${itT("👥 En grupo · 1 celular")}</em></span></button>
       <button type="button" class="it-mode it-mode2 it-new" id="itTrivia"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>${itT("Impostor Trivia")}</strong><small>${itT("Encontrá al intruso entre cuatro opciones.")}</small><em>${itT("🙋 Solo · 3 energías")}</em></span></button>
       <p class="it-record">${itT("🏆 Tu récord de Trivia:")} <b>${recordTrivia()}</b></p></div></div>`;
@@ -203,7 +203,7 @@ const Impostor=(()=>{
     ImpostorConcurso.css();
     /* 15/12/2026 (Gonzalo): mismo estilo que la portada (tarjeta centrada, logo y botones con dibujo). */
     raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada">
-      <img class="it-logo it-logo-chico" src="assets/impostor/logo.webp" alt="${itT("Impostor")}"><div class="it-trivia-tit">${itT("🔎 TRIVIA")}</div><p class="it-sub">${itT("¿Solo o con amigos?")}</p>
+      <img class="it-logo it-logo-chico" src="${logoImp()}" alt="${itT("Impostor")}"><div class="it-trivia-tit">${itT("🔎 TRIVIA")}</div><p class="it-sub">${itT("¿Solo o con amigos?")}</p>
       <button type="button" class="it-mode it-mode2" id="itSolo"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>${itT("Jugar solo")}</strong><small>${itT("Encontrá al intruso y superá tu récord.")}</small><em>${itT("⚡ 3 energías")}</em></span></button>
       <button type="button" class="it-mode it-mode2 it-new" id="itCrearSala"><img src="assets/impostor/votar.webp" alt=""><span><strong>${itT("Crear sala")}</strong><small>${itT("Cada uno con su celular, gana el que más sabe.")}</small><em>${itT("👥 De 2 a 12")}</em></span></button>
       <div class="it-unir"><strong>${itT("🔑 ¿Te pasaron un código?")}</strong><div class="it-unir-fila"><input id="itCodigo" placeholder="${itT("CÓDIGO")}" maxlength="6" autocomplete="off" autocapitalize="characters"><button type="button" id="itUnir">${itT("Entrar ▶")}</button></div><small id="itError" role="status"></small></div>
@@ -250,7 +250,7 @@ const Impostor=(()=>{
     const [cat,preg,op,exp]=t.lista[t.i];t.correcta=op[3];t.opciones=mezclarTrivia(op);t.bloqueada=false;
     raiz.innerHTML=`<div class="qns-pantalla imp-juego it-play"><div class="it-wrap">
       <div class="it-head"><button type="button" class="it-back" id="itSalir" aria-label="${itT("Salir de Trivia")}">${itT("✕ Salir")}</button><span class="it-chip">⚡ ${t.energias}/3</span><span class="it-chip">⭐ ${t.puntos}</span></div>
-      <div class="it-head"><span>${itT("Ronda")} ${t.i+1}/${t.lista.length}</span><strong id="itSeg">15 s</strong></div>
+      <div class="it-head"><span>${itT("Ronda")} ${t.i+1}/${t.lista.length}</span><strong id="itSeg">15${itT(" s")}</strong></div>
       <div class="it-bar" role="progressbar" aria-label="${itT("Tiempo restante")}" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="itBar"><i id="itTiempo" style="width:100%"></i></div>
       <div class="it-question"><div class="it-kicker">${emojiTrivia[cat]} ${esc(itC(cat))} · ${itT("Encontrá al impostor")}</div><h3>${esc(itQ(preg))}</h3></div>
       <div class="it-answers">${t.opciones.map((a,i)=>`<button type="button" class="it-answer" data-it="${i}" style="--it-accent:${coloresTrivia[i]}"><small>${"ABCD"[i]}</small><span>${esc(itA(a,preg))}</span></button>`).join("")}</div>
@@ -264,7 +264,7 @@ const Impostor=(()=>{
     triviaTimer=setInterval(()=>{
       if(trivia!==t||!raiz||!esPrueba()){pararTrivia();if(raiz&&!esPrueba())menuModos();return;}
       const ms=Math.max(0,t.limite-Date.now()),seg=Math.ceil(ms/1000);
-      q("itSeg").textContent=seg+" s";q("itTiempo").style.width=(ms/(TIEMPO_TRIVIA*1000)*100)+"%";q("itBar").setAttribute("aria-valuenow",String(seg));
+      q("itSeg").textContent=seg+itT(" s");q("itTiempo").style.width=(ms/(TIEMPO_TRIVIA*1000)*100)+"%";q("itBar").setAttribute("aria-valuenow",String(seg));
       if(ms<=0)resolverTrivia(-1);
     },100);
   }
@@ -329,7 +329,7 @@ const Impostor=(()=>{
     q("impMas").onclick=()=>{if(cant<MAX){cant++;guardar();pintar();}};
     q("impImp").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b||b.disabled)return;cantImp=Number(b.dataset.n);guardar();pintar();};
     q("impCats").onclick=e=>{const b=e.target.closest("button[data-cat]");if(!b)return;catId=b.dataset.cat;guardar();nuevaRonda();};
-    q("impWpp").onclick=()=>PantallaFija.invitar("impostor","Impostor");
+    q("impWpp").onclick=()=>PantallaFija.invitar("impostor",itT("Impostor"));
     if(q("impModos"))q("impModos").onclick=menuModos;
   }
   function elegirPalabra(){
