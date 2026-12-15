@@ -171,7 +171,7 @@ const Impostor=(()=>{
     /* 15/12/2026 (Gonzalo): portada más linda, estilo del popup de Tutti Frutti (logo grande + tarjetas con dibujo). */
     raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada"><img class="it-logo" src="assets/impostor/logo.webp" alt="Impostor"><p class="it-sub">¿Cómo querés jugar?</p>
       <button type="button" class="it-mode it-mode2" id="itClasico"><img src="assets/impostor/carta_impostor.webp" alt=""><span><strong>Impostor clásico</strong><small>Pasen el celular y descubran quién tiene la palabra diferente.</small><em>👥 En grupo · 1 celular</em></span></button>
-      <button type="button" class="it-mode it-mode2 it-new" id="itTrivia"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones.</small><em>🙋 Solo · 3 vidas</em></span></button>
+      <button type="button" class="it-mode it-mode2 it-new" id="itTrivia"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones.</small><em>🙋 Solo · 3 energías</em></span></button>
       <p class="it-record">🏆 Tu récord de Trivia: <b>${recordTrivia()}</b></p></div></div>`;
     q("itClasico").onclick=()=>abrirClasico(raiz.parentElement);
     q("itTrivia").onclick=menuTrivia;
@@ -183,7 +183,7 @@ const Impostor=(()=>{
     if(!window.ImpostorConcurso){raiz.innerHTML='<div class="it-wrap"><p>No se cargó el concurso. Volvé a entrar al juego.</p><button id="itVolver" type="button">Volver</button></div>';q("itVolver").onclick=menuModos;return;}
     ImpostorConcurso.css();
     raiz.innerHTML=`<section class="ic"><h2>IMPOSTOR TRIVIA</h2><div class="ic-grow">
-      <button type="button" class="it-mode" id="itSolo"><span class="it-icon">🙋</span><span><strong>Jugar solo</strong><small>Récord personal · 3 vidas</small></span></button>
+      <button type="button" class="it-mode" id="itSolo"><span class="it-icon">🙋</span><span><strong>Jugar solo</strong><small>Récord personal · 3 energías</small></span></button>
       <button type="button" class="it-mode it-new" id="itCrearSala"><span class="it-icon">👥</span><span><strong>Crear sala</strong><small>De 2 a 12 jugadores · cada uno con su celular</small></span></button>
       <div class="it-mode" style="display:flex;flex-direction:column;align-items:stretch"><strong>🔑 Unirme a una sala</strong><div class="ic-line"><input id="itCodigo" placeholder="CÓDIGO" maxlength="6" autocomplete="off" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button type="button" id="itUnir">Entrar</button></div><small id="itError" role="status"></small></div>
       </div><button type="button" id="itVolver">← Modalidades</button></section>`;
@@ -219,16 +219,16 @@ const Impostor=(()=>{
   function iniciarTrivia(){
     if(!esPrueba())return menuModos();
     const lista=listaTrivia();if(!lista.length)return elegirCategoriasTrivia();
-    pararTrivia();trivia={lista,i:0,vidas:3,aciertos:0,puntos:0,racha:0,bloqueada:false};
+    pararTrivia();trivia={lista,i:0,energias:3,aciertos:0,puntos:0,racha:0,bloqueada:false};
     PantallaFija.activar();mostrarTrivia();
   }
   function mostrarTrivia(){
     if(!esPrueba()||!trivia)return menuModos();
     pararTrivia();const t=trivia;
-    if(t.vidas<=0||t.i>=t.lista.length)return finTrivia();
+    if(t.energias<=0||t.i>=t.lista.length)return finTrivia();
     const [cat,preg,op,exp]=t.lista[t.i];t.correcta=op[3];t.opciones=mezclarTrivia(op);t.bloqueada=false;
     raiz.innerHTML=`<div class="qns-pantalla imp-juego it-play"><div class="it-wrap">
-      <div class="it-head"><button type="button" class="it-back" id="itSalir" aria-label="Salir de Trivia">✕ Salir</button><span class="it-chip">❤️ ${t.vidas}/3</span><span class="it-chip">⭐ ${t.puntos}</span></div>
+      <div class="it-head"><button type="button" class="it-back" id="itSalir" aria-label="Salir de Trivia">✕ Salir</button><span class="it-chip">⚡ ${t.energias}/3</span><span class="it-chip">⭐ ${t.puntos}</span></div>
       <div class="it-head"><span>Ronda ${t.i+1}/${t.lista.length}</span><strong id="itSeg">15 s</strong></div>
       <div class="it-bar" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="itBar"><i id="itTiempo" style="width:100%"></i></div>
       <div class="it-question"><div class="it-kicker">${emojiTrivia[cat]} ${esc(cat)} · Encontrá al impostor</div><h3>${esc(preg)}</h3></div>
@@ -253,12 +253,12 @@ const Impostor=(()=>{
     t.bloqueada=true;pararTrivia();
     const ok=idx>=0&&t.opciones[idx]===t.correcta;
     if(ok){t.aciertos++;t.racha++;t.puntos+=100+Math.min(50,(t.racha-1)*10);sonar(740,.13,"sine",.05);}
-    else{t.vidas--;t.racha=0;sonar(220,.2,"triangle",.04);}
+    else{t.energias--;t.racha=0;sonar(220,.2,"triangle",.04);}
     raiz.querySelectorAll("[data-it]").forEach(b=>{const i=Number(b.dataset.it);b.disabled=true;if(t.opciones[i]===t.correcta)b.classList.add("it-good");else if(i===idx)b.classList.add("it-bad");});
     q("itFeedback").innerHTML="<b>"+(ok?"¡Correcto!":idx<0?"¡Se terminó el tiempo!":"¡No era ese!")+"</b><br>"+esc(t.lista[t.i][3]);
-    raiz.querySelector(".it-head .it-chip").textContent="❤️ "+t.vidas+"/3";
+    raiz.querySelector(".it-head .it-chip").textContent="⚡ "+t.energias+"/3";
     raiz.querySelectorAll(".it-head .it-chip")[1].textContent="⭐ "+t.puntos;
-    const sig=q("itSiguiente");sig.hidden=false;sig.textContent=t.vidas<=0||t.i+1>=t.lista.length?"Ver resultado ➜":"Siguiente ➜";
+    const sig=q("itSiguiente");sig.hidden=false;sig.textContent=t.energias<=0||t.i+1>=t.lista.length?"Ver resultado ➜":"Siguiente ➜";
   }
   function finTrivia(){
     pararTrivia();if(!esPrueba()||!trivia)return menuModos();
