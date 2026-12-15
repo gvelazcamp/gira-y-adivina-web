@@ -3,6 +3,7 @@
   "use strict";
   const KEY="gya_pinterest_attribution_v1", TTL=7*86400000, q=new URLSearchParams(location.search);
   if(navigator.globalPrivacyControl===true||navigator.doNotTrack==="1")return;
+  try{if(window.parent!==window&&window.parent.GyaPinterest){window.GyaPinterest=window.parent.GyaPinterest;return;}}catch(_){}
   const slug=v=>String(v||"").toLowerCase().trim();
   const valid=v=>/^[a-z0-9][a-z0-9_-]{0,95}$/.test(v);
   const campaign=slug(q.get("utm_content")), source=slug(q.get("utm_source"));
@@ -26,7 +27,7 @@
       if(p.sent[stage]||sending.has(stage))continue;
       sending.add(stage);
       try{
-        const r=await fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_pinterest_attribution",{method:"POST",keepalive:true,headers:{apikey:publishable,Authorization:"Bearer "+publishable,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({campaign:p.campaign,visitor_id:p.id,stage,game,new_browser:p.fresh})});
+        const r=await fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_pinterest_attribution",{method:"POST",keepalive:true,headers:{apikey:publishable,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({campaign:p.campaign,visitor_id:p.id,stage,game,new_browser:p.fresh})});
         if(r.ok||r.status===409){p.sent[stage]=true;save(p)}
       }catch{}finally{sending.delete(stage)}
     }
