@@ -623,6 +623,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Social: vuelve «Ver el avance de los jugadores»
+- REGLA DE GONZALO: ese botón y la lista de jugadores se ven con el perfil «Gonzalo», con o sin Google (el cambio del 09/12 que lo ató solo a la cuenta de Google se hizo sin su orden). Nuevo esGonzaloSocial() (esGonzalo() o perfil «gonzalo») usado en actualizarSocialAdmin, socialContinuar y todo el bloque usr*. El resto de esGonzalo() no se tocó.
+
 ### 15/12/2026 — PC: partida centrada
 - La partida en PC queda centrada en alto (min-height calc(100dvh - 60px), align-content:center, gap de filas 0 para que la columna derecha con span 12 no sume huecos). Sigue sin scroll.
 
