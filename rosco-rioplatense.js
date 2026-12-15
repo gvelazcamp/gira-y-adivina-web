@@ -719,7 +719,7 @@ const RoscoRioplatense=(()=>{
     const leyenda=document.createElement("small");leyenda.className="rr-resultado-leyenda";
     leyenda.textContent="Letra · Respuesta correcta · Tu respuesta";revision.prepend(leyenda);
     $(".rr-panel").insertBefore(revision,$(".rr-panel button"));$(".rr-principal").focus({preventScroll:true});
-    if(window.CompartirResultado){const bc=CompartirResultado.boton(()=>null);bc.onclick=ev=>{ev.stopPropagation();compartir(bc,puntos,aciertos,errores,faltan);};const pb=$(".rr-panel button");pb.after(bc);}
+    if(window.CompartirResultado){const bc=CompartirResultado.boton(()=>null);bc.onclick=ev=>{ev.stopPropagation();compartir(bc,puntos,aciertos,errores,faltan);};const pb=$(".rr-panel button");pb.after(bc);window.GyaReferral?.attach(bc,"rosco-rioplatense");}
     if(!ingles()&&pruebaG&&typeof window.GiroRoscoPiloto?.mostrarFinal==="function"){
       window.GiroRoscoPiloto.mostrarFinal({aciertos,errores,total:items.length,puntos,estudio:raiz.classList.contains("rr-estudio")});
     }
