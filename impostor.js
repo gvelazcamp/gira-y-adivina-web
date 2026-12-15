@@ -194,7 +194,7 @@ const Impostor=(()=>{
   }
   function abrirConcurso(host,code){
     if(!raiz||host&&!esPrueba()||!window.ImpostorConcurso)return;
-    cerrarConcurso();pararTrivia();trivia=null;PantallaFija.desactivar();ImpostorConcurso.css();
+    cerrarConcurso();pararTrivia();trivia=null;PantallaFija.salir();ImpostorConcurso.css();
     let nombre="Jugador";try{nombre=String(perfil?.nombre||"Jugador").slice(0,14);}catch(_){}
     salaConcurso=ImpostorConcurso.salaMovil(raiz,{host,code,nombre,volver:()=>{salaConcurso=null;if(!raiz)return;esPrueba()?menuTrivia():configurar();}});
   }
