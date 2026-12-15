@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=act1292"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1294">
-<meta name="gya-web-change" content="Mímica: manos libres, nuevas reglas y sonidos">
+<meta name="gya-web-release" content="v1295">
+<meta name="gya-web-change" content="Truco: reglas debajo de Siguiente y regreso a extensiones">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13702,6 +13702,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     d.querySelector(".ga-n").onclick=function(){d.remove();};
   }catch(e){}},10000);
 }catch(e){}})();
+</script>
+<script>
+/* Truco: volver directamente al catálogo de Extensiones, sin abrir otra partida. */
+(function(){
+  const u=new URL(location.href);if(u.searchParams.get("volverExtensiones")!=="1")return;
+  let n=0;const t=setInterval(()=>{
+    if(++n>240){clearInterval(t);return;}
+    try{
+      if(document.readyState!=="complete"||typeof perfil==="undefined"||!perfil||!perfil.nombre||!window.Extensiones)return;
+      const setup=document.getElementById("setup");if(!setup||getComputedStyle(setup).display==="none")return;
+      window.Extensiones.abrirLobby();
+      clearInterval(t);const actual=new URL(location.href);actual.searchParams.delete("volverExtensiones");history.replaceState(history.state,"",actual.href);
+    }catch(e){}
+  },250);
+})();
 </script>
 </body>
 </html>
