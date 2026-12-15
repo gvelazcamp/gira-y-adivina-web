@@ -211,6 +211,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
 <script src="i18n.js?v=com1260"></script>
+<script src="pinterest-attribution.js?v=1"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=4"></script>
 <script src="i18n-ru-menu.js?v=com1260"></script>
@@ -5918,7 +5919,7 @@ async function empujarUsuario(){
   if(usrSyncEstado.ok===false){reportarFallaRegistro(usrSyncEstado.msg);
     /* Si falló (internet que se cortó, servidor lento), se reintenta solo. */
     if((empujarUsuario.fallos=(empujarUsuario.fallos||0)+1)<=10)setTimeout(empujarUsuario,20000);}
-  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();try{window.GyaPromoConsola?.registro(perfil&&perfil.nombre);}catch(e){}}
+  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();window.GyaPinterest?.registration();try{window.GyaPromoConsola?.registro(perfil&&perfil.nombre);}catch(e){}}
 }
 /* Respaldo cifrado del registro por los servidores de las salas (MQTT).
    Testers de Pakistán con perfil completo nunca llegaron a Supabase (su
@@ -11664,6 +11665,7 @@ function revancha(){
   if(modo==="bot"&&destino!==null)sincronizarPresenciaMapa();
 }
 function mostrarFin(tit,txt,selloImg){
+  if(!enPruebaPunteros&&!enTutorial&&!enTorneo&&!esEventoCiudad&&!esEventoFinde&&!esEntrenamientoToss&&!esEntrenamientoBonus&&!tit.startsWith("Partida abandonada")&&S&&S.fase==="fin")window.GyaPinterest?.played("principal");
   if(!enPruebaPunteros&&!enTutorial&&!enTorneo&&!esEventoCiudad&&!esEventoFinde&&!esEntrenamientoToss&&!esEntrenamientoBonus&&!tit.startsWith("Partida abandonada")&&S&&S.fase==="fin"&&tieneVidas())window.GYAAds?.complete("principal",S);
   if(!enPruebaPunteros&&!tit.startsWith("Partida abandonada")){objSumar("partidas",1);peChequearAutoPopup();}
   $("fBoton").style.display="";
@@ -13393,11 +13395,11 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
   armar();
 })();
 </script>
-<script src="extensiones.js?v=popups1290"></script>
+<script src="extensiones.js?v=popups1290-pin1"></script>
 <script src="egg-play-identity.js?v=2"></script>
 <script src="cuenta.js?v=paypalguest1"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
-<script src="duelo-extensiones.js?v=txt1242"></script>
+<script src="duelo-extensiones.js?v=txt1242-pin1"></script>
 <script src="rosa.js?v=25"></script>
 <link rel="stylesheet" href="palabras-cruzadas.css?v=8">
 <script src="pantalla-fija.js?v=popups1290"></script>
