@@ -87,6 +87,17 @@ const Impostor=(()=>{
       .imp .it-mode .it-icon{font-size:30px;background:#ffffff13;border-radius:15px;display:grid;place-items:center;width:52px;height:52px}
       .imp .it-mode.it-new{border-color:#37d6c0aa;background:linear-gradient(145deg,#244c61,#30204f)}.imp .it-mode.it-new strong{color:#37d6c0}
       .imp .it-record{text-align:center;color:#ffe39b;font-size:.9rem;font-weight:800}
+      .imp .it-portada{background:radial-gradient(120% 70% at 50% 0%,#5b2a86 0%,#2a1442 55%,#1b0d2c 100%);border:2px solid #f5b30166;border-radius:26px;box-shadow:0 18px 40px #0008,inset 0 1px 0 #ffffff22;margin-top:clamp(6px,2vh,18px);padding:clamp(14px,4vw,24px)}
+      .imp .it-logo{display:block;width:min(70%,260px);height:auto;margin:-4px auto 0;filter:drop-shadow(0 8px 16px #000a)}
+      .imp .it-portada .it-sub{font-size:clamp(15px,4.2vw,18px);font-weight:800;color:#ffe39b}
+      .imp .it-mode2{grid-template-columns:clamp(70px,20vw,92px) 1fr;padding:10px 14px 10px 10px;border-radius:20px;border:2px solid #f5b30199;background:linear-gradient(145deg,#6a2f8f,#3a1a5c);box-shadow:0 5px 0 #1a0a2a;transition:transform .12s}
+      .imp .it-mode2:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0a2a}
+      .imp .it-mode2 img{width:100%;height:auto;max-height:110px;object-fit:contain;filter:drop-shadow(0 4px 8px #0009);transform:rotate(-5deg)}
+      .imp .it-mode2.it-new img{transform:rotate(4deg)}
+      .imp .it-mode2 strong{font-size:clamp(1.05rem,4.6vw,1.3rem)}
+      .imp .it-mode2 em{display:inline-block;margin-top:8px;font-style:normal;font-size:.78rem;font-weight:800;background:#00000040;border-radius:99px;padding:3px 10px;color:#fff}
+      .imp .it-mode2.it-new{border-color:#37d6c0;background:linear-gradient(145deg,#1f5a6e,#2d1d52)}
+      .imp .it-record b{color:#f5b301;font-size:1.1em}
       .imp .it-chip{background:#ffffff12;border-radius:12px;padding:7px 10px;white-space:nowrap;font-weight:850}
       .imp .it-bar{height:9px;background:#ffffff18;border-radius:20px;overflow:hidden}.imp .it-bar i{display:block;height:100%;background:linear-gradient(90deg,#37d6c0,#f5b301);border-radius:20px;transition:width .15s linear}
       .imp .it-question{text-align:center;display:grid;gap:7px;padding:clamp(10px,3vh,22px) 10px;background:#ffffff0a;border:1px solid #ffffff20;border-radius:20px}
@@ -106,10 +117,11 @@ const Impostor=(()=>{
     pararTrivia();trivia=null;ronda=null;PantallaFija.desactivar();
     if(!esPrueba()){configurar();return;}
     estiloTrivia();
-    raiz.innerHTML=`<div class="it-wrap"><div class="it-kicker">GIRÁ Y ADIVINÁ · PRUEBA</div><h2 class="it-title">IMPOSTOR <em>🕵️</em></h2><p class="it-sub">Elegí cómo querés jugar</p>
-      <button type="button" class="it-mode" id="itClasico"><span class="it-icon">🃏</span><span><strong>Impostor clásico</strong><small>Pasen el celular y descubran quién tiene la palabra diferente. · Grupal</small></span></button>
-      <button type="button" class="it-mode it-new" id="itTrivia"><span class="it-icon">🔎</span><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones. · Individual</small></span></button>
-      <p class="it-record">🏆 Tu récord de Trivia: ${recordTrivia()}</p></div>`;
+    /* 15/12/2026 (Gonzalo): portada más linda, estilo del popup de Tutti Frutti (logo grande + tarjetas con dibujo). */
+    raiz.innerHTML=`<div class="it-wrap it-portada"><img class="it-logo" src="assets/impostor/logo.webp" alt="Impostor"><p class="it-sub">¿Cómo querés jugar?</p>
+      <button type="button" class="it-mode it-mode2" id="itClasico"><img src="assets/impostor/carta_impostor.webp" alt=""><span><strong>Impostor clásico</strong><small>Pasen el celular y descubran quién tiene la palabra diferente.</small><em>👥 En grupo · 1 celular</em></span></button>
+      <button type="button" class="it-mode it-mode2 it-new" id="itTrivia"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones.</small><em>🙋 Solo · 3 vidas</em></span></button>
+      <p class="it-record">🏆 Tu récord de Trivia: <b>${recordTrivia()}</b></p></div>`;
     q("itClasico").onclick=()=>abrirClasico(raiz.parentElement);
     q("itTrivia").onclick=iniciarTrivia;
   }
