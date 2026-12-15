@@ -129,7 +129,7 @@ function pruebaGonzalo(game){
 function complete(game,key,opt){
   const tele=!!(opt&&opt.celTele);
   /* Atribución de la partida real, independiente de la publicidad y su disponibilidad. */
-  try{const host=window.parent!==window&&window.parent.GyaPinterest?window.parent:window;host.GyaPinterest?.played(game);}catch(_){} 
+  if(!tele)try{const host=window.parent!==window&&window.parent.GyaPinterest?window.parent:window;host.GyaPinterest?.played(game);}catch(_){} 
   /* Aviso de partida terminada (objetivos «Jugá a …»), también desde el iframe del Puzzle. */
   try{window.gyaPartidaTerminada?.(game);if(window.parent!==window)window.parent.gyaPartidaTerminada?.(game);}catch(_){}
   if(!tele&&pruebaGonzalo(game))return true;
