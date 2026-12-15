@@ -82,10 +82,10 @@
     priorizar:(ids,ya)=>{ids=(ids||[]).filter(id=>grupos[id]);for(const id of ids.slice().reverse()){const i=cola.indexOf(id);if(i>=0)cola.splice(i,1);if(!(grupos[id]||[]).every(n=>cargados.has(n)))cola.unshift(id);}if(ya)ids.forEach(id=>void prepararLista(grupos[id]||[],true));programar();}};
 })();
 </script>
-<script src="gya-ads-live.js?v=amigos1291"></script>
+<script src="gya-ads-live.js?v=act1292"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1285">
-<meta name="gya-web-change" content="Anuncios también para los amigos probadores">
+<meta name="gya-web-release" content="v1286">
+<meta name="gya-web-change" content="Aviso Actualizá la app para versiones viejas de Android">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13661,6 +13661,42 @@ function filtrar(){const i=q(),l=document.getElementById("usrLista");if(!i||!l)r
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="usrBuscar")filtrar();});
 const ob=new MutationObserver(filtrar);const go=()=>{const l=document.getElementById("usrLista");if(l)ob.observe(l,{childList:true});};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>
+<script>
+/* 15/12/2026 (Gonzalo): aviso «Actualizá la app» para quien abre la app de Android con una versión
+   vieja (antes de la 20, sin el canal de anuncios). La 20+ abre el canal verificado al cargar;
+   si a los 10 s no llegó nada, es una versión vieja. Nunca en web, PWA, tele ni fuera de girayadivina.com. */
+(function(){try{
+  if(location.origin!=="https://girayadivina.com"&&!/[?&]probarActualizar=1/.test(location.search))return;
+  const ua=navigator.userAgent;
+  if(!/Android/i.test(ua)||/Android TV|GoogleTV|Smart-TV|SMART-TV|HbbTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z0-9]/i.test(ua))return;
+  if(window.top!==window||/[?&](tele|telecel|tv)=/.test(location.search)||/^\/tele/i.test(location.pathname))return;
+  const app=String(document.referrer||"").startsWith("android-app://io.github.gvelazcamp.twa")||(localStorage.getItem("gya_origen_app")==="playstore"&&matchMedia("(display-mode: standalone)").matches);
+  if(!app&&!/[?&]probarActualizar=1/.test(location.search))return;
+  if(sessionStorage.getItem("gya_aviso_actualizar"))return;
+  setTimeout(function(){try{
+    const pr=window.GYAAdsNativeProvider;
+    if(!/[?&]probarActualizar=1/.test(location.search)&&(!pr||!pr.appNueva||pr.appNueva()))return;
+    sessionStorage.setItem("gya_aviso_actualizar","1");
+    const d=document.createElement("div");d.id="gyaActualizar";
+    d.innerHTML='<style>#gyaActualizar{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(20,6,40,.78);backdrop-filter:blur(4px);font-family:inherit;animation:gyaAcF .3s ease}'+
+    '#gyaActualizar .ga-c{width:min(340px,100%);background:linear-gradient(170deg,#7b2ff7,#4a0fa8 60%,#2b0766);border:3px solid #ffd23f;border-radius:26px;padding:22px 20px 18px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:gyaAcP .45s cubic-bezier(.2,1.4,.4,1)}'+
+    '#gyaActualizar img{width:150px;max-width:70%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}'+
+    '#gyaActualizar h2{margin:10px 0 6px;font-size:23px;color:#ffd23f;text-shadow:0 2px 0 #000a}'+
+    '#gyaActualizar p{margin:0 0 14px;font-size:15.5px;line-height:1.35}'+
+    '#gyaActualizar ul{list-style:none;margin:0 0 16px;padding:10px 12px;background:rgba(255,255,255,.12);border-radius:14px;text-align:left;font-size:14.5px;line-height:1.6}'+
+    '#gyaActualizar .ga-b{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-size:18px;font-weight:800;color:#3a1500;background:linear-gradient(#ffe066,#ffb703);box-shadow:0 5px 0 #b86e00;cursor:pointer;animation:gyaAcL 1.6s ease-in-out infinite}'+
+    '#gyaActualizar .ga-n{margin-top:12px;background:none;border:0;color:#ffffffaa;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}'+
+    '@keyframes gyaAcF{from{opacity:0}}@keyframes gyaAcP{from{transform:scale(.6);opacity:0}}@keyframes gyaAcL{50%{transform:scale(1.04)}}</style>'+
+    '<div class="ga-c" role="dialog" aria-modal="true"><img src="assets/logo-chico.webp" alt="Girá y Adiviná"><h2>¡Hay versión nueva! 🎉</h2>'+
+    '<p>Actualizá la app para seguir jugando con todo lo nuevo.</p><ul><li>🕵️ Impostor Trivia</li><li>🎯 Juegos del día con premio</li><li>⚡ Juegos que abren al toque</li></ul>'+
+    '<button type="button" class="ga-b">⬇️ Actualizar ahora</button><button type="button" class="ga-n">Ahora no</button></div>';
+    document.body.appendChild(d);
+    d.querySelector(".ga-b").onclick=function(){const id="io.github.gvelazcamp.twa";
+      try{location.href="intent://details?id="+id+"#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+id)+";end";}catch(e){location.href="https://play.google.com/store/apps/details?id="+id;}};
+    d.querySelector(".ga-n").onclick=function(){d.remove();};
+  }catch(e){}},10000);
+}catch(e){}})();
+</script>
 </body>
 </html>
 

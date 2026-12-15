@@ -622,6 +622,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Aviso «¡Hay versión nueva!» para la app vieja de Android
+- Quien abre la app de Play con una versión anterior a la 20 (sin anuncios) ve, a los 10 s, una tarjeta violeta/dorada «¡Hay versión nueva! 🎉» con «⬇️ Actualizar ahora» (abre Play Store) y «Ahora no». Sale una vez por sesión (cada vez que abre la app). Detección: la v20+ abre el canal verificado de anuncios (`GYAAdsNativeProvider.appNueva()` en gya-ads-live.js); si no llegó nada, es vieja. Nunca en web/Chrome, PWA, tele ni control de la tele. Probar con `?probarActualizar=1`. Script al final de index.html (`#gyaActualizar`).
+
 ### 15/12/2026 — Anuncios para todos, también los amigos probadores
 - Gonzalo pidió que nadie quede sin anuncios por ser amigo/probador. En `gya-ads-live.js` (`eligible`) los perfiles andres, flor, grace, mari, mariela, meg, romina, ruben, vale, juan y «Juan e.» ven anuncios aunque tengan «sin anuncios» o Pase VIP en su perfil (igual que Gonzalo). Siguen con energía libre en los mini-juegos (`TESTERS_LIBRES`), eso no se tocó. No existía ninguna lista que les sacara los anuncios por nombre.
 

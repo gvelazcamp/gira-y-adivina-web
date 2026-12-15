@@ -52,7 +52,9 @@ function createNativeProvider({host,origin,eligible=()=>false,random=()=>crypto.
   });
  }
  function diagnostico(){return "msgs "+diag.ev+" · android "+diag.app+" · origen OK "+diag.okOrigin+" · puertos "+diag.ports+" · sin puerto "+diag.nopuerto+" · hello "+diag.hello+(diag.ultimoOrigen?" · "+diag.ultimoOrigen:"");}
- return Object.freeze({ready,show,close,diagnostico});
+ /* 15/12/2026: la app de Android v20+ abre este canal; las versiones viejas (sin anuncios) nunca lo hacen. */
+ function appNueva(){return diag.okOrigin>0||!!session;}
+ return Object.freeze({ready,show,close,diagnostico,appNueva});
 }
 if(typeof module==="object"&&module.exports)module.exports=createNativeProvider;
 else if(location.origin==="https://girayadivina.com"){
