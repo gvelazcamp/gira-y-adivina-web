@@ -21,4 +21,73 @@ body[data-tr-fase="config"] #trucoPanel .tl-cel-caja>h2:first-child{display:none
 @media(max-width:800px) and (orientation:portrait) and (max-height:760px){#trucoMesa{max-height:23dvh}#trucoPanel [data-tr-carta] img{height:clamp(76px,14dvh,190px)}}
 </style><script src="pinterest-attribution.js?v=2"></script>
 <script src="gya-ads-live.js?v=act1292"></script><link rel="canonical" href="https://girayadivina.com/truco-uruguayo.html">
-</head><body><header><a href="index.html">← Volver a Girá y Adiviná</a></header><main><div id="trucoMesa"></div><div id="trucoPanel">Cargando Truco Uruguayo…</div></main><script>if(!new URLSearchParams(location.search).has("trucoSolo"))history.replaceState(null,"","?trucoSolo=1");</script><script src="tele.js?v=todos1288"></script></body></html>
+<style>
+#trReglasBtn[hidden]{display:none!important}
+body>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#trReglasBtn{border:1px solid #e6bd58;border-radius:9px;background:#3d2a15;color:#ffe18b;font:800 13px system-ui;padding:5px 10px;white-space:nowrap;cursor:pointer}
+#trReglasDialog{box-sizing:border-box;width:min(94vw,620px);max-width:none;max-height:94dvh;margin:auto;padding:0;border:1px solid #cba34f;border-radius:18px;color:#fff5df;background:linear-gradient(150deg,#302014,#18120d);box-shadow:0 15px 70px #000b;font:15px/1.35 system-ui}
+#trReglasDialog::backdrop{background:#000b}
+#trReglasDialog *{box-sizing:border-box}
+#trReglasDialog .trr-wrap{display:flex;flex-direction:column;gap:10px;padding:clamp(10px,2.2dvh,20px);max-height:92dvh}
+#trReglasDialog .trr-top,#trReglasDialog .trr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+#trReglasDialog h2{font-size:clamp(17px,3dvh,24px);margin:0;color:#ffe09a}
+#trReglasDialog h3{margin:0 0 8px;color:#ffdc78;font-size:clamp(16px,2.8dvh,21px)}
+#trReglasDialog p{margin:5px 0}#trReglasDialog ul{padding-left:19px;margin:5px 0}#trReglasDialog li{margin:4px 0}
+#trReglasDialog button,#trReglasDialog select{font:700 14px system-ui;color:#fff5df;background:#4b3620;border:1px solid #ab8547;border-radius:9px;padding:8px;cursor:pointer}
+#trReglasDialog select{width:100%;flex:none;min-width:0}#trReglasDialog button:disabled{opacity:.35;cursor:default}
+#trReglasDialog .trr-next{background:#f4c64f;color:#20150c;border-color:#f4c64f}
+#trReglasDialog .trr-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+#trReglasDialog .trr-cards{display:flex;align-items:center;justify-content:center;gap:5px;margin:7px 0}
+#trReglasDialog figure{margin:0;min-width:0;text-align:center;flex:0 1 75px}
+#trReglasDialog figure img{display:block;width:100%;height:clamp(36px,12dvh,86px);object-fit:contain;margin:auto;border-radius:4px}
+#trReglasDialog figcaption{font-size:10px;color:#e7d5af}
+#trReglasDialog .trr-note{background:#ffffff0b;border-left:3px solid #e4b955;padding:7px;border-radius:6px}
+#trReglasDialog .trr-rank{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:clamp(11px,1.9dvh,14px)}
+#trReglasDialog .trr-rank span{padding:3px 5px;background:#ffffff0b;border-radius:5px}
+#trReglasDialog .trr-count{font-size:12px;color:#e7d5af;white-space:nowrap}
+@media(max-height:440px){#trReglasDialog .trr-wrap{gap:5px;padding:8px}#trReglasDialog{font-size:12px}#trReglasDialog h3{margin-bottom:3px}#trReglasDialog button,#trReglasDialog select{padding:5px;font-size:12px}#trReglasDialog figure img{height:40px}}
+</style></head><body><header><a href="index.html">← Volver a Girá y Adiviná</a><button type="button" id="trReglasBtn" hidden>📖 Reglas</button></header><main><div id="trucoMesa"></div><div id="trucoPanel">Cargando Truco Uruguayo…</div></main><script>if(!new URLSearchParams(location.search).has("trucoSolo"))history.replaceState(null,"","?trucoSolo=1");</script><script src="tele.js?v=todos1288"></script><dialog id="trReglasDialog" aria-labelledby="trReglasTitulo"><div class="trr-wrap"><div class="trr-top"><h2 id="trReglasTitulo">🃏 Reglas del Truco</h2><button type="button" id="trReglasCerrar" aria-label="Cerrar reglas">✕</button></div><select id="trReglasTema" aria-label="Elegí una regla"></select><section class="trr-body" id="trReglasContenido" aria-live="polite"></section><div class="trr-nav"><button type="button" id="trReglasAnterior">◀ Anterior</button><span class="trr-count" id="trReglasNumero"></span><button type="button" class="trr-next" id="trReglasSiguiente">Siguiente ▶</button></div></div></dialog><script>
+/* 15/12/2026: piloto de reglas solo para la cuenta administradora verificada. No modifica el motor de Truco. */
+(()=>{
+const btn=document.getElementById("trReglasBtn"),dlg=document.getElementById("trReglasDialog"),sel=document.getElementById("trReglasTema"),body=document.getElementById("trReglasContenido"),prev=document.getElementById("trReglasAnterior"),next=document.getElementById("trReglasSiguiente"),counter=document.getElementById("trReglasNumero");
+const project="https://qfeubudlnoogwzywph.supabase.co",key="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7",admin="c2bb4da2-24be-4e27-bb50-7060b079bc8a";
+let verified=false,epoch=0,page=0;
+function access(ok){verified=ok;btn.hidden=!ok;if(!ok&&dlg.open)dlg.close();}
+async function check(){
+ const e=++epoch;
+ try{
+  const session=JSON.parse(localStorage.getItem("sb-qfeubudlnoogwzywph-auth-token")||"null");
+  const token=session?.access_token;
+  if(!token||session?.user?.id!==admin){if(e===epoch)access(false);return false;}
+  const response=await fetch(project+"/auth/v1/user",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store"});
+  const user=response.ok?await response.json():null;
+  if(e!==epoch)return false;
+  access(user?.id===admin);return verified;
+ }catch(_){if(e===epoch)access(false);return false;}
+}
+const cards=(...items)=>'<div class="trr-cards">'+items.map(([p,n])=>'<figure><img src="assets/truco-tv/cartas/'+p+n+'.webp?v=3" alt="'+n+' de '+p+'"><figcaption>'+n+' de '+p+'</figcaption></figure>').join("")+'</div>';
+const rank=["2 de la muestra","4 de la muestra","5 de la muestra","11 de la muestra","10 de la muestra","1 de espada","1 de basto","7 de espada","7 de oro","Los 3","Los 2 comunes","1 de copa y oro","Los 12 comunes","Los 11 comunes","Los 10 comunes","7 de copa y basto","Los 6","Los 5 comunes","Los 4 comunes"];
+const pages=[
+["Cómo jugar",'<p>Se juega con 40 cartas españolas, de a dos o en parejas. Cada jugador recibe <b>3 cartas</b> que solo él puede ver. Se da vuelta una carta en la mesa: la <b>muestra</b>.</p>'+cards(["espada",1],["copa",6],["oro",4])+'<p>Por turno, cada jugador tira una carta. La más fuerte gana esa ronda (baza). Generalmente ganás la mano si ganás 2 de las 3 rondas.</p><p class="trr-note">La partida puede ser a 30 puntos (15 malas y 15 buenas) o a 40 (20 y 20).</p>'],
+["La muestra y las piezas",'<p>La muestra determina el palo de las cinco cartas más poderosas, llamadas <b>piezas</b>. Cambia en cada mano.</p><p>Ejemplo: muestra de oro:</p>'+cards(["oro",3])+'<p>De mayor a menor fuerza:</p>'+cards(["oro",2],["oro",4],["oro",5],["oro",11],["oro",10])+'<p>Si la muestra es una de esas piezas, el 12 de ese palo la reemplaza con su misma fuerza y valor.</p>'],
+["Valor de las cartas",'<p>De mayor a menor fuerza (los números indican el orden, no los puntos):</p><div class="trr-rank">'+rank.map((s,i)=>'<span><b>'+(i+1)+'.</b> '+s+'</span>').join("")+'</div><p class="trr-note">Una pieza le gana a cualquier mata. Las cartas comunes del mismo valor empatan.</p>'],
+["Truco, Retruco y Vale cuatro",'<p>Podés aumentar los puntos que vale la mano:</p><ul><li>Sin cantar: <b>1 punto</b>.</li><li>Truco: <b>2 puntos</b>.</li><li>Retruco: <b>3 puntos</b>.</li><li>Vale cuatro: <b>4 puntos</b>.</li></ul><p><b>Quiero</b>: aceptás. <b>No quiero</b>: termina la mano y el rival gana lo que valía antes del canto (1, 2 o 3).</p><p>Al aceptar, tu lado puede volver a subir cuando corresponda. También podés cantar con cartas débiles para engañar al rival.</p>'],
+["Envido: cómo contar",'<p>El Envido compara los puntos de tus cartas, independientemente del Truco. Se canta en la primera ronda, antes de tirar tu primera carta, cuando está habilitado.</p>'+cards(["copa",7],["copa",6])+'<p class="trr-note"><b>7 + 6 + 20 = 33 de envido.</b> Dos cartas del mismo palo suman sus valores más 20.</p><p>Sin piezas ni dos cartas del mismo palo, cuenta la carta de mayor valor. Las figuras comunes (10, 11 y 12) valen 0.</p>'],
+["Envido con piezas",'<p>Si tenés una pieza y no tenés Flor, sumale el valor de tu mejor carta restante, sin agregar 20.</p><p><b>2 = 30 · 4 = 29 · 5 = 28 · 11 y 10 = 27</b> (del palo de la muestra).</p>'+cards(["oro",2],["copa",7])+'<p class="trr-note">Con muestra de oro: 30 + 7 = <b>37</b>, el máximo Envido.</p><p>El 12 reemplazante tiene el valor de la pieza que está en la muestra.</p>'],
+["Cantos de Envido",'<p>Envido: <b>2 puntos</b>. Real Envido: <b>3</b>. También podés subir con los cantos habilitados o indicar tantos de Envido.</p><p><b>Falta Envido:</b> si ambos están en las malas, el ganador suma lo necesario para ganar la partida. En las buenas, vale lo que le falta al que va ganando. Los cantos acumulados se suman.</p><p>Si aceptan, gana el mayor Envido; si empatan, favorece al lado que es mano. Si rechazan, el primer canto vale 1 punto o se pagan los cantos anteriores.</p>'],
+["Flor: cuándo la tenés",'<p>La Flor es obligatoria antes de tirar tu primera carta. Puede aparecer de tres maneras:</p><p><b>3 cartas del mismo palo:</b></p>'+cards(["copa",3],["copa",6],["copa",7])+'<p><b>2 piezas y cualquier otra:</b></p>'+cards(["oro",2],["oro",4],["espada",6])+'<p><b>1 pieza y otras 2 del mismo palo:</b></p>'+cards(["oro",2],["copa",5],["copa",7])+'<p>En los dos últimos ejemplos, la muestra es de oro.</p>'],
+["Flor: cómo se resuelve",'<p>Si tenés Flor y tus rivales no, sumás <b>3 puntos</b>. Si también tienen:</p><ul><li>Con flor quiero: <b>6 puntos</b> a la Flor más alta.</li><li>Con flor me achico: <b>4 puntos</b> al que cantó.</li><li>Tantos de Flor: aumenta los puntos.</li><li>Contra flor al resto: se disputa la falta, según el marcador.</li></ul><p>Con Flor no se juega el Envido. Si ya lo habían cantado, la Flor lo anula.</p><p>Sin piezas: 20 + las tres cartas. Con piezas: valor de la mejor pieza + unidades de las demás piezas + valores de las cartas comunes.</p>'],
+["Empates y pardas",'<p>Cuando las cartas más fuertes de ambos lados tienen la misma fuerza, hay una <b>parda</b>.</p><ul><li>Primera parda: gana quien gane la segunda; si también empatan, decide la tercera.</li><li>Ganaste la primera y empatan la segunda: ganás la mano.</li><li>Si cada lado ganó una ronda y empatan la tercera, gana el lado que ganó la primera.</li><li>Si empatan las tres, gana el lado que empezó jugando (mano).</li></ul>'],
+["Irse al mazo y consejos",'<p><b>Me voy al mazo</b>: abandonás la mano sin tener que jugar todas tus cartas. El rival suma los puntos del Truco que correspondan y, si había otro canto pendiente, los puntos aplicables.</p><ul><li>Mirá siempre la muestra antes de jugar.</li><li>Revisá tu Envido o Flor antes de tirar.</li><li>No gastes necesariamente tu mejor carta primero.</li><li>Recordá las cartas que salieron.</li></ul><p class="trr-note">¡El Truco es estrategia, picardía y engaño! No siempre gana quien tiene mejores cartas.</p>']
+];
+pages.forEach(([name],i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=(i+1)+". "+name;sel.append(option);});
+function render(i){page=Math.max(0,Math.min(pages.length-1,i));sel.value=String(page);body.innerHTML="<h3>"+pages[page][0]+"</h3>"+pages[page][1];body.scrollTop=0;prev.disabled=page===0;next.textContent=page===pages.length-1?"¡A jugar!":"Siguiente ▶";counter.textContent=(page+1)+" / "+pages.length;}
+btn.addEventListener("click",async()=>{if(!verified||!await check())return;render(0);if(!dlg.open)dlg.showModal();});
+document.getElementById("trReglasCerrar").addEventListener("click",()=>dlg.close());
+prev.addEventListener("click",()=>render(page-1));next.addEventListener("click",()=>page===pages.length-1?dlg.close():render(page+1));sel.addEventListener("change",()=>render(Number(sel.value)));
+dlg.addEventListener("click",e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}});
+window.addEventListener("storage",e=>{if(e.key===null||e.key==="sb-qfeubudlnoogwzywph-auth-token"){access(false);check();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
+check();
+})();
+</script></body></html>
