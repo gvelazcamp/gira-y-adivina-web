@@ -155,10 +155,33 @@ const PeeVsPoop=(()=>{
 })();
 window.PeeVsPoop=PeeVsPoop;
 /* Catálogo de minijuegos. Cada entrada habilitada aporta su función abrir. */
+/* Precarga de Truco dentro del catálogo, sin volver a navegar al mostrarlo. */
+const TrucoExtension=(()=>{
+  let frame=null,promesa=null,ready=false;
+  function salir(){const f=frame;frame=null;promesa=null;ready=false;f?.remove();}
+  function preparar(shell){
+    if(frame?.isConnected)return promesa;
+    const f=document.createElement("iframe");frame=f;ready=false;
+    f.title="Truco Uruguayo";f.allow="autoplay";f.setAttribute("aria-hidden","true");f.inert=true;
+    f.style.cssText="display:block;position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:6;background:#1a0f08;visibility:hidden;pointer-events:none";
+    promesa=new Promise(resolve=>{
+      let finished=false;
+      const fin=ok=>{if(finished)return;finished=true;clearTimeout(timeout);if(frame!==f){resolve(false);return;}ready=ok;if(!ok)salir();resolve(ok);};
+      const timeout=setTimeout(()=>fin(false),20000);
+      f.addEventListener("load",async()=>{try{const w=f.contentWindow;fin(!!w.trucoListo&&await w.trucoListo===true);}catch(e){fin(false);}}, {once:true});
+      f.addEventListener("error",()=>fin(false),{once:true});
+      f.src="truco-uruguayo.html?trucoSolo=1&embedded=1&v=1298";
+      shell.appendChild(f);
+    });
+    return promesa;
+  }
+  function abrir(){if(!ready||!frame?.isConnected)throw Error("Truco no preparado");frame.inert=false;frame.removeAttribute("aria-hidden");frame.style.visibility="visible";frame.style.pointerEvents="auto";}
+  return{preparar,abrir,salir,lista:()=>ready&&!!frame?.isConnected};
+})();
 const EXTENSIONES=[
   {id:"agarrame-un-huevo",nombre:"¡Agarrame un huevo!",descripcion:"Simulador 3D · Recolectá un millón de huevos",icono:"logo-agarrame-un-huevo-v2.png",estado:"disponible",abrir:()=>{if(extensionVisible(EXTENSIONES.find(ext=>ext.id==="agarrame-un-huevo")))location.href="agarrame-un-huevo.html?v=1.32-play1135&lang="+(window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":"es");},record:()=>"Simulador 3D"},
   {id:"batalla-naval-bano",nombre:"Pee vs Poop",descripcion:"Escondé tus cacas y limpiá las del rival por coordenadas",icono:"assets/batalla-bano/icono.svg",estado:"disponible",abrir:c=>PeeVsPoop.abrir(c),record:()=>"1 vs 1"},
-  {id:"truco-uruguayo",nombre:"Truco Uruguayo",descripcion:"Muestra, flor, envido y truco contra la computadora",icono:"assets/truco-tv/cartas/espada1.webp",estado:"disponible",abrir:contenedor=>{const frame=document.createElement("iframe");frame.src="truco-uruguayo.html?trucoSolo=1&embedded=1&v=1296";frame.title="Truco Uruguayo";frame.allow="autoplay";frame.style.cssText="display:block;position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:6;background:#1a0f08";contenedor.appendChild(frame);},record:()=>"Contra la compu"},
+  {id:"truco-uruguayo",nombre:"Truco Uruguayo",descripcion:"Muestra, flor, envido y truco contra la computadora",icono:"assets/truco-tv/cartas/espada1.webp",estado:"disponible",abrir:()=>TrucoExtension.abrir(),record:()=>"Contra la compu"},
   {id:"tutti-frutti",nombre:"Tutti Frutti",descripcion:"Cada uno con su celular: letra al azar y ¡BASTA!",icono:"logo-tutti-frutti.svg",estado:"disponible",abrir:contenedor=>TuttiFrutti.abrir(contenedor),record:()=>TuttiFrutti.partidasJugadas()+" partidas"},
   {id:"puzzle",nombre:"Puzzle",descripcion:"Armá rompecabezas de dibujos y ciudades",icono:"assets/puzzle-arte/icono.webp",estado:"disponible",abrir:contenedor=>Puzzle.abrir(contenedor),record:()=>Puzzle.armados()+" armados"},
   {id:"palabra-secreta",nombre:"Palabra Secreta",descripcion:"Adiviná palabras y subí de nivel: cada vez tenés menos intentos",icono:"logo-palabra-secreta.svg",estado:PALABRA_HABILITADA?"disponible":"proximamente",abrir:contenedor=>PalabraSecreta.abrir(contenedor),record:()=>"Nivel "+PalabraSecreta.nivelActual()},
@@ -537,6 +560,7 @@ const Extensiones=(()=>{
     contenido.innerHTML='<div class="ext-hero"><span>✦ MÁS JUEGOS, MÁS DESAFÍOS</span><h2>Extensiones</h2><p>Elegí un juego del universo Girá y Adiviná. Jugá gratis, sin gastar vidas ni monedas.</p></div><div id="extSecciones"></div>';
     selectorLobby=selector;filtroLobby=FILTROS_LOBBY.some(f=>f.id===filtroInicial)?filtroInicial:"todos";pintarSecciones();
     shell.scrollTop=0;
+    if(extensionVisible(EXTENSIONES.find(x=>x.id==="truco-uruguayo"))&&navigator.onLine!==false)void TrucoExtension.preparar(shell);
   }
   function prepararDueloTV(){
     /* Girar únicamente después de configurar los nombres y pulsar Empezar,
@@ -548,6 +572,15 @@ const Extensiones=(()=>{
     if(id==="no-te-caigas")id="ahora-caigo";
     if(!EXTENSIONES_HABILITADAS)return;
     const ext=EXTENSIONES.find(x=>x.id===id&&x.estado==="disponible"&&extensionVisible(x));if(!ext)return;
+    if(id==="truco-uruguayo"&&!TrucoExtension.lista()){
+      const espera=++solicitudCarga;mostrar();
+      return TrucoExtension.preparar(shell).then(ok=>{
+        if(espera!==solicitudCarga||shell.hidden)return false;
+        if(ok)return abrirJuego(id);
+        if(typeof mostrarToast==="function")mostrarToast("⚠️","No se pudo abrir el Truco. Tocá para reintentar.");
+        return false;
+      });
+    }
     /* «Probá otro» abre un juego sin pasar por el lobby: detener el anterior. */
     const solicitud=++solicitudCarga;
     if(vista&&vista!=="lobby")salirJuego();
@@ -596,6 +629,7 @@ const Extensiones=(()=>{
   function salirJuego(){
     clearInterval(objTimer);objActual="";
     const id=vista;
+    if(id==="truco-uruguayo")TrucoExtension.salir();
     if(shell)delete shell.dataset.juego;
     const nombre=MODULOS_CARGA[id]?.[0]||(id==="batalla-naval-bano"?"PeeVsPoop":null);
     if(nombre)try{window[nombre]?.salir?.();}catch(err){console.warn("No se pudo cerrar la extensión",id,err);}
@@ -609,7 +643,7 @@ const Extensiones=(()=>{
     cerrando=true;
     try{
       cerrarAvisoTV();
-      salirJuego();
+      salirJuego();TrucoExtension.salir();
     }finally{
       vista="";modoTVElegido=false;++versionModo;
       try{Fichas.enJuego("");}catch(err){console.warn(err);}
