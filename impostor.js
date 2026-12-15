@@ -407,6 +407,6 @@ const Impostor=(()=>{
     q("impOtra").onclick=nuevaRonda;q("impCambiar").onclick=configurar;
   }
   function salir(){cerrarConcurso();pararTrivia();trivia=null;if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
-  return{abrir,salir,abrirInvitacion:code=>{if(raiz&&/^[A-HJ-NP-Z2-9]{6}$/.test(code))abrirConcurso(false,code);},partidasJugadas:()=>{cargar();return partidas;}};
+  return{abrir,salir,abrirTrivia:()=>{if(raiz&&esPrueba())menuTrivia();},abrirInvitacion:code=>{if(raiz&&/^[A-HJ-NP-Z2-9]{6}$/.test(code))abrirConcurso(false,code);},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.Impostor=Impostor;

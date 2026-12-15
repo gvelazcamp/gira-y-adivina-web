@@ -622,6 +622,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Juegos del día: Impostor Trivia en vez de Ahorcado
+- En el menú, la fila "🎯 Juegos del día" ahora es El Rosco / Tutti Frutti / Impostor Trivia (30 monedas). Al tocarlo abre directo el menú de Trivia (`Impostor.abrirTrivia`). En inglés/ruso sigue Ahorcado (Trivia es solo en español).
+
 ### 15/12/2026 — Impostor Trivia publicado para todos + novedad
 - **Qué:** el menú de modalidades del Impostor (Clásico / Trivia: solo, crear sala, unirme) y la Trivia en la tele dejan de ser solo de Gonzalo: `esPrueba()` en impostor.js ahora es «idioma español» (las preguntas están en español; en inglés/ruso sigue el clásico) y `impostor-trivia` salió de `soloGonz` en tele.js (oculto con `noEs()` como el Truco). Novedad local `2026-12-15-impostor-trivia` en novedades.js (🕵️ «¡Nueva modalidad: Impostor Trivia!», botón al juego, solo en español con `soloEs`).
 - **Por qué:** pedido de Gonzalo.
