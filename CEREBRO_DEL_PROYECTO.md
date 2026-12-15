@@ -154,6 +154,7 @@ No se corrigieron estos documentos en este trabajo: se registran las diferencias
 - **14/12/2026 (22:29):** **300 usuarios** 🎉 (228 🇦🇷 · 69 🇺🇾). Publicidad «¿Tenés una tele?» desde 12/12: 166 llegaron, 8 se registraron (4,8%).
 - **14/12/2026:** Play Console → Producción: **147 descargas**, 178 países; versión 20 en revisión desde ~05/12 (con 166 países nuevos y fichas en-US/es-419/ru-RU), la 18 sigue disponible. La única valoración pública es de 5 ★ (fines de octubre); los 4 comentarios de testers (5 ★) son privados.
 - **15/12/2026:** **Versión 20 (con anuncios) aprobada y publicada** en Producción (lanzamiento completo). Últimos 28 días: 213 adquisiciones (+634 %), 104 primeros accesos (+700 %), 92 dispositivos activos al mes (+475 %).
+- **15/12/2026:** **319 usuarios** en el juego.
 - Ese mismo día se cambió: 7 capturas nuevas, textos SEO, portada nueva, fichas es-419 / en-US / ru-RU con capturas propias y logos traducidos. Comparar en unas semanas (Play Console → Estadísticas → Conversión de la ficha) para ver si mejora el porcentaje.
 
 ### Pendientes que sí tienen fuente
