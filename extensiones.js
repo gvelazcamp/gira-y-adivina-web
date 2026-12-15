@@ -170,7 +170,7 @@ const TrucoExtension=(()=>{
       const timeout=setTimeout(()=>fin(false),20000);
       f.addEventListener("load",async()=>{try{const w=f.contentWindow;fin(!!w.trucoListo&&await w.trucoListo===true);}catch(e){fin(false);}}, {once:true});
       f.addEventListener("error",()=>fin(false),{once:true});
-      f.src="truco-uruguayo.html?trucoSolo=1&embedded=1&v=1298";
+      f.src="truco-uruguayo.html?trucoSolo=1&embedded=1&v=1300";
       shell.appendChild(f);
     });
     return promesa;
