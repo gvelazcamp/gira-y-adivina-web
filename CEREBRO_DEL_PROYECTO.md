@@ -622,6 +622,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
+### 15/12/2026 — Invitá y ganá: avisos de que el invitado tiene que entrar con Google
+- Novedad para todos (local, soloEs) «🎁 ¡Nuevo: Invitá y ganá!» con botón «🎁 Invitar a un amigo» (target `invite` en novedades.js).
+- Novedad SOLO para el invitado (`soloInvitado`, usa `GyaReferral.pendiente()`: llegó con enlace, no informó partida ni cobró) «¡Tenés 50 monedas esperándote!» con «Conectar mi cuenta de Google». Desaparece sola al cumplir.
+- Cartel violeta/dorado al invitado sin cuenta, una vez por día: «¡Tenés 50 monedas esperándote!… [✅ Comprobar mi cuenta] · Más tarde» (abre el ingreso con Google). Reemplaza el aviso chico.
+- El mensaje de WhatsApp/copia ahora dice «llevate 🪙50 de regalo: entrá con tu cuenta de Google y terminá una partida».
+
 ### 15/12/2026 — Invitá y ganá para todos: 100 y 50 monedas ACTIVAS
 - Qué: cualquier jugador (en español, no tele) ve «🎁 Invitá y ganá» en Ajustes y «Desafiá a un amigo» al final del Rosco, Palabra Secreta, Tutti Frutti e Impostor Trivia. Para generar el enlace necesita cuenta de Google (si no tiene, el botón lo lleva a crearla). Quien invita cobra 🪙100 y el invitado 🪙50.
 - Controles en el servidor (Edge Function `gya-referral-pilot`, fuente en chatgpt-claude-puente/herramientas/gya-referral/, despliegue `gya-referral-deploy.yml`): el invitado tiene que ser cuenta NUEVA creada después de la visita con el enlace (≤7 días), no puede ser quien invita; el final de partida cuenta solo si llega ≥2 min después de crear la cuenta Y la cuenta sincronizó progreso en `gya_cuentas` (revisión ≥2, después de registrarse); un premio por invitado (`gya_referral_rewards` único por invitado+tipo); tope 10 invitaciones pagadas por semana a quien invita; máx. 20 enlaces nuevos por día.
