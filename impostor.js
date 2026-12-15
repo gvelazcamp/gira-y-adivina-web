@@ -106,6 +106,33 @@ const Impostor=(()=>{
       .imp .it-tools{display:flex;align-items:center;justify-content:space-between;gap:6px}.imp .it-tools button{font-size:12px;padding:6px 9px}.imp .it-cat-screen{max-height:100%;overflow:auto;overscroll-behavior:contain}.imp .it-start{position:sticky;bottom:0;display:grid;gap:5px;background:#241239;padding:5px 0 max(5px,env(safe-area-inset-bottom));z-index:1}.imp .it-action:disabled{opacity:.5;cursor:default}
       @media(max-height:650px){.imp .it-cat{min-height:65px;gap:2px}.imp .it-cat b{font-size:20px}.imp .it-cats{gap:5px}.imp .it-cat-screen .it-wrap{gap:7px;padding:8px}}
       @media(min-width:550px){.imp .it-cats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+      /* Solo Trivia categorías: el contenedor real de Extensiones determina la altura.
+         Las cinco filas se reparten el espacio sobrante, sin scroll ni pie recortado. */
+      .ext-shell:has(.imp .it-cat-screen){box-sizing:border-box;overflow:hidden!important;padding-bottom:max(8px,var(--safe-bottom,0px))}
+      .ext-shell:has(.imp .it-cat-screen)>.ext-wrap{height:100%;min-height:0;display:flex;flex-direction:column}
+      .ext-shell:has(.imp .it-cat-screen) .ext-header{flex:0 0 auto;margin-bottom:4px}
+      .ext-shell:has(.imp .it-cat-screen) #extContenido{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+      .ext-shell:has(.imp .it-cat-screen) #extContenido>.imp{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+      .imp .it-cat-screen{flex:1 1 0;height:100%;min-height:0;max-height:100%;overflow:hidden;display:flex;justify-content:center}
+      .imp .it-cat-screen>.it-wrap{height:100%;min-height:0;max-height:100%;width:min(100%,480px);margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:clamp(3px,0.8dvh,7px);padding:2px 2px 5px}
+      .imp .it-cat-screen #itVolver{grid-column:1;grid-row:1;align-self:center;font-size:clamp(11px,3.2vw,14px);padding:5px 9px;min-height:30px}
+      .imp .it-cat-screen .it-wrap>.it-kicker{grid-column:2;grid-row:1;align-self:center;text-align:right;font-size:clamp(10px,2.8vw,13px);letter-spacing:.06em}
+      .imp .it-cat-screen .it-title{grid-column:1/-1;font-size:clamp(19px,5.5vw,28px);line-height:1.05}
+      .imp .it-cat-screen .it-wrap>.it-sub{grid-column:1/-1;font-size:clamp(11px,3.3vw,14px);line-height:1.15}
+      .imp .it-cat-screen .it-tools{grid-column:1/-1;min-height:0;font-size:clamp(11px,3.4vw,14px)}
+      .imp .it-cat-screen .it-tools button{min-height:30px;padding:4px 9px}
+      .imp .it-cat-screen .it-cats{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(4px,0.9dvh,8px)}
+      .imp .it-cat-screen .it-cat{min-height:0;height:100%;width:100%;box-sizing:border-box;padding:2px;gap:2px;border-radius:12px;box-shadow:none;overflow:hidden}
+      .imp .it-cat-screen .it-cat b{font-size:clamp(16px,3.5dvh,25px);line-height:1}
+      .imp .it-cat-screen .it-cat strong{font-size:clamp(10px,3.1vw,13px);line-height:1.05}
+      .imp .it-cat-screen .it-cat small{font-size:clamp(9px,2.7vw,11px);line-height:1.05}
+      .imp .it-cat-screen .it-cat i{top:3px;right:3px;width:15px;height:15px;line-height:15px;font-size:11px}
+      .imp .it-cat-screen .it-start{grid-column:1/-1;position:static;min-height:0;gap:3px;padding:3px 0 3px;background:transparent}
+      .imp .it-cat-screen .it-start .it-sub{font-size:11px;line-height:1.15}
+      .imp .it-cat-screen #itJugar{width:100%;min-height:44px;padding:8px 10px;margin:0;font-size:clamp(14px,4.2vw,18px);box-shadow:0 3px 0 #a96c09}
+      @media(max-height:620px) and (orientation:portrait){.imp .it-cat-screen .it-wrap>.it-sub{display:none}.imp .it-cat-screen>.it-wrap{grid-template-rows:auto auto auto minmax(0,1fr) auto}.imp .it-cat-screen .it-cat b{font-size:17px}.imp .it-cat-screen .it-cat small{font-size:9px}}
+      @media(orientation:landscape){.imp .it-cat-screen>.it-wrap{width:min(100%,850px);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px}.imp .it-cat-screen .it-wrap>.it-sub{display:none}.imp .it-cat-screen .it-title{grid-column:1;grid-row:2;text-align:left;font-size:20px;align-self:center}.imp .it-cat-screen .it-tools{grid-column:2;grid-row:2}.imp .it-cat-screen .it-cats{grid-row:3;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}.imp .it-cat-screen .it-start{grid-row:4;display:grid;grid-template-columns:1fr 1fr;align-items:center}.imp .it-cat-screen .it-cat b{font-size:18px}.imp .it-cat-screen .it-cat strong{font-size:11px}.imp .it-cat-screen .it-cat small{font-size:10px}.imp .it-cat-screen #itJugar{min-height:38px}}
       .imp .it-record{text-align:center;color:#ffe39b;font-size:.9rem;font-weight:800}
       .imp .it-centro{min-height:calc(100dvh - 110px);display:grid;place-items:center}.imp .it-centro .it-portada{margin:0 auto}
       .imp .it-portada{background:radial-gradient(120% 70% at 50% 0%,#5b2a86 0%,#2a1442 55%,#1b0d2c 100%);border:2px solid #f5b30166;border-radius:26px;box-shadow:0 18px 40px #0008,inset 0 1px 0 #ffffff22;margin-top:clamp(6px,2vh,18px);padding:clamp(14px,4vw,24px)}
