@@ -25,11 +25,155 @@ const Impostor=(()=>{
   const tarjeta=(id,nom)=>`<button type="button" class="imp-tarjeta${id===catId?" ultima":""}" data-cat="${id}" style="background-image:url(${src("cat_"+id)})"><span>${esc(nom)}</span></button>`;
   const img=n=>`<img class="imp-arte imp-a-${n}" src="${src(n)}" alt="" draggable="false">`;
 
+
+  // Modo experimental: solo el administrador autenticado; no se usa el apodo.
+  const esPrueba=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()===true;}catch(_){return false;}};
+  const TRIVIA_CLAVE="gya_impostor_trivia_best",TIEMPO_TRIVIA=15;
+  let trivia=null,triviaTimer=null;
+  // [categoría, pregunta, tres elementos del grupo y el intruso, explicación]
+  const preguntasTrivia=[
+    ["Fútbol","¿Quién no ganó el Mundial de mayores entre 2002 y 2022?",["Lionel Messi","Andrea Pirlo","Ronaldinho","Cristiano Ronaldo"],"Cristiano Ronaldo no ganó ninguna de esas ediciones."],
+    ["Fútbol","¿Quién no fue campeón del Mundial de 2022?",["Lionel Messi","Ángel Di María","Leandro Paredes","Kylian Mbappé"],"Mbappé fue subcampeón con Francia en 2022."],
+    ["Fútbol","¿Cuál no es una selección sudamericana?",["Uruguay","Brasil","Argentina","Portugal"],"Portugal pertenece a Europa."],
+    ["Fútbol","¿Cuál no es un club italiano?",["Juventus","Milan","Inter","Liverpool"],"Liverpool es un club inglés."],
+    ["Fútbol","¿Cuál no es un club uruguayo?",["Peñarol","Nacional","Defensor Sporting","Boca Juniors"],"Boca Juniors es de Argentina."],
+    ["Fútbol","¿Quién no fue campeón del Mundial de 2010?",["Xavi","Iniesta","Iker Casillas","Arjen Robben"],"Robben fue subcampeón con Países Bajos."],
+    ["Anime","¿Quién no pertenece a Dragon Ball?",["Goku","Vegeta","Piccolo","Naruto"],"Naruto pertenece a su propia serie."],
+    ["Anime","¿Quién no pertenece a Pokémon?",["Pikachu","Charmander","Bulbasaur","Agumon"],"Agumon es un Digimon."],
+    ["Anime","¿Quién no pertenece al equipo 7 original de Naruto?",["Naruto","Sasuke","Sakura","Gaara"],"Gaara es de la Aldea de la Arena."],
+    ["Anime","¿Quién no es un saiyajin?",["Goku","Vegeta","Raditz","Krillin"],"Krillin es humano."],
+    ["Dibujos animados","¿Quién no pertenece a Los Simpson?",["Homero","Marge","Bart","Bob Esponja"],"Bob Esponja vive en Fondo de Bikini."],
+    ["Dibujos animados","¿Quién no vive en Fondo de Bikini?",["Patricio","Calamardo","Bob Esponja","Garfield"],"Garfield es de otra serie."],
+    ["Dibujos animados","¿Quién no es un personaje de Mickey Mouse?",["Minnie","Goofy","Pluto","Tom"],"Tom es el gato de Tom y Jerry."],
+    ["Dibujos animados","¿Quién no forma parte de Mystery Inc.?",["Scooby-Doo","Shaggy","Velma","Bugs Bunny"],"Bugs Bunny pertenece a Looney Tunes."],
+    ["Cine","¿Quién no pertenece a Harry Potter?",["Hermione","Ron","Dumbledore","Frodo"],"Frodo pertenece a El Señor de los Anillos."],
+    ["Cine","¿Cuál no es una película de Pixar?",["Toy Story","Cars","Buscando a Nemo","Shrek"],"Shrek es de DreamWorks."],
+    ["Cine","¿Quién no pertenece a Star Wars?",["Luke Skywalker","Leia Organa","Han Solo","Indiana Jones"],"Indiana Jones pertenece a otra saga."],
+    ["Cine","¿Quién no fue integrante de los Vengadores originales de la película de 2012?",["Iron Man","Thor","Hulk","Spider-Man"],"Spider-Man no integró el equipo de esa película."],
+    ["Música","¿Quién no fue integrante de los Beatles?",["John Lennon","Paul McCartney","Ringo Starr","Freddie Mercury"],"Freddie Mercury fue cantante de Queen."],
+    ["Música","¿Cuál no es un instrumento de cuerda?",["Guitarra","Violín","Arpa","Trompeta"],"La trompeta es de viento."],
+    ["Música","¿Cuál no es una nota musical?",["Do","Fa","Sol","Jazz"],"Jazz es un género musical."],
+    ["Geografía","¿Cuál no es un país?",["Uruguay","Chile","Perú","Montevideo"],"Montevideo es una ciudad."],
+    ["Geografía","¿Cuál no está en América del Sur?",["Buenos Aires","Lima","Santiago","Madrid"],"Madrid está en España."],
+    ["Geografía","¿Cuál no es un océano?",["Atlántico","Pacífico","Índico","Sahara"],"El Sahara es un desierto."],
+    ["Geografía","¿Cuál no limita con Uruguay?",["Argentina","Brasil","Río de la Plata","Chile"],"Chile no tiene frontera con Uruguay."],
+    ["Cultura general","¿Cuál no es un planeta?",["Marte","Venus","Júpiter","Luna"],"La Luna es un satélite natural."],
+    ["Cultura general","¿Cuál no es un mamífero?",["Delfín","Elefante","Murciélago","Pingüino"],"El pingüino es un ave."],
+    ["Cultura general","¿Cuál no es un número primo?",["2","3","7","9"],"9 es divisible entre 3."],
+    ["Cultura general","¿Cuál no es un metal?",["Oro","Hierro","Cobre","Madera"],"La madera es un material orgánico."],
+    ["Cultura general","¿Cuál no es una estación del año?",["Verano","Invierno","Primavera","Lunes"],"Lunes es un día de la semana."],
+    ["Cultura general","¿Cuál no es un deporte olímpico de verano en París 2024?",["Natación","Atletismo","Judo","Ajedrez"],"El ajedrez no integró el programa de París 2024."],
+    ["Cultura general","¿Cuál no es un insecto?",["Mariposa","Hormiga","Abeja","Araña"],"La araña es un arácnido."]
+  ];
+  const coloresTrivia=["#f5b301","#37d6c0","#e5197c","#a88cff"];
+  const emojiTrivia={"Fútbol":"⚽","Anime":"⚡","Dibujos animados":"🎬","Cine":"🍿","Música":"🎵","Geografía":"🌍","Cultura general":"💡"};
+  function mezclarTrivia(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+  function pararTrivia(){if(triviaTimer!==null){clearInterval(triviaTimer);triviaTimer=null;}}
+  function recordTrivia(){try{return Math.max(0,Number(localStorage.getItem(TRIVIA_CLAVE))||0);}catch(_){return 0;}}
+  function estiloTrivia(){
+    if(document.getElementById("impTriviaEstilo"))return;
+    const s=document.createElement("style");s.id="impTriviaEstilo";
+    s.textContent=`
+      .imp .it-wrap{width:min(100%,480px);box-sizing:border-box;margin:auto;display:grid;gap:clamp(8px,1.8vh,16px);padding:clamp(10px,3vw,22px);color:#fff;font-family:inherit}
+      .imp .it-play{height:100%;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0,#482261 0,#241239 44%,#160b24 100%)}
+      .imp .it-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(12px,3.5vw,15px)}
+      .imp .it-back{justify-self:start;border:1px solid #ffffff35;border-radius:12px;background:#ffffff0c;color:#fff;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer}
+      .imp .it-kicker{color:#37d6c0;font-weight:900;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+      .imp .it-title{text-align:center;font-size:clamp(24px,7vw,39px);line-height:1.05;margin:0;font-weight:950;color:#fff;text-shadow:0 3px 0 #0005}
+      .imp .it-title em{font-style:normal;color:#f5b301}
+      .imp .it-sub{text-align:center;color:#e8dcee;margin:0;font-size:clamp(12px,3.6vw,15px)}
+      .imp .it-mode{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:left;width:100%;box-sizing:border-box;border:1px solid #ffffff30;background:linear-gradient(145deg,#49296c,#2c1848);border-radius:20px;padding:16px;color:#fff;cursor:pointer;box-shadow:0 5px 0 #100820;font:inherit}
+      .imp .it-mode strong{display:block;font-size:1.12rem;color:#f5b301}.imp .it-mode small{display:block;margin-top:4px;color:#eee1f5;line-height:1.3}
+      .imp .it-mode .it-icon{font-size:30px;background:#ffffff13;border-radius:15px;display:grid;place-items:center;width:52px;height:52px}
+      .imp .it-mode.it-new{border-color:#37d6c0aa;background:linear-gradient(145deg,#244c61,#30204f)}.imp .it-mode.it-new strong{color:#37d6c0}
+      .imp .it-record{text-align:center;color:#ffe39b;font-size:.9rem;font-weight:800}
+      .imp .it-chip{background:#ffffff12;border-radius:12px;padding:7px 10px;white-space:nowrap;font-weight:850}
+      .imp .it-bar{height:9px;background:#ffffff18;border-radius:20px;overflow:hidden}.imp .it-bar i{display:block;height:100%;background:linear-gradient(90deg,#37d6c0,#f5b301);border-radius:20px;transition:width .15s linear}
+      .imp .it-question{text-align:center;display:grid;gap:7px;padding:clamp(10px,3vh,22px) 10px;background:#ffffff0a;border:1px solid #ffffff20;border-radius:20px}
+      .imp .it-question h3{font-size:clamp(18px,5vw,26px);line-height:1.2;margin:0;color:#fff}
+      .imp .it-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .imp .it-answer{position:relative;display:grid;place-items:center;gap:4px;min-height:clamp(64px,12vh,100px);box-sizing:border-box;text-align:center;overflow-wrap:anywhere;background:linear-gradient(160deg,#40275e,#29163f);border:2px solid var(--it-accent);border-radius:17px;color:#fff;padding:9px 6px;font:inherit;font-size:clamp(13px,4vw,18px);font-weight:850;cursor:pointer;box-shadow:0 4px 0 #100820}
+      .imp .it-answer small{font-size:11px;color:var(--it-accent);font-weight:900}.imp .it-answer:disabled{opacity:1;cursor:default}.imp .it-answer.it-good{background:#185943;border-color:#52e3a4}.imp .it-answer.it-bad{background:#70233e;border-color:#ff7292}
+      .imp .it-feedback{min-height:3em;text-align:center;color:#f6efe2;font-size:clamp(12px,3.6vw,15px);line-height:1.35}.imp .it-feedback b{color:#f5b301}
+      .imp .it-action{border:0;border-radius:15px;background:linear-gradient(100deg,#f5b301,#ffe39b);color:#21112f;font:inherit;font-weight:950;padding:12px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #a96c09}
+      .imp .it-action[hidden]{display:none}.imp .it-action:focus-visible,.imp .it-answer:focus-visible,.imp .it-mode:focus-visible,.imp .it-back:focus-visible{outline:3px solid #fff;outline-offset:3px}
+      .imp .it-end{border:1px solid #f5b30166;background:#ffffff0c;border-radius:22px;padding:24px 12px;display:grid;gap:12px;text-align:center}.imp .it-score{font-size:clamp(42px,14vw,74px);font-weight:950;color:#f5b301;line-height:1}
+      @media(max-height:560px){.imp .it-wrap{gap:6px;padding:8px}.imp .it-question{padding:7px}.imp .it-answer{min-height:50px}.imp .it-play{align-items:flex-start}}
+    `;
+    document.head.appendChild(s);
+  }
+  function menuModos(){
+    pararTrivia();trivia=null;ronda=null;PantallaFija.desactivar();
+    if(!esPrueba()){configurar();return;}
+    estiloTrivia();
+    raiz.innerHTML=`<div class="it-wrap"><div class="it-kicker">GIRÁ Y ADIVINÁ · PRUEBA</div><h2 class="it-title">IMPOSTOR <em>🕵️</em></h2><p class="it-sub">Elegí cómo querés jugar</p>
+      <button type="button" class="it-mode" id="itClasico"><span class="it-icon">🃏</span><span><strong>Impostor clásico</strong><small>Pasen el celular y descubran quién tiene la palabra diferente. · Grupal</small></span></button>
+      <button type="button" class="it-mode it-new" id="itTrivia"><span class="it-icon">🔎</span><span><strong>Impostor Trivia</strong><small>Encontrá al intruso entre cuatro opciones. · Individual</small></span></button>
+      <p class="it-record">🏆 Tu récord de Trivia: ${recordTrivia()}</p></div>`;
+    q("itClasico").onclick=()=>abrirClasico(raiz.parentElement);
+    q("itTrivia").onclick=iniciarTrivia;
+  }
+  function iniciarTrivia(){
+    if(!esPrueba())return menuModos();
+    pararTrivia();trivia={lista:mezclarTrivia(preguntasTrivia),i:0,vidas:3,aciertos:0,puntos:0,racha:0,bloqueada:false};
+    PantallaFija.activar();mostrarTrivia();
+  }
+  function mostrarTrivia(){
+    if(!esPrueba()||!trivia)return menuModos();
+    pararTrivia();const t=trivia;
+    if(t.vidas<=0||t.i>=t.lista.length)return finTrivia();
+    const [cat,preg,op,exp]=t.lista[t.i];t.correcta=op[3];t.opciones=mezclarTrivia(op);t.bloqueada=false;
+    raiz.innerHTML=`<div class="qns-pantalla imp-juego it-play"><div class="it-wrap">
+      <div class="it-head"><button type="button" class="it-back" id="itSalir" aria-label="Salir de Trivia">✕ Salir</button><span class="it-chip">❤️ ${t.vidas}/3</span><span class="it-chip">⭐ ${t.puntos}</span></div>
+      <div class="it-head"><span>Ronda ${t.i+1}/${t.lista.length}</span><strong id="itSeg">15 s</strong></div>
+      <div class="it-bar" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="itBar"><i id="itTiempo" style="width:100%"></i></div>
+      <div class="it-question"><div class="it-kicker">${emojiTrivia[cat]} ${esc(cat)} · Encontrá al impostor</div><h3>${esc(preg)}</h3></div>
+      <div class="it-answers">${t.opciones.map((a,i)=>`<button type="button" class="it-answer" data-it="${i}" style="--it-accent:${coloresTrivia[i]}"><small>${"ABCD"[i]}</small><span>${esc(a)}</span></button>`).join("")}</div>
+      <div class="it-feedback" id="itFeedback" role="status" aria-live="polite">Elegí la opción que no pertenece al grupo.</div>
+      <button type="button" class="it-action" id="itSiguiente" hidden>Siguiente ➜</button>
+    </div></div>`;
+    PantallaFija.confirmar(q("itSalir"),menuModos);
+    raiz.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>resolverTrivia(Number(b.dataset.it)));
+    q("itSiguiente").onclick=()=>{if(trivia!==t||!t.bloqueada)return;t.i++;mostrarTrivia();};
+    t.limite=Date.now()+TIEMPO_TRIVIA*1000;
+    triviaTimer=setInterval(()=>{
+      if(trivia!==t||!raiz||!esPrueba()){pararTrivia();if(raiz&&!esPrueba())menuModos();return;}
+      const ms=Math.max(0,t.limite-Date.now()),seg=Math.ceil(ms/1000);
+      q("itSeg").textContent=seg+" s";q("itTiempo").style.width=(ms/(TIEMPO_TRIVIA*1000)*100)+"%";q("itBar").setAttribute("aria-valuenow",String(seg));
+      if(ms<=0)resolverTrivia(-1);
+    },100);
+  }
+  function resolverTrivia(idx){
+    const t=trivia;if(!t||t.bloqueada||!esPrueba())return;
+    if(Date.now()>=t.limite)idx=-1;
+    t.bloqueada=true;pararTrivia();
+    const ok=idx>=0&&t.opciones[idx]===t.correcta;
+    if(ok){t.aciertos++;t.racha++;t.puntos+=100+Math.min(50,(t.racha-1)*10);sonar(740,.13,"sine",.05);}
+    else{t.vidas--;t.racha=0;sonar(220,.2,"triangle",.04);}
+    raiz.querySelectorAll("[data-it]").forEach(b=>{const i=Number(b.dataset.it);b.disabled=true;if(t.opciones[i]===t.correcta)b.classList.add("it-good");else if(i===idx)b.classList.add("it-bad");});
+    q("itFeedback").innerHTML="<b>"+(ok?"¡Correcto!":idx<0?"¡Se terminó el tiempo!":"¡No era ese!")+"</b><br>"+esc(t.lista[t.i][3]);
+    raiz.querySelector(".it-head .it-chip").textContent="❤️ "+t.vidas+"/3";
+    raiz.querySelectorAll(".it-head .it-chip")[1].textContent="⭐ "+t.puntos;
+    const sig=q("itSiguiente");sig.hidden=false;sig.textContent=t.vidas<=0||t.i+1>=t.lista.length?"Ver resultado ➜":"Siguiente ➜";
+  }
+  function finTrivia(){
+    pararTrivia();if(!esPrueba()||!trivia)return menuModos();
+    const t=trivia,prev=recordTrivia(),mejor=Math.max(prev,t.puntos);
+    try{localStorage.setItem(TRIVIA_CLAVE,String(mejor));}catch(_){}
+    PantallaFija.desactivar();
+    raiz.innerHTML=`<div class="it-wrap"><div class="it-kicker">IMPOSTOR TRIVIA</div><h2 class="it-title">¡Partida terminada!</h2><div class="it-end"><span>${t.puntos>prev?"🎉 ¡Nuevo récord!":"🏆 Tu resultado"}</span><div class="it-score">${t.puntos}</div><strong>PUNTOS</strong><p class="it-sub">${t.aciertos} respuestas correctas de ${t.i} · Récord: ${mejor}</p></div><button type="button" class="it-action" id="itOtra">🔄 Volver a jugar</button><button type="button" class="it-back" id="itMenu">← Elegir modalidad</button></div>`;
+    q("itOtra").onclick=iniciarTrivia;q("itMenu").onclick=menuModos;
+  }
+
   function abrir(contenedor){
     salir();cargar();puntos={};
-    ARTE.forEach(n=>{const i=new Image();i.src=src(n);});   /* precarga: las dos cartas aparecen igual de rápido y nadie sospecha */
     raiz=document.createElement("section");raiz.className="imp";
     contenedor.appendChild(raiz);
+    if(esPrueba()){menuModos();return;}
+    abrirClasico(contenedor);
+  }
+  function abrirClasico(contenedor){
+    ARTE.forEach(n=>{const i=new Image();i.src=src(n);});   /* precarga: las dos cartas aparecen igual de rápido y nadie sospecha */
     PantallaFija.bienvenida(contenedor,{logo:src("logo"),alt:"Impostor",items:[["🃏",gyaT("Pasen el celular: cada uno ve su <b>carta en secreto</b>.","Pass the phone around: everyone sees their <b>card in secret</b>.")],["🕵️",gyaT("Todos tienen la <b>misma palabra</b> menos el impostor, que solo ve la categoría.","Everyone has the <b>same word</b> except the impostor, who only sees the category.")],["🗣️",gyaT("Por turnos, cada uno dice una palabra <b>relacionada</b> sin regalarla.","Take turns saying a <b>related</b> word without giving it away.")],["🗳️",gyaT("Al final <b>votan</b> quién es el impostor.","At the end you <b>vote</b> on who the impostor is.")]]});configurar();
   }
   function configurar(){
@@ -44,6 +188,7 @@ const Impostor=(()=>{
       <div class="qs-sub">🗂️ ${gyaT("Tocá una categoría para repartir las palabras","Tap a category to deal the words")}</div>
       <div class="imp-tarjetas" id="impCats">${cats().map(c=>tarjeta(c.id,(gyaEn()?CORTO_EN:CORTO_ES)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",gyaT("Mezcla","Mix"))}</div>
       <button type="button" id="impWpp">💬 ${gyaT("Jugar con un amigo","Play with a friend")}</button>
+      ${esPrueba()?`<button type="button" id="impModos">← Elegir modalidad</button>`:""}
     </div>`;
     const pintar=()=>{
       q("impCant").textContent=cant;
@@ -60,6 +205,7 @@ const Impostor=(()=>{
     q("impImp").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b||b.disabled)return;cantImp=Number(b.dataset.n);guardar();pintar();};
     q("impCats").onclick=e=>{const b=e.target.closest("button[data-cat]");if(!b)return;catId=b.dataset.cat;guardar();nuevaRonda();};
     q("impWpp").onclick=()=>PantallaFija.invitar("impostor","Impostor");
+    if(q("impModos"))q("impModos").onclick=menuModos;
   }
   function elegirPalabra(){
     const todas=cats().flatMap(c=>c.palabras.map(w=>({w,cat:c})));
@@ -142,7 +288,7 @@ const Impostor=(()=>{
       <button type="button" id="impCambiar">👥 Cambiar jugadores</button></div>`);
     q("impOtra").onclick=nuevaRonda;q("impCambiar").onclick=configurar;
   }
-  function salir(){if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
+  function salir(){pararTrivia();trivia=null;if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
   return{abrir,salir,partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.Impostor=Impostor;
