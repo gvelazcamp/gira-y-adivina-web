@@ -515,7 +515,7 @@
     /* 15/12/2026 (Gonzalo): Truco, Tiro al blanco, El Sapo y Duelo de Conocimiento en la tele solo para Gonzalo. */
     const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
     const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());
-    const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!(j.id==="truco"&&noEs())).map(j=>j.id==="impostor-trivia"?{...j,nombre:window.ImpostorIdioma?.t(j.nombre)??j.nombre,desc:window.ImpostorIdioma?.t(j.desc)??j.desc}:j); /* Impostor Trivia para todos en ES/EN/RU */ /* 11/12/2026: Truco solo en español */
+    const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!(j.id==="truco"&&noEs())).map(j=>j.id==="impostor-trivia"?{...j,nombre:window.ImpostorIdioma?.t(j.nombre)??j.nombre,desc:window.ImpostorIdioma?.t(j.desc)??j.desc,icono:["en","ru"].includes(window.ImpostorIdioma?.idioma())?"assets/logos-"+window.ImpostorIdioma.idioma()+"/impostor.webp":j.icono}:j); /* Impostor Trivia para todos en ES/EN/RU */ /* 11/12/2026: Truco solo en español */
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
     function sacarJugador(pid){const j=T.jug.find(x=>x.pid===pid);if(!j)return;T.jug=T.jug.filter(x=>x.pid!==pid);T.sacados.add(pid);
@@ -526,9 +526,10 @@
        arma y OK otra vez (en 4 s) vuelve al menú de juegos, para no salir de un juego por error. */
     const volverTV=document.createElement("button");volverTV.type="button";volverTV.className="tl-volver-tv";volverTV.hidden=true;document.body.appendChild(volverTV);
     let volverArmado=0,volverT=null;
-    const volverTexto=()=>{volverArmado=0;clearTimeout(volverT);volverTV.textContent="⟵ Menú de juegos";volverTV.classList.remove("tl-volver-armado");};volverTexto();
+    const itTvTxt=v=>T.juego==="impostor-trivia"?(window.ImpostorIdioma?.t(v)??v):v;
+    const volverTexto=()=>{volverArmado=0;clearTimeout(volverT);volverTV.textContent=itTvTxt("⟵ Menú de juegos");volverTV.classList.remove("tl-volver-armado");};volverTexto();
     volverTV.onclick=()=>{if(volverArmado&&Date.now()-volverArmado<4000){volverTexto();volverMenu();return;}
-      volverArmado=Date.now();volverTV.textContent="OK otra vez para volver al menú";volverTV.classList.add("tl-volver-armado");clearTimeout(volverT);volverT=setTimeout(volverTexto,4000);};
+      volverArmado=Date.now();volverTV.textContent=itTvTxt("OK otra vez para volver al menú");volverTV.classList.add("tl-volver-armado");clearTimeout(volverT);volverT=setTimeout(volverTexto,4000);};
     let timerJuego=null,ultimoTic=0;
     const mandar=m=>{if(red)red.mandar(m);};
     /* Música de juego en la tele (01/11/2026, Gonzalo: "que los demás tengan su música de juego, sin ser el Rosco").
@@ -677,7 +678,7 @@
     function nombreMando(){const j=T.jug.find(x=>x.pid===T.mando);return j?j.n:"";}
     function pintar(){
       volverTV.hidden=T.fase==="menu"||T.fase==="ruleta";if(volverTV.hidden)volverTexto();
-      if(T.fase==="juego"&&T.g){raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());return;}
+      if(T.fase==="juego"&&T.g){if(T.juego==="impostor-trivia"&&!volverArmado)volverTexto();raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());return;}
       raiz.className="tl-tv";
       if(T.fase==="tutti_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="logo-tutti-frutti.svg" alt=""><h1>¿Entre ustedes o contra la máquina?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
       if(T.fase==="rosco_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/rosco/logo.webp" alt="" onerror="this.src='assets/logo.webp'"><h1>¿Rosco solo o de a dos?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
@@ -2115,7 +2116,7 @@
   function juegoImpostorTriviaTV(T,actualizar){
     let root=null,history=0,dead=false;
     const api=window.ImpostorConcurso;
-    if(!api)return{accion(){},tic(){},fin(){},cel:()=>({pantalla:"impostor-trivia-error"}),pintar(r){r.innerHTML='<div class="tl-centro"><h1>No se cargó Trivia</h1><button type="button">Volver al menú</button></div>';r.querySelector("button").onclick=T.volverMenu;}};
+    if(!api)return{accion(){},tic(){},fin(){},cel:()=>({pantalla:"impostor-trivia-error"}),pintar(r){r.innerHTML='<div class="tl-centro"><h1>'+(window.ImpostorIdioma?.t("No se cargó Trivia")||"No se cargó Trivia")+'</h1><button type="button">'+(window.ImpostorIdioma?.t("Volver al menú")||"Volver al menú")+'</button></div>';r.querySelector("button").onclick=T.volverMenu;}};
     const engine=api.motor({jugadores:()=>T.jug.filter(j=>!j.espejo).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
     return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;}};
@@ -4369,7 +4370,7 @@
     let itcHistoria=0,itcUltRev=-1,itcEstado=null,itcOffset=0;
     function pintarImpostorTrivia(c,cab,soyMando){
       const api=window.ImpostorConcurso;
-      if(!api){raiz.innerHTML=cab+'<div class="tl-cel-caja">Actualizá para jugar Trivia.</div>';return;}
+      if(!api){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá para jugar Trivia.")||"Actualizá para jugar Trivia.")+'</div>';return;}
       if(c.rev!==itcUltRev||c.fase!=="fin"){itcHistoria=0;itcUltRev=c.rev;}
       itcEstado=c;
       const paint=()=>{api.render(raiz,c,{pid:yo,host:soyMando,header:cab,history:itcHistoria,onHistory:h=>{itcHistoria=h;paint();},send:(cmd,v)=>accion("itc",{cmd,v}),leave:()=>soyMando?accion("menu"):window.gyaTeleSalir?.()});api.reloj(raiz,c,itcOffset);};
@@ -4382,7 +4383,8 @@
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa"&&clave===pantallaPintada)return;
       const escribiendo=document.activeElement&&document.activeElement.id==="tlTexto"?document.activeElement.value:"";
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa")pantallaPintada=clave;
-      const cab=`<div class="tl-cel-cab">📺 Sala ${esc(m.cod)} · ${esc(nombre)}${soyMando?" · 🎮":""}<button type="button" class="tl-cel-salir" onclick="window.gyaTeleSalir&&window.gyaTeleSalir()">🚪 Salir</button></div>`;
+      const itCelTxt=v=>c.pantalla?.startsWith("impostor-trivia")?(window.ImpostorIdioma?.t(v)??v):v;
+      const cab=`<div class="tl-cel-cab">${itCelTxt("📺 Sala")} ${esc(m.cod)} · ${esc(nombre)}${soyMando?" · 🎮":""}<button type="button" class="tl-cel-salir" onclick="window.gyaTeleSalir&&window.gyaTeleSalir()">${itCelTxt("🚪 Salir")}</button></div>`;
       if(c.pantalla!=="numero-voz")numeroVozCel?.parar();
       if(c.pantalla!=="huevo"&&huevoCel){huevoCel.parar();huevoCel=null;}
       if(c.pantalla==="huevo"){huevoCel=huevoCel||crearHuevoCel(raiz,(a,extra={})=>mandar({t:"accion",a,...extra}));huevoCel.pintar(c,cab,soyMando,()=>mandar({t:"tomar"}));return;}
@@ -4411,7 +4413,7 @@
         if(dcRec&&(dcLetra!==c.i||dcTurno!==c.turno))dcVoz(false);
         dcLetra=c.i;dcTurno=c.turno;dcVoz(debe);}
       if(c.pantalla==="impostor-trivia"){pintarImpostorTrivia(c,cab,soyMando);return;}
-      if(c.pantalla==="impostor-trivia-error"){raiz.innerHTML=cab+'<div class="tl-cel-caja">Actualizá la tele para jugar.</div>';return;}
+      if(c.pantalla==="impostor-trivia-error"){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá la tele para jugar.")||"Actualizá la tele para jugar.")+'</div>';return;}
       if(c.pantalla==="duelo"){pintarDuelo(c,cab,soyMando);return;}
       if(c.pantalla==="quien"){pintarQuien(c,cab,soyMando);return;}
       if(c.pantalla==="mimica"){pintarMimica(c,cab,soyMando);return;}
