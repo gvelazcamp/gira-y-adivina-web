@@ -1741,7 +1741,7 @@
     let view="",trN=5,trModo="1v1",trVoz=true,trPaso=1;
     function parar(){view="";}
     function pintar(c,cab,mando,tomar){
-      const yoJ=(c.jug||[]).find(j=>j.pid===yo),menuB=mando?'<button type="button" class="tl-boton tl-chico" data-tr-menu>⟵ Menú</button>':"";
+      const yoJ=(c.jug||[]).find(j=>j.pid===yo),menuB=mando?'<button type="button" class="tl-boton tl-chico" data-tr-menu>Volver</button>':"";
       const marca='<p style="font-weight:800">'+(c.eqN||[]).map((n,i)=>esc(n)+" "+c.pts[i]).join(" – ")+' <small style="opacity:.7">('+(c.meta/2)+' y '+(c.meta/2)+')</small></p>';
       let h;const key=JSON.stringify([c,mando]);
       if(key===view&&raiz.querySelector("[data-tr-cel]"))return;view=key;
@@ -4593,7 +4593,7 @@
     c.innerHTML='<div style="background:#24184a;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:26px 30px;max-width:300px"><div style="font-size:1.3rem;font-weight:800">🌐 Jugar online</div><div style="opacity:.8;margin:4px 0 16px">Truco Uruguayo · 1 vs 1</div><div class="brs" style="width:46px;height:46px;margin:0 auto 14px;border:5px solid rgba(255,255,255,.2);border-top-color:#ffc928;border-radius:50%;animation:brg 1s linear infinite"></div><div class="brt">Buscando rival…</div></div><style>@keyframes brg{to{transform:rotate(360deg)}}</style>';
     document.body.appendChild(c);
     setTimeout(()=>{c.querySelector(".brs").style.display="none";c.querySelector(".brt").innerHTML="✅ ¡Rival encontrado!<br><b style=\"font-size:1.2rem\"></b>";c.querySelector(".brt b").textContent=RIVAL_TR;setTimeout(()=>c.remove(),1300);},1800+Math.random()*1600);}
-  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;const estado=g.cel();document.body.dataset.trFase=estado.fase;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(estado,"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();location.href="index.html";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();if(RIVAL_TR)buscarRivalTR();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
+  if(P.get("trucoSolo")==="1"){const iniciar=()=>{const mesa=document.getElementById("trucoMesa"),panel=document.getElementById("trucoPanel");if(!mesa||!panel)return;const T={jug:[{pid:yo,n:"Vos"}],mando:yo};let g,control;const actualizar=()=>{if(!g||!control)return;const estado=g.cel();document.body.dataset.trFase=estado.fase;g.pintar(mesa);mesa.innerHTML=mesa.innerHTML.replace(/(-?\d+(?:\.\d+)?)vw\b/g,"$1cqw");control.pintar(estado,"",true,()=>{});};control=crearTrucoCel(panel,(a,extra={})=>{if(a==="menu"){g.fin();if(typeof window.trucoVolver==="function")window.trucoVolver();else location.href="index.html?volverExtensiones=1";return;}g.accion({a,pid:yo,...extra});},yo);g=juegoTrucoTV(T,actualizar);actualizar();if(RIVAL_TR)buscarRivalTR();};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();return;}
   const arrancar=()=>{if(esTele)iniciarTele();else iniciarCel();versionTele();};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 })();
