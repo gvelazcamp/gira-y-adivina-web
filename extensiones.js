@@ -581,7 +581,7 @@ const Extensiones=(()=>{
      gyaPartidaTerminada, o al aparecer «Compartir resultado»); en los juegos que no avisan, tras 3 minutos jugando. */
   const OBJ_CON_FINAL=new Set(["ahora-caigo","ahorcado-rioplatense","bomba","canta-la-cancion","cien-rioplatenses","contra-reloj-rioplatense","frases-en-giro","gira-encaja","impostor","linea-tiempo","memoria-en-giro","mimica","palabra-secreta","palabras-cruzadas","que-numero-soy","quien-soy","rosco-rioplatense","rueda-de-letras","silabario-rioplatense","sopa-fugaz","trato-sucio","tutti-frutti","puzzle","duelo-conocimiento"]);
   let objTimer=0,objActual="",objHecho=false;
-  window.gyaPartidaTerminada=()=>{try{if(vista&&vista!=="lobby")objJugadoSumar(vista);}catch(_){}};
+  window.gyaPartidaTerminada=()=>{try{if(vista&&vista!=="lobby"){window.GyaPinterest?.played(vista);objJugadoSumar(vista);}}catch(_){}};
   function objJugadoSumar(id){if(objHecho||id!==objActual||vista!==id)return;objHecho=true;clearInterval(objTimer);try{if(typeof objSumar==="function")objSumar("jugar_"+id,1);}catch(_){}}
   function objJugadoArmar(id){
     objEngancharFinal();clearInterval(objTimer);objActual=id;objHecho=false;
@@ -590,7 +590,7 @@ const Extensiones=(()=>{
   }
   function objEngancharFinal(){
     const C=window.CompartirResultado;if(!C||C.__obj)return;C.__obj=true;const b=C.boton;
-    C.boton=function(){try{if(vista&&OBJ_CON_FINAL.has(vista))objJugadoSumar(vista);}catch(_){}return b.apply(this,arguments);};
+    C.boton=function(){try{if(vista&&OBJ_CON_FINAL.has(vista)){window.GyaPinterest?.played(vista);objJugadoSumar(vista);}}catch(_){}return b.apply(this,arguments);};
   }
   objEngancharFinal();document.addEventListener("DOMContentLoaded",objEngancharFinal);
   function salirJuego(){
