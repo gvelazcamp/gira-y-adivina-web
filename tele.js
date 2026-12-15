@@ -581,7 +581,7 @@
       return T.g.cel();
     }
     T.avisarVistas=(para,l)=>{const f=()=>mandar({t:"vistas",cod,para,j:"rosco",l});f();setTimeout(f,2500);setTimeout(f,7000);};
-    function difundir(){mandar({t:"estado",cod,idioma:window.GYA_IDIOMA==="en"?"en":"es",fase:T.fase,juego:T.juego,jug:T.jug.map(j=>({pid:j.pid,n:j.n})),mando:T.mando,cel:estadoCel()});}
+    function difundir(){const cel=estadoCel();try{if(T.fase==="juego"&&(cel.pantalla==="fin"||cel.fase==="fin")&&T.juego)window.GyaPinterest?.played("tele-"+T.juego);}catch(_){}mandar({t:"estado",cod,idioma:window.GYA_IDIOMA==="en"?"en":"es",fase:T.fase,juego:T.juego,jug:T.jug.map(j=>({pid:j.pid,n:j.n})),mando:T.mando,cel});}
     function recibir(m){
       if(m.t==="hola"){
         /* Sacado desde la tele con ✕: no vuelve a entrar solo; solo si toca «Volver a entrar» en su celular. */
@@ -3802,6 +3802,7 @@
       try{
         const c=m.cel||{},clave=(m.juego||"")+"|"+(m.fase||"");
         let termino=false;
+        if(m.fase==="juego"&&pubJugando&&(c.pantalla==="fin"||c.fase==="fin")&&m.juego)window.GyaPinterest?.played("tele-"+m.juego);
         if(m.fase==="juego"&&c.pantalla!=="fin"){if(!pubJugando)pubJugando=Date.now();pubFin="";}
         else if(m.fase==="juego"&&c.pantalla==="fin"){if(pubFin!==clave){pubFin=clave;termino=!!pubJugando;}pubJugando=0;}
         else if(m.fase==="menu"){if(pubJugando&&Date.now()-pubJugando>90000)termino=true;pubJugando=0;pubFin="";}
