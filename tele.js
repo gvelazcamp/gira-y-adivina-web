@@ -513,9 +513,9 @@
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
     const soloVale=id=>id==="reloj"||id==="barril"||id==="huevo";
     /* 15/12/2026 (Gonzalo): Truco, Tiro al blanco, El Sapo y Duelo de Conocimiento en la tele solo para Gonzalo. */
-    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo"||id==="impostor-trivia",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
+    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
     const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());
-    const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!(j.id==="truco"&&noEs())); /* 11/12/2026: Truco solo en español */
+    const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!((j.id==="truco"||j.id==="impostor-trivia")&&noEs())); /* 15/12/2026: Impostor Trivia para todos, solo en español */ /* 11/12/2026: Truco solo en español */
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
        control»): OK una vez lo marca («¿Sacar?») y OK otra vez (en 4 s) lo saca. */
     function sacarJugador(pid){const j=T.jug.find(x=>x.pid===pid);if(!j)return;T.jug=T.jug.filter(x=>x.pid!==pid);T.sacados.add(pid);

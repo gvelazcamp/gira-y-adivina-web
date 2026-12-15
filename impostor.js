@@ -27,7 +27,8 @@ const Impostor=(()=>{
 
 
   // Modo experimental: solo el administrador autenticado; no se usa el apodo.
-  const esPrueba=()=>{try{return typeof esGonzalo==="function"&&esGonzalo()===true;}catch(_){return false;}};
+  /* 15/12/2026 (Gonzalo): Impostor Trivia y el menú de modalidades, publicados para todos (antes solo Gonzalo). Las preguntas están en español: en inglés/ruso sigue el clásico. */
+  const esPrueba=()=>{try{return !(window.GYA_IDIOMA==="en"||window.GYA_RU||window.GyaRuMenuActive?.());}catch(_){return true;}};
   const TRIVIA_CLAVE="gya_impostor_trivia_best",TIEMPO_TRIVIA=15;
   let trivia=null,triviaTimer=null;
   // [categoría, pregunta, tres elementos del grupo y el intruso, explicación]
