@@ -3877,3 +3877,7 @@ Fecha: 10/12/2026 — Ruso, tercera etapa, paso 2: Palabra Secreta. palabra-secr
 - En inglés ahora hay pantalla «Loading game…» (como «Загрузка игры…» en ruso) hasta traducir, así no se ve el español.
 - El localizador de imágenes de `i18n.js` también reconoce `?lang=ru` (antes, sin `gya_menu_ru`, volvía al logo en español).
 - La página del huevo usaba versiones viejas de `i18n.js`, `gya-ads-live.js` e `international-campaign.js`; quedaron iguales que en `index.html`.
+
+
+### 16/12/2026 — Caché del menú unificada (sw v1321)
+- Pedido: el mismo Android mostró a las 08:37 Social sin avance y a las 08:40 con avance e infinito; reapareció el aviso de actualización. El código actual conserva el botón y desactiva el aviso. Se corrigió la posibilidad de reutilizar copias de menú distintas por URL: una clave canónica, revisión mínima del worker, no retroceder ante respuestas tardías y activación solo con menú válido. Se conserva el límite de 3 s únicamente para respaldo validado y la caché de recursos; no se toca el perfil, anuncios, datos ni Play Console. La revisión de la web y el diagnóstico coinciden con el identificador completo de caché. Prueba de regresión: `node tests/menu-cache.cjs`. La prueba en Android real sigue siendo necesaria.

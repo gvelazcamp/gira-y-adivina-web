@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1312-sin-aviso-play";
+const CACHE_NAME = "gya-cache-v1321-menu-coherente";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 // 15/12/2026: 3 s (Gonzalo: con internet lento abrir lo guardado sin esperar tanto).
@@ -34,6 +34,62 @@ APP_SHELL.push('./assets/gira-encaja/observatory-in-the-clouds-v1.mp3','./gira-e
 /* La instalación no compite con la descarga de todos los juegos/medios.
    Cada recurso que se usa se guarda con el fetch normal. */
 const CORE_SHELL=["./ru-diccionario-publico.js?v=1","./i18n-ru-games.js?v=txt1243","./international-campaign.js?v=5","./i18n-ru-egg.js?v=4","./i18n-ru-menu.js?v=com1260","./i18n-ru-juegos.js?v=txt1243","./i18n-ru-extra.js?v=amigo1264","./i18n-ru-tele.js?v=2","./index.html","./manifest.json","./i18n.js?v=com1260","./extensiones.js?v=truco1300","./extensiones.css?v=armado1306","./icono-192.png"];
+// El menú tiene UNA sola copia, independiente de ?app=, invitaciones o URL raíz.
+// No aceptar una revisión anterior ni activarse con un menú obsoleto.
+const MENU_KEY = new URL("index.html", self.registration.scope).href;
+const MENU_MIN = Number(CACHE_NAME.match(/gya-cache-v(\d+)/)[1]);
+let colaMenu = Promise.resolve();
+function revisionMenu(html) {
+  const m = /<meta\s+name="gya-web-release"\s+content="v(\d+)[^"]*"\s*\/?\s*>/i.exec(html);
+  return m ? Number(m[1]) : 0;
+}
+async function leerRevisionMenu(r) {
+  if (!r || !r.ok) return 0;
+  try { return revisionMenu(await r.clone().text()); } catch (_) { return 0; }
+}
+async function menuGuardado() {
+  const c = await caches.open(CACHE_NAME);
+  const r = await c.match(MENU_KEY);
+  return (await leerRevisionMenu(r)) >= MENU_MIN ? r : null;
+}
+function guardarMenu(r) {
+  // Serializar comparación/escritura: una descarga lenta nunca pisa una más reciente.
+  const tarea = colaMenu.catch(()=>{}).then(async ()=>{
+    const rev = await leerRevisionMenu(r);
+    const c = await caches.open(CACHE_NAME);
+    const anterior = await c.match(MENU_KEY);
+    const revAnterior = await leerRevisionMenu(anterior);
+    if (rev < MENU_MIN || rev < revAnterior)
+      return revAnterior >= MENU_MIN ? anterior : null;
+    await c.put(MENU_KEY, r.clone());
+    return r;
+  });
+  colaMenu = tarea;
+  return tarea;
+}
+function esMenuPrincipal(req, url) {
+  const raiz = new URL("./", self.registration.scope);
+  return req.mode === "navigate" && url.origin === raiz.origin &&
+    (url.pathname === raiz.pathname || url.pathname === raiz.pathname + "index.html");
+}
+function responderMenu(e, url) {
+  const forzar = url.searchParams.has("gyaActualizar");
+  // Se conserva el límite de 3 s únicamente para una copia ya validada.
+  // La consulta de actualización manual espera la red; nunca borra partidas.
+  const red = fetch(e.request, {cache:"no-store"})
+    .then(r=>guardarMenu(r)).catch(()=>null);
+  e.waitUntil(red.catch(()=>{}));
+  e.respondWith(new Promise(resolve=>{
+    let listo=false, timer;
+    const dar=r=>{if(!listo&&r){listo=true;clearTimeout(timer);resolve(r);}};
+    if(!forzar)timer=setTimeout(()=>menuGuardado().then(dar).catch(()=>{}), ESPERA_RED_MS);
+    red.then(async r=>{
+      if(r)dar(r);
+      else dar(await menuGuardado().catch(()=>null) || Response.error());
+    }).catch(()=>dar(Response.error()));
+  }));
+}
+
 async function guardarCore(){
   const c=await caches.open(CACHE_NAME);
   await Promise.allSettled(CORE_SHELL.map(async path=>{
@@ -44,17 +100,17 @@ async function guardarCore(){
       const r=await fetch(new Request(fuente,{cache:path==="./index.html"?"no-store":"reload",signal:ac.signal}));
       if(r.ok){
         if(path==="./index.html"){
-          const html=await r.clone().text();
-          if(!html.includes("El cartel automático de Partida Diaria fue retirado")&&html.includes("Jugar la Partida Diaria</small>"))return;
-          await c.put("./",r.clone());
+          await guardarMenu(r);
+        } else {
+          await c.put(path,r);
         }
-        await c.put(path,r);
       }
     }
     finally{clearTimeout(t);}
   }));
+  if(!await menuGuardado())throw new Error("Menú actualizado todavía no disponible; reintentar instalación");
 }
-self.addEventListener("install",e=>e.waitUntil(guardarCore().catch(()=>{}).then(()=>self.skipWaiting())));
+self.addEventListener("install",e=>e.waitUntil(guardarCore().then(()=>self.skipWaiting())));
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
@@ -89,6 +145,10 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
 
   const url = new URL(e.request.url);
+  // Solo el menú principal usa la copia canónica; no interferir con diagnóstico.
+  if(esMenuPrincipal(e.request,url)&&!url.searchParams.has("gyaCheck")){
+    responderMenu(e,url);return;
+  }
   // Granja: no reutilizar una copia HTML/JS de la revisión dañada.
   if(url.origin===self.location.origin&&/\/(?:agarrame-un-huevo\.html|egg-premium\.js)$/.test(url.pathname)){
     e.respondWith(fetch(e.request,{cache:"no-store"}).catch(()=>Response.error()));return;
