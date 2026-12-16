@@ -69,6 +69,57 @@ else if(location.origin==="https://girayadivina.com"){
 "use strict";
 const provider=window.GYAAdsNativeProvider, STORE="gya_ads_session_v1";
 if(!provider)return;
+/* Bloqueo temporal de la música durante AdMob, también en extensiones. */
+function createAdAudioGate(host){
+ const proto=host.HTMLMediaElement?.prototype;
+ if(!proto)return null;
+ const play=proto.play,pause=proto.pause,active=new Set(),resume=new Set(),watched=new WeakSet();
+ let locked=false;
+ function watch(a){
+  if(watched.has(a))return;
+  watched.add(a);
+  const clear=()=>{if(a.paused||a.ended)active.delete(a);};
+  a.addEventListener("pause",clear);a.addEventListener("ended",clear);a.addEventListener("error",clear);
+ }
+ proto.play=function(...args){
+  if(this.tagName!=="AUDIO")return play.apply(this,args);
+  if(locked){if(this.loop)resume.add(this);return Promise.resolve();}
+  resume.delete(this);watch(this);active.add(this);
+  const result=play.apply(this,args);
+  if(result?.catch)result.catch(()=>{if(this.paused)active.delete(this);});
+  return result;
+ };
+ proto.pause=function(...args){
+  if(this.tagName==="AUDIO"){active.delete(this);resume.delete(this);}
+  return pause.apply(this,args);
+ };
+ function restore(){
+  if(locked||host.document.hidden)return;
+  for(const a of [...resume]){
+   resume.delete(a);
+   if(a.loop&&!a.ended&&a.paused)try{a.play()?.catch(()=>{});}catch(_){}
+  }
+ }
+ host.document.addEventListener("visibilitychange",restore);
+ return {
+  begin(){
+   locked=true;
+   for(const a of [...active]){
+    if(!a.paused&&!a.ended){if(a.loop)resume.add(a);try{pause.call(a);}catch(_){}}
+    active.delete(a);
+   }
+   try{host.speechSynthesis?.cancel();}catch(_){}
+  },
+  end(){locked=false;restore();}
+ };
+}
+const audioGate=/Android/i.test(navigator.userAgent)?createAdAudioGate(window):null;
+window.GyaAdAudioGate=audioGate;
+function adAudioGates(){
+ const gates=[];
+ function visit(w){try{if(w.GyaAdAudioGate)gates.push(w.GyaAdAudioGate);for(let i=0;i<w.frames.length;i++)visit(w.frames[i]);}catch(_){}}
+ visit(window);return gates;
+}
 const q=new URLSearchParams(location.search);
 function noTV(){
   try{
@@ -101,10 +152,10 @@ let busy=false,queued=false;const seen=new WeakSet(),lastGame=new Map();
 function ready(prueba=false,reward=false,tele=false){return eligible(reward,tele)&&provider.ready()===true&&!busy;}
 async function show(kind,prueba=false,tele=false){
   if(!ready(prueba,kind==="rewarded",tele)||document.hidden||(kind==="interstitial"&&!prueba&&window.GyaLigaRewards?.noAds()))return false;
-  busy=true;let music=false;
-  try{if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
+  busy=true;let music=false;const gates=adAudioGates();
+  try{for(const gate of gates)gate.begin();if(typeof musicaOn!=="undefined")music=musicaOn;if(typeof silenciarTodo==="function")silenciarTodo();return (await provider.show(kind))===true;}
   catch(_){return false;}
-  finally{busy=false;try{if(music&&typeof sincronizarMusica==="function")sincronizarMusica();}catch(_){}}
+  finally{busy=false;for(const gate of gates)try{gate.end();}catch(_){}try{if(music&&typeof sincronizarMusica==="function")sincronizarMusica();}catch(_){}}
 }
 function pruebaGonzalo(game){
   const marker="gya_ads_prueba_gonzalo_palabra_20261204_v2";

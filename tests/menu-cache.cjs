@@ -14,9 +14,9 @@ const call=(expr,...args)=>{context.args=args;return vm.runInContext(expr,contex
 (async()=>{
   assert.equal(await call('guardarMenu(args[0])',menu(1312)),null);
   assert.equal(await call('menuGuardado()'),null);
-  assert.match(await revision(await call('guardarMenu(args[0])',menu(1321))),/v1321/);
+  assert.match(await revision(await call('guardarMenu(args[0])',menu(1322))),/v1322/);
   assert.match(await revision(await call('guardarMenu(args[0])',menu(1325))),/v1325/);
-  assert.match(await revision(await call('guardarMenu(args[0])',menu(1321))),/v1325/);
+  assert.match(await revision(await call('guardarMenu(args[0])',menu(1322))),/v1325/);
   assert.equal(entries.size,1);
   assert.match(await revision(await call('menuGuardado()')), /v1325/);
   assert.equal(call('esMenuPrincipal(args[0],args[1])',{mode:'navigate'},new URL('https://example.com/?app=21')),true);
@@ -24,10 +24,10 @@ const call=(expr,...args)=>{context.args=args;return vm.runInContext(expr,contex
   assert.equal(call('esMenuPrincipal(args[0],args[1])',{mode:'navigate'},new URL('https://example.com/tele/')),false);
   assert.equal(call('esMenuPrincipal(args[0],args[1])',{mode:'cors'},new URL('https://example.com/index.html')),false);
   const index=fs.readFileSync('index.html','utf8');
-  assert.match(index,/<meta name="gya-web-release" content="v1321-menu-coherente">/);
+  assert.match(index,/<meta name="gya-web-release" content="v1322-audio-anuncios">/);
   assert.ok(index.includes('function avisoActualizarApp(siguiente){siguiente();}'));
   assert.ok(index.includes('function esGonzaloSocial(){if(esGonzalo())return true;'));
   assert.ok(index.includes('Ver el avance de los jugadores'));
-  assert.ok(index.includes('gya-ads-live.js?v=gonz1320'));
+  assert.ok(index.includes('gya-ads-live.js?v=audio1322'));
   console.log('Menú: revisión mínima, no retroceso, clave canónica, rutas y protecciones verificadas');
 })().catch(e=>{console.error(e);process.exitCode=1;});
