@@ -84,8 +84,8 @@
 </script>
 <script src="gya-ads-live.js?v=gonz1320"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1312-sin-aviso-play">
-<meta name="gya-web-change" content="Perfil Gonzalo = Gonzalo para todo (energía infinita), con o sin Google">
+<meta name="gya-web-release" content="v1321-menu-coherente">
+<meta name="gya-web-change" content="Caché del menú unificada; no retroceder a revisiones antiguas">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13640,7 +13640,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
       let permiso="permiso AdMob no verificado";
       try{const links=await(await pedir("/.well-known/assetlinks.json")).json();const a=links.find(x=>x.target?.package_name==="io.github.gvelazcamp.twa");permiso=a?.relation?.includes("delegate_permission/common.use_as_origin")?"permiso AdMob publicado":"permiso AdMob aún pendiente";}catch(_){}
       let swRed="",swActual="";
-      try{const t=await(await pedir("/sw.js")).text();swRed=t.match(/gya-cache-v\d+/)?.[0]||"";}catch(_){}
+      try{const t=await(await pedir("/sw.js")).text();swRed=t.match(/gya-cache-v\d+(?:-[a-z0-9-]+)?/i)?.[0]||"";}catch(_){}
       try{const worker=navigator.serviceWorker?.controller;if(worker){swActual=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve("");},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.cache||"");};worker.postMessage({type:"GYA_VERSION_QUERY"},[ch.port2]);});}}catch(_){}
       const distinta=nueva!==version||(swRed&&swActual&&swRed!==swActual);
       pintar((distinta?"Nueva revisión: "+nueva+" · "+detalle:"Última revisión web cargada")+" · "+permiso+(swRed?" · caché "+(swActual||"sin confirmar")+"/"+swRed:""));
