@@ -631,6 +631,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — Corrección: el achique del menú solo en celulares angostos
+- El @media (max-height:830px) achicaba también el celular de Gonzalo (412 de ancho), donde ya entraba todo: subtítulos cortados («Buscá un rival y…») e íconos más chicos. Ahora ese achique es solo con max-width:380px (Galaxy A05/A15, Moto G). El de max-height:700px (iPhone SE, Android viejo) sigue igual. Verificado: 412×800, 412×830 y 393×780 entran sin achicar.
+
 ### 17/12/2026 — Samsung Internet: el juego declara su propio tema oscuro
 - Samsung Internet ignora `only light` pero no fuerza su modo oscuro en páginas que traen regla `@media (prefers-color-scheme:dark)`. Las 23 páginas protegidas suman `<style id="gya-dark-propio">@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>` (el juego ya es oscuro, no cambia nada visual). Solo web, sin APK nueva. No sacar.
 
