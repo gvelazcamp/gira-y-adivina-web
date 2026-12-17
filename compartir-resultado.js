@@ -20,11 +20,15 @@ window.CompartirResultado=(()=>{
     const c=document.createElement("canvas");c.width=W;c.height=Math.ceil(H);const g=c.getContext("2d");let y=0;
     partes.forEach(x=>{g.drawImage(x.cv,(W-x.w*K)/2,y,x.w*K,x.h);y+=x.h+x.gap*K;});return recortarVacio(c);
   }
+  function webkitSinFoto(){try{const u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||(/Safari/.test(u)&&/AppleWebKit/.test(u)&&!/Chrome|Chromium|CriOS|Edg|Android|SamsungBrowser/.test(u))||/[?&]sinfoto=1/.test(location.search);}catch(e){return false;}}
   async function capturar(sel){
     let el=typeof sel==="function"?sel():sel,ignorar=null,ancho=0,estilo=null,preparar=null;
     if(el&&!(el instanceof Element)&&typeof el==="object"){ignorar=el.ignorar||null;ancho=el.ancho||0;estilo=el.estilo||null;preparar=el.preparar||null;el=el.el;}
     if(typeof el==="string")el=document.querySelector(el);
     if(!el||!el.getBoundingClientRect().width)return null;
+    /* 17/12/2026 regla de Gonzalo: la imagen nunca puede salir rota. Un <canvas> se copia directo; en iPhone/Safari (WebKit) html2canvas encima textos, asi que ahi no se fotografia el DOM y la imagen se dibuja entera a mano. */
+    if(el instanceof HTMLCanvasElement){try{const c=document.createElement("canvas");c.width=el.width;c.height=el.height;c.getContext("2d").drawImage(el,0,0);return c;}catch(e){return null;}}
+    if(webkitSinFoto())return null;
     try{const h=await cargarH2C();const r=el.getBoundingClientRect();
       return await h(el,{backgroundColor:null,logging:false,useCORS:true,scale:Math.max(1.5,Math.min(3,900/Math.max(r.width,r.height))),
         ignoreElements:x=>!!(ignorar&&x.matches&&x.matches(ignorar)),
@@ -83,7 +87,7 @@ window.CompartirResultado=(()=>{
     return new Promise(ok=>c.toBlob(ok,"image/png"));
   }
   async function foto(o){
-    if(o.captura){let t=null;try{if(o.antes)o.antes();t=Array.isArray(o.captura)?await capturarPiezas(o.captura):await capturar(o.captura);}finally{try{o.despues&&o.despues();}catch(e){}}if(t||o.lado)return fotoPartida(o,t);}
+    if(o.captura){let t=null;try{if(o.antes)o.antes();t=Array.isArray(o.captura)?await capturarPiezas(o.captura):await capturar(o.captura);}finally{try{o.despues&&o.despues();}catch(e){}}if(t)return fotoPartida(o,t);if(o.lado&&o.lado.length&&!(o.filas||[]).filter(Boolean).length)o=Object.assign({},o,{filas:o.lado.map(f=>Object.assign({},f))});}
     try{await Promise.all(['800 40px "Archivo Black"','700 30px Outfit','600 24px Outfit'].map(f=>document.fonts?.load(f)));}catch(e){}
     const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
     const fondo=g.createLinearGradient(0,0,0,H);fondo.addColorStop(0,"#4a2a7a");fondo.addColorStop(.45,"#2A1A3C");fondo.addColorStop(1,"#160B24");g.fillStyle=fondo;g.fillRect(0,0,W,H);

@@ -628,6 +628,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — «Compartí tu resultado» nunca rota en iPhone (todos los juegos)
+- Regla de Gonzalo: la imagen para compartir no puede salir encimada nunca. `compartir-resultado.js` v7: en iPhone/iPad/Safari (WebKit) ya no se usa html2canvas (encimaba textos, caso Tutti Frutti); la imagen se dibuja entera en canvas con cifras/filas, y si el juego solo mandaba `lado` se pasa a filas. Un `<canvas>` como captura se copia directo. Probar el modo iPhone en PC con `?sinfoto=1`.
+
 ### 17/12/2026 — Alta de jugador: sin idioma y mapas centrados
 - Pedido de Gonzalo: al crear el jugador no se elige idioma (el juego es en español): `#perfilIdiomas{display:none!important}`. «Elegí el país que querés recorrer» (Uruguay/Argentina + Volver) queda centrado en el medio de la pantalla.
 
