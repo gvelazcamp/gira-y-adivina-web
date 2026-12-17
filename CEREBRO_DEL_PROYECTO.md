@@ -624,6 +624,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - **15/12/2026 — Tele: Truco Uruguayo, Tiro al blanco, El Sapo y Duelo de Conocimiento ocultos para todos menos Gonzalo (Gonzalo).** tele.js: soloGonz/bloqueado (el que tiene el mando tiene que llamarse Gonzalo); si otro toma el mando en esos juegos se vuelve al menú. Reloj, Barril y Huevo siguen solo Vale/Gonzalo. En la tele para todos quedan: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Ruleta, Tutti, Sopa, Puzzle, Palabra Secreta, Memoria, Rueda de Letras, Quién soy, Mímica, Qué número soy, Penales. Solo en la tele: Truco y Duelo siguen igual en Extensiones. sw v1273.
 
 
+
+### 17/12/2026 — Logos nunca grises por modo oscuro
+- Regla de Gonzalo: los logos se presentan siempre bien, con cualquier modo oscuro. Todas las páginas con `only light` suman `<meta name="supported-color-schemes" content="light">` y `<meta name="darkreader-lock">`; los logos de las tarjetas de Extensiones y de Juegos del día tienen `opacity:1;filter:none;mix-blend-mode:normal` con !important. No sacar.
+
 ### 17/12/2026 — Modo oscuro: todos los juegos sueltos fijos en claro
 - Se agregó `<meta name="color-scheme" content="only light">` + `html{color-scheme:only light}` a las páginas de juego que no lo tenían (puzzle, truco, rosco, ahorcado, palabra secreta, rueda de letras, 100 rioplatenses, mahjong, sala-rueda, rosa, duelo, invitación, tv, tele, Moon_tap, agarrame un huevo y páginas de info). Sopa Fugaz mantiene su tema oscuro propio a propósito; las que ya declaran `color-scheme:dark` no se tocaron.
 
