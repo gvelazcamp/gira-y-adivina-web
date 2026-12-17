@@ -625,6 +625,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — iPhone: ícono 180×180 y nombre del acceso directo
+- Se agregó `apple-touch-icon-180.png` (el tamaño que pide iPhone) como ícono principal y `apple-mobile-web-app-title`. Los destellos de los 3 accesos de «Juegos del día» ya estaban resueltos (v1325: sin animación y sin repintar si nada cambió). Quien agregó el juego a la pantalla de inicio antes del 16/12 con la «G» tiene que borrarlo y volver a agregarlo: iPhone guarda el ícono del momento en que se agregó.
+
 ### 17/12/2026 — Logos nunca grises por modo oscuro
 - Regla de Gonzalo: los logos se presentan siempre bien, con cualquier modo oscuro. Todas las páginas con `only light` suman `<meta name="supported-color-schemes" content="light">` y `<meta name="darkreader-lock">`; los logos de las tarjetas de Extensiones y de Juegos del día tienen `opacity:1;filter:none;mix-blend-mode:normal` con !important. No sacar.
 
