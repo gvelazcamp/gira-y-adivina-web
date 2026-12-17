@@ -630,6 +630,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — Samsung Internet: el juego declara su propio tema oscuro
+- Samsung Internet ignora `only light` pero no fuerza su modo oscuro en páginas que traen regla `@media (prefers-color-scheme:dark)`. Las 23 páginas protegidas suman `<style id="gya-dark-propio">@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>` (el juego ya es oscuro, no cambia nada visual). Solo web, sin APK nueva. No sacar.
+
 ### 17/12/2026 — Auditoría por modelos de celular: menú entra sin bajar en todos
 - Probados (con modo oscuro forzado) iPhone SE 375×667, iPhone 13-15 390×844, Pro Max 430×932, Galaxy A05/A15 360×800, Galaxy A25-A55 412×915, Moto G 360×760, Redmi Note 13 393×873, Android viejo 360×640: alta, menú, Extensiones y Palabra Secreta se ven iguales y sin errores. En los de pantalla baja/angosta la fila Ruleta/Ranking/Objetivos/Logros quedaba cortada: nuevos @media (max-height:830px) y (max-height:700px) que solo achican tamaños (subtítulos a 1 línea u ocultos, íconos más chicos). No tocan el deslizado.
 
