@@ -627,6 +627,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — Alta de jugador: sin idioma y mapas centrados
+- Pedido de Gonzalo: al crear el jugador no se elige idioma (el juego es en español): `#perfilIdiomas{display:none!important}`. «Elegí el país que querés recorrer» (Uruguay/Argentina + Volver) queda centrado en el medio de la pantalla.
+
 ### 17/12/2026 — Alta de jugador nuevo: CONTINUAR fijo abajo al elegir avatar
 - Auditoría por reseña de 1★ (POCO X6 Pro, Ecuador). Probado el alta completa en Redmi 15 5G (393×817), TCL G09 (360×744) y POCO X6 Pro (412×859): todo se ve bien, pero el botón CONTINUAR del avatar quedaba debajo de los 35 avatares (había que bajar mucho y un nuevo podía no encontrarlo). Ahora, apenas elige avatar, el botón queda fijo abajo de la pantalla.
 
