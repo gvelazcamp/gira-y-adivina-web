@@ -626,6 +626,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — Alta de jugador nuevo: CONTINUAR fijo abajo al elegir avatar
+- Auditoría por reseña de 1★ (POCO X6 Pro, Ecuador). Probado el alta completa en Redmi 15 5G (393×817), TCL G09 (360×744) y POCO X6 Pro (412×859): todo se ve bien, pero el botón CONTINUAR del avatar quedaba debajo de los 35 avatares (había que bajar mucho y un nuevo podía no encontrarlo). Ahora, apenas elige avatar, el botón queda fijo abajo de la pantalla.
+
 ### 17/12/2026 — iPhone: ícono 180×180 y nombre del acceso directo
 - Se agregó `apple-touch-icon-180.png` (el tamaño que pide iPhone) como ícono principal y `apple-mobile-web-app-title`. Los destellos de los 3 accesos de «Juegos del día» ya estaban resueltos (v1325: sin animación y sin repintar si nada cambió). Quien agregó el juego a la pantalla de inicio antes del 16/12 con la «G» tiene que borrarlo y volver a agregarlo: iPhone guarda el ícono del momento en que se agregó.
 
