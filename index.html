@@ -2,7 +2,7 @@
 <html lang="es" translate="no" class="gya-carga">
 <head>
 <meta name="color-scheme" content="only light">
-<style>html{color-scheme:only light} #juegosDia button,#juegosDia button img,#juegosDia button .jd-b{animation:none!important;transition:none!important} #juegosDia button{isolation:isolate} #juegosDia button img{flex-shrink:0} #extShell .ext-tarjeta small{color:#F0E4FA} #extShell .ext-tarjeta img{opacity:1;filter:none} #tablero .ficha:not(.abierta){border-color:#B49FCE;box-shadow:inset 0 0 0 1px #B49FCE55;background-color:#51386D} </style>
+<style>html{color-scheme:only light} #juegosDia,#juegosDia .jd-fila,#juegosDia button,#juegosDia button *{animation:none!important;transition:none!important} #juegosDia button{isolation:isolate} #juegosDia button img{flex-shrink:0;opacity:1;filter:none} #extShell .ext-tarjeta small{color:#F0E4FA} #extShell .ext-tarjeta img{opacity:1;filter:none} #tablero .ficha:not(.abierta){border-color:#B49FCE;box-shadow:inset 0 0 0 1px #B49FCE55;background-color:#51386D} </style>
 <meta name="google" content="notranslate">
 <style>html{background:#160B24}html.cargando body>*:not(#splash){visibility:hidden}/* 15/12/2026: pantalla de carga al instante (ruedita + "Cargando…"), dibujada en el fondo: se ve aunque el resto tarde en bajar. A los 8 s, aviso de conexión lenta. */html{--gya-cargador:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 300'%3E%3Ccircle cx='130' cy='105' r='73' fill='%23241239' stroke='%23F5B301' stroke-width='4'/%3E%3Cg%3E%3Cpath d='M130 105L130.0 39.0A66 66 0 0 1 176.7 58.3Z' fill='%23F5B301'/%3E%3Cpath d='M130 105L176.7 58.3A66 66 0 0 1 196.0 105.0Z' fill='%23E5197C'/%3E%3Cpath d='M130 105L196.0 105.0A66 66 0 0 1 176.7 151.7Z' fill='%2337D6C0'/%3E%3Cpath d='M130 105L176.7 151.7A66 66 0 0 1 130.0 171.0Z' fill='%237B3FE4'/%3E%3Cpath d='M130 105L130.0 171.0A66 66 0 0 1 83.3 151.7Z' fill='%23F5B301'/%3E%3Cpath d='M130 105L83.3 151.7A66 66 0 0 1 64.0 105.0Z' fill='%23E5197C'/%3E%3Cpath d='M130 105L64.0 105.0A66 66 0 0 1 83.3 58.3Z' fill='%2337D6C0'/%3E%3Cpath d='M130 105L83.3 58.3A66 66 0 0 1 130.0 39.0Z' fill='%237B3FE4'/%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 130 105' to='360 130 105' dur='2.2s' repeatCount='indefinite'/%3E%3C/g%3E%3Ccircle cx='130' cy='105' r='15' fill='%23F6EFE2' stroke='%23F5B301' stroke-width='4'/%3E%3Cpath d='M119 22L141 22L130 44Z' fill='%23F6EFE2' stroke='%23160B24' stroke-width='2'/%3E%3Cg font-family='system-ui,sans-serif' text-anchor='middle' fill='%23F6EFE2'%3E%3Ctext x='130' y='210' font-size='22' font-weight='800'%3ECargando%E2%80%A6%3C/text%3E%3C/g%3E%3C/svg%3E");--gya-lento:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 300'%3E%3Cg font-family='system-ui,sans-serif' text-anchor='middle' fill='%23F6EFE2'%3E%3Ctext x='130' y='245' font-size='15' fill='%23FFC928'%3ETu conexi%C3%B3n est%C3%A1 lenta, ya casi%E2%80%A6%3C/text%3E%3Ctext x='130' y='268' font-size='12' opacity='.7'%3ESlow connection, almost there%E2%80%A6%3C/text%3E%3C/g%3E%3C/svg%3E")}html.gya-carga,html.gya-carga #splash:not(.img-lista){background:#160B24;background-image:var(--gya-lento),var(--gya-cargador);background-position:center 42%;background-repeat:no-repeat;background-size:0 0,min(60vw,240px) auto;animation:gyaLento .1s 8s forwards}html.gya-carga{background-attachment:fixed}html.gya-carga #splash:not(.img-lista){animation-delay:5s}@keyframes gyaLento{to{background-size:min(60vw,240px) auto,min(60vw,240px) auto}}html.gya-carga.cargando body{background:transparent!important}#splashLento{display:none!important}</style>
 <script>
@@ -86,8 +86,8 @@
 </script>
 <script src="gya-ads-live.js?v=audio1322"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1324-logos-visibles">
-<meta name="gya-web-change" content="Logos originales, atajos estables y contraste de juego">
+<meta name="gya-web-release" content="v1325-ios-icono">
+<meta name="gya-web-change" content="Icono oficial de iOS y accesos diarios sin destellos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -224,8 +224,8 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" sizes="192x192" href="/icono-192.png?v=ios20261216">
-<link rel="apple-touch-icon" sizes="512x512" href="/icono-512.png?v=ios20261216">
+<link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon-precomposed" sizes="192x192" href="/apple-touch-icon-precomposed.png">
 <link rel="icon" href="icono-192.png">
 <link rel="preload" as="image" href="assets/splash.webp?v=4" media="(max-width:899px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/splash-tv.webp?v=1" media="(min-width:900px)" fetchpriority="high">
@@ -3951,8 +3951,8 @@ function objActualizarBadge(){
 function pintarJuegosDia(){const c=$("juegosDia");if(!c)return;
   const g=objExtGoals(); /* 12/12/2026: para todos, en los 3 idiomas */if(!g.length){c.hidden=true;return;}
   const o=objObtenerHoy(),medianoche=new Date();medianoche.setHours(24,0,0,0);const h=Math.max(0,Math.floor((medianoche-Date.now())/3600000));
-  const firma=JSON.stringify([hubLang(),h,g.map(d=>[d.id,d.icono,d.juego,o.reclamados.includes(d.id),(o[d.id]||0)>=1])]);
-  if(c.dataset.jdFirma===firma&&c.querySelector(".jd-fila")){c.hidden=false;return;}c.dataset.jdFirma=firma;
+  const firma=JSON.stringify([hubLang(),g.map(d=>[d.id,d.icono,d.juego,o.reclamados.includes(d.id),(o[d.id]||0)>=1])]);
+  if(c.dataset.jdFirma===firma&&c.querySelector(".jd-fila")){const reloj=c.querySelector(".jd-tit small");const aviso=hubT("premio nuevo en "+h+"h","new reward in "+h+"h","новая награда через "+h+" ч");if(reloj&&reloj.textContent!==aviso)reloj.textContent=aviso;c.hidden=false;return;}c.dataset.jdFirma=firma;
   c.innerHTML='<div class="jd-tit"><span>'+hubT("🎯 Juegos del día","🎯 Games of the day","🎯 Игры дня")+'</span><small>'+hubT("premio nuevo en "+h+"h","new reward in "+h+"h","новая награда через "+h+" ч")+'</small></div><div class="jd-fila"></div>';
   g.forEach(d=>{const ext=(window.EXTENSIONES||[]).find(x=>"jugar_"+x.id===d.id),hecho=o.reclamados.includes(d.id),listo=(o[d.id]||0)>=1;
     const b=document.createElement("button");b.type="button";b.className=hecho?"hecho":listo?"listo":"";
