@@ -629,6 +629,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 17/12/2026 — Auditoría por modelos de celular: menú entra sin bajar en todos
+- Probados (con modo oscuro forzado) iPhone SE 375×667, iPhone 13-15 390×844, Pro Max 430×932, Galaxy A05/A15 360×800, Galaxy A25-A55 412×915, Moto G 360×760, Redmi Note 13 393×873, Android viejo 360×640: alta, menú, Extensiones y Palabra Secreta se ven iguales y sin errores. En los de pantalla baja/angosta la fila Ruleta/Ranking/Objetivos/Logros quedaba cortada: nuevos @media (max-height:830px) y (max-height:700px) que solo achican tamaños (subtítulos a 1 línea u ocultos, íconos más chicos). No tocan el deslizado.
+
 ### 17/12/2026 — «Compartí tu resultado» nunca rota en iPhone (todos los juegos)
 - Regla de Gonzalo: la imagen para compartir no puede salir encimada nunca. `compartir-resultado.js` v7: en iPhone/iPad/Safari (WebKit) ya no se usa html2canvas (encimaba textos, caso Tutti Frutti); la imagen se dibuja entera en canvas con cifras/filas, y si el juego solo mandaba `lado` se pasa a filas. Un `<canvas>` como captura se copia directo. Probar el modo iPhone en PC con `?sinfoto=1`.
 

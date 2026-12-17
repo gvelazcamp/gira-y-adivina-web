@@ -87,7 +87,7 @@
 <script src="gya-ads-live.js?v=audio1322"></script>
 <meta charset="UTF-8">
 <meta name="gya-web-release" content="v1325-ios-icono">
-<meta name="gya-web-change" content="Imagen de compartir resultado siempre prolija en iPhone">
+<meta name="gya-web-change" content="Menú entero sin bajar también en celulares chicos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -356,6 +356,24 @@ html{background:#160B24}
 #setup .deco-tagline,#setup .setup-ola{display:none}
 #setup{padding-bottom:12px!important;min-height:0!important;margin-bottom:0!important}
 #setup .menu-card{gap:8px}
+}
+/* 17/12/2026 (Gonzalo): que en TODOS los celulares (iPhone SE, Galaxy A chicos, Moto G, Android viejos) la fila de Ruleta/Ranking/Objetivos/Logros entre sin bajar. Solo achica tamaños en pantallas bajas o angostas. */
+@media (max-width:520px) and (orientation:portrait) and (max-height:830px){
+#setup .menu-card .mc-sub{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#setup .menu-card .mc-tit{font-size:.96rem}
+#setup .menu-card .mc-ico{width:34px;height:34px}
+#setup .menu-card{padding-top:clamp(6px,1.2dvh,10px);padding-bottom:clamp(6px,1.2dvh,10px)}
+#setup .menu-grid{gap:clamp(6px,1.4dvh,12px)}
+}
+@media (max-width:520px) and (orientation:portrait) and (max-height:700px){
+#setup .menu-card .mc-sub{display:none}
+#setup .menu-card{padding-top:7px;padding-bottom:7px}
+#setup .menu-card .mc-ico{width:30px;height:30px}
+#setup .mini-tit-fila{display:none}
+#setup .mini-grid{margin-top:8px}
+#setup .mini-card{padding-top:5px;padding-bottom:4px}
+#setup #bBot{padding-top:5px;padding-bottom:5px}
+#setup #bExtensiones{margin-top:8px}
 }
 </style>
 <style>/* 07/12/2026 (Gonzalo): banderas para cambiar el idioma, al lado del nombre. */
