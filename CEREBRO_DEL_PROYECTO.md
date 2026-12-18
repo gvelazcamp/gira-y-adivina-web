@@ -632,6 +632,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 18/12/2026 — Estadísticas de la publicidad del Tutti en Social
+- Social → Usuarios (solo Gonzalo): el cuadro de la publicidad de la consola se cambió por el del Tutti. Grupo `promo_tutti_20261218` en `gya_ranking`: `v_` llegó a tutti.html (sin jugador) · `j_` tocó «Jugar una ronda» · `f_` terminó la ronda · `c_` tocó «Crear mi jugador» · `r_` se registró (con nombre; lo manda index.html al registrarse, si tiene `gya_promo_tutti` de hace <14 días). Los datos de la consola siguen guardados en `promo_consola_20261212`.
+
 ### 18/12/2026 — Tutti de prueba: página liviana `tutti.html`
 - Link para publicidad: `girayadivina.com/tutti.html` (el link de la publicidad ya subida, `?ext=tutti-frutti&probar=1`, redirige ahí si no hay jugador; la redirección es lo PRIMERO del <head> de index.html para no perder tiempo: ~2,3 s en 3G). Carga SOLO el Tutti (extensiones.css, pantalla-fija, duelo-extensiones, compartir-resultado, tutti datos+js; ~200 KB): abre en ~0,5 s con buena conexión y ~2 s en 3G (antes ~6 s). Una ronda real contra la máquina; «Crear mi jugador» → `./?ext=tutti-frutti` (registro normal y después abre el Tutti). Si ya tiene jugador, tutti.html manda directo al juego. `prueba-tutti.js` queda de respaldo.
 

@@ -38,6 +38,24 @@ window.Extensiones={abrirJuego:function(){location.href="./?ext=tutti-frutti";},
 /* Si ya tiene jugador, al juego completo directo. */
 try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=tutti-frutti");}catch(e){}
 </script>
+<script>/* 18/12/2026: estadísticas de la publicidad del Tutti (grupo «promo_tutti_20261218» en gya_ranking; Social → Usuarios, solo Gonzalo).
+   v_ llegó · j_ tocó «Jugar una ronda» · f_ terminó la ronda · c_ tocó «Crear mi jugador» · r_ se registró (lo manda index.html). */
+(function(){
+  var K="gya_promo_tutti",G="promo_tutti_20261218",SB="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
+  function leer(){try{return JSON.parse(localStorage.getItem(K)||"null");}catch(e){return null;}}
+  function guardar(p){try{localStorage.setItem(K,JSON.stringify(p));return true;}catch(e){return false;}}
+  function enviar(p,pre,extra){try{fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,
+    headers:{apikey:SB,Authorization:"Bearer "+SB,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
+    body:JSON.stringify({grupo:G,apodo:pre+p.id,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:Object.assign({t:Date.now()},extra||{}),actualizado_en:new Date().toISOString()})}).catch(function(){});}catch(e){}}
+  var p=leer();if(!p){p={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),pasos:{}};if(!guardar(p))return;}
+  p.pasos=p.pasos||{};
+  window.GyaPromoTuttiPaso=function(pre,extra){var a=leer()||p;a.pasos=a.pasos||{};if(a.pasos[pre])return;a.pasos[pre]=1;guardar(a);enviar(a,pre,extra);};
+  GyaPromoTuttiPaso("v_",{ua:(navigator.userAgent||"").slice(0,160)});
+  document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button");if(!b)return;
+    if(b.id==="tfBienvOk")GyaPromoTuttiPaso("j_");if(b.id==="tfCrearJugador")GyaPromoTuttiPaso("c_");},true);
+  new MutationObserver(function(){if(document.getElementById("tfCrearJugador"))GyaPromoTuttiPaso("f_");}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </head>
 <body class="ext-abierta">
 <div id="tapa"></div>

@@ -88,7 +88,7 @@
 <script src="gya-ads-live.js?v=audio1322"></script>
 <meta charset="UTF-8">
 <meta name="gya-web-release" content="v1325-ios-icono">
-<meta name="gya-web-change" content="Link viejo del Tutti de prueba igual de rápido que tutti.html">
+<meta name="gya-web-change" content="Social: estadísticas de la publicidad del Tutti en lugar de la consola">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -5986,7 +5986,7 @@ async function empujarUsuario(){
   if(usrSyncEstado.ok===false){reportarFallaRegistro(usrSyncEstado.msg);
     /* Si falló (internet que se cortó, servidor lento), se reintenta solo. */
     if((empujarUsuario.fallos=(empujarUsuario.fallos||0)+1)<=10)setTimeout(empujarUsuario,20000);}
-  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();window.GyaPinterest?.registration();try{window.GyaPromoConsola?.registro(perfil&&perfil.nombre);}catch(e){}}
+  else {empujarUsuario.fallos=0;window.GyaPromoIG?.social();window.GyaPinterest?.registration();try{window.GyaPromoConsola?.registro(perfil&&perfil.nombre);}catch(e){}try{(function(n){var p=JSON.parse(localStorage.getItem("gya_promo_tutti")||"null");if(!p||p.registrado||Date.now()-p.t>14*86400000)return;var SB="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,headers:{apikey:SB,Authorization:"Bearer "+SB,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({grupo:"promo_tutti_20261218",apodo:"r_"+p.id,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{t:Date.now(),nombre:String(n||"").slice(0,20)},actualizado_en:new Date().toISOString()})}).then(function(r){if(r.ok){p.registrado=true;localStorage.setItem("gya_promo_tutti",JSON.stringify(p));}}).catch(function(){});})(perfil&&perfil.nombre);}catch(e){}}
 }
 /* Respaldo cifrado del registro por los servidores de las salas (MQTT).
    Testers de Pakistán con perfil completo nunca llegaron a Supabase (su
@@ -6656,15 +6656,13 @@ async function usrCargarLista(){
   /* 06/12/2026 (Gonzalo): se sacaron los cuadros de Doña Rosa y de la promo del 02/12; queda la publicidad nueva. */
   {const v1=$("usrEmbudo");if(v1)v1.hidden=true;const v2=$("usrDelAnuncio");if(v2)v2.hidden=true;}
   if(esGonzaloSocial()){
-    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando la publicidad «Ya tenés una consola»…";
-      try{const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","promo_consola_20261212").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
-        const de=k=>filas.filter(f=>String(f.apodo).startsWith(k));
-        const vis=de("v_"),proF=de("p_"),reg=de("r_"),cuenta={};proF.forEach(f=>{const j=(f.estado_juego||{}).juego;if(j)cuenta[j]=(cuenta[j]||0)+1;});const pro=[...new Set(proF.map(f=>String(f.apodo).slice(2,38)))];
-        const NOM={"tutti-frutti":"Tutti Frutti","palabra-secreta":"Palabra Secreta","rosco-rioplatense":"Rosco","ahorcado-rioplatense":"Ahorcado"};
+    /* 18/12/2026 (Gonzalo): en lugar de la publicidad de la consola, la del Tutti (link ?ext=tutti-frutti&probar=1 → tutti.html). */
+    const e=$("usrPromoInstagram");if(e){e.hidden=false;e.textContent="Actualizando la publicidad del Tutti Frutti…";
+      try{const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","promo_tutti_20261218").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
+        const n=k=>filas.filter(f=>String(f.apodo).startsWith(k)).length,reg=filas.filter(f=>String(f.apodo).startsWith("r_")),vis=n("v_");
         const nombres=reg.map(f=>(f.estado_juego||{}).nombre).filter(Boolean);
-        const pas=k=>new Set(de(k).map(f=>String(f.apodo).slice(k.length,k.length+36))).size;
-        e.innerHTML="📣 <b>Publicidad «¿Tenés una tele? ¡Ya tenés una consola!»</b> (desde 12/12): "+vis.length+" llegaron · "+pas("pv_")+" vieron el cartel · "+pro.length+" probaron un juego"+(pro.length?" ("+Object.entries(cuenta).map(([k,n])=>rkEsc(NOM[k]||k)+" "+n).join(", ")+")":"")+" · "+pas("fv_")+" volvieron del juego · "+pas("rv_")+" se les pidió perfil · <b>"+reg.length+" se registraron</b>"+(vis.length?" · "+(100*reg.length/vis.length).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes únicos por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(n=>rkEsc(String(n))).join(", "):"");
-      }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad de la consola.";}
+        e.innerHTML="📣 <b>Publicidad Tutti Frutti</b> (desde 18/12): "+vis+" llegaron · "+n("j_")+" empezaron la ronda · "+n("f_")+" la terminaron · "+n("c_")+" tocaron «Crear mi jugador» · <b>"+reg.length+" se registraron</b>"+(vis?" · "+(100*reg.length/vis).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes nuevos (sin jugador) por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(x=>rkEsc(String(x))).join(", "):"");
+      }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Tutti.";}
 
     }
   }
