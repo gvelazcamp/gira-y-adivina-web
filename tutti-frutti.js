@@ -644,9 +644,11 @@ const TuttiFrutti=(()=>{
     c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b&&e.target!==c)return;c.remove();if(b&&b.dataset.m)jugarBots(b.dataset.m);});
     document.body.appendChild(c);
   }
-  function jugarBots(modo,liga=null){
-    if(window.Fichas&&!Fichas.usar("tutti-frutti",()=>jugarBots(modo,liga)))return;
+  function jugarBots(modo,liga=null,prueba=false){
+    if(!prueba&&window.Fichas&&!Fichas.usar("tutti-frutti",()=>jugarBots(modo,liga)))return;
     nuevaSala(true,"BOTS");on.bots=true;on.modoBots=modo;on.liga=liga;
+    /* 18/12/2026 publicidad (?probar=1): una sola ronda real contra la máquina y después a registrarse. */
+    if(prueba){on.prueba=true;on.tot=1;}
     const bots=liga?[{...elegirBots(1,modo)[0],nombre:liga.nombre,avatar:liga.avatar}]:elegirBots(2+Math.floor(Math.random()*2),modo),miAv=typeof perfil!=="undefined"&&perfil&&perfil.avatar;
     PantallaFija.activar({completa:false});
     if(liga){
@@ -715,7 +717,7 @@ const TuttiFrutti=(()=>{
        salieron las 20 se empieza de nuevo. */
     let guardadas=[];try{guardadas=JSON.parse(localStorage.getItem(langPartida()==="ru"?"gya_tf_letras_usadas_ru":enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas")||"[]");}catch(e){}
     on.usadas=[...new Set([...(on.usadas||[]),...(Array.isArray(guardadas)?guardadas:[])])].filter(l=>LETRAS.includes(l));
-    let libres=LETRAS.filter(l=>!on.usadas.includes(l));if(!libres.length){on.usadas=[];libres=LETRAS.slice();}
+    let libres=LETRAS.filter(l=>!on.usadas.includes(l));if(on.prueba){const f=libres.filter(l=>!LETRAS_DIFICILES.includes(l)&&l!=="H"&&l!=="O"&&l!=="N");if(f.length)libres=f;}if(!libres.length){on.usadas=[];libres=LETRAS.slice();}
     const l=libres[Math.floor(Math.random()*libres.length)];on.usadas.push(l);
     try{localStorage.setItem(langPartida()==="ru"?"gya_tf_letras_usadas_ru":enPartida()?"gya_tf_letras_usadas_en":"gya_tf_letras_usadas",JSON.stringify(on.usadas));}catch(e){}
     on.rj=(on.rj||0)+1;on.tot=on.tot||RONDAS;
@@ -1295,6 +1297,15 @@ const TuttiFrutti=(()=>{
     detenerMusica();cerrarApelaciones();
     if(!raiz||!on||on.fase==="final")return;on.fase="final";window.GYAAds?.complete("tutti-frutti");
     const orden=on.jug.map(j=>[j,on.rg[j.pid]||0,on.ganadas[j.pid]||0]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+    if(on.prueba){const yoRow=orden.find(o=>o[0].pid===on.pid),pts=yoRow?yoRow[2]:0,pos=orden.indexOf(yoRow)+1,gane=pos===1;
+      try{localStorage.setItem("gya_tutti_prueba",JSON.stringify({pts,pos,f:Date.now()}));}catch(e){}
+      pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${gane?"¡Ganaste la ronda!":"¡Bien jugado!"}</h3>
+        <p class="imp-ayuda">Hiciste <b>${pts} puntos</b> y saliste <b>${pos}°</b> de ${orden.length}.</p>
+        <ul class="imp-tabla">${orden.map((o,k)=>`<li><span>${["🥇","🥈","🥉"][k]||"🎖️"} ${esc(o[0].pid===on.pid?"Vos":o[0].nombre)}</span><b>${o[2]} pts</b></li>`).join("")}</ul>
+        <p class="imp-ayuda">¿Te gustó? Creá tu jugador gratis y jugá el <b>Tutti completo</b>: 3 rondas, contra tus amigos o gente online.</p>
+        <button type="button" class="mg-principal" id="tfCrearJugador">🎉 Crear mi jugador y seguir jugando</button></div>`);
+      q("tfCrearJugador").onclick=()=>{try{window.GyaPruebaTutti&&window.GyaPruebaTutti.registrar();}catch(e){}};
+      return;}
     const top=orden[0],ganan=orden.filter(o=>o[1]===top[1]&&o[2]===top[2]).map(o=>o[0].nombre);
     if(ganan.includes(yo())||orden[0][0].pid===on.pid){if(typeof bip==="function")[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.22,"triangle",.05),i*140));}
     if(on.host){partidas++;guardar();}
@@ -1328,6 +1339,7 @@ const TuttiFrutti=(()=>{
     Extensiones.abrirJuego("tutti-frutti");
     setTimeout(()=>{if(!raiz)return;crearSala();if(cb&&on)cb(on.sala);},300);
   }
-  return{abrir,salir,jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
+  return{abrir,salir,jugarPrueba:()=>{if(!raiz)return false;const bv=q("tfBienvenida"),ir=()=>{if(bv)bv.hidden=true;PantallaFija.entrar({completa:false});jugarBots("mayor",null,true);};
+    if(bv&&!bv.hidden){const li=bv.querySelector("li:last-child em");if(li)li.innerHTML="Probá <b>1 ronda gratis</b> contra la máquina, sin registrarte.";const ok=q("tfBienvOk");if(ok){ok.textContent="¡Jugar una ronda!";ok.onclick=ir;}const x=q("tfBienvX");if(x)x.hidden=true;bv.onclick=null;}else ir();return true;},jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.TuttiFrutti=TuttiFrutti;
