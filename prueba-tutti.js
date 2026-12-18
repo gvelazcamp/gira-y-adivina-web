@@ -28,13 +28,15 @@
     }
   };
   (async()=>{
-    if(!(await esperar(()=>document.readyState==="complete"&&window.GyaCargaExtensiones,150)))return (document.getElementById("gyaPruebaTapa")||{remove(){}}).remove();
+    if(!(await esperar(()=>document.readyState!=="loading"&&window.GyaCargaExtensiones,150)))return (document.getElementById("gyaPruebaTapa")||{remove(){}}).remove();
     try{GyaCargaExtensiones.abrir();}catch(e){return;}
     if(!(await esperar(()=>window.Extensiones,150)))return;
     try{Extensiones.abrirJuego("tutti-frutti");}catch(e){return;}
     if(!(await esperar(()=>window.TuttiFrutti&&document.getElementById("tfBienvenida")&&!document.getElementById("tfBienvenida").hidden,150)))return;
     try{TuttiFrutti.jugarPrueba();}catch(e){}
-    await esperar(()=>{const b=document.getElementById("tfBienvenida");const e=document.elementFromPoint(innerWidth/2,innerHeight/2);return b&&e&&b.contains(e);},100);
+    /* Sin esperar la pantalla de carga del menú (5 s): el Tutti ya está listo, se muestra ya. */
+    document.documentElement.classList.remove("cargando","gya-carga");
+    await esperar(()=>{const b=document.getElementById("tfBienvenida");const e=document.elementFromPoint(innerWidth/2,innerHeight/2);return b&&e&&b.contains(e);},40,100);
     (document.getElementById("gyaPruebaTapa")||{remove(){}}).remove();
   })();
 })();
