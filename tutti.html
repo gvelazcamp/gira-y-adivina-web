@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
+<meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock">
+<style id="gya-dark-propio">@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<title>Tutti Frutti — Girá y Adiviná</title>
+<!-- 18/12/2026 (Gonzalo): prueba de Tutti Frutti para publicidad. Página liviana: carga SOLO el Tutti
+     (no el menú, la tele ni los otros juegos). Una ronda real contra la máquina sin registrarse; al final
+     «Crear mi jugador» lleva al juego completo (?ext=tutti-frutti), que registra y abre el Tutti. -->
+<link rel="icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700&display=swap">
+<link rel="preload" as="image" href="assets/tutti/logo.webp">
+<link rel="stylesheet" href="extensiones.css?v=armado1306">
+<style>
+:root{--noche:#160B24;--noche2:#241239;--oro:#F5B301;--magenta:#E5197C;--agua:#37D6C0;--crema:#F6EFE2;--tinta:#1A1024;
+--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#160B24;color-scheme:only light}
+body{background:#160B24;color:#F6EFE2;font-family:Outfit,system-ui,sans-serif;min-height:100vh}
+#tapa{position:fixed;inset:0;z-index:2147483000;background:#221a35 url(assets/tutti/logo.webp) center 40%/min(70vw,320px) no-repeat;pointer-events:none;transition:opacity .25s}
+#tapa.ido{opacity:0}
+#extShell .ext-panel-volver{display:none}
+</style>
+<script>
+window.GYA_IDIOMA="es";
+window.gyaT=function(es){return es;};window.gyaTexto=function(es){return es;};
+window.Fichas={usar:function(){return true;},enJuego:function(){}};
+window.GyaPruebaTutti={registrar:function(){
+  try{localStorage.setItem("gya_tutti_prueba","1");}catch(e){}
+  location.href="./?ext=tutti-frutti";
+}};
+window.Extensiones={abrirJuego:function(){location.href="./?ext=tutti-frutti";},cerrar:function(){location.href="./";},abrirLobby:function(){location.href="./";}};
+/* Si ya tiene jugador, al juego completo directo. */
+try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=tutti-frutti");}catch(e){}
+</script>
+</head>
+<body class="ext-abierta">
+<div id="tapa"></div>
+<section id="extShell" class="ext-shell" data-juego="tutti-frutti"><div class="ext-wrap"><header class="ext-header"><button class="ext-atras" id="extAtras" type="button" aria-label="Volver">‹</button><strong id="extTitulo">Tutti Frutti</strong><span class="ext-fichas" id="extFichas" hidden></span><button class="ext-cerrar" id="extCerrar" type="button" aria-label="Cerrar">✕</button></header><div id="extContenido"></div></div></section>
+<script src="pantalla-fija.js?v=popups1290" defer></script>
+<script src="duelo-extensiones.js?v=txt1242-pin1" defer></script>
+<script src="compartir-resultado.js?v=7" defer></script>
+<script src="tutti-frutti-datos.js?v=36" defer></script>
+<script src="tutti-frutti.js?v=prueba20261218b" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var c=document.getElementById("extContenido"),fuera=function(){if(confirm("¿Salir del Tutti Frutti?"))location.href="./";};
+  document.getElementById("extAtras").onclick=fuera;document.getElementById("extCerrar").onclick=fuera;
+  try{TuttiFrutti.abrir(c);}catch(e){location.replace("./?ext=tutti-frutti&probar=0");return;}
+  var n=0,t=setInterval(function(){var b=document.getElementById("tfBienvenida");
+    if((b&&!b.hidden)||++n>50){clearInterval(t);try{TuttiFrutti.jugarPrueba();}catch(e){}
+      var tp=document.getElementById("tapa");tp.classList.add("ido");setTimeout(function(){tp.remove();},300);}},60);
+});
+</script>
+</body>
+</html>
