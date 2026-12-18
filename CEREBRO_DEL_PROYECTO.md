@@ -633,7 +633,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 ### 18/12/2026 — Tutti de prueba para publicidad
-- `girayadivina.com/?ext=tutti-frutti&probar=1`: sin perfil, abre el Tutti real y juega 1 ronda contra la máquina (modo mayor, letra al azar sin U/I/J/V/H/O/N). Al final: «Crear mi jugador y seguir jugando» → registro → abre el Tutti completo. Código: `prueba-tutti.js` + `jugarBots(...,prueba)` / `jugarPrueba` en tutti-frutti.js.
+- `girayadivina.com/?ext=tutti-frutti&probar=1`: sin perfil, abre el Tutti real y juega 1 ronda contra la máquina (modo mayor, letra al azar sin U/I/J/V/H/O/N). Al final: «Crear mi jugador y seguir jugando» → registro → abre el Tutti completo. Mientras carga se ve solo el logo del Tutti (estilo `#gyaPruebaTapa` escrito en el <head>, oculta #splash), así entra directo al Tutti. Código: `prueba-tutti.js` + `jugarBots(...,prueba)` / `jugarPrueba` en tutti-frutti.js.
 
 ### 17/12/2026 — Corrección: el achique del menú solo en celulares angostos
 - El @media (max-height:830px) achicaba también el celular de Gonzalo (412 de ancho), donde ya entraba todo: subtítulos cortados («Buscá un rival y…») e íconos más chicos. Ahora ese achique es solo con max-width:380px (Galaxy A05/A15, Moto G). El de max-height:700px (iPhone SE, Android viejo) sigue igual. Verificado: 412×800, 412×830 y 393×780 entran sin achicar.

@@ -28,11 +28,13 @@
     }
   };
   (async()=>{
-    if(!(await esperar(()=>document.readyState==="complete"&&window.GyaCargaExtensiones,150)))return;
+    if(!(await esperar(()=>document.readyState==="complete"&&window.GyaCargaExtensiones,150)))return (document.getElementById("gyaPruebaTapa")||{remove(){}}).remove();
     try{GyaCargaExtensiones.abrir();}catch(e){return;}
     if(!(await esperar(()=>window.Extensiones,150)))return;
     try{Extensiones.abrirJuego("tutti-frutti");}catch(e){return;}
     if(!(await esperar(()=>window.TuttiFrutti&&document.getElementById("tfBienvenida")&&!document.getElementById("tfBienvenida").hidden,150)))return;
-    setTimeout(()=>{try{TuttiFrutti.jugarPrueba();}catch(e){}},400);
+    try{TuttiFrutti.jugarPrueba();}catch(e){}
+    await esperar(()=>{const b=document.getElementById("tfBienvenida");const e=document.elementFromPoint(innerWidth/2,innerHeight/2);return b&&e&&b.contains(e);},100);
+    (document.getElementById("gyaPruebaTapa")||{remove(){}}).remove();
   })();
 })();
