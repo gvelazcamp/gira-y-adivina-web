@@ -615,6 +615,14 @@ Nueva carta|Новая карта
 ¡Genial!|Отлично!
 TUTORIAL|ОБУЧЕНИЕ
 TUTORIAL · #/#|ОБУЧЕНИЕ · #/#
+¡# limpios! +$#|Чистых яиц: #! +$#
+Ración: #|Корм: #
+Construcciones|Постройки
+Habilidades|Навыки
++# huevos|+# яиц
+Ilumina el suelo por la noche|Освещает землю ночью
+Pago único con PayPal en USD. No necesitás Google. Las compras quedan en este perfil; vinculá Google si querés recuperarlas en otro dispositivo.|Разовая оплата через PayPal в USD. Google не нужен. Покупки сохраняются в этом профиле; привяжи Google, чтобы восстановить их на другом устройстве.
+Guardado #:#|Сохранено #:#
 Continuar|Продолжить`;
 const map=new Map(pairs.split("\n").map(line=>line.split("|")));
 const norm=s=>s.replace(/\s+/g," ").trim();

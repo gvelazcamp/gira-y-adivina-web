@@ -636,6 +636,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 19/12/2026 — Agarrame un huevo: auditoría jugando de principio a fin (sw v1346)
+- Se jugó con un probador automático (Playwright, three.js servido local): agarrar con la mano, lavar, cuchara, gallina al corral, cajón al depósito, cambio de herramientas con 5.726 huevos encima, guardar/recargar, tienda, mapa, todo en español y ruso. Sin errores de JS.
+- Arreglos: el aviso en la lavadora decía «Inventario lleno · volvé a la limpiadora» estando en la limpiadora (ahora «Lavando huevos…» o «Cajón listo · levantalo junto a la cinta»); las pestañas de la tienda cortaban palabras («Herramienta/s») → guion; con una máquina guardada y miles de huevos ya no se dibuja un solo huevo en la mano; «Continuar partida» se oculta si no hay partida guardada.
+- Ruso: faltaban «Construcciones», «Habilidades», «Ración: #», «+# huevos», «¡# limpios! +$#», «Ilumina el suelo por la noche» y el texto de PayPal de Extras.
+- Pendiente de diseño (no tocado): las máquinas grandes juntan miles de huevos pero la lavadora procesa 100 por vez y los depósitos son chicos → mucho ir y venir; el mapa final se paga (US$1,80) y PayPal no funciona en Rusia.
+
 ### 19/12/2026 — Agarrame un huevo: se puede cambiar de herramienta siempre (sw v1345)
 - Antes, con más huevos encima que la capacidad de la herramienta nueva, salía «Depositá los huevos antes de cambiar de herramienta» y no dejaba cambiar (Gonzalo con 5.726 huevos no podía pasar de la Cosechadora a otra). Ahora `equipTool` cambia siempre; los huevos de más se quedan con vos y avisa «Tenés huevos de más: dejalos en la lavadora para seguir juntando». Textos en EN y RU.
 
