@@ -632,6 +632,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 19/12/2026 — Agarrame un huevo: anuncio cada 5 minutos (sw v1342)
+- El anuncio de pantalla completa salía cada 3 «Despachar cajones»; ese botón se sacó el 9/12 (depósitos permanentes) y desde entonces no salía nunca.
+- Ahora `egg-premium.js` (`playAd`) cuenta el tiempo de juego y muestra uno cada 5 minutos (el primero a los 5 min), nunca con la tienda/ofertas abiertas, mín. 5 min entre anuncios. Solo app Android.
+
 ### 19/12/2026 — Tutti de prueba: registro liviano sin cargar el juego
 - Gonzalo vio 84 «Crear mi jugador» y 33 registros: se perdían en la carga del juego completo (6–10 s) + 4 pasos de registro. Ahora «Crear mi jugador» abre en tutti.html un formulario propio (nombre, 🇦🇷/🇺🇾/🌎, personaje; revisa que el nombre no exista en gya_ranking usuarios/global), lo guarda en `gya_alta_tutti` y va a `./?ext=tutti-frutti`; `tutChequearBienvenida()` lo toma y llama `guardarPerfil` (igual que «Continuar»), saca el cartel «¿Jugamos una ya?» 90 s, y se abre el Tutti. «Otro país» deja el nombre puesto en el registro normal (necesita elegir mapa). Mientras juegan la ronda el juego completo se precarga (prefetch). Pasos nuevos en Social: p_ vio el registro · e_ escribió nombre · n_ tocó «¡Listo, a jugar!» · r_ quedó registrado.
 
