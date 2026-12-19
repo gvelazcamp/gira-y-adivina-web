@@ -638,6 +638,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — REGLA DE GONZALO: los Shorts de YouTube tienen que ser DIFÍCILES
+- Todo Short de desafío (¿Quién es el impostor?, Palabra Secreta, etc.) se arma difícil, nunca obvio.
+- Impostor: el intruso tiene que confundir (ej.: Forlán en "jugaron en el Real Madrid", Suárez en "ganaron la Champions con el Liverpool"); nada de intrusos evidentes como Xavi en el Real o Rooney con la camiseta del Manchester.
+- Nada en pantalla puede regalar la respuesta: sin país abajo del nombre, y fotos sin camiseta del club que delate (preferir la de la selección).
+- Antes de mostrarle un Short, revisar ronda por ronda que no sea fácil.
+
 ### 19/12/2026 — REGLA DE GONZALO: revisar antes de hacer
 - Antes de empezar cualquier trabajo grande (traducir a un idioma, apuntar a un país, publicidad, nueva plataforma), primero verificar y avisarle si sirve: cómo se cobra ahí (PayPal, Google Play, anuncios), qué está bloqueado y qué pide la plataforma. Recién con eso claro se arranca.
 - Caso que la originó: se tradujo el juego al ruso y recién después se le avisó que en Rusia no funcionan PayPal, las compras de Google Play ni los anuncios de Google. Quedan en pausa Sopa Fugaz, Rosco y Tutti Frutti en ruso hasta confirmar si Yandex Games le paga a alguien en Uruguay.
