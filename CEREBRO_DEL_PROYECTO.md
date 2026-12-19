@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — REGLA DE GONZALO: revisar antes de hacer
+- Antes de empezar cualquier trabajo grande (traducir a un idioma, apuntar a un país, publicidad, nueva plataforma), primero verificar y avisarle si sirve: cómo se cobra ahí (PayPal, Google Play, anuncios), qué está bloqueado y qué pide la plataforma. Recién con eso claro se arranca.
+- Caso que la originó: se tradujo el juego al ruso y recién después se le avisó que en Rusia no funcionan PayPal, las compras de Google Play ni los anuncios de Google. Quedan en pausa Sopa Fugaz, Rosco y Tutti Frutti en ruso hasta confirmar si Yandex Games le paga a alguien en Uruguay.
+
 ### 19/12/2026 — Promo TikTok del Tutti
 - La promo de TikTok (US$10, 10 días) salió con https://girayadivina.com/?ext=tutti-frutti (sin probar=1). Ahora, si se abre desde la app de TikTok sin jugador, también va a tutti.html (rápida y contada como TikTok).
 
