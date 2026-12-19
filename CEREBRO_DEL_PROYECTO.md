@@ -634,6 +634,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 19/12/2026 — Agarrame un huevo: con la mano, de a un huevo (sw v1344)
+- Bug: con una máquina guardada (o fuera de la zona de succión, que la guarda sola) se recogía a mano pero con la capacidad de la máquina (ej. 100.000), así que se seguía agarrando sin parar y el huevo no quedaba en la mano.
+- Ahora `manoLlena()`: con la mano se lleva 1 huevo; se ve en la mano, el botón Recoger se esconde y hay que dejarlo en la lavadora antes de agarrar otro. Las máquinas compradas siguen igual.
+
 ### 19/12/2026 — Agarrame un huevo: «+1 🥚» al recoger (sw v1343)
 - Gonzalo no notaba si había agarrado el huevo (solo cambiaba el número chico de arriba). Ahora `eggMasUno(n)` en `collectSelectedEggs` hace saltar un «+N 🥚» grande amarillo desde el botón Recoger y una vibración corta.
 
