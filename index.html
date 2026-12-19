@@ -88,7 +88,7 @@
 <script src="gya-ads-live.js?v=audio1322"></script>
 <meta charset="UTF-8">
 <meta name="gya-web-release" content="v1325-ios-icono">
-<meta name="gya-web-change" content="Social: estadísticas de la publicidad del Tutti en lugar de la consola">
+<meta name="gya-web-change" content="Tutti de prueba: registro liviano sin cargar el juego">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -4282,6 +4282,15 @@ function gyaInicioParaInstalacion(){
   return [...q.keys()].every(k=>plain(k)||(russian&&["lang","game","ref"].includes(k))||(explicit&&k==="lang"));
 }
 function tutChequearBienvenida(){
+  /* 19/12/2026: alta hecha en tutti.html (publicidad del Tutti) sin cargar el juego: se guarda igual que con «Continuar». */
+  try{const a=JSON.parse(localStorage.getItem("gya_alta_tutti")||"null");if(a){localStorage.removeItem("gya_alta_tutti");
+    const n=String(a.n||"").trim().slice(0,12);
+    if(!perfilExiste()&&n&&AVATARES.includes(a.avatar)&&Date.now()-a.t<3600000){
+      if(a.pais==="UY"||a.pais==="AR"){guardarPerfil(n,a.avatar,mapaInicialRegistro(a.pais),"",a.pais);
+        /* Recién creado desde el Tutti: que nada tape el Tutti completo durante el primer minuto. */
+        try{const fin=Date.now()+90000,mo=new MutationObserver(()=>{if(Date.now()>fin){mo.disconnect();return;}document.querySelectorAll("#popTeleNov,.ptn-caja").forEach(x=>(x.closest("#popTeleNov")||x).remove());const pw=document.getElementById("capaPlayWeb");if(pw)pw.classList.remove("ver");});mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}}
+      else setTimeout(()=>{try{if(!perfilExiste()){$("perfilNombre").value=n;avatarElegido=a.avatar;$("perfilNombre").dispatchEvent(new Event("input",{bubbles:true}));}}catch(e){}},2500);
+    }}}catch(e){}
   // Finish IP-based language selection before either installation message.
   if(window.GyaCampaignGeo){const geo=window.GyaCampaignGeo;window.GyaCampaignGeo=null;void geo().then(redirected=>{if(!redirected)tutChequearBienvenida();}).catch(()=>tutChequearBienvenida());return;}
   if(gyaInicioParaInstalacion()||new URLSearchParams(location.search).get("probarplay")==="1"){
@@ -6661,7 +6670,7 @@ async function usrCargarLista(){
       try{const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","promo_tutti_20261218").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
         const n=k=>filas.filter(f=>String(f.apodo).startsWith(k)).length,reg=filas.filter(f=>String(f.apodo).startsWith("r_")),vis=n("v_");
         const nombres=reg.map(f=>(f.estado_juego||{}).nombre).filter(Boolean);
-        e.innerHTML="📣 <b>Publicidad Tutti Frutti</b> (desde 18/12): "+vis+" llegaron · "+n("j_")+" empezaron la ronda · "+n("f_")+" la terminaron · "+n("c_")+" tocaron «Crear mi jugador» · <b>"+reg.length+" se registraron</b>"+(vis?" · "+(100*reg.length/vis).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes nuevos (sin jugador) por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(x=>rkEsc(String(x))).join(", "):"");
+        e.innerHTML="📣 <b>Publicidad Tutti Frutti</b> (desde 18/12): "+vis+" llegaron · "+n("j_")+" empezaron la ronda · "+n("f_")+" la terminaron · "+n("c_")+" tocaron «Crear mi jugador» · "+n("p_")+" vieron el registro · "+n("e_")+" escribieron nombre · "+n("n_")+" pasaron a elegir personaje · <b>"+reg.length+" se registraron</b>"+(vis?" · "+(100*reg.length/vis).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes nuevos (sin jugador) por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(x=>rkEsc(String(x))).join(", "):"");
       }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Tutti.";}
 
     }
@@ -13752,7 +13761,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   },250);
 })();
 </script>
-<script src="prueba-tutti.js?v=3" defer></script>
+<script src="prueba-tutti.js?v=3" defer></script><script>/* 19/12/2026: pasos del registro de los que vienen de la publicidad del Tutti (p_ vio el registro, e_ escribió nombre, n_ pasó al personaje). */
+(function(){try{var p=JSON.parse(localStorage.getItem("gya_promo_tutti")||"null");if(!p||p.registrado||(localStorage.getItem("gya_nombre")||"").trim()||Date.now()-p.t>14*86400000)return;
+var SB="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7",t0=Date.now();p.pasos=p.pasos||{};
+function paso(k,extra){if(p.pasos[k])return;p.pasos[k]=1;try{localStorage.setItem("gya_promo_tutti",JSON.stringify(p));}catch(e){}
+ try{fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,headers:{apikey:SB,Authorization:"Bearer "+SB,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({grupo:"promo_tutti_20261218",apodo:k+p.id,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:Object.assign({t:Date.now()},extra||{}),actualizado_en:new Date().toISOString()})}).catch(function(){});}catch(e){}}
+var vis=function(id){var e=document.getElementById(id);return e&&e.offsetParent!==null&&getComputedStyle(e).display!=="none";};
+var n=0,iv=setInterval(function(){n++;
+ if(vis("pantPerfil"))paso("p_",{seg:Math.round((Date.now()-t0)/100)/10});
+ var i=document.getElementById("perfilNombre");if(i&&!i.__gyaTf){i.__gyaTf=1;i.addEventListener("input",function(){if(i.value.trim().length>=2)paso("e_");});}
+ if(vis("perfilPasoAvatar"))paso("n_");
+ if((localStorage.getItem("gya_nombre")||"").trim()||n>900)clearInterval(iv);},400);
+}catch(e){}})();</script>
 </body>
 </html>
 

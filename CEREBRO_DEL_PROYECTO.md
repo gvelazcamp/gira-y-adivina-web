@@ -632,6 +632,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — Tutti de prueba: registro liviano sin cargar el juego
+- Gonzalo vio 84 «Crear mi jugador» y 33 registros: se perdían en la carga del juego completo (6–10 s) + 4 pasos de registro. Ahora «Crear mi jugador» abre en tutti.html un formulario propio (nombre, 🇦🇷/🇺🇾/🌎, personaje; revisa que el nombre no exista en gya_ranking usuarios/global), lo guarda en `gya_alta_tutti` y va a `./?ext=tutti-frutti`; `tutChequearBienvenida()` lo toma y llama `guardarPerfil` (igual que «Continuar»), saca el cartel «¿Jugamos una ya?» 90 s, y se abre el Tutti. «Otro país» deja el nombre puesto en el registro normal (necesita elegir mapa). Mientras juegan la ronda el juego completo se precarga (prefetch). Pasos nuevos en Social: p_ vio el registro · e_ escribió nombre · n_ tocó «¡Listo, a jugar!» · r_ quedó registrado.
+
 ### 18/12/2026 — Estadísticas de la publicidad del Tutti en Social
 - Social → Usuarios (solo Gonzalo): el cuadro de la publicidad de la consola se cambió por el del Tutti. Grupo `promo_tutti_20261218` en `gya_ranking`: `v_` llegó a tutti.html (sin jugador) · `j_` tocó «Jugar una ronda» · `f_` terminó la ronda · `c_` tocó «Crear mi jugador» · `r_` se registró (con nombre; lo manda index.html al registrarse, si tiene `gya_promo_tutti` de hace <14 días). Los datos de la consola siguen guardados en `promo_consola_20261212`.
 

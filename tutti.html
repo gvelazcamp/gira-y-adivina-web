@@ -25,15 +25,69 @@ body{background:#160B24;color:#F6EFE2;font-family:Outfit,system-ui,sans-serif;mi
 #tapa{position:fixed;inset:0;z-index:2147483000;background:#221a35 url(assets/tutti/logo.webp) center 40%/min(70vw,320px) no-repeat;pointer-events:none;transition:opacity .25s}
 #tapa.ido{opacity:0}
 #extShell .ext-panel-volver{display:none}
+#tfAlta{position:fixed;inset:0;z-index:2147483500;background:radial-gradient(600px 350px at 50% -5%,#46206B 0%,transparent 70%),#160B24;overflow-y:auto;padding:max(14px,var(--safe-top)) 14px max(20px,var(--safe-bottom));font-family:Outfit,system-ui,sans-serif;color:#F6EFE2}
+#tfAlta .ta-caja{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px;text-align:center}
+#tfAlta .ta-logo{width:150px;margin:0 auto}#tfAlta h2{font-family:"Archivo Black",Outfit,sans-serif;color:#F5B301;font-size:1.6rem}#tfAlta .ta-sub{opacity:.8;margin-top:-6px}
+#tfAlta label{display:flex;flex-direction:column;gap:6px;font-weight:700;text-align:left}
+#tfAlta input{font:inherit;font-size:1.15rem;padding:13px 14px;border-radius:14px;border:2px solid #6b4a9e;background:#241239;color:#fff;outline:none}#tfAlta input:focus{border-color:#F5B301}
+#tfAlta .ta-tit{font-weight:700;text-align:left;margin-top:4px}
+#tfAlta .ta-paises{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tfAlta .ta-paises button{font:inherit;font-weight:700;padding:11px 4px;border-radius:12px;border:2px solid #4a3470;background:#241239;color:#fff}
+#tfAlta .ta-av{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#tfAlta .ta-av button{padding:3px;border-radius:50%;border:3px solid transparent;background:#241239;aspect-ratio:1}#tfAlta .ta-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#tfAlta .sel{border-color:#F5B301!important;background:#3a2257!important;box-shadow:0 0 0 2px #F5B30155}
+#tfAlta .ta-err{color:#ff8a8a;font-weight:700;min-height:1.2em}
+#taListo{position:sticky;bottom:8px;font:inherit;font-size:1.2rem;font-weight:800;padding:15px;border-radius:16px;border:0;background:#E5197C;color:#fff;box-shadow:0 6px 20px #000a}#taListo:disabled{background:#5a4470;color:#cbb}
+#tfYendo{position:fixed;inset:0;z-index:2147483600;background:#221a35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#F6EFE2;font-family:Outfit,system-ui,sans-serif;text-align:center;padding:20px}
+#tfYendo img{width:min(60vw,260px)}#tfYendo b{font-size:1.4rem}#tfYendo span{opacity:.8}
 </style>
 <script>
 window.GYA_IDIOMA="es";
 window.gyaT=function(es){return es;};window.gyaTexto=function(es){return es;};
 window.Fichas={usar:function(){return true;},enJuego:function(){}};
+/* 19/12/2026 (Gonzalo): el registro se hace ACÁ, sin cargar el juego (nombre, país y personaje). El juego
+   completo lo toma de gya_alta_tutti al abrir (tutChequearBienvenida → guardarPerfil) y abre el Tutti. */
 window.GyaPruebaTutti={registrar:function(){
   try{localStorage.setItem("gya_tutti_prueba","1");}catch(e){}
-  location.href="./?ext=tutti-frutti";
+  try{GyaPrecargarJuego();}catch(e){}
+  var AV=[];for(var i=1;i<=21;i++)AV.push("avatar-"+(i<10?"0":"")+i);[33,42,43,44,45,46,47,48,49,50,51,52,53,54].forEach(function(n){AV.push("avatar-"+n);});
+  var pais="",av="",c=document.createElement("div");c.id="tfAlta";
+  c.innerHTML='<div class="ta-caja"><img class="ta-logo" src="assets/tutti/logo.webp" alt=""><h2>Creá tu jugador</h2><p class="ta-sub">Gratis, en 10 segundos</p>'+
+   '<label>Tu nombre<input id="taNombre" maxlength="12" autocomplete="nickname" placeholder="Escribí tu nombre"></label>'+
+   '<div class="ta-tit">¿De dónde sos?</div><div class="ta-paises"><button type="button" data-p="AR">🇦🇷 Argentina</button><button type="button" data-p="UY">🇺🇾 Uruguay</button><button type="button" data-p="OT">🌎 Otro país</button></div>'+
+   '<div class="ta-tit">Elegí tu personaje</div><div class="ta-av">'+AV.map(function(x){return '<button type="button" data-a="'+x+'"><img loading="lazy" src="assets/avatars/'+x+'.webp" alt=""></button>';}).join("")+'</div>'+
+   '<p class="ta-err" id="taErr"></p><button type="button" id="taListo" disabled>¡Listo, a jugar!</button></div>';
+  document.body.appendChild(c);
+  var $=function(s){return c.querySelector(s);},inp=$("#taNombre"),ok=$("#taListo"),err=$("#taErr");
+  var revisar=function(){ok.disabled=!(inp.value.trim().length>=2&&pais&&av);};
+  inp.addEventListener("input",function(){err.textContent="";revisar();if(inp.value.trim().length>=2)try{GyaPromoTuttiPaso("e_");}catch(x){}});
+  c.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){pais=b.dataset.p;c.querySelectorAll("[data-p]").forEach(function(x){x.classList.toggle("sel",x===b);});revisar();};});
+  c.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){av=b.dataset.a;c.querySelectorAll("[data-a]").forEach(function(x){x.classList.toggle("sel",x===b);});revisar();};});
+  try{GyaPromoTuttiPaso("p_");}catch(x){}
+  setTimeout(function(){try{inp.focus();}catch(e){}},300);
+  ok.onclick=function(){
+    var n=inp.value.trim().slice(0,12);
+    if(/^(?:(?:new|nuevo)\s+)?(?:explorer|player|jugador)(?:\s*[-#]?\s*\d+)?$/i.test(n)||n.toLowerCase()==="gonzalo"){err.textContent="Elegí un nombre propio.";return;}
+    ok.disabled=true;ok.textContent="Revisando el nombre…";
+    var SB="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7",pat=n.replace(/[\\%_]/g,"\\$&");
+    var ir=function(){try{GyaPromoTuttiPaso("n_");localStorage.setItem("gya_alta_tutti",JSON.stringify({n:n,avatar:av,pais:pais,t:Date.now()}));}catch(e){}
+      var a=document.createElement("div");a.id="tfYendo";a.innerHTML='<img src="assets/tutti/logo.webp" alt=""><b>¡Listo, '+n.replace(/[<>&"]/g,"")+'!</b><span>Abriendo el Tutti completo…</span>';document.body.appendChild(a);
+      setTimeout(function(){location.href="./?ext=tutti-frutti";},60);};
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},5000);
+    fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?select=apodo&grupo=in.(usuarios,global)&apodo=ilike."+encodeURIComponent(pat)+"&limit=1",{headers:{apikey:SB,Authorization:"Bearer "+SB},signal:ctl?ctl.signal:undefined})
+     .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+     .then(function(d){clearTimeout(tm);if(d&&d.length){ok.disabled=false;ok.textContent="¡Listo, a jugar!";err.textContent="Ese nombre ya lo usa otro jugador. Probá otro, por ej. "+n+"2.";return;}ir();});
+  };
 }};
+/* Mientras juega la ronda, el juego completo se va bajando de fondo: al tocar «Crear mi jugador» abre mucho más rápido. */
+window.GyaPrecargarJuego=function(){
+  if(window.__gyaPre)return;window.__gyaPre=1;
+  var add=function(u,as){try{var l=document.createElement("link");l.rel="prefetch";l.href=u;if(as)l.as=as;document.head.appendChild(l);}catch(e){}};
+  try{fetch("./?ext=tutti-frutti",{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){
+    var re=/<(?:script[^>]+src|link[^>]+rel="stylesheet"[^>]+href)="([^"]+)"/g,m,n=0,vistos={};
+    while((m=re.exec(t))&&n<60){var u=m[1];if(/^(https?:)?\/\//.test(u)||vistos[u])continue;vistos[u]=1;n++;add(u,/\.css/.test(u)?"style":"script");}
+  }).catch(function(){});}catch(e){}
+};
 window.Extensiones={abrirJuego:function(){location.href="./?ext=tutti-frutti";},cerrar:function(){location.href="./";},abrirLobby:function(){location.href="./";}};
 /* Si ya tiene jugador, al juego completo directo. */
 try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=tutti-frutti");}catch(e){}
@@ -52,7 +106,7 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=
   window.GyaPromoTuttiPaso=function(pre,extra){var a=leer()||p;a.pasos=a.pasos||{};if(a.pasos[pre])return;a.pasos[pre]=1;guardar(a);enviar(a,pre,extra);};
   GyaPromoTuttiPaso("v_",{ua:(navigator.userAgent||"").slice(0,160)});
   document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button");if(!b)return;
-    if(b.id==="tfBienvOk")GyaPromoTuttiPaso("j_");if(b.id==="tfCrearJugador")GyaPromoTuttiPaso("c_");},true);
+    if(b.id==="tfBienvOk"){GyaPromoTuttiPaso("j_");try{GyaPrecargarJuego();}catch(x){}}if(b.id==="tfCrearJugador")GyaPromoTuttiPaso("c_");},true);
   new MutationObserver(function(){if(document.getElementById("tfCrearJugador"))GyaPromoTuttiPaso("f_");}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
