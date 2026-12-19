@@ -633,6 +633,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 19/12/2026 — Agarrame un huevo: «+1 🥚» al recoger (sw v1343)
+- Gonzalo no notaba si había agarrado el huevo (solo cambiaba el número chico de arriba). Ahora `eggMasUno(n)` en `collectSelectedEggs` hace saltar un «+N 🥚» grande amarillo desde el botón Recoger y una vibración corta.
+
 ### 19/12/2026 — Agarrame un huevo: anuncio cada 5 minutos (sw v1342)
 - El anuncio de pantalla completa salía cada 3 «Despachar cajones»; ese botón se sacó el 9/12 (depósitos permanentes) y desde entonces no salía nunca.
 - Ahora `egg-premium.js` (`playAd`) cuenta el tiempo de juego y muestra uno cada 5 minutos (el primero a los 5 min), nunca con la tienda/ofertas abiertas, mín. 5 min entre anuncios. Solo app Android.
