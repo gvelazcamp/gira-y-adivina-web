@@ -104,7 +104,14 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=
   var p=leer();if(!p){p={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),pasos:{}};if(!guardar(p))return;}
   p.pasos=p.pasos||{};
   window.GyaPromoTuttiPaso=function(pre,extra){var a=leer()||p;a.pasos=a.pasos||{};if(a.pasos[pre])return;a.pasos[pre]=1;guardar(a);enviar(a,pre,extra);};
-  GyaPromoTuttiPaso("v_",{ua:(navigator.userAgent||"").slice(0,160)});
+  /* 19/12/2026 (Gonzalo): saber de qué red viene cada visita (TikTok / Instagram / Facebook / WhatsApp / otra). */
+  var red=(function(){var q=new URLSearchParams(location.search),u=(q.get("utm_source")||"").toLowerCase(),ua=navigator.userAgent||"",rf=document.referrer||"";
+    if(/tiktok/.test(u)||q.has("ttclid")||/musical_ly|Bytedance|TikTok/i.test(ua)||/tiktok\.com/i.test(rf))return"tiktok";
+    if(/^(ig|instagram)$/.test(u)||/Instagram/i.test(ua)||/instagram\.com/i.test(rf))return"instagram";
+    if(/^(fb|facebook)$/.test(u)||q.has("fbclid")||/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/facebook\.com/i.test(rf))return"facebook";
+    if(/whatsapp/i.test(u+ua+rf))return"whatsapp";return u||"otra";})();
+  if(!p.red){p.red=red;guardar(p);}
+  GyaPromoTuttiPaso("v_",{ua:(navigator.userAgent||"").slice(0,160),red:p.red});
   document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button");if(!b)return;
     if(b.id==="tfBienvOk"){GyaPromoTuttiPaso("j_");try{GyaPrecargarJuego();}catch(x){}}if(b.id==="tfCrearJugador")GyaPromoTuttiPaso("c_");},true);
   new MutationObserver(function(){if(document.getElementById("tfCrearJugador"))GyaPromoTuttiPaso("f_");}).observe(document.documentElement,{childList:true,subtree:true});

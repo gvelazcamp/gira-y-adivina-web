@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — Publicidad del Tutti separada por red
+- tutti.html guarda la red de origen (utm_source, ttclid/fbclid o el navegador de TikTok/Instagram/Facebook) en la visita (v_) del grupo promo_tutti_20261218; en Social → Usuarios (solo Gonzalo) se ve «Por red: TikTok … | Instagram …». La redirección ?probar=1 → tutti.html ahora conserva los parámetros del link.
+- Links: TikTok https://girayadivina.com/?ext=tutti-frutti&probar=1&utm_source=tiktok · Instagram …&utm_source=instagram
+
 ### 19/12/2026 — Agarrame un huevo: caminar + girar con dos dedos
 - Si un dedo mantiene apretado para caminar y se apoya un segundo dedo, ese segundo dedo gira la cámara y se sigue caminando (antes se cortaba y entraba en zoom).
 
