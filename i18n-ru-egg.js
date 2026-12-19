@@ -173,6 +173,8 @@ Menor intervalo entre recolecciones|Меньше времени между сб�
 Ilumina el suelo por la noche · L|Освещает землю ночью · L
 Primero dejá la gallina o el cajón|Сначала поставь курицу или ящик
 Depositá los huevos antes de cambiar de herramienta|Сдай яйца перед сменой инструмента
+Tenés huevos de más: dejalos en la lavadora para seguir juntando|У тебя лишние яйца: отнеси их в мойку, чтобы собирать дальше
+Ya tenés un huevo en la mano · llevalo a la lavadora|У тебя уже есть яйцо в руке · отнеси его в мойку
 La granja|Ферма
 La pradera|Луг
 El bosque|Лес

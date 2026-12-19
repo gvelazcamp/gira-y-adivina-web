@@ -635,6 +635,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 19/12/2026 — Agarrame un huevo: se puede cambiar de herramienta siempre (sw v1345)
+- Antes, con más huevos encima que la capacidad de la herramienta nueva, salía «Depositá los huevos antes de cambiar de herramienta» y no dejaba cambiar (Gonzalo con 5.726 huevos no podía pasar de la Cosechadora a otra). Ahora `equipTool` cambia siempre; los huevos de más se quedan con vos y avisa «Tenés huevos de más: dejalos en la lavadora para seguir juntando». Textos en EN y RU.
+
 ### 19/12/2026 — Agarrame un huevo: con la mano, de a un huevo (sw v1344)
 - Bug: con una máquina guardada (o fuera de la zona de succión, que la guarda sola) se recogía a mano pero con la capacidad de la máquina (ej. 100.000), así que se seguía agarrando sin parar y el huevo no quedaba en la mano.
 - Ahora `manoLlena()`: con la mano se lleva 1 huevo; se ve en la mano, el botón Recoger se esconde y hay que dejarlo en la lavadora antes de agarrar otro. Las máquinas compradas siguen igual.
