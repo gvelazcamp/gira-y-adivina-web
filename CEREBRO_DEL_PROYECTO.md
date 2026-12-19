@@ -638,6 +638,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — Impostor Trivia: más categorías de fútbol
+- 3 categorías nuevas, difíciles, en solo y en sala: 🏆 Mundiales (24), ⭐ Cracks del fútbol (24), 🧉 Fútbol rioplatense (28). Ahora son 16 categorías.
+- Datos en `impostor.js` (gruposTrivia.push) y en el banco de `impostor-concurso.js`; traducciones EN/RU en `impostor-idiomas.js`.
+- El contador de la sala ya no dice "/13" fijo; grilla de TV 6×3 y horizontal 8×2 para que entren las 16.
+
 ### 19/12/2026 — REGLA DE GONZALO: los Shorts de YouTube tienen que ser DIFÍCILES
 - Todo Short de desafío (¿Quién es el impostor?, Palabra Secreta, etc.) se arma difícil, nunca obvio.
 - Impostor: el intruso tiene que confundir (ej.: Forlán en "jugaron en el Real Madrid", Suárez en "ganaron la Champions con el Liverpool"); nada de intrusos evidentes como Xavi en el Real o Rooney con la camiseta del Manchester.
