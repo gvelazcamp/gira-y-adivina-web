@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — Promo TikTok del Tutti
+- La promo de TikTok (US$10, 10 días) salió con https://girayadivina.com/?ext=tutti-frutti (sin probar=1). Ahora, si se abre desde la app de TikTok sin jugador, también va a tutti.html (rápida y contada como TikTok).
+
 ### 19/12/2026 — Publicidad del Tutti separada por red
 - tutti.html guarda la red de origen (utm_source, ttclid/fbclid o el navegador de TikTok/Instagram/Facebook) en la visita (v_) del grupo promo_tutti_20261218; en Social → Usuarios (solo Gonzalo) se ve «Por red: TikTok … | Instagram …». La redirección ?probar=1 → tutti.html ahora conserva los parámetros del link.
 - Links: TikTok https://girayadivina.com/?ext=tutti-frutti&probar=1&utm_source=tiktok · Instagram …&utm_source=instagram

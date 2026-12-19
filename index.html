@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" translate="no" class="gya-carga">
 <head>
-<script>/* 18/12/2026: la prueba del Tutti para publicidad va a una página liviana que carga solo el Tutti. */try{if(/[?&]probar=1/.test(location.search)&&!(localStorage.getItem("gya_nombre")||"").trim())location.replace("tutti.html"+location.search)}catch(e){}</script>
+<script>/* 18/12/2026: la prueba del Tutti para publicidad va a una página liviana que carga solo el Tutti. */try{if((/[?&]probar=1/.test(location.search)||(/[?&]ext=tutti-frutti(&|$)/.test(location.search)&&/musical_ly|Bytedance|TikTok/i.test(navigator.userAgent||"")))&&!(localStorage.getItem("gya_nombre")||"").trim())location.replace("tutti.html"+location.search)}catch(e){}/* 19/12/2026: la promo de TikTok salió con ?ext=tutti-frutti sin probar=1; desde la app de TikTok también va a la página rápida. */</script>
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock">
 <style>html{color-scheme:only light} #juegosDia,#juegosDia .jd-fila,#juegosDia button,#juegosDia button *{animation:none!important;transition:none!important} #juegosDia button{isolation:isolate} #juegosDia button img{flex-shrink:0;opacity:1;filter:none} #extShell .ext-tarjeta small{color:#F0E4FA} #extShell .ext-tarjeta img,#juegosDia button img{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;forced-color-adjust:none} #tablero .ficha:not(.abierta){border-color:#B49FCE;box-shadow:inset 0 0 0 1px #B49FCE55;background-color:#51386D} </style>
 <meta name="google" content="notranslate">
@@ -87,8 +87,8 @@
 </script>
 <script src="gya-ads-live.js?v=audio1322"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1334-tutti-por-red">
-<meta name="gya-web-change" content="Publicidad del Tutti: visitas y registros separados por red (TikTok/Instagram)">
+<meta name="gya-web-release" content="v1335-tutti-tiktok">
+<meta name="gya-web-change" content="Desde TikTok, ?ext=tutti-frutti va a la página rápida del Tutti">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
