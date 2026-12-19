@@ -637,6 +637,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 19/12/2026 — Agarrame un huevo: perfil «Gonzalo» con lavadora y depósitos al máximo (sw v1348)
+- Con plata infinita saltó a la Cosechadora con la lavadora inicial (cajón 100) y un depósito de 600 → quedaba con miles de huevos sin dónde ponerlos. Para el resto el equilibrio ya está dado por la economía ($1 por huevo lavado; Cosechadora $100.000).
+- Solo si el perfil es «gonzalo» (no TV): al cargar, todas las limpiadoras quedan en velocidad 5, cajón 1.600, carga automática y cinta transportadora, y se construyen los 8 depósitos. Jugadores normales: sin cambios (probado).
+
 ### 19/12/2026 — Agarrame un huevo: auditoría jugando de principio a fin (sw v1346)
 - Se jugó con un probador automático (Playwright, three.js servido local): agarrar con la mano, lavar, cuchara, gallina al corral, cajón al depósito, cambio de herramientas con 5.726 huevos encima, guardar/recargar, tienda, mapa, todo en español y ruso. Sin errores de JS.
 - Arreglos: el aviso en la lavadora decía «Inventario lleno · volvé a la limpiadora» estando en la limpiadora (ahora «Lavando huevos…» o «Cajón listo · levantalo junto a la cinta»); las pestañas de la tienda cortaban palabras («Herramienta/s») → guion; con una máquina guardada y miles de huevos ya no se dibuja un solo huevo en la mano; «Continuar partida» se oculta si no hay partida guardada.
