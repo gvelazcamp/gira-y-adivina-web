@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 19/12/2026 — Agarrame un huevo: caminar + girar con dos dedos
+- Si un dedo mantiene apretado para caminar y se apoya un segundo dedo, ese segundo dedo gira la cámara y se sigue caminando (antes se cortaba y entraba en zoom).
+
 ### 19/12/2026 — Agarrame un huevo: perfil «Gonzalo» con lavadora y depósitos al máximo (sw v1348)
 - Con plata infinita saltó a la Cosechadora con la lavadora inicial (cajón 100) y un depósito de 600 → quedaba con miles de huevos sin dónde ponerlos. Para el resto el equilibrio ya está dado por la economía ($1 por huevo lavado; Cosechadora $100.000).
 - Solo si el perfil es «gonzalo» (no TV): al cargar, todas las limpiadoras quedan en velocidad 5, cajón 1.600, carga automática y cinta transportadora, y se construyen los 8 depósitos. Jugadores normales: sin cambios (probado).
