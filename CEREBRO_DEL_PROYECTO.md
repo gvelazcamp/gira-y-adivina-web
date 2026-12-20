@@ -638,6 +638,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Auditoría de girayadivina.com/tele (todos los juegos, celular que es tele y juega)
+- Prueba automática: `tele/pantalla.html` con Playwright y `?telered=local` (BroadcastChannel) para tele + control en el mismo navegador. No se pueden probar acá La Ruleta (usa la Sala TV real) ni Agarrame un huevo (three.js de jsdelivr bloqueado en el sandbox).
+- Arreglado: el que juega desde el celular que hace de tele no contaba como jugador → Impostor Trivia «0 jugadores» sin poder empezar, y Reloj Mental / Atrapá el Barril no arrancaban (`humanosTele` ahora lo incluye si es el único; Tutti sigue sin aceptarlo a propósito).
+- Arreglado: el video de apertura (11 s) salía antes de cada juego; ahora solo la primera vez que se abre la tele (giro-rosco-piloto.js v47).
+- Puzzle en «cel cel»: los controles (el puzzle) se abren solos y a pantalla completa (clase `ctl-completo`).
+- Revisados y bien: Rosco, Silabario, Frases, Ahorcado, 100 Rioplatenses, Sopa Fugaz, Palabra Secreta, Memoria, Rueda de Letras, Duelo, ¿Quién soy?, Mímica, ¿Qué número soy?, Tiro, Sapo, Penales, Reloj, Barril, Truco (config).
+
 ### 20/12/2026 — Tele: ruleta real del Ahorcado y controles al costado en todos los juegos
 - Ahorcado (tele): la ruleta ahora es la del celular (8 categorías, conic-gradient, dibujos de assets/cien, gira 3 vueltas y frena en la elegida). Clases `tl-ahr-*` en tele.css.
 - «cel cel» (`tele/pantalla.html`): en TODOS los juegos, con los controles abiertos, la tele queda a la izquierda (62%) y los controles a la derecha; «Ver TV» abajo a la izquierda. Con el teclado abierto (Rosco, 100 Rioplatenses) se ve solo la pista + respuesta + Enviar.

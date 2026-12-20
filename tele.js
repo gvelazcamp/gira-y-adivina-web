@@ -1818,7 +1818,7 @@
     let fase="config",sub="",token=0,ronda=0,jug=[],t0=0,hasta=0,dropIn=0,cayo=false,canvas=null,ctx=null,raf=0,dead=false,ultSeg=-1,gana=null;
     const mk=(pid,n,i)=>({pid,n:String(n||"Jugador").slice(0,12),pts:0,suma:0,ms:null,ok:false,antes:false,gano:false,plan:null});
     const caida=()=>CAIDA[Math.min(ronda,CAIDA.length-1)];
-    function start(){const l=T.jug.filter(j=>!j.espejo).slice(0,4);if(!l.length)return;token++;
+    function start(){const l=humanosTele(T).slice(0,4);if(!l.length)return;token++;
       jug=l.map((j,i)=>mk(j.pid,j.n,i));if(jug.length===1)jug.push(mk("cpu","La Compu",1));
       ronda=0;gana=null;fase="juego";precargar();nuevaRonda();}
     function nuevaRonda(){sub="listo";cayo=false;ultSeg=-1;hasta=performance.now()+(R?3000:1800);
@@ -2117,7 +2117,7 @@
     let root=null,history=0,dead=false;
     const api=window.ImpostorConcurso;
     if(!api)return{accion(){},tic(){},fin(){},cel:()=>({pantalla:"impostor-trivia-error"}),pintar(r){r.innerHTML='<div class="tl-centro"><h1>'+(window.ImpostorIdioma?.t("No se cargó Trivia")||"No se cargó Trivia")+'</h1><button type="button">'+(window.ImpostorIdioma?.t("Volver al menú")||"Volver al menú")+'</button></div>';r.querySelector("button").onclick=T.volverMenu;}};
-    const engine=api.motor({jugadores:()=>T.jug.filter(j=>!j.espejo).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;actualizar();}}});
+    const engine=api.motor({jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
     return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;}};
   }
@@ -2419,7 +2419,7 @@
     if(window.GiroRoscoPiloto){cb(true);return;}
     if(!document.querySelector('link[data-giro-rosco]')){const l=document.createElement("link");l.rel="stylesheet";l.href="giro-rosco-piloto.css?v=23";l.dataset.giroRosco="1";document.head.appendChild(l);}
     let sc=document.querySelector('script[data-giro-rosco]');
-    if(!sc){sc=document.createElement("script");sc.src="giro-rosco-piloto.js?v=46";sc.async=true;sc.dataset.giroRosco="1";document.head.appendChild(sc);}
+    if(!sc){sc=document.createElement("script");sc.src="giro-rosco-piloto.js?v=47";sc.async=true;sc.dataset.giroRosco="1";document.head.appendChild(sc);}
     let listo=false;const fin=ok=>{if(listo)return;listo=true;cb(ok&&!!window.GiroRoscoPiloto);};
     sc.addEventListener("load",()=>fin(true),{once:true});sc.addEventListener("error",()=>fin(false),{once:true});setTimeout(()=>fin(!!window.GiroRoscoPiloto),8000);
   }
@@ -2483,7 +2483,8 @@
   /* Niveles en la tele (06/12/2026, Gonzalo): jugando SOLO se sigue el nivel del celular de ese jugador y lo que gane
      sube su nivel del celular; jugando de a VARIOS es otra cosa: todo mezclado, cualquier palabra/tablero de cualquier
      nivel, y no cambia el nivel de nadie. */
-  const humanosTele=T=>T.jug.filter(j=>!j.espejo);
+  /* 20/12/2026: si el único que juega es el celular que hace de tele («cel cel»), cuenta como jugador (antes quedaba «0 jugadores»). */
+  const humanosTele=T=>{const h=T.jug.filter(j=>!j.espejo);return h.length?h:T.jug.slice();};
   const nivelSoloTele=(T,juego)=>{const h=humanosTele(T);if(h.length!==1)return null;const v=Number((h[0].niv||{})[juego]);return v>=1?Math.floor(v):1;};
   const subirNivelCel=(T,juego,n,pid)=>{const h=pid?T.jug.filter(j=>j.pid===pid):humanosTele(T);if(h.length!==1)return;h[0].niv=h[0].niv||{};h[0].niv[juego]=Math.max(Number(h[0].niv[juego])||1,n);
     for(let k=0;k<3;k++)setTimeout(()=>{try{if(red)red.mandar({t:"nivel",para:h[0].pid,juego,n});}catch(e){}},k*400);};

@@ -41,6 +41,9 @@
   }
   function mostrarApertura(siguiente){
     cortarApertura();
+    /* 20/12/2026 (Gonzalo: «carga todo antes que el juego»): en la tele el video de apertura (11 s) sale solo la primera
+       vez que se abre la tele; en los juegos siguientes Giro presenta directo. */
+    if(document.documentElement.classList.contains("tele-modo")){if(window.__gyaAperturaTele){siguiente();return;}window.__gyaAperturaTele=true;}
     const capa=document.createElement("div");capa.className="grp-apertura";
     capa.setAttribute("role","dialog");capa.setAttribute("aria-modal","true");capa.setAttribute("aria-label","Girá y Adiviná, el programa");
     const cuadro=document.createElement("div");cuadro.className="grp-ap-cuadro";
