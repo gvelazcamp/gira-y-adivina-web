@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele «cel cel»: escribir en el Rosco con el teclado abierto
+- Qué: con el teclado abierto (celular de costado) no se veía nada. Ahora `tele/pantalla.html` (clase `teclado`) pone los controles en la parte visible y muestra solo la letra + la definición (copiada de la tele) + Tu respuesta + Enviar.
+
 ### 20/12/2026 — Tele Rosco: apelar como en el celular
 - Qué: al errar, «⚖️ Lo dije bien» ya no da por buena cualquier cosa: muestra la palabra correcta y pregunta «¿Es lo que dijiste?» (✅ Sí, eso dije / ❌ No, me equivoqué). «No, seguir» ahora dice «❌ Me equivoqué: seguir». ES/EN/RU.
 
