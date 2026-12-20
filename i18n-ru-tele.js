@@ -310,6 +310,9 @@ Ya viene el próximo tablero…|Скоро следующее поле…
 🎉 ¡La armaron!|🎉 Собрали!
 Otra frase del mismo nivel|Другая фраза того же уровня
 Ya viene la siguiente…|Скоро следующая…
+Ganó|Победил
+Jugar otra vez|Сыграть ещё раз
+¡Ganaste!|Ты выиграл!
 ＋ Jugador|＋ Игрок
 Letras fijas:|Буквы на месте:
 Lo que dice el grupo|Что говорит компания

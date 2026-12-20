@@ -1480,7 +1480,12 @@
       if(c.fase==="config"||c.fase==="fin"||!yoJ){
         key=["a",c.fase,mando,c.token,!!yoJ].join("|");
         const resu=c.fase==="fin"?'<p>'+(c.jug||[]).map(j=>esc(j.n)+" "+j.goles).join(" – ")+(c.gana===yo?" · ¡Ganaste! 🏆":"")+'</p>':"";
-        if(c.fase==="config"||c.fase==="fin")h=mando?'<h2>⚽ '+(c.fase==="fin"?"¡Terminó!":"Penales")+'</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra la compu.</p><button type="button" class="tl-boton tl-oro" data-pen-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
+        /* 20/12/2026 (Gonzalo): al terminar, popup con el resultado como en los demás juegos. */
+        if(c.fase==="fin"&&yoJ){const J=c.jug||[],gano=c.gana===yo,gan=J.find(j=>j.pid===c.gana);
+          h='<div class="tl-sb-pop"><div class="tl-sb-pop-caja"><h2>'+(gano?'🏆 <span>¡Ganaste!</span>':'😢 <span>Ganó</span> '+esc(gan?gan.n:""))+'</h2>'
+            +'<div class="tl-pen-pop-marc">'+J.map(j=>'<span>'+esc(j.n)+'</span><b>'+j.goles+'</b>').join('<i>–</i>')+'</div>'
+            +(mando?'<button type="button" class="tl-boton tl-oro" data-pen-start>⚽ <span>Jugar otra vez</span></button>'+menuB:'<p>📺 <span>Mirá la tele</span></p>')+'</div></div>';}
+        else if(c.fase==="config"||c.fase==="fin")h=mando?'<h2>⚽ '+(c.fase==="fin"?"¡Terminó!":"Penales")+'</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra la compu.</p><button type="button" class="tl-boton tl-oro" data-pen-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
           :'<h2>⚽ Penales</h2>'+resu+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-pen-tomar>Tomar el control</button>';
         else h='<h2>⚽ Penales</h2><p>Esta tanda es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;
       }else if(c.fase==="elegir"){

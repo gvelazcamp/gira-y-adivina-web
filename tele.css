@@ -1009,3 +1009,6 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-sb-pop-caja h2{margin:0 0 8px;font:900 1.35rem Outfit,system-ui;color:#F5B301}
 .tl-sb-pop-num{display:flex;justify-content:center;align-items:baseline;gap:6px;font:900 1.2rem Outfit,system-ui}.tl-sb-pop-num b{font-size:3rem;color:#2ED18A;line-height:1}
 .tl-sb-pop-pts{margin:6px 0;font:900 1.2rem Outfit,system-ui}.tl-sb-pop-sub{margin:6px 0 10px;font-weight:800}.tl-sb-pop small{opacity:.8}
+/* Penales: popup del resultado al terminar la tanda (20/12/2026). */
+.tl-pen-pop-marc{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font:900 1.1rem Outfit,system-ui}.tl-pen-pop-marc b{font-size:2.6rem;color:#2ED18A;line-height:1}.tl-pen-pop-marc i{font-style:normal;opacity:.7;font-size:1.6rem}
+.tl-sb-pop-caja .tl-boton{width:100%;margin-top:8px}
