@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1380 Rueda de Letras en /tele: arrastrar como en el celular
+- En el control del celular (pintarRueda en tele.js) ya no se toca letra por letra con ⌫/Enviar: se arrastra el dedo por la rueda con línea turquesa y al soltar se manda la palabra (igual que rueda-de-letras.js). Acostado: crucigrama a la izquierda y rueda grande a la derecha, 🔀 en la rueda. Mientras se arrastra, el repintado espera.
+
 ### 20/12/2026 — v1379 Memoria del Guardián en /tele dividida
 - En cel cel los controles tapaban la tele mientras había que memorizar. Ahora Memoria del Guardián va en pantalla dividida (tele a la izquierda con las cartas, controles a la derecha), igual que Ahorcado, Rosco, 100 Rioplatenses y la Ruleta.
 

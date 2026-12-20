@@ -4232,22 +4232,35 @@
       enlazarX();
     }
     let rlSel=[],rlClave="",rlOrden=null;
+    /* Rueda de Letras en el celular (20/12/2026, Gonzalo: «no va como en el cel, letra a letra arrastrando»): igual que
+       el juego del celular, se arrastra el dedo por la rueda (línea turquesa) y al soltar se manda la palabra.
+       Acostado: crucigrama a la izquierda y rueda grande a la derecha. Mientras arrastrás, el repintado espera. */
+    let rlArr=false,rlPend=null;
     function pintarRueda(c,cab,soyMando){
+      if(rlArr){rlPend=[c,cab,soyMando];return;}
       if(c.fase==="espera"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>Preparando…</h2></div>`;return;}
       const k=c.ronda+"|"+c.letras;if(k!==rlClave){rlClave=k;rlSel=[];rlOrden=[...c.letras].map((_,i)=>i);}
-      const L=[...c.letras],mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"rl"),n=L.length,armada=rlSel.map(i=>L[i]).join("");
-      const cruz=`<div class="tl-rlc-cruz" style="grid-template-columns:repeat(${(c.g[0]||"").length},1fr)">${c.g.map((f,i)=>[...f].map((x,j)=>x==="#"?"<i></i>":`<span class="${x!=="_"?"tl-rl-ok":""}" style="${c.k[i][j]?"--k:"+c.k[i][j]:""}">${x==="_"?"":x}</span>`).join("")).join("")}</div>`;
+      const L=[...c.letras],mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"rl"),n=L.length;
+      const nc=(c.g[0]||"").length||1,nf=c.g.length||1;
+      const cruz=`<div class="tl-rlc-cruz" style="grid-template-columns:repeat(${nc},1fr);--c:${nc};--f:${nf}">${c.g.map((f,i)=>[...f].map((x,j)=>x==="#"?"<i></i>":`<span class="${x!=="_"?"tl-rl-ok":""}" style="${c.k[i][j]?"--k:"+c.k[i][j]:""}">${x==="_"?"":x}</span>`).join("")).join("")}</div>`;
       if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏱ ¡Terminó la rueda!</h2>${cruz}<p>Tus puntos: <b>${mios}</b></p>${menuX(soyMando,false)}</div>`;enlazarX();return;}
-      const rueda=`<div class="tl-rlc-rueda">${rlOrden.map((idx,p)=>{const a=-Math.PI/2+p*2*Math.PI/n;return`<button type="button" data-l="${idx}" class="${rlSel.includes(idx)?"tl-rlc-sel":""}${c.centro&&L[idx]===c.centro?" tl-rl-centro":""}" style="left:${50+36*Math.cos(a)}%;top:${50+36*Math.sin(a)}%">${L[idx]}</button>`;}).join("")}<span class="tl-rlc-armada">${armada||"·"}</span></div>`;
-      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-rlc"><div class="tl-sp-cel-cab"><b>🔠 Nivel ${c.nivel||1} · ${c.hechas}/${c.total}</b><span>⭐ ${mios}</span></div>${c.centro?`<p class="tl-psc-reto">Todas tienen que llevar la <b>${esc(c.centro)}</b></p>`:""}${cruz}${rueda}
-        <div class="tl-psc-bot"><button type="button" class="tl-boton" id="tlRlBorrar">⌫</button><button type="button" class="tl-boton" id="tlRlMezclar">🔀</button><button type="button" class="tl-boton tl-oro" id="tlRlEnviar" ${armada.length>=3?"":"disabled"}>✔ Enviar</button></div>
+      const rueda=`<div class="tl-rlc-rueda" id="tlRlRueda"><svg class="tl-rlc-lin" id="tlRlLin"></svg>${rlOrden.map((idx,p)=>{const a=-Math.PI/2+p*2*Math.PI/n;return`<button type="button" data-l="${idx}" class="${c.centro&&L[idx]===c.centro?"tl-rl-centro":""}" style="left:${50+36*Math.cos(a)}%;top:${50+36*Math.sin(a)}%">${L[idx]}</button>`;}).join("")}<span class="tl-rlc-armada" id="tlRlArm">Deslizá</span><button type="button" class="tl-rlc-mez" id="tlRlMezclar" aria-label="Mezclar">🔀</button></div>`;
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-rlc"><div class="tl-sp-cel-cab"><b>🔠 Nivel ${c.nivel||1} · ${c.hechas}/${c.total}</b><span>⭐ ${mios}</span></div>${c.centro?`<p class="tl-psc-reto">Todas tienen que llevar la <b>${esc(c.centro)}</b></p>`:""}<div class="tl-rlc-medio">${cruz}${rueda}</div>
         ${aviso}${soyMando?`<div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlXSaltar">⏭ Otra rueda</button><button type="button" class="tl-boton tl-chico" id="tlRlFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:""}</div>`;
       raiz.querySelector("#tlRlFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("rl_terminar");});
-      const repinta=()=>{rlClave=k;pintarRueda(c,cab,soyMando);};
-      raiz.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.l);if(rlSel.includes(i)){if(rlSel[rlSel.length-1]===i)rlSel.pop();}else rlSel.push(i);repinta();});
-      raiz.querySelector("#tlRlBorrar").onclick=()=>{rlSel.pop();repinta();};
-      raiz.querySelector("#tlRlMezclar").onclick=()=>{rlOrden=mezclar(rlOrden);repinta();};
-      raiz.querySelector("#tlRlEnviar").onclick=()=>{if(armada.length>=3){accion("rl_palabra",{txt:armada});rlSel=[];repinta();}};
+      const R=raiz.querySelector("#tlRlRueda"),svg=raiz.querySelector("#tlRlLin"),arm=raiz.querySelector("#tlRlArm"),bs=[...R.querySelectorAll("[data-l]")];
+      let cen={};const medir=()=>{const r=R.getBoundingClientRect();cen={};bs.forEach(b=>{const q=b.getBoundingClientRect();cen[b.dataset.l]={x:q.left+q.width/2-r.left,y:q.top+q.height/2-r.top,r:q.width/2};});svg.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);};
+      const dib=()=>{bs.forEach(b=>b.classList.toggle("tl-rlc-sel",rlSel.includes(Number(b.dataset.l))));arm.textContent=rlSel.length?rlSel.map(i=>L[i]).join(""):"Deslizá";
+        const pts=rlSel.map(i=>cen[i]?cen[i].x+","+cen[i].y:"").join(" ");svg.innerHTML=pts?`<polyline points="${pts}" fill="none" stroke="#37D6C0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`:"";};
+      const cerca=e=>{const r=R.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let m=-1,md=1e9;for(const i in cen){const d=Math.hypot(cen[i].x-x,cen[i].y-y);if(d<md){md=d;m=Number(i);}}return m>=0&&md<=cen[m].r*1.25?m:-1;};
+      const fin=()=>{if(!rlArr)return;rlArr=false;const w=rlSel.map(i=>L[i]).join("");rlSel=[];if(w.length>=3)accion("rl_palabra",{txt:w});
+        const pd=rlPend;rlPend=null;if(pd)pintarRueda(...pd);else dib();};
+      bs.forEach(b=>b.onpointerdown=e=>{e.preventDefault();medir();rlArr=true;rlSel=[Number(b.dataset.l)];try{R.setPointerCapture(e.pointerId);}catch(_){}dib();});
+      R.onpointermove=e=>{if(!rlArr)return;const i=cerca(e);if(i<0)return;if(i===rlSel[rlSel.length-2])rlSel.pop();else if(!rlSel.includes(i))rlSel.push(i);else return;dib();};
+      R.onpointerup=fin;R.onpointercancel=()=>{rlSel=[];fin();};
+      raiz.querySelector("#tlRlMezclar").onpointerdown=e=>e.stopPropagation();
+      raiz.querySelector("#tlRlMezclar").onclick=()=>{rlOrden=mezclar(rlOrden);rlSel=[];pintarRueda(c,cab,soyMando);};
+      requestAnimationFrame(()=>{medir();dib();});
       enlazarX("rl_saltar");
     }
     /* Sopa Fugaz en el celular (31/10/2026): igual que el juego del celular (tablero crema, cápsulas, lista y barras);
