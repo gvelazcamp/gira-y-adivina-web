@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1388: Puzzle en /tele sin eco
+- Qué: en cel cel la música del Puzzle sonaba dos veces (la tele + el puzzle del celular, desfasadas) y se oía «como en el baño». Ahora el puzzle en modo espejo no pone música (la pone la tele). El «Cómo jugar» en horizontal bajito entra entero sin deslizar (dos columnas, sin el logo). Pedido de Gonzalo.
+- Dónde: puzzle.html sincMusica (!ES_ESPEJO) y CSS @media landscape max-height 560px de #tuto; tele.js puzzle.html v=58.
+
 ### 20/12/2026 — v1387: Frases en Giro en /tele fluido
 - Qué: cuando todos terminaron la frase, cierra al toque (antes esperaba 0,9 s + 4,8 s con «Mirá la tele»/«¡Bien! Era…»). El celular muestra un popup con el resultado (la frase, +puntos, total, si pasan de nivel) 3,6 s y sigue la próxima. Pedido de Gonzalo.
 - Dónde: tele.js juegoFrases (ganR, cerrar) y pintarOrdenar; textos EN/RU en i18n.js e i18n-ru-tele.js.
