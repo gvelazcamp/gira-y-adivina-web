@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Puzzle 3D oculto (pendiente volver a mostrarlo)
+- Pedido de Gonzalo: "el 3D sacalo, ocultalo mientras". `ver3D()` en puzzle.html devuelve false: no aparece la categoría 3D ni el botón, tampoco para Gonzalo. No se borró nada; para volver, sacar el `return false;`.
+
 ### 20/12/2026 — Anuncios: el Puzzle también después de una partida
 - Pedido de Gonzalo: el Puzzle (y el Puzzle 3D) muestra anuncio al terminar cada puzzle, como el Tutti. En `gya-ads-live.js` "puzzle" y "puzzle-3d" suman 2 al contador. Sigue el mínimo de 3 minutos entre anuncios.
 

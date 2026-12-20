@@ -288,7 +288,8 @@ const ES_TV_PUZZLE=new URLSearchParams(location.search).get('tvpuzzle')==='1';
    ?tvpuzzle=1&ver=1 = la tele solo muestra (no se toca) lo que arma el celular. */
 const ES_ESPEJO=new URLSearchParams(location.search).get('espejo')==='1',ES_VER=ES_TV_PUZZLE&&new URLSearchParams(location.search).get('ver')==='1';
 /* Puzzles 3D: OCULTOS mientras se terminan de armar bien (pedido de Gonzalo, 25/10/2026). Solo los ve Gonzalo para probarlos. */
-function ver3D(){try{return !!(parent&&parent!==window&&typeof parent.esGonzalo==="function"&&parent.esGonzalo());}catch(_){return false}}
+/* 20/12/2026 (Gonzalo): Puzzle 3D oculto por ahora, también para él. Para volver a mostrarlo, sacar el "return false;". */
+function ver3D(){return false;try{return !!(parent&&parent!==window&&typeof parent.esGonzalo==="function"&&parent.esGonzalo());}catch(_){return false}}
 document.addEventListener('DOMContentLoaded',()=>{if(!ver3D()){const o=document.querySelector('#img option[value="p3d"]');if(o)o.remove();}});
 const cv=$('#c'),fx=$('#fx'),fctx=fx.getContext('2d');
 let ctx=cv.getContext('2d'),fuenteImg=null,mapa=null;
