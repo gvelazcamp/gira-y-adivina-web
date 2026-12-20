@@ -638,6 +638,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1384 Tutti Frutti en /tele con un solo celular = el del celular
+- Gonzalo: «todo tiene que ser igual al celular». Si en la sala solo hay celulares espejo (/tele/pantalla.html, tele y control en el mismo celular), elegir Tutti pone T.fase="tutti_cel": la tele muestra «Tutti Frutti en el celular» y el control abre index.html?ext=tutti-frutti a pantalla completa (iframe .tl-pze-cel.tl-tfc-cel), con botón «⟵ Juegos de la tele» abajo a la derecha que vuelve al menú. pantalla.html deja los controles siempre abiertos y oculta «Ver TV» mientras está (body.tfc).
+- verControles ya no bloquea el Tutti salvo que ese celular haya quedado afuera (tuttiFuera).
+- Con 2 o más celulares sigue el Tutti de la tele de siempre.
+
 ### 20/12/2026 — v1383 Sopa Fugaz en /tele con un solo celular
 - El control de la Sopa quedaba chiquito (zoom 0,5–0,7) y en Android arrastrar no marcaba (el zoom corre el dedo respecto de las letras). Ahora pantalla.html no le aplica zoom (.tl-sp-real) y tele.css la arma acostada como el juego del celular: tablero grande a la izquierda, tema/puntos/palabras/botones a la derecha. Probado con toques de dedo (CDP touch).
 

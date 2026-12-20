@@ -577,6 +577,7 @@
       if(T.fase==="intro")return{pantalla:"intro",nombre:(JUEGOS.find(j=>j.id===T.juego)||{}).nombre||""};
       if(T.fase==="rosco_modo")return{pantalla:"rosco_modo",jug:T.jug.map(j=>({pid:j.pid,n:j.n}))};
       if(T.fase==="tutti_modo")return{pantalla:"tutti_modo",humanos:humanosTele(T).length};
+      if(T.fase==="tutti_cel")return{pantalla:"tutti_cel"};
       if(!T.g)return{pantalla:"menu"};
       return T.g.cel();
     }
@@ -623,6 +624,10 @@
       const j=juegosSala().find(x=>x.id===id);if(!j||!j.ok)return;
       /* Tutti Frutti (05/12/2026, Gonzalo: «que se pueda jugar contra la máquina con niveles»): primero el del control
          elige si juegan entre ustedes o contra la máquina (fácil/normal/difícil). */
+      /* 20/12/2026 (Gonzalo: «todo tiene que ser igual al celular»): con un solo celular que es tele y control a la vez
+         (/tele/pantalla.html, solo jugadores espejo), se abre el Tutti Frutti del celular tal cual (categorías, letra,
+         carteles, apelar, contra la máquina) a pantalla completa en ese celular. */
+      if(id==="tutti"&&T.jug.length&&!T.jug.some(j=>!j.espejo)){cerrarPodio();clearInterval(timerJuego);if(T.g&&T.g.fin)T.g.fin();T.g=null;T.fase="tutti_cel";T.juego="tutti";pintar();difundir();return;}
       if(id==="tutti"&&!revancha&&!T.tuttiListo){T.fase="tutti_modo";T.juego="tutti";pintar();difundir();return;}
       if(id==="tutti"){
         /* El iPhone que duplica la TV puede jugar a los demás juegos, pero no es
@@ -682,6 +687,7 @@
       volverTV.hidden=T.fase==="menu"||T.fase==="ruleta";if(volverTV.hidden)volverTexto();
       if(T.fase==="juego"&&T.g){if(T.juego==="impostor-trivia"&&!volverArmado)volverTexto();raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());return;}
       raiz.className="tl-tv";
+      if(T.fase==="tutti_cel"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="logo-tutti-frutti.svg" alt=""><h1>Tutti Frutti en el celular</h1><p class="tl-ayuda">Se juega igual que en el celular: categorías, letra y ¡BASTA!</p></div>`;return;}
       if(T.fase==="tutti_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="logo-tutti-frutti.svg" alt=""><h1>¿Entre ustedes o contra la máquina?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
       if(T.fase==="rosco_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/rosco/logo.webp" alt="" onerror="this.src='assets/logo.webp'"><h1>¿Rosco solo o de a dos?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
       if(T.fase==="intro"){raiz.innerHTML=`<div class="tl-centro tl-rosco tl-estudio"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Preparando el estudio…</h1></div>`;return;}
@@ -4138,6 +4144,21 @@
     }
     /* Silabario / Frases en Giro: cada uno arma la respuesta tocando las piezas. */
     let orClave="",orSel=[],orMalVisto=0,orAviso="";
+    /* Tutti Frutti con un solo celular (20/12/2026): el juego del celular (index.html?ext=tutti-frutti) a pantalla
+       completa, con «⟵ Juegos de la tele» para volver al menú. */
+    let tfcMarco=null;
+    function pintarTuttiCel(cab){
+      if(tfcMarco&&document.body.contains(tfcMarco))return;
+      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🍉 Abriendo Tutti Frutti…</h2></div>`;
+      tfcMarco=document.createElement("iframe");tfcMarco.src="index.html?ext=tutti-frutti&desdetele=1";tfcMarco.className="tl-pze-cel tl-tfc-cel";tfcMarco.title="Tutti Frutti";
+      tfcMarco.allow="microphone; autoplay";
+      tfcMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#160B24";
+      document.body.appendChild(tfcMarco);
+      const v=document.createElement("button");v.type="button";v.id="tlTfcVolver";v.className="tl-volver-tv";v.textContent="⟵ Juegos de la tele";
+      v.style.cssText="position:fixed;right:8px;bottom:8px;top:auto;left:auto;z-index:2147483001;padding:6px 12px;font:800 12px Outfit,system-ui,sans-serif;border-radius:10px;border:1px solid #F5B301;background:#241239E6;color:#F6EFE2";
+      v.onclick=()=>{if(confirm("¿Volver a los juegos de la tele?")){tfcMarco?.remove();tfcMarco=null;v.remove();accion("menu");}};
+      document.body.appendChild(v);
+    }
     /* Puzzle espejo en el celular: el del control arma el puzzle de siempre a pantalla completa y cada
        movimiento se manda a la tele; los demás miran la tele. */
     let pzeMarco=null,pzeOyendo=false;
@@ -4466,6 +4487,8 @@
       if(c.pantalla==="ruleta"){if(!ruletaDesde)ruletaDesde=Date.now();
         raiz.innerHTML=cab+`<div class="tl-cel-caja tl-ruleta-espera"><div class="tl-ruleta-gira"></div><h2>🎡 Abriendo la Ruleta…</h2><p>Tu celular entra solo en unos segundos. No tenés que hacer nada.</p><a class="tl-boton" id="tlRuletaMano" href="sala-rueda.html" hidden>¿No entra? Tocá acá</a></div>`;
         clearTimeout(ruletaT);ruletaT=setTimeout(()=>{const b=document.getElementById("tlRuletaMano");if(b)b.hidden=false;},Math.max(0,40000-(Date.now()-ruletaDesde)));return;}
+      if(c.pantalla!=="tutti_cel"&&tfcMarco){tfcMarco.remove();tfcMarco=null;document.getElementById("tlTfcVolver")?.remove();}
+      if(c.pantalla==="tutti_cel"){pintarTuttiCel(cab);return;}
       if(c.pantalla==="tutti"){pintarTutti(c,cab,soyMando);return;}
       if(c.pantalla==="puzzle"){pintarPuzzle(c,cab,soyMando);return;}
       if(c.pantalla==="numero-voz"&&window.NumeroVoz){dcVoz(false);numeroVozCel=numeroVozCel||NumeroVoz.crearCel(raiz,yo,accion);numeroVozCel.pintar(c,cab,soyMando);return;}

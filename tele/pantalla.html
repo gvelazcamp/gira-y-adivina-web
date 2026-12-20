@@ -2,9 +2,10 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1383">
+<meta name="gya-pantalla" content="1384">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
+<meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}body.tfc #volverTV{display:none!important}
+</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Girá y Adiviná TV">
@@ -236,6 +237,7 @@ body.pen-oculto #jugarTambien{display:none}
       return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/.test(codigo)?codigo:'';
     }catch(_){return '';}
   }
+  function tuttiFuera(){let f=!jugadorRegistrado;try{f=f||!!controlJugador.contentDocument?.querySelector('.tl-tf-fuera');}catch(_){}return f;}
   function esTutti(){
     try{return !!marco.contentDocument?.querySelector('#teleTV.tl-juego-tutti');}
     catch(_){return false;}
@@ -247,7 +249,7 @@ body.pen-oculto #jugarTambien{display:none}
     botonJugar.focus({preventScroll:true});
   }
   function verControles(){
-    if(esTutti()){avisoJugador('En Tutti Frutti mirás la TV: tus respuestas aparecerían en pantalla.');return;}
+    if(esTutti()&&tuttiFuera()){avisoJugador('En Tutti Frutti mirás la TV: tus respuestas aparecerían en pantalla.');return;}
     controlesAbiertos=true;
     /* 05/12/2026 (Gonzalo: con el celu de costado los controles quedaban apretados por la barra de Chrome):
        al abrir los controles se pasa a pantalla completa (sin barra) si el celular lo permite. */
@@ -348,6 +350,9 @@ body.pen-oculto #jugarTambien{display:none}
     if(dv!==document.body.classList.contains('dividir')){document.body.classList.toggle('dividir',dv);ajustar();}
     let enJ=false;try{enJ=!!marco.contentDocument.querySelector('#teleTV[class*="tl-juego-"]');}catch(_){}
     if(enJ!==document.body.classList.contains('enjuego')){document.body.classList.toggle('enjuego',enJ);ajustar();}
+    /* Tutti Frutti del celular (un solo celular): los controles quedan siempre abiertos. */
+    const tfc=!!d.querySelector('.tl-tfc-cel');document.body.classList.toggle('tfc',tfc);
+    if(tfc&&!controlesAbiertos){verControles();abiertoPorJuego=false;}
     const pze=!!d.querySelector('.tl-pze-cel');
     if(pze!==document.body.classList.contains('ctl-completo')){document.body.classList.toggle('ctl-completo',pze);ajustar();if(pze&&!controlesAbiertos){verControles();abiertoPorJuego=false;}}
     const presenta=!!d.getElementById('tlSeguir');
@@ -415,8 +420,7 @@ body.pen-oculto #jugarTambien{display:none}
      Si se elige ese juego, volvemos a TV sin destruir el controlador. */
   /* 20/12/2026: con un solo celular (tele + control) ese celular SÍ juega al Tutti; solo mira si quedó afuera. */
   setInterval(()=>{
-    let fuera=!jugadorRegistrado;try{fuera=fuera||!!controlJugador.contentDocument?.querySelector('.tl-tf-fuera');}catch(_){}
-    const tutti=esTutti()&&fuera;
+    const tutti=esTutti()&&tuttiFuera();
     if(tutti&&controlesAbiertos)verTV();
     botonJugar.disabled=tutti;
     botonJugar.textContent=tutti?'📺 Tutti: solo mirar':jugadorRegistrado?'🎮 Mis controles':'🎮 Yo también juego';
