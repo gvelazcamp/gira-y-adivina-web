@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1381">
+<meta name="gya-pantalla" content="1382">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -413,8 +413,10 @@ body.pen-oculto #jugarTambien{display:none}
   });
   /* El anfitrión que duplica pantalla queda fuera de Tutti Frutti.
      Si se elige ese juego, volvemos a TV sin destruir el controlador. */
+  /* 20/12/2026: con un solo celular (tele + control) ese celular SÍ juega al Tutti; solo mira si quedó afuera. */
   setInterval(()=>{
-    const tutti=esTutti();
+    let fuera=!jugadorRegistrado;try{fuera=fuera||!!controlJugador.contentDocument?.querySelector('.tl-tf-fuera');}catch(_){}
+    const tutti=esTutti()&&fuera;
     if(tutti&&controlesAbiertos)verTV();
     botonJugar.disabled=tutti;
     botonJugar.textContent=tutti?'📺 Tutti: solo mirar':jugadorRegistrado?'🎮 Mis controles':'🎮 Yo también juego';

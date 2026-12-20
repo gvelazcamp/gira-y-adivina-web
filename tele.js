@@ -576,7 +576,7 @@
       if(T.fase==="ruleta")return{pantalla:"ruleta"};
       if(T.fase==="intro")return{pantalla:"intro",nombre:(JUEGOS.find(j=>j.id===T.juego)||{}).nombre||""};
       if(T.fase==="rosco_modo")return{pantalla:"rosco_modo",jug:T.jug.map(j=>({pid:j.pid,n:j.n}))};
-      if(T.fase==="tutti_modo")return{pantalla:"tutti_modo",humanos:T.jug.filter(j=>!j.espejo).length};
+      if(T.fase==="tutti_modo")return{pantalla:"tutti_modo",humanos:humanosTele(T).length};
       if(!T.g)return{pantalla:"menu"};
       return T.g.cel();
     }
@@ -627,7 +627,9 @@
       if(id==="tutti"){
         /* El iPhone que duplica la TV puede jugar a los demás juegos, pero no es
            participante de Tutti Frutti: sus respuestas quedarían en la TV. */
-        const participantes=T.jug.filter(j=>!j.espejo);
+        /* 20/12/2026 (Gonzalo: «le doy jugar y no pasa nada»): con un solo celular que es tele y control a la vez
+           (/tele/pantalla.html), ese celular juega; antes quedaba afuera y no arrancaba. */
+        const participantes=humanosTele(T);
         T.tuttiListo=false;
         if(participantes.length+((T.tuttiCompu&&T.tuttiCompu.n)||0)<2){avisoTele("Tutti Frutti: sumá otro celular o jugá contra la máquina");return;}
         if(!participantes.length){avisoTele("Tutti Frutti necesita al menos un celular que responda");return;}
@@ -2000,7 +2002,7 @@
     for(let i=POOL.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[POOL[i],POOL[k]]=[POOL[k],POOL[i]];}
     const cpu=(T.tuttiCompu&&T.tuttiCompu.n)?POOL.slice(0,T.tuttiCompu.n).map((n,k)=>({pid:"cpu"+k,n:n.slice(0,14),cpu:true})):[];
     const nivelCpu=NIV[(T.tuttiCompu&&T.tuttiCompu.nivel)||"normal"]||NIV.normal;let cpuTimers=[],cpuParcial={};
-    const jugadores=T.jug.filter(j=>!j.espejo).map(j=>({pid:j.pid,n:j.n})).concat(cpu),ids=new Set(jugadores.map(j=>j.pid));
+    const jugadores=humanosTele(T).map(j=>({pid:j.pid,n:j.n})).concat(cpu),ids=new Set(jugadores.map(j=>j.pid));
     const humanos=()=>jugadores.filter(j=>!j.cpu).length;
     function arrancarCpu(){cpuTimers.forEach(clearTimeout);cpuTimers=[];cpuParcial={};const r0=ronda;
       cpu.forEach(b=>{const hab=nivelCpu.hab[0]+Math.random()*(nivelCpu.hab[1]-nivelCpu.hab[0]);const resp=cats.map(c=>{try{return TuttiFrutti._respuestaBot(c,letra,hab)||"";}catch(e){return "";}});
@@ -3940,7 +3942,7 @@
     }
     function pintarTutti(c,cab,soyMando){
       const ronda=c.r||0,cats=c.cats||[],jug=c.jug||[],mis=jug.find(j=>j.pid===yo);
-      if(!mis){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>Esperá a la próxima partida</h2></div>`;return;}
+      if(!mis){raiz.innerHTML=cab+`<div class="tl-cel-caja tl-tf-fuera"><h2>Esperá a la próxima partida</h2></div>`;return;}
       const clave="gya_tele_tf_"+codCel+"_"+ronda;
       if(tfRonda!==ronda){tfRonda=ronda;tfCategoria=0;tfCompleto=null;tfEnvio=0;
         try{const v=JSON.parse(sessionStorage.getItem(clave)||"[]");tfRespuestas=Array.isArray(v)?v.slice(0,cats.length):[];}catch(e){tfRespuestas=[];}

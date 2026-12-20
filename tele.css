@@ -979,3 +979,10 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
   .tl-rlc-medio .tl-rlc-rueda{flex:0 0 auto;width:min(66vh,42vw);margin:0}
   .tl-rlc-rueda button{font-size:min(6vh,1.8rem)}
 }
+/* 20/12/2026 Tutti en /tele con un solo celular (acostado): la revisión en 3 columnas, sin achicar ilegible */
+@media (orientation:landscape){
+  html.tele-espejo .tl-tf-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start;width:min(1100px,100%)!important}
+  html.tele-espejo .tl-tf-result>*:not(.tl-tf-revision){grid-column:1/-1}
+  html.tele-espejo .tl-tf-revision{margin:0!important;padding:6px 8px!important}
+  html.tele-espejo .tl-tf-palabra{font-size:12px}
+}

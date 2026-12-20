@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1382 Tutti Frutti en /tele con un solo celular
+- «Jugar contra la máquina» no hacía nada: el celular de /tele/pantalla.html entra como espejo (teleespejo=1) y el Tutti dejaba afuera a los espejo, así que no había participantes (el aviso salía en la tele tapada). Ahora usa humanosTele (si no hay otro celular, juega el espejo) y pantalla.html solo pone «Tutti: solo mirar» si ese celular quedó afuera (clase .tl-tf-fuera).
+- Revisión del Tutti acostado en 3 columnas (tele.css), legible y sin achicar.
+
 ### 20/12/2026 — v1381 /tele con un solo celular: ¿Quién soy?, Mímica, ¿Qué número soy?
 - Pantalla dividida también para quien, numero y mimica (la palabra/número/frase a la izquierda y ACERTÓ/PASÓ a la derecha); antes los botones tapaban la palabra.
 - Mímica: se suman jugadores sin celular con «＋ Jugador» (pids mmx0…); con un solo celular se puede marcar aunque le toque adivinar al dueño del celular. Antes pedía 2 celulares.
