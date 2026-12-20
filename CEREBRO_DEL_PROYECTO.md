@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele: ruleta real del Ahorcado y controles al costado en todos los juegos
+- Ahorcado (tele): la ruleta ahora es la del celular (8 categorías, conic-gradient, dibujos de assets/cien, gira 3 vueltas y frena en la elegida). Clases `tl-ahr-*` en tele.css.
+- «cel cel» (`tele/pantalla.html`): en TODOS los juegos, con los controles abiertos, la tele queda a la izquierda (62%) y los controles a la derecha; «Ver TV» abajo a la izquierda. Con el teclado abierto (Rosco, 100 Rioplatenses) se ve solo la pista + respuesta + Enviar.
+
 ### 20/12/2026 — Tele «cel cel»: la presentación de Giro siempre muestra la tele
 - Qué: si los controles estaban abiertos (incluso a mano) y aparece «Giro presenta…» (#tlSeguir), `tele/pantalla.html` vuelve a la tele. Además «⏸️ Pausa» (#tlPausa, cuando juega otro) ya no abre los controles solo. Revisadas todas las tarjetas «Mirá la tele»: las demás solo tienen Tomar el control/Menú (ya excluidos) o acciones reales.
 

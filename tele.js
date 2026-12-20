@@ -2884,10 +2884,20 @@
     function pintar(raiz,quien){
       if(fase==="fin"){raiz.innerHTML=`<div class="tl-centro tl-fin"><h1>${ganadas>=4?"¡Impresionante! 🎉":ganadas>=2?"¡Bien jugado! 👏":"¡Se terminó!"}</h1><div class="tl-res"><span class="tl-ok">✓ ${ganadas} de ${C.palabras} palabras</span><span>⭐ ${puntos} puntos</span></div><p class="tl-ayuda">${quien?esc(quien)+": desde el celular podés jugar otra vez o volver al menú.":""}</p></div>`;return;}
       const cat=CATS.find(c=>c.id===pal.categoria)||{nombre:pal.categoria,emoji:"❓",color:"#7B3FE4"};
-      if(fase==="giro"){const seis=[cat].concat(CATS.filter(c=>c.id!==cat.id).sort(()=>Math.random()-.5).slice(0,5));
-        /* Ruleta de categorías (01/11/2026): flecha arriba; al frenar, la elegida queda bajo la flecha, brilla y aparece su nombre. */
-        raiz.innerHTML=`<div class="tl-centro"><div class="tl-ruleta-wrap"><div class="tl-ruleta-flecha">▼</div><div class="tl-ruleta-cat">${seis.map((c,i)=>`<span class="${i===0?"tl-rc-elegida":""}" style="--c:${c.color};--i:${i}">${c.emoji}</span>`).join("")}</div></div>
-          <div class="tl-rc-nombre" style="--c:${cat.color}">${cat.emoji} ${esc(cat.nombre)}</div><h1>Palabra ${n} de ${C.palabras}</h1></div>`;return;}
+      if(fase==="giro"){
+        /* 20/12/2026 (Gonzalo: «no es la ruleta del ahorcado de verdad»): la misma ruleta del Ahorcado del celular:
+           8 categorías con su dibujo y nombre, gira 3 vueltas y frena con la elegida bajo la flecha. */
+        if(raiz.querySelector("#tlAhRueda")?.dataset.n===String(n))return;
+        const CON_ARTE=new Set(["comida","carnaval","futbol","costumbres","lunfardo","ciudades","animales","casa","escuela","musica","playa","viajes"]);
+        const ocho=[cat].concat(CATS.filter(c=>c.id!==cat.id).sort(()=>Math.random()-.5).slice(0,7)).sort(()=>Math.random()-.5),N=ocho.length,iSel=ocho.indexOf(cat);
+        const ico=c=>CON_ARTE.has(c.id)?`<img src="assets/cien/c_${c.id}.webp" alt="" draggable="false">`:`<span class="tl-ahr-emo">${c.emoji||"❓"}</span>`;
+        const fin=1080+((-(iSel*360/N+180/N))%360+360)%360,R=9.9;
+        const pos=(i,W)=>{const a=i*360/N+180/N;return`translate(-50%,-50%) rotate(${a}deg) translateY(${-R}vw) rotate(${-a}deg) rotate(${-W}deg)`;};
+        raiz.innerHTML=`<div class="tl-centro"><div class="tl-ahr-wrap"><div class="tl-ahr-flecha">▼</div><div class="tl-ahr" id="tlAhRueda" data-n="${n}" style="--seg:${360/N}deg;background:conic-gradient(${ocho.map((c,i)=>`${c.color} ${i*360/N}deg ${(i+1)*360/N}deg`).join(",")})">${ocho.map((c,i)=>`<div class="tl-ahr-cat" style="transform:${pos(i,0)}">${ico(c)}<b>${esc(c.nombre)}</b></div>`).join("")}</div></div>
+          <div class="tl-rc-nombre tl-ahr-nombre" style="--c:${cat.color}">${cat.emoji} ${esc(cat.nombre)}</div><h1>Palabra ${n} de ${C.palabras}</h1></div>`;
+        const rueda=raiz.querySelector("#tlAhRueda");
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{rueda.style.transform=`rotate(${fin}deg)`;rueda.querySelectorAll(".tl-ahr-cat").forEach((d,i)=>d.style.transform=pos(i,fin));}));
+        return;}
       const revelar=fase==="entre";
       const casillas=[...pal.palabra].map(c=>`<span class="tl-casilla${!usadas.has(c)&&revelar?" tl-falto":""}">${usadas.has(c)||revelar?c:""}</span>`).join("");
       const teclas=[...LET].map(l=>`<span class="${usadas.has(l)?(pal.palabra.includes(l)?"tl-si":"tl-no"):""}">${l}</span>`).join("");

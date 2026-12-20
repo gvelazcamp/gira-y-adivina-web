@@ -916,3 +916,16 @@ html.tele-espejo [data-tr-cel][data-fase="juego"] .tl-boton{padding:6px 8px!impo
   .tl-or-cel-sil .tl-x-menu{margin-top:2px}
   .tl-or-cel-sil .tl-x-menu .tl-boton{padding:7px 4px;min-height:0;font-size:.85rem}
 }
+
+/* 20/12/2026: ruleta del Ahorcado en la tele = la del celular (conic-gradient + dibujos de assets/cien). */
+.tl-ahr-wrap{position:relative;flex:none;width:min(29vw,52vh);height:auto;aspect-ratio:1;min-height:0;margin:2.4vw auto .8vw}
+.tl-ahr-flecha{position:absolute;left:50%;top:-2.2vw;transform:translateX(-50%);color:#F5B301;font-size:2.4vw;z-index:3;text-shadow:0 3px 8px #000a}
+.tl-ahr{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:.55vw solid #2a1646;box-shadow:0 .6vw 2vw #000a;transition:transform 2.4s cubic-bezier(.17,.67,.2,1)}
+.tl-ahr:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.6) 0 1.2deg,transparent 1.2deg var(--seg,45deg));pointer-events:none}
+.tl-ahr-cat{position:absolute;left:50%;top:50%;z-index:1;width:7.8vw;text-align:center;color:#fff;text-shadow:0 2px 4px #000;transition:transform 2.4s cubic-bezier(.17,.67,.2,1)}
+.tl-ahr-cat img{display:block;width:3.3vw;height:3.3vw;object-fit:contain;margin:0 auto .2vw}
+.tl-ahr-cat .tl-ahr-emo{display:block;font-size:2.5vw;line-height:3.3vw}
+.tl-ahr-cat b{font:800 1.05vw/1.1 system-ui,sans-serif}
+.tl-ahr-nombre{opacity:0;transform:none;animation:tlAhrNom .4s ease 2.5s forwards}
+@keyframes tlAhrNom{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tl-ahr,.tl-ahr-cat{transition:none}.tl-ahr-nombre{animation-delay:0s}}

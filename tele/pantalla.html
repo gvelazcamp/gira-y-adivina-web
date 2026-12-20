@@ -35,9 +35,10 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #jugarTambien:focus-visible,#volverTV:focus-visible,#registro button:focus-visible,#registro input:focus-visible{outline:3px solid #37D6C0;outline-offset:2px}
 #panelControles{position:fixed;inset:0;z-index:112;background:#160B24;transform:translateX(110%);pointer-events:none}
 #panelControles.activo{transform:none;pointer-events:auto}
-/* 20/12/2026 (Gonzalo): en el Rosco, con los controles abiertos, la tele (rosco + definición) queda a la izquierda y los controles a la derecha. */
-body.dividido.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
-body.dividido.controles-abiertos #volverTV{display:none}
+/* 20/12/2026 (Gonzalo: «se ve el teclado y no el ahorcado»): en TODOS los juegos, con los controles abiertos, la tele
+   queda a la izquierda (62%) y los controles a la derecha, como un celular parado. «Ver TV» pasa abajo a la izquierda. */
+body.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
+body.controles-abiertos #volverTV{right:auto;top:auto;left:calc(10px - 62vw);bottom:max(10px,env(safe-area-inset-bottom))}
 body.teclado.controles-abiertos #panelControles{left:0;border-left:0}
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
 #volverTV{position:absolute;z-index:2;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));border:2px solid #F5B301;border-radius:12px;background:#241331;color:#F6EFE2;font:900 14px system-ui,sans-serif;padding:10px 14px;box-shadow:0 3px 12px #0009;cursor:pointer}
@@ -144,7 +145,7 @@ body.pen-oculto #jugarTambien{display:none}
     const ancho=v?.width||window.innerWidth;
     const alto=v?.height||window.innerHeight;
     if(ancho<=0||alto<=0)return;
-    const div=document.body.classList.contains('dividido')&&document.body.classList.contains('controles-abiertos');
+    const div=document.body.classList.contains('controles-abiertos')&&!document.body.classList.contains('teclado');
     const anchoUtil=div?ancho*.62:ancho;
     const escala=Math.min(anchoUtil/anchoTV,alto/altoTV);
     const izq=(v?.offsetLeft||0)+(anchoUtil-anchoTV*escala)/2;
@@ -312,13 +313,13 @@ body.pen-oculto #jugarTambien{display:none}
     /* 20/12/2026 (Gonzalo: «mirá qué horrible» al escribir): con el teclado abierto en el Rosco, el panel ocupa lo
        que queda visible y muestra solo la definición (copiada de la tele) + Tu respuesta + Enviar. */
     try{const vv=window.visualViewport,foco=d.activeElement&&d.activeElement.id==='tlTexto';
-      const tec=esRosco&&controlesAbiertos&&foco&&vv&&vv.height<Math.min(screen.width,screen.height)*.72;
-      document.body.classList.toggle('teclado',!!tec);d.documentElement.classList.toggle('gya-tec',!!tec);
-      if(!d.getElementById('gyaTecCss')){const st=d.createElement('style');st.id='gyaTecCss';st.textContent='html.gya-tec .tl-cel-cab{display:none!important}html.gya-tec body{margin:0!important;padding:4px!important}html.gya-tec .tl-cel-caja{flex-direction:row!important;flex-wrap:wrap!important;padding:6px 8px!important;gap:6px!important;border-radius:12px!important}html.gya-tec .tl-cel-caja>*:not(#gyaDefTec):not(#tlTexto):not(#tlEnviar){display:none!important}html.gya-tec #tlTexto{flex:1 1 200px;min-height:0!important;padding:8px!important;font-size:18px!important;margin:0!important}html.gya-tec #tlEnviar{flex:0 0 auto;width:auto!important;padding:8px 18px!important;margin:0!important;min-height:0!important}#gyaDefTec{display:none}html.gya-tec #gyaDefTec{display:block;flex-basis:100%;text-align:left;font:700 15px/1.3 system-ui,sans-serif;color:#F6EFE2}#gyaDefTec b{color:#F5B301;font-size:18px;margin-right:6px}';d.head.appendChild(st);}
+      const tec=controlesAbiertos&&foco&&vv&&vv.height<Math.min(screen.width,screen.height)*.72;
+      if(document.body.classList.contains('teclado')!==!!tec){document.body.classList.toggle('teclado',!!tec);ajustar();}d.documentElement.classList.toggle('gya-tec',!!tec);
+      if(!d.getElementById('gyaTecCss')){const st=d.createElement('style');st.id='gyaTecCss';st.textContent='html.gya-tec .tl-cel-cab{display:none!important}html.gya-tec body{margin:0!important;padding:4px!important}html.gya-tec .tl-cel-caja{flex-direction:row!important;flex-wrap:wrap!important;padding:6px 8px!important;gap:6px!important;border-radius:12px!important}html.gya-tec .tl-cel-caja>*:not(#gyaDefTec):not(#tlTexto):not(#tlEnviar):not(.tl-cel-preg){display:none!important}html.gya-tec .tl-cel-preg{flex-basis:100%;margin:0!important;font-size:15px!important}html.gya-tec #tlTexto{flex:1 1 200px;min-height:0!important;padding:8px!important;font-size:18px!important;margin:0!important}html.gya-tec #tlEnviar{flex:0 0 auto;width:auto!important;padding:8px 18px!important;margin:0!important;min-height:0!important}#gyaDefTec{display:none}html.gya-tec #gyaDefTec{display:block;flex-basis:100%;text-align:left;font:700 15px/1.3 system-ui,sans-serif;color:#F6EFE2}#gyaDefTec b{color:#F5B301;font-size:18px;margin-right:6px}';d.head.appendChild(st);}
       const pan=document.getElementById('panelControles');
       if(tec){pan.style.top=vv.offsetTop+'px';pan.style.height=vv.height+'px';pan.style.bottom='auto';
         const caja=d.querySelector('#teleCel .tl-cel-caja');let def='';try{def=marco.contentDocument.querySelector('.tl-def')?.textContent||'';}catch(_){}
-        if(caja){let el=d.getElementById('gyaDefTec');if(!el){el=d.createElement('div');el.id='gyaDefTec';caja.prepend(el);}
+        if(caja&&esRosco){let el=d.getElementById('gyaDefTec');if(!el){el=d.createElement('div');el.id='gyaDefTec';caja.prepend(el);}
           const l=d.querySelector('.tl-cel-letra')?.textContent||'',rg=d.querySelector('.tl-cel-letra+p')?.textContent||'';
           const html='<b>'+l.replace(/[<&]/g,'')+'</b>'+(rg?rg.replace(/[<&]/g,'')+' · ':'')+def.replace(/[<&]/g,'');if(el.innerHTML!==html)el.innerHTML=html;}}
       else if(pan.style.top){pan.style.top='';pan.style.height='';pan.style.bottom='';}
