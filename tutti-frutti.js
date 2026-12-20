@@ -113,6 +113,7 @@ const TuttiFrutti=(()=>{
     q("tfCrear").onclick=()=>crearSala();
     q("tfBots").onclick=elegirModoOnline;
     q("tfUnirse").onclick=()=>{const c=(q("tfCodigo").value||"").toUpperCase().trim();if(/^[A-HJ-NP-Z2-9]{4}$/.test(c))unirse(c);else estado("Escribí el código de 4 letras que te pasaron.");};
+    try{if(window.frameElement&&window.frameElement.classList.contains("tl-tfc-cel")){const u=raiz.querySelector(".tf-unirse");if(u)u.style.display="none";}}catch(e){}
   }
   function estado(t){const e=raiz&&raiz.querySelector("#tfEstado");if(e)e.textContent=t;}
   function pantalla(html){raiz.innerHTML=`<div class="qns-pantalla imp-juego"><button type="button" class="pf-salir" id="tfSalir">✕ Salir</button>${html}</div>`;PantallaFija.confirmar(q("tfSalir"),configurar);actualizarChat();ajustarVV();}

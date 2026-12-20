@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1385: Tutti en /tele sin "Crear sala"
+- Qué: el Tutti Frutti del celular abierto dentro de /tele (iframe .tl-tfc-cel) oculta la fila 📱 Crear sala / CÓDIGO / 🔑 Unirme, porque la sala ya es la tele (pedido de Gonzalo).
+- Dónde: tutti-frutti.js configurar() (detecta window.frameElement con clase tl-tfc-cel).
+
 ### 20/12/2026 — v1384 Tutti Frutti en /tele con un solo celular = el del celular
 - Gonzalo: «todo tiene que ser igual al celular». Si en la sala solo hay celulares espejo (/tele/pantalla.html, tele y control en el mismo celular), elegir Tutti pone T.fase="tutti_cel": la tele muestra «Tutti Frutti en el celular» y el control abre index.html?ext=tutti-frutti a pantalla completa (iframe .tl-pze-cel.tl-tfc-cel), con botón «⟵ Juegos de la tele» abajo a la derecha que vuelve al menú. pantalla.html deja los controles siempre abiertos y oculta «Ver TV» mientras está (body.tfc).
 - verControles ya no bloquea el Tutti salvo que ese celular haya quedado afuera (tuttiFuera).
