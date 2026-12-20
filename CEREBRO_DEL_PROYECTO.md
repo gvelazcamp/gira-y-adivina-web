@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1395: Impostor Trivia con sonido de correcto/error
+- Qué: en Impostor Trivia del celular (solo) el bip de respuesta era casi inaudible. Ahora suena como en Mímica: acorde + festejo-frase.mp3 al acertar, tono grave + error-extensiones.mp3 al errar o si se acaba el tiempo, y vibración. Respeta el sonido apagado. Pedido de Gonzalo.
+- Dónde: impostor.js efectoTrivia() en resolverTrivia.
+
 ### 20/12/2026 — v1394: texto de la novedad de Google Play
 - Qué: el título queda «¡Girá y Adiviná está en Google Play!» sin «ya» (la app está hace tiempo). Pedido de Gonzalo.
 

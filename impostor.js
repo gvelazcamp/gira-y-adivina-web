@@ -85,6 +85,15 @@ const Impostor=(()=>{
   function mezclarTrivia(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
   function pararTrivia(){if(triviaTimer!==null){clearInterval(triviaTimer);triviaTimer=null;}if(triviaHabla){triviaHabla=false;try{window.speechSynthesis&&speechSynthesis.cancel();}catch(_){}}}
   let triviaHabla=false;
+  /* 20/12/2026 (Gonzalo: «que tenga un sonido de correcto y error, sino no entendés nada»): mismo efecto que Mímica. */
+  let triviaEfecto=null;
+  function efectoTrivia(ok){
+    if(ok){sonar(660,.12,"sine",.22);setTimeout(()=>sonar(880,.12,"sine",.22),110);setTimeout(()=>sonar(1320,.25,"sine",.22),220);}
+    else sonar(170,.35,"square",.22);
+    try{navigator.vibrate&&navigator.vibrate(ok?40:[90,60,90]);}catch(_){}
+    try{if(typeof sonidoPermitido==="function"&&!sonidoPermitido())return;if(triviaEfecto)triviaEfecto.pause();
+      const a=new Audio(ok?"assets/audio/festejo-frase.mp3":"assets/audio/error-extensiones.mp3");triviaEfecto=a;a.volume=ok?.8:.6;a.play().catch(()=>{});
+      if(ok)setTimeout(()=>{try{a.pause();}catch(_){}},1300);}catch(_){}}
   /* 20/12/2026 (Gonzalo): en el celular la pregunta también se lee en voz alta, como en la tele. Se corta al responder. */
   function leerTrivia(txt){try{if(!window.speechSynthesis||(typeof sonidoPermitido==="function"&&!sonidoPermitido()))return;speechSynthesis.cancel();
     const L=window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":"es",u=new SpeechSynthesisUtterance(txt);u.lang=L==="en"?"en-US":L==="ru"?"ru-RU":"es-UY";u.rate=1.05;
@@ -280,8 +289,9 @@ const Impostor=(()=>{
     if(Date.now()>=t.limite)idx=-1;
     t.bloqueada=true;pararTrivia();
     const ok=idx>=0&&t.opciones[idx]===t.correcta;
-    if(ok){t.aciertos++;t.racha++;t.puntos+=100+Math.min(50,(t.racha-1)*10);sonar(740,.13,"sine",.05);}
-    else{t.energias--;t.racha=0;sonar(220,.2,"triangle",.04);}
+    if(ok){t.aciertos++;t.racha++;t.puntos+=100+Math.min(50,(t.racha-1)*10);}
+    else{t.energias--;t.racha=0;}
+    efectoTrivia(ok);
     raiz.querySelectorAll("[data-it]").forEach(b=>{const i=Number(b.dataset.it);b.disabled=true;if(t.opciones[i]===t.correcta)b.classList.add("it-good");else if(i===idx)b.classList.add("it-bad");});
     q("itFeedback").innerHTML="<b>"+itT(ok?"¡Correcto!":idx<0?"¡Se terminó el tiempo!":"¡No era ese!")+"</b><br>"+esc(itE(t.lista[t.i][3],t.lista[t.i][1],t.correcta));
     raiz.querySelector(".it-head .it-chip").textContent="⚡ "+t.energias+"/3";
