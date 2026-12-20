@@ -207,10 +207,6 @@ const EXTENSIONES=[
   {id:"que-numero-soy",grupo:"previa",nombre:"¿Qué número soy?",descripcion:"Preguntas por voz: da vuelta el celular y acertá en 30 segundos",icono:"assets/que-numero-soy/icono.webp",estado:"disponible",abrir:contenedor=>QueNumeroSoy.abrir(contenedor),record:()=>QueNumeroSoy.rondasJugadas()+" rondas"},
   {id:"rueda-de-letras",nombre:"Rueda de Letras",descripcion:"Completá el crucigrama uniendo letras",icono:"assets/rueda-letras/logo.webp?v=logos1324",estado:RUEDA_HABILITADA?"disponible":"proximamente",abrir:contenedor=>RuedaDeLetras.abrir(contenedor),record:()=>RuedaDeLetras.mejorPuntaje()+" puntos"},
   {id:"duelo-conocimiento",soloGonzalo:true,insignia:"🧪 Prueba",nombre:"Duelo de Conocimiento",descripcion:"Banderas, matemática, famosos y fútbol · Contra BOT u online con micrófono",icono:"logo-duelo-conocimiento.webp",estado:"disponible",abrir:contenedor=>DueloConocimiento.abrir(contenedor),record:()=>"BOT · Online · Voz"},
-  /* Mahjong Rioplatense (mahjong-rioplatense.html) a propósito oculto del lobby:
-     la pantalla de inicio no estaba lista para mostrarse a los jugadores.
-     Sigue publicada y accesible por URL directa para que Gonzalo la pruebe;
-     sumar de nuevo esta entrada cuando el inicio esté arreglado. */
 ];
 function extensionVisible(ext){
   /* 10/12/2026: Silabario y 100 Rioplatenses ya tienen versión en inglés; Truco Uruguayo sigue oculto en inglés (solo español). */

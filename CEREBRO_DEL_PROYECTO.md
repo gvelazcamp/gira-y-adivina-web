@@ -639,6 +639,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 20/12/2026 — Mahjong eliminado del todo (sw v1396)
+- Pedido de Gonzalo: «Mahjong elimínalo del todo». Se borraron mahjong-rioplatense.html, mahjong-rioplatense.md, logo-mahjong.png, juegos/mahjong.html y en/games/mahjong.html, y sus referencias en sw.js, promo/reel.html, promo/trailer.html, extensiones.js (comentario), scripts/adsense/contenido.py y tests/idiomas.cjs. No estaba en el lobby; ahora tampoco existe por URL.
 ### 20/12/2026 — PROTOCOLO SHORT «¿QUIÉN ES? Adiviná por su palmarés»
 - Gonzalo lo pidió a partir de una imagen de palmarés de Maradona: «uno solo con todo lo que tenés sobre Maradona». UN SOLO jugador por Short (no 4 cracks, no formato impostor).
 - Publicado: https://www.youtube.com/watch?v=vdu36Ze3340 (primer comentario a los minutos: «Me re gustan tus videos»).

@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.json':'application/json','.txt':'text/plain','.mp3':'audio/mpeg'};
-const NO_REVISAR=new Set(['duelo-conocimiento','agarrame-un-huevo','truco-uruguayo','batalla-naval-bano','mahjong','tele','moon-tap']);
+const NO_REVISAR=new Set(['duelo-conocimiento','agarrame-un-huevo','truco-uruguayo','batalla-naval-bano','tele','moon-tap']);
 /* Nombres propios / marcas que pueden quedar en letras latinas. */
 const PERMITIDOS=[/Google Play/g,/Piri[áa]polis|Punta del Este|Tacuarembó|Paysandú|San José( de Mayo)?|Cabo Polonio|Fray Bentos|Treinta y Tres|Cerro Largo|Colonia del Sacramento|Río de la Plata/g,/Gir[áa] y Adivin[áa]/gi,/WhatsApp/g,/Pee vs Po+p/g,/Tutti Frutti/g,/\bIvan\b/g,/\bTest\b/g,/\bTV\b/g,/\bGoogle\b/g,/\bBOT\b/g,/\bOK\b/g,/\bWikipedia\b/g,/Rioplatense?s?/g,/El Rosco/g];
 const ES=/[¿¡ñÑ]|[a-z][áéíóú]|[áéíóú][a-z]|\b(de|la|el|que|los|las|una|por|para|con|del|tocá|elegí|escribí|jugar|palabras?|ronda|puntos|jugador(es)?|vidas|letras?|pista|borrar|volver|siguiente|empezar|tenés|podés|acá)\b/i;
