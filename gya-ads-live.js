@@ -190,7 +190,9 @@ function complete(game,key,opt){
   const now=Date.now();
   if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
   else if(lastGame.get(game)&&now-lastGame.get(game)<1500)return false;
-  lastGame.set(game,now);state.count=Math.min(2,state.count+1);save();
+  lastGame.set(game,now);
+  /* 20/12/2026 (Gonzalo): el Tutti (mejor de 3 rondas) cuenta como dos partidas: anuncio al terminar la 3.ª ronda. El resto, cada 2 partidas. */
+  state.count=Math.min(2,state.count+(game==="tutti-frutti"?2:1));save();
   /* 15/12/2026 (Gonzalo): anuncio después de la 2.ª partida (antes 3.ª); la recomendación «Probá otro» pasa a la 3.ª. */
   if(state.count<2||queued||now-state.last<180000||now-state.attempt<30000)return false;
   queued=true;
