@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1370">
+<meta name="gya-pantalla" content="1372">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -37,6 +37,11 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #panelControles{position:fixed;inset:0;z-index:112;background:#160B24;transform:translateX(110%);pointer-events:none}
 #panelControles.activo{transform:none;pointer-events:auto}
 /* 20/12/2026 (Gonzalo: «una pantalla sola está bien, solo ajustar los botones sin scroll»): sin pantalla dividida. */
+/* 20/12/2026 (Gonzalo: «no se ve el ahorcado, que se vea a la izquierda y el teclado a la derecha»): en los juegos cuyo
+   control NO muestra el juego (Ahorcado, Rosco, 100 Rioplatenses) la tele queda a la izquierda y los botones a la derecha.
+   En los demás (el control ya muestra el juego entero) una sola pantalla. */
+body.dividir.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
+body.dividir.controles-abiertos #volverTV{right:auto;top:auto;left:calc(10px - 62vw);bottom:max(10px,env(safe-area-inset-bottom))}
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
 #volverTV{position:absolute;z-index:2;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));border:2px solid #F5B301;border-radius:12px;background:#241331;color:#F6EFE2;font:900 14px system-ui,sans-serif;padding:10px 14px;box-shadow:0 3px 12px #0009;cursor:pointer}
 body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.controles-abiertos #rotar{display:none}
@@ -142,7 +147,7 @@ body.pen-oculto #jugarTambien{display:none}
     const ancho=v?.width||window.innerWidth;
     const alto=v?.height||window.innerHeight;
     if(ancho<=0||alto<=0)return;
-    const div=false;
+    const div=document.body.classList.contains('controles-abiertos')&&document.body.classList.contains('dividir')&&!document.body.classList.contains('teclado');
     const anchoUtil=div?ancho*.62:ancho;
     const escala=Math.min(anchoUtil/anchoTV,alto/altoTV);
     const izq=(v?.offsetLeft||0)+(anchoUtil-anchoTV*escala)/2;
@@ -332,6 +337,9 @@ body.pen-oculto #jugarTambien{display:none}
         let z=1;if(!nada&&cel.scrollHeight>cel.clientHeight+2){z=Math.max(.5,cel.clientHeight/cel.scrollHeight);hijos.forEach(h=>h.style.zoom=z);
           if(cel.scrollHeight>cel.clientHeight+2){z=Math.max(.5,z*cel.clientHeight/cel.scrollHeight);}}
         const zs=z<1?String(Math.floor(z*1000)/1000):'';hijos.forEach(h=>h.style.zoom=zs);if(zs)cel.scrollTop=0;}}catch(_){}
+    let jg='';try{jg=(marco.contentDocument.querySelector('#teleTV')?.className.match(/tl-juego-([\w-]+)/)||[])[1]||'';}catch(_){}
+    const dv=['ahorcado','rosco','cien'].includes(jg)&&!document.body.classList.contains('teclado');
+    if(dv!==document.body.classList.contains('dividir')){document.body.classList.toggle('dividir',dv);ajustar();}
     let enJ=false;try{enJ=!!marco.contentDocument.querySelector('#teleTV[class*="tl-juego-"]');}catch(_){}
     if(enJ!==document.body.classList.contains('enjuego')){document.body.classList.toggle('enjuego',enJ);ajustar();}
     const pze=!!d.querySelector('.tl-pze-cel');

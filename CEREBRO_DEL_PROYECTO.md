@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele cel cel: tele + botones solo donde el control no muestra el juego (v1372)
+- Qué pidió: «no se ve el ahorcado, que el ahorcado se vea a la izquierda y el teclado a la derecha».
+- Regla: pantalla dividida (tele 62% izquierda, botones derecha) SOLO en juegos cuyo control no muestra el juego: Ahorcado, Rosco y 100 Rioplatenses (lista en tele/pantalla.html, clase `dividir`). En los demás (Silabario, Frases, Memoria, Rueda, Palabra…) una sola pantalla: el control ya muestra el juego entero. En el menú, una sola pantalla. gya-pantalla=1372.
+
 ### 20/12/2026 — /tele: Rosco solo con voz (v1371)
 - Qué pidió: «el rosco en /tele solo se pueda jugar con audio así no hay problemas de escritura».
 - Qué se hizo: en tele.js (celular, pantalla rosco) se ocultan «Tu respuesta» y «Enviar» si el celular tiene reconocimiento de voz (si no lo tiene, queda escribir para que no se trabe). Quedan 🎙 Responder hablando, Pasar, Pausa y Menú. Texto de la tele: «Respondé hablando al celular · «Pasar» para pasar» (EN/RU agregados).
