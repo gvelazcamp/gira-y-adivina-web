@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1378 Ruleta en /tele: control compacto
+- En cel cel, el control de la Ruleta (index.html con tvauto=1, clase body.tv-cel-tele) achica el título CONTROL, junta nombre y plata en una fila y reduce botones; si igual no entra, se achica con zoom (mín. 0,55). GIRAR, vocal, resolver, teclado y "Juegos de la tele" quedan en una sola vista.
+
 ### 20/12/2026 — /tele cel cel: La Ruleta con controles a la derecha (v1377)
 - Qué pasó: «no se ve la ruleta, no se puede girar». En La Ruleta el iframe de controles pasa a ser la Sala TV del celular (`index.html?tv=…&tvauto=1`), que no tiene `#teleCel`, así que pantalla.html nunca abría los controles y el botón Girar quedaba escondido detrás de la tele.
 - Qué se hizo: tele/pantalla.html detecta `tvauto=1` en el iframe de controles: los abre solos una vez y usa la vista dividida (tele 62% izquierda, rueda y Girar a la derecha). gya-pantalla=1377. No se pudo probar la partida real acá (la Sala TV usa los servidores MQTT, bloqueados en el sandbox); sí que los controles se abren y se divide.

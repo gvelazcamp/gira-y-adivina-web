@@ -87,8 +87,8 @@
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1377-tele-ruleta-controles">
-<meta name="gya-web-change" content="Tele cel cel: en La Ruleta los controles (rueda y Girar) se abren solos a la derecha">
+<meta name="gya-web-release" content="v1378-tele-ruleta-compacta">
+<meta name="gya-web-change" content="Ruleta en /tele: control compacto, todo en una vista">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1586,6 +1586,20 @@ body.tv-lobby-bg{background-image:linear-gradient(#0C0616CC,#0C0616F2),url('asse
 #tvControl .tv-acciones button.principal{grid-column:1/-1;background:var(--magenta);color:white}
 #tvControl .tv-acciones button.resolver{background:var(--agua);color:var(--tinta)}
 #tvControl .tv-acciones button:disabled{opacity:.35;cursor:not-allowed}
+/* 20/12 Gonzalo: control de la Ruleta en /tele (cel cel) compacto, todo en una vista */
+body.tv-cel-tele #tvControl{margin:2px auto 0;padding:0 8px 46px}
+body.tv-cel-tele #tvControl h1.titulo{font-size:1rem!important;margin:0 0 4px;line-height:1.1}
+body.tv-cel-tele #tvcSala{display:none}
+body.tv-cel-tele #tvControl .tv-panel{padding:5px 10px;margin-bottom:5px;border-radius:12px}
+body.tv-cel-tele #tvControl .tv-panel:has(#tvcNombre){display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.tv-cel-tele #tvControl .tv-quien{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.tv-cel-tele #tvControl .tv-plata{margin-top:0;gap:14px;font-size:.7rem}
+body.tv-cel-tele #tvControl .tv-plata b{font-size:1rem}
+body.tv-cel-tele #tvControl .tv-estado{min-height:0;font-size:.85rem;line-height:1.2}
+body.tv-cel-tele #tvControl .tv-acciones{gap:6px;margin:5px 0}
+body.tv-cel-tele #tvControl .tv-acciones button{padding:8px 6px;font-size:.9rem;border-radius:10px}
+body.tv-cel-tele #tvcReacciones{margin-top:6px!important}
+body.tv-cel-tele #tvVolverTele,body.tv-cel-tele #tvTestExit{bottom:5px;padding:6px 10px;font-size:13px}
 #tvcRespuestaWrap{display:none;background:#241239;border:1px solid #37D6C055;border-radius:16px;padding:14px;margin:12px 0}
 #tvcRespuestaWrap.ver{display:block}
 #tvcRespuesta{width:100%;background:#00000044;border:1px solid #FFFFFF26;border-radius:12px;padding:13px;color:var(--crema);
@@ -10503,6 +10517,9 @@ if(tvEnLink){
   /* Gonzalo (01/11/2026): "no entiendo por qué me hacés poner pin, nombre…". Viniendo de Juegos en la tele
      el celular no muestra código ni nombre: solo "Entrando a la Ruleta…" hasta que aparece el control. */
   if(qTV.get("tvauto")==="1"){const capa=document.createElement("div");capa.id="tvAutoCapa";
+    /* 20/12: control compacto y achicado para que GIRAR/vocal/resolver y el teclado entren sin scroll */
+    const fitTV=()=>{document.body.classList.add("tv-cel-tele");const c=$("tvControl");if(!c||c.style.display!=="block")return;c.style.zoom="";const h=c.scrollHeight+50,H=innerHeight;if(h>H)c.style.zoom=String(Math.max(.55,H/h));};
+    if(document.body)fitTV();else window.addEventListener("DOMContentLoaded",fitTV,{once:true});setInterval(fitTV,700);addEventListener("resize",fitTV);
     capa.innerHTML='<img loading="lazy" src="assets/logo.webp" alt=""><span></span><h2>🎡 Entrando a la Ruleta…</h2><p>No tenés que hacer nada: la partida arranca sola.</p>';
     const poner=()=>{document.body.appendChild(capa);const t=setInterval(()=>{const c=$("tvControl");if(c&&c.style.display==="block"){clearInterval(t);capa.remove();}},400);};
     if(document.body)poner();else window.addEventListener("DOMContentLoaded",poner,{once:true});
