@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1393: novedades solo desde el primer día
+- Qué: un jugador nuevo veía unas 13 novedades viejas. Ahora novedades.js guarda gya_novedades_desde la primera vez: si no hay perfil (gya_nombre) = medianoche de ese día y solo ve novedades desde ahí; si ya tenía perfil = 0 (ve todo como antes). Excepciones que se ven siempre: siempre:true (la de Google Play) y soloInvitado. Pedido de Gonzalo.
+
 ### 20/12/2026 — v1392: novedad «Girá y Adiviná en Google Play»
 - Qué: novedad local (novedades.js, id 2026-12-20-app-play) para todos: si tenés Android descargá la app de Play Store y seguí tus partidas con tu cuenta de Google; los de iPhone siguen en girayadivina.com. Botón «📲 Descargar en Google Play». Flag nuevo noEnApp: no se muestra a quien ya juega desde la app (gya_origen_app=playstore / referrer android-app). Pedido de Gonzalo.
 
