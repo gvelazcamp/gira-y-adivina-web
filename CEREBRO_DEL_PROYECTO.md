@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1389: Penales en /tele revisado
+- Probado en cel cel: elegir equipo, patear y atajar tocando el arco de la tele (ya andaba) y la tanda completa. Cambio: al terminar, el celular muestra un popup con el resultado (🏆 ¡Ganaste! / 😢 Ganó X, marcador grande, Jugar otra vez / Menú) en vez del texto chico. Con esto quedan revisados todos los juegos de /tele para todos.
+- Dónde: tele.js crearPenalesCel; tele.css .tl-pen-pop-marc; textos EN/RU.
+
 ### 20/12/2026 — v1388: Puzzle en /tele sin eco
 - Qué: en cel cel la música del Puzzle sonaba dos veces (la tele + el puzzle del celular, desfasadas) y se oía «como en el baño». Ahora el puzzle en modo espejo no pone música (la pone la tele). El «Cómo jugar» en horizontal bajito entra entero sin deslizar (dos columnas, sin el logo). Pedido de Gonzalo.
 - Dónde: puzzle.html sincMusica (!ES_ESPEJO) y CSS @media landscape max-height 560px de #tuto; tele.js puzzle.html v=58.
