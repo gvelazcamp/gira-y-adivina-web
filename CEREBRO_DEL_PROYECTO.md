@@ -638,6 +638,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele cel cel: una sola pantalla en el menú (v1367)
+- Qué pidió: «Me pusiste dos pantallas? Con una estaba bien».
+- Qué se hizo: en tele/pantalla.html la vista dividida (TV 62% + controles) ahora solo aparece con la clase `enjuego` (se pone cuando `#teleTV` tiene `tl-juego-*`). En el menú de juegos los controles vuelven a ocupar toda la pantalla, como antes.
+- Probado: Playwright 900×415 — menú left:0 (una pantalla), Rosco en juego left:62% (dividido).
+
 ### 20/12/2026 — Auditoría de girayadivina.com/tele (todos los juegos, celular que es tele y juega)
 - Prueba automática: `tele/pantalla.html` con Playwright y `?telered=local` (BroadcastChannel) para tele + control en el mismo navegador. No se pueden probar acá La Ruleta (usa la Sala TV real) ni Agarrame un huevo (three.js de jsdelivr bloqueado en el sandbox).
 - Arreglado: el que juega desde el celular que hace de tele no contaba como jugador → Impostor Trivia «0 jugadores» sin poder empezar, y Reloj Mental / Atrapá el Barril no arrancaban (`humanosTele` ahora lo incluye si es el único; Tutti sigue sin aceptarlo a propósito).

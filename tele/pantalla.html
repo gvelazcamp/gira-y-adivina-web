@@ -37,8 +37,9 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #panelControles.activo{transform:none;pointer-events:auto}
 /* 20/12/2026 (Gonzalo: «se ve el teclado y no el ahorcado»): en TODOS los juegos, con los controles abiertos, la tele
    queda a la izquierda (62%) y los controles a la derecha, como un celular parado. «Ver TV» pasa abajo a la izquierda. */
-body.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
-body.controles-abiertos #volverTV{right:auto;top:auto;left:calc(10px - 62vw);bottom:max(10px,env(safe-area-inset-bottom))}
+/* 20/12/2026 (Gonzalo: «¿dos pantallas? con una estaba bien»): dividido SOLO durante un juego; en el menú y lo demás, una sola pantalla. */
+body.enjuego.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
+body.enjuego.controles-abiertos #volverTV{right:auto;top:auto;left:calc(10px - 62vw);bottom:max(10px,env(safe-area-inset-bottom))}
 body.teclado.controles-abiertos #panelControles,body.ctl-completo.controles-abiertos #panelControles{left:0;border-left:0}
 body.ctl-completo.controles-abiertos #volverTV{left:auto;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:auto}
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
@@ -146,7 +147,7 @@ body.pen-oculto #jugarTambien{display:none}
     const ancho=v?.width||window.innerWidth;
     const alto=v?.height||window.innerHeight;
     if(ancho<=0||alto<=0)return;
-    const div=document.body.classList.contains('controles-abiertos')&&!document.body.classList.contains('teclado')&&!document.body.classList.contains('ctl-completo');
+    const div=document.body.classList.contains('controles-abiertos')&&document.body.classList.contains('enjuego')&&!document.body.classList.contains('teclado')&&!document.body.classList.contains('ctl-completo');
     const anchoUtil=div?ancho*.62:ancho;
     const escala=Math.min(anchoUtil/anchoTV,alto/altoTV);
     const izq=(v?.offsetLeft||0)+(anchoUtil-anchoTV*escala)/2;
@@ -328,6 +329,8 @@ body.pen-oculto #jugarTambien{display:none}
     /* 20/12/2026 (Gonzalo: «eso no puede suceder»): cuando Giro presenta un juego (tarjeta con ⏭ Siguiente), el celular
        vuelve SIEMPRE a la tele, aunque los controles se hayan abierto a mano. Una vez por presentación. */
     /* Puzzle (se arma en el celular y se ve igual en la tele): los controles a pantalla completa y se abren solos. */
+    let enJ=false;try{enJ=!!marco.contentDocument.querySelector('#teleTV[class*="tl-juego-"]');}catch(_){}
+    if(enJ!==document.body.classList.contains('enjuego')){document.body.classList.toggle('enjuego',enJ);ajustar();}
     const pze=!!d.querySelector('.tl-pze-cel');
     if(pze!==document.body.classList.contains('ctl-completo')){document.body.classList.toggle('ctl-completo',pze);ajustar();if(pze&&!controlesAbiertos){verControles();abiertoPorJuego=false;}}
     const presenta=!!d.getElementById('tlSeguir');
