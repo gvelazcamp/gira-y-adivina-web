@@ -2117,7 +2117,7 @@
     let root=null,history=0,dead=false;
     const api=window.ImpostorConcurso;
     if(!api)return{accion(){},tic(){},fin(){},cel:()=>({pantalla:"impostor-trivia-error"}),pintar(r){r.innerHTML='<div class="tl-centro"><h1>'+(window.ImpostorIdioma?.t("No se cargó Trivia")||"No se cargó Trivia")+'</h1><button type="button">'+(window.ImpostorIdioma?.t("Volver al menú")||"Volver al menú")+'</button></div>';r.querySelector("button").onclick=T.volverMenu;}};
-    const engine=api.motor({jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;actualizar();}}});
+    const engine=api.motor({minJug:1,todas:true,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
     return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;}};
   }

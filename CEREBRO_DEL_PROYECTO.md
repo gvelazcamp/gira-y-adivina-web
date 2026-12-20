@@ -638,6 +638,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele: Impostor Trivia en pasos (v1373)
+- Qué pidió: «Impostor trivia se ve espantoso… por popup, primero uno y después otro; la jugabilidad del cel adaptada a la tele».
+- Qué se hizo: impostor-concurso.js: en el celular de la tele (`#teleCel`) la configuración va en dos pasos grandes: 1/2 categorías (4×4, Todas/Ninguna, Menú de juegos / Siguiente) y 2/2 preguntas y segundos (botones grandes, ← Categorías / ¡A jugar!). En la tele arranca con todas las categorías elegidas y se puede jugar de a uno (`motor({minJug:1,todas:true})`); la app del celular sigue igual (mín. 2). Durante el juego el botón dice «Menú de juegos». Textos EN/RU en impostor-idiomas.js.
+- Probado (900×415): pasos, pregunta y respuesta entran sin deslizar.
+
 ### 20/12/2026 — /tele cel cel: tele + botones solo donde el control no muestra el juego (v1372)
 - Qué pidió: «no se ve el ahorcado, que el ahorcado se vea a la izquierda y el teclado a la derecha».
 - Regla: pantalla dividida (tele 62% izquierda, botones derecha) SOLO en juegos cuyo control no muestra el juego: Ahorcado, Rosco y 100 Rioplatenses (lista en tele/pantalla.html, clase `dividir`). En los demás (Silabario, Frases, Memoria, Rueda, Palabra…) una sola pantalla: el control ya muestra el juego entero. En el menú, una sola pantalla. gya-pantalla=1372.
