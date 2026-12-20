@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele Rosco: apelar como en el celular
+- Qué: al errar, «⚖️ Lo dije bien» ya no da por buena cualquier cosa: muestra la palabra correcta y pregunta «¿Es lo que dijiste?» (✅ Sí, eso dije / ❌ No, me equivoqué). «No, seguir» ahora dice «❌ Me equivoqué: seguir». ES/EN/RU.
+
 ### 20/12/2026 — Tele: cartel amarillo «Hay una versión nueva»
 - Qué: `tele-actualizar.js` compara la versión cargada (meta gya-web-release) con la publicada cada 4 min; si cambió, muestra un cartel amarillo con «↻ Actualizar» (recarga la tele) y ✕ (no vuelve a salir hasta otra versión). Cargado en `tele/pantalla.html` y en index.html cuando está en modo tele.
 - Ojo: gya-web-release tiene que empezar con `v<número del caché>` (sw.js lo lee); el 20/12 dos subidas lo pusieron mal y se corrigió.

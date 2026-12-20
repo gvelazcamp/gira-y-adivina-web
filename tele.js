@@ -2710,7 +2710,11 @@
       if(m.a==="rs_voto"){if(apel&&m.pid!==P[apel.k].pid)resolverApelacion(!!m.si);return;}
       if(apel||festejo)return;
       if(m.a==="rs_rev"){if(revision&&(m.pid===P[revision.k].pid||m.pid===T.mando)){const r=revision;
-        const modo=m.modo||(m.apelar?"apelar":"seguir");
+        let modo=m.modo||(m.apelar?"apelar":"seguir");
+        /* 20/12/2026 (Gonzalo, como en el Rosco del celular): «Lo dije bien» primero muestra la palabra correcta y
+           pregunta «¿Es lo que dijiste?»; recién con «Sí, eso dije» vale. Si no, cuenta como error. */
+        if(modo==="apelar"&&!r.conf){r.conf=true;r.t=Date.now();actualizar();return;}
+        if(modo==="si")modo=r.conf?"apelar":"seguir";else if(r.conf&&modo!=="apelar")modo="seguir";
         if(modo==="apelar"||modo==="ruido"){revision=null;pedirApelacion(r.k,r.i,modo);if(!apel)seguirTrasRevision();}
         else{aviso={txt:"Era "+P[r.k].items[r.i].palabra,t:Date.now()};seguirTrasRevision();}}return;}
       if(revision)return;
@@ -2802,7 +2806,7 @@
       else if(revision&&fase==="jugando"){const j=P[revision.k],d=j.items[revision.i];
         raiz.insertAdjacentHTML("beforeend",`<div class="tl-apel"><div class="tl-apel-caja tl-rev-caja"><small>⏸️ ROSCO EN PAUSA</small><h2>❌ ${esc(nombrePid(j.pid))} erró</h2>
           <p>En la <b>${esc(d.letra)}</b> el micrófono escuchó «${esc(j.resp[revision.i])}».</p>
-          <p class="tl-apel-voto">📱 ${esc(nombrePid(j.pid))}: ¿fue ruido, apelás o seguimos? Si no, ${J().pid!==j.pid?"le toca a "+esc(nombrePid(J().pid)):"seguís jugando"}.</p><div class="tl-apel-t" id="tlRevT">${Math.max(0,Math.ceil((REV_MS-(Date.now()-revision.t))/1000))}</div></div></div>`);}
+          ${revision.conf?`<p class="tl-apel-voto">⚖️ Apela · la respuesta era «${esc(d.palabra)}» · 📱 ¿es lo que dijo?</p>`:""}<p class="tl-apel-voto" ${revision.conf?"hidden":""}>📱 ${esc(nombrePid(j.pid))}: ¿fue ruido, apelás o seguimos? Si no, ${J().pid!==j.pid?"le toca a "+esc(nombrePid(J().pid)):"seguís jugando"}.</p><div class="tl-apel-t" id="tlRevT">${Math.max(0,Math.ceil((REV_MS-(Date.now()-revision.t))/1000))}</div></div></div>`);}
       else if(pausa&&fase==="jugando")raiz.insertAdjacentHTML("beforeend",`<div class="tl-apel"><div class="tl-apel-caja"><h2>⏸️ Pausa</h2><p>El reloj y el micrófono están frenados.</p><p class="tl-apel-voto">📱 En el celular: «▶ Seguir» · o «⚖️ Apelar» si te entendió mal</p></div></div>`);
       else if(aviso&&/Apelación/.test(aviso.txt)&&Date.now()-aviso.t<3000&&fase==="fin")raiz.insertAdjacentHTML("beforeend",`<div class="tl-flash tl-paso tl-apel-aviso">${esc(aviso.txt)}</div>`);}
     function pintarBase(raiz,quien){
@@ -2843,7 +2847,7 @@
       if(fase==="fin")return{pantalla:"fin",juego:"rosco",resumen:DOS?P.map(j=>nombrePid(j.pid)+": "+j.est.filter(s=>s==="ok").length+" ✓").join(" · "):est.filter(s=>s==="ok").length+" aciertos",
         rosco:{dos:DOS,ver:verFin,jug:P.map((j,k)=>({pid:j.pid,n:nombrePid(j.pid),err:j.est.map((x,i)=>apelable(k,i)?{i,l:j.items[i].letra,p:j.items[i].palabra,d:j.resp[i]}:null).filter(Boolean)}))},apel:apelCel()};
       return{pantalla:"rosco",idioma:roscoEn?"en":"es",letra:items[actual].letra,regla:regla(items[actual]),escucha:fase==="jugando"&&!vozBloqueada?J().pid:null,puede:!vozBloqueada,turno:vozRonda,i:actual+(DOS?turno*100:0),
-        festejo:festejo?{dueno:festejo.pid,n:festejo.n,ok:festejo.ok,mal:festejo.mal,perfecto:festejo.perfecto}:null,terminados:P.filter(j=>j.fin).map(j=>j.pid),apel:apelCel(),pausa,rev:revision?{dueno:P[revision.k].pid,n:nombrePid(P[revision.k].pid),l:P[revision.k].items[revision.i].letra,d:P[revision.k].resp[revision.i],sig:nombrePid(J().pid),t:revision.t,solo:!DOS}:null,pids:P.map(j=>j.pid),apelables:P.map((j,k)=>j.ultErr!=null&&apelable(k,j.ultErr)?{pid:j.pid,k,i:j.ultErr,l:j.items[j.ultErr].letra,d:j.resp[j.ultErr]}:null).filter(Boolean),
+        festejo:festejo?{dueno:festejo.pid,n:festejo.n,ok:festejo.ok,mal:festejo.mal,perfecto:festejo.perfecto}:null,terminados:P.filter(j=>j.fin).map(j=>j.pid),apel:apelCel(),pausa,rev:revision?{dueno:P[revision.k].pid,n:nombrePid(P[revision.k].pid),l:P[revision.k].items[revision.i].letra,d:P[revision.k].resp[revision.i],sig:nombrePid(J().pid),t:revision.t,solo:!DOS,conf:!!revision.conf,pal:revision.conf?P[revision.k].items[revision.i].palabra:""}:null,pids:P.map(j=>j.pid),apelables:P.map((j,k)=>j.ultErr!=null&&apelable(k,j.ultErr)?{pid:j.pid,k,i:j.ultErr,l:j.items[j.ultErr].letra,d:j.resp[j.ultErr]}:null).filter(Boolean),
         dos:DOS,activo:J().pid,nombreActivo:nombrePid(J().pid),marcador:DOS?tablaDos().f.map(x=>({n:nombrePid(x.j.pid),ok:x.ok,mal:x.mal,juega:x.k===turno,fin:!!x.j.fin,pos:x.pos,empata:x.empata})):null};}};
   }
 
@@ -4440,10 +4444,14 @@
         raiz.innerHTML=cab+`<div class="tl-cel-caja tl-rd-fest-cel"><div class="tl-rd-fest-emoji">${f.perfecto?"🏆":"🎉"}</div><h2>${f.dueno===yo?(f.perfecto?"¡Rosco perfecto!":"¡Completaste el rosco!"):"¡"+esc(f.n)+" completó el rosco!"}</h2><p>✓ ${f.ok} aciertos${f.mal?" · ✘ "+f.mal:""}</p><p>Mirá la tele 📺</p></div>`;return;}
       /* Error en el Rosco de a dos: el que erró decide si apela; los demás esperan. */
       if(c.pantalla==="rosco"&&c.rev){const r=c.rev;dcVoz(false);
+        if((r.dueno===yo||soyMando&&!(c.pids||[]).includes(yo))&&r.conf){raiz.innerHTML=cab+`<div class="tl-cel-caja tl-rev-cel"><h2>⚖️ ¿Es lo que dijiste?</h2><p>La respuesta era «<b>${esc(r.pal)}</b>».</p><p>Si es lo que dijiste, vale. Si no, cuenta como error.</p>
+          <button type="button" class="tl-boton tl-oro" data-rev="si">✅ Sí, eso dije</button>
+          <button type="button" class="tl-boton" data-rev="seguir">❌ No, me equivoqué</button></div>`;
+          raiz.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>{raiz.querySelectorAll("[data-rev]").forEach(x=>x.disabled=true);accion("rs_rev",{modo:b.dataset.rev});});return;}
         if(r.dueno===yo||soyMando&&!(c.pids||[]).includes(yo)){raiz.innerHTML=cab+`<div class="tl-cel-caja tl-rev-cel"><h2>❌ ¡Uy, no era!</h2><p>En la <b>${esc(r.l)}</b> el micrófono escuchó «${esc(r.d)}».</p><p>¿Qué pasó?</p>
           <button type="button" class="tl-boton tl-oro" data-rev="ruido">🔊 Fue ruido: volver a preguntar</button>
           <button type="button" class="tl-boton tl-oro" data-rev="apelar">⚖️ Lo dije bien: apelar</button>
-          <button type="button" class="tl-boton" data-rev="seguir">No, seguir${r.sig&&r.sig!==r.n?" (le toca a "+esc(r.sig)+")":""}</button>${r.solo?"":'<p class="tl-rev-nota">Los demás votan si fue ruido o si vale.</p>'}</div>`;
+          <button type="button" class="tl-boton" data-rev="seguir">❌ Me equivoqué: seguir${r.sig&&r.sig!==r.n?" (le toca a "+esc(r.sig)+")":""}</button>${r.solo?"":'<p class="tl-rev-nota">Los demás votan si fue ruido o si vale.</p>'}</div>`;
           raiz.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>{raiz.querySelectorAll("[data-rev]").forEach(x=>x.disabled=true);accion("rs_rev",{modo:b.dataset.rev});});return;}
         raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏸️ Un momento</h2><p><b>${esc(r.n)}</b> erró en la <b>${esc(r.l)}</b> (el micrófono escuchó «${esc(r.d)}») y está decidiendo qué hacer…</p></div>`;return;}
       if(c.pantalla==="rosco"&&c.pausa&&((c.pids||[]).includes(yo)||soyMando)){dcVoz(false);

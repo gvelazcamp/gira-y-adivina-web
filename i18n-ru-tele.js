@@ -1431,6 +1431,18 @@ Did the microphone mishear and they actually said it right?|Микрофон о�
 What happened?|Что случилось?
 No, seguir|Нет, продолжить
 No, continue|Нет, продолжить
+❌ Me equivoqué: seguir|❌ Я ошибся: дальше
+❌ I got it wrong: continue|❌ Я ошибся: дальше
+⚖️ ¿Es lo que dijiste?|⚖️ Ты это сказал?
+⚖️ Is that what you said?|⚖️ Ты это сказал?
+La respuesta era «|Правильный ответ: «
+The answer was «|Правильный ответ: «
+Si es lo que dijiste, vale. Si no, cuenta como error.|Если ты сказал это — засчитаем. Если нет — это ошибка.
+If that's what you said, it counts. If not, it counts as a mistake.|Если ты сказал это — засчитаем. Если нет — это ошибка.
+✅ Sí, eso dije|✅ Да, я это сказал
+✅ Yes, that's what I said|✅ Да, я это сказал
+❌ No, me equivoqué|❌ Нет, я ошибся
+❌ No, I got it wrong|❌ Нет, я ошибся
 ⏸️ Un momento|⏸️ Минутку
 ⏸️ One moment|⏸️ Минутку
 erró en la|ошибся на букве
