@@ -2,7 +2,20 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1384">
+<script>/* 20/12/2026 (Gonzalo, navegador de la tele en negro): si el navegador es muy viejo y no entiende el juego, en vez de
+   quedar en negro se muestra un cartel que explica qué usar y la versión del navegador (para diagnosticar). Solo ES5 acá. */
+(function(){var viejo=false;try{new Function("var a={};return a?.b??1")();}catch(e){viejo=true;}
+window.__gyaViejo=viejo;
+function cartel(motivo){try{if(document.getElementById("gyaViejo"))return;var L="";try{L=localStorage.getItem("gya_idioma")||"";}catch(e){}if(!L)L=/^ru/i.test(navigator.language||"")?"ru":"es";var 
+T=L==="ru"?["Этот браузер слишком старый для игры","Открой игру в приложении «Girá y Adiviná» из Google Play, в Chrome или другом современном браузере. Можно также транслировать с телефона."]
+:L==="en"?["This browser is too old for the game","Open the game with the «Girá y Adiviná» app from Google Play, with Chrome or another up-to-date browser. You can also cast it from your phone."]
+:["Este navegador es muy viejo para el juego","Abrí el juego con la app «Girá y Adiviná» de Google Play, con Chrome u otro navegador actualizado. También podés transmitir desde el celular."],
+d=document.createElement("div");d.id="gyaViejo";d.setAttribute("style","position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#160B24;color:#F6EFE2;font:20px/1.4 Arial,sans-serif;display:block;text-align:center;padding:8vh 6vw;overflow:auto");
+d.innerHTML='<div style="font-size:64px">📺</div><h1 style="color:#F5B301;font-size:34px;margin:10px 0">'+T[0]+'</h1><p style="font-size:24px;max-width:900px;margin:0 auto 24px">'+T[1]+'</p><p style="font-size:14px;opacity:.6;word-break:break-all">'+motivo+' · '+String(navigator.userAgent).replace(/</g,"")+'</p>';
+document.body.appendChild(d);d.style.visibility="visible";var s=document.getElementById("splash");if(s)s.style.display="none";document.documentElement.className=document.documentElement.className.replace(/\b(cargando|gya-carga)\b/g,"");}catch(e){}}
+window.__gyaCartelViejo=cartel;
+if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");});}})();</script>
+<meta name="gya-pantalla" content="1391">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}body.tfc #volverTV{display:none!important}
 </style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
