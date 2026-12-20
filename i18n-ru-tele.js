@@ -300,6 +300,12 @@ Deslizá|Проведи пальцем
 Swipe|Проведи пальцем
 Cada uno adivina de espaldas a la tele; gana el que adivina más.|Каждый угадывает, стоя спиной к ТВ; побеждает тот, кто угадает больше.
 Sumá al menos otro jugador con «＋ Jugador».|Добавь ещё хотя бы одного игрока кнопкой «＋ Игрок».
+🌟 ¡Tablero perfecto!|🌟 Идеальное поле!
+⏱ ¡Se terminó el tiempo!|⏱ Время вышло!
+Nadie la sacó|Никто не угадал
+🎉 ¡Pasan al nivel|🎉 Переходите на уровень
+Acierten el 70 % y respondan todas para subir|Угадайте 70 % и ответьте на все, чтобы перейти дальше
+Ya viene el próximo tablero…|Скоро следующее поле…
 ＋ Jugador|＋ Игрок
 Letras fijas:|Буквы на месте:
 Lo que dice el grupo|Что говорит компания

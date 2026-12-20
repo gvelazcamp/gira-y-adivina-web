@@ -1002,3 +1002,10 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
   html.tele-espejo .tl-sp-real .sf-acciones{display:flex;gap:6px}
   html.tele-espejo .tl-sp-real .sf-acciones button{flex:1;padding:6px 4px;font-size:12px;min-height:0}
 }
+/* Silabario fluido (20/12/2026): aviso corto al acertar y popup de resultado al terminar el tablero. */
+.tl-sb-flash{color:#2ED18A;animation:tlGdPop .35s;font-size:3.6vh!important;line-height:1.2}.tl-sb-flash-mal{color:#FF6B6B}
+.tl-sb-pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0B0614cc;padding:16px}
+.tl-sb-pop-caja{width:min(92vw,380px);background:linear-gradient(180deg,#2A1640,#1A0F26);border:2px solid #F5B301;border-radius:22px;padding:20px 18px;text-align:center;color:#F6EFE2;box-shadow:0 14px 40px #0009;animation:tlGdPop .35s}
+.tl-sb-pop-caja h2{margin:0 0 8px;font:900 1.35rem Outfit,system-ui;color:#F5B301}
+.tl-sb-pop-num{display:flex;justify-content:center;align-items:baseline;gap:6px;font:900 1.2rem Outfit,system-ui}.tl-sb-pop-num b{font-size:3rem;color:#2ED18A;line-height:1}
+.tl-sb-pop-pts{margin:6px 0;font:900 1.2rem Outfit,system-ui}.tl-sb-pop-sub{margin:6px 0 10px;font-weight:800}.tl-sb-pop small{opacity:.8}

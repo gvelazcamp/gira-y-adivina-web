@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1386: Silabario en /tele fluido
+- Qué: al acertar (o si nadie la saca) ya no se corta 2 s con «¡La armó…!»: pasa directo a la próxima palabra con un aviso corto (tele y celular). Al terminar el tablero, el celular muestra un popup con el resultado (título, aciertos/total, puntos, si pasan de nivel). Pedido de Gonzalo.
+- Dónde: tele.js juegoSilabario (ultimo, finInfo, siguiente(callado)) y pintarSilabario; tele.css .tl-sb-flash/.tl-sb-pop; textos EN/RU en i18n.js e i18n-ru-tele.js.
+
 ### 20/12/2026 — v1385: Tutti en /tele sin "Crear sala"
 - Qué: el Tutti Frutti del celular abierto dentro de /tele (iframe .tl-tfc-cel) oculta la fila 📱 Crear sala / CÓDIGO / 🔑 Unirme, porque la sala ya es la tele (pedido de Gonzalo).
 - Dónde: tutti-frutti.js configurar() (detecta window.frameElement con clase tl-tfc-cel).

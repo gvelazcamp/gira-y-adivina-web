@@ -3567,7 +3567,7 @@
     const CLAVE="gya_tele_silabario",COL=["#F5B301","#9B6BFF","#3DA5FF","#FF8A3D","#2ED18A","#E5197C","#37D6C0","#FFFFFF"];
     const jugadores=T.jug.map(j=>({pid:j.pid,n:j.n})),puntos={},color={};jugadores.forEach((j,i)=>{puntos[j.pid]=0;color[j.pid]=COL[i%COL.length];});
     let nivel=1;try{nivel=Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1);}catch(e){}
-    let C=cfgNivel(nivel),items=[],estados=[],fichas=[],orden=[],actual=-1,tiempo=0,tiempoTotal=0,quieto=0,espera=0,fase="jugando",fallos={},ganador=null,ult={},tableros=0,superados=0,muerto=false,ultSeg=-1,nivelTablero=nivel,mezclado=0,resultado="";
+    let C=cfgNivel(nivel),items=[],estados=[],fichas=[],orden=[],actual=-1,tiempo=0,tiempoTotal=0,quieto=0,espera=0,fase="jugando",fallos={},ganador=null,ult={},tableros=0,superados=0,muerto=false,ultSeg=-1,nivelTablero=nivel,mezclado=0,resultado="",ultimo=null,finInfo=null;
     function cuadrado(pool,n){for(let k=0;k<80;k++){const c=mezclar(pool),out=[];let s=0;for(const p of c){const l=p.silabas.length;if(s+l<=n){out.push(p);s+=l;}if(s===n)return out;}}return null;}
     function armar(){C=cfgNivel(nivel);nivelTablero=nivel;const prefiere=d=>nivel<3?d.nivel<=2:d.nivel>=2;
       let libres=DATOS;try{libres=Vistas.filtrar("silabario_tele",DATOS,d=>d.respuesta);}catch(e){}if(libres.length<6)libres=DATOS;
@@ -3580,21 +3580,24 @@
     /* Las sílabas de un acierto se reponen con otras (como en el celular): el tablero nunca se vacía. */
     function reponer(){const pres=new Set(fichas.map(f=>f.t)),nuevas=mezclar([...new Set(DATOS.flatMap(d=>d.silabas))]).filter(t=>!pres.has(t));
       fichas.forEach(f=>{if(f.rep){const t=nuevas.pop();if(!t)return;f.t=t;f.p=-1;f.u=false;f.rep=false;f.r=false;}});}
-    function siguiente(){const p=pend();if(!p.length){cerrar();return;}reponer();const op=p.length>1?p.filter(i=>i!==actual):p;actual=op[Math.floor(Math.random()*op.length)];
-      fallos={};ganador=null;quieto=0;orden=mezclar(orden);fase="jugando";SND.turno();actualizar();}
+    function siguiente(callado){const p=pend();if(!p.length){cerrar();return;}reponer();const op=p.length>1?p.filter(i=>i!==actual):p;actual=op[Math.floor(Math.random()*op.length)];
+      fallos={};ganador=null;quieto=0;orden=mezclar(orden);fase="jugando";if(!callado)SND.turno();actualizar();}
     function responder(m){
       if(fase!=="jugando"||actual<0)return;const pid=m.pid;if(!(pid in puntos)){puntos[pid]=0;color[pid]=COL[Object.keys(color).length%COL.length];jugadores.push({pid,n:nombreDe(T,pid)});}
       if(fallos[pid]||String(m.k)!==tableros+"-"+actual)return;const it=items[actual],ids=(Array.isArray(m.orden)?m.orden.map(Number):[]);
       if(ids.length!==it.silabas.length||new Set(ids).size!==ids.length||ids.some(i=>!fichas[i]||fichas[i].u||fichas[i].r))return;
       const texto=ids.map(i=>fichas[i].t).join("");
       if(texto===it.respuesta){estados[actual]="acierto";puntos[pid]+=100;ganador=pid;fichas.forEach(f=>{if(f.p===actual){f.u=true;f.rep=true;}});
-        ult[pid]={ok:true,t:Date.now(),txt:"¡Bien! +100 · "+it.respuesta};SND.ok();fase="respuesta";espera=1800;actualizar();return;}
+        ult[pid]={ok:true,t:Date.now(),txt:"¡Bien! +100 · "+it.respuesta};SND.ok();
+        /* Fluido como en el celular (20/12/2026): al acertar pasa directo a la próxima, con un aviso corto. */
+        ultimo={ok:true,quien:nombreDe(T,pid),resp:it.respuesta,t:Date.now()};siguiente(true);return;}
       fallos[pid]=true;ult[pid]={ok:false,t:Date.now(),txt:"No era «"+texto+"»"};SND.mal();
-      if(jugadores.every(j=>fallos[j.pid])){estados[actual]="error";fichas.forEach(f=>{if(f.p===actual)f.u=true;});fase="respuesta";espera=2200;}
+      if(jugadores.every(j=>fallos[j.pid])){estados[actual]="error";fichas.forEach(f=>{if(f.p===actual){f.u=true;f.rep=true;}});ultimo={ok:false,quien:"",resp:it.respuesta,t:Date.now()};siguiente(true);return;}
       actualizar();}
     function cerrar(){if(fase==="revela"||fase==="fin")return;const aciertos=estados.filter(x=>x==="acierto").length,faltan=pend().length;
       const bonus=faltan===0?Math.max(0,Math.ceil(tiempo/1000))*2:0;if(bonus&&ganador)puntos[ganador]+=bonus;
       const avanza=faltan===0&&aciertos>=Math.ceil(items.length*.7);if(avanza){nivel++;superados++;try{localStorage.setItem(CLAVE,JSON.stringify({nivel}));}catch(e){}}
+      const errs=estados.filter(x=>x==="error").length;finInfo={titulo:faltan?"⏱ ¡Se terminó el tiempo!":errs?"🏁 ¡Tablero terminado!":"🌟 ¡Tablero perfecto!",ok:aciertos,total:items.length,avanza,nivel};
       resultado=(faltan?"⏱ ¡Se terminó el tiempo!":"🏁 ¡Tablero terminado!")+" "+aciertos+" de "+items.length+(avanza?" · ¡Pasan al nivel "+nivel+"!":" · Acierten el 70 % y respondan todas para subir");
       fase="revela";espera=5500;sfx(avanza?"aplausos":"abucheo");actualizar();}
     function terminar(){fase="fin";
@@ -3623,7 +3626,7 @@
         <div class="tl-sb-cuerpo"><div class="tl-sb-tablero${Date.now()-mezclado<900?" tl-sb-mezcla":""}" style="--cols:${C.columnas}">${orden.map(id=>{const f=fichas[id];return`<span class="${f.u?"tl-sb-usada":""}${f.r?" tl-sb-relleno":""}${resp&&f.p===actual?" tl-sb-marca":""}">${esc(f.t)}</span>`;}).join("")}</div>
           <aside class="tl-sb-panel">${rev?`<div class="tl-sp-fin">${esc(resultado)}</div>`:`<small>ARMÁ LA PALABRA</small><p class="tl-or-pista">${esc(it.pista)}</p>
             <div class="tl-or-slots">${it.silabas.map(x=>resp?`<span class="tl-or-vista">${esc(x)}</span>`:"<span></span>").join("")}</div>
-            ${resp?`<p class="tl-sb-res">${ganador?"✅ ¡La armó "+esc(nombreDe(T,ganador))+"!":"❌ Era "+esc(it.respuesta)}</p>`:`<p class="tl-sb-res">(${it.silabas.length} sílaba${it.silabas.length===1?"":"s"})</p>`}`}
+            ${resp?`<p class="tl-sb-res">${ganador?"✅ ¡La armó "+esc(nombreDe(T,ganador))+"!":"❌ Era "+esc(it.respuesta)}</p>`:ultimo&&Date.now()-ultimo.t<2600?`<p class="tl-sb-res tl-sb-flash${ultimo.ok?"":" tl-sb-flash-mal"}">${ultimo.ok?"✅ <b>"+esc(ultimo.quien)+"</b>":"❌ <span>Nadie la sacó</span>"} · ${esc(ultimo.resp)}</p>`:`<p class="tl-sb-res">(${it.silabas.length} sílaba${it.silabas.length===1?"":"s"})</p>`}`}
             <div class="tl-sp-rank">${ranking}</div></aside></div>
         <p class="tl-or-ayuda">${rev?"⏳ Ya viene el próximo tablero…":Date.now()-mezclado<2500?"🌀 ¡El tablero se mezcló!":"📱 Tocá las sílabas en orden en tu celular · el primero que la arma suma 100"}</p></div>`;
     }
@@ -3632,7 +3635,7 @@
       const it=items[actual]||{silabas:[],pista:"",respuesta:""};
       return{pantalla:"silabario",fase,k:tableros+"-"+actual,nivel:nivelTablero,pista:it.pista,n:it.silabas.length,cols:C.columnas,seg:Math.ceil(tiempo/1000),
         fichas:orden.map(id=>{const f=fichas[id];return[id,f.t,f.u?1:0,f.r?1:0];}),fallos:Object.keys(fallos),ganador:ganador?nombreDe(T,ganador):"",
-        respuesta:fase==="respuesta"?it.respuesta:"",resultado:fase==="revela"?resultado:"",aciertos:estados.filter(x=>x==="acierto").length,total:items.length,pts:puntos,ult};
+        respuesta:fase==="respuesta"?it.respuesta:"",resultado:fase==="revela"?resultado:"",fin:fase==="revela"?finInfo:null,ultimo,aciertos:estados.filter(x=>x==="acierto").length,total:items.length,pts:puntos,ult};
     }
     setTimeout(()=>{if(!muerto)armar();},50);
     return{accion,tic,pintar,cel,fin(){muerto=true;}};
@@ -4386,11 +4389,17 @@
       const enlazar=()=>{raiz.querySelector("#tlSbPasar")?.addEventListener("click",()=>accion("or_pasar"));raiz.querySelector("#tlSbFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("or_terminar");});
         const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
       const cabJ=`<div class="tl-sp-cel-cab"><b>🔤 Nivel ${c.nivel||1} · ✓ ${c.aciertos||0}/${c.total||0}</b><span>⏱ ${c.seg||0} s</span><span>⭐ ${(c.pts||{})[yo]||0}</span></div>`;
-      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${esc(c.resultado||"")}</h2><p>Mirá la tele 📺</p>${menu}</div>`;enlazar();return;}
+      if(c.fase==="revela"){const F=c.fin||{titulo:c.resultado||"",ok:c.aciertos||0,total:c.total||0};
+        raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}${menu}</div><div class="tl-sb-pop"><div class="tl-sb-pop-caja"><h2>${esc(F.titulo)}</h2>
+          <div class="tl-sb-pop-num"><b>${F.ok}</b><span>/ ${F.total}</span></div><p class="tl-sb-pop-pts">⭐ ${(c.pts||{})[yo]||0}</p>
+          <p class="tl-sb-pop-sub">${F.avanza?`<span>🎉 ¡Pasan al nivel</span> ${F.nivel}!`:`<span>Acierten el 70 % y respondan todas para subir</span>`}</p>
+          <small>⏳ <span>Ya viene el próximo tablero…</span></small></div></div>`;enlazar();return;}
       if(c.fase==="respuesta"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${c.ganador?"✅ ¡La armó "+esc(c.ganador)+"!":"❌ Nadie la sacó"}</h2><p>Era <b>${esc(c.respuesta)}</b></p>${avisoX(c,"sb")}${menu}</div>`;enlazar();return;}
-      const yaFalle=(c.fallos||[]).includes(yo);
+      const yaFalle=(c.fallos||[]).includes(yo);let flash=avisoX(c,"sb");
+      if(c.ultimo){const u=c.ultimo;if(u.t!==xUltT.sbu){xUltT.sbu=u.t;xUltVisto.sbu=Date.now();}
+        if(Date.now()-(xUltVisto.sbu||0)<2600&&!flash)flash=`<p class="tl-sp-aviso${u.ok?" tl-sp-bien":""}">${u.ok?"✅ <b>"+esc(u.quien)+"</b>":"❌ <span>Nadie la sacó</span>"} · ${esc(u.resp)}</p>`;}
       raiz.innerHTML=cab+`<div class="tl-cel-caja tl-or-cel tl-or-cel-sil">${cabJ}<p class="tl-or-cel-pista">${esc(c.pista)} <small>(${c.n} sílaba${c.n===1?"":"s"})</small></p>
-        <div class="tl-or-cel-armado">${yaFalle?"<span>❌ Erraste esta: esperá la próxima</span>":`<div class="tl-sb-slots">${Array.from({length:c.n},(_,i)=>{const f=c.fichas.find(x=>x[0]===sbSel[i]);return`<i class="${f?"lleno":""}">${f?esc(f[1]):""}</i>`;}).join("")}</div>`}</div>${avisoX(c,"sb")}
+        <div class="tl-or-cel-armado">${yaFalle?"<span>❌ Erraste esta: esperá la próxima</span>":`<div class="tl-sb-slots">${Array.from({length:c.n},(_,i)=>{const f=c.fichas.find(x=>x[0]===sbSel[i]);return`<i class="${f?"lleno":""}">${f?esc(f[1]):""}</i>`;}).join("")}</div>`}</div>${flash}
         <div class="tl-sbc-tab" style="grid-template-columns:repeat(${c.cols},1fr)">${c.fichas.map(f=>`<button type="button" data-s="${f[0]}" class="${f[2]?"tl-sbc-usada":""}${f[3]?" tl-sbc-relleno":""}${sbSel.includes(f[0])?" tl-sbc-sel":""}" ${f[2]||f[3]||yaFalle||sbSel.includes(f[0])?"disabled":""}>${esc(f[1])}</button>`).join("")}</div>
         <div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlSbBorrar" ${sbSel.length?"":"disabled"}>⌫ Borrar</button>${menu.replace('<div class="tl-x-menu">','').replace(/<\/div>$/,'')}</div></div>`;
       raiz.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.s);if(sbSel.includes(id))return;sbSel.push(id);try{if(typeof vibrar==="function")vibrar(15);}catch(e){}
