@@ -98,7 +98,7 @@ window.NumeroVoz=(()=>{
       if(phase==='arming'&&(arming+=dt)>8000)pause('No llegó el audio. Activá el micrófono o continuá desde el control.');
       if(['playing','arming','reading'].includes(phase)&&!T.jug.some(j=>j.pid===mic()))pause('Se desconectó el celular del jugador.');
     }
-    function cel(){return{pantalla:'numero-voz',idioma:ruso?'ru':ingles?'en':'es',fase:phase,ronda:round,quien:name(),turno:turn,token:token(),resta:Math.ceil(remaining/1000),escucha:!manual&&['arming','playing'].includes(phase)?mic():null,activo:mic(),pregunta:current?.pregunta||'',jug:players.length?players.map(p=>({n:p.n,pts:p.pts})):connected().map(j=>({n:j.n,pts:0})),aviso:notice,oi:last,manual};}
+    function cel(){return{pantalla:'numero-voz',idioma:ruso?'ru':ingles?'en':'es',fase:phase,ronda:round,quien:name(),turno:turn,token:token(),resta:Math.ceil(remaining/1000),escucha:!manual&&['arming','playing'].includes(phase)?mic():null,activo:mic(),pregunta:current?.pregunta||'',jug:players.length?players.map(p=>({n:p.n,pts:p.pts})):(connected().length?connected():T.jug).map(j=>({n:j.n,pts:0})),aviso:notice,oi:last,manual};}
     function pintar(root){
       if(['reading','arming','playing','paused'].includes(phase)&&current){
         root.innerHTML=`<section class="nv-tv nv-number-only"><div class="nv-answer" style="--nv-digits:${String(current.respuesta).length}">${current.respuesta}</div></section>`;return;
@@ -147,7 +147,7 @@ window.NumeroVoz=(()=>{
       if(key!==view){view=key;
         let body='';
         if(c.fase==='config'){
-          if(!names.length)names=(c.jug||[]).map(j=>j.n);
+          if(!names.length)names=(c.jug||[]).map(j=>j.n);if(!names.length)names=['Jugador 1'];/* 20/12: nunca sin casillero (Preparar no hacía nada) */
           body=mando?`<p>${local?'Da vuelta el celular para que los demás vean el número.':'Cada jugador responde de espaldas a la tele.'} Turnos de 30 segundos.</p><div class="nv-names">${names.map((n,i)=>`<label>Jugador ${i+1}<input data-nv-name="${i}" maxlength="20" value="${escape(n)}"></label>`).join('')}</div><button class="tl-boton tl-chico" data-nv-add>＋ Jugador</button><button class="tl-boton tl-oro" data-nv-config>Preparar ronda</button>`:'El control está preparando los jugadores.';
         }else if(c.fase==='ready')body=`<h2>Le toca a ${escape(c.quien)}</h2><p>${local?'Tenés tres segundos para dar vuelta el celular. Los demás ven solo el número; la pregunta solo se escucha. Un toque: acierto. Dos toques rápidos: pasar.':'De espaldas a la tele. La pregunta solo se escucha: respondé hablando al celular o decí «paso».'}</p>${permissionNotice?`<p role="status">${escape(permissionNotice)}</p>`:''}${active||mando?`${hasMic()?'<button class="tl-boton tl-oro" data-nv-start>🎙 Jugar con micrófono · 30 segundos</button>':''}<button class="tl-boton tl-chico" data-nv-manual>${local?'👆 Jugar con toques · 30 segundos':'Jugar marcando desde el control'}</button>`:''}`;
         else if(c.fase==='turnEnd')body=`<h2>¡Terminó el turno!</h2>${mando?'<button class="tl-boton tl-oro" data-nv-next>Siguiente jugador</button>':''}`;

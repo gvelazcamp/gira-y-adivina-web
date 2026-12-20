@@ -2145,7 +2145,7 @@
     let cat="famosos",tiempo=40,quien=T.mando,fase="config",palabras=[],idx=0,resultados=[],restante=0,cuenta=0;
     try{const d=JSON.parse(localStorage.getItem("gya_quien_soy"))||{};if(TIEMPOS.includes(d.tiempo))tiempo=d.tiempo;}catch(e){}
     const nombreCat=id=>id==="mezcla"?"🎲 Mezcla":((c=>c?c.emoji+" "+c.nombre:id)(cats().find(c=>c.id===id)));
-    const nombreDe=pid=>(T.jug.find(j=>j.pid===pid)||{}).n||"Alguien";
+    const nombreDe=(a,b)=>{const pid=b===undefined?a:b;return(T.jug.find(j=>j.pid===pid)||{}).n||"Alguien";};
     function armar(){
       const lista=cat==="mezcla"?cats().flatMap(c=>c.palabras):((cats().find(c=>c.id===cat)||cats()[0]||{palabras:[]}).palabras);
       try{Vistas.unir("quien_soy");}catch(e){}
@@ -2253,14 +2253,16 @@
     const NIV=[["facil","🙂 Fácil",()=>window.MIMICA_FRASES||[]],["media","🎬 Media",()=>window.MIMICA_MEDIA||[]],["dificil","🔥 Difícil",()=>window.MIMICA_DIFICIL||[]],["mezcla","🎲 Mezcla",null]];
     const TIEMPOS=[45,60,90],GB="presentacion-y-locucion-extensiones/Giro/";
     let nivel="mezcla",tiempo=60,fase="config",orden=[],turno=0,restante=0,cuenta=0,mazo=[],idx=0,hechas=[],marcador={},muerto=false;
-    const nombreDe=pid=>(T.jug.find(j=>j.pid===pid)||{}).n||"Jugador";
+    /* 20/12/2026 (Gonzalo, un solo celular): se pueden sumar jugadores sin celular (solo el nombre). */
+    let extras=[];
+    const nombreDe=(a,b)=>{const pid=b===undefined?a:b;if(/^mmx\d+$/.test(pid))return extras[+pid.slice(3)]||"Jugador";return(T.jug.find(j=>j.pid===pid)||{}).n||"Jugador";};
     /* Frases cortas, mezcladas e intercaladas (fácil, media, difícil…): window.mimicaMazo en mimica.js. */
     function armarMazo(){
       if(typeof window.mimicaMazo==="function")return window.mimicaMazo();
       const lista=NIV.slice(0,3).flatMap(n=>n[2]()).filter(t=>String(t).trim().split(/\s+/).length<=3);
       return mezclar(Vistas.filtrar("mimica",lista,x=>x));
     }
-    function empezar(){orden=T.jug.map(j=>j.pid);if(orden.length<2)return;marcador={};orden.forEach(p=>marcador[p]=0);turno=0;mazo=armarMazo();idx=0;prepararTurno();}
+    function empezar(){orden=T.jug.map(j=>j.pid).concat(extras.map((n,i)=>"mmx"+i));if(orden.length<2)return;marcador={};orden.forEach(p=>marcador[p]=0);turno=0;mazo=armarMazo();idx=0;prepararTurno();}
     function prepararTurno(){hechas=[];restante=tiempo*1000;cuenta=4000;fase="cuenta";actualizar();}
     function marcar(ok){if(fase!=="jugando"||!mazo.length)return;const t=mazo[idx%mazo.length];hechas.push({t,ok});try{Vistas.marcar("mimica",t);}catch(e){}idx++;
       if(ok){marcador[orden[turno]]++;SND.ok();}else SND.mal();actualizar();}
@@ -2272,11 +2274,13 @@
         actualizar();return;}
       SND.turno();prepararTurno();}
     function accion(m){
-      if((m.a==="mm_ok"||m.a==="mm_paso")&&fase==="jugando"&&Number(m.i)===idx&&m.pid!==orden[turno]){marcar(m.a==="mm_ok");return;}
+      if((m.a==="mm_ok"||m.a==="mm_paso")&&fase==="jugando"&&Number(m.i)===idx&&(m.pid!==orden[turno]||T.jug.length<2)){marcar(m.a==="mm_ok");return;}
       if(m.pid!==T.mando)return;
       if(fase==="config"){
         if(m.a==="mm_tiempo"&&TIEMPOS.includes(Number(m.seg))){tiempo=Number(m.seg);actualizar();return;}
-        if(m.a==="mm_empezar"){empezar();return;}return;}
+        if(m.a==="mm_empezar"){empezar();return;}
+        if(m.a==="mm_suma"){const n=String(m.n||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,16);if(n&&extras.length<8){extras.push(n);actualizar();}return;}
+        if(m.a==="mm_quita"){const k=Number(m.k);if(k>=0&&k<extras.length){extras.splice(k,1);actualizar();}return;}return;}
       if(m.a==="mm_terminar"&&fase==="jugando"){restante=0;finTurno();return;}
       if(m.a==="mm_siguiente"&&fase==="resumen"){siguiente();return;}
       if(m.a==="mm_config"&&fase==="fin"){fase="config";actualizar();}
@@ -2295,7 +2299,7 @@
     function pintar(raiz){
       if(fase==="config"){raiz.innerHTML=`<div class="tl-mm tl-mm-telon"><div class="tl-mm-oscuro"></div><div class="tl-mm-card"><img class="tl-mm-logo" src="assets/mimica/logo.webp" alt="Mímica">
         <p>Uno se pone <b>de espaldas a la tele</b> y los demás le hacen <b>mímica</b> de la frase, sin hablar.<br>Gana el que <b>adivina más frases en ${tiempo} segundos</b>.</p>
-        <p class="tl-mm-chico">Frases cortas mezcladas · ${T.jug.length} jugadores · 🎮 se empieza desde el celular</p></div>${giro("Giro_saludando")}</div>`;return;}
+        <p class="tl-mm-chico">Frases cortas mezcladas · ${T.jug.length+extras.length} jugadores · 🎮 se empieza desde el celular</p></div>${giro("Giro_saludando")}</div>`;return;}
       if(fase==="cuenta"){raiz.innerHTML=`<div class="tl-mm tl-mm-telon"><div class="tl-mm-oscuro"></div><div class="tl-mm-haz"></div>
         <div class="tl-mm-card"><small>🙈 LE TOCA ADIVINAR A</small><div class="tl-mm-nombre">${esc(nombreDe(orden[turno]))}</div><span class="tl-mm-pill">¡DE ESPALDAS A LA TELE!</span>
         <p>Los demás: hagan la mímica de la frase, ¡sin hablar!</p></div><div class="tl-mm-cuenta" id="tlMmCuenta">${Math.min(3,Math.max(1,Math.ceil(cuenta/1000)))}</div>${giro("Giro_senalando_derecha")}${tabla()}</div>`;return;}
@@ -2314,7 +2318,7 @@
         <div class="tl-mm-podio">${rank.map((p,i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(nombreDe(p))}</span><b>${marcador[p]}</b></div>`).join("")}</div></div>${giro("Giro_festejando")}</div>`;
     }
     function cel(){return{pantalla:"mimica",fase,nivel,tiempo,niveles:NIV.map(n=>[n[0],n[1]]),tiempos:TIEMPOS,adivina:orden[turno]||null,nombreAdivina:orden[turno]?nombreDe(orden[turno]):"",
-      i:idx,ok:hechas.filter(h=>h.ok).length,pasos:hechas.filter(h=>!h.ok).length,ultimo:turno+1>=orden.length,jugadores:T.jug.length};}
+      i:idx,ok:hechas.filter(h=>h.ok).length,pasos:hechas.filter(h=>!h.ok).length,ultimo:turno+1>=orden.length,jugadores:T.jug.length+extras.length,nombres:T.jug.map(j=>j.n),extras:extras.slice(),unCel:T.jug.length<2};}
     return{accion,tic,pintar,cel,fin(){muerto=true;}};
   }
 
@@ -4375,7 +4379,7 @@
       const menu=`<button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button>`;
       const enlazarMenu=()=>{const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
       if(c.fase==="jugando"||c.fase==="cuenta"){
-        if(c.adivina===yo){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🙈 ¡Te toca adivinar!</h2><p>Ponete <b>de espaldas a la tele</b> y no la mires.<br>Decí en voz alta lo que te parece que hacen.</p><p class="tl-cel-letra">✔ ${c.ok}</p></div>`;return;}
+        if(c.adivina===yo&&!c.unCel){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🙈 ¡Te toca adivinar!</h2><p>Ponete <b>de espaldas a la tele</b> y no la mires.<br>Decí en voz alta lo que te parece que hacen.</p><p class="tl-cel-letra">✔ ${c.ok}</p></div>`;return;}
         raiz.innerHTML=cab+`<div class="tl-cel-caja tl-qs-cel"><p>Adivina <b>${esc(c.nombreAdivina)}</b> · ✔ ${c.ok} · ⏭ ${c.pasos}</p>
           <button type="button" class="tl-qs-btn tl-qs-ok" id="tlMmOk" ${c.fase!=="jugando"?"disabled":""}>✔ ¡ADIVINÓ!</button>
           <button type="button" class="tl-qs-btn tl-qs-paso" id="tlMmPaso" ${c.fase!=="jugando"?"disabled":""}>⏭ PASAR</button>
@@ -4387,11 +4391,14 @@
         raiz.querySelector("#tlMmSig").onclick=()=>accion("mm_siguiente");enlazarMenu();return;}
       if(c.fase==="fin"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🏆 ¡Terminó!</h2><button type="button" class="tl-boton tl-oro" id="tlMmOtra">🔄 Jugar otra vez</button>${menu}</div>`;
         raiz.querySelector("#tlMmOtra").onclick=()=>accion("mm_config");enlazarMenu();return;}
-      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎭 Mímica</h2><p>Juegan todos los de la sala (${c.jugadores}). Cada uno, de espaldas a la tele; gana el que adivina más.</p>
+      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎭 Mímica</h2><p>Cada uno adivina de espaldas a la tele; gana el que adivina más.</p>
+        <div class="tl-dc-opciones">${(c.nombres||[]).map(n=>`<button type="button" class="tl-pz-activo" disabled>${esc(n)}</button>`).join("")}${(c.extras||[]).map((n,k)=>`<button type="button" class="tl-pz-activo" data-mmq="${k}">${esc(n)} ✕</button>`).join("")}<button type="button" id="tlMmSuma">＋ Jugador</button></div>
         <p>Tiempo de cada uno</p><div class="tl-dc-opciones">${c.tiempos.map(t=>`<button type="button" data-t="${t}" class="${c.tiempo===t?"tl-pz-activo":""}">${t} s</button>`).join("")}</div>
-        <button type="button" class="tl-boton tl-oro" id="tlMmEmpezar" ${c.jugadores<2?"disabled":""}>▶ Empezar</button>${c.jugadores<2?"<p>Hacen falta al menos 2 celulares en la sala.</p>":""}${menu}</div>`;
+        <button type="button" class="tl-boton tl-oro" id="tlMmEmpezar" ${c.jugadores<2?"disabled":""}>▶ Empezar</button>${c.jugadores<2?"<p>Sumá al menos otro jugador con «＋ Jugador».</p>":""}${menu}</div>`;
       raiz.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>accion("mm_tiempo",{seg:Number(b.dataset.t)}));
       raiz.querySelector("#tlMmEmpezar").onclick=()=>accion("mm_empezar");enlazarMenu();
+      raiz.querySelector("#tlMmSuma").onclick=()=>{const n=prompt(window.GyaRuMenuActive?.()?"Имя игрока":typeof gyaT==="function"?gyaT("Nombre del jugador","Player name"):"Nombre del jugador");if(n&&n.trim())accion("mm_suma",{n:n.trim()});};
+      raiz.querySelectorAll("[data-mmq]").forEach(b=>b.onclick=()=>accion("mm_quita",{k:Number(b.dataset.mmq)}));
     }
     /* ---------- ¿Qué número soy? / ¿Quién soy? ---------- */
     function pintarQuien(c,cab,soyMando){

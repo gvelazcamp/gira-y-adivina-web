@@ -638,6 +638,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1381 /tele con un solo celular: ¿Quién soy?, Mímica, ¿Qué número soy?
+- Pantalla dividida también para quien, numero y mimica (la palabra/número/frase a la izquierda y ACERTÓ/PASÓ a la derecha); antes los botones tapaban la palabra.
+- Mímica: se suman jugadores sin celular con «＋ Jugador» (pids mmx0…); con un solo celular se puede marcar aunque le toque adivinar al dueño del celular. Antes pedía 2 celulares.
+- ¿Qué número soy? (numero-voz.js): «Preparar ronda» no hacía nada porque la lista de nombres arrancaba vacía; ahora usa los jugadores de la sala o «Jugador 1».
+- Podio de ¿Quién soy? y Mímica mostraba «Alguien»/«Jugador» en vez del nombre (nombreDe local con 2 argumentos).
+
 ### 20/12/2026 — v1380 Rueda de Letras en /tele: arrastrar como en el celular
 - En el control del celular (pintarRueda en tele.js) ya no se toca letra por letra con ⌫/Enviar: se arrastra el dedo por la rueda con línea turquesa y al soltar se manda la palabra (igual que rueda-de-letras.js). Acostado: crucigrama a la izquierda y rueda grande a la derecha, 🔀 en la rueda. Mientras se arrastra, el repintado espera.
 

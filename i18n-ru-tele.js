@@ -296,6 +296,11 @@ en tu celular|на своём телефоне
 # rival|# соперник
 # rivales|Соперников: #
 Hacen falta al menos 2 celulares en la sala.|В комнате нужно минимум 2 телефона.
+Deslizá|Проведи пальцем
+Swipe|Проведи пальцем
+Cada uno adivina de espaldas a la tele; gana el que adivina más.|Каждый угадывает, стоя спиной к ТВ; побеждает тот, кто угадает больше.
+Sumá al menos otro jugador con «＋ Jugador».|Добавь ещё хотя бы одного игрока кнопкой «＋ Игрок».
+＋ Jugador|＋ Игрок
 Letras fijas:|Буквы на месте:
 Lo que dice el grupo|Что говорит компания
 Puesto|Место
