@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1379 Memoria del Guardián en /tele dividida
+- En cel cel los controles tapaban la tele mientras había que memorizar. Ahora Memoria del Guardián va en pantalla dividida (tele a la izquierda con las cartas, controles a la derecha), igual que Ahorcado, Rosco, 100 Rioplatenses y la Ruleta.
+
 ### 20/12/2026 — v1378 Ruleta en /tele: control compacto
 - En cel cel, el control de la Ruleta (index.html con tvauto=1, clase body.tv-cel-tele) achica el título CONTROL, junta nombre y plata en una fila y reduce botones; si igual no entra, se achica con zoom (mín. 0,55). GIRAR, vocal, resolver, teclado y "Juegos de la tele" quedan en una sola vista.
 

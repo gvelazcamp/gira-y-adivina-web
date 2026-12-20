@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1377">
+<meta name="gya-pantalla" content="1379">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -343,7 +343,8 @@ body.pen-oculto #jugarTambien{display:none}
     let ruletaCel=false;try{ruletaCel=/[?&]tvauto=1/.test(controlJugador.contentWindow.location.search);}catch(_){}
     if(ruletaCel&&!window.__ruletaAbierta){window.__ruletaAbierta=true;abiertoPorJuego=false;if(!controlesAbiertos)verControles();}
     if(!ruletaCel)window.__ruletaAbierta=false;
-    const dv=(['ahorcado','rosco','cien'].includes(jg)||ruletaCel)&&!document.body.classList.contains('teclado');
+    /* 20/12 (Gonzalo: «no se ve lo que sale primero»): Memoria del Guardián también dividida, así se ven las cartas a memorizar. */
+    const dv=(['ahorcado','rosco','cien','memoria'].includes(jg)||ruletaCel)&&!document.body.classList.contains('teclado');
     if(dv!==document.body.classList.contains('dividir')){document.body.classList.toggle('dividir',dv);ajustar();}
     let enJ=false;try{enJ=!!marco.contentDocument.querySelector('#teleTV[class*="tl-juego-"]');}catch(_){}
     if(enJ!==document.body.classList.contains('enjuego')){document.body.classList.toggle('enjuego',enJ);ajustar();}
