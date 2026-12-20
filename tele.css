@@ -956,3 +956,11 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 @keyframes tlPskSacude{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tl-psk-sacude{animation:tlPskSacude .3s 2}
 @media(orientation:portrait){.tl-psk{grid-template-columns:1fr}}
+/* 20/12/2026: 100 Rioplatenses con teclado en pantalla (sin el teclado del celular). */
+.tl-cnk{display:flex!important;flex-direction:column;gap:6px;padding:8px!important}
+.tl-cnk-preg{margin:0;font:800 .95rem/1.2 Outfit,system-ui;color:#F6EFE2;text-align:center}
+.tl-cnk-txt{min-height:40px;display:grid;place-items:center;border:2px solid #9B6BFF;border-radius:10px;background:#120A1F;font:900 1.15rem 'Archivo Black',system-ui,sans-serif;color:#fff;letter-spacing:.05em;padding:4px 8px;word-break:break-word}
+.tl-cnk-txt.tl-cnk-vacio{color:#ffffff55;font:700 .9rem Outfit,system-ui}
+.tl-cnk .tl-psk-tec{gap:4px}.tl-cnk .tl-psk-row{gap:3px}.tl-cnk .tl-psk-row button{height:36px;font-size:.95rem;border-radius:7px}
+.tl-cnk .tl-cnk-esp{flex:4 1 0!important;max-width:none!important;font-size:.8rem!important}.tl-cnk .tl-cnk-bor{flex:1.5 1 0!important;max-width:none!important;background:#5A3A7A!important}
+.tl-cnk .tl-psk-acc .tl-boton{padding:8px 4px}.tl-cnk>.tl-boton{margin:0!important;padding:6px!important;min-height:0}

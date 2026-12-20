@@ -4159,7 +4159,7 @@
       const micOff=()=>mandar({t:"accion",a:"mic",on:0});mandar({t:"accion",a:"mic",on:1});
       r.onresult=e=>{listo=true;micOff();cb([...e.results[0]].map(x=>x.transcript));};r.onerror=()=>{micOff();if(!listo){listo=true;cb([]);}};r.onend=()=>{micOff();if(!listo){listo=true;cb([]);}};
       try{r.start();}catch(e){micOff();cb([]);}}
-    let psBuf="",psClave="";
+    let psBuf="",psClave="",cienBuf="",cienPreg="";
     function pintarPalabra(c,cab,soyMando){
       const mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"ps"),n=c.largo||5;
       const filas=Array.from({length:c.max},(_,f)=>{const x=(c.intentos||[])[f],r=new Set(x&&x.r||[]);return`<div class="tl-psc-fila tl-psc-l${n}">${x&&x.w?[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}${r.has(i)?" tl-ps-raya":""}">${l}</span>`).join("")+`<em>${esc(x.n)}</em>`:x?Array.from({length:n},()=>`<span class="tl-ps-ausente">⏱</span>`).join("")+"<em>⏱</em>":"<span></span>".repeat(n)+"<em></em>"}</div>`;}).join("");
@@ -4576,6 +4576,23 @@
         raiz.querySelector("#tlMenu")?.addEventListener("click",()=>{if(confirm("¿Volver al menú? Se termina este juego."))accion("menu");});return;}
       if(c.pantalla==="cien"&&c.turno&&c.turno!==yo){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏳ Esperá tu respuesta</h2><p>Ahora responde <b>${esc(c.nombreTurno||"el otro jugador")}</b>.</p><p>Después de su respuesta te toca a vos.</p>${soyMando?menu:""}</div>`;
         raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));return;}
+      /* 20/12/2026 (Gonzalo: «poner un teclado a la derecha, no quiero problemas de escritura»): 100 Rioplatenses con
+         teclado en pantalla (como Palabra Secreta), sin el teclado del celular. */
+      if(c.pantalla==="cien"){
+        if((c.pregunta||"")!==cienPreg){cienPreg=c.pregunta||"";cienBuf="";}
+        const no=c.puede===false;
+        const tec=["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"].map(r=>`<div class="tl-psk-row">${[...r].map(l=>`<button type="button" data-k="${l}" ${no?"disabled":""}>${l}</button>`).join("")}</div>`).join("");
+        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-cnk"><p class="tl-cnk-preg">${esc(c.pregunta||"")}</p><div class="tl-cnk-txt" id="tlCnTxt"></div>
+          <div class="tl-psk-tec">${tec}<div class="tl-psk-row"><button type="button" class="tl-cnk-esp" data-k=" " ${no?"disabled":""}>espacio</button><button type="button" class="tl-cnk-bor" id="tlCnBorrar">⌫</button></div></div>
+          <div class="tl-psk-acc"><button type="button" class="tl-boton tl-chico" id="tlCnMic" ${no?"disabled":""}>🎙️ Decila</button><button type="button" class="tl-boton tl-psk-env" id="tlEnviar" ${no?"disabled":""}>Enviar</button></div>${soyMando?menu:""}</div>`;
+        const pinta=()=>{const t=raiz.querySelector("#tlCnTxt");if(t){t.textContent=cienBuf||"Tocá las letras…";t.classList.toggle("tl-cnk-vacio",!cienBuf);}};pinta();
+        const enviar=v=>{v=String(v||"").trim();if(!v)return;accion("responder",{txt:v});cienBuf="";pinta();};
+        raiz.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(cienBuf.length<40&&!(b.dataset.k===" "&&(!cienBuf||cienBuf.endsWith(" ")))){cienBuf+=b.dataset.k;pinta();}});
+        raiz.querySelector("#tlCnBorrar").onclick=()=>{cienBuf=cienBuf.slice(0,-1);pinta();};
+        raiz.querySelector("#tlEnviar").onclick=()=>enviar(cienBuf);
+        raiz.querySelector("#tlCnMic").onclick=e=>{const b=e.currentTarget;b.textContent="🎙️ Escuchando…";b.disabled=true;
+          escucharUnaVez(alts=>{b.textContent="🎙️ Decila";b.disabled=false;const w=String(alts[0]||"").trim();if(!w){alert("No te escuché. Probá de nuevo.");return;}cienBuf=mayus(w).slice(0,40);pinta();});};
+        raiz.querySelector("#tlMenu")?.addEventListener("click",()=>{if(confirm("¿Volver al menú? Se termina este juego."))accion("menu");});return;}
       if(c.pantalla==="rosco"||c.pantalla==="cien"){
         const rosco=c.pantalla==="rosco";
         /* 20/12/2026 (Gonzalo): en la tele el Rosco se juega solo hablando (sin escribir), si el celular reconoce la voz. */

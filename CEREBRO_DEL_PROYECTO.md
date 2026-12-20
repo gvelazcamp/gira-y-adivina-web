@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele: 100 Rioplatenses con teclado en pantalla (v1376)
+- Qué pidió: «poner un teclado a la derecha, no quiero problemas de escritura».
+- Qué se hizo: tele.js, pantalla `cien` del celular separada del Rosco: pregunta + cuadro con lo escrito + teclado QWERTY en pantalla (espacio y ⌫) + 🎙️ Decila + Enviar + Menú. Sin teclado del celular. La tele sigue a la izquierda (dividido). Estilos `.tl-cnk*` en tele.css.
+
 ### 20/12/2026 — /tele: Palabra Secreta como en el celular (v1375)
 - Qué pidió: «adaptarlo como al cel, izquierda el juego derecha teclado, que se vea como el de verdad».
 - Qué se hizo: tele.js `pintarPalabra`: tablero con casillas violetas (la fila actual se llena al tocar letras, casilla amarilla = la que sigue) a la izquierda y teclado QWERTY en pantalla a la derecha con las letras pintadas verde/amarillo/gris según los intentos; Pista · Enviar · Borrar y Decila · Saltar · Terminar · Menú. Sin teclado del celular. Lo escrito queda guardado aunque se repinte (`psBuf`). Estilos `.tl-psk*` en tele.css.
