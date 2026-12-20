@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele: cartel amarillo «Hay una versión nueva»
+- Qué: `tele-actualizar.js` compara la versión cargada (meta gya-web-release) con la publicada cada 4 min; si cambió, muestra un cartel amarillo con «↻ Actualizar» (recarga la tele) y ✕ (no vuelve a salir hasta otra versión). Cargado en `tele/pantalla.html` y en index.html cuando está en modo tele.
+- Ojo: gya-web-release tiene que empezar con `v<número del caché>` (sw.js lo lee); el 20/12 dos subidas lo pusieron mal y se corrigió.
+
 ### 20/12/2026 — Tele «cel cel»: Rosco con pantalla dividida
 - Qué: cuando el celular es la tele y te toca en el Rosco, los controles tapaban la tele (no se veía el rosco ni la definición). Ahora `tele/pantalla.html` pone la tele en el 62% izquierdo y los controles (más compactos) a la derecha (clase `dividido`).
 
