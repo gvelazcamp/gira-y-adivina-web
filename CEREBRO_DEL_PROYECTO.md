@@ -638,6 +638,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 20/12/2026 — PROTOCOLO SHORT «¿QUIÉN ES? Adiviná por su palmarés»
+- Gonzalo lo pidió a partir de una imagen de palmarés de Maradona: «uno solo con todo lo que tenés sobre Maradona». UN SOLO jugador por Short (no 4 cracks, no formato impostor).
+- Publicado: https://www.youtube.com/watch?v=vdu36Ze3340 (primer comentario a los minutos: «Me re gustan tus videos»).
+- Estructura (60 s): portada 4,5 s («¿QUIÉN ES?», «12 TÍTULOS · 1 SOLO CRACK», silueta con ?, 3 primeras pistas, «¿EN CUÁNTAS PISTAS LO SACÁS?») → 12 títulos que aparecen de a uno cada 3,2 s con voz que los lee (del MÁS DIFÍCIL al más fácil: copitas raras primero, Mundial al final) y abajo «PISTA N DE 12 · ¿YA SABÉS QUIÉN ES?» → cuenta regresiva 6 s → revela foto + «¡ES...! NOMBRE» con sonido de correcto → cierre «¿EN QUÉ PISTA LO SACASTE? Dejalo en los comentarios / ¡Seguinos! Mañana hay otro».
+- Nada delata antes de tiempo: sin nombre de clubes ni selección en las pistas, estadio de fondo neutro (Wembley, no la Bombonera), título y descripción de YouTube sin el nombre del jugador (solo en tags).
+- Datos: sacarlos de la imagen/fuente que mande Gonzalo y verificar cada año.
+- Archivos (repo puente): resultados/youtube/maradona-20261220/pal_render.py + pal1/manifest.json (items: [número, título, año, texto de voz]); workflow .github/workflows/short-maradona-20261220.yml (foto Commons con prepare.py, voz es-UY-MateoNeural con voz.py, render). Para otro jugador: copiar la carpeta, cambiar manifest y workflow.
+- Mostrarle el video a Gonzalo y subir SOLO con su OK (pedido en youtube/pedidos/).
 ### 20/12/2026 — v1395: Impostor Trivia con sonido de correcto/error
 - Qué: en Impostor Trivia del celular (solo) el bip de respuesta era casi inaudible. Ahora suena como en Mímica: acorde + festejo-frase.mp3 al acertar, tono grave + error-extensiones.mp3 al errar o si se acaba el tiempo, y vibración. Respeta el sonido apagado. Pedido de Gonzalo.
 - Dónde: impostor.js efectoTrivia() en resolverTrivia.
@@ -814,6 +823,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Impostor: el intruso tiene que confundir (ej.: Forlán en "jugaron en el Real Madrid", Suárez en "ganaron la Champions con el Liverpool"); nada de intrusos evidentes como Xavi en el Real o Rooney con la camiseta del Manchester.
 - Nada en pantalla puede regalar la respuesta: sin país abajo del nombre, y fotos sin camiseta del club que delate (preferir la de la selección).
 - Antes de mostrarle un Short, revisar ronda por ronda que no sea fácil.
+- Formato que funciona: «¿Quién es? Adiviná por su palmarés» (ver entrada del 20/12/2026). UN SOLO crack por Short, no varios.
 
 ### 19/12/2026 — REGLA DE GONZALO: revisar antes de hacer
 - Antes de empezar cualquier trabajo grande (traducir a un idioma, apuntar a un país, publicidad, nueva plataforma), primero verificar y avisarle si sirve: cómo se cobra ahí (PayPal, Google Play, anuncios), qué está bloqueado y qué pide la plataforma. Recién con eso claro se arranca.
