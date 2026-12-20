@@ -929,3 +929,7 @@ html.tele-espejo [data-tr-cel][data-fase="juego"] .tl-boton{padding:6px 8px!impo
 .tl-ahr-nombre{opacity:0;transform:none;animation:tlAhrNom .4s ease 2.5s forwards}
 @keyframes tlAhrNom{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.tl-ahr,.tl-ahr-cat{transition:none}.tl-ahr-nombre{animation-delay:0s}}
+
+/* 20/12/2026 (Gonzalo): «⟵ Menú de juegos» también mientras Giro presenta (arriba a la derecha, sobre la presentación). */
+html.tele-modo .tl-volver-tv{z-index:2147483005}
+body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity:.9}

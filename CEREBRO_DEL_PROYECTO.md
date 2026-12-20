@@ -638,6 +638,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele cel cel: sin pantalla dividida, controles sin deslizar, Menú en la presentación (v1370)
+- Qué pidió: «una pantalla sola está bien, solo ajustar los botones sin scroll» y «cuando aparezca Giro, un volver al menú de juegos si no quieren jugar».
+- Qué se hizo: tele/pantalla.html ya no divide la pantalla. Si los controles no entran a lo alto, los hijos de `#teleCel` se achican con `zoom` (mín. 0,5) hasta que entren (no en Puzzle, Tiro, Sapo, Penales ni con el teclado abierto). tele.css: «⟵ Menú de juegos» de la tele queda arriba a la derecha y por encima de la presentación de Giro. gya-pantalla=1370.
+- Probado (900×415): Rosco, Palabra, Memoria, Rueda, Quién soy entran sin deslizar; Silabario y 100 ya entraban.
+
 ### 20/12/2026 — Rosco: anuncio después de cada partida (v1369)
 - Qué pidió: «que el rosco aparezca el anuncio después de una partida de rosco».
 - Qué se hizo: en gya-ads-live.js `rosco-rioplatense` cuenta como dos partidas (como Tutti y Puzzle), así el anuncio sale al terminar cada Rosco. Siguen los mínimos de 3 min entre anuncios y no sale en duelos ni en la tele.

@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1368">
+<meta name="gya-pantalla" content="1370">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -36,13 +36,7 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #jugarTambien:focus-visible,#volverTV:focus-visible,#registro button:focus-visible,#registro input:focus-visible{outline:3px solid #37D6C0;outline-offset:2px}
 #panelControles{position:fixed;inset:0;z-index:112;background:#160B24;transform:translateX(110%);pointer-events:none}
 #panelControles.activo{transform:none;pointer-events:auto}
-/* 20/12/2026 (Gonzalo: «se ve el teclado y no el ahorcado»): en TODOS los juegos, con los controles abiertos, la tele
-   queda a la izquierda (62%) y los controles a la derecha, como un celular parado. «Ver TV» pasa abajo a la izquierda. */
-/* 20/12/2026 (Gonzalo: «¿dos pantallas? con una estaba bien»): dividido SOLO durante un juego; en el menú y lo demás, una sola pantalla. */
-body.enjuego.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
-body.enjuego.controles-abiertos #volverTV{right:auto;top:auto;left:calc(10px - 62vw);bottom:max(10px,env(safe-area-inset-bottom))}
-body.teclado.controles-abiertos #panelControles,body.ctl-completo.controles-abiertos #panelControles{left:0;border-left:0}
-body.ctl-completo.controles-abiertos #volverTV{left:auto;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:auto}
+/* 20/12/2026 (Gonzalo: «una pantalla sola está bien, solo ajustar los botones sin scroll»): sin pantalla dividida. */
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
 #volverTV{position:absolute;z-index:2;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));border:2px solid #F5B301;border-radius:12px;background:#241331;color:#F6EFE2;font:900 14px system-ui,sans-serif;padding:10px 14px;box-shadow:0 3px 12px #0009;cursor:pointer}
 body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.controles-abiertos #rotar{display:none}
@@ -148,7 +142,7 @@ body.pen-oculto #jugarTambien{display:none}
     const ancho=v?.width||window.innerWidth;
     const alto=v?.height||window.innerHeight;
     if(ancho<=0||alto<=0)return;
-    const div=document.body.classList.contains('controles-abiertos')&&document.body.classList.contains('enjuego')&&!document.body.classList.contains('teclado')&&!document.body.classList.contains('ctl-completo');
+    const div=false;
     const anchoUtil=div?ancho*.62:ancho;
     const escala=Math.min(anchoUtil/anchoTV,alto/altoTV);
     const izq=(v?.offsetLeft||0)+(anchoUtil-anchoTV*escala)/2;
@@ -330,6 +324,14 @@ body.pen-oculto #jugarTambien{display:none}
     /* 20/12/2026 (Gonzalo: «eso no puede suceder»): cuando Giro presenta un juego (tarjeta con ⏭ Siguiente), el celular
        vuelve SIEMPRE a la tele, aunque los controles se hayan abierto a mano. Una vez por presentación. */
     /* Puzzle (se arma en el celular y se ve igual en la tele): los controles a pantalla completa y se abren solos. */
+    /* 20/12/2026 (Gonzalo: «una pantalla sola, solo ajustar los botones sin scroll»): si los controles no entran
+       a lo alto, se achican (zoom) hasta que entren. Cada vez se mide a tamaño normal y se ajusta. */
+    try{const cel=d.getElementById('teleCel');
+      if(cel){const hijos=[...cel.children];const nada=document.body.classList.contains('teclado')||!controlesAbiertos||d.querySelector('.tl-pze-cel,[data-tiro-hold],[data-sapo-hold],[data-pen-z],[data-tiro-tuto],[data-sapo-tuto]');
+        const prev=hijos.map(h=>h.style.zoom);hijos.forEach(h=>h.style.zoom='');
+        let z=1;if(!nada&&cel.scrollHeight>cel.clientHeight+2){z=Math.max(.5,cel.clientHeight/cel.scrollHeight);hijos.forEach(h=>h.style.zoom=z);
+          if(cel.scrollHeight>cel.clientHeight+2){z=Math.max(.5,z*cel.clientHeight/cel.scrollHeight);}}
+        const zs=z<1?String(Math.floor(z*1000)/1000):'';hijos.forEach(h=>h.style.zoom=zs);if(zs)cel.scrollTop=0;}}catch(_){}
     let enJ=false;try{enJ=!!marco.contentDocument.querySelector('#teleTV[class*="tl-juego-"]');}catch(_){}
     if(enJ!==document.body.classList.contains('enjuego')){document.body.classList.toggle('enjuego',enJ);ajustar();}
     const pze=!!d.querySelector('.tl-pze-cel');
