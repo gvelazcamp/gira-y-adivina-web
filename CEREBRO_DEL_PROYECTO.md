@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele: Impostor Trivia fluido (v1374)
+- Qué pidió: «10 preguntas 15 segundos como siempre, el audio que lee la pregunta, sin la tabla de acierto/error: verde o sonido y seguir; al final como el Tuti o el Rosco, lo acertado y errado».
+- Qué se hizo: motor con `auto` (ms): tras responder todos o vencer el tiempo, 2,3 s en verde (correcta) / rojo (la tuya mal) y pasa sola a la siguiente. En la tele: un solo paso (categorías → ¡A jugar!, 10 preguntas de 15 s), la tele lee la pregunta en voz alta, sonido de acierto/error, podio al final y resumen de las 10 preguntas con ✓/✕ y la respuesta correcta (y lo que dijiste). El control queda abierto entre preguntas (pantalla.html, gya-pantalla=1374). La app del celular sigue igual.
+
 ### 20/12/2026 — /tele: Impostor Trivia en pasos (v1373)
 - Qué pidió: «Impostor trivia se ve espantoso… por popup, primero uno y después otro; la jugabilidad del cel adaptada a la tele».
 - Qué se hizo: impostor-concurso.js: en el celular de la tele (`#teleCel`) la configuración va en dos pasos grandes: 1/2 categorías (4×4, Todas/Ninguna, Menú de juegos / Siguiente) y 2/2 preguntas y segundos (botones grandes, ← Categorías / ¡A jugar!). En la tele arranca con todas las categorías elegidas y se puede jugar de a uno (`motor({minJug:1,todas:true})`); la app del celular sigue igual (mín. 2). Durante el juego el botón dice «Menú de juegos». Textos EN/RU en impostor-idiomas.js.

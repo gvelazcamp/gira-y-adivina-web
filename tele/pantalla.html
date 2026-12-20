@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1372">
+<meta name="gya-pantalla" content="1374">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -349,7 +349,8 @@ body.pen-oculto #jugarTambien{display:none}
     if(!presenta)window.__vioPresenta=false;
     const f=firmaAcciones(d);window.__firmaCtl=f;if(f===firmaAnt)return;firmaAnt=f;
     if(f){if(!controlesAbiertos)verControles();abiertoPorJuego=true;}
-    else if(controlesAbiertos&&abiertoPorJuego){abiertoPorJuego=false;verTV();}
+    /* Impostor Trivia: entre pregunta y pregunta (verde/rojo) el control queda abierto, sin ir y volver a la tele. */
+    else if(controlesAbiertos&&abiertoPorJuego&&!d.querySelector('#teleCel .ic-answers')){abiertoPorJuego=false;verTV();}
   },350);
   setInterval(()=>{const d=docCtl();if(!d||!jugadorRegistrado)return;
     const tuto=d.querySelector('[data-tiro-tuto],[data-sapo-tuto]');

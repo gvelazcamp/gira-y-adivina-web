@@ -2117,9 +2117,21 @@
     let root=null,history=0,dead=false;
     const api=window.ImpostorConcurso;
     if(!api)return{accion(){},tic(){},fin(){},cel:()=>({pantalla:"impostor-trivia-error"}),pintar(r){r.innerHTML='<div class="tl-centro"><h1>'+(window.ImpostorIdioma?.t("No se cargó Trivia")||"No se cargó Trivia")+'</h1><button type="button">'+(window.ImpostorIdioma?.t("Volver al menú")||"Volver al menú")+'</button></div>';r.querySelector("button").onclick=T.volverMenu;}};
-    const engine=api.motor({minJug:1,todas:true,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;actualizar();}}});
+    /* 20/12/2026 (Gonzalo: «que sea fluido»): en la tele la pregunta se lee en voz alta, al responder se marca en verde/rojo
+       con sonido y sigue sola; al final, podio como en el Tutti o el Rosco. 10 preguntas de 15 s. */
+    let tokVisto=-1,revVisto=-1,podioVisto=false;
+    const decirPreg=t=>{try{if(!window.speechSynthesis||dead)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const L=window.GYA_IDIOMA||"es";u.lang=L==="en"?"en-US":L==="ru"?"ru-RU":"es-UY";u.rate=1;
+      if(L==="es"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}speechSynthesis.speak(u);}catch(e){}};
+    const alCambiar=()=>{const e=engine.estado();
+      if(e.fase==="pregunta"&&e.token!==tokVisto){tokVisto=e.token;podioVisto=false;decirPreg(window.ImpostorIdioma?.q(e.preg)??e.preg);}
+      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok)SND.ok();else SND.mal();}
+      if(e.fase==="fin"&&!podioVisto){podioVisto=true;const f=e.ranking||[],emp=f.length>1&&f[0].aciertos===f[1].aciertos&&f[0].ms===f[1].ms;
+        podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
+          filas:f.map(x=>({n:x.n,av:avDe(T,x.pid),pts:x.aciertos+"/"+e.total}))});}
+      if(e.fase==="config")podioVisto=false;};
+    const engine=api.motor({minJug:1,todas:true,auto:2300,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
-    return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;}};
+    return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;try{speechSynthesis.cancel();}catch(_){}}};
   }
 
   function juegoNumero(T,actualizar){
