@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele: Rosco solo con voz (v1371)
+- Qué pidió: «el rosco en /tele solo se pueda jugar con audio así no hay problemas de escritura».
+- Qué se hizo: en tele.js (celular, pantalla rosco) se ocultan «Tu respuesta» y «Enviar» si el celular tiene reconocimiento de voz (si no lo tiene, queda escribir para que no se trabe). Quedan 🎙 Responder hablando, Pasar, Pausa y Menú. Texto de la tele: «Respondé hablando al celular · «Pasar» para pasar» (EN/RU agregados).
+
 ### 20/12/2026 — /tele cel cel: sin pantalla dividida, controles sin deslizar, Menú en la presentación (v1370)
 - Qué pidió: «una pantalla sola está bien, solo ajustar los botones sin scroll» y «cuando aparezca Giro, un volver al menú de juegos si no quieren jugar».
 - Qué se hizo: tele/pantalla.html ya no divide la pantalla. Si los controles no entran a lo alto, los hijos de `#teleCel` se achican con `zoom` (mín. 0,5) hasta que entren (no en Puzzle, Tiro, Sapo, Penales ni con el teclado abierto). tele.css: «⟵ Menú de juegos» de la tele queda arriba a la derecha y por encima de la presentación de Giro. gya-pantalla=1370.

@@ -1520,6 +1520,7 @@ BUILD THE WORD|СОСТАВЬ СЛОВО
 📱 Armala en tu celular · 3 intentos · cada error resta 10 s|📱 Собери на телефоне · 3 попытки · каждая ошибка −10 с
 📱 Build it on your phone · 3 tries · each mistake costs 10 s|📱 Собери на телефоне · 3 попытки · каждая ошибка −10 с
 🎙 Respondé hablando al celular o escribiendo · «Pasar» para pasar|🎙 Отвечай голосом в телефон или текстом · «Пропустить», чтобы пропустить
+🎙 Respondé hablando al celular · «Pasar» para pasar|🎙 Отвечай голосом в телефон · «Пропустить», чтобы пропустить
 🎙 Answer by speaking to your phone or typing · «Skip» to pass|🎙 Отвечай голосом в телефон или текстом · «Пропустить», чтобы пропустить
 🎬 Giro presenta el Rosco|🎬 Жиро представляет Роско
 🎬 Giro presents the Rosco|🎬 Жиро представляет Роско

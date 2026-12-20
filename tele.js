@@ -2838,7 +2838,7 @@
           ${DOS?`<p class="tl-quien tl-rd-letoca"><i>▶</i> Le toca a <b>${esc(nombrePid(J().pid))}</b></p>`:`<p class="tl-quien">🎮 Juega ${esc(quien||"…")}</p>`}${aviso&&Date.now()-aviso.t<2600?`<div class="tl-flash tl-paso tl-rd-aviso">${esc(aviso.txt)}</div>`:""}
           <div class="tl-def">${esc(d.definicion)}</div>
           ${DOS?"":`<div class="tl-hud"><span class="tl-ok">✓ ${ok}</span><span class="tl-mal">✘ ${mal}</span><span id="tlReloj">${reloj(tiempo)}</span></div>`}
-          <p class="tl-oi" id="tlOi">${leyendo?"🔊 Escuchá la pista… el micrófono se prende al terminar":"🎙 Respondé hablando al celular o escribiendo · «Pasar» para pasar"}</p>${flash}</aside></div>`;
+          <p class="tl-oi" id="tlOi">${leyendo?"🔊 Escuchá la pista… el micrófono se prende al terminar":"🎙 Respondé hablando al celular · «Pasar» para pasar"}</p>${flash}</aside></div>`;
       /* El rosco gira hasta poner adelante la letra del turno. */
       const g=raiz.querySelector(".tl-giro");requestAnimationFrame(()=>requestAnimationFrame(()=>{if(g)g.style.setProperty("--a",ang+"deg");}));angPrevio=ang;
     }
@@ -4555,17 +4555,19 @@
         raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));return;}
       if(c.pantalla==="rosco"||c.pantalla==="cien"){
         const rosco=c.pantalla==="rosco";
+        /* 20/12/2026 (Gonzalo): en la tele el Rosco se juega solo hablando (sin escribir), si el celular reconoce la voz. */
+        const soloVoz=rosco&&!!(window.SpeechRecognition||window.webkitSpeechRecognition);
         raiz.innerHTML=cab+`<div class="tl-cel-caja">${rosco?`${marcadorCel(c)}${botonApelar(c)}<div class="tl-cel-letra">${esc(c.letra)}</div><p>${esc(c.regla||"")}</p>
           ${dcPermiso?`<div class="tl-dc-mic${c.escucha===yo?" tl-dc-on":""}" id="tlDcMic">${c.puede===false?"🔇 Giro está hablando · esperá":dcOyendo?"🎙 Te escucho · decí la palabra o «Pasar»":"🎙 Activando micrófono…"}</div><p class="tl-dc-oi" id="tlDcOi"></p>`:`<button type="button" class="tl-boton tl-oro" id="tlDcPermiso">🎙 Responder hablando</button>`}`:`<p class="tl-cel-preg">${esc(c.pregunta||"")}</p>`}
-          <input id="tlTexto" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${rosco?"Tu respuesta":"Lo que dice el grupo"}" ${c.puede===false?"disabled":""}>
-          <button type="button" class="tl-boton tl-oro" id="tlEnviar" ${c.puede===false?"disabled":""}>Enviar</button>
+          <input id="tlTexto" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${rosco?"Tu respuesta":"Lo que dice el grupo"}" ${c.puede===false?"disabled":""} ${soloVoz?'hidden style="display:none"':""}>
+          <button type="button" class="tl-boton tl-oro" id="tlEnviar" ${c.puede===false?"disabled":""} ${soloVoz?'hidden style="display:none"':""}>Enviar</button>
           ${rosco?`<button type="button" class="tl-boton" id="tlPasar" ${c.puede===false?"disabled":""}>⏭ Pasar</button><button type="button" class="tl-boton tl-chico" id="tlPausa">⏸️ Pausa</button>`:""}${rosco||soyMando?menu:""}</div>`;
         const t=raiz.querySelector("#tlTexto");if(escribiendo)t.value=escribiendo;
         const enviar=()=>{const v=t.value.trim();if(!v)return;accion("responder",{txt:v});t.value="";t.focus();};
         raiz.querySelector("#tlEnviar").onclick=enviar;t.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();enviar();}};
         if(rosco){enlazarApelar(c);raiz.querySelector("#tlPausa").onclick=()=>accion("rs_pausa");raiz.querySelector("#tlPasar").onclick=()=>{accion("pasar");t.value="";};raiz.querySelector("#tlDcPermiso")?.addEventListener("click",pedirPermisoDc);}
         raiz.querySelector("#tlMenu")?.addEventListener("click",()=>{if(confirm("¿Volver al menú? Se termina este juego."))accion("menu");});
-        if(c.puede!==false&&!(rosco&&dcPermiso))t.focus();return;}
+        if(c.puede!==false&&!(rosco&&dcPermiso)&&!soloVoz)t.focus();return;}
       if(c.pantalla==="ahorcado"){
         const us=new Set(c.usadas||[]);
         raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>${c.puede?"Elegí una letra":"Mirá la tele…"}</h2><div class="tl-cel-teclado">${[...(c.letras||"")].map(l=>`<button type="button" data-l="${l}" ${us.has(l)||!c.puede?"disabled":""}>${l}</button>`).join("")}</div>${menu}</div>`;
