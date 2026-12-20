@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
-<meta name="gya-pantalla" content="1382">
+<meta name="gya-pantalla" content="1383">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -332,7 +332,7 @@ body.pen-oculto #jugarTambien{display:none}
     /* 20/12/2026 (Gonzalo: «una pantalla sola, solo ajustar los botones sin scroll»): si los controles no entran
        a lo alto, se achican (zoom) hasta que entren. Cada vez se mide a tamaño normal y se ajusta. */
     try{const cel=d.getElementById('teleCel');
-      if(cel){const hijos=[...cel.children];const nada=document.body.classList.contains('teclado')||!controlesAbiertos||d.querySelector('.tl-pze-cel,[data-tiro-hold],[data-sapo-hold],[data-pen-z],[data-tiro-tuto],[data-sapo-tuto]');
+      if(cel){const hijos=[...cel.children];const nada=document.body.classList.contains('teclado')||!controlesAbiertos||d.querySelector('.tl-sp-real,.tl-pze-cel,[data-tiro-hold],[data-sapo-hold],[data-pen-z],[data-tiro-tuto],[data-sapo-tuto]');
         const prev=hijos.map(h=>h.style.zoom);hijos.forEach(h=>h.style.zoom='');
         let z=1;if(!nada&&cel.scrollHeight>cel.clientHeight+2){z=Math.max(.5,cel.clientHeight/cel.scrollHeight);hijos.forEach(h=>h.style.zoom=z);
           if(cel.scrollHeight>cel.clientHeight+2){z=Math.max(.5,z*cel.clientHeight/cel.scrollHeight);}}

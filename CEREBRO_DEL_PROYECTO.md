@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1383 Sopa Fugaz en /tele con un solo celular
+- El control de la Sopa quedaba chiquito (zoom 0,5–0,7) y en Android arrastrar no marcaba (el zoom corre el dedo respecto de las letras). Ahora pantalla.html no le aplica zoom (.tl-sp-real) y tele.css la arma acostada como el juego del celular: tablero grande a la izquierda, tema/puntos/palabras/botones a la derecha. Probado con toques de dedo (CDP touch).
+
 ### 20/12/2026 — v1382 Tutti Frutti en /tele con un solo celular
 - «Jugar contra la máquina» no hacía nada: el celular de /tele/pantalla.html entra como espejo (teleespejo=1) y el Tutti dejaba afuera a los espejo, así que no había participantes (el aviso salía en la tele tapada). Ahora usa humanosTele (si no hay otro celular, juega el espejo) y pantalla.html solo pone «Tutti: solo mirar» si ese celular quedó afuera (clase .tl-tf-fuera).
 - Revisión del Tutti acostado en 3 columnas (tele.css), legible y sin achicar.

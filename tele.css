@@ -986,3 +986,19 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
   html.tele-espejo .tl-tf-revision{margin:0!important;padding:6px 8px!important}
   html.tele-espejo .tl-tf-palabra{font-size:12px}
 }
+/* 20/12/2026 Sopa Fugaz en /tele con un solo celular (acostado): como el juego del celular acostado, tablero grande
+   a la izquierda (alto de la pantalla) y tema, puntos, palabras y botones a la derecha. Sin zoom: el zoom corría el dedo. */
+@media (orientation:landscape){
+  html.tele-espejo .tl-sp-real{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;width:min(980px,100%);max-width:none;margin:0 auto}
+  html.tele-espejo .tl-sp-real>*{grid-column:2;margin:0}
+  html.tele-espejo .tl-sp-real>.sf-grid-caja{grid-column:1;grid-row:1 / span 8;width:calc(100dvh - 62px);max-width:58vw}
+  html.tele-espejo .tl-sp-real .sf-tablero{max-width:none;margin:0;padding:5px}
+  html.tele-espejo .tl-sp-real .sf-grid{width:100%}
+  html.tele-espejo .tl-sp-real .sf-celda{font-size:calc(min(100dvh - 72px,58vw) / var(--sf-n) * .62)}
+  html.tele-espejo .tl-sp-real .sf-hud{gap:4px}
+  html.tele-espejo .tl-sp-real .sf-hud>div{padding:3px 4px}
+  html.tele-espejo .tl-sp-real .sf-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 6px}
+  html.tele-espejo .tl-sp-real .sf-palabra{font-size:13px;padding:3px 4px}
+  html.tele-espejo .tl-sp-real .sf-acciones{display:flex;gap:6px}
+  html.tele-espejo .tl-sp-real .sf-acciones button{flex:1;padding:6px 4px;font-size:12px;min-height:0}
+}
