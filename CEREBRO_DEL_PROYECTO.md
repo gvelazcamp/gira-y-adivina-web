@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1392: novedad «Girá y Adiviná en Google Play»
+- Qué: novedad local (novedades.js, id 2026-12-20-app-play) para todos: si tenés Android descargá la app de Play Store y seguí tus partidas con tu cuenta de Google; los de iPhone siguen en girayadivina.com. Botón «📲 Descargar en Google Play». Flag nuevo noEnApp: no se muestra a quien ya juega desde la app (gya_origen_app=playstore / referrer android-app). Pedido de Gonzalo.
+
 ### 20/12/2026 — v1391: aviso de navegador viejo (tele en negro)
 - Qué: Gonzalo abrió girayadivina.com en la tele con la app «TV Browser» y quedó en negro. Causa probable: el navegador usa un motor viejo (WebView de la tele) que no entiende el JavaScript moderno del juego (`?.`, `??`). Ahora, al principio de index.html y tele/pantalla.html, un script ES5 prueba eso y si falla muestra un cartel (ES/EN/RU) con qué usar (app de Google Play, Chrome u otro navegador actualizado, o transmitir) y el userAgent abajo para diagnosticar. En navegadores normales no cambia nada.
 - Dónde: primer <script> de index.html y tele/pantalla.html (window.__gyaViejo).
