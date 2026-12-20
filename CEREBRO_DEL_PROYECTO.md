@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Rosco: anuncio después de cada partida (v1369)
+- Qué pidió: «que el rosco aparezca el anuncio después de una partida de rosco».
+- Qué se hizo: en gya-ads-live.js `rosco-rioplatense` cuenta como dos partidas (como Tutti y Puzzle), así el anuncio sale al terminar cada Rosco. Siguen los mínimos de 3 min entre anuncios y no sale en duelos ni en la tele.
+
 ### 20/12/2026 — /tele: nunca más una copia vieja de pantalla.html (v1368)
 - Qué pasó: Gonzalo volvió a ver «Giro presenta el Rosco» tapando la tele, ya arreglado. En la prueba anda bien; su celular abría una copia vieja (el service worker, con red lenta, a los 3 s daba la copia guardada).
 - Qué se hizo: sw.js sirve las páginas de /tele/ siempre de la red (copia solo sin internet). tele/pantalla.html trae `<meta name="gya-pantalla" content="N">` y al abrir compara con la del servidor: si es vieja se recarga sola (una vez). **Subir ese número cada vez que se cambia pantalla.html.**
