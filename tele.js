@@ -4159,6 +4159,7 @@
       const micOff=()=>mandar({t:"accion",a:"mic",on:0});mandar({t:"accion",a:"mic",on:1});
       r.onresult=e=>{listo=true;micOff();cb([...e.results[0]].map(x=>x.transcript));};r.onerror=()=>{micOff();if(!listo){listo=true;cb([]);}};r.onend=()=>{micOff();if(!listo){listo=true;cb([]);}};
       try{r.start();}catch(e){micOff();cb([]);}}
+    let psBuf="",psClave="";
     function pintarPalabra(c,cab,soyMando){
       const mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"ps"),n=c.largo||5;
       const filas=Array.from({length:c.max},(_,f)=>{const x=(c.intentos||[])[f],r=new Set(x&&x.r||[]);return`<div class="tl-psc-fila tl-psc-l${n}">${x&&x.w?[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}${r.has(i)?" tl-ps-raya":""}">${l}</span>`).join("")+`<em>${esc(x.n)}</em>`:x?Array.from({length:n},()=>`<span class="tl-ps-ausente">⏱</span>`).join("")+"<em>⏱</em>":"<span></span>".repeat(n)+"<em></em>"}</div>`;}).join("");
@@ -4167,21 +4168,31 @@
         raiz.querySelector("#tlPsFin")?.addEventListener("click",()=>{if(confirm("¿Terminar y ver el podio?"))accion("ps_terminar");});
         const b=raiz.querySelector("#tlMenu");if(b)b.onclick=()=>{if(confirm("¿Volver al menú?"))accion("menu");};};
       if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>${c.ganador?"🎉 ¡La descubrió "+esc(c.ganador)+"!":"😮 Nadie la sacó"}</h2><p>Era <b class="tl-psc-sol">${esc(c.sol)}</b></p><div class="tl-psc-tab">${filas}</div><p>Tus puntos: <b>${mios}</b></p>${botonesMando}</div>`;enlazar();return;}
-      const prevT=raiz.querySelector("#tlTexto"),prevV=prevT?prevT.value:"",prevF=document.activeElement===prevT;
-      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-psc"><div class="tl-sp-cel-cab"><b>🟩 Nivel ${c.nivel||1}${n>5?" · "+n+" letras":""}</b>${c.reloj?`<span class="tl-psc-reloj">⏱ ${c.reloj} s</span>`:""}<span>⭐ ${mios}</span></div>
-        ${c.reto?`<p class="tl-psc-reto">${esc(c.reto)}</p>`:""}${c.fijas?`<p class="tl-psc-reto">Letras fijas: <b>${esc(c.fijas.split("").join(" "))}</b></p>`:""}
-        <div class="tl-psc-tab">${filas}</div>
-        <input id="tlTexto" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${n} letras">
-        <div class="tl-psc-bot"><button type="button" class="tl-boton" id="tlPsMic">🎙️ Decila</button><button type="button" class="tl-boton tl-oro" id="tlPsEnviar">Enviar</button>${soyMando&&c.pista?`<button type="button" class="tl-boton" id="tlPsPista">💡 Pista</button>`:""}</div>
-        ${aviso}${botonesMando}</div>`;
-      const t=raiz.querySelector("#tlTexto");t.value=prevV;if(prevF)t.focus();
+      /* 20/12/2026 (Gonzalo: «que se vea como el de verdad»): como en el celular: el tablero a la izquierda y el
+         teclado en pantalla a la derecha (letras pintadas verde/amarillo/gris), Pista · Enviar · Borrar. */
+      const clavePs=(c.nivel||1)+"|"+(c.intentos||[]).length+"|"+(c.sol||"")+"|"+(c.reto||"");if(clavePs!==psClave){psClave=clavePs;psBuf="";}
+      const estadoL={},rango={ausente:1,presente:2,exacta:3};
+      (c.intentos||[]).forEach(x=>{if(x&&x.w)[...x.w].forEach((l,i)=>{const e=x.c[i];if((rango[e]||0)>(rango[estadoL[l]]||0))estadoL[l]=e;});});
+      const filaAct=(c.intentos||[]).length;
+      const filasK=Array.from({length:c.max},(_,f)=>{const x=(c.intentos||[])[f],r=new Set(x&&x.r||[]);
+        if(x)return`<div class="tl-psc-fila tl-psc-l${n}">${x.w?[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}${r.has(i)?" tl-ps-raya":""}">${l}</span>`).join(""):Array.from({length:n},()=>`<span class="tl-ps-ausente">⏱</span>`).join("")}</div>`;
+        return`<div class="tl-psc-fila tl-psc-l${n}${f===filaAct?" tl-psk-act":""}"${f===filaAct?' id="tlPsAct"':""}>${Array.from({length:n},(_,i)=>`<span class="${f===filaAct&&i===0?"tl-psk-cur":""}"></span>`).join("")}</div>`;}).join("");
+      const tec=["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"].map(r=>`<div class="tl-psk-row">${[...r].map(l=>`<button type="button" data-k="${l}" class="${estadoL[l]?"tl-ps-"+estadoL[l]:""}">${l}</button>`).join("")}</div>`).join("");
+      raiz.innerHTML=cab+`<div class="tl-cel-caja tl-psc tl-psk"><div class="tl-sp-cel-cab"><b>🟩 Nivel ${c.nivel||1}${n>5?" · "+n+" letras":""}</b>${c.reloj?`<span class="tl-psc-reloj">⏱ ${c.reloj} s</span>`:""}<span>⭐ ${mios}</span></div>
+        <div class="tl-psk-izq">${c.reto?`<p class="tl-psc-reto">${esc(c.reto)}</p>`:""}${c.fijas?`<p class="tl-psc-reto">Letras fijas: <b>${esc(c.fijas.split("").join(" "))}</b></p>`:""}<div class="tl-psc-tab">${filasK}</div>${aviso}</div>
+        <div class="tl-psk-der"><div class="tl-psk-tec">${tec}</div>
+        <div class="tl-psk-acc">${soyMando&&c.pista?`<button type="button" class="tl-boton tl-psk-pista" id="tlPsPista">💡 Pista</button>`:""}<button type="button" class="tl-boton tl-psk-env" id="tlPsEnviar">Enviar</button><button type="button" class="tl-boton" id="tlPsBorrar">Borrar</button></div>
+        <div class="tl-psk-acc"><button type="button" class="tl-boton tl-chico" id="tlPsMic">🎙️ Decila</button>${soyMando?`<button type="button" class="tl-boton tl-chico" id="tlPsSaltar">⏭ Saltar</button><button type="button" class="tl-boton tl-chico" id="tlPsFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button>`:""}</div></div></div>`;
+      const pintaAct=()=>{const fa=raiz.querySelector("#tlPsAct");if(!fa)return;[...fa.children].forEach((sp,i)=>{sp.textContent=psBuf[i]||"";sp.className=i===psBuf.length?"tl-psk-cur":psBuf[i]?"tl-psk-lleno":"";});};pintaAct();
       const huecos=(c.fijas||"").split("").filter(x=>x!=="_").length;
-      const enviar=v=>{v=mayus(v).replace(/[^A-ZÑ]/g,"");if(v.length!==n&&v.length!==n-huecos){t.value=v;t.focus();return;}accion("ps_intento",{txt:v});t.value="";};
-      raiz.querySelector("#tlPsEnviar").onclick=()=>enviar(t.value);t.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();enviar(t.value);}};
+      const enviar=v=>{v=mayus(v).replace(/[^A-ZÑ]/g,"");if(v.length!==n&&v.length!==n-huecos){psBuf=v.slice(0,n);pintaAct();const fa=raiz.querySelector("#tlPsAct");if(fa){fa.classList.remove("tl-psk-sacude");void fa.offsetWidth;fa.classList.add("tl-psk-sacude");}return;}accion("ps_intento",{txt:v});psBuf="";pintaAct();};
+      raiz.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(psBuf.length<n){psBuf+=b.dataset.k;pintaAct();}});
+      raiz.querySelector("#tlPsBorrar").onclick=()=>{psBuf=psBuf.slice(0,-1);pintaAct();};
+      raiz.querySelector("#tlPsEnviar").onclick=()=>enviar(psBuf);
       raiz.querySelector("#tlPsPista")?.addEventListener("click",()=>accion("ps_pista"));
       raiz.querySelector("#tlPsMic").onclick=e=>{const b=e.currentTarget;b.textContent="🎙️ Escuchando…";b.disabled=true;
         escucharUnaVez(alts=>{b.textContent="🎙️ Decila";b.disabled=false;const w=alts.map(a=>mayus(a).replace(/[^A-ZÑ]/g,"")).find(a=>a.length===n)||mayus(alts[0]||"").replace(/[^A-ZÑ]/g,"");
-          if(!w){alert("No te escuché. Probá de nuevo o escribila.");return;}if(w.length===n)enviar(w);else{t.value=w;alert("Escuché «"+w+"». Tiene que tener "+n+" letras.");}});};
+          if(!w){alert("No te escuché. Probá de nuevo o escribila.");return;}if(w.length===n)enviar(w);else{psBuf=w.slice(0,n);pintaAct();alert("Escuché «"+w+"». Tiene que tener "+n+" letras.");}});};
       enlazar();
     }
     /* Memoria del Guardián en el celular: el del control elige cuántas cartas; después cada uno ve las cartas de su

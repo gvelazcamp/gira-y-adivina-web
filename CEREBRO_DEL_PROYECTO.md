@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele: Palabra Secreta como en el celular (v1375)
+- Qué pidió: «adaptarlo como al cel, izquierda el juego derecha teclado, que se vea como el de verdad».
+- Qué se hizo: tele.js `pintarPalabra`: tablero con casillas violetas (la fila actual se llena al tocar letras, casilla amarilla = la que sigue) a la izquierda y teclado QWERTY en pantalla a la derecha con las letras pintadas verde/amarillo/gris según los intentos; Pista · Enviar · Borrar y Decila · Saltar · Terminar · Menú. Sin teclado del celular. Lo escrito queda guardado aunque se repinte (`psBuf`). Estilos `.tl-psk*` en tele.css.
+
 ### 20/12/2026 — /tele: Impostor Trivia fluido (v1374)
 - Qué pidió: «10 preguntas 15 segundos como siempre, el audio que lee la pregunta, sin la tabla de acierto/error: verde o sonido y seguir; al final como el Tuti o el Rosco, lo acertado y errado».
 - Qué se hizo: motor con `auto` (ms): tras responder todos o vencer el tiempo, 2,3 s en verde (correcta) / rojo (la tuya mal) y pasa sola a la siguiente. En la tele: un solo paso (categorías → ¡A jugar!, 10 preguntas de 15 s), la tele lee la pregunta en voz alta, sonido de acierto/error, podio al final y resumen de las 10 preguntas con ✓/✕ y la respuesta correcta (y lo que dijiste). El control queda abierto entre preguntas (pantalla.html, gya-pantalla=1374). La app del celular sigue igual.

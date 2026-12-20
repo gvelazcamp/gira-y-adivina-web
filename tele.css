@@ -933,3 +933,26 @@ html.tele-espejo [data-tr-cel][data-fase="juego"] .tl-boton{padding:6px 8px!impo
 /* 20/12/2026 (Gonzalo): «⟵ Menú de juegos» también mientras Giro presenta (arriba a la derecha, sobre la presentación). */
 html.tele-modo .tl-volver-tv{z-index:2147483005}
 body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity:.9}
+/* 20/12/2026 (Gonzalo): Palabra Secreta en el celular de la tele como la del celular: tablero violeta a la izquierda,
+   teclado en pantalla a la derecha (verde/amarillo/gris), Pista · Enviar · Borrar. */
+.tl-psk{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 14px;align-items:center}
+.tl-psk>.tl-sp-cel-cab{grid-column:1/-1}
+.tl-psk-izq{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tl-psk .tl-psc-tab{margin:0;gap:6px}
+.tl-psk .tl-psc-fila span{width:46px;height:46px;border-radius:10px;border:3px solid #9B6BFF;background:#2A1145;box-shadow:0 0 8px #9B6BFF66,inset 0 0 6px #0006;color:#fff;font-size:1.35rem}
+.tl-psk .tl-psc-fila span.tl-psk-cur{border-color:#F5B301;box-shadow:0 0 10px #F5B301AA}
+.tl-psk .tl-psc-fila span.tl-psk-lleno{border-color:#C9A6FF;background:#3A1A5E}
+.tl-psk .tl-psc-l6 span{width:40px!important;height:40px!important}.tl-psk .tl-psc-l7 span{width:35px!important;height:35px!important}
+.tl-psk-der{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tl-psk-tec{display:flex;flex-direction:column;gap:5px}
+.tl-psk-row{display:flex;gap:4px;justify-content:center}
+.tl-psk-row button{flex:1 1 0;max-width:52px;height:42px;border:0;border-radius:9px;background:#3A2A55;color:#fff;font:800 1.05rem Outfit,system-ui,sans-serif;padding:0;cursor:pointer}
+.tl-psk-row button:active{transform:scale(.94)}
+.tl-psk-acc{display:flex;gap:6px}
+.tl-psk-acc .tl-boton{margin:0!important;flex:1;min-height:0;padding:9px 6px}
+.tl-psk-acc .tl-psk-pista{background:#F5B301;color:#2A1A00}
+.tl-psk-acc .tl-psk-env{background:#E5197C;color:#fff;border-color:#E5197C}
+.tl-psk-acc .tl-chico{padding:6px 4px;font-size:.8rem}
+@keyframes tlPskSacude{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tl-psk-sacude{animation:tlPskSacude .3s 2}
+@media(orientation:portrait){.tl-psk{grid-template-columns:1fr}}
