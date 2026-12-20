@@ -640,6 +640,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 20/12/2026 — «No te caigas» (Ahora caigo) eliminado del todo (sw v1397)
+- Pedido de Gonzalo: «Ahora caigo elimínalo también». Se sacó la tarjeta del lobby de Extensiones y todas sus referencias en extensiones.js (catálogo, carga de módulos, alias no-te-caigas, finales, «parecido» → 100 Rioplatenses ahora sugiere Línea del Tiempo, frase), index.html (recursos y ahora-caigo.css), sw.js y tests/auditar-palabras.cjs. Borrados: ahora-caigo.js, ahora-caigo-datos.js, ahora-caigo.css, assets/no-te-caigas/, assets/ahora-caigo/, assets/audio/ahora-caigo-musica-v1.mp3 y tests/ahora-caigo.cjs. Quedan selectores muertos en extensiones.css y traducciones sueltas en i18n (no molestan). Probado: el lobby abre sin la tarjeta, 100 Rioplatenses abre, sin errores. extensiones.js v=sincaigo1397.
 ### 20/12/2026 — Mahjong eliminado del todo (sw v1396)
 - Pedido de Gonzalo: «Mahjong elimínalo del todo». Se borraron mahjong-rioplatense.html, mahjong-rioplatense.md, logo-mahjong.png, juegos/mahjong.html y en/games/mahjong.html, y sus referencias en sw.js, promo/reel.html, promo/trailer.html, extensiones.js (comentario), scripts/adsense/contenido.py y tests/idiomas.cjs. No estaba en el lobby; ahora tampoco existe por URL.
 ### 20/12/2026 — PROTOCOLO SHORT «¿QUIÉN ES? Adiviná por su palmarés»
