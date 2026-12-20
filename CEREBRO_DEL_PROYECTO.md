@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele «cel cel»: la presentación de Giro ya no tapa la tele
+- Qué: cuando el celular es la tele y también jugador, al presentar un juego/el Rosco se abría solo la tarjeta «Giro presenta… ⏭ Siguiente» encima. Ahora `tele/pantalla.html` no cuenta el botón #tlSeguir como acción: se queda en la tele; Siguiente sigue en «Mis controles».
+
 ### 20/12/2026 — Puzzle 3D oculto (pendiente volver a mostrarlo)
 - Pedido de Gonzalo: "el 3D sacalo, ocultalo mientras". `ver3D()` en puzzle.html devuelve false: no aparece la categoría 3D ni el botón, tampoco para Gonzalo. No se borró nada; para volver, sacar el `return false;`.
 
