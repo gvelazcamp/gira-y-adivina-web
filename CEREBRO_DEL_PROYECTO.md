@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1387: Frases en Giro en /tele fluido
+- Qué: cuando todos terminaron la frase, cierra al toque (antes esperaba 0,9 s + 4,8 s con «Mirá la tele»/«¡Bien! Era…»). El celular muestra un popup con el resultado (la frase, +puntos, total, si pasan de nivel) 3,6 s y sigue la próxima. Pedido de Gonzalo.
+- Dónde: tele.js juegoFrases (ganR, cerrar) y pintarOrdenar; textos EN/RU en i18n.js e i18n-ru-tele.js.
+
 ### 20/12/2026 — v1386: Silabario en /tele fluido
 - Qué: al acertar (o si nadie la saca) ya no se corta 2 s con «¡La armó…!»: pasa directo a la próxima palabra con un aviso corto (tele y celular). Al terminar el tablero, el celular muestra un popup con el resultado (título, aciertos/total, puntos, si pasan de nivel). Pedido de Gonzalo.
 - Dónde: tele.js juegoSilabario (ultimo, finInfo, siguiente(callado)) y pintarSilabario; tele.css .tl-sb-flash/.tl-sb-pop; textos EN/RU en i18n.js e i18n-ru-tele.js.

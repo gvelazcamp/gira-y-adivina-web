@@ -306,6 +306,10 @@ Nadie la sacó|Никто не угадал
 🎉 ¡Pasan al nivel|🎉 Переходите на уровень
 Acierten el 70 % y respondan todas para subir|Угадайте 70 % и ответьте на все, чтобы перейти дальше
 Ya viene el próximo tablero…|Скоро следующее поле…
+😮 Nadie la armó|😮 Никто не собрал
+🎉 ¡La armaron!|🎉 Собрали!
+Otra frase del mismo nivel|Другая фраза того же уровня
+Ya viene la siguiente…|Скоро следующая…
 ＋ Jugador|＋ Игрок
 Letras fijas:|Буквы на месте:
 Lo que dice el grupo|Что говорит компания
