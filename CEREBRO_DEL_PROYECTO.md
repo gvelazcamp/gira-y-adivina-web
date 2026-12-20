@@ -638,6 +638,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Arreglo: los de TikTok no se podían registrar
+- Síntoma: TikTok 7 llegaron · 0 se registraron (Instagram registra seguido).
+- Causa: la línea 4 de index.html mandaba a tutti.html a todo navegador de TikTok sin nombre guardado. Al elegir nombre en tutti.html se guarda `gya_alta_tutti` y se va a `./?ext=tutti-frutti`, pero ahí todavía no hay `gya_nombre`, así que TikTok volvía a tutti.html en bucle y nunca se creaba el perfil.
+- Arreglo: la redirección no se hace si existe `gya_alta_tutti` o si viene `probar=0`. Probado con navegador simulado de TikTok: se crea el perfil y abre el Tutti completo.
+
 ### 19/12/2026 — Impostor Trivia: más categorías de fútbol
 - 3 categorías nuevas, difíciles, en solo y en sala: 🏆 Mundiales (24), ⭐ Cracks del fútbol (24), 🧉 Fútbol rioplatense (28). Ahora son 16 categorías.
 - Datos en `impostor.js` (gruposTrivia.push) y en el banco de `impostor-concurso.js`; traducciones EN/RU en `impostor-idiomas.js`.
