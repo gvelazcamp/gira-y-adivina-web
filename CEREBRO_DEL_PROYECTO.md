@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Palabra Secreta: sin zoom al tocar dos veces una letra (iOS)
+- `touch-action:manipulation` solo en las teclas y botones de Palabra Secreta (`.ps-teclado button,.ps-game button,.ps-tocable`), como ya tenían las teclas del Tutti. No toca el deslizado de las pantallas.
+
 ### 20/12/2026 — Arreglo: los de TikTok no se podían registrar
 - Síntoma: TikTok 7 llegaron · 0 se registraron (Instagram registra seguido).
 - Causa: la línea 4 de index.html mandaba a tutti.html a todo navegador de TikTok sin nombre guardado. Al elegir nombre en tutti.html se guarda `gya_alta_tutti` y se va a `./?ext=tutti-frutti`, pero ahí todavía no hay `gya_nombre`, así que TikTok volvía a tutti.html en bucle y nunca se creaba el perfil.

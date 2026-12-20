@@ -1688,3 +1688,6 @@ body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--saf
   #extContenido .nv-local .nv-phone>p{display:none}
   #extContenido .nv-local .nv-phone h3{font-size:1rem}
 }
+
+/* 20/12/2026 (Gonzalo): en iOS, tocar dos veces una letra de Palabra Secreta hacía zoom. Solo en las teclas y botones del juego, no toca el deslizado (igual que las teclas del Tutti). */
+.ps-teclado button,.ps-game button,.ps-tocable{touch-action:manipulation;-webkit-user-select:none;user-select:none}
