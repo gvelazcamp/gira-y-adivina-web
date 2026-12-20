@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1367-ios-icono";
+const CACHE_NAME = "gya-cache-v1368-ios-icono";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 // 15/12/2026: 3 s (Gonzalo: con internet lento abrir lo guardado sin esperar tanto).
@@ -166,6 +166,12 @@ self.addEventListener("fetch", (e) => {
   if (/\.supabase\.co$/i.test(url.hostname) && url.pathname.startsWith("/rest/v1/")) {
     e.respondWith(fetch(e.request, { cache: "no-store" }));
     return;
+  }
+  /* 20/12/2026 (Gonzalo: en /tele seguía viendo la versión vieja): las páginas de /tele/ siempre de la red;
+     la copia guardada solo si no hay internet (antes, con red lenta, a los 3 s se abría la copia vieja). */
+  if(url.origin===self.location.origin&&e.request.mode==="navigate"&&/\/tele\//.test(url.pathname)){
+    e.respondWith(fetch(e.request,{cache:"no-store"}).then(r=>{if(r&&r.ok){const c=r.clone();caches.open(CACHE_NAME).then(k=>k.put(e.request,c)).catch(()=>{});}return r;})
+      .catch(()=>caches.open(CACHE_NAME).then(k=>k.match(e.request)).then(c=>c||Response.error())));return;
   }
   // Imágenes y audios también cuentan como "asset" aunque estén en la raíz
   // (los logos de Extensiones: logo-*.svg/.webp/.png). Antes iban por "red

@@ -2,6 +2,7 @@
 <html lang="es" translate="no">
 <head><meta name="google" content="notranslate">
 <meta charset="utf-8">
+<meta name="gya-pantalla" content="1368">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><style id="gya-dark-propio">/* 17/12/2026: Samsung Internet y otros no fuerzan su modo oscuro si la pagina trae tema oscuro propio; el juego ya es oscuro. */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>html{color-scheme:only light}</style>
 <meta name="theme-color" content="#160b24">
@@ -404,6 +405,11 @@ body.pen-oculto #jugarTambien{display:none}
   ajustar();
 })();
 </script>
+<script>/* 20/12/2026: si el celular abrió una copia vieja de esta página, se recarga sola con la nueva (una vez). */
+(async()=>{try{const mia=document.querySelector('meta[name="gya-pantalla"]').content;
+const r=await fetch(location.pathname+'?gyaCheck='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+const m=(await r.text()).match(/name="gya-pantalla" content="(\d+)"/);
+if(m&&m[1]!==mia&&sessionStorage.getItem('gya_pantalla_rec')!==m[1]){sessionStorage.setItem('gya_pantalla_rec',m[1]);const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href);}}catch(_){}})();</script>
 <script src="../tele-actualizar.js?v=1"></script><script>gyaTeleActualizar(()=>{try{return document.getElementById("marco").contentDocument.querySelector('meta[name="gya-web-release"]')?.content||"";}catch(_){return "";}});</script>
 </body>
 </html>

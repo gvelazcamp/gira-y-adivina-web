@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — /tele: nunca más una copia vieja de pantalla.html (v1368)
+- Qué pasó: Gonzalo volvió a ver «Giro presenta el Rosco» tapando la tele, ya arreglado. En la prueba anda bien; su celular abría una copia vieja (el service worker, con red lenta, a los 3 s daba la copia guardada).
+- Qué se hizo: sw.js sirve las páginas de /tele/ siempre de la red (copia solo sin internet). tele/pantalla.html trae `<meta name="gya-pantalla" content="N">` y al abrir compara con la del servidor: si es vieja se recarga sola (una vez). **Subir ese número cada vez que se cambia pantalla.html.**
+
 ### 20/12/2026 — Tele cel cel: una sola pantalla en el menú (v1367)
 - Qué pidió: «Me pusiste dos pantallas? Con una estaba bien».
 - Qué se hizo: en tele/pantalla.html la vista dividida (TV 62% + controles) ahora solo aparece con la clase `enjuego` (se pone cuando `#teleTV` tiene `tl-juego-*`). En el menú de juegos los controles vuelven a ocupar toda la pantalla, como antes.
