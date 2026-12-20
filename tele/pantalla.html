@@ -35,6 +35,9 @@ html.modo-pantalla #pantallaBtn,html.instalada #pantallaBtn{display:none}
 #jugarTambien:focus-visible,#volverTV:focus-visible,#registro button:focus-visible,#registro input:focus-visible{outline:3px solid #37D6C0;outline-offset:2px}
 #panelControles{position:fixed;inset:0;z-index:112;background:#160B24;transform:translateX(110%);pointer-events:none}
 #panelControles.activo{transform:none;pointer-events:auto}
+/* 20/12/2026 (Gonzalo): en el Rosco, con los controles abiertos, la tele (rosco + definición) queda a la izquierda y los controles a la derecha. */
+body.dividido.controles-abiertos #panelControles{left:62%;border-left:2px solid #F5B30166}
+body.dividido.controles-abiertos #volverTV{display:none}
 #controlJugador{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#160B24}
 #volverTV{position:absolute;z-index:2;right:max(9px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));border:2px solid #F5B301;border-radius:12px;background:#241331;color:#F6EFE2;font:900 14px system-ui,sans-serif;padding:10px 14px;box-shadow:0 3px 12px #0009;cursor:pointer}
 body.controles-abiertos #jugarTambien,body.controles-abiertos #pantallaBtn,body.controles-abiertos #rotar{display:none}
@@ -140,7 +143,8 @@ body.pen-oculto #jugarTambien{display:none}
     const ancho=v?.width||window.innerWidth;
     const alto=v?.height||window.innerHeight;
     if(ancho<=0||alto<=0)return;
-    const anchoUtil=ancho;
+    const div=document.body.classList.contains('dividido')&&document.body.classList.contains('controles-abiertos');
+    const anchoUtil=div?ancho*.62:ancho;
     const escala=Math.min(anchoUtil/anchoTV,alto/altoTV);
     const izq=(v?.offsetLeft||0)+(anchoUtil-anchoTV*escala)/2;
     const arriba=(v?.offsetTop||0)+(alto-altoTV*escala)/2;
@@ -300,6 +304,10 @@ body.pen-oculto #jugarTambien{display:none}
   setInterval(()=>{const d=docCtl();if(!d||!jugadorRegistrado)return;
     if(d.querySelector('[data-tiro-hold],[data-sapo-hold],[data-tiro-tuto],[data-sapo-tuto]'))return;
     if(d.querySelector('[data-pen-z]:not([disabled])'))return;
+    const esRosco=!!d.querySelector('#teleCel .tl-cel-letra')&&!!d.getElementById('tlTexto');
+    if(esRosco!==document.body.classList.contains('dividido')){document.body.classList.toggle('dividido',esRosco);
+      let st=d.getElementById('gyaDividido');if(!st){st=d.createElement('style');st.id='gyaDividido';d.head.appendChild(st);}
+      st.textContent=esRosco?'.tl-cel-letra{font-size:56px!important;line-height:1!important;margin:2px 0!important}.tl-cel-caja{padding:10px!important;gap:6px!important}.tl-cel-caja .tl-boton,.tl-cel-caja input{min-height:0!important;padding:9px!important;font-size:16px!important;margin:3px 0!important}':'';ajustar();}
     const f=firmaAcciones(d);window.__firmaCtl=f;if(f===firmaAnt)return;firmaAnt=f;
     if(f){if(!controlesAbiertos)verControles();abiertoPorJuego=true;}
     else if(controlesAbiertos&&abiertoPorJuego){abiertoPorJuego=false;verTV();}

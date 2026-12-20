@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele «cel cel»: Rosco con pantalla dividida
+- Qué: cuando el celular es la tele y te toca en el Rosco, los controles tapaban la tele (no se veía el rosco ni la definición). Ahora `tele/pantalla.html` pone la tele en el 62% izquierdo y los controles (más compactos) a la derecha (clase `dividido`).
+
 ### 20/12/2026 — Tele «cel cel»: la presentación de Giro ya no tapa la tele
 - Qué: cuando el celular es la tele y también jugador, al presentar un juego/el Rosco se abría solo la tarjeta «Giro presenta… ⏭ Siguiente» encima. Ahora `tele/pantalla.html` no cuenta el botón #tlSeguir como acción: se queda en la tele; Siguiente sigue en «Mis controles».
 
