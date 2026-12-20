@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele «cel cel»: la presentación de Giro siempre muestra la tele
+- Qué: si los controles estaban abiertos (incluso a mano) y aparece «Giro presenta…» (#tlSeguir), `tele/pantalla.html` vuelve a la tele. Además «⏸️ Pausa» (#tlPausa, cuando juega otro) ya no abre los controles solo. Revisadas todas las tarjetas «Mirá la tele»: las demás solo tienen Tomar el control/Menú (ya excluidos) o acciones reales.
+
 ### 20/12/2026 — Tele Silabario en el celular
 - Qué: el armado muestra un casillero por sílaba (como el juego del celular; se envía solo al llenar el último). Borrar va en la misma fila que Pasar/Terminar/Menú, y con el celular de costado todo entra sin deslizar (tele.css).
 

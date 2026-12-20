@@ -288,7 +288,7 @@ body.pen-oculto #jugarTambien{display:none}
   const NO_ACCION=/men[uú]|salir|tomar el control|recentrar|activar movimiento|ver tv|mis controles|compartir/i;
   let firmaAnt='',abiertoPorJuego=false;
   function firmaAcciones(d){const raiz=d.getElementById('teleCel');if(!raiz)return '';
-    return [...raiz.querySelectorAll('button,input,textarea,select')].filter(b=>!b.disabled&&b.offsetParent!==null&&b.id!=='tlSeguir'&&!b.closest('[data-tiro-tuto],[data-sapo-tuto]')&&!NO_ACCION.test(b.textContent||b.placeholder||'')&&!/menu|tomar/.test(Object.keys(b.dataset).join(' '))).map(b=>(b.textContent||b.placeholder||b.type).trim().slice(0,30)).join('|');}
+    return [...raiz.querySelectorAll('button,input,textarea,select')].filter(b=>!b.disabled&&b.offsetParent!==null&&b.id!=='tlSeguir'&&b.id!=='tlPausa'&&!b.closest('[data-tiro-tuto],[data-sapo-tuto]')&&!NO_ACCION.test(b.textContent||b.placeholder||'')&&!/menu|tomar/.test(Object.keys(b.dataset).join(' '))).map(b=>(b.textContent||b.placeholder||b.type).trim().slice(0,30)).join('|');}
   /* Zonas invisibles sobre el arco de la tele (Penales): GX=515,GY=300,GW=890,LINEA=598 en la tele de 1920×1080. */
   const penO=document.getElementById('penOculto');
   for(let z=0;z<8;z++){const i=document.createElement('i');i.dataset.z=z;penO.appendChild(i);}
@@ -323,6 +323,11 @@ body.pen-oculto #jugarTambien{display:none}
           const html='<b>'+l.replace(/[<&]/g,'')+'</b>'+(rg?rg.replace(/[<&]/g,'')+' · ':'')+def.replace(/[<&]/g,'');if(el.innerHTML!==html)el.innerHTML=html;}}
       else if(pan.style.top){pan.style.top='';pan.style.height='';pan.style.bottom='';}
     }catch(_){}
+    /* 20/12/2026 (Gonzalo: «eso no puede suceder»): cuando Giro presenta un juego (tarjeta con ⏭ Siguiente), el celular
+       vuelve SIEMPRE a la tele, aunque los controles se hayan abierto a mano. Una vez por presentación. */
+    const presenta=!!d.getElementById('tlSeguir');
+    if(presenta&&!window.__vioPresenta){window.__vioPresenta=true;if(controlesAbiertos){abiertoPorJuego=false;verTV();}}
+    if(!presenta)window.__vioPresenta=false;
     const f=firmaAcciones(d);window.__firmaCtl=f;if(f===firmaAnt)return;firmaAnt=f;
     if(f){if(!controlesAbiertos)verControles();abiertoPorJuego=true;}
     else if(controlesAbiertos&&abiertoPorJuego){abiertoPorJuego=false;verTV();}
