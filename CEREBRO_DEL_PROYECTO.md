@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Anuncios: el Puzzle también después de una partida
+- Pedido de Gonzalo: el Puzzle (y el Puzzle 3D) muestra anuncio al terminar cada puzzle, como el Tutti. En `gya-ads-live.js` "puzzle" y "puzzle-3d" suman 2 al contador. Sigue el mínimo de 3 minutos entre anuncios.
+
 ### 20/12/2026 — Anuncios: el Tutti cuenta como dos partidas
 - Pedido de Gonzalo: en todos los juegos el anuncio sale cada 2 partidas; en el Tutti, después de 1 partida (al terminar la 3.ª ronda).
 - `gya-ads-live.js` complete(): "tutti-frutti" suma 2 al contador (el resto suma 1). Sigue el mínimo de 3 minutos entre anuncios. Solo aplica en la app de Android (en el navegador no hay anuncios).
