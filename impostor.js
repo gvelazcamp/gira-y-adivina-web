@@ -83,7 +83,12 @@ const Impostor=(()=>{
     return mezclarTrivia(preguntasTrivia.filter(p=>seleccionTrivia.includes(p[0]))).filter(p=>{const k=p[0]+"|"+p[1];if(vistas.has(k))return false;vistas.add(k);return true;});
   }
   function mezclarTrivia(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
-  function pararTrivia(){if(triviaTimer!==null){clearInterval(triviaTimer);triviaTimer=null;}}
+  function pararTrivia(){if(triviaTimer!==null){clearInterval(triviaTimer);triviaTimer=null;}if(triviaHabla){triviaHabla=false;try{window.speechSynthesis&&speechSynthesis.cancel();}catch(_){}}}
+  let triviaHabla=false;
+  /* 20/12/2026 (Gonzalo): en el celular la pregunta también se lee en voz alta, como en la tele. Se corta al responder. */
+  function leerTrivia(txt){try{if(!window.speechSynthesis||(typeof sonidoPermitido==="function"&&!sonidoPermitido()))return;speechSynthesis.cancel();
+    const L=window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":"es",u=new SpeechSynthesisUtterance(txt);u.lang=L==="en"?"en-US":L==="ru"?"ru-RU":"es-UY";u.rate=1.05;
+    const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;triviaHabla=true;speechSynthesis.speak(u);}catch(_){}}
   function recordTrivia(){try{return Math.max(0,Number(localStorage.getItem(TRIVIA_CLAVE))||0);}catch(_){return 0;}}
   function estiloTrivia(){
     if(document.getElementById("impTriviaEstilo"))return;
@@ -262,7 +267,7 @@ const Impostor=(()=>{
     PantallaFija.confirmar(q("itSalir"),menuModos,itT("¿Terminar la partida?"),{si:itT("Sí, terminar"),no:itT("No, seguir jugando")});
     raiz.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>resolverTrivia(Number(b.dataset.it)));
     q("itSiguiente").onclick=()=>{if(trivia!==t||!t.bloqueada)return;t.i++;mostrarTrivia();};
-    t.limite=Date.now()+TIEMPO_TRIVIA*1000;
+    t.limite=Date.now()+TIEMPO_TRIVIA*1000;leerTrivia(itQ(preg));
     triviaTimer=setInterval(()=>{
       if(trivia!==t||!raiz||!esPrueba()){pararTrivia();if(raiz&&!esPrueba())menuModos();return;}
       const ms=Math.max(0,t.limite-Date.now()),seg=Math.ceil(ms/1000);

@@ -638,6 +638,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — v1390: Impostor Trivia del celular con voz
+- Qué: en Impostor Trivia (jugar solo, celular) cada pregunta se lee en voz alta, igual que en la tele (voz masculina, es-UY / en-US / ru-RU según idioma). Se corta al responder o salir. Respeta el sonido apagado. Pedido de Gonzalo.
+- Dónde: impostor.js leerTrivia() en mostrarTrivia; pararTrivia corta solo la voz propia (triviaHabla).
+
 ### 20/12/2026 — v1389: Penales en /tele revisado
 - Probado en cel cel: elegir equipo, patear y atajar tocando el arco de la tele (ya andaba) y la tanda completa. Cambio: al terminar, el celular muestra un popup con el resultado (🏆 ¡Ganaste! / 😢 Ganó X, marcador grande, Jugar otra vez / Menú) en vez del texto chico. Con esto quedan revisados todos los juegos de /tele para todos.
 - Dónde: tele.js crearPenalesCel; tele.css .tl-pen-pop-marc; textos EN/RU.
