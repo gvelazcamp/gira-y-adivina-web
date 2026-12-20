@@ -899,3 +899,20 @@ html.tele-espejo [data-tr-cel][data-fase="juego"]>:first-child{order:0}
 html.tele-espejo [data-tr-cel][data-fase="juego"]>div:has(>[data-tr-carta]){order:1}
 html.tele-espejo [data-tr-carta] img{height:32vh;width:auto!important;max-width:100%;margin:0 auto}
 html.tele-espejo [data-tr-cel][data-fase="juego"] .tl-boton{padding:6px 8px!important;font-size:13px!important}
+
+/* 20/12/2026 (Gonzalo): Silabario en el celular como el del juego: un casillero por sílaba (se ve cuántas faltan)
+   y, con el celular de costado, todo entra sin deslizar. */
+.tl-sb-slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tl-sb-slots i{font-style:normal;min-width:64px;min-height:34px;border:2px dashed #BFAFD177;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 8px;font:900 1.05rem 'Archivo Black',system-ui,sans-serif;color:#F5B301}
+.tl-sb-slots i.lleno{border-style:solid;border-color:#F5B301;background:#F5B30122}
+@media (orientation:landscape) and (max-height:520px){
+  .tl-or-cel-sil{padding:8px 10px!important;gap:4px!important}
+  .tl-or-cel-sil .tl-sp-cel-cab{margin-bottom:0}
+  .tl-or-cel-sil .tl-or-cel-pista{margin:0 0 2px;font-size:.92rem;line-height:1.25}
+  .tl-or-cel-sil .tl-or-cel-armado{min-height:0;padding:4px}
+  .tl-or-cel-sil .tl-sb-slots i{min-height:28px;font-size:.95rem}
+  .tl-or-cel-sil .tl-sbc-tab{margin:4px 0;gap:3px}
+  .tl-or-cel-sil .tl-sbc-tab button{padding:5px 2px;font-size:.78rem;box-shadow:0 2px 0 #b9a98a}
+  .tl-or-cel-sil .tl-x-menu{margin-top:2px}
+  .tl-or-cel-sil .tl-x-menu .tl-boton{padding:7px 4px;min-height:0;font-size:.85rem}
+}

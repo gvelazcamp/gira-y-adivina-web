@@ -638,6 +638,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 20/12/2026 — Tele Silabario en el celular
+- Qué: el armado muestra un casillero por sílaba (como el juego del celular; se envía solo al llenar el último). Borrar va en la misma fila que Pasar/Terminar/Menú, y con el celular de costado todo entra sin deslizar (tele.css).
+
 ### 20/12/2026 — Tele «cel cel»: escribir en el Rosco con el teclado abierto
 - Qué: con el teclado abierto (celular de costado) no se veía nada. Ahora `tele/pantalla.html` (clase `teclado`) pone los controles en la parte visible y muestra solo la letra + la definición (copiada de la tele) + Tu respuesta + Enviar.
 

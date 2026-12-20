@@ -4314,11 +4314,11 @@
       const cabJ=`<div class="tl-sp-cel-cab"><b>🔤 Nivel ${c.nivel||1} · ✓ ${c.aciertos||0}/${c.total||0}</b><span>⏱ ${c.seg||0} s</span><span>⭐ ${(c.pts||{})[yo]||0}</span></div>`;
       if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${esc(c.resultado||"")}</h2><p>Mirá la tele 📺</p>${menu}</div>`;enlazar();return;}
       if(c.fase==="respuesta"){raiz.innerHTML=cab+`<div class="tl-cel-caja">${cabJ}<h2>${c.ganador?"✅ ¡La armó "+esc(c.ganador)+"!":"❌ Nadie la sacó"}</h2><p>Era <b>${esc(c.respuesta)}</b></p>${avisoX(c,"sb")}${menu}</div>`;enlazar();return;}
-      const yaFalle=(c.fallos||[]).includes(yo),texto=c.fichas.filter(f=>sbSel.includes(f[0])).length?sbSel.map(id=>(c.fichas.find(f=>f[0]===id)||[])[1]||"").join(""):"";
+      const yaFalle=(c.fallos||[]).includes(yo);
       raiz.innerHTML=cab+`<div class="tl-cel-caja tl-or-cel tl-or-cel-sil">${cabJ}<p class="tl-or-cel-pista">${esc(c.pista)} <small>(${c.n} sílaba${c.n===1?"":"s"})</small></p>
-        <div class="tl-or-cel-armado">${yaFalle?"<span>❌ Erraste esta: esperá la próxima</span>":texto?esc(texto):"<span>Tocá las sílabas en orden</span>"}</div>${avisoX(c,"sb")}
+        <div class="tl-or-cel-armado">${yaFalle?"<span>❌ Erraste esta: esperá la próxima</span>":`<div class="tl-sb-slots">${Array.from({length:c.n},(_,i)=>{const f=c.fichas.find(x=>x[0]===sbSel[i]);return`<i class="${f?"lleno":""}">${f?esc(f[1]):""}</i>`;}).join("")}</div>`}</div>${avisoX(c,"sb")}
         <div class="tl-sbc-tab" style="grid-template-columns:repeat(${c.cols},1fr)">${c.fichas.map(f=>`<button type="button" data-s="${f[0]}" class="${f[2]?"tl-sbc-usada":""}${f[3]?" tl-sbc-relleno":""}${sbSel.includes(f[0])?" tl-sbc-sel":""}" ${f[2]||f[3]||yaFalle||sbSel.includes(f[0])?"disabled":""}>${esc(f[1])}</button>`).join("")}</div>
-        <button type="button" class="tl-boton tl-chico" id="tlSbBorrar" ${sbSel.length?"":"disabled"}>⌫ Borrar</button>${menu}</div>`;
+        <div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlSbBorrar" ${sbSel.length?"":"disabled"}>⌫ Borrar</button>${menu.replace('<div class="tl-x-menu">','').replace(/<\/div>$/,'')}</div></div>`;
       raiz.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.s);if(sbSel.includes(id))return;sbSel.push(id);try{if(typeof vibrar==="function")vibrar(15);}catch(e){}
         if(sbSel.length>=c.n){accion("or_resp",{k:c.k,orden:sbSel.slice()});sbSel=[];}pintarSilabario(c,cab,soyMando);});
       raiz.querySelector("#tlSbBorrar").onclick=()=>{sbSel.pop();pintarSilabario(c,cab,soyMando);};
