@@ -51,6 +51,10 @@ $dc("input1").addEventListener("input",()=>{if(modeSel.value==="local")$dc("inpu
 roomChoice.addEventListener("change",syncSetup);
 modeBox.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{roomChoice.value=b.dataset.room;syncSetup();});
 $dc("dc-bot-error").addEventListener("input",()=>{$dc("dc-bot-percent").textContent=$dc("dc-bot-error").value+"%"});
+function nombrePerfil(){let n="";try{n=(localStorage.getItem("gya_nombre")||"").trim();}catch(e){}return n.slice(0,14);}
+if(!$dc("input0").value.trim())$dc("input0").value=nombrePerfil();
+try{const cats=JSON.parse(localStorage.getItem("gya_duelo_categorias")||"null");if(Array.isArray(cats)&&cats.length)document.querySelectorAll("input[name=category]").forEach(x=>{x.checked=cats.includes(x.value)});}catch(e){}
+document.querySelectorAll("input[name=category]").forEach(x=>x.addEventListener("change",()=>{try{localStorage.setItem("gya_duelo_categorias",JSON.stringify([...document.querySelectorAll("input[name=category]:checked")].map(y=>y.value)));}catch(e){}}));
 answerSel.addEventListener("change",syncAnswer);
 answerBox.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{answerSel.value=b.dataset.answer;syncAnswer();});
 function syncAnswer(){
@@ -184,7 +188,7 @@ function botTurn(){
  const currentQuestion=question;
  const pace=Math.random();
  const speed=pace<.3?650+Math.floor(Math.random()*750):pace<.8?1500+Math.floor(Math.random()*1400):3000+Math.floor(Math.random()*1600);
- const mistake=Math.random()*100<botError;
+ const dif=currentQuestion.person?.dif||currentQuestion.level||2;const factor=dif<=1?.35:dif>=3?1.5:1;const mistake=Math.random()*100<Math.min(90,botError*factor);
  botHandle=setTimeout(()=>{
    if(mode!=="bot"||phase!=="playing"||active!==1||question!==currentQuestion)return;
    if(mistake){passTurn(botWrongAnswer(currentQuestion));}
@@ -372,7 +376,7 @@ passTurn=function(wrongValue=''){
  const solucion=preguntaActual?getCorrectAnswer(preguntaActual):'';
  if(mode==="online"&&online&&!online.host){
    sendOnline("pass",{wrong:wrongValue});
-   $dc("feedback").className="feedback fail";$dc("feedback").textContent=`✕ ${wrongValue?'RESPUESTA ERRÓNEA':'PASAPALABRA'} · Era ${solucion}. Sigue ${players[0].name}.`;
+   $dc("feedback").className="feedback fail";$dc("feedback").textContent=wrongValue?`✕ ${players[1]?.name||''} dijo «${wrongValue}» · Era ${solucion}. Sigue ${players[0].name}.`:`✕ PASAPALABRA · Era ${solucion}. Sigue ${players[0].name}.`;
    stopMic();return;
  }
  const mostrarSolucion=mode==="bot"&&phase==="playing"&&preguntaActual&&!preguntaActual.answered;
@@ -380,9 +384,10 @@ passTurn=function(wrongValue=''){
  basePass(wrongValue);
  if(mostrarSolucion&&phase==="transition"&&question===preguntaActual){
    clearTimeout(transitionTimeout);transitionTimeout=0;
-   const frase=revealPhrase(preguntaActual);
+   const quien=players[jugadorActual]?.name||"",dijo=wrongValue?`${quien} dijo «${wrongValue}». `:"";
+   const frase=dijo+revealPhrase(preguntaActual);
    $dc("feedback").className="feedback fail";
-   $dc("feedback").textContent=`✕ ${wrongValue?'RESPUESTA ERRÓNEA':'PASAPALABRA'} · Era ${solucion}. Sigue ${players[1-active].name}.`;
+   $dc("feedback").textContent=wrongValue?`✕ ${quien} dijo «${wrongValue}» · Era ${solucion}. Sigue ${players[1-active].name}.`:`✕ PASAPALABRA · Era ${solucion}. Sigue ${players[1-active].name}.`;
    setMicLabel(wrongValue?"RESPUESTA ERRÓNEA":"PASAPALABRA",frase+" La siguiente pregunta aparece en unos segundos.",false);
    speak(frase,30000).then(()=>{
      if(mode!=="bot"||phase!=="transition"||question!==preguntaActual||active!==jugadorActual)return;
@@ -412,7 +417,7 @@ const baseReset=resetToConfig;
 resetToConfig=function(){
  clearTimeout(botHandle);cancelNarration();stopMic();stopOnline();lastRevealTurn=-1;
  baseReset();sincronizarPantallaDuelo(false);
- voiceBtn.disabled=false;$dc("input0").value="";syncSetup();syncAnswer();
+ voiceBtn.disabled=false;$dc("input0").value=nombrePerfil();syncSetup();syncAnswer();
 };
 function codeValid(c){return /^[A-HJ-NP-Z2-9]{4}$/.test(c)}
 function sendOnline(type,data){

@@ -642,6 +642,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Duelo de Conocimiento: nombre, desafíos, futbolistas y errores del rival (v1404)
+- Gonzalo: le salió Matemática jugando «futbolistas» (venían 4 desafíos marcados por defecto), tenía que escribir su nombre, los futbolistas eran fáciles y el bot erraba con Messi/Cavani sin decir qué contestó.
+- Ahora: Jugador 1 viene con el nombre del perfil (`gya_nombre`); los desafíos marcados se recuerdan (`gya_duelo_categorias`); futbolistas 32→113 con `dif` 1/2/3 (fotos desde en.wikipedia, si una no carga pasa a otro); el bot erra con `botError×0,35` en dif 1, ×1 en dif 2 y ×1,5 en dif 3; al errar se muestra y se dice «Sofía dijo «X» · Era Y» (bot, local y online).
+- Las fotos de los 81 futbolistas nuevos no se pudieron ver desde el sandbox (Wikipedia bloqueada): si alguno sale sin foto o mal, pedir captura.
+
 ### 21/12/2026 — Más palabras en Rosco, Palabra Secreta, Tutti Frutti e Impostor Trivia (v1403)
 - Pedido de Gonzalo: «muchas más palabras». Rosco 671→854 definiciones (todas las letras, más en K/Q/U/Y/Z); Palabra Secreta 5 letras 622→925, 6 letras 125→211, 7 letras 88→164; Tutti Frutti +264 respuestas válidas (verduras, marcas uruguayas, famosos rioplatenses, películas/series, nombres); Impostor Trivia 524→650 preguntas (las 16 categorías, sobre todo Historia, Mundiales y Cracks).
 - Las listas de Tutti ya eran muy grandes (2800 lugares, 1100 comidas): se agregó solo lo que faltaba. `auditar-palabras.cjs` con 0 errores (ojo: la auditoría trata la Ñ como N). Los tests viejos `rosco-banco-respuestas`/`rosco-rioplatense`/`palabra-secreta` ya fallaban antes por conteos fijos.
