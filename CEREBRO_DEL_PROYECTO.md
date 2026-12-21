@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Impostor Trivia con tarjeta propia en Populares (sw v1400)
+- Pedido: que Impostor Trivia no se pierda dentro de Impostor; agregarlo a Populares con nombre «Impostor Trivia».
+- Cambio: nueva extensión `impostor-trivia` (extensiones.js) con logo `assets/impostor/logo-trivia.webp` (logo del Impostor + cinta turquesa «🔎 TRIVIA»), 2.º en «🔥 Más populares». Abre `Impostor.abrir(c,"trivia")` directo en «¿Solo o con amigos?». Oculta en inglés/ruso (preguntas solo en español). El objetivo diario de Impostor Trivia ahora apunta a esta tarjeta. El Impostor clásico sigue en Juegos de previa con su menú de modalidades. Link directo: `?ext=impostor-trivia`.
+
 ### 21/12/2026 — Duelo de Conocimiento publicado para todos (sw v1399)
 - Pedido: «Publica para todos duelo de conocimiento».
 - Cambio: en extensiones.js se sacó `soloGonzalo:true` y la insignia «🧪 Prueba». Sigue fuera de «Jugar online» (regla 07/12, index.html) y en Sala TV sigue solo para Gonzalo (tele.js `soloGonz`).

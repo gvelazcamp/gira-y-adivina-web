@@ -310,11 +310,12 @@ const Impostor=(()=>{
     window.GyaReferral?.attach(q("itOtra"),"impostor");
   }
 
-  function abrir(contenedor){
+  function abrir(contenedor,modo){
     salir();cargar();puntos={};
     raiz=document.createElement("section");raiz.className="imp";
     contenedor.appendChild(raiz);
-    if(esPrueba()){menuModos();return;}
+    /* 21/12/2026 (Gonzalo): la tarjeta propia «Impostor Trivia» (en Populares) entra directo a la trivia. */
+    if(esPrueba()){if(modo==="trivia"&&window.ImpostorConcurso){estiloTrivia();menuTrivia();}else menuModos();return;}
     abrirClasico(contenedor);
   }
   function abrirClasico(contenedor){
