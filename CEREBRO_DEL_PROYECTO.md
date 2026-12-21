@@ -642,6 +642,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1427 Pool Bar: sonidos de verdad + la compu juega a la banda
+- Sonidos que eligió Gonzalo en Pixabay (freesound_community «ball bounce» y «rolling ball wood floor», Alex_Jauk «billiard hole 2» y «billiard sound 02»), recortados en assets/pool/sfx-choque/ruptura/tronera/tubo.mp3 y tocados con Web Audio: choque de bolas y taco (volumen según la fuerza, tono un poco distinto cada vez), banda (el mismo choque más grave), ruptura en el saque, tronera al embocar y la bola rodando por el tubo. Si no cargan, suenan los pitidos de antes.
+- La compu (mejorTiro) ahora tiene tres tiros: directo, a la banda (la bola rebota y entra; espejo corrido por la goma, que devuelve el 78 %) y por tabla (la blanca rebota y pega). Si no tiene tiro para meter, igual toca una bola suya (directo o por tabla) para no hacer falta. A veces elige el segundo mejor tiro y varía la fuerza, como una persona. Probado en 400 mesas al azar: directo entra 67 %, a la banda 40 %, por tabla 66 %.
+- Pixabay bloquea las descargas automáticas del puente (HTTP 403): los sonidos los baja Gonzalo y los manda.
+
 ### 21/12/2026 — v1426 Pool Bar: triángulo automático y saque de la compu
 - El triángulo ya no se arrastra: es un efecto de comienzo, se acomoda solo para todos («Acomodando el triángulo…», rackAuto; online cada celular lo anima igual y termina en el mismo lugar).
 - Bug: en el saque la compu movía la blanca a un lugar al azar y tiraba derecho para arriba, y a veces no tocaba ninguna bola. Ahora deja la blanca donde está y apunta a la bola de adelante del triángulo (error ±0,003 rad). Probado: 6 de 6 saques le pegan. Pedido de Gonzalo.
