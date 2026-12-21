@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Popup de inicio: semana de Impostor Trivia (sw v1402)
+- Pedido: «El popup principal que tienen ahora por día se cambia por Impostor Trivia una semana».
+- Cambio: tele.js `mostrarRegreso` muestra «Continuá tu racha en Impostor Trivia» (logo con cinta TRIVIA, botón abre la tarjeta `impostor-trivia`) hasta el domingo 27/12/2026 inclusive; `popupInicioHabitual` usa ese popup todos los días de esa semana (no alterna con el de la tele). En inglés/ruso sigue el último jugado. Desde el 28/12 vuelve solo a lo de siempre.
+
 ### 21/12/2026 — Impostor Trivia al mismo nivel que los demás (sw v1401)
 - Pedido: «Ponele los rayos… mismo nivel todo».
 - Cambio: `impostor-trivia` en `Fichas.JUEGOS` (⚡⚡⚡, 1 por partida solo en `iniciarTrivia`, la sala con amigos no gasta), etiqueta «⚔️ Vs amigo» (MODOS_JUEGO.amigo) y «Mejor: N puntos».

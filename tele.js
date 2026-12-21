@@ -266,7 +266,9 @@
         if(!probar&&anterior===hoy){stop();return;}
         const alta=typeof esMismoDiaDeAlta==="function"&&esMismoDiaDeAlta();
         const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
-        const tipo=sinVideo()||(!probar&&ultimo==="tele")?"regreso":"tele";
+        /* 21–27/12/2026 (Gonzalo): semana de Impostor Trivia, todos los días sale el popup de regreso con Impostor Trivia. */
+        const semanaIT=Date.now()<new Date(2026,11,28).getTime();
+        const tipo=semanaIT||sinVideo()||(!probar&&ultimo==="tele")?"regreso":"tele";
         if(alta&&tipo==="regreso"&&!probar){stop();return;}
         stop();
         localStorage.setItem("gya_popup_tele_dia",hoy);
@@ -277,8 +279,9 @@
     function mostrarRegreso(){
       const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
       let ultimo="";try{const raw=JSON.parse(localStorage.getItem("gya_ultimo_juego")||"null");ultimo=typeof raw==="string"?raw:raw?.n||"";}catch(e){}
-      /* 14/12/2026 (Gonzalo): esta semana (hasta el domingo 20/12 inclusive) el popup de inicio muestra Tutti Frutti a todos. */
-      if(Date.now()<new Date(2026,11,21).getTime())ultimo="tutti-frutti";
+      /* 21/12/2026 (Gonzalo): esta semana (hasta el domingo 27/12 inclusive) el popup de inicio muestra Impostor Trivia a todos
+         (antes, 14–20/12: Tutti Frutti). En inglés/ruso Impostor Trivia no está, así que sigue el último jugado. */
+      if(Date.now()<new Date(2026,11,28).getTime()){const it=(window.EXTENSIONES||[]).find(x=>x.id==="impostor-trivia");if(it&&(typeof extensionVisible!=="function"||extensionVisible(it)))ultimo="impostor-trivia";}
       const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
       const key=norm(ultimo);
       const ext=(window.EXTENSIONES||[]).find(x=>(norm(x.nombre)===key||norm(x.id)===key)&&x.estado==="disponible"&&(typeof extensionVisible!=="function"?!x.soloGonzalo&&!x.soloUsuarios:extensionVisible(x)));
