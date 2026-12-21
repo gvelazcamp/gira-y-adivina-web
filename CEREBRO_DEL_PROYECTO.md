@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1447 Pantalla completa al primer toque (PRUEBA solo «Gonzalo»)
+- Gonzalo mostró El País en Chrome: al deslizar se esconden las barras. Eso lo hace Chrome solo cuando se desliza la página entera; el juego no lo hace porque el inicio casi no desliza y Extensiones desliza dentro de su recuadro. Hacerlo igual tocaría el deslizado (regla: no se toca), así que se eligió la opción 2.
+- `<script id="pantalla-completa-cel-20261221">` al final de index.html: en el navegador de un Android (no app Play, no instalada, no iPhone, no PC), el primer toque (click pasivo, captura) pide requestFullscreen({navigationUI:"hide"}). Si sale con «atrás», vuelve al siguiente toque pasados 3 s. Solo con esGonzalo(). Para todos: cambiar `habilitado()` cuando él lo apruebe.
+
 ### 21/12/2026 — v1446 Pool Bar con rayitos ⚡ y alineado con los otros juegos
 - Pedido de Gonzalo: «ponele rayitos al pool y alineá con los otros juegos». "pool-uruguayo" entra en Fichas.JUEGOS (3 ⚡, +1 cada 30 min, recarga 🪙 400; Gonzalo infinito). En pool.html, conFicha() gasta 1 al empezar «Jugar online» 1 vs 1 (buscarRival) y «2 vs 2 contra la compu» (buscarDobles), también en «Otra partida»; las salas con amigos (WhatsApp/código, 2 vs 2 con amigo) no gastan, como Tutti Frutti. El cartel «Te quedaste sin energía» sale arriba del pool.
 - La tarjeta del lobby ahora tiene etiquetas «🤝 Equipo» y «⚔️ Vs amigo» (MODOS_JUEGO) y la fila de ⚡, igual que Tutti/Palabra Secreta. pool.html?v=26, extensiones.js?v=pool1446.
