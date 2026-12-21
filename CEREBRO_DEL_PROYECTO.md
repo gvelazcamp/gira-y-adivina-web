@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1472 Pool: la compu piensa el tiro
+- **Qué pidió Gonzalo:** una vez la compu tiró para abajo a la nada con todas las bolas arriba; que analice dónde tira, como en Plato.
+- **Qué se hizo:** `tiroPensado()` toma los 6 mejores tiros de `mejorTiro()` más 2 «tocar» directos, los prueba con la misma física en una copia de la mesa (`simular()`, con `SIM=true`: sin sonido, sin tubos) y descarta los que no tocan primero una bola suya, meten la blanca o meten la negra mal. Si no hay tiro, apunta a la bola más cerca (antes era un ángulo al azar). La puntería «humana» (pequeño error) sigue igual, así que no quedó más difícil. Tarda ~0,1 s en la PC.
+- **Archivos:** pool.html, pool.js, tele.js, index.html, sw.js.
+
 ### 21/12/2026 — v1471 Pool: saque más suave
 - **Qué pidió Gonzalo:** «siempre que sacás se meten dos o tres bolas»; que respete la velocidad de Plato.
 - **Qué se hizo:** en `romper()` el golpe repartido bajó de `rel*(0.16+0.24*rnd)` a `rel*(0.09+0.15*rnd)`. Medido con 300 saques a fuerza máxima: antes promedio 1,4 bolas (solo 17% sin meter); ahora 0,6 (53% ninguna, 36% una, 11% dos, casi nunca tres). `__pool` expone `armar` y `disparo` para probarlo.

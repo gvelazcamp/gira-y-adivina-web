@@ -212,7 +212,7 @@ const COLORES={1:"#f6c22e",2:"#2c5fd4",3:"#e2382c",4:"#7a3fb6",5:"#f27b1c",6:"#1
 const $=id=>document.getElementById(id);
 const cv=$("mesa"),ctx=cv.getContext("2d"),ctxMesa=ctx;
 let esc=1,ox=0,oy=0,dpr=1;
-let bolas=[],modo="bot",nombres=["Vos","Rival"];
+let SIM=false,bolas=[],modo="bot",nombres=["Vos","Rival"];
 /* online: yo = mi lugar (0 anfitrión, 1 invitado). En «bot» yo=0 y el rival online simulado es 1. */
 let yo=0,avatares=[null,null],red=null,sala="",soyHost=false,otroId=null,seq=0,ultTiro=-1,ultEst=-1,tiroMio=false,estadoPend=null,tVisto=0,tPing=0,tApunta=0,tHola=0,revYo=false,revOtro=false,ultimoMsg="",ultimoMk=null;
 const miId=Math.random().toString(36).slice(2,10);
@@ -233,9 +233,9 @@ function sonidoOk(){try{return parent.sonidoPermitido?parent.sonidoPermitido():t
    choque de bolas, ruptura, tronera y la bola rodando por el tubo. Cada vez con un tono un poco distinto. */
 const SFX={},SFXU={choque:"assets/pool/sfx-choque.mp3",ruptura:"assets/pool/sfx-ruptura.mp3",tronera:"assets/pool/sfx-tronera.mp3",tubo:"assets/pool/sfx-tubo.mp3"};let sfxN=0,sfxT=0,sfxC=false;
 function sfxCargar(){if(sfxC)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();sfxC=true;for(const k in SFXU)fetch(SFXU[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{SFX[k]=buf}).catch(()=>{});}catch(_){}}
-function sfx(k,v,rate,fb){if(!sonidoOk())return;sfxCargar();const buf=SFX[k];if(!buf){if(fb)fb();return}const n=performance.now();if(n-sfxT>80){sfxT=n;sfxN=0}if(++sfxN>8)return;
+function sfx(k,v,rate,fb){if(SIM||!sonidoOk())return;sfxCargar();const buf=SFX[k];if(!buf){if(fb)fb();return}const n=performance.now();if(n-sfxT>80){sfxT=n;sfxN=0}if(++sfxN>8)return;
   try{if(ac.state==="suspended")ac.resume();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=rate||1;g.gain.value=Math.max(0,Math.min(1,v));s.connect(g);g.connect(ac.destination);s.start();}catch(_){}}
-function tono(f,d,v){if(!sonidoOk())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(_){}}
+function tono(f,d,v){if(SIM||!sonidoOk())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(_){}}
 
 /* ---------- mesa ---------- */
 function armar(){
@@ -629,6 +629,7 @@ function paso(dt){
 /* Bola que entra: sigue rodando hacia el centro de la tronera, se achica y se hunde (no desaparece de golpe). */
 let cayendo=[];
 function meter(b,k){
+  if(SIM){b.dentro=false;b.vx=b.vy=0;if(disparo){if(b.n===0)disparo.blancaAdentro=true;else disparo.metidas.push({n:b.n,pocket:k});}return;}
   const P=POCKETS[k],sp=Math.min(900,Math.hypot(b.vx,b.vy));
   cayendo.push({n:b.n,x:b.x,y:b.y,sx:b.x,sy:b.y,px:P.x,py:P.y,pr:P.r,t:0,dur:Math.max(0.18,Math.min(0.34,60/(sp+1)+0.16))});
   b.dentro=false;b.vx=b.vy=0;setTimeout(()=>sfx("tronera",.9,0.92+Math.random()*.16,()=>tono(120,.22,.22)),90);if(b.n&&b.n!==8)setTimeout(()=>sfx("tubo",.4,0.92+Math.random()*.18),480);
@@ -667,6 +668,7 @@ function enBanda(ax,ay,mx,my,L){const t=L.e==="x"?(L.v-ax)/(mx-ax):(L.v-ay)/(my-
   const q=L.e==="x"?{x:L.v,y:ay+(my-ay)*t}:{x:ax+(mx-ax)*t,y:L.v};const c=L.e==="x"?q.y:q.x,lim=L.e==="x"?H:W;
   if(c<BOCA_E+R+10||c>lim-BOCA_E-R-10)return null;if(L.e==="x"&&Math.abs(c-H/2)<BOCA_M+R+10)return null;return q;}
 function entraBien(k,ux,uy){const ul=Math.hypot(ux,uy);const fx=k===2?1:k===3?-1:(k%2===0?0.7071:-0.7071),fy=k===2||k===3?0:(k<2?0.7071:-0.7071),ca=-(ux*fx+uy*fy)/ul;return ca>=(k===2||k===3?0.6:0.45);}
+let ultCands=null;
 function mejorTiro(){
   const p=st.turno,b=blanca(),g=grupoJug(p);let legales;
   if(st.saque)legales=bolas.filter(o=>o.dentro&&o.n!==0);
@@ -701,7 +703,7 @@ function mejorTiro(){
     }
   }
   if(window.__soloTipo){const f=cands.filter(c=>c.tipo===window.__soloTipo);cands.length=0;cands.push(...f);}
-  if(cands.length){cands.sort((a,c)=>c.p-a.p);
+  ultCands=null;if(cands.length){cands.sort((a,c)=>c.p-a.p);ultCands=cands;
     /* como una persona: casi siempre el mejor, a veces el segundo si es parecido */
     let t=cands[0];if(cands[1]&&cands[1].p>t.p*0.75&&Math.random()<0.25)t=cands[1];
     return {...t,fuerza:Math.min(1,t.fuerza*(0.92+Math.random()*0.16))};}
@@ -712,6 +714,28 @@ function mejorTiro(){
   for(const o of cerca)for(const L of LBANDA){const m=espejo(o.x,o.y,L),q=enBanda(b.x,b.y,m.x,m.y,L);if(!q)continue;
     if(caminoLibre(b.x,b.y,q.x,q.y,[b])&&caminoLibre(q.x,q.y,o.x,o.y,[b,o]))return {p:0,ang:Math.atan2(m.y-b.y,m.x-b.x),fuerza:0.6,tipo:"tablaTocar"};}
   const o=cerca[0];return {p:0,ang:Math.atan2(o.y-b.y,o.x-b.x),fuerza:0.55,tipo:"tocar"};
+}
+/* 21/12/2026 (Gonzalo: «tiró para abajo a la nada»): la compu prueba sus mejores ideas con la misma física
+   (en una copia de la mesa, sin sonido ni dibujo) y descarta las que no tocan una bola suya o meten la blanca. */
+function simular(ang,f){
+  const orig=bolas,d0=disparo;bolas=orig.map(o=>({...o}));SIM=true;
+  disparo={primera:null,metidas:[],blancaAdentro:false,saque:false,ang,f,rompio:true};
+  try{const b=blanca(),v=180+f*2300;b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v;
+    for(let i=0;i<480*9&&!quietas();i++)paso(PASO);return disparo;}
+  finally{bolas=orig;disparo=d0;SIM=false;}
+}
+function notaSim(r){const p=st.turno,g=grupoJug(p),neg=enNegra(p);
+  if(r.blancaAdentro||r.primera==null||!bolaValida(r.primera))return 0.03;
+  if(r.metidas.some(m=>m.n===8)&&!(neg&&(st.negra[p]==null||r.metidas.find(m=>m.n===8).pocket===st.negra[p])))return 0.01;
+  const buena=r.metidas.some(m=>m.n===8?neg:(!g?true:grupoDe(m.n)===g));return buena?1.6:0.45;}
+function tiroPensado(){
+  const t0=mejorTiro();if(!t0||st.saque)return t0;
+  const lista=[t0,...(ultCands||[]).filter(c=>c!==t0).slice(0,5)];
+  const extra=bolas.filter(o=>o.dentro&&o.n&&bolaValida(o.n)&&caminoLibre(blanca().x,blanca().y,o.x,o.y,[blanca(),o]));
+  extra.slice(0,2).forEach(o=>lista.push({p:0.0001,ang:Math.atan2(o.y-blanca().y,o.x-blanca().x),fuerza:0.5,tipo:"tocar"}));
+  const maxP=Math.max(...lista.map(c=>c.p))||1;
+  let mejor=null,mp=-1;lista.forEach((c,i)=>{const n=notaSim(simular(c.ang,c.fuerza));const v=(n>=0.45?10:n)+(n>=1.6?0.5:0)+c.p/maxP+(i===0?0.15:0);if(v>mp){mp=v;mejor=c;}});
+  return mejor||t0;
 }
 /* el tiro de la compu: en el 2 vs 2 online lo calcula el anfitrión y se lo manda al amigo como un tiro más */
 function tiroBot(a,f){if(enRed()){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);}
@@ -724,7 +748,7 @@ function jugarBot(){
     for(let i=0;i<28;i++){const x=R*2+Math.random()*(W-R*4),y=RAYA+R*2+Math.random()*(H-RAYA-R*4);if(bolas.some(o=>o.dentro&&o!==b&&Math.hypot(o.x-x,o.y-y)<2*R+2))continue;b.x=x;b.y=y;const t=mejorTiro();if(t&&t.p>mp){mp=t.p;mejorPos={x,y}}}
     b.x=mejorPos.x;b.y=mejorPos.y;}
   /* saque: siempre apunta a la bola de adelante del triángulo (nunca le erra) */
-  let t=st.saque?(()=>{const o=bolas.filter(o=>o.dentro&&o.n).reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);return{ang:Math.atan2(o.y-b.y,o.x-b.x),fuerza:1}})():mejorTiro();if(!t)t={ang:Math.random()*Math.PI*2,fuerza:.5};
+  let t=st.saque?(()=>{const o=bolas.filter(o=>o.dentro&&o.n).reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);return{ang:Math.atan2(o.y-b.y,o.x-b.x),fuerza:1}})():tiroPensado();if(!t){const o=bolas.filter(o=>o.dentro&&o.n).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];t=o?{ang:Math.atan2(o.y-b.y,o.x-b.x),fuerza:.5}:{ang:-Math.PI/2,fuerza:.5};}
   /* Apunta y tira como una persona: gira el taco despacio, lo echa para atrás y tira. */
   const meta=t.ang+(Math.random()-.5)*(st.saque?0.006:0.032),a0=angulo,d=Math.atan2(Math.sin(meta-a0),Math.cos(meta-a0)),t0=performance.now(),dur=600+Math.random()*700;
   const quienB=st.turno,anim=()=>{if(fin||!botTurno()||st.turno!==quienB)return;mandarApunta();const k=Math.min(1,(performance.now()-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;angulo=a0+d*e;
@@ -1420,7 +1444,7 @@ function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
 {let inv=null,def=false,de="";try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null;def=parent.gyaPoolDef===true;parent.gyaPoolDef=false;de=parent.gyaPoolDe||"";}catch(_){}
  if(inv&&/^[A-Z0-9]{4}$/.test(inv)){if(def)defAbrir({de,ir:()=>unirse(inv)});else unirse(inv);}}
 
-window.__pool={armar,get disparo(){return disparo},buscarRival,puedoJugar,disparar,serBolas,mandarApunta,setAngulo:v=>{angulo=v},get moviendo(){return moviendo},get fin(){return fin},get nombres(){return nombres},get yo(){return yo},terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={armar,simular,tiroPensado,mejorTiroX:()=>mejorTiro(),get disparo(){return disparo},buscarRival,puedoJugar,disparar,serBolas,mandarApunta,setAngulo:v=>{angulo=v},get moviendo(){return moviendo},get fin(){return fin},get nombres(){return nombres},get yo(){return yo},terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>
