@@ -642,6 +642,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1422 Pool Bar para todos: niveles, resultado e idiomas
+- **Publicado para todos** (sin `soloGonzalo` ni insignia de prueba), sigue primero en «🔥 Más populares». En la lista: «Mejor: N victorias».
+- **Niveles** (pedido de Gonzalo): solo cuentan victorias, todas las partidas son igual de difíciles (bot medio-difícil: error de puntería ±0,016 rad). Nivel = victorias + 1 (`gya_pool.ganadas`). Se ve una estrellita con el nivel en el avatar de cada uno (el rival online del bot tiene un nivel parecido al tuyo; con un amigo cada mensaje lleva `nv`). En el menú: «⭐ Nivel X · N victorias»; al ganar: «¡Pasaste el nivel X! Ahora sos nivel X+1».
+- **Resultado** al terminar: «🏆 Victoria de A contra B», marcador de bolas metidas (la negra suma 1 al ganador) y el motivo.
+- **Idiomas**: todo pool.html en ES/EN/RU con `T(es,en,ru)` (idioma de la página madre: `GYA_RU`/`GyaRuMenuActive` → ruso, `GYA_IDIOMA==="en"` → inglés). Los avisos del online viajan como clave + nombres (`mk`) y cada celular los muestra en su idioma. Chat rápido y respuestas del bot también en los tres. Descripción del lobby en i18n.js y i18n-ru-juegos.js.
+
 ### 21/12/2026 — v1421 Pool Bar: meter una bola del otro es falta
 - Regla de Gonzalo: si ya hay grupos y metés una bola del otro (aunque también metas una tuya, en cualquier orden), es **falta**: dos tiros para el rival; la del otro queda adentro. No aplica en el tiro que define los grupos. Agregada a Reglas.
 - Los botones ⟲ ⟳ (girar el taco de a poquito) ahora dicen «APUNTE FINO» arriba, como en Plato, y están explicados en Reglas.
@@ -672,7 +678,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 ### 21/12/2026 — v1414 Pool online
 - Qué (pedido de Gonzalo: sacar «2 jugadores mismo celular», jugar contra un rival): menú con «🌐 Jugar online» (rival bot con nombre y avatar que cambian, de `rivalOnlineFalso()` del index; busca rival 2-3 s, apunta y tira animado como una persona) y «👥 Jugar con un amigo»: 📲 Invitar por WhatsApp, Crear sala (código de 4 letras) o Entrar con código.
 - Cómo funciona: `MultiBroker` (tema `gyapool/<código>`). El que crea la sala es el anfitrión (arma la mesa y manda «inicio»); el que tira manda «tiro» (ángulo, fuerza, blanca), los dos simulan igual (paso fijo 1/480 s) y al final el que tiró manda «estado» (bolas + reglas) y el otro se acomoda a eso. También «apunta» (el rival ve moverse el taco), «tronera», «revancha», «chau» (si el otro se va, ganás).
-- Link `?pool=XXXX&de=<nombre>` (extensiones.js): entra directo a la sala. El pool sigue siendo solo de Gonzalo en la lista, pero quien entra con ese link puede jugar (`window.gyaPoolInvitado`).
+- Link `?pool=XXXX&de=<nombre>` (extensiones.js): entra directo a la sala. (Hasta v1421 era solo de Gonzalo en la lista y el link dejaba entrar con `window.gyaPoolInvitado`; desde v1422 está para todos.)
 - Cada uno se ve a la izquierda. Probado con dos celulares simulados: 14 tiros seguidos, las dos mesas iguales; link de invitación abre la sala en el celu de la invitada; sin link ella no ve el pool.
 
 ### 21/12/2026 — v1413 Pool: puntas de las troneras
@@ -696,7 +702,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 ### 21/12/2026 — v1407 Pool uruguayo de prueba (v1408: solo Gonzalo)
 - Qué: juego nuevo `pool.html` (canvas, física propia) abierto en iframe por `pool.js` (como Puzzle). En extensiones.js con `soloGonzalo:true` (v1407 había quedado por error para el perfil «gonzalooo»; Gonzalo aclaró que es solo para él), ícono `logo-pool.svg`. Modos: contra la compu y 2 jugadores en el mismo celular.
 - Reglas implementadas (las de la sección PENDIENTE pool uruguayo): lisas/rayadas por la primera metida después del saque; la negra a la tronera de tu última bola (se ilumina, no se canta); tronera compartida → el primero que tira a la negra la elige tocándola y el otro va a la contraria; toda falta = dos tiros al rival (si metés seguís y se guarda el segundo); blanca adentro → el rival la pone detrás de la raya; negra en el saque → se vuelve a armar; negra con falta, antes de tiempo o en otra tronera → perdés.
-- Ojo: textos solo en español. Antes de abrirlo a todos falta EN + RU y sacarle el soloUsuarios.
+- (Viejo) Era solo español y solo Gonzalo; desde v1422 está para todos y en ES/EN/RU.
 
 ### 21/12/2026 — PENDIENTE (para después): reglas del Pool uruguayo confirmadas por Gonzalo
 - Comparado con el billar de Plato (blanca en mano tras falta, negra en cualquier tronera, línea de guía/«apunte fino»/efecto). No hay reglamento uruguayo escrito; estas son las reglas de bar que Gonzalo confirmó:
