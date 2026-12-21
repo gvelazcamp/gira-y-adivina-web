@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Duelo de Conocimiento: nombres por voz (sw v1398)
+- Pedido: Gonzalo dijo «Salah» varias veces y no se lo tomó (el reconocedor escribió «Mohamed sala»).
+- Cambio: en duelo-conocimiento.html la respuesta de futbolistas/famosos ahora vale si la frase contiene el nombre, y se compara también «como suena» (`sonido()`: h muda, v=b, z=s, c/qu=k, ll=y, letras dobles). Lo mismo para las preguntas con imagen (`openAnswer`). Probado: «Mohamed sala», «binicius junior», «mesi» valen; «sala» no vale para Messi.
+
 ### 21/12/2026 — Palabra Secreta fútbol 6 min (2) publicado + REGLAS de videos
 - Publicado: https://www.youtube.com/watch?v=5Xt7j4VEksw (29 futbolistas nuevos, nivel difícil, el último —Verón— sin revelar, cierre animado con «Suscribite» + campanita + «comentá quién era el último»). Repo puente: resultados/youtube/palabra-secreta-futbol-6min-2-20261220.
 - Error: se subió una primera versión SIN el OK de Gonzalo (se tomó «hacé la miniatura y ponele descripción» como permiso). Gonzalo la borró. REGLA: subir SOLO cuando Gonzalo diga explícitamente «subilo»/«dale a YouTube»; pedir miniatura o textos NO es permiso.

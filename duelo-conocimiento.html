@@ -404,7 +404,10 @@ Guitar Hero`
 };
 for(const category of Object.keys(OPEN_ANSWERS))OPEN_ANSWERS[category]=OPEN_ANSWERS[category].split('\n').map(line=>{const [name,...aliases]=line.split('|');return {name,aliases:[name,...aliases].map(normalize)}});
 const usedOpenAnswers=new Set();
-function openAnswer(value,category){const phrase=' '+normalize(value)+' ';if(!phrase.trim())return null;let match=null,longest=0;for(const entry of OPEN_ANSWERS[category]||[])for(const alias of entry.aliases)if(alias.length>longest&&phrase.includes(' '+alias+' ')){match=entry;longest=alias.length}return match}
+/* Como suena: el reconocedor de voz escribe «Salah» como «sala», «Vinícius» como «binicius», etc.
+   (Gonzalo, 21/12/2026: dijo «Salah» varias veces y no se lo tomó). Se compara también así. */
+function sonido(t){return t.split(' ').map(w=>w.replace(/h/g,'').replace(/v/g,'b').replace(/z/g,'s').replace(/c([ei])/g,'s$1').replace(/qu([ei])/g,'k$1').replace(/c/g,'k').replace(/ll/g,'y').replace(/y$/,'i').replace(/w/g,'u').replace(/(.)\1+/g,'$1')).join(' ')}
+function openAnswer(value,category){const phrase=' '+normalize(value)+' ';if(!phrase.trim())return null;let match=null,longest=0;for(const entry of OPEN_ANSWERS[category]||[])for(const alias of entry.aliases)if(alias.length>longest&&phrase.includes(' '+alias+' ')){match=entry;longest=alias.length}if(match)return match;const ps=' '+sonido(phrase.trim())+' ';for(const entry of OPEN_ANSWERS[category]||[])for(const alias of entry.aliases){const as=sonido(alias);if(as.length>=3&&as.length>longest&&ps.includes(' '+as+' ')){match=entry;longest=as.length}}return match}
 const IMAGE_QUESTIONS={
  ciudades:{grid:4,label:'¿QUÉ CIUDAD ES?',atlases:[
   {src:'assets/duelo/ciudades-atlas.png',names:'París|Nueva York|Roma|Londres|Tokio|Río de Janeiro|Sídney|Dubái|Venecia|Barcelona|San Francisco|El Cairo|Buenos Aires|Montevideo|Punta del Este|Berlín'.split('|')},
@@ -475,7 +478,7 @@ function personAnswers(person){const n=normalize(person.name);const words=n.spli
 }
 function isRightAnswer(value,q){if(!q)return false;if(isImageQuestion(q)){const entry=openAnswer(value,q.category);return !!entry&&normalize(entry.name)===normalize(q.answer)}if(q.category==='banderas')return isCorrectSpeech(value,q.code);
  if(q.category==='matematica')return /^-?\d+$/.test(value.trim())&&Number(value.trim())===Number(q.answer);
- return personAnswers(q.person).includes(normalize(value));}
+ const dicho=normalize(value),resp=personAnswers(q.person);if(resp.includes(dicho))return true;const ps=' '+sonido(dicho)+' ';return resp.some(a=>a.length>=4&&ps.includes(' '+sonido(a)+' '));}
 function openAnswerHint(value,q){if(!isImageQuestion(q))return '';return openAnswer(value,q.category)?'No es esa imagen. Mirá de nuevo.':'No entendí la respuesta. Repetila.'}
 function getCorrectAnswer(q){return isImageQuestion(q)?q.answer:q.category==='banderas'?COUNTRY_NAMES[q.code]:q.category==='matematica'?q.answer:q.person.name}
 function photoSource(person){return `https://${person.lang}.wikipedia.org/wiki/${encodeURIComponent(person.title.replaceAll(' ','_'))}`}
