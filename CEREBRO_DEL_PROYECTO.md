@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1446 Pool Bar con rayitos ⚡ y alineado con los otros juegos
+- Pedido de Gonzalo: «ponele rayitos al pool y alineá con los otros juegos». "pool-uruguayo" entra en Fichas.JUEGOS (3 ⚡, +1 cada 30 min, recarga 🪙 400; Gonzalo infinito). En pool.html, conFicha() gasta 1 al empezar «Jugar online» 1 vs 1 (buscarRival) y «2 vs 2 contra la compu» (buscarDobles), también en «Otra partida»; las salas con amigos (WhatsApp/código, 2 vs 2 con amigo) no gastan, como Tutti Frutti. El cartel «Te quedaste sin energía» sale arriba del pool.
+- La tarjeta del lobby ahora tiene etiquetas «🤝 Equipo» y «⚔️ Vs amigo» (MODOS_JUEGO) y la fila de ⚡, igual que Tutti/Palabra Secreta. pool.html?v=26, extensiones.js?v=pool1446.
+
 ### 21/12/2026 — v1445 Defendé tu país: categorías de la semana, 60 s y +50 al ganador
 - Pedido de Gonzalo (para que no haya trampa, «es mundial»): todos juegan con las mismas 6 categorías, que cambian cada semana (lunes, hora de Uruguay), y siempre 60 segundos. Las elige el servidor (gya_tutti_priv.semana(): 6 de las 12 ordenadas por md5(categoría+n.º de semana)); el jugador no puede elegirlas. Op nueva 'semana' para mostrarlas en el ranking («📅 Esta semana, para todos: …»). 'start' devuelve cats y tiempo y el juego los usa.
 - Puntos: suman los dos (cada uno lo que valen sus palabras) y el que gana la partida suma +50 (uno solo por partida, lo controla el servidor). Tope por partida: 3 rondas × 6 × 20 + 50 = 410 (probado: mandó 99.999 con 12 categorías → 410).

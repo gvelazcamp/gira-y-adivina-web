@@ -231,7 +231,7 @@ const Fichas=(()=>{
   const MAX=3,MS=30*60*1000,CLAVE="gya_fichas_ext",PRECIO=400;
   const ru=()=>!!window.GyaRuMenuActive?.();
   const tx=(es,en,ruso)=>ru()?ruso:gyaT(es,en);
-  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia"];
+  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia","pool-uruguayo"]; /* 21/12/2026: Pool Bar con rayitos (Gonzalo) */
   const TESTERS_LIBRES=new Set(["andres","flor","grace","mari","meg","romina","ruben","vale"]);
   const activo=()=>{
     try{
@@ -478,8 +478,8 @@ const Extensiones=(()=>{
   ];
   /* Cómo se puede jugar cada juego: etiquetas debajo del logo y filtros de arriba del lobby. */
   const MODOS_JUEGO={
-    equipo:["palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"],
-    amigo:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento","impostor-trivia"]
+    equipo:["pool-uruguayo","palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"],
+    amigo:["pool-uruguayo","tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento","impostor-trivia"]
   };
   const FILTROS_LOBBY=[{id:"todos",texto:"Todos"},{id:"equipo",texto:"🤝 En equipo",sub:"Jueguen juntos en el mismo tablero"},{id:"amigo",texto:"⚔️ Vs amigo",sub:"Desafiá a un amigo, cada uno en su celular"},{id:"previa",texto:"🎉 Previa",sub:"Para jugar en grupo con un solo celular"}];
   let filtroLobby="todos";

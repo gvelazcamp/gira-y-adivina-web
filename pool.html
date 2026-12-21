@@ -1009,7 +1009,9 @@ function rivalOnline(){
   if(!r||!r.n){const L=["Fabri_Paysandu","CamiMdeo","Bruno.Salto","Vale_Punta","Tomi_ARG","NatyPaysandu","Gonza_Tacua","Nacho.Rivera"];r={n:L[Math.floor(Math.random()*L.length)],a:null};}
   return r;
 }
-function buscarRival(){
+/* 21/12/2026 (Gonzalo): rayitos ⚡ como los otros juegos: cada partida contra la compu (1 vs 1 o 2 vs 2) gasta uno; con amigos es gratis. */
+function conFicha(f){try{const F=parent.Fichas;if(F&&!F.usar("pool-uruguayo",f))return false;}catch(_){}return true;}
+function buscarRival(){if(!conFicha(buscarRival))return;
   cortarRed();chatReset();modo="bot";yo=0;dob=null;fin=true;clearTimeout(botTimer);
   capa(`<h1>🌐 ${T("Jugar online","Play online","Играть онлайн")}</h1><p>Pool Bar · 1 vs 1</p><div class="spin"></div><p id="busca">${T("Buscando rival…","Looking for an opponent…","Ищем соперника…")}</p><button class="btn sec" id="bCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
   let cancel=false;$("bCancel").onclick=()=>{cancel=true;menu();};
@@ -1028,7 +1030,7 @@ function menuDobles(){
   <button class="btn sec" id="dVolver">${T("Volver","Back","Назад")}</button>`);
   $("dWpp").onclick=()=>crearSala(true,true);$("dSala").onclick=()=>crearSala(false,true);$("dCompu").onclick=buscarDobles;$("dVolver").onclick=menu;
 }
-function buscarDobles(){
+function buscarDobles(){if(!conFicha(buscarDobles))return;
   cortarRed();chatReset();modo="bot";yo=0;dob="bot";fin=true;clearTimeout(botTimer);
   capa(`<h1>🤝 ${T("2 vs 2 online","2 vs 2 online","2 на 2 онлайн")}</h1><p>Pool Bar · 2 vs 2</p><div class="spin"></div><p id="busca">${T("Buscando compañero y rivales…","Looking for a teammate and rivals…","Ищем напарника и соперников…")}</p><button class="btn sec" id="bCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
   let cancel=false;$("bCancel").onclick=()=>{cancel=true;menu();};
