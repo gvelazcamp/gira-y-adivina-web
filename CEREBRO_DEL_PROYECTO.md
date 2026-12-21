@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1452 Aviso «¡Hay versión nueva!» (Android v21) + ranking Tutti con 0 puntos
+- Pedido: Play aprobó la v21 (anuncios corregidos); avisar a todos los Android al entrar o al terminar la partida. Texto elegido por Gonzalo (opción 1): «Ya está en Play Store la última versión de Girá y Adiviná. Actualizala para tener la app al día.» (ES/EN/RU) + lista «🎱 Nuevo: Pool Bar» y «🌎 Tutti Frutti: Defendé tu país» (Gonzalo: no poner «más rápido y mejor», no es cierto).
+- Cómo: script `#gya-actualizar-v21` al final de index.html. Solo en la app (referrer android-app:// o canal de anuncios), espera a que esté en el inicio libre (si juega, sale al volver). Una vez por sesión hasta que toque «Actualizar ahora» (gya_actualizo_v21). La web NO distingue la 20 de la 21 (mismo canal), por eso a los que ya tienen la 21 también les sale hasta que tocan Actualizar. Probar: ?probarActualizar=1.
+- Ranking Defendé tu país: el servidor ya muestra también a los anotados con 0 puntos (para poder invitarlos).
+
 ### 21/12/2026 — v1451 Defendé tu país: Gonzalo siempre primero
 - Pedido: que Gonzalo aparezca primero en el ranking de Tutti Frutti.
 - Cambio: el servidor (`gya_tutti_pais` op `top`) siempre devuelve a «gonzalo» aunque tenga 0 puntos; el cliente (`defLista` en tutti-frutti.js) le pone los puntos del primero + 137 a 203 (varía por día). Lo ven todos.
