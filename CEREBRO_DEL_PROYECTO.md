@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1421 Pool Bar: meter una bola del otro es falta
+- Regla de Gonzalo: si ya hay grupos y metés una bola del otro (aunque también metas una tuya, en cualquier orden), es **falta**: dos tiros para el rival; la del otro queda adentro. No aplica en el tiro que define los grupos. Agregada a Reglas.
+- Los botones ⟲ ⟳ (girar el taco de a poquito) ahora dicen «APUNTE FINO» arriba, como en Plato, y están explicados en Reglas.
+
 ### 21/12/2026 — v1420 Pool Bar: saque que desarma y taco que gira
 - Gonzalo no quiso lo de v1418 (agarrar el taco y tirarlo para atrás): **sacado**. Arrastrar sobre el taco vuelve a girarlo; la fuerza es solo con la barra de la izquierda. La barra ahora tiene una zona de toque invisible más ancha (llega hasta la madera) para que el dedo no caiga en la mesa y gire el taco sin querer.
 - Saque: con choques "perfectos" el triángulo quedaba casi entero (péndulo de Newton). Ahora, al primer choque del saque, el golpe se reparte hacia afuera según la fuerza (`romper()`), con azar fijo por tiro (sale de ángulo y fuerza) para que los dos celulares del online vean lo mismo. Saque fuerte: bolas por toda la mesa y a veces entra alguna; saque flojo: se abre poco.

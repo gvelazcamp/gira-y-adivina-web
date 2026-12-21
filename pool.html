@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 @keyframes gira{to{transform:rotate(360deg)}}
 .enlinea{font-size:11px;color:#7dff9a}
 #capa .caja{max-height:calc(100% - 8px);overflow-y:auto}
+#finoTxt{position:absolute;width:52px;text-align:center;font:800 9px/10px Outfit,system-ui,sans-serif;letter-spacing:.3px;text-transform:uppercase;opacity:.75;pointer-events:none}
 #tiza{position:absolute;width:44px;height:52px;border-radius:12px;border:0;background:rgba(0,0,0,.4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 10px Outfit,system-ui,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.1);padding:0}
 #tiza.pide{animation:pide 1.2s infinite}
 @keyframes pide{50%{box-shadow:0 0 0 3px #4c82e6,0 0 14px 4px rgba(76,130,230,.75)}}
@@ -93,6 +94,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
   <div id="fzZona" aria-hidden="true"></div>
   <div id="fuerza" aria-label="Fuerza: bajá el taco y soltá"><i></i><div id="taco"></div></div>
   <button class="fino" id="ojo" aria-label="Mostrar u ocultar la línea de tiro"></button>
+  <div id="finoTxt">Apunte<br>fino</div>
   <button class="fino" id="finoA" aria-label="Girar a la izquierda">⟲</button>
   <button class="fino" id="finoB" aria-label="Girar a la derecha">⟳</button>
   <button id="tiza" aria-label="Dar tiza al taco"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 10h11v10H4z" fill="#2559c4"/><path d="M4 10l4-4h11l-4 4z" fill="#5b8ff0"/><path d="M15 10l4-4v10l-4 4z" fill="#1a3f91"/><circle cx="9.5" cy="8" r="2" fill="#163a85"/></svg>Tiza</button>
@@ -178,6 +180,8 @@ function evaluar(r){
     if(!st.grupos){if(r.primera===8)falta="tocaste primero la negra";}
     else if(negraAntes){if(r.primera!==8)falta="tenías que tocar primero la negra";}
     else if(grupoDe(r.primera)!==miG)falta=r.primera===8?"tocaste primero la negra":"tocaste primero una bola del otro";
+    /* Regla de Gonzalo (21/12/2026): si metés una bola del otro (aunque también metas una tuya), es falta: dos tiros para el rival. */
+    if(!falta&&miG&&r.metidas.some(m=>grupoDe(m.n)&&grupoDe(m.n)!==miG))falta="metiste una bola del otro";
   }
   const negra=r.metidas.find(m=>m.n===8);
   if(negra){
@@ -415,9 +419,10 @@ function medir(){
   /* zona de toque más ancha que la barra, para que el dedo no caiga en la mesa y gire el taco */
   const zl=Math.max(0,cx-32),zr=Math.max(cx+15,Math.min(ox-6,cx+44)),zn=$("fzZona");zn.style.left=zl+"px";zn.style.width=(zr-zl)+"px";zn.style.top=(oy+H*esc*0.42-14)+"px";zn.style.height=(H*esc*0.56+28)+"px";
   const xd=r.width-cx-18;$("finoA").style.left=xd+"px";$("finoB").style.left=xd+"px";
-  $("finoA").style.top=(oy+H*esc*0.62)+"px";$("finoB").style.top=(oy+H*esc*0.62+46)+"px";
-  $("ojo").style.left=xd+"px";$("ojo").style.top=(oy+H*esc*0.62-58)+"px";
-  $("tiza").style.left=(xd-4)+"px";$("tiza").style.top=(oy+H*esc*0.62+100)+"px";
+  $("finoA").style.top=(oy+H*esc*0.62+4)+"px";$("finoB").style.top=(oy+H*esc*0.62+50)+"px";
+  const ft=$("finoTxt");ft.style.left=(xd-8)+"px";ft.style.top=(oy+H*esc*0.62-19)+"px";
+  $("ojo").style.left=xd+"px";$("ojo").style.top=(oy+H*esc*0.62-62)+"px";
+  $("tiza").style.left=(xd-4)+"px";$("tiza").style.top=(oy+H*esc*0.62+104)+"px";
 }
 const X=v=>ox+v*esc,Y=v=>oy+v*esc,S=v=>v*esc;
 function bolaEn(x,y,r,n,sombra){
@@ -643,10 +648,11 @@ function reglas(){
   <li><b>La negra:</b> cuando metiste todas las tuyas, la negra tiene que entrar en la <b>misma tronera</b> donde entró tu última bola (se ilumina en amarillo).</li>
   <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta.</li>
   <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
-  <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola o tocar primero una del otro (o la negra antes de tiempo).</li>
+  <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola, tocar primero una del otro (o la negra antes de tiempo) o meter una bola del otro (aunque también metas una tuya; la del otro queda adentro).</li>
   <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Si mete en el primero, sigue y el segundo se le guarda. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
   <li>Si metiste la blanca, el rival la pone donde quiera detrás de la raya.</li>
   <li>No hace falta cantar las bolas.</li>
+  <li><b>⟲ ⟳ Apunte fino:</b> giran el taco de a poquito para afinar la puntería.</li>
   <li><b>👁 Visor:</b> el ojo muestra u oculta la línea de tiro. Cada uno elige cómo juega.</li>
   <li><b>Tiza:</b> dale tiza al taco cada tanto. Sin tiza, en los tiros fuertes el taco puede pifiar.</li></ul>
   <button class="btn" id="rVolver">Volver</button>`);
