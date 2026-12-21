@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Pool uruguayo</title>
+<title>Pool Bar</title>
 <style>
 :root{--oro:#f5b301}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,16 +41,49 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 .spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--oro);margin:14px auto;animation:gira 1s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 .enlinea{font-size:11px;color:#7dff9a}
+#capa .caja{max-height:calc(100% - 8px);overflow-y:auto}
+#tiza{position:absolute;width:44px;height:52px;border-radius:12px;border:0;background:rgba(0,0,0,.4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 10px Outfit,system-ui,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.1);padding:0}
+#tiza.pide{animation:pide 1.2s infinite}
+@keyframes pide{50%{box-shadow:0 0 0 3px #4c82e6,0 0 14px 4px rgba(76,130,230,.75)}}
+#tizaFx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:none}
+#tizaFx.ver{display:block;animation:fxv 1.9s ease forwards}
+@keyframes fxv{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+#tizaFx .cubo{transform-origin:100px 92px;animation:cubo 1.9s ease-in-out forwards}
+@keyframes cubo{0%{transform:translateY(-80px) rotate(0);opacity:0}16%{transform:translateY(0) rotate(0);opacity:1}28%{transform:translateY(0) rotate(-16deg)}40%{transform:translateY(0) rotate(15deg)}52%{transform:translateY(0) rotate(-15deg)}64%{transform:translateY(0) rotate(13deg)}74%{transform:translateY(0) rotate(0);opacity:1}92%,100%{transform:translateY(-90px) rotate(0);opacity:0}}
+#tizaFx .punta{animation:punta 1.9s forwards}
+@keyframes punta{0%,30%{fill:#bcc6d0}70%,100%{fill:#2f6fd8}}
+#tizaFx .polvo circle{opacity:0;animation:polvo 1.9s ease-out forwards}
+@keyframes polvo{0%,30%{opacity:0;transform:translate(0,0)}40%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+#chatB{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:19px;position:relative;justify-self:end;padding:0}
+#chatN{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#e0261b;color:#fff;font:800 11px/18px Outfit,system-ui,sans-serif;display:none;padding:0 4px}
+.jug{position:relative}
+.burb{position:absolute;top:100%;left:50%;transform:translate(-50%,6px);background:#fff;color:#1b1430;font:700 13px Outfit,system-ui,sans-serif;padding:5px 10px;border-radius:12px;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.burb.ver{opacity:1}
+#chat{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:440px;margin:0 auto;height:min(62%,440px);background:#2a1d44;border:2px solid var(--oro);border-radius:18px;z-index:6;display:none;flex-direction:column;padding:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#chat.ver{display:flex}
+.chcab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:17px}
+.chcab b{color:var(--oro)}
+#chatX{width:34px;height:34px;border-radius:50%;border:0;background:#4a3a6a;color:#fff;font-size:16px;font-weight:900}
+#chatL{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;background:rgba(0,0,0,.18);border-radius:12px}
+.cm{align-self:flex-start;max-width:82%;background:#3d2d5e;border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}
+.cm b{display:block;font-size:11px;color:var(--oro)}
+.cm.yo{align-self:flex-end;background:#5a3f8f;border-radius:12px 12px 4px 12px}
+.cvacio{opacity:.6;text-align:center;font-size:13px;margin:auto}
+#chatR{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#chatR button{border:0;border-radius:999px;padding:6px 10px;background:#4a3a6a;color:#fff;font:700 13px Outfit,system-ui,sans-serif}
+#chatF{display:flex;gap:6px;margin:0}
+#chatI{flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid #4a3a6a;background:#160f26;color:#fff;font:600 15px Outfit,system-ui,sans-serif}
+#chatF button{width:48px;border:0;border-radius:12px;background:var(--oro);color:#2a1700;font-size:18px;font-weight:900}
 </style>
 </head>
 <body>
 <div id="app">
  <div id="barra">
   <button id="volver" aria-label="Volver">←</button>
-  <div class="jug" id="j0"><div class="av" id="a0">V</div><b id="n0">Vos</b><span class="tiros" id="g0"></span></div>
+  <div class="jug" id="j0"><div class="av" id="a0">V</div><b id="n0">Vos</b><span class="tiros" id="g0"></span><div class="burb" id="burb0"></div></div>
   <span id="vs">VS</span>
-  <div class="jug" id="j1"><div class="av" id="a1">?</div><b id="n1">Rival</b><span class="tiros" id="g1"></span></div>
-  <span></span>
+  <div class="jug" id="j1"><div class="av" id="a1">?</div><b id="n1">Rival</b><span class="tiros" id="g1"></span><div class="burb" id="burb1"></div></div>
+  <button id="chatB" aria-label="Chat" style="visibility:hidden">💬<span id="chatN"></span></button>
  </div>
  <div id="zona">
   <canvas id="mesa"></canvas>
@@ -58,6 +91,9 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
   <div id="fuerza" aria-label="Fuerza: bajá el taco y soltá"><i></i><div id="taco"></div></div>
   <button class="fino" id="finoA" aria-label="Girar a la izquierda">⟲</button>
   <button class="fino" id="finoB" aria-label="Girar a la derecha">⟳</button>
+  <button id="tiza" aria-label="Dar tiza al taco"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 10h11v10H4z" fill="#2559c4"/><path d="M4 10l4-4h11l-4 4z" fill="#5b8ff0"/><path d="M15 10l4-4v10l-4 4z" fill="#1a3f91"/><circle cx="9.5" cy="8" r="2" fill="#163a85"/></svg>Tiza</button>
+  <div id="tizaFx"></div>
+  <div id="chat" role="dialog" aria-label="Chat"><div class="chcab"><b>💬 Chat</b><button id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatL"></div><div id="chatR"></div><form id="chatF" autocomplete="off"><input id="chatI" maxlength="100" placeholder="Escribí un mensaje…" enterkeyhint="send"><button aria-label="Enviar">➤</button></form></div>
   <div id="capa"></div>
  </div>
 </div>
@@ -191,7 +227,7 @@ function siguienteTurno(){
   else if(st.colocar&&!st.saque)mensaje(`${nombres[st.turno]}: mové la blanca detrás de la raya`,true);
   else if(st.saque)mensaje(`Saca ${nombres[st.turno]}`);
   if(modo==="online"&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,msg:ultimoMsg});}
-  if(modo==="bot"&&st.turno===1){clearTimeout(botTimer);botTimer=setTimeout(jugarBot,1100+Math.random()*900);}
+  if(modo==="bot"&&st.turno===1){clearTimeout(botTimer);const tz=!st.eligiendo&&Math.random()<0.35;if(tz)setTimeout(()=>{if(modo==="bot"&&!fin&&!moviendo&&st.turno===1)darTiza(1)},500);botTimer=setTimeout(jugarBot,1100+Math.random()*900+(tz?1900:0));}
 }
 function elegirTronera(k){
   const p=st.turno;if(modo==="online"&&p===yo)mandar({k:"tronera",n:k});st.negra[p]=k;st.negra[1-p]=CONTRARIA[k];st.eligiendo=false;
@@ -359,6 +395,7 @@ function medir(){
   fz.style.left=(cx-15)+"px";fz.style.top=(oy+H*esc*0.42)+"px";fz.style.height=(H*esc*0.56)+"px";
   const xd=r.width-cx-18;$("finoA").style.left=xd+"px";$("finoB").style.left=xd+"px";
   $("finoA").style.top=(oy+H*esc*0.62)+"px";$("finoB").style.top=(oy+H*esc*0.62+46)+"px";
+  $("tiza").style.left=(xd-4)+"px";$("tiza").style.top=(oy+H*esc*0.62+100)+"px";
 }
 const X=v=>ox+v*esc,Y=v=>oy+v*esc,S=v=>v*esc;
 function bolaEn(x,y,r,n,sombra){
@@ -421,7 +458,7 @@ function mesaDib(){
     if(objetivo===k||(st&&st.eligiendo&&!fin)){const t=performance.now()/300;ctx.strokeStyle=objetivo===k?"rgba(255,200,40,.95)":"rgba(255,255,255,.75)";ctx.lineWidth=2.5+1.5*Math.sin(t);ctx.beginPath();ctx.arc(X(P.x),Y(P.y),S(P.r+5),0,7);ctx.stroke();}
   });
 }
-function tacoDib(b,ang,atras){
+function tacoDib(b,ang,atras,punta){
   const ax=Math.cos(ang),ay=Math.sin(ang),px=-ay,py=ax;
   const pt=(d,w)=>[X(b.x-ax*d+px*w),Y(b.y-ay*d+py*w)];
   const seg=(d0,d1,w0,w1,fill)=>{ctx.fillStyle=fill;ctx.beginPath();let q=pt(d0,w0);ctx.moveTo(q[0],q[1]);q=pt(d1,w1);ctx.lineTo(q[0],q[1]);q=pt(d1,-w1);ctx.lineTo(q[0],q[1]);q=pt(d0,-w0);ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fill();};
@@ -430,7 +467,7 @@ function tacoDib(b,ang,atras){
   const p0=pt(a,0),p1=pt(a+L,0),g=ctx.createLinearGradient(p0[0],p0[1],p1[0],p1[1]);
   g.addColorStop(0,"#efd9a8");g.addColorStop(0.55,"#c6964f");g.addColorStop(0.551,"#d9b45c");g.addColorStop(0.565,"#d9b45c");g.addColorStop(0.566,"#3b1a0b");g.addColorStop(0.85,"#22100a");g.addColorStop(1,"#120805");
   seg(a+14,a+L,2.8,6,g);
-  seg(a+4,a+14,2.7,2.8,"#f4f1e8");seg(a,a+4,2.5,2.7,"#4f86c0");
+  seg(a+4,a+14,2.7,2.8,"#f4f1e8");seg(a,a+4,2.5,2.7,punta||"#3b74c9");
   ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=Math.max(1,S(1));ctx.beginPath();let q=pt(a+14,-1);ctx.moveTo(q[0],q[1]);q=pt(a+330,-2);ctx.lineTo(q[0],q[1]);ctx.stroke();
 }
 function marcadorDib(p,cx){
@@ -458,7 +495,7 @@ function dibujar(){
       ctx.beginPath();ctx.moveTo(X(rr.bola.x),Y(rr.bola.y));ctx.lineTo(X(rr.bola.x+nx*80),Y(rr.bola.y+ny*80));ctx.stroke();
       const dx=Math.cos(angulo),dy=Math.sin(angulo),dot=dx*nx+dy*ny,tx=dx-dot*nx,ty=dy-dot*ny,tl=Math.hypot(tx,ty);
       if(tl>0.05){ctx.strokeStyle="rgba(255,255,255,.45)";ctx.beginPath();ctx.moveTo(X(rr.x),Y(rr.y));ctx.lineTo(X(rr.x+tx/tl*45*tl),Y(rr.y+ty/tl*45*tl));ctx.stroke();}}
-    tacoDib(b,angulo,R+4+potencia*80);
+    tacoDib(b,angulo,R+4+potencia*80,st.turno===yo?colorPunta():null);
   }
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -475,6 +512,8 @@ function pintarBarra(){
     $("g"+lado).textContent=t;$("g"+lado).classList.toggle("enlinea",t==="🟢 en línea");
   }
   const mio=!!st&&!fin&&st.turno===yo;$("fuerza").style.opacity=mio?"1":".35";$("finoA").style.opacity=$("finoB").style.opacity=mio?"1":".35";
+  $("tiza").style.opacity=mio?"1":".35";$("tiza").classList.toggle("pide",mio&&tiza<=0.001);
+  $("chatB").style.visibility=st&&(modo==="bot"||(modo==="online"&&otroId))?"visible":"hidden";
 }
 const escH=t=>String(t==null?"":t).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]);
 let avisoT=0;
@@ -518,7 +557,12 @@ const fz=$("fuerza"),fzFill=fz.querySelector("i"),fzTaco=$("taco");let fzY=null;
 const verFuerza=()=>{fzFill.style.height=(potencia*100)+"%";fzTaco.style.transform=`translateY(${potencia*fz.clientHeight*0.6}px)`;};
 fz.addEventListener("pointerdown",e=>{if(!puedoJugar()||st.eligiendo)return;fzY=e.clientY;try{fz.setPointerCapture(e.pointerId)}catch(_){};});
 fz.addEventListener("pointermove",e=>{if(fzY==null)return;potencia=Math.max(0,Math.min(1,(e.clientY-fzY)/(fz.clientHeight*0.7)));verFuerza();});
-const soltarFz=()=>{if(fzY==null)return;fzY=null;const f=potencia;potencia=0;verFuerza();if(f>0.03&&puedoJugar()){if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a:angulo,f,bx:b.x,by:b.y});}tirar(angulo,f);}};
+const soltarFz=()=>{if(fzY==null)return;fzY=null;const f=potencia;potencia=0;verFuerza();if(f>0.03&&puedoJugar()){
+  /* sin tiza, en los tiros fuertes el taco puede pifiar (se desvía un poquito), como en el bar */
+  let a=angulo,pifia=false;if(tiza<=0.001&&f>0.55&&Math.random()<0.7){a+=(Math.random()<.5?-1:1)*(0.008+Math.random()*0.01);pifia=true;}
+  tiza=Math.max(0,tiza-0.25);
+  if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);
+  if(pifia){mensaje("¡Pifia! Al taco le faltaba tiza 🟦");tono(160,.12,.15);}pintarBarra();}};
 fz.addEventListener("pointerup",soltarFz);fz.addEventListener("pointercancel",soltarFz);
 let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
 [["finoA",-0.004],["finoB",0.004]].forEach(([id,d])=>{const el=$(id);el.addEventListener("pointerdown",()=>{fino(d);clearInterval(finoT);finoT=setInterval(()=>fino(d),60)});["pointerup","pointerleave","pointercancel"].forEach(t=>el.addEventListener(t,()=>clearInterval(finoT)));});
@@ -527,17 +571,31 @@ let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
 function capa(html){const c=$("capa");if(!html){c.style.display="none";c.innerHTML="";return}c.style.display="flex";c.innerHTML=`<div class="caja">${html}</div>`;}
 function menu(){
   fin=true;clearTimeout(botTimer);modo="bot";
-  capa(`<h1>🎱 Pool uruguayo</h1><p>Como en el bar</p>
-  <ul><li>Lisas (1-7) o rayadas (9-15): la primera que metés después del saque.</li>
-  <li>La negra va en la <b>misma tronera</b> que tu última bola (se ilumina). Si entra en otra, perdés.</li>
-  <li>Si los dos tienen la misma tronera, el primero que tira a la negra elige y el otro va a la contraria.</li>
-  <li>Falta = <b>dos tiros</b> para el rival. Si metés, seguís y el segundo se guarda.</li></ul>
-  <button class="btn" id="mOnline">🌐 Jugar online</button><button class="btn sec" id="mAmigo">👥 Jugar con un amigo</button>`);
-  $("mOnline").onclick=buscarRival;$("mAmigo").onclick=menuAmigo;
+  capa(`<h1>🎱 Pool Bar</h1><p>Pool uruguayo, como en el bar</p>
+  <button class="btn" id="mOnline">🌐 Jugar online</button><button class="btn sec" id="mAmigo">👥 Jugar con un amigo</button><button class="btn sec" id="mReglas">📜 Reglas</button>`);
+  $("mOnline").onclick=buscarRival;$("mAmigo").onclick=menuAmigo;$("mReglas").onclick=reglas;
+}
+function reglas(){
+  capa(`<h1>📜 Reglas</h1><p>Pool uruguayo, como en el bar</p>
+  <ul><li><b>Triángulo:</b> el que no saca acomoda el triángulo hasta que la negra quede sobre su punto.</li>
+  <li><b>Saque:</b> si entra alguna bola, seguís tirando. Si entra la negra en el saque, se vuelve a armar.</li>
+  <li><b>Lisas (1 al 7) o rayadas (9 al 15):</b> te tocan las de la primera bola que metés después del saque.</li>
+  <li>Siempre tenés que tocar primero una bola tuya. Si metés una tuya, seguís tirando.</li>
+  <li><b>La negra:</b> cuando metiste todas las tuyas, la negra tiene que entrar en la <b>misma tronera</b> donde entró tu última bola (se ilumina en amarillo).</li>
+  <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta.</li>
+  <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
+  <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola o tocar primero una del otro (o la negra antes de tiempo).</li>
+  <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Si mete en el primero, sigue y el segundo se le guarda. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
+  <li>Si metiste la blanca, el rival la pone donde quiera detrás de la raya.</li>
+  <li>No hace falta cantar las bolas.</li>
+  <li><b>Tiza:</b> dale tiza al taco cada tanto. Sin tiza, en los tiros fuertes el taco puede pifiar.</li></ul>
+  <button class="btn" id="rVolver">Volver</button>`);
+  $("rVolver").onclick=menu;
 }
 function miNombre(){try{return (localStorage.getItem("gya_nombre")||"").trim().slice(0,16)||"Vos"}catch(_){return "Vos"}}
 function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
-function nuevaPartida(){armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();if(modo==="bot"&&rack.quien===1)setTimeout(rackBot,900);}
+function nuevaPartida(){armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();if(modo==="bot"&&rack.quien===1)setTimeout(rackBot,900);
+  if(modo==="bot"&&Math.random()<0.45){const r=nombres[1];setTimeout(()=>{if(modo==="bot"&&!fin&&nombres[1]===r)chatAgregar(1,azar(["hola 👋","suerte!","buenas, dale que va 🎱","hola, a ver qué tal 😄"]))},2500+Math.random()*2500);}}
 /* Rival online (como en el resto del juego): aparece un jugador con nombre y avatar que van cambiando. */
 function rivalOnline(){
   let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnlineFalso()}catch(_){}
@@ -545,8 +603,8 @@ function rivalOnline(){
   return r;
 }
 function buscarRival(){
-  cortarRed();modo="bot";yo=0;fin=true;clearTimeout(botTimer);
-  capa(`<h1>🌐 Jugar online</h1><p>Pool uruguayo · 1 vs 1</p><div class="spin"></div><p id="busca">Buscando rival…</p><button class="btn sec" id="bCancel">Cancelar</button>`);
+  cortarRed();chatReset();modo="bot";yo=0;fin=true;clearTimeout(botTimer);
+  capa(`<h1>🌐 Jugar online</h1><p>Pool Bar · 1 vs 1</p><div class="spin"></div><p id="busca">Buscando rival…</p><button class="btn sec" id="bCancel">Cancelar</button>`);
   let cancel=false;$("bCancel").onclick=()=>{cancel=true;menu();};
   setTimeout(()=>{if(cancel)return;const r=rivalOnline();$("busca").innerHTML=`✅ ¡Rival encontrado! <b>${escH(r.n)}</b>`;tono(784,.12,.12);
     setTimeout(()=>{if(cancel)return;nombres=[miNombre(),r.n];avatares=[miAvatar(),r.a];nuevaPartida();},1100);},1600+Math.random()*1800);
@@ -565,10 +623,10 @@ function menuAmigo(){
 }
 function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/pool\.html$/,"")}return base+"?pool="+sala+"&de="+encodeURIComponent(miNombre())}
 function invitar(){
-  const texto=`🎱 ¡${miNombre()} te desafía al Pool uruguayo en Girá y Adiviná! Entrá acá y jugamos: ${linkSala()}  (código de sala: ${sala})`;
+  const texto=`🎱 ¡${miNombre()} te desafía al Pool Bar en Girá y Adiviná! Entrá acá y jugamos: ${linkSala()}  (código de sala: ${sala})`;
   const u="https://wa.me/?text="+encodeURIComponent(texto);try{(parent.open||window.open)(u,"_blank")}catch(_){window.open(u,"_blank")}
 }
-function crearSala(conWpp){
+function crearSala(conWpp){chatReset();
   cortarRed();modo="online";soyHost=true;yo=0;otroId=null;fin=true;st=null;
   sala=Array.from({length:4},()=>LETRAS[Math.floor(Math.random()*LETRAS.length)]).join("");
   nombres=[miNombre(),"…"];avatares=[miAvatar(),null];
@@ -584,7 +642,7 @@ function pedirCodigo(){
   const ok=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length===4)unirse(c);else i.style.borderColor="#e0261b";};
   $("cOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok();};$("cVolver").onclick=menuAmigo;
 }
-function unirse(codigo){
+function unirse(codigo){chatReset();
   cortarRed();modo="online";soyHost=false;yo=1;otroId=null;fin=true;st=null;sala=codigo;
   nombres=["…",miNombre()];avatares=[null,miAvatar()];
   capa(`<h1>🎱 Sala ${escH(sala)}</h1><div class="spin"></div><p id="uEst">Entrando a la sala…</p><button class="btn sec" id="uCancel">Cancelar</button>`);
@@ -640,6 +698,8 @@ function recibir(pl){
     aplicarEstado({b:m.b,st:m.st});return}
   if(m.k==="rack"){if(rack&&!rack.listo&&rack.quien!==yo)moverRack(m.dx,m.dy);return}
   if(m.k==="rackOk"){if(rack&&!rack.listo&&rack.quien!==yo)rackListo();return}
+  if(m.k==="chat"){chatAgregar(1-yo,m.t);return}
+  if(m.k==="tiza"){if(st&&!fin&&!moviendo&&st.turno!==yo)darTiza(1-yo);return}
   if(!st)return;
   if(m.k==="apunta"){if(st.turno!==yo&&!moviendo){angulo=m.a;const b=blanca();if(st.colocar&&b.dentro&&m.bx!=null){b.x=m.bx;b.y=m.by;}}return}
   if(m.k==="tronera"){if(st.turno!==yo&&st.eligiendo)elegirTronera(m.n);return}
@@ -648,6 +708,53 @@ function recibir(pl){
   if(m.k==="revancha"){revOtro=true;const t=$("revTxt");if(t)t.textContent=`¡${nombres[1-yo]} quiere la revancha!`;pedirRevancha();return}
   if(m.k==="chau"){if(!fin)terminarLocal(yo,`${nombres[1-yo]} abandonó la partida`);else{const t=$("revTxt");if(t)t.textContent=`${nombres[1-yo]} salió`;}return}
 }
+
+/* ---------- tiza ---------- */
+let tiza=1,tizaHasta=0;
+function colorPunta(){const k=Math.max(0,Math.min(1,tiza)),a=[188,198,208],b=[47,111,216];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(",")})`;}
+function raspar(){if(!sonidoOk())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*0.13),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  [0.5,0.72,0.94,1.16].forEach(t=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=2200+Math.random()*900;f.Q.value=0.9;g.gain.value=0.22;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(ac.currentTime+t);});}catch(_){}}
+function darTiza(quien){
+  const ahora=performance.now();if(ahora<tizaHasta)return;tizaHasta=ahora+1900;
+  const fx=$("tizaFx");let polvo="";for(let i=0;i<14;i++){const x=Math.round((Math.random()-.5)*90),y=Math.round(50+Math.random()*90),r=(1.2+Math.random()*2.2).toFixed(1);polvo+=`<circle cx="${100+Math.round((Math.random()-.5)*26)}" cy="92" r="${r}" fill="${Math.random()<.5?"#5b8ff0":"#9cbcf5"}" style="--x:${x}px;--y:${y}px;animation-delay:${(Math.random()*0.35).toFixed(2)}s"/>`;}
+  fx.innerHTML=`<svg viewBox="0 0 200 224" width="180" height="202"><defs><clipPath id="lente"><circle cx="100" cy="100" r="92"/></clipPath>
+  <linearGradient id="tm" x1="0" x2="1"><stop offset="0" stop-color="#a8773a"/><stop offset=".5" stop-color="#efd9a8"/><stop offset="1" stop-color="#a06f34"/></linearGradient>
+  <linearGradient id="tf" x1="0" x2="1"><stop offset="0" stop-color="#c9c3b2"/><stop offset=".5" stop-color="#fffdf6"/><stop offset="1" stop-color="#c2bba8"/></linearGradient></defs>
+  <circle cx="100" cy="100" r="94" fill="rgba(12,8,24,.88)" stroke="#f5b301" stroke-width="3"/>
+  <g clip-path="url(#lente)"><path d="M86 122L114 122L126 200L74 200Z" fill="url(#tm)"/><rect x="86" y="100" width="28" height="24" fill="url(#tf)"/>
+  <path class="punta" d="M87 101Q87 86 100 85Q113 86 113 101Z" fill="#bcc6d0"/>
+  <g class="cubo"><path d="M70 54H126V96H70Z" fill="#2559c4"/><path d="M70 54L83 41H139L126 54Z" fill="#5b8ff0"/><path d="M126 54L139 41V83L126 96Z" fill="#1a3f91"/><rect x="78" y="64" width="40" height="7" rx="2" fill="rgba(255,255,255,.28)"/><rect x="78" y="76" width="26" height="4" rx="2" fill="rgba(255,255,255,.18)"/></g>
+  <g class="polvo">${polvo}</g></g>
+  <text x="100" y="218" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-weight="900" font-size="16" fill="#f5b301" stroke="#120c20" stroke-width="4" paint-order="stroke">${quien===yo?"Tiza al taco":escH(nombres[quien])+" da tiza"}</text></svg>`;
+  fx.classList.remove("ver");void fx.offsetWidth;fx.classList.add("ver");raspar();
+  setTimeout(()=>{if(performance.now()>=tizaHasta-5)fx.classList.remove("ver")},1950);
+  if(quien===yo){setTimeout(()=>{tiza=1;pintarBarra();},1300);setTimeout(()=>mensaje("✨ Taco con tiza: ¡afinado!"),1500);}
+}
+$("tiza").onclick=()=>{if(!st||fin||rack||moviendo||st.turno!==yo||performance.now()<tizaHasta)return;darTiza(yo);if(modo==="online")mandar({k:"tiza"});};
+
+/* ---------- chat ---------- */
+const azar=L=>L[Math.floor(Math.random()*L.length)];
+const RAPIDAS=["¡Buena! 👏","¡Uhh casi!","Suerte 🍀","Jaja 😂","Dale que va","¡Qué tiro!","GG 🤝","🧉"];
+let chatMsgs=[],chatAbierto=false,chatSin=0;const burbT=[0,0];
+function chatReset(){chatMsgs=[];chatSin=0;verSin();pintarChat();}
+function verSin(){const n=$("chatN");n.textContent=chatSin>9?"9+":chatSin;n.style.display=chatSin?"block":"none";}
+function pintarChat(){const L=$("chatL");L.innerHTML=chatMsgs.length?chatMsgs.map(m=>`<div class="cm${m.q===yo?" yo":""}"><b>${escH(nombres[m.q])}</b>${escH(m.t)}</div>`).join(""):'<p class="cvacio">Todavía no hay mensajes. ¡Saludá! 👋</p>';L.scrollTop=L.scrollHeight;}
+function burbuja(q,t){const lado=q===yo?0:1,el=$("burb"+lado);el.textContent=t;el.classList.add("ver");clearTimeout(burbT[lado]);burbT[lado]=setTimeout(()=>el.classList.remove("ver"),3800);}
+function chatAgregar(q,t){t=String(t==null?"":t).replace(/\s+/g," ").trim().slice(0,100);if(!t)return;chatMsgs.push({q,t});if(chatMsgs.length>60)chatMsgs.shift();pintarChat();burbuja(q,t);
+  if(q!==yo&&!chatAbierto){chatSin++;verSin();tono(880,.08,.08);}}
+function enviarChat(t){t=String(t||"").trim();if(!t)return;chatAgregar(yo,t);if(modo==="online")mandar({k:"chat",t:t.slice(0,100)});else if(modo==="bot")botResponde(t);}
+function botResponde(t){if(Math.random()>0.75)return;const r=nombres[1];setTimeout(()=>{if(modo!=="bot"||nombres[1]!==r)return;let x;
+  if(/\bgg\b/i.test(t))x="GG 🤝";else if(/hola|buenas|hello/i.test(t))x=azar(["hola! 👋","buenas 👋","qué tal, suerte!"]);
+  else if(/suerte/i.test(t))x=azar(["igualmente 🍀","gracias, igual!"]);else if(/buena|qué tiro|crack/i.test(t))x=azar(["jaja gracias 😎","salió de casualidad 😂","ahí va"]);
+  else if(/casi/i.test(t))x=azar(["uff por poquito","la próxima entra"]);else if(/🧉|mate/i.test(t))x=azar(["🧉🧉","pasame uno 🧉"]);
+  else x=azar(["jaja","😂","dale dale","ni ahí 😂","tranqui que la doy vuelta","vamo arriba","jajaja","ahí va","uh qué partido","jaja sí"]);
+  chatAgregar(1,x);},1500+Math.random()*2500);}
+$("chatR").innerHTML=RAPIDAS.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("");
+$("chatR").onclick=e=>{const b=e.target.closest("button");if(b)enviarChat(RAPIDAS[+b.dataset.i]);};
+$("chatF").onsubmit=e=>{e.preventDefault();const i=$("chatI");enviarChat(i.value);i.value="";};
+$("chatB").onclick=()=>{chatAbierto=true;chatSin=0;verSin();pintarChat();$("chat").classList.add("ver");};
+$("chatX").onclick=()=>{chatAbierto=false;$("chat").classList.remove("ver");$("chatI").blur();};
+pintarChat();
 
 /* ---------- bucle ---------- */
 let antes=performance.now(),acum=0;const PASO=1/480;
@@ -669,7 +776,7 @@ medir();armar();menu();requestAnimationFrame(bucle);
 /* Invitación por link (?pool=XXXX): entra directo a la sala. */
 {let inv=null;try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
 
-window.__pool={get st(){return st},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={get st(){return st},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>

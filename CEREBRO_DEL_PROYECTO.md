@@ -642,6 +642,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1416 Pool Bar: tiza, chat y reglas
+- El juego se llama **Pool Bar** (id interno sigue `pool-uruguayo`). El menú tiene «📜 Reglas» con todas las reglas.
+- Botón **Tiza** (abajo de las flechas finas): animación en primer plano del cubo azul frotando la punta del taco, polvo azul y sonido de raspado; la punta del taco pasa de gris a azul. Cada tiro gasta tiza (4 tiros); sin tiza, en tiros fuertes el taco puede **pifiar** (desvío chico) y el botón titila. El rival ve la animación (mensaje `tiza`); el bot a veces da tiza antes de tirar.
+- **Chat** (💬 arriba a la derecha, con globito de no leídos): frases rápidas y texto libre; los mensajes salen en burbuja bajo el jugador. Con un amigo va por la sala (mensaje `chat`); el rival online (bot) contesta a veces con frases rioplatenses.
+
 ### 21/12/2026 — v1415 Pool: triángulo y puntas según la fuerza
 - Triángulo: al empezar, el que NO saca acomoda el triángulo de madera arrastrándolo hasta que la negra queda sobre su punto (punto marcado que titila; también hay punto de la blanca). Cerca del punto encaja solo, suena y el triángulo se levanta. Si lo arma el rival online (bot), se ve cómo lo mueve; con un amigo se ve en vivo («rack» / «rackOk»).
 - Puntas: las de esquina se cierran un poco hacia adentro; rebote de la punta según la velocidad (despacio la goma frena y cae, fuerte rebota y se puede ir) y una bola rápida tiene que entrar más hondo para caer; una lenta que queda colgando del borde cae. Probado con barridos de puntería y fuerza: cerca de la punta a veces entra y a veces sale según la fuerza.
