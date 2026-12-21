@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1473 Comunidad sin los ◆
+- **Qué pidió Gonzalo:** sacar los puntos (◆) de la lista de Jugadores en Comunidad.
+- **Qué se hizo:** `renderPlayers()` ya no agrega el `.cm-rival-mark` ◆ a los rivales automáticos, y el texto de arriba quedó «Jugadores que aceptaron participar y rivales para jugar.» (ES/EN/RU, sin «◆ Rival automático»).
+- **Archivos:** index.html, i18n-ru-menu.js, sw.js.
+
 ### 21/12/2026 — v1472 Pool: la compu piensa el tiro
 - **Qué pidió Gonzalo:** una vez la compu tiró para abajo a la nada con todas las bolas arriba; que analice dónde tira, como en Plato.
 - **Qué se hizo:** `tiroPensado()` toma los 6 mejores tiros de `mejorTiro()` más 2 «tocar» directos, los prueba con la misma física en una copia de la mesa (`simular()`, con `SIM=true`: sin sonido, sin tubos) y descarta los que no tocan primero una bola suya, meten la blanca o meten la negra mal. Si no hay tiro, apunta a la bola más cerca (antes era un ángulo al azar). La puntería «humana» (pequeño error) sigue igual, así que no quedó más difícil. Tarda ~0,1 s en la PC.

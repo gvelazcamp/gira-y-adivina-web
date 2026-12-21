@@ -1,4 +1,4 @@
-const CACHE_NAME = "gya-cache-v1472-pool-bot";
+const CACHE_NAME = "gya-cache-v1473-comunidad";
 // Máximo que se espera a la red (HTML/JS) antes de abrir con la copia guardada.
 // 05/12/2026: 4 s (con 2 s, con datos móviles el celular-tele abría seguido la copia vieja).
 // 15/12/2026: 3 s (Gonzalo: con internet lento abrir lo guardado sin esperar tanto).
@@ -33,7 +33,7 @@ APP_SHELL.push('./assets/gira-encaja/observatory-in-the-clouds-v1.mp3','./gira-e
 
 /* La instalación no compite con la descarga de todos los juegos/medios.
    Cada recurso que se usa se guarda con el fetch normal. */
-const CORE_SHELL=["./apple-touch-icon.png","./apple-touch-icon-precomposed.png","./ru-diccionario-publico.js?v=1","./i18n-ru-games.js?v=pooltv1468","./international-campaign.js?v=5","./i18n-ru-egg.js?v=6","./i18n-ru-menu.js?v=pool1424","./i18n-ru-juegos.js?v=pool1422","./i18n-ru-extra.js?v=amigo1264","./i18n-ru-tele.js?v=bot1472","./index.html","./manifest.json","./i18n.js?v=pooltv1468","./extensiones.js?v=rrdef1462","./extensiones.css?v=armado1306","./icono-192.png"];
+const CORE_SHELL=["./apple-touch-icon.png","./apple-touch-icon-precomposed.png","./ru-diccionario-publico.js?v=1","./i18n-ru-games.js?v=pooltv1468","./international-campaign.js?v=5","./i18n-ru-egg.js?v=6","./i18n-ru-menu.js?v=com1473","./i18n-ru-juegos.js?v=pool1422","./i18n-ru-extra.js?v=amigo1264","./i18n-ru-tele.js?v=bot1472","./index.html","./manifest.json","./i18n.js?v=pooltv1468","./extensiones.js?v=rrdef1462","./extensiones.css?v=armado1306","./icono-192.png"];
 // El menú tiene UNA sola copia, independiente de ?app=, invitaciones o URL raíz.
 // No aceptar una revisión anterior ni activarse con un menú obsoleto.
 const MENU_KEY = new URL("index.html", self.registration.scope).href;

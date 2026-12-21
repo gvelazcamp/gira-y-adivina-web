@@ -257,6 +257,7 @@ Muro|Стена
 Chat general|Общий чат
 Privacidad|Конфиденциальность
 Jugadores que aceptaron participar y rivales para jugar. ◆ Rival automático.|Игроки, согласившиеся участвовать, и соперники для игры. ◆ Автоматический соперник.
+Jugadores que aceptaron participar y rivales para jugar.|Игроки, согласившиеся участвовать, и соперники для игры.
 Buscar jugador|Поиск игрока
 Chat general de Comunidad. Los participantes pueden leer tus mensajes. No compartas datos personales.|Общий чат сообщества. Участники могут читать твои сообщения. Не делись личными данными.
 Escribí un mensaje|Напиши сообщение
