@@ -642,6 +642,16 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — PENDIENTE (para después): reglas del Pool uruguayo confirmadas por Gonzalo
+- Comparado con el billar de Plato (blanca en mano tras falta, negra en cualquier tronera, línea de guía/«apunte fino»/efecto). No hay reglamento uruguayo escrito; estas son las reglas de bar que Gonzalo confirmó:
+  1. Lisas 1-7, rayadas 9-15, mesa abierta tras el saque; gana quien mete todas las suyas y después la negra.
+  2. La negra va en la MISMA tronera donde entró tu última bola. Si entra en otra tronera, perdés.
+  3. Si las dos últimas (de ambos) fueron a la misma tronera, el segundo tiene que meter la negra en la contraria.
+  4. Falta = dos tiros para el rival: tocar primero una bola que no es tuya, meter la blanca (el rival la pone detrás de la raya del saque), no tocar ninguna bola, tirar una bola fuera de la mesa (la de color vuelve).
+  5. Los dos tiros: si metés en el primero seguís normal y el segundo se guarda; si hacés falta, perdés lo que te quedaba y el rival tiene dos tiros (esto último salió de las reglas de pub británicas, Gonzalo lo dio por bueno).
+  6. Meter la negra junto con la blanca en el tiro final = perdés.
+- Falta saber: si hay que cantar la negra. No empezar el juego sin su OK (es un juego de física grande).
+
 ### 21/12/2026 — Duelo: 599 famosos y 229 lugares (v1406)
 - «Cientos más en las otras categorías». Famosos 34→599 (música rioplatense/latina/mundial, actores, conductores, deportistas no futbolistas, políticos, científicos, artistas, próceres) con `dif` y `mixDeck`. Ciudades turísticas: además de las 64 imágenes propias, `PEOPLE.ciudades` con 229 lugares con foto de es.wikipedia (Uruguay, Argentina, América, Europa, Asia, África); 65% de las veces sale un lugar de Wikipedia («¿QUÉ LUGAR ES?») y cuando se acaban las imágenes propias sigue solo con esos. Se sacaron los que repetían ciudades de las imágenes propias.
 - `isImageQuestion` ahora es falso si la pregunta tiene `person`, y la foto/crédito se muestran por `q.person`. Banderas ya tenía 189 países (no hay más) y Videojuegos no se amplía: las portadas no tienen licencia libre.
