@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1453 Novedad «¡Nuevo en Tutti Frutti: Defendé tu país!»
+- Pedido de Gonzalo: mandar a todos la novedad. Entrada `2026-12-21-defende-tu-pais` en `localNews` de novedades.js (ES/EN), botón al juego Tutti Frutti.
+
 ### 21/12/2026 — v1452 Aviso «¡Hay versión nueva!» (Android v21) + ranking Tutti con 0 puntos
 - Pedido: Play aprobó la v21 (anuncios corregidos); avisar a todos los Android al entrar o al terminar la partida. Texto elegido por Gonzalo (opción 1): «Ya está en Play Store la última versión de Girá y Adiviná. Actualizala para tener la app al día.» (ES/EN/RU) + lista «🎱 Nuevo: Pool Bar» y «🌎 Tutti Frutti: Defendé tu país» (Gonzalo: no poner «más rápido y mejor», no es cierto).
 - Cómo: script `#gya-actualizar-v21` al final de index.html. Solo en la app (referrer android-app:// o canal de anuncios), espera a que esté en el inicio libre (si juega, sale al volver). Una vez por sesión hasta que toque «Actualizar ahora» (gya_actualizo_v21). La web NO distingue la 20 de la 21 (mismo canal), por eso a los que ya tienen la 21 también les sale hasta que tocan Actualizar. Probar: ?probarActualizar=1.
