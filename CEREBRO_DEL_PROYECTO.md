@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1417 Pool Bar: tubo y visor
+- Los redondeles de los costados ahora son un **tubo de vidrio** por jugador: cada bola de su grupo que entra cae desde arriba del tubo, rueda hasta el fondo (rebotito y «toc») y se apila. Las que entran antes de que haya grupos caen al tubo cuando se definen.
+- Botón **👁 visor** (arriba de las flechas finas): saca o vuelve a poner la línea de tiro (línea, bola fantasma y desvío). Cada jugador elige; se guarda en `gya_pool_visor`. Agregado a las Reglas.
+
 ### 21/12/2026 — v1416 Pool Bar: tiza, chat y reglas
 - El juego se llama **Pool Bar** (id interno sigue `pool-uruguayo`). El menú tiene «📜 Reglas» con todas las reglas.
 - Botón **Tiza** (abajo de las flechas finas): animación en primer plano del cubo azul frotando la punta del taco, polvo azul y sonido de raspado; la punta del taco pasa de gris a azul. Cada tiro gasta tiza (4 tiros); sin tiza, en tiros fuertes el taco puede **pifiar** (desvío chico) y el botón titila. El rival ve la animación (mensaje `tiza`); el bot a veces da tiza antes de tirar.
