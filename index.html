@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1437-bandera-pais">
-<meta name="gya-web-change" content="Inicio: al lado de la campanita está la bandera de tu país; tocala para cambiarlo">
+<meta name="gya-web-release" content="v1438-arriba-pc-tablet">
+<meta name="gya-web-change" content="Arreglo: la barra de arriba se ve bien en PC y tablet con la bandera del país">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1012,6 +1012,8 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 #perfilPaisesPiloto[hidden],#perfilMapaPiloto[hidden]{display:none!important}
 #bPaisOrigen[hidden]{display:none!important}
 #bPaisOrigen{cursor:pointer;line-height:1;margin-left:4px}
+/* (21/12/2026) tablets (481–959 px): si la fila de arriba no entra, baja a otra línea dentro de la tarjeta en vez de salirse */
+@media(min-width:481px) and (max-width:959px){.setup-topbar .setup-stats{flex-wrap:wrap;max-width:100%}}
 @media(max-width:380px){.setup-topbar .setup-stats{gap:3px}.setup-topbar .setup-stats .stat-pill{padding-left:5px;padding-right:5px}}
 #capaPaisOrigen{position:fixed;inset:0;z-index:2147483000;background:#0a0614cc;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 #capaPaisOrigen .po-caja{background:#1d1230;border:1px solid #ffffff2a;border-radius:18px;padding:16px 14px;width:100%;max-width:420px;max-height:86vh;overflow:auto;box-sizing:border-box;color:var(--crema);text-align:center;box-shadow:0 12px 40px #000a}
@@ -9472,6 +9474,8 @@ function abrirPaisOrigen(){
  caja.append(h,sub,fav,search,results,more,x);capa.replaceChildren(caja);
 }
 $("bPaisOrigen").onclick=abrirPaisOrigen;
+/* si en la barra de arriba (PC) al nombre le queda un pedacito ilegible, no se muestra (antes quedaba en 0 y no se veía) */
+try{const nt=$("perfilNombreTxt");if(nt&&window.ResizeObserver)new ResizeObserver(()=>{nt.style.visibility=nt.clientWidth>0&&nt.clientWidth<28?"hidden":"";}).observe(nt);}catch(e){}
 document.addEventListener("gya-idioma",()=>{try{pintarBanderaOrigen();}catch(e){}});
 try{pintarBanderaOrigen();}catch(e){}
 function finalizarPerfilPiloto(){
@@ -13607,6 +13611,8 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     display:block;grid-column:1;align-self:center;justify-self:center;
     width:min(190px,80%);height:clamp(48px,10vh,86px);object-fit:contain;margin:0;
   }
+  /* (21/12/2026) con la bandera del país en la fila, en PC «monedas» va sin la palabra (como en el celular) para que nada se pise */
+  html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .txt-monedas {display:none}
   html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {
     grid-column:2/-1;align-self:center;margin:0;padding:10px 15px;
     border-color:#37b5e899;background:linear-gradient(125deg,#10476b,#112d55);
