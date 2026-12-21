@@ -95,6 +95,7 @@
     {id:"reloj",nombre:"Reloj Mental",icono:"assets/reloj-tv/logo.svg",desc:"Contá 10 segundos a ciegas y apretá",ok:true},
     {id:"barril",nombre:"Atrapá el Barril",icono:"assets/barril-tv/logo.svg",desc:"Agarralo antes de que toque el piso",ok:true},
     {id:"huevo",nombre:"¡Agarrame un huevo!",icono:"logo-agarrame-un-huevo-v2.png",desc:"Explorá la granja 3D con tu celular como mando",ok:true},
+    {id:"pool",nombre:"Pool Bar",icono:"logo-pool.svg",desc:"Tirá desde el celular y mirá la mesa en la tele",ok:true},
     {id:"truco",nombre:"Truco Uruguayo",icono:"assets/truco-tv/cartas/espada1.webp",desc:"Muestra, flor, envido y truco: 1 contra 1 o parejas",ok:true}
   ];
 
@@ -678,7 +679,7 @@
       /* La Ruleta es el juego principal (Sala TV): la tele la abre y, cuando tiene el código, se lo pasa a los
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
       if(id==="ruleta"){T.fase="ruleta";T.juego="ruleta";pintar();difundir();setTimeout(()=>{location.href="index.html?tvhost=1&jug="+T.jug.length+"&avisar="+cod+(P.get("telered")==="local"?"&telered=local":"");},400);return;}
-      T.fase="juego";T.juego=id;T.g=(id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="impostor-trivia"?juegoImpostorTriviaTV:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      T.fase="juego";T.juego=id;T.g=(id==="pool"?juegoPoolTV:id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="impostor-trivia"?juegoImpostorTriviaTV:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -3538,6 +3539,24 @@
     nueva();
     return{accion,tic,pintar,cel,fin(){muerto=true;clearTimeout(timer);}};
   }
+  /* ---------- Pool Bar en la tele (21/12/2026, Gonzalo: «ves el pool en la tele y tirás y ves lo que tirás en la tv») ----------
+     El del control juega el Pool de siempre en su celular (pool.html?tvcel=1: contra la compu, online o con un amigo)
+     y cada cosa que pasa en la mesa llega acá; la tele la muestra acostada y repite cada tiro (pool.html?tvver=1). */
+  function juegoPoolTV(T,actualizar){
+    let iframe=null,listo=false,cola=[],muerto=false;const dueno=T.mando;
+    const enviar=m=>{if(listo&&iframe&&iframe.contentWindow)iframe.contentWindow.postMessage({t:"gya-tv-pool",m},location.origin);else{cola.push(m);if(cola.length>80)cola.shift();}};
+    function mensaje(e){if(muerto||!iframe||e.source!==iframe.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-tv-pool")return;
+      if(e.data.a==="listo"){listo=true;const c=cola;cola=[];c.forEach(enviar);}}
+    addEventListener("message",mensaje);
+    function accion(m){if(m.a!=="pool_tv"||m.pid!==dueno||!m.m||typeof m.m!=="object")return;if(m.m.k==="salir"){T.volverMenu();return;}enviar(m.m);}
+    function pintar(raiz){
+      if(!iframe||!raiz.contains(iframe)){listo=false;
+        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=31" title="Pool Bar"></iframe></div>`;
+        iframe=raiz.querySelector("iframe");}
+    }
+    function cel(){return{pantalla:"pool_tv",dueno,nombre:nombreDe(T,dueno)};}
+    return{accion,pintar,cel,fin(){muerto=true;removeEventListener("message",mensaje);}};
+  }
   /* ---------- Puzzle espejo (31/10/2026) ----------
      Gonzalo: "quiero que se vea igual en el cel como en la tele: juego desde el cel pero reproduzco en la tele".
      El del control arma el puzzle de siempre en su celular (puzzle.html?espejo=1) y cada movimiento llega a la
@@ -3891,7 +3910,7 @@
       if(fueraDeSala)return;
       if(tiroCel){tiroCel.parar();tiroCel=null;}if(sapoCel){sapoCel.parar();sapoCel=null;}if(penCel){penCel.parar();penCel=null;}if(btCel){btCel.parar();btCel=null;}if(trCel){trCel.parar();trCel=null;}
       if(caidaPintada===tipo&&raiz.querySelector(".tl-caida"))return;caidaPintada=tipo;pantallaPintada="";
-      if(tipo!=="cerrada"&&pzeMarco){pzeMarco.remove();pzeMarco=null;}
+      if(tipo!=="cerrada"&&pzeMarco){pzeMarco.remove();pzeMarco=null;}if(tipo!=="cerrada"&&poolMarco){poolMarco.remove();poolMarco=null;}
       raiz.innerHTML=`<div class="tl-cel-caja tl-caida">${tipo==="cerrada"?`<h2>La tele cerró la sala 📺</h2><p>Si la vuelven a abrir con el mismo código, este celular vuelve a entrar solo.</p>`:`<h2>La tele no responde 📺</h2><p>Revisá que la tele siga abierta y con internet.</p>`}
         <button type="button" class="tl-boton tl-oro" id="tlReconectar">🔄 Volver a conectar</button><button type="button" class="tl-boton" id="tlSalirSala">🚪 Salir de la sala</button></div>`;
       raiz.querySelector("#tlReconectar").onclick=()=>location.reload();raiz.querySelector("#tlSalirSala").onclick=()=>salirSala(false);
@@ -4175,7 +4194,19 @@
     }
     /* Puzzle espejo en el celular: el del control arma el puzzle de siempre a pantalla completa y cada
        movimiento se manda a la tele; los demás miran la tele. */
-    let pzeMarco=null,pzeOyendo=false;
+    let pzeMarco=null,pzeOyendo=false,poolMarco=null,poolOyendo=false;
+    /* Pool Bar en la tele: el del control juega a pantalla completa en su celular y todo se manda a la tele. */
+    function pintarPoolTv(c,cab,soyMando){
+      if(c.dueno!==yo){if(poolMarco){poolMarco.remove();poolMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p><b>${esc(c.nombre||"")}</b> está jugando desde su celular. ¡Mirá la tele 📺!</p></div>`;return;}
+      if(poolMarco&&document.body.contains(poolMarco))return;
+      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>Se ve en la tele 📺</p></div>`;
+      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=31";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
+      poolMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#1d1430";
+      document.body.appendChild(poolMarco);
+      if(!poolOyendo){poolOyendo=true;addEventListener("message",e=>{if(!poolMarco||e.source!==poolMarco.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-tv"||!e.data.m)return;
+        const m=e.data.m;if(m.k==="salir"){poolMarco.remove();poolMarco=null;accion("menu");return;}
+        accion("pool_tv",{m});});}
+    }
     function pintarPzEspejo(c,cab,soyMando){
       if(c.dueno!==yo){if(pzeMarco){pzeMarco.remove();pzeMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🧩 Puzzle</h2><p><b>${esc(c.nombre||"")}</b> está armando el puzzle en su celular. ¡Mirá la tele 📺 y ayudá!</p></div>`;return;}
       if(pzeMarco&&document.body.contains(pzeMarco))return;
@@ -4486,6 +4517,7 @@
 
     function pintar(){
       const m=ultimo;if(!m)return;const soyMando=m.mando===yo,c=m.cel||{},clave=JSON.stringify([soyMando,c,m.jug.length]);
+      if(c.pantalla!=="pool_tv"&&poolMarco){poolMarco.remove();poolMarco=null;}
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa"&&clave===pantallaPintada)return;
       const escribiendo=document.activeElement&&document.activeElement.id==="tlTexto"?document.activeElement.value:"";
       if(c.pantalla!=="tutti"&&c.pantalla!=="puzzle"&&c.pantalla!=="ruleta_nativa"&&c.pantalla!=="sopa")pantallaPintada=clave;
@@ -4529,6 +4561,7 @@
       if(c.pantalla==="silabario"){pintarSilabario(c,cab,soyMando);return;}
       if(c.pantalla==="sopa"){pintarSopa(c,cab,soyMando);return;}
       if(c.pantalla==="pz_espejo"){pintarPzEspejo(c,cab,soyMando);return;}
+      if(c.pantalla==="pool_tv"){pintarPoolTv(c,cab,soyMando);return;}
       if(c.pantalla==="palabra"){pintarPalabra(c,cab,soyMando);return;}
       if(c.pantalla==="memoria"){pintarMemoria(c,cab,soyMando);return;}
       if(c.pantalla==="guardian"){pintarGuardian(c,cab,soyMando);return;}

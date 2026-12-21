@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1468 Pool Bar en Juegos en la tele
+- Pedido: «el pool se pueda jugar en Android TV… ves el pool en la tele y tirás y ves lo que tirás en la tv».
+- Nuevo juego «Pool Bar» en el menú de la tele (tele.js juegoPoolTV, para todos). El del control juega el Pool de siempre a pantalla completa en su celular (pool.html?tvcel=1: contra la compu, online o con un amigo) y todo se manda a la tele por la sala (acción pool_tv). La tele (pool.html?tvver=1) solo mira: mesa ACOSTADA (blanca a la izquierda, triángulo a la derecha, números derechos), repite cada tiro con la misma física y se corrige con el estado final; cada 3 s le llega la foto completa por si entró tarde. Al terminar muestra «¡Ganó X!»; la revancha se pide desde el celular. Los rayitos no se gastan desde la tele.
+- Impostor Trivia ya estaba en la tele (20/12): pregunta y respuestas iguales en la tele y en el celular; no se tocó.
+- Probado (Playwright, tele 1920×1080 + celular): 4 tiros, las bolas quedan iguales en el celular y en la tele, final con ganador, 0 errores. Falta probar en una tele Android real.
+
 ### 21/12/2026 — v1467 Línea del tiempo: más hechos y líneas largas
 - Pedido: «ciento de categorías más y que ocupen casi todo el celular la línea del tiempo, que no sean 4 o 5 por juego».
 - Cartas por línea = las que entran en la pantalla: `floor((alto-340)/50)`, mínimo 8, máximo 14; niveles 3–4 suman 1 y el 5 suma 2 (412×892: 11 cartas; 360×740: 8).

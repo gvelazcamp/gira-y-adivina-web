@@ -80,6 +80,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Embocá la ficha en la boca del sapo":"Toss the token into the frog's mouth",
   "Penales":"Penalty Shootout",
   "Elegí dónde patear y dónde atajar":"Choose where to shoot and where to save",
+  "Tirá desde el celular y mirá la mesa en la tele":"Shoot from your phone and watch the table on TV",
   "Reloj Mental":"Mental Clock",
   "Contá 10 segundos a ciegas y apretá":"Count ten seconds without looking and press",
   "Atrapá el Barril":"Catch the Barrel",

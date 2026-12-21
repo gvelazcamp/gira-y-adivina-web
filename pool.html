@@ -124,6 +124,8 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 #chatF{display:flex;gap:6px;margin:0}
 #chatI{flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid #4a3a6a;background:#160f26;color:#fff;font:600 15px Outfit,system-ui,sans-serif}
 #chatF button{width:48px;border:0;border-radius:12px;background:var(--oro);color:#2a1700;font-size:18px;font-weight:900}
+html.tvver #fuerza,html.tvver #fzZona,html.tvver #finoA,html.tvver #finoB,html.tvver #finoTxt,html.tvver #ojo,html.tvver #tiza,html.tvver #chatB,html.tvver #volver,html.tvver #musB,html.tvver #taco{display:none!important}
+html.tvver #barra{grid-template-columns:1fr auto 1fr;gap:28px}html.tvver #j0{justify-self:end}html.tvver #j1{justify-self:start}
 </style>
 </head>
 <body>
@@ -214,6 +216,14 @@ let bolas=[],modo="bot",nombres=["Vos","Rival"];
 /* online: yo = mi lugar (0 anfitrión, 1 invitado). En «bot» yo=0 y el rival online simulado es 1. */
 let yo=0,avatares=[null,null],red=null,sala="",soyHost=false,otroId=null,seq=0,ultTiro=-1,ultEst=-1,tiroMio=false,estadoPend=null,tVisto=0,tPing=0,tApunta=0,tHola=0,revYo=false,revOtro=false,ultimoMsg="",ultimoMk=null;
 const miId=Math.random().toString(36).slice(2,10);
+/* 21/12/2026 (Gonzalo: «el pool se pueda jugar en Android TV: ves el pool en la tele, tirás y ves lo que tirás en la tv»).
+   ?tvcel=1: el celular del control (Juegos en la tele) juega como siempre y le manda todo a la tele por tele.js.
+   ?tvver=1: la tele solo mira: mesa acostada, repite cada tiro con la misma física y se corrige con el estado final. */
+const QS=new URLSearchParams(location.search),TVCEL=QS.get("tvcel")==="1",TVVER=QS.get("tvver")==="1";
+let seqTv=0;
+const enRed=()=>modo==="online"||TVCEL;
+function aTv(m){if(!TVCEL||!m||!["inicio","tiro","estado","apunta","tronera","tiza","snap","menu"].includes(m.k))return;const x=Object.assign({},m);if(x.k==="inicio"||x.k==="tiro"||x.k==="estado")x.s=++seqTv;
+  try{parent.postMessage({t:"gya-pool-tv",m:x},location.origin)}catch(_){}}
 let st=null,moviendo=false,disparo=null,angulo=-Math.PI/2,potencia=0,arrastrandoBlanca=false,tocando=false,botTimer=0,fin=false;
 
 /* ---------- sonido ---------- */
@@ -253,7 +263,7 @@ function nuevoEstado(){return {turno:Math.random()<.5?0:1,tiros:1,grupos:null,sa
 let dob=null,compa=null;
 const miRol=()=>modo==="online"&&!soyHost?"g":"h";
 function lugar(p){return st&&st.eq?st.eq[p][st.jug[p]||0]:null}
-function miTurno(){if(!st)return false;if(!st.eq)return st.turno===yo;return lugar(st.turno).c===miRol();}
+function miTurno(){if(!st||TVVER)return false;if(!st.eq)return st.turno===yo;return lugar(st.turno).c===miRol();}
 function botTurno(){if(!st||fin)return false;if(!st.eq)return modo==="bot"&&st.turno===1;return lugar(st.turno).c==="b"&&(modo==="bot"||soyHost);}
 function sincEq(){if(!st||!st.eq)return;for(const p of [0,1]){const l=lugar(p);nombres[p]=l.n;avatares[p]=l.a||null;niveles[p]=l.nv||1;}}
 function rotar(p){if(st&&st.eq){st.jug=st.jug||[0,0];st.jug[p]=1-(st.jug[p]||0);}}
@@ -329,11 +339,14 @@ function evaluar(r){
   pintarBarra();siguienteTurno();
 }
 function terminar(ganador,mk){
-  if(modo==="online"&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,mk,fin:{g:ganador,mk}});}
+  if(enRed()&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,mk,fin:{g:ganador,mk}});}
   terminarLocal(ganador,mk);
 }
 function terminarLocal(ganador,motivo0){
   if(fin&&$("capa").style.display==="flex")return;
+  if(TVVER){fin=true;pintarBarra();tono(660,.5,.2);if(st&&st.eq){nombres=[nomPareja(0),nomPareja(1)];}
+    const mot=Array.isArray(motivo0)?M(...motivo0):String(motivo0||"");
+    capa(`<h1>🏆 ${T(`¡Ganó ${escH(nombres[ganador])}!`,`${escH(nombres[ganador])} wins!`,`Победил ${escH(nombres[ganador])}!`)}</h1><p>${escH(mot)}</p><p>📱 ${T("La revancha se pide desde el celular","Ask for a rematch from the phone","Реванш — с телефона")}</p>`);return;}
   fin=true;pintarBarra();tono(ganador===yo?660:180,.5,.2);clearTimeout(botTimer);
   if(st&&st.eq){nombres=[nomPareja(0),nomPareja(1)];avatares=[st.eq[0][0].a||null,st.eq[1][0].a||null];}
   const motivo=Array.isArray(motivo0)?M(...motivo0):String(motivo0||"");
@@ -495,12 +508,12 @@ function siguienteTurno(){
   if(st.eligiendo)mensajeK("comparten",nombres[st.turno]);
   else if(st.colocar&&!st.saque)mensajeK("mover",nombres[st.turno]);
   else if(st.saque)mensajeK("saca",nombres[st.turno]);
-  if(modo==="online"&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,mk:ultimoMk,msg:ultimoMk?undefined:ultimoMsg,dedo:dedoMsg||undefined});}
+  if(enRed()&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,mk:ultimoMk,msg:ultimoMk?undefined:ultimoMsg,dedo:dedoMsg||undefined});}
   dedoMsg=null;
   if(botTurno()){clearTimeout(botTimer);const tz=modo==="bot"&&!st.eligiendo&&Math.random()<0.35,tq=st.turno;if(tz)setTimeout(()=>{if(botTurno()&&!moviendo&&st.turno===tq)darTiza(tq)},500);botTimer=setTimeout(jugarBot,1100+Math.random()*900+(tz?1900:0));}
 }
 function elegirTronera(k){
-  const p=st.turno;if(modo==="online"&&(miTurno()||botTurno()))mandar({k:"tronera",n:k});st.negra[p]=k;st.negra[1-p]=CONTRARIA[k];st.eligiendo=false;
+  const p=st.turno;if(enRed()&&(miTurno()||botTurno()))mandar({k:"tronera",n:k});st.negra[p]=k;st.negra[1-p]=CONTRARIA[k];st.eligiendo=false;
   mensajeK("eligio",nombres[p],nombres[1-p]);pintarBarra();
 }
 
@@ -685,7 +698,7 @@ function mejorTiro(){
   const o=cerca[0];return {p:0,ang:Math.atan2(o.y-b.y,o.x-b.x),fuerza:0.55,tipo:"tocar"};
 }
 /* el tiro de la compu: en el 2 vs 2 online lo calcula el anfitrión y se lo manda al amigo como un tiro más */
-function tiroBot(a,f){if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);}
+function tiroBot(a,f){if(enRed()){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);}
 function jugarBot(){
   if(fin||moviendo||!botTurno())return;
   if(dedo){botTimer=setTimeout(jugarBot,400);return}
@@ -707,15 +720,23 @@ function jugarBot(){
 
 /* ---------- dibujo ---------- */
 let MARGEN=48,tablaIzq=0;
+let tuboL=0,tuboR=0,ROT=false,scrW=0;
 function medir(){
   const r=cv.getBoundingClientRect();dpr=Math.min(2.5,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;
+  /* tele: mesa acostada (la blanca a la izquierda, el triángulo a la derecha); la barra de nombres queda arriba */
+  ROT=TVVER&&r.width>r.height;scrW=r.width;
+  if(ROT){const barra=$("barra"),hb=barra.offsetHeight+6,Lw=r.height,Lh=r.width,tw=W+2*F,th=H+2*F,tub=Math.max(46,Lw*0.09);
+    barra.style.top="0px";$("aviso").style.top=(hb+2)+"px";
+    esc=Math.min((Lw-hb-2*tub)/tw,(Lh-24)/th);
+    ox=hb+(Lw-hb-tw*esc)/2+F*esc;oy=(Lh-th*esc)/2+F*esc;tablaIzq=ox-F*esc;
+    tuboL=(hb+tablaIzq)/2;tuboR=(ox+(W+F)*esc+Lw)/2;return;}
   MARGEN=Math.max(40,Math.min(64,r.width*0.12));
   const barra=$("barra"),hb=barra.offsetHeight,aire=46;
   const tw=W+2*F,th=H+2*F;esc=Math.min((r.width-2*MARGEN)/tw,(r.height-hb-aire-14)/th);
   /* encabezado + aviso + mesa van juntos y centrados en la pantalla */
   const top0=Math.max(0,(r.height-(hb+aire+th*esc))/2);barra.style.top=top0+"px";$("aviso").style.top=(top0+hb+4)+"px";
-  ox=(r.width-tw*esc)/2+F*esc;oy=top0+hb+aire+F*esc;tablaIzq=ox-F*esc;
+  ox=(r.width-tw*esc)/2+F*esc;oy=top0+hb+aire+F*esc;tablaIzq=ox-F*esc;tuboL=tablaIzq/2;tuboR=r.width-tablaIzq/2;
   const fz=$("fuerza"),cx=tablaIzq/2;
   fz.style.left=(cx-15)+"px";fz.style.top=(oy+H*esc*0.42)+"px";fz.style.height=(H*esc*0.56)+"px";
   /* zona de toque más ancha que la barra, para que el dedo no caiga en la mesa y gire el taco */
@@ -734,7 +755,8 @@ function bolaEn(x,y,r,n,sombra,cx0){const ctx=cx0||ctxMesa;
   ctx.fillStyle=base;ctx.fillRect(x-r,y-r,2*r,2*r);
   if(n>8){ctx.fillStyle=COLORES[n];ctx.fillRect(x-r,y-r*0.58,2*r,r*1.16);}
   if(n>0){ctx.fillStyle="#fbfaf5";ctx.beginPath();ctx.arc(x,y,r*0.46,0,7);ctx.fill();
-    ctx.fillStyle="#141414";ctx.font=`800 ${Math.max(6,r*0.6)}px Arial,system-ui`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y+r*0.04);}
+    ctx.fillStyle="#141414";ctx.font=`800 ${Math.max(6,r*0.6)}px Arial,system-ui`;ctx.textAlign="center";ctx.textBaseline="middle";
+    if(ROT&&ctx===ctxMesa){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);ctx.fillText(n,0,r*0.04);ctx.restore();}else ctx.fillText(n,x,y+r*0.04);}
   const g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.05,x,y,r*1.05);
   g.addColorStop(0,"rgba(255,255,255,.75)");g.addColorStop(0.18,"rgba(255,255,255,.15)");g.addColorStop(0.55,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.45)");
   ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
@@ -807,7 +829,7 @@ function listaTubo(g,p){const fuera=n=>{const b=bolas.find(o=>o.n===n);return b&
     bolas.forEach(b=>{if(!b.dentro&&b.n&&b.n!==8&&!L.includes(b.n)&&!ordenMet.includes(b.n)&&p===(st?st.turno:0))L.push(b.n)});return L;}
   const L=ordenMet.filter(n=>grupoDe(n)===g&&fuera(n));bolas.forEach(b=>{if(!b.dentro&&grupoDe(b.n)===g&&!L.includes(b.n))L.push(b.n)});return L;}
 function tuboDib(p,cx){
-  const r=Math.min(12,MARGEN*0.27),g=st?grupoJug(p):null,pad=3,tw=2*r+pad*2,top=oy-F*esc,paso=2*r+1,th=7*paso+pad*2+r*0.6,x0=cx-tw/2;
+  const r=Math.min(12,MARGEN*0.27),g=st?grupoJug(p):null,pad=3,tw=2*r+pad*2,paso=2*r+1,th=7*paso+pad*2+r*0.6,top=ROT?oy+(H+F)*esc-th:oy-F*esc,x0=cx-tw/2;
   ctx.save();
   const gr=ctx.createLinearGradient(x0,0,x0+tw,0);gr.addColorStop(0,"#050309");gr.addColorStop(.5,"#1b1529");gr.addColorStop(1,"#050309");
   ctx.fillStyle=gr;roundRect(x0,top,tw,th,tw/2);ctx.fill();
@@ -834,11 +856,11 @@ function tuboDib(p,cx){
   ctx.restore();
 }
 function dibujar(){
-  const w=cv.width/dpr,h=cv.height/dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const w=cv.width/dpr,h=cv.height/dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);if(ROT)ctx.setTransform(0,dpr,-dpr,0,scrW*dpr,0);
   mesaDib();
   /* limpiar el tubo cuando las bolas vuelven a la mesa (partida nueva / revancha) */
   bolas.forEach(b=>{if(b.dentro&&tuboA[b.n]&&tuboA[b.n].y!=null&&!cayendo.some(c=>c.n===b.n))delete tuboA[b.n]});ordenMet=ordenMet.filter(n=>!(bolas.find(o=>o.n===n)||{}).dentro);
-  tuboDib(yo,tablaIzq/2);tuboDib(1-yo,w-tablaIzq/2);
+  tuboDib(yo,tuboL);tuboDib(1-yo,tuboR);
   cayendo.forEach(c=>{const k=Math.min(1,c.t/c.dur);ctx.save();ctx.beginPath();ctx.arc(X(c.px),Y(c.py),S(c.pr+R*(1-k)),0,7);ctx.clip();
     bolaEn(X(c.x),Y(c.y),S(R*(1-0.4*k)),c.n,false);ctx.fillStyle=`rgba(0,0,0,${0.75*k})`;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),S(R*(1-0.4*k))+1,0,7);ctx.fill();ctx.restore();});
   bolas.forEach(b=>{if(b.dentro&&!(b.n===0&&blancaTubo)){if(b.n===0&&dedo){const q=dedoPos();bolaEn(X(q[0]),Y(q[1]),S(R),0,true);}else bolaEn(X(b.x),Y(b.y),S(R),b.n,true);}});
@@ -847,7 +869,7 @@ function dibujar(){
     ctx.save();ctx.strokeStyle=`rgba(255,200,40,${0.6+0.3*Math.sin(t)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,S(R*1.7+2*Math.sin(t)),0,7);ctx.stroke();
     const txt=T("2 TIROS","2 SHOTS","2 УДАРА");ctx.font=`900 ${Math.round(Math.max(15,S(22)))}px Outfit,system-ui,sans-serif`;const tw=ctx.measureText(txt).width+S(24),thh=Math.max(24,S(32));
     let ly=by-S(R*3.6);if(ly-thh/2<Y(0)+4)ly=by+S(R*3.6);const lx=Math.max(X(0)+tw/2+4,Math.min(X(W)-tw/2-4,bx));
-    ctx.fillStyle="#ffc928";roundRect(lx-tw/2,ly-thh/2,tw,thh,thh/2);ctx.fill();ctx.fillStyle="#2a1700";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly+1);ctx.restore();}
+    if(ROT){ctx.translate(lx,ly);ctx.rotate(-Math.PI/2);ctx.translate(-lx,-ly);}ctx.fillStyle="#ffc928";roundRect(lx-tw/2,ly-thh/2,tw,thh,thh/2);ctx.fill();ctx.fillStyle="#2a1700";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly+1);ctx.restore();}
   trianguloDib();
   if(st&&!rack&&!moviendo&&!fin&&!st.eligiendo&&!blancaTubo&&!dedo&&blanca().dentro){
     const b=blanca(),rr=rayo(angulo);
@@ -950,7 +972,7 @@ function disparar(f){if(!puedoJugar()||st.eligiendo)return;{
   /* sin tiza, en los tiros fuertes el taco puede pifiar (se desvía un poquito), como en el bar */
   let a=angulo,pifia=false;if(tiza<=0.001&&f>0.55&&Math.random()<0.7){a+=(Math.random()<.5?-1:1)*(0.008+Math.random()*0.01);pifia=true;}
   tiza=Math.max(0,tiza-0.25);
-  if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);
+  if(enRed()){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);
   if(pifia){mensaje(T("¡Pifia! Al taco le faltaba tiza 🟦","Miscue! Your cue needed chalk 🟦","Кикс! Кию не хватило мела 🟦"));tono(160,.12,.15);}pintarBarra();}}
 fzZ.addEventListener("pointerup",soltarFz);fzZ.addEventListener("pointercancel",soltarFz);
 let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
@@ -1032,7 +1054,7 @@ function rivalOnline(){
   return r;
 }
 /* 21/12/2026 (Gonzalo): rayitos ⚡ como los otros juegos: cada partida contra la compu (1 vs 1 o 2 vs 2) gasta uno; con amigos es gratis. */
-function conFicha(f){try{const F=parent.Fichas;if(F&&!F.usar("pool-uruguayo",f))return false;}catch(_){}return true;}
+function conFicha(f){if(TVCEL)return true;try{const F=parent.Fichas;if(F&&!F.usar("pool-uruguayo",f))return false;}catch(_){}return true;}
 function buscarRival(){if(!conFicha(buscarRival))return;
   cortarRed();chatReset();modo="bot";yo=0;dob=null;fin=true;clearTimeout(botTimer);
   capa(`<h1>🌐 ${T("Jugar online","Play online","Играть онлайн")}</h1><p>Pool Bar · 1 vs 1</p><div class="spin"></div><p id="busca">${T("Buscando rival…","Looking for an opponent…","Ищем соперника…")}</p><button class="btn sec" id="bCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
@@ -1122,8 +1144,8 @@ function conectar(cb){
     ()=>{if(red===mio&&!avisado){avisado=true;cb(false);}},w=>{mio=w;red=w;});
 }
 function cortarRed(){clearInterval(tPing);clearInterval(tHola);if(red){try{mandar({k:"chau"})}catch(_){}const w=red;red=null;setTimeout(()=>{try{w.end()}catch(_){}},250);}otroId=null;}
-function mandar(m){if(red&&red.connected)try{red.publish("gyapool/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m)))}catch(_){}}
-function mandarApunta(){if(modo!=="online")return;const n=performance.now();if(n-tApunta<110)return;tApunta=n;const b=blanca();mandar({k:"apunta",a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y)});}
+function mandar(m){if(TVCEL)aTv(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m));if(red&&red.connected)try{red.publish("gyapool/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m)))}catch(_){}}
+function mandarApunta(){if(!enRed())return;const n=performance.now();if(n-tApunta<110)return;tApunta=n;const b=blanca();mandar({k:"apunta",a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y)});}
 function serBolas(){return bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0]);}
 function aplicarBolas(L){const B={};bolas.forEach(b=>B[b.n]=b);if(!Array.isArray(L))return;
   const nuevas=L.map(([n,x,y,d])=>{const b=B[n]||{n};b.x=x;b.y=y;b.vx=0;b.vy=0;b.dentro=!!d;return b;});nuevas.sort((a,b)=>a.n===0?-1:b.n===0?1:0);bolas=nuevas;}
@@ -1144,15 +1166,18 @@ function pedirRevancha(){
 function recibir(pl){
   let m;try{m=JSON.parse(String(pl))}catch(_){return}
   if(!m||m.de===miId)return;
-  if(otroId&&m.de!==otroId&&!(m.k==="hola"&&soyHost&&!st))return;
-  tVisto=Date.now();if(m.nv>0)niveles[1-yo]=Math.min(9999,Math.floor(m.nv));
+  if(TVVER&&recibirTv(m))return;
+  if(!TVVER&&otroId&&m.de!==otroId&&!(m.k==="hola"&&soyHost&&!st))return;
+  tVisto=Date.now();if(m.nv>0&&!TVVER)niveles[1-yo]=Math.min(9999,Math.floor(m.nv));
+  if(TVCEL&&m.k!=="inicio")aTv(m);
   if(m.k==="hola"){if(!soyHost)return;
     if(!otroId){otroId=m.de;nombres[1]=String(m.nom||"Amigo").slice(0,16);avatares[1]=m.av||null;compa={n:nombres[1],a:avatares[1],nv:m.nv>0?Math.floor(m.nv):1,c:"g"};tono(784,.12,.12);empezarOnline();}
     else if(m.de===otroId&&st)mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,fin:fin?1:0,rack:rack&&!rack.listo?{q:rack.quien,dx:rack.dx,dy:rack.dy}:null});
     return}
   if(m.k==="inicio"){if(soyHost)return;if(!otroId)otroId=m.de;clearInterval(tHola);
-    nombres=[String(m.nombres?.[0]||m.nom||"Amigo").slice(0,16),miNombre()];avatares=[m.avatares?.[0]||m.av||null,miAvatar()];
-    if(st&&!fin&&m.s<=ultEst)return;ultEst=m.s;ultTiro=-1;
+    if(TVVER){nombres=(Array.isArray(m.nombres)?m.nombres:nombres).map(x=>String(x||"").slice(0,16));avatares=Array.isArray(m.avatares)?m.avatares.slice(0,2):[null,null];}
+    else{nombres=[String(m.nombres?.[0]||m.nom||"Amigo").slice(0,16),miNombre()];avatares=[m.avatares?.[0]||m.av||null,miAvatar()];}
+    if(st&&!fin&&m.s<=ultEst)return;ultEst=m.s;ultTiro=-1;aTv(m);
     fin=false;cayendo=[];estadoPend=null;tiroMio=false;revYo=revOtro=false;capa("");rack=null;arrRack=null;
     if(m.st&&m.st.eq){yo=0;dob="online";}else dob=null;
     if(m.rack){aplicarBolas(m.b);rackDesde(m.rack.q,m.rack.dx,m.rack.dy);setTimeout(rackAuto,900);}
@@ -1175,6 +1200,15 @@ function recibir(pl){
     if(!fin)terminarLocal(yo,["abandono",nomOtro()]);else{const t=$("revTxt");if(t)t.textContent=T(`${nomOtro()} salió`,`${nomOtro()} left`,`${nomOtro()} вышел`);}return}
 }
 
+/* ---------- la tele (solo mira) ---------- */
+function esperaTv(){fin=true;st=null;capa(`<h1>🎱 Pool Bar</h1><p>📱 <b>${escH(QS.get("n")||T("El del control","The player","Игрок"))}</b> ${T("elige cómo jugar en su celular…","is choosing how to play on the phone…","выбирает игру на телефоне…")}</p><p>${T("Cada tiro que haga se ve acá, en la tele.","Every shot shows up here on the TV.","Каждый удар видно здесь, на телевизоре.")}</p>`);}
+function recibirTv(m){
+  if(m.k==="menu"){if(!moviendo)esperaTv();return true}
+  if(m.k==="snap"){if(moviendo||rack||estadoPend||cayendo.length||!m.st)return true;
+    const nuevo=!st;aplicarBolas(m.b);st=JSON.parse(JSON.stringify(m.st));if(Array.isArray(m.nombres))nombres=m.nombres.map(x=>String(x||"").slice(0,16));if(Array.isArray(m.avatares))avatares=m.avatares.slice(0,2);
+    if(nuevo&&!m.fin){fin=false;capa("");}pintarBarra();return true}
+  return false;
+}
 /* ---------- visor: cada uno elige si ve la línea de tiro ---------- */
 let visor=true;try{visor=localStorage.getItem("gya_pool_visor")!=="0"}catch(_){}
 function pintarOjo(){$("ojo").innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="#fff"/>${visor?"":'<path d="M4 4l16 16" stroke="#ff5d5d" stroke-width="2.6"/>'}</svg>`;$("ojo").style.background=visor?"rgba(0,0,0,.4)":"rgba(120,20,20,.55)";}
@@ -1202,7 +1236,7 @@ function darTiza(quien){
   setTimeout(()=>{if(performance.now()>=tizaHasta-5)fx.classList.remove("ver")},1950);
   if(quien===yo){setTimeout(()=>{tiza=1;pintarBarra();},1300);setTimeout(()=>mensaje(T("✨ Taco con tiza: ¡afinado!","✨ Cue chalked: ready!","✨ Кий натёрт мелом: готово!")),1500);}
 }
-$("tiza").onclick=()=>{if(!st||fin||rack||moviendo||!miTurno()||performance.now()<tizaHasta)return;darTiza(st.turno);if(modo==="online")mandar({k:"tiza"});};
+$("tiza").onclick=()=>{if(!st||fin||rack||moviendo||!miTurno()||performance.now()<tizaHasta)return;darTiza(st.turno);if(enRed())mandar({k:"tiza"});};
 
 /* ---------- chat ---------- */
 const azar=L=>L[Math.floor(Math.random()*L.length)];
@@ -1261,10 +1295,17 @@ window.GyaAdAudioGate={begin(){musEnPausa=true;musAct();},end(){musEnPausa=false
 $("musB").onclick=()=>{musOn=!musOn;try{localStorage.setItem("gya_pool_musica",musOn?"1":"0")}catch(_){}musAct();};
 document.addEventListener("visibilitychange",musAct);document.addEventListener("pointerdown",()=>{sfxCargar();if(musOn&&mus.paused)musAct();},true);
 setInterval(musAct,1500);musAct();
-$("volver").onclick=()=>{cortarRed();musEnPausa=true;mus.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
+$("volver").onclick=()=>{if(TVCEL){cortarRed();musEnPausa=true;mus.pause();try{parent.postMessage({t:"gya-pool-tv",m:{k:"salir"}},location.origin)}catch(_){}return;}cortarRed();musEnPausa=true;mus.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
 window.addEventListener("pagehide",cortarRed);
 window.addEventListener("resize",medir);
-medir();armar();menu();requestAnimationFrame(bucle);
+if(TVCEL){const np0=nuevaPartida,mn0=menu;
+  nuevaPartida=function(eq){np0(eq);if(modo==="bot")mandar({k:"inicio",s:0,b:serBolas(),st,nombres,avatares,rack:rack?{q:rack.quien,dx:rack.dx,dy:rack.dy}:null});};
+  menu=function(){mn0();aTv({k:"menu"});};
+  /* cada 3 s, con la mesa quieta, la foto completa (por si la tele entró tarde o perdió algo) */
+  setInterval(()=>{if(st&&!moviendo&&!rack&&!cayendo.length)aTv({k:"snap",b:serBolas(),st,nombres,avatares,fin:fin?1:0});},3000);}
+if(TVVER){document.documentElement.classList.add("tvver");modo="online";soyHost=false;yo=0;
+  addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-tv-pool")return;const m=e.data.m;if(m&&typeof m==="object")recibir(JSON.stringify(m));});}
+medir();armar();if(TVVER){esperaTv();try{parent.postMessage({t:"gya-tv-pool",a:"listo"},location.origin)}catch(_){}}else menu();requestAnimationFrame(bucle);
 /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma lógica que en Tutti Frutti.
    Ranking mundial del Pool Bar, para siempre. Solo suma la partida GANADA (+100), jugada desde
    «Defendé tu país» (contra rivales online o con un amigo por link ?pool=…&def=1).
@@ -1360,7 +1401,7 @@ function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
 {let inv=null,def=false,de="";try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null;def=parent.gyaPoolDef===true;parent.gyaPoolDef=false;de=parent.gyaPoolDe||"";}catch(_){}
  if(inv&&/^[A-Z0-9]{4}$/.test(inv)){if(def)defAbrir({de,ir:()=>unirse(inv)});else unirse(inv);}}
 
-window.__pool={terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={buscarRival,puedoJugar,disparar,serBolas,mandarApunta,setAngulo:v=>{angulo=v},get moviendo(){return moviendo},get fin(){return fin},get nombres(){return nombres},get yo(){return yo},terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>
