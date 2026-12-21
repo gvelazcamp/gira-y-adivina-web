@@ -642,6 +642,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1414 Pool online
+- Qué (pedido de Gonzalo: sacar «2 jugadores mismo celular», jugar contra un rival): menú con «🌐 Jugar online» (rival bot con nombre y avatar que cambian, de `rivalOnlineFalso()` del index; busca rival 2-3 s, apunta y tira animado como una persona) y «👥 Jugar con un amigo»: 📲 Invitar por WhatsApp, Crear sala (código de 4 letras) o Entrar con código.
+- Cómo funciona: `MultiBroker` (tema `gyapool/<código>`). El que crea la sala es el anfitrión (arma la mesa y manda «inicio»); el que tira manda «tiro» (ángulo, fuerza, blanca), los dos simulan igual (paso fijo 1/480 s) y al final el que tiró manda «estado» (bolas + reglas) y el otro se acomoda a eso. También «apunta» (el rival ve moverse el taco), «tronera», «revancha», «chau» (si el otro se va, ganás).
+- Link `?pool=XXXX&de=<nombre>` (extensiones.js): entra directo a la sala. El pool sigue siendo solo de Gonzalo en la lista, pero quien entra con ese link puede jugar (`window.gyaPoolInvitado`).
+- Cada uno se ve a la izquierda. Probado con dos celulares simulados: 14 tiros seguidos, las dos mesas iguales; link de invitación abre la sala en el celu de la invitada; sin link ella no ve el pool.
+
 ### 21/12/2026 — v1413 Pool: puntas de las troneras
 - Qué: antes en la boca de la tronera no había rebote (entraba o la metía igual). Ahora las bandas son segmentos (`BANDAS`) con las "puntas" de goma: boca de esquina ≈ 2 bolas, las del medio más exigentes de costado; si apuntás torcido pega en la punta y rebota. Probado: recta a la esquina entra, a la punta rebota, recta al medio entra, muy torcida al medio rebota, pegada a la banda entra. La compu ya no intenta tiros imposibles a las del medio.
 

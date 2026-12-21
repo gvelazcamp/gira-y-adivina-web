@@ -215,6 +215,8 @@ function extensionVisible(ext){
   if((window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive()))&&["truco-uruguayo","impostor-trivia"].includes(ext.id))return false; /* 11/12/2026: Truco solo en español (ni inglés ni ruso) */
   if(ext.soloUsuarios){let n="";try{n=(perfil&&perfil.nombre||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}catch(e){}return ext.soloUsuarios.includes(n);}
   if(!ext.soloGonzalo)return true;
+  /* Pool (21/12/2026): el amigo que entra con el link de invitación (?pool=) puede jugar aunque el pool todavía sea de prueba. */
+  if(ext.id==="pool-uruguayo"&&window.gyaPoolInvitado)return true;
   return typeof esGonzalo==="function"&&esGonzalo();
 }
 window.EXTENSIONES=EXTENSIONES;
@@ -715,14 +717,16 @@ try{
   /* Sala de Canta la Canción (?canta=XXXX&de=<nombre>), 14/12/2026. */
   const salaCanta=(q.get("canta")||"").toUpperCase(),hayCanta=/^[A-HJ-NP-Z2-9]{4}$/.test(salaCanta);
   const salaQuien=(q.get("quien")||"").toUpperCase(),hayQuien=/^[A-HJ-NP-Z2-9]{4}$/.test(salaQuien);
+  /* Sala del Pool uruguayo (?pool=XXXX&de=<nombre>), 21/12/2026. */
+  const salaPool=(q.get("pool")||"").toUpperCase(),hayPool=/^[A-HJ-NP-Z2-9]{4}$/.test(salaPool);if(hayPool)window.gyaPoolInvitado=true;
   const extDirecta=!haySala&&/^[a-z-]{3,40}$/.test(q.get("ext")||"")?q.get("ext"):"";
-  if(EXTENSIONES_HABILITADAS&&(haySala||extDirecta||hayTutti||hayPuzzle||haySalaDuelo||hayCanta||hayQuien)){
+  if(EXTENSIONES_HABILITADAS&&(haySala||extDirecta||hayTutti||hayPuzzle||haySalaDuelo||hayCanta||hayQuien||hayPool)){
     let intentos=0;
     const t=setInterval(()=>{
       if(++intentos>80){clearInterval(t);return;}
       if(document.readyState!=="complete"||typeof perfil==="undefined"||!perfil||!perfil.nombre)return;
       clearInterval(t);
-      setTimeout(()=>{try{if(haySalaDuelo){Extensiones.abrirJuego("duelo-conocimiento");}else if(hayPuzzle){try{history.replaceState(null,"",location.pathname);}catch(e){}window.gyaPuzzleInvitacion=salaPuzzle;Extensiones.abrirJuego("puzzle");}else if(hayQuien){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("quien-soy")).then(ok=>{if(ok)window.QuienSoy?.abrirInvitacion(salaQuien,deTutti);});}else if(hayCanta){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("canta-la-cancion")).then(ok=>{if(ok)window.CantaLaCancion?.abrirInvitacion(salaCanta,deTutti);});}else if(hayTutti){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("tutti-frutti")).then(ok=>{if(ok)window.TuttiFrutti?.abrirInvitacion(salaTutti,deTutti);});}else if(extDirecta){const itroom=(q.get("itroom")||"").toUpperCase();try{history.replaceState(null,"",location.pathname);}catch(e){}if(extDirecta==="impostor"&&/^[A-HJ-NP-Z2-9]{6}$/.test(itroom)){Promise.resolve(Extensiones.abrirJuego("impostor")).then(ok=>{if(ok)window.Impostor?.abrirInvitacion(itroom);});}else Extensiones.abrirJuego(extDirecta);}else if(hayDuelo){if(window.Duelo)Duelo.abrirInvitacion();}else Extensiones.abrirJuego("contra-reloj-rioplatense");}catch(e){}},1200);
+      setTimeout(()=>{try{if(hayPool){try{history.replaceState(null,"",location.pathname);}catch(e){}window.gyaPoolInvitacion=salaPool;Extensiones.abrirJuego("pool-uruguayo");}else if(haySalaDuelo){Extensiones.abrirJuego("duelo-conocimiento");}else if(hayPuzzle){try{history.replaceState(null,"",location.pathname);}catch(e){}window.gyaPuzzleInvitacion=salaPuzzle;Extensiones.abrirJuego("puzzle");}else if(hayQuien){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("quien-soy")).then(ok=>{if(ok)window.QuienSoy?.abrirInvitacion(salaQuien,deTutti);});}else if(hayCanta){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("canta-la-cancion")).then(ok=>{if(ok)window.CantaLaCancion?.abrirInvitacion(salaCanta,deTutti);});}else if(hayTutti){try{history.replaceState(null,"",location.pathname);}catch(e){}Promise.resolve(Extensiones.abrirJuego("tutti-frutti")).then(ok=>{if(ok)window.TuttiFrutti?.abrirInvitacion(salaTutti,deTutti);});}else if(extDirecta){const itroom=(q.get("itroom")||"").toUpperCase();try{history.replaceState(null,"",location.pathname);}catch(e){}if(extDirecta==="impostor"&&/^[A-HJ-NP-Z2-9]{6}$/.test(itroom)){Promise.resolve(Extensiones.abrirJuego("impostor")).then(ok=>{if(ok)window.Impostor?.abrirInvitacion(itroom);});}else Extensiones.abrirJuego(extDirecta);}else if(hayDuelo){if(window.Duelo)Duelo.abrirInvitacion();}else Extensiones.abrirJuego("contra-reloj-rioplatense");}catch(e){}},1200);
     },1500);
   }
 }catch(e){}
