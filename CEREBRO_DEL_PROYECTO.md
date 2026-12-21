@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1413 Pool: puntas de las troneras
+- Qué: antes en la boca de la tronera no había rebote (entraba o la metía igual). Ahora las bandas son segmentos (`BANDAS`) con las "puntas" de goma: boca de esquina ≈ 2 bolas, las del medio más exigentes de costado; si apuntás torcido pega en la punta y rebota. Probado: recta a la esquina entra, a la punta rebota, recta al medio entra, muy torcida al medio rebota, pegada a la banda entra. La compu ya no intenta tiros imposibles a las del medio.
+
 ### 21/12/2026 — v1412 Pool: taco como en Plato y bolas que entran suave
 - Qué: (1) al tocar el taco se daba vuelta porque apuntaba hacia el dedo. Ahora se gira arrastrando (relativo, como Plato; cerca de la blanca gira más lento); tocar sin arrastrar una bola o un punto delante de la blanca apunta ahí, tocar el taco no hace nada. (2) la bola desaparecía de golpe: ahora se desliza al centro de la tronera, se achica y se oscurece (~0,2–0,3 s).
 

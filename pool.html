@@ -65,6 +65,15 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 const W=500,H=1000,R=14,F=40;
 const POCKETS=[{x:-4,y:-4,r:31},{x:W+4,y:-4,r:31},{x:-11,y:H/2,r:27},{x:W+11,y:H/2,r:27},{x:-4,y:H+4,r:31},{x:W+4,y:H+4,r:31}];
 const CONTRARIA=[5,4,3,2,1,0];
+/* Bandas: nariz de la goma (x=0,W / y=0,H) cortada en cada tronera, más las "puntas" (mandíbulas) que entran a la tronera.
+   Boca de esquina ≈ 2 bolas; las del medio son más exigentes de costado. */
+const BOCA_E=40,BOCA_M=30,JE=24,JM=18;
+const BANDAS=[
+ [BOCA_E,0,W-BOCA_E,0],[BOCA_E,H,W-BOCA_E,H],
+ [0,BOCA_E,0,H/2-BOCA_M],[0,H/2+BOCA_M,0,H-BOCA_E],[W,BOCA_E,W,H/2-BOCA_M],[W,H/2+BOCA_M,W,H-BOCA_E],
+ [BOCA_E,0,BOCA_E-JE,-JE],[0,BOCA_E,-JE,BOCA_E-JE],[W-BOCA_E,0,W-BOCA_E+JE,-JE],[W,BOCA_E,W+JE,BOCA_E-JE],
+ [BOCA_E,H,BOCA_E-JE,H+JE],[0,H-BOCA_E,-JE,H-BOCA_E+JE],[W-BOCA_E,H,W-BOCA_E+JE,H+JE],[W,H-BOCA_E,W+JE,H-BOCA_E+JE],
+ [0,H/2-BOCA_M,-JM,H/2-BOCA_M+6],[0,H/2+BOCA_M,-JM,H/2+BOCA_M-6],[W,H/2-BOCA_M,W+JM,H/2-BOCA_M+6],[W,H/2+BOCA_M,W+JM,H/2+BOCA_M-6]];
 const RAYA=H*0.75;
 const COLORES={1:"#f6c22e",2:"#2c5fd4",3:"#e2382c",4:"#7a3fb6",5:"#f27b1c",6:"#1e9a4b",7:"#8c2626",8:"#151515",9:"#f6c22e",10:"#2c5fd4",11:"#e2382c",12:"#7a3fb6",13:"#f27b1c",14:"#1e9a4b",15:"#8c2626"};
 const $=id=>document.getElementById(id);
@@ -192,15 +201,16 @@ function paso(dt){
     }
   }
   for(const b of vivos){
-    let enBoca=false;
-    for(let k=0;k<6;k++){const P=POCKETS[k],d=Math.hypot(b.x-P.x,b.y-P.y);
-      if(d<P.r-2){meter(b,k);break}
-      if(d<P.r+R*1.3)enBoca=true;}
+    for(let k=0;k<6;k++){const P=POCKETS[k];if(Math.hypot(b.x-P.x,b.y-P.y)<P.r-R*0.9){meter(b,k);break}}
     if(!b.dentro)continue;
-    if(!enBoca){
-      if(b.x<R){b.x=R;b.vx=-b.vx*0.8;}else if(b.x>W-R){b.x=W-R;b.vx=-b.vx*0.8;}
-      if(b.y<R){b.y=R;b.vy=-b.vy*0.8;}else if(b.y>H-R){b.y=H-R;b.vy=-b.vy*0.8;}
-    }else if(b.x<-R*2||b.x>W+R*2||b.y<-R*2||b.y>H+R*2){let m=0,md=1e9;POCKETS.forEach((P,k)=>{const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<md){md=d;m=k}});meter(b,m);}
+    /* Bandas y puntas de las troneras (como la mesa de verdad): si entra torcida, pega en la punta y rebota. */
+    for(const g of BANDAS){
+      const ex=g[2]-g[0],ey=g[3]-g[1],L2=ex*ex+ey*ey,t=Math.max(0,Math.min(1,((b.x-g[0])*ex+(b.y-g[1])*ey)/L2));
+      const qx=g[0]+ex*t,qy=g[1]+ey*t,dx=b.x-qx,dy=b.y-qy,d=Math.hypot(dx,dy);
+      if(d<R&&d>0){const nx=dx/d,ny=dy/d;b.x=qx+nx*R;b.y=qy+ny*R;const vn=b.vx*nx+b.vy*ny;
+        if(vn<0){const e=t===0||t===1?0.65:0.78;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;b.vx*=0.97;b.vy*=0.97;if(-vn>120)tono(260+Math.random()*60,.05,Math.min(.1,-vn/6000));}}
+    }
+    if(b.x<-60||b.x>W+60||b.y<-60||b.y>H+60){let m=0,md=1e9;POCKETS.forEach((P,k)=>{const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<md){md=d;m=k}});meter(b,m);}
   }
 }
 /* Bola que entra: sigue rodando hacia el centro de la tronera, se achica y se hunde (no desaparece de golpe). */
@@ -246,6 +256,7 @@ function mejorTiro(){
       const ux=P.x-o.x,uy=P.y-o.y,ul=Math.hypot(ux,uy),gx=o.x-ux/ul*2*R,gy=o.y-uy/ul*2*R;
       const cx=gx-b.x,cy=gy-b.y,cl=Math.hypot(cx,cy);if(cl<1)continue;
       const cos=(cx*ux+cy*uy)/(cl*ul);if(cos<0.3)continue;
+      {const fx=k===2?1:k===3?-1:(k%2===0?0.7071:-0.7071),fy=k===2||k===3?0:(k<2?0.7071:-0.7071),ca=-(ux*fx+uy*fy)/ul;if(ca<(k===2||k===3?0.6:0.45))continue;}
       if(gx<R||gx>W-R||gy<R||gy>H-R)continue;
       if(!caminoLibre(b.x,b.y,gx,gy,[b,o])||!caminoLibre(o.x,o.y,P.x,P.y,[o,b]))continue;
       const puntaje=cos*cos*1000/(cl+ul*1.4)*(k===2||k===3?0.8:1);
@@ -317,7 +328,7 @@ function mesaDib(){
   ctx.fillStyle=gp;ctx.fillRect(X(0),Y(0),S(W),S(H));
   ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(X(0),Y(0),S(W),S(3));ctx.fillRect(X(0),Y(0),S(3),S(H));
   ctx.strokeStyle="rgba(140,230,150,.35)";ctx.lineWidth=1;
-  [[32,0,W-32,0],[32,H,W-32,H],[0,34,0,H/2-30],[0,H/2+30,0,H-34],[W,34,W,H/2-30],[W,H/2+30,W,H-34]].forEach(([a,b,c2,d])=>{ctx.beginPath();ctx.moveTo(X(a),Y(b));ctx.lineTo(X(c2),Y(d));ctx.stroke();});
+  BANDAS.slice(0,6).forEach(([a,b,c2,d])=>{ctx.beginPath();ctx.moveTo(X(a),Y(b));ctx.lineTo(X(c2),Y(d));ctx.stroke();});
   /* diamantes */
   ctx.fillStyle="#f3ead2";const dm=-F+(F-13)/2;
   for(let i=1;i<4;i++){[[W*i/4,dm],[W*i/4,H-dm]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(X(x),Y(y),S(2.6),0,7);ctx.fill()});}
@@ -325,6 +336,13 @@ function mesaDib(){
   /* raya y punto */
   ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(0),Y(RAYA));ctx.lineTo(X(W),Y(RAYA));ctx.stroke();
   ctx.fillStyle="rgba(255,255,255,.3)";ctx.beginPath();ctx.arc(X(W/2),Y(H*0.27),S(2.5),0,7);ctx.fill();
+  /* boca de cada tronera con la forma real de las puntas (lo mismo que usa la física) */
+  ctx.save();ctx.beginPath();ctx.rect(X(-F),Y(-F),S(W+2*F),S(H+2*F));ctx.rect(X(0),Y(0),S(W),S(H));ctx.clip("evenodd");
+  ctx.fillStyle="#0b0b0b";
+  [[6,7],[8,9],[10,11],[12,13],[14,15],[16,17]].forEach(([i,j])=>{const A=BANDAS[i],Bq=BANDAS[j];ctx.beginPath();ctx.moveTo(X(A[0]),Y(A[1]));ctx.lineTo(X(A[2]),Y(A[3]));ctx.lineTo(X(Bq[2]),Y(Bq[3]));ctx.lineTo(X(Bq[0]),Y(Bq[1]));ctx.closePath();ctx.fill();});
+  ctx.restore();
+  ctx.strokeStyle="rgba(140,230,150,.35)";ctx.lineWidth=1;
+  BANDAS.slice(6).forEach(g=>{ctx.beginPath();ctx.moveTo(X(g[0]),Y(g[1]));ctx.lineTo(X(g[0]+(g[2]-g[0])*0.45),Y(g[1]+(g[3]-g[1])*0.45));ctx.stroke();});
   /* troneras */
   const p=st&&st.turno,objetivo=st&&!fin&&enNegra(p)?st.negra[p]:null;
   POCKETS.forEach((P,k)=>{
