@@ -404,14 +404,58 @@ async function compartirResultado(){
     const a=document.createElement("a");a.href=url;a.download="pool-bar.png";document.body.appendChild(a);a.click();a.remove();ok.textContent=T("Foto guardada · subila donde quieras","Picture saved · post it anywhere","Картинка сохранена · выложи куда хочешь");
   };
 }
+/* «Bola mamando» (Gonzalo, 21/12/2026): si la blanca queda pegada a una bola que no es tuya (del otro o la negra antes de tiempo),
+   aparece un dedo entre las dos y separa la blanca el ancho de un dedo. Si está pegada a una tuya, no pasa nada. */
+const DEDO=R*0.6,DEDO_T=1.5;let dedo=null;
+function mamando(){
+  if(!st||st.saque||rack||fin)return null;const b=blanca();if(!b.dentro)return null;
+  const pega=bolas.filter(o=>o!==b&&o.dentro&&Math.hypot(o.x-b.x,o.y-b.y)<2*R+1.5&&!bolaValida(o.n));
+  if(!pega.length)return null;
+  let dx=0,dy=0;pega.forEach(o=>{const d=Math.hypot(b.x-o.x,b.y-o.y)||1;dx+=(b.x-o.x)/d;dy+=(b.y-o.y)/d;});
+  let a0=Math.atan2(dy,dx);if(!isFinite(a0))a0=-Math.PI/2;const o0=pega[0];
+  const libre=(x,y)=>x>R+1&&x<W-R-1&&y>R+1&&y<H-R-1&&bolas.every(o=>o===b||!o.dentro||Math.hypot(o.x-x,o.y-y)>=(pega.includes(o)?2*R+DEDO-0.5:2*R+1));
+  for(const da of [0,.25,-.25,.5,-.5,.8,-.8,1.1,-1.1,1.4,-1.4,1.8,-1.8,2.3,-2.3,Math.PI]){const a=a0+da;
+    let x=b.x+Math.cos(a)*DEDO,y=b.y+Math.sin(a)*DEDO;
+    /* separar desde la bola pegada: la blanca queda a «un dedo» de distancia */
+    pega.forEach(o=>{const d=Math.hypot(x-o.x,y-o.y);if(d<2*R+DEDO){const k=(2*R+DEDO)/(d||1);x=o.x+(x-o.x)*k;y=o.y+(y-o.y)*k;}});
+    if(libre(x,y)){const r={x0:b.x,y0:b.y,x1:+x.toFixed(2),y1:+y.toFixed(2),ox:o0.x,oy:o0.y};b.x=r.x1;b.y=r.y1;b.vx=b.vy=0;return r;}}
+  return null;
+}
+function dedoEmpezar(d){if(!d)return;dedo=Object.assign({t:0},d);tono(900,.05,.06);}
+function dedoPos(){const k=Math.max(0,Math.min(1,(dedo.t-0.35)/0.45)),e=k*k*(3-2*k);return [dedo.x0+(dedo.x1-dedo.x0)*e,dedo.y0+(dedo.y1-dedo.y0)*e];}
+function dedoDib(){if(!dedo)return;const t=dedo.t,[wx,wy]=dedoPos();
+  let ux=wx-dedo.ox,uy=wy-dedo.oy;const L0=Math.hypot(ux,uy)||1;ux/=L0;uy/=L0;const nx=-uy,ny=ux;
+  /* punta del dedo en el hueco entre las dos bolas, entrando de costado */
+  const gx=dedo.ox+ux*(R+(L0-2*R)/2),gy=dedo.oy+uy*(R+(L0-2*R)/2);
+  const ent=Math.min(1,t/0.35),sal=t>1.15?Math.min(1,(t-1.15)/0.35):0,off=(1-ent+sal)*R*3.5;
+  const tx=gx+nx*off,ty=gy+ny*off,len=R*5.2,fw=R*1.25;
+  ctx.save();ctx.globalAlpha=1-sal;ctx.translate(X(tx),Y(ty));ctx.rotate(Math.atan2(ny,nx));
+  const L=S(len),w=S(fw);
+  ctx.fillStyle="rgba(0,0,0,.25)";roundRect(S(3),-w/2+S(3),L,w,w/2);ctx.fill();
+  const g=ctx.createLinearGradient(0,-w/2,0,w/2);g.addColorStop(0,"#f6d2b0");g.addColorStop(.5,"#eab48c");g.addColorStop(1,"#c98a63");
+  ctx.fillStyle=g;roundRect(0,-w/2,L,w,w/2);ctx.fill();
+  ctx.strokeStyle="rgba(120,60,30,.45)";ctx.lineWidth=Math.max(1,S(1.2));
+  [[0.38,0.32],[0.42,0.26],[0.72,0.34],[0.76,0.28]].forEach(([f,h])=>{ctx.beginPath();ctx.moveTo(L*f,-w*h);ctx.quadraticCurveTo(L*f+w*0.12,0,L*f,w*h);ctx.stroke();});
+  const ng=ctx.createLinearGradient(0,-w/2,0,w/2);ng.addColorStop(0,"#fff4ee");ng.addColorStop(1,"#f0c4b4");
+  ctx.fillStyle=ng;roundRect(S(2.5),-w*0.32,w*0.95,w*0.64,w*0.3);ctx.fill();ctx.strokeStyle="rgba(150,80,60,.5)";ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.7)";roundRect(S(2.5),-w*0.32,w*0.22,w*0.64,w*0.11);ctx.fill();
+  ctx.restore();
+  if(t>0.3&&t<1.3){const txt=T("¡Mamando! Se separa un dedo","Touching! One finger apart","Касание! Отодвигаем на палец");
+    ctx.save();ctx.font=`800 ${Math.round(Math.max(13,S(17)))}px Outfit,system-ui,sans-serif`;const tw=ctx.measureText(txt).width+S(20),th=Math.max(22,S(28));
+    let ly=Y(wy)-S(R*5.5);if(ly-th/2<Y(0)+4)ly=Y(wy)+S(R*5.5);const lx=Math.max(X(0)+tw/2+4,Math.min(X(W)-tw/2-4,X(wx)));
+    ctx.fillStyle="rgba(20,12,30,.88)";roundRect(lx-tw/2,ly-th/2,tw,th,th/2);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly+1);ctx.restore();}
+}
+let dedoMsg=null;
 function siguienteTurno(){
   if(fin)return;sincEq();
   if(rack){pintarBarra();mensajeRack();return}
   prepararNegra(st.turno);pintarBarra();
+  {const d=mamando();if(d){dedoEmpezar(d);dedoMsg=d;}}
   if(st.eligiendo)mensajeK("comparten",nombres[st.turno]);
   else if(st.colocar&&!st.saque)mensajeK("mover",nombres[st.turno]);
   else if(st.saque)mensajeK("saca",nombres[st.turno]);
-  if(modo==="online"&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,mk:ultimoMk,msg:ultimoMk?undefined:ultimoMsg});}
+  if(modo==="online"&&tiroMio){tiroMio=false;mandar({k:"estado",s:++seq,b:serBolas(),st,mk:ultimoMk,msg:ultimoMk?undefined:ultimoMsg,dedo:dedoMsg||undefined});}
+  dedoMsg=null;
   if(botTurno()){clearTimeout(botTimer);const tz=modo==="bot"&&!st.eligiendo&&Math.random()<0.35,tq=st.turno;if(tz)setTimeout(()=>{if(botTurno()&&!moviendo&&st.turno===tq)darTiza(tq)},500);botTimer=setTimeout(jugarBot,1100+Math.random()*900+(tz?1900:0));}
 }
 function elegirTronera(k){
@@ -603,6 +647,7 @@ function mejorTiro(){
 function tiroBot(a,f){if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);}
 function jugarBot(){
   if(fin||moviendo||!botTurno())return;
+  if(dedo){botTimer=setTimeout(jugarBot,400);return}
   if(st.eligiendo){const pp=st.turno;let mejorK=0,mp=-1;for(let k=0;k<6;k++){st.negra[pp]=k;const t=mejorTiro();if(t&&t.p>mp){mp=t.p;mejorK=k}}st.negra[pp]=null;elegirTronera(mejorK);botTimer=setTimeout(jugarBot,900);return;}
   const b=blanca();
   if(st.colocar&&!st.saque){let mejorPos={x:b.x,y:b.y},mp=-1;
@@ -755,15 +800,15 @@ function dibujar(){
   tuboDib(yo,tablaIzq/2);tuboDib(1-yo,w-tablaIzq/2);
   cayendo.forEach(c=>{const k=Math.min(1,c.t/c.dur);ctx.save();ctx.beginPath();ctx.arc(X(c.px),Y(c.py),S(c.pr+R*(1-k)),0,7);ctx.clip();
     bolaEn(X(c.x),Y(c.y),S(R*(1-0.4*k)),c.n,false);ctx.fillStyle=`rgba(0,0,0,${0.75*k})`;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),S(R*(1-0.4*k))+1,0,7);ctx.fill();ctx.restore();});
-  bolas.forEach(b=>{if(b.dentro&&!(b.n===0&&blancaTubo))bolaEn(X(b.x),Y(b.y),S(R),b.n,true)});
+  bolas.forEach(b=>{if(b.dentro&&!(b.n===0&&blancaTubo)){if(b.n===0&&dedo){const q=dedoPos();bolaEn(X(q[0]),Y(q[1]),S(R),0,true);}else bolaEn(X(b.x),Y(b.y),S(R),b.n,true);}});dedoDib();
   /* dos tiros: la blanca vuelve remarcada con un cartel «2 tiros» */
-  if(st&&st.tiros===2&&!moviendo&&!fin&&!rack&&!blancaTubo&&blanca().dentro){const b=blanca(),t=performance.now()/300,bx=X(b.x),by=Y(b.y);
+  if(st&&st.tiros===2&&!moviendo&&!fin&&!rack&&!blancaTubo&&!dedo&&blanca().dentro){const b=blanca(),t=performance.now()/300,bx=X(b.x),by=Y(b.y);
     ctx.save();ctx.strokeStyle=`rgba(255,200,40,${0.6+0.3*Math.sin(t)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,S(R*1.7+2*Math.sin(t)),0,7);ctx.stroke();
     const txt=T("2 TIROS","2 SHOTS","2 УДАРА");ctx.font=`900 ${Math.round(Math.max(15,S(22)))}px Outfit,system-ui,sans-serif`;const tw=ctx.measureText(txt).width+S(24),thh=Math.max(24,S(32));
     let ly=by-S(R*3.6);if(ly-thh/2<Y(0)+4)ly=by+S(R*3.6);const lx=Math.max(X(0)+tw/2+4,Math.min(X(W)-tw/2-4,bx));
     ctx.fillStyle="#ffc928";roundRect(lx-tw/2,ly-thh/2,tw,thh,thh/2);ctx.fill();ctx.fillStyle="#2a1700";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly+1);ctx.restore();}
   trianguloDib();
-  if(st&&!rack&&!moviendo&&!fin&&!st.eligiendo&&!blancaTubo&&blanca().dentro){
+  if(st&&!rack&&!moviendo&&!fin&&!st.eligiendo&&!blancaTubo&&!dedo&&blanca().dentro){
     const b=blanca(),rr=rayo(angulo);
     if(st.colocar){ctx.strokeStyle="rgba(255,255,255,.6)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(X(b.x),Y(b.y),S(R*2.2),0,7);ctx.stroke();ctx.setLineDash([]);}
     if(visor){
@@ -819,7 +864,7 @@ function mensaje(t,fijo,conK){if(!conK)ultimoMk=null;ultimoMsg=t;const a=$("avis
 
 /* ---------- control táctil ---------- */
 function aMesa(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left-ox)/esc,y:(e.clientY-r.top-oy)/esc}}
-function puedoJugar(){return st&&!fin&&!rack&&!moviendo&&miTurno()}
+function puedoJugar(){return st&&!fin&&!rack&&!moviendo&&!dedo&&miTurno()}
 function libre(x,y){return x>R&&x<W-R&&y>RAYA+R&&y<H-R&&!bolas.some(o=>o.dentro&&o.n!==0&&Math.hypot(o.x-x,o.y-y)<2*R+1)}
 cv.addEventListener("pointerdown",e=>{
   if(rack&&!rack.listo&&!fin)return;
@@ -886,6 +931,7 @@ function reglas(){
   <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta, o si metés la blanca cuando ya estás tirando a la negra.</li>
   <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
   <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola, tocar primero una del otro (o la negra antes de tiempo) o meter una bola del otro (aunque también metas una tuya; la del otro queda adentro).</li>
+  <li><b>Bola mamando:</b> si la blanca queda pegada a una del otro (o a la negra antes de tiempo), aparece un dedo y la separa el ancho de un dedo. Si queda pegada a una tuya, se juega así.</li>
   <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Son dos oportunidades para embocar: si mete una, se terminan los dos tiros y sigue jugando normal. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
   <li>La blanca siempre sale de su punto fijo, enfrente de la punta del triángulo. Si la metés, vuelve a ese punto.</li>
   <li>No hace falta cantar las bolas.</li>
@@ -901,6 +947,7 @@ function reglas(){
   <li>You lose if the 8-ball goes into another pocket, too early or with a foul, or if you pot the cue ball while shooting at the 8-ball.</li>
   <li><b>Same pocket:</b> if both players end up with the same pocket, the first to shoot at the 8-ball chooses it and the other gets the opposite one.</li>
   <li><b>Fouls:</b> potting the cue ball, hitting no ball, hitting an opponent's ball first (or the 8-ball too early) or potting an opponent's ball (even if you also pot one of yours; theirs stays in).</li>
+  <li><b>Touching ball:</b> if the cue ball ends up touching an opponent's ball (or the 8-ball too early), a finger appears and moves it one finger apart. If it touches one of yours, you play it as it lies.</li>
   <li><b>Two shots:</b> every foul gives the opponent two shots. They are two chances to pot: once they pot a ball, the two shots are over and they keep playing as usual. If they foul, they lose them and the two shots go to you.</li>
   <li>The cue ball always starts on its fixed spot, facing the tip of the triangle. If you pot it, it goes back to that spot.</li>
   <li>You don't need to call your shots.</li>
@@ -916,6 +963,7 @@ function reglas(){
   <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом, или если ты забил биток, играя на чёрный.</li>
   <li><b>Одна луза:</b> если у обоих одна и та же луза, первый, кто бьёт по чёрному, выбирает её, а сопернику — противоположная.</li>
   <li><b>Фолы:</b> забить биток, не задеть ни один шар, первым задеть шар соперника (или чёрный раньше времени) или забить шар соперника (даже если забил и свой; шар соперника остаётся в лузе).</li>
+  <li><b>Касание:</b> если биток прижался к шару соперника (или к чёрному раньше времени), появляется палец и отодвигает его на ширину пальца. Если прижался к твоему — играешь как есть.</li>
   <li><b>Два удара:</b> за любой фол сопернику даются два удара. Это две попытки забить: как только он забивает шар, два удара заканчиваются и он играет дальше как обычно. Если фолит — теряет их, и два удара переходят к тебе.</li>
   <li>Биток всегда стоит на своей точке напротив вершины треугольника. Если ты его забил, он возвращается на эту точку.</li>
   <li>Заказывать шары не нужно.</li>
@@ -1019,7 +1067,7 @@ function serBolas(){return bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.d
 function aplicarBolas(L){const B={};bolas.forEach(b=>B[b.n]=b);if(!Array.isArray(L))return;
   const nuevas=L.map(([n,x,y,d])=>{const b=B[n]||{n};b.x=x;b.y=y;b.vx=0;b.vy=0;b.dentro=!!d;return b;});nuevas.sort((a,b)=>a.n===0?-1:b.n===0?1:0);bolas=nuevas;}
 function aplicarEstado(m){
-  moviendo=false;disparo=null;aplicarBolas(m.b);if(m.st)st=JSON.parse(JSON.stringify(m.st));
+  moviendo=false;disparo=null;aplicarBolas(m.b);if(m.st)st=JSON.parse(JSON.stringify(m.st));if(m.dedo)dedoEmpezar(m.dedo);
   if(m.fin){terminarLocal(m.fin.g,m.fin.mk||m.fin.motivo);return}
   if(m.mk&&MSG[m.mk[0]])mensajeK(...m.mk);else if(m.msg)mensaje(m.msg);pintarBarra();siguienteTurno();
 }
@@ -1130,7 +1178,7 @@ $("chatI").placeholder=T("Escribí un mensaje…","Type a message…","Напи�
 /* ---------- bucle ---------- */
 let antes=performance.now(),acum=0;const PASO=1/480;
 function bucle(t){
-  const dt=Math.min(0.05,(t-antes)/1000);antes=t;dtF=dt;
+  const dt=Math.min(0.05,(t-antes)/1000);antes=t;dtF=dt;if(dedo){dedo.t+=dt;if(dedo.t>DEDO_T)dedo=null;}
   cayendo.forEach(c=>{c.t+=dt;const k=Math.min(1,c.t/c.dur),e=1-Math.pow(1-k,3);c.x=c.sx+(c.px-c.sx)*e;c.y=c.sy+(c.py-c.sy)*e;});
   cayendo=cayendo.filter(c=>c.t<c.dur+0.06);
   /* paso fijo (igual en los dos celulares del online) */
@@ -1156,7 +1204,7 @@ medir();armar();menu();requestAnimationFrame(bucle);
 /* Invitación por link (?pool=XXXX): entra directo a la sala. */
 {let inv=null;try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
 
-window.__pool={mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>

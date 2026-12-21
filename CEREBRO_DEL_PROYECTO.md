@@ -643,6 +643,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1433 Pool Bar: bola mamando
+- Pedido de Gonzalo: si la blanca queda pegada a una bola que no es tuya (del rival, o la negra antes de tiempo), aparece un dedo entre las dos y la blanca se separa el ancho de un dedo (0,6 radios) con un cartel «¡Mamando! Se separa un dedo» (ES/EN/RU). Pegada a una tuya: no pasa nada. Online: lo calcula el celular que tiró y manda el dedo en el estado, así el otro también lo ve. No se puede tirar mientras está el dedo (≈1,5 s). Regla agregada al menú.
 ### 21/12/2026 — v1432 Pool Bar: el saque define lisas/rayadas
 - Pedido de Gonzalo: si en el saque metés dos lisas, ya sos lisas (antes la mesa quedaba abierta hasta la próxima bola). Se define por la primera bola que entra, también en el saque; si en el saque además entra una del otro grupo, es falta y el rival tiene dos tiros. Reglas del menú actualizadas en ES/EN/RU.
 ### 21/12/2026 — v1431 Pool Bar: 2 vs 2 + bolas del saque en el tubo
