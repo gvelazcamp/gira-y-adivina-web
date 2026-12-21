@@ -13,13 +13,19 @@
   const guardarNum=(k,v)=>{try{localStorage.setItem(k,String(v));}catch(e){}};
   function record(){return leerNum(KEY);}
   function nivelGuardado(){return Math.min(MAX_NIVEL,Math.max(1,leerNum(KEY_NIVEL)||1));}
-  const cartasNivel=n=>4+n; // nivel 1: 5 cartas … nivel 5: 9
-  function temaInfo(){return tema==="mezcla"?{nombre:"Mezcla",emoji:"🎲"}:D().find(t=>t.id===tema);}
+  /* Cartas por línea: las que entran en la pantalla (casi todo el celular); los niveles altos suman 1–2 más. */
+  const cabenCartas=()=>Math.floor(((window.innerHeight||800)-340)/50);
+  const cartasNivel=n=>Math.max(8,Math.min(14,cabenCartas()+Math.floor((n-1)/2)));
+  /* Temas para mostrar: los de id repetido (banco 3) se juntan con el original; todos() mantiene el orden de los IDs. */
+  function temasVista(){const m=new Map();for(const t of D()){const v=m.get(t.id);if(v)v.hechos=v.hechos.concat(t.hechos);else m.set(t.id,{...t,hechos:t.hechos.slice()});}return [...m.values()];}
+  function temaInfo(){return tema==="mezcla"?{nombre:"Mezcla",emoji:"🎲"}:temasVista().find(t=>t.id===tema);}
   const aHecho=(h,emoji)=>({anio:h[0],titulo:h[1],detalle:h[2],emoji:h[3]||emoji});
   function todos(){return D().flatMap(t=>t.hechos.map(h=>aHecho(h,t.emoji)));}
   // Los clientes anteriores sólo conocen los primeros 95 IDs.
-  const limiteRival=()=>Duelo.rivalActual?.()?.lineaBanco===2?todos().length:95;
-  function hechos(){return tema==="mezcla"?todos():D().find(t=>t.id===tema).hechos.map(h=>aHecho(h));}
+  const bancoRival=()=>Duelo.rivalActual?.()?.lineaBanco||1;
+  const limiteRival=()=>{const b=bancoRival();return b>=3?todos().length:b===2?275:95;};
+  const cartasRival=()=>bancoRival()>=3?10:CARTAS_DUELO; // los de antes esperan 7
+  function hechos(){const t=temaInfo();return tema==="mezcla"||!t?todos():t.hechos.map(h=>aHecho(h,t.emoji));}
   /* Elige cartas con años distintos para que cada lugar tenga una sola respuesta. */
   function elegir(lista,n){const usados=new Set(),r=[];for(const h of mezclar(lista)){if(usados.has(h.anio))continue;usados.add(h.anio);r.push(h);if(r.length===n)break;}return r;}
   const tiempo=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
@@ -43,7 +49,7 @@
 
   function elegirTema(){
     clearInterval(reloj);reloj=null;estado=null;
-    const opciones=[{id:"mezcla",nombre:"Mezcla",emoji:"🎲",n:D().reduce((a,t)=>a+t.hechos.length,0)}].concat(D().map(t=>({id:t.id,nombre:t.nombre,emoji:t.emoji,n:t.hechos.length})));
+    const opciones=[{id:"mezcla",nombre:"Mezcla",emoji:"🎲",n:D().reduce((a,t)=>a+t.hechos.length,0)}].concat(temasVista().map(t=>({id:t.id,nombre:t.nombre,emoji:t.emoji,n:t.hechos.length})));
     raiz.innerHTML='<div class="lt-hud"><span>Nivel <b>'+nivelGuardado()+'</b></span><span>Récord <b>'+record()+'</b></span><button type="button" class="lt-ayuda" aria-label="Cómo se juega">❓</button></div>'+
       '<button type="button" class="lt-equipo-btn" data-equipo="linea-colab">🤝 Jugá colaborativo con tu amigo</button><button type="button" class="lt-duelo-btn">⚔️ Jugá contra un amigo</button>'+
       '<p class="lt-tema-titulo">Elegí un tema</p><div class="lt-temas">'+opciones.map(o=>'<button type="button" data-tema="'+o.id+'"><span>'+o.emoji+'</span><b>'+esc(o.nombre)+'</b><small>'+o.n+gyaT(" hechos"," events")+'</small></button>').join("")+'</div>';
@@ -230,8 +236,8 @@
       const lista=todos();
       const jugar=ids=>{if(!raiz)return;document.querySelectorAll(".pf-bienv").forEach(x=>x.remove());Duelo.mostrarBadge();Duelo.actualizarBadge("armando…");arrancar(ids.map(i=>lista[i]),{duelo:true});};
       Duelo.onProgresoRival(p=>Duelo.actualizarBadge((Number(p?.aciertos)||0)+" bien · "+tiempo(Number(p?.s)||0)));
-      if(soyHost){const ids=elegir(lista.slice(0,limiteRival()).map((h,i)=>({...h,i})),CARTAS_DUELO).map(h=>h.i);Duelo.enviarRonda({lt:2,ids});jugar(ids);}
-      else Duelo.onRondaRecibida(d=>{if(d&&Array.isArray(d.ids)&&d.ids.length===CARTAS_DUELO&&d.ids.every(i=>Number.isInteger(i)&&i>=0&&i<lista.length))jugar(d.ids);});
+      if(soyHost){const ids=elegir(lista.slice(0,limiteRival()).map((h,i)=>({...h,i})),cartasRival()).map(h=>h.i);Duelo.enviarRonda({lt:2,ids});jugar(ids);}
+      else Duelo.onRondaRecibida(d=>{if(d&&Array.isArray(d.ids)&&d.ids.length>=5&&d.ids.length<=14&&d.ids.every(i=>Number.isInteger(i)&&i>=0&&i<lista.length))jugar(d.ids);});
     }});
   }
   function finDuelo(){
@@ -255,7 +261,7 @@
     if(!equipo?.host||!raiz)return;
     const lista=todos().slice(0,limiteRival()).map((h,i)=>({...h,i}));
     equipo.r++;equipo.n=0;
-    arrancar(elegir(lista,CARTAS_DUELO),{enEquipo:true});
+    arrancar(elegir(lista,cartasRival()),{enEquipo:true});
     try{const f=fotoEquipo();Duelo.enviarRonda(f);guardarLinea(f);}catch(e){}
   }
   function recibirEquipo(m){

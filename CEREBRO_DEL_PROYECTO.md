@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1467 Línea del tiempo: más hechos y líneas largas
+- Pedido: «ciento de categorías más y que ocupen casi todo el celular la línea del tiempo, que no sean 4 o 5 por juego».
+- Cartas por línea = las que entran en la pantalla: `floor((alto-340)/50)`, mínimo 8, máximo 14; niveles 3–4 suman 1 y el 5 suma 2 (412×892: 11 cartas; 360×740: 8).
+- Banco 3: 247 hechos nuevos (ES+EN) agregados AL FINAL de `linea-tiempo-datos.js` (los IDs de duelo viejos no cambian). Temas con id repetido se juntan en pantalla (`temasVista()`): Fútbol 51, Historia 58, Música 32, Tele 31, Inventos 33. Temas nuevos: Internet y tecnología, Videojuegos, Libros y arte, Marcas famosas, Dibujos e historietas. Total 522.
+- Duelo/equipo: el «hola» manda `lineaV:3`; con rival v3 se juegan 10 cartas de todo el banco, con rivales viejos 7 (límite 275 o 95). El invitado ahora acepta 5–14 cartas.
+
 ### 21/12/2026 — v1466 Tutti «Defendé tu país»: más filas con letra grande
 - En el celular de Gonzalo (letra del sistema más grande) la lista seguía mostrando 3 filas. Se compactó: menos espacio entre bloques, «Esta semana…» y la arenga más chicas, y «Cambiar bandera» + «No quiero aparecer» en una sola fila. Probado con letra al 125 %: se ven 7–8 jugadores y entra todo sin deslizar.
 
