@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1426 Pool Bar: triángulo automático y saque de la compu
+- El triángulo ya no se arrastra: es un efecto de comienzo, se acomoda solo para todos («Acomodando el triángulo…», rackAuto; online cada celular lo anima igual y termina en el mismo lugar).
+- Bug: en el saque la compu movía la blanca a un lugar al azar y tiraba derecho para arriba, y a veces no tocaba ninguna bola. Ahora deja la blanca donde está y apunta a la bola de adelante del triángulo (error ±0,003 rad). Probado: 6 de 6 saques le pegan. Pedido de Gonzalo.
+
 ### 21/12/2026 — v1425 Pool Bar: música
 - Música de fondo «Three AM Chalk» (hecha por Gonzalo con Gemini, 2:54, en loop): assets/pool/musica.mp3 (96 kbps, 2 MB, fundido de entrada). Volumen 0,3; botón 🔊/🔇 abajo del ← (se guarda en gya_pool_musica); respeta el sonido general del juego, se pausa al minimizar y se corta al volver.
 - Nota: Lyria RealTime (la música por API del puente) fue retirada por Google; Lyria 3.5/4 con la clave gratis da «cuota excedida». La música la sigue haciendo Gonzalo en la app de Gemini.

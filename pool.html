@@ -143,7 +143,7 @@ const MSG={
   mover:["{0}: mové la blanca detrás de la raya","{0}: move the cue ball behind the line","{0}: поставь биток за линию"],
   saca:["Saca {0}","{0} breaks","Разбивает {0}"],
   eligio:["{0} eligió la tronera. {1} va a la contraria","{0} chose the pocket. {1} gets the opposite one","{0} выбрал лузу. {1} — в противоположную"],
-  rackYo:["Arrastrá el triángulo hasta que la negra quede sobre el punto","Drag the triangle until the 8-ball sits on the spot","Перетащи треугольник, чтобы чёрный шар встал на точку"],
+  rackYo:["Acomodando el triángulo…","Racking the balls…","Расставляем шары…"],
   rackOtro:["{0} está acomodando el triángulo…","{0} is racking the balls…","{0} расставляет шары…"],
   rackOk:["¡Triángulo armado!","Rack ready!","Шары расставлены!"],
   abandono:["{0} abandonó la partida","{0} left the game","{0} покинул игру"]};
@@ -393,7 +393,7 @@ function moverRack(dx,dy){
   dx=Math.max(R+6-minx,Math.min(W-R-6-maxx,dx));dy=Math.max(R+6-miny,Math.min(RAYA-R-20-maxy,dy));
   rack.dx=dx;rack.dy=dy;bolas.forEach(b=>{const v=rack.base[b.n];if(b.n&&v){b.x=v[0]+dx;b.y=v[1]+dy;b.vx=b.vy=0;}});
 }
-function mensajeRack(){if(!rack||rack.listo)return;if(rack.quien===yo)mensajeK("rackYo");else mensajeK("rackOtro",nombres[rack.quien]);}
+function mensajeRack(){if(!rack||rack.listo)return;mensajeK("rackYo");}
 function rackListo(){
   if(!rack||rack.listo)return;moverRack(0,0);rack.listo=true;tono(520,.08,.2);setTimeout(()=>tono(780,.1,.15),90);
   if(modo==="online"&&rack.quien===yo)mandar({k:"rackOk"});
@@ -401,8 +401,9 @@ function rackListo(){
   const sube=()=>{if(!rack)return;rack.alza=Math.min(1,(performance.now()-t0)/650);if(rack.alza<1)requestAnimationFrame(sube);else{rack=null;pintarBarra();siguienteTurno();}};
   setTimeout(()=>requestAnimationFrame(sube),250);
 }
-function rackBot(){
-  if(!rack||rack.listo||rack.quien!==1||modo!=="bot")return;
+/* 21/12/2026 (Gonzalo): el triángulo es un efecto de comienzo: se acomoda solo, para todos (nadie lo arrastra). */
+function rackAuto(){
+  if(!rack||rack.listo||rack.anim)return;rack.anim=1;
   const x0=rack.dx,y0=rack.dy,t0=performance.now(),dur=1300+Math.random()*500;
   const paso_=()=>{if(!rack||rack.listo)return;const k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,3);moverRack(x0*(1-e),y0*(1-e));if(k<1)requestAnimationFrame(paso_);else rackListo();};
   requestAnimationFrame(paso_);
@@ -524,12 +525,13 @@ function jugarBot(){
   if(fin||moviendo||st.turno!==1||modo!=="bot")return;
   if(st.eligiendo){let mejorK=0,mp=-1;for(let k=0;k<6;k++){st.negra[1]=k;const t=mejorTiro();if(t&&t.p>mp){mp=t.p;mejorK=k}}st.negra[1]=null;elegirTronera(mejorK);botTimer=setTimeout(jugarBot,900);return;}
   const b=blanca();
-  if(st.colocar){let mejorPos={x:b.x,y:b.y},mp=-1;
+  if(st.colocar&&!st.saque){let mejorPos={x:b.x,y:b.y},mp=-1;
     for(let i=0;i<28;i++){const x=R*2+Math.random()*(W-R*4),y=RAYA+R*2+Math.random()*(H-RAYA-R*4);if(bolas.some(o=>o.dentro&&o!==b&&Math.hypot(o.x-x,o.y-y)<2*R+2))continue;b.x=x;b.y=y;const t=mejorTiro();if(t&&t.p>mp){mp=t.p;mejorPos={x,y}}}
     b.x=mejorPos.x;b.y=mejorPos.y;}
-  let t=st.saque?{ang:-Math.PI/2+(Math.random()-.5)*0.04,fuerza:1}:mejorTiro();if(!t)t={ang:Math.random()*Math.PI*2,fuerza:.5};
+  /* saque: siempre apunta a la bola de adelante del triángulo (nunca le erra) */
+  let t=st.saque?(()=>{const o=bolas.filter(o=>o.dentro&&o.n).reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);return{ang:Math.atan2(o.y-b.y,o.x-b.x),fuerza:1}})():mejorTiro();if(!t)t={ang:Math.random()*Math.PI*2,fuerza:.5};
   /* Apunta y tira como una persona: gira el taco despacio, lo echa para atrás y tira. */
-  const meta=t.ang+(Math.random()-.5)*0.032,a0=angulo,d=Math.atan2(Math.sin(meta-a0),Math.cos(meta-a0)),t0=performance.now(),dur=600+Math.random()*700;
+  const meta=t.ang+(Math.random()-.5)*(st.saque?0.006:0.032),a0=angulo,d=Math.atan2(Math.sin(meta-a0),Math.cos(meta-a0)),t0=performance.now(),dur=600+Math.random()*700;
   const anim=()=>{if(fin||modo!=="bot"||st.turno!==1)return;const k=Math.min(1,(performance.now()-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;angulo=a0+d*e;
     if(k<1){requestAnimationFrame(anim);return}
     const t1=performance.now(),carga=()=>{if(fin||modo!=="bot")return;const q=Math.min(1,(performance.now()-t1)/450);potencia=t.fuerza*q;if(q<1)requestAnimationFrame(carga);else setTimeout(()=>{potencia=0;tirar(angulo,t.fuerza)},120);};
@@ -724,7 +726,7 @@ function aMesa(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left
 function puedoJugar(){return st&&!fin&&!rack&&!moviendo&&st.turno===yo}
 function libre(x,y){return x>R&&x<W-R&&y>RAYA+R&&y<H-R&&!bolas.some(o=>o.dentro&&o.n!==0&&Math.hypot(o.x-x,o.y-y)<2*R+1)}
 cv.addEventListener("pointerdown",e=>{
-  if(rack&&!rack.listo&&rack.quien===yo&&!fin){const m=aMesa(e),c=centroRack();if(Math.hypot(m.x-c.x,m.y-c.y)<120){arrRack={x:m.x,y:m.y,dx:rack.dx,dy:rack.dy};try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}
+  if(rack&&!rack.listo&&!fin)return;
   if(!puedoJugar())return;const m=aMesa(e);
   if(st.eligiendo){POCKETS.forEach((P,k)=>{if(Math.hypot(m.x-P.x,m.y-P.y)<P.r+18)elegirTronera(k)});return}
   const b=blanca();
@@ -832,7 +834,7 @@ function reglas(){
 }
 function miNombre(){const v=T("Vos","You","Ты");try{return (localStorage.getItem("gya_nombre")||"").trim().slice(0,16)||v}catch(_){return v}}
 function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
-function nuevaPartida(){armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();if(modo==="bot"&&rack.quien===1)setTimeout(rackBot,900);
+function nuevaPartida(){armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();setTimeout(rackAuto,900);
   if(modo==="bot"&&Math.random()<0.45){const r=nombres[1];setTimeout(()=>{if(modo==="bot"&&!fin&&nombres[1]===r)chatAgregar(1,azar(T(["hola 👋","suerte!","buenas, dale que va 🎱","hola, a ver qué tal 😄"],["hi 👋","good luck!","hey, let's go 🎱","hello, let's see 😄"],["привет 👋","удачи!","привет, погнали 🎱","привет, посмотрим 😄"])))},2500+Math.random()*2500);}}
 /* Rival online (como en el resto del juego): aparece un jugador con nombre y avatar que van cambiando. */
 function rivalOnline(){
@@ -913,7 +915,7 @@ function aplicarEstado(m){
 function empezarOnline(){
   /* el anfitrión arma la mesa y se la manda al invitado */
   armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;revYo=revOtro=false;
-  capa("");rack=null;iniciarRack(1-st.turno);mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,rack:{q:rack.quien,dx:rack.dx,dy:rack.dy}});pintarBarra();mensajeRack();
+  capa("");rack=null;iniciarRack(1-st.turno);mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,rack:{q:rack.quien,dx:rack.dx,dy:rack.dy}});pintarBarra();mensajeRack();setTimeout(rackAuto,900);
 }
 function pedirRevancha(){
   const t=$("revTxt");if(t)t.textContent=revOtro?"":T(`Esperando a ${nombres[1-yo]}…`,`Waiting for ${nombres[1-yo]}…`,`Ждём ${nombres[1-yo]}…`);
@@ -932,7 +934,7 @@ function recibir(pl){
     nombres=[String(m.nombres?.[0]||m.nom||"Amigo").slice(0,16),miNombre()];avatares=[m.avatares?.[0]||m.av||null,miAvatar()];
     if(st&&!fin&&m.s<=ultEst)return;ultEst=m.s;ultTiro=-1;
     fin=false;cayendo=[];estadoPend=null;tiroMio=false;revYo=revOtro=false;capa("");rack=null;arrRack=null;
-    if(m.rack){aplicarBolas(m.b);rackDesde(m.rack.q,m.rack.dx,m.rack.dy);}
+    if(m.rack){aplicarBolas(m.b);rackDesde(m.rack.q,m.rack.dx,m.rack.dy);setTimeout(rackAuto,900);}
     aplicarEstado({b:m.b,st:m.st});return}
   if(m.k==="rack"){if(rack&&!rack.listo&&rack.quien!==yo)moverRack(m.dx,m.dy);return}
   if(m.k==="rackOk"){if(rack&&!rack.listo&&rack.quien!==yo)rackListo();return}
