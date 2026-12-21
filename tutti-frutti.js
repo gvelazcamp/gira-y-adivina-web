@@ -92,6 +92,7 @@ const TuttiFrutti=(()=>{
     raiz.innerHTML=`<div class="mg-panel imp-panel tf-config">
       ${ajustesHtml(`<button type="button" class="tf-ayuda-btn" id="tfAyudaBtn">❓ Cómo se juega</button>`)}
       <div id="tfZona"><button type="button" class="mg-principal" id="tfBots">🌐 Jugar online</button>
+      <button type="button" class="mg-principal tf-defensa" id="tfDefensa">🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</button>
       <div class="tf-unirse"><button type="button" class="mg-principal tf-sec" id="tfCrear">📱 Crear sala</button><input id="tfCodigo" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters"><button type="button" id="tfUnirse">🔑 Unirme</button></div>
       <p class="imp-ayuda" id="tfEstado" role="status"></p></div></div>
       <div class="tf-bienv" id="tfBienvenida" hidden><div class="tf-bienv-caja mg-panel"><button type="button" class="tf-bienv-x" id="tfBienvX" aria-label="Cerrar">✕</button>
@@ -112,6 +113,7 @@ const TuttiFrutti=(()=>{
       if(bienvPendiente){bienvPendiente=false;bienv.hidden=false;}else PantallaFija.entrar({completa:false}); }
     q("tfCrear").onclick=()=>crearSala();
     q("tfBots").onclick=elegirModoOnline;
+    q("tfDefensa").onclick=defensaAbrir;defCss();
     q("tfUnirse").onclick=()=>{const c=(q("tfCodigo").value||"").toUpperCase().trim();if(/^[A-HJ-NP-Z2-9]{4}$/.test(c))unirse(c);else estado("Escribí el código de 4 letras que te pasaron.");};
     try{if(window.frameElement&&window.frameElement.classList.contains("tl-tfc-cel")){const u=raiz.querySelector(".tf-unirse");if(u)u.style.display="none";}}catch(e){}
   }
@@ -645,9 +647,9 @@ const TuttiFrutti=(()=>{
     c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b&&e.target!==c)return;c.remove();if(b&&b.dataset.m)jugarBots(b.dataset.m);});
     document.body.appendChild(c);
   }
-  function jugarBots(modo,liga=null,prueba=false){
-    if(!prueba&&window.Fichas&&!Fichas.usar("tutti-frutti",()=>jugarBots(modo,liga)))return;
-    nuevaSala(true,"BOTS");on.bots=true;on.modoBots=modo;on.liga=liga;
+  function jugarBots(modo,liga=null,prueba=false,defensa=false){
+    if(!prueba&&window.Fichas&&!Fichas.usar("tutti-frutti",()=>jugarBots(modo,liga,false,defensa)))return;
+    nuevaSala(true,"BOTS");on.bots=true;on.modoBots=modo;on.liga=liga;on.defensa=!!defensa&&!liga;
     /* 18/12/2026 publicidad (?probar=1): una sola ronda real contra la máquina y después a registrarse. */
     if(prueba){on.prueba=true;on.tot=1;}
     const bots=liga?[{...elegirBots(1,modo)[0],nombre:liga.nombre,avatar:liga.avatar}]:elegirBots(2+Math.floor(Math.random()*2),modo),miAv=typeof perfil!=="undefined"&&perfil&&perfil.avatar;
@@ -660,7 +662,7 @@ const TuttiFrutti=(()=>{
       return;
     }
     pantalla(`<div class="imp-centro"><div class="buscando-spinner"></div><div class="imp-quien" id="tfBusca">🌐 Buscando jugadores online…</div>
-      <p class="imp-ayuda">${liga?"Liga competitiva online":esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
+      <p class="imp-ayuda">${on.defensa?"🌎 "+t3("Defendé tu país","Defend your country","Защити свою страну")+" "+banderaDe(miPais()):liga?"Liga competitiva online":esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
       <ul class="tf-online" id="tfOnline"><li>${avatarImg(miAv)}<b>${esc(yo())} (vos)</b><em>✔ listo</em></li></ul></div>`);
     let t=1200;
     bots.forEach((b,k)=>{t+=700+Math.random()*1100;on.timers.push(setTimeout(()=>{
@@ -1293,6 +1295,132 @@ const TuttiFrutti=(()=>{
   }
   /* «2 ganadas · 1 empate»: on.rg cuenta los empates para los dos (así se ordena), on.re cuántos de esos fueron empate. */
   function rondasTxt(pid){const e=(on.re||{})[pid]||0,g=(on.rg[pid]||0)-e;return g+" "+(g===1?"ganada":"ganadas")+(e?" · "+e+" "+(e===1?"empate":"empates"):"");}
+  /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo) =====
+     Ranking mundial de Tutti Frutti, para siempre (no se reinicia). Solo
+     suman las partidas que se juegan desde «Defendé tu país» (online contra
+     rivales virtuales). Quien acepta aparece con su bandera (gya_pais_origen,
+     se cambia acá o en la bandera de al lado de la campanita) y su nombre.
+     Supabase: gya_ranking grupo "tutti_pais", apodo = nombre del perfil,
+     monedas_totales = puntos, ciudades_ganadas = partidas, mejor_racha =
+     ganadas, estado_juego {pais,avatar}. Se completa con 15 jugadores
+     virtuales (Fabri_Paysandú…) que suman puntos distintos cada día. */
+  const RK_TF="tutti_pais",RK_TF_LS="gya_tutti_pais",DIA0=20808;
+  const t3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:es;};
+  const banderaDe=c=>/^[A-Z]{2}$/.test(String(c||""))&&typeof pilotoBandera==="function"?pilotoBandera(c):"🏳️";
+  const miPais=()=>{try{return typeof paisOrigenActual==="function"?paisOrigenActual():"UY";}catch(e){return "UY";}};
+  const miApodo=()=>String((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||"").trim().slice(0,40);
+  const fmtPts=n=>Math.round(n).toLocaleString(t3("es-UY","en-US","ru-RU"));
+  function defDatos(){try{const d=JSON.parse(localStorage.getItem(RK_TF_LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {si:false,pts:0,partidas:0,ganadas:0};}
+  function defGuardar(d){try{localStorage.setItem(RK_TF_LS,JSON.stringify(d));}catch(e){}}
+  const BOTS_PAIS=[["Fabri_Paysandú","UY","m",2350,190],["Vale_Punta","UY","f",1980,170],["CamiMdeo","UY","f",1420,150],["Nacho.Salto","UY","m",860,120],
+    ["Tomi_ARG","AR","m",2280,185],["Sofi.Cba","AR","f",1760,160],["Lucho_Rosario","AR","m",1190,140],["Juli_Mendoza","AR","f",640,110],
+    ["Valen_Medellín","CO","f",2100,175],["Caro.Bogotá","CO","f",1530,155],["Andrés_Cali","CO","m",980,125],
+    ["Pedro_Stgo","CL","m",1310,135],["Mati_Asunción","PY","m",720,105],["Diego.Lima","PE","m",450,95],["Ana_CDMX","MX","f",380,90]];
+  /* Puntos de los virtuales: base + promedio por día + un extra del día (menor
+     que el promedio, así nunca bajan) → el orden cambia día a día. */
+  function botsPais(){
+    const d=Math.max(1,Math.floor(Date.now()/86400000)-DIA0+1);
+    return BOTS_PAIS.map(([nombre,pais,g,base,prom],i)=>{
+      const h=((d*2654435761+i*40503)>>>0)%prom,lista=g==="m"?(typeof AVATARES_M!=="undefined"?AVATARES_M:[]):(typeof AVATARES_F!=="undefined"?AVATARES_F:[]);
+      return {nombre,pais,avatar:lista.length?lista[(i*7)%lista.length]:null,pts:base+d*prom+h,bot:true};});
+  }
+  function supaTf(){try{return typeof obtenerSupa==="function"?obtenerSupa():null;}catch(e){return null;}}
+  async function defSubir(d){
+    const supa=supaTf(),ap=miApodo();if(!supa||!ap)return;
+    const row={grupo:RK_TF,apodo:ap,monedas_totales:Math.round(d.pts||0),ciudades_ganadas:d.partidas||0,mejor_racha:d.ganadas||0,logros:0,
+      estado_juego:{pais:miPais(),avatar:(typeof perfil!=="undefined"&&perfil&&perfil.avatar)||null,oculto:!d.si},actualizado_en:new Date().toISOString()};
+    try{const r=await supa.from("gya_ranking").upsert(row,{onConflict:"grupo,apodo"});
+      if(r&&r.error&&typeof sincronizarPerfilSeguro==="function")await sincronizarPerfilSeguro(supa,row);}catch(e){}
+  }
+  async function defBajar(){
+    const supa=supaTf();if(!supa)return null;
+    try{const r=await supa.from("gya_ranking").select("apodo,monedas_totales,ciudades_ganadas,mejor_racha,estado_juego").eq("grupo",RK_TF).order("monedas_totales",{ascending:false}).limit(200);
+      return r&&!r.error&&Array.isArray(r.data)?r.data:null;}catch(e){return null;}
+  }
+  /* Lista completa: virtuales + reales (y yo, aunque no haya conexión). */
+  async function defLista(){
+    const d=defDatos(),ap=miApodo(),remotos=await defBajar()||[];
+    const yoRem=remotos.find(x=>String(x.apodo)===ap);
+    /* Otro celular con más puntos (restauró la partida): se toma ese total. */
+    if(yoRem&&Number(yoRem.monedas_totales)>(d.pts||0)){d.pts=Number(yoRem.monedas_totales)||0;d.partidas=Math.max(d.partidas||0,yoRem.ciudades_ganadas||0);d.ganadas=Math.max(d.ganadas||0,yoRem.mejor_racha||0);defGuardar(d);}
+    const reales=remotos.filter(x=>String(x.apodo)!==ap&&!(x.estado_juego&&x.estado_juego.oculto)&&Number(x.monedas_totales)>0)
+      .map(x=>({nombre:String(x.apodo),pais:x.estado_juego&&x.estado_juego.pais,avatar:x.estado_juego&&x.estado_juego.avatar,pts:Number(x.monedas_totales)||0}));
+    const todos=botsPais().filter(b=>b.nombre.toLowerCase()!==ap.toLowerCase()).concat(reales);
+    if(d.si&&ap)todos.push({nombre:ap,pais:miPais(),avatar:(typeof perfil!=="undefined"&&perfil&&perfil.avatar)||null,pts:d.pts||0,yo:true});
+    return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
+  }
+  function defCss(){
+    if(document.getElementById("tf-defensa-css"))return;
+    const s=document.createElement("style");s.id="tf-defensa-css";
+    s.textContent=`.tf-defensa{background:linear-gradient(135deg,#1E7BD8,#12A150)!important;color:#fff!important}
+.tfd{width:min(100%,520px);margin:0 auto;padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px;max-height:100%;box-sizing:border-box}
+.tfd h3{margin:30px 0 0;text-align:center;font-size:1.35rem}.tfd .imp-ayuda{text-align:center;margin:0}
+.tfd-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0;flex:1 1 auto}
+.tfd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:6px 10px;min-width:0}
+.tfd-lista li.yo{background:#FFD23F33;border-color:#FFD23F;box-shadow:0 0 0 1px #FFD23F inset}
+.tfd-lista .tfd-pos{width:28px;text-align:center;font-weight:900;flex:none}.tfd-lista .tfd-band{font-size:1.35rem;flex:none;line-height:1}
+.tfd-lista .tf-av{width:30px;height:30px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;justify-content:center}
+.tfd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tfd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}
+.tfd-sep{justify-content:center;opacity:.6;background:none!important;border:0!important;padding:0!important}
+.tfd-botones{display:flex;flex-direction:column;gap:6px}.tfd-botones button{margin:0!important}
+.tfd-chico{background:none!important;border:0!important;color:#ffffffaa!important;font-size:.8rem!important;text-decoration:underline;box-shadow:none!important;padding:4px!important;min-height:0!important}
+.tfd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:6px 0}.tfd-yo span{font-size:2rem;line-height:1}
+.tfd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;text-align:center;font-weight:800}`;
+    document.head.appendChild(s);
+  }
+  /* Primera vez: aceptar aparecer en el ranking con bandera y nombre. */
+  function defensaAbrir(){
+    defCss();const d=defDatos();
+    if(!miApodo()){if(typeof mostrarToast==="function")mostrarToast("🙂",t3("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
+    if(d.si){defensaRanking();return;}
+    if(document.querySelector(".tf-modos"))return;
+    const c=document.createElement("div");c.className="pf-confirmar tf-modos";
+    c.innerHTML=`<div class="mg-panel pf-caja"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+      <p class="imp-ayuda">${t3("Jugá online, sumá puntos en cada partida y subí en el <b>Ranking mundial de Tutti Frutti</b>.","Play online, add points every match and climb the <b>Tutti Frutti World Ranking</b>.","Играй онлайн, набирай очки в каждой партии и поднимайся в <b>мировом рейтинге Tutti Frutti</b>.")}</p>
+      <p class="imp-ayuda">${t3("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
+      <div class="tfd-yo"><span id="tfdBand">${banderaDe(miPais())}</span><b>${esc(miApodo())}</b></div>
+      <button type="button" class="tfd-chico" data-b="1">${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+      <button type="button" class="mg-principal" data-ok="1">✅ ${t3("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button>
+      <button type="button" data-x="1">${t3("Ahora no","Not now","Не сейчас")}</button></div>`;
+    const reloj=setInterval(()=>{const b=c.querySelector("#tfdBand");if(!document.body.contains(c)){clearInterval(reloj);return;}if(b)b.textContent=banderaDe(miPais());},500);
+    c.addEventListener("click",e=>{const b=e.target.closest("button");
+      if(b&&b.dataset.b){if(typeof abrirPaisOrigen==="function")abrirPaisOrigen();return;}
+      if(!b&&e.target!==c)return;c.remove();clearInterval(reloj);
+      if(b&&b.dataset.ok){const n=defDatos();n.si=true;defGuardar(n);defSubir(n);defensaRanking();}});
+    document.body.appendChild(c);
+  }
+  function filaRk(f,k){return `<li class="${f.yo?"yo":""}"><span class="tfd-pos">${["🥇","🥈","🥉"][k]||k+1}</span><span class="tfd-band">${banderaDe(f.pais)}</span>${avatarImg(f.avatar)}<b>${esc(f.nombre)}${f.yo?" ("+t3("vos","you","ты")+")":""}</b><em>${fmtPts(f.pts)}</em></li>`;}
+  async function defensaRanking(){
+    defCss();parar();cerrarSala();
+    pantalla(`<div class="mg-panel tfd"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+      <p class="imp-ayuda">🏆 ${t3("Ranking mundial de Tutti Frutti","Tutti Frutti World Ranking","Мировой рейтинг Tutti Frutti")}</p>
+      <ol class="tfd-lista" id="tfdLista"><li class="tfd-sep">⏳</li></ol>
+      <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+      <button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+      <button type="button" class="tfd-chico" id="tfdSalirRk">${t3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button></div></div>`);
+    q("tfdJugar").onclick=()=>jugarBots("normal",null,false,true);
+    q("tfdBandera").onclick=()=>{if(typeof abrirPaisOrigen!=="function")return;abrirPaisOrigen();
+      const t=setInterval(()=>{if(!document.getElementById("capaPaisOrigen")){clearInterval(t);const b=raiz&&raiz.querySelector("#tfdBandera");if(b){b.textContent=banderaDe(miPais())+" "+t3("Cambiar bandera","Change flag","Сменить флаг");defSubir(defDatos());defensaRanking();}}},400);};
+    q("tfdSalirRk").onclick=()=>{const n=defDatos();n.si=false;defGuardar(n);defSubir(n);configurar();};
+    const lista=await defLista(),ul=raiz&&raiz.querySelector("#tfdLista");if(!ul)return;
+    const yoI=lista.findIndex(f=>f.yo),TOP=30;
+    let html=lista.slice(0,TOP).map(filaRk).join("");
+    if(yoI>=TOP)html+=`<li class="tfd-sep">…</li>`+filaRk(lista[yoI],yoI);
+    ul.innerHTML=html;
+    const yoLi=ul.querySelector("li.yo");if(yoLi&&yoI>4)try{yoLi.scrollIntoView({block:"center"});}catch(e){}
+  }
+  /* Al terminar una partida de «Defendé tu país»: sumar y mostrar el puesto. */
+  async function defensaFinal(pts,gane){
+    const d=defDatos();d.si=true;d.pts=(d.pts||0)+Math.max(0,Math.round(pts||0));d.partidas=(d.partidas||0)+1;if(gane)d.ganadas=(d.ganadas||0)+1;defGuardar(d);
+    const caja=raiz&&raiz.querySelector(".imp-fin");if(!caja)return;
+    defCss();const p=document.createElement("div");p.className="tfd-fin";
+    p.innerHTML=`🌎 +${fmtPts(pts)} ${t3("puntos para","points for","очков для")} ${banderaDe(miPais())} · ${t3("Total","Total","Всего")} ${fmtPts(d.pts)}<br><span id="tfdPuesto"></span>`;
+    const b=document.createElement("button");b.type="button";b.className="mg-principal tf-defensa";b.textContent="🏆 "+t3("Ver ranking","See ranking","Смотреть рейтинг");b.onclick=()=>defensaRanking();
+    const rev=caja.querySelector("#tfRevancha");caja.insertBefore(p,rev||null);caja.insertBefore(b,rev||null);
+    await defSubir(d);
+    const lista=await defLista(),i=lista.findIndex(f=>f.yo),e=raiz&&raiz.querySelector("#tfdPuesto");
+    if(e&&i>=0)e.textContent=t3("Puesto ","Rank ","Место ")+"#"+(i+1)+t3(" del mundo"," in the world"," в мире");
+  }
   /* Final del mejor de 3: gana el que ganó más rondas; si empatan, el de más puntos. */
   function mostrarFinal(){
     detenerMusica();cerrarApelaciones();
@@ -1320,6 +1448,7 @@ const TuttiFrutti=(()=>{
       cifras:[["🏅",pos+"°","mi puesto"],["🏆",yoRow?yoRow[1]-((on.re||{})[yoRow[0].pid]||0):0,"rondas ganadas"],["⭐",yoRow?yoRow[2]:0,"puntos"]],
       filas:orden.map(([j,rg,pt],k)=>({emoji:["🥇","🥈","🥉"][k]||"🎖️",texto:(j.nombre||"?")+(j.pid===on.pid?" (yo)":""),valor:pt+" pts",estado:k===0?"ok":""})),
       texto:"🍓 Tutti Frutti · "+(gane?"¡gané!":"salí "+pos+"°")+" · "+(yoRow?yoRow[2]:0)+" puntos."})));}
+    if(on.defensa){const yoRow=orden.find(o=>o[0].pid===on.pid);defensaFinal(yoRow?yoRow[2]:0,!!yoRow&&ganan.includes(yoRow[0].nombre));}
     window.GyaReferral?.attach(raiz.querySelector(".imp-fin .cr-boton")||raiz.querySelector("#tfRevancha"),"tutti-frutti");
     if(on.liga){const liga=on.liga,yoRow=orden.find(o=>o[0].pid===on.pid),otro=orden.find(o=>o[0].pid!==on.pid);const resultado=orden.filter(o=>o[1]===top[1]&&o[2]===top[2]).length>1?"draw":top[0].pid===on.pid?"win":"loss";const status=document.createElement("p");status.className="imp-ayuda";status.textContent=liga.real?"Confirmando resultado con el rival…":"Guardando puntos de prueba…";raiz.querySelector(".imp-fin")?.appendChild(status);Promise.resolve(liga.resultado(yoRow?.[2]||0,otro?.[2]||0,resultado)).then(r=>status.textContent=liga.real?liga.texto(r):(r.delta>0?"+":"")+r.delta+" puntos · Total "+r.total).catch(()=>status.textContent="No se guardó el resultado.");let volver=q("tfRevancha");if(!volver&&liga.real){volver=document.createElement("button");volver.className="mg-principal";raiz.querySelector(".imp-fin")?.appendChild(volver);}if(volver){volver.textContent="Volver a la liga";volver.onclick=()=>liga.volver()}return;}
     if(on.host)q("tfRevancha").onclick=e=>{const b=e&&e.currentTarget;if(b){if(b.disabled)return;b.disabled=true;}

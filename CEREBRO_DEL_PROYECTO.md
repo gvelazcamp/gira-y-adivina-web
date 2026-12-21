@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1442 Tutti Frutti: «🌎 Defendé tu país» (ranking mundial)
+- Qué: botón nuevo abajo de «Jugar online». La primera vez pregunta si querés aparecer con tu bandera (gya_pais_origen, se puede cambiar ahí) y tu nombre. Pantalla de ranking (top 30 + tu puesto) con «Jugar y sumar puntos» (partida online normal contra rivales virtuales, al mejor de 3), «Cambiar bandera» y «No quiero aparecer». Al terminar suma tus puntos y muestra «Puesto #N del mundo».
+- Ranking para siempre (no se reinicia). Solo suman las partidas de «Defendé tu país». 15 jugadores virtuales fijos (Fabri_Paysandú, Tomi_ARG, Valen_Medellín… de UY/AR/CO/CL/PY/PE/MX) que suben puntos distintos cada día (base + promedio diario + extra del día, nunca bajan; día 1 = 21/12/2026).
+- Supabase: gya_ranking grupo "tutti_pais", apodo = perfil.nombre, monedas_totales = puntos, ciudades_ganadas = partidas, mejor_racha = ganadas, estado_juego {pais, avatar, oculto}. Local: gya_tutti_pais {si,pts,partidas,ganadas} (entra en el respaldo). Si otro celular tiene más puntos, se toma ese.
+- Pendiente por pedido de Gonzalo: la tabla por países (suma de cada país) todavía NO.
+- Probado: celular 412 y PC 1366 (Supabase simulado: aparecen reales, se ocultan los que salieron, se sube la fila). Desde el sandbox no se llega al Supabase real.
+
 ### 21/12/2026 — v1441 Inicio en PC con pantalla grande
 - Gonzalo (captura 1920×1080): el inicio quedaba chiquito y con huecos enormes porque se estiraba al alto (align-content:space-between). En pantallas ≥1500×850 con mouse: ancho hasta 1600px, todo junto en el centro (align-content:center), botones/letras/íconos más grandes y la barra de arriba + la fila de juegos del día (#juegosDia) con zoom 1.22. Probado en 2560×1440, 1920×1080, 1600×900 (sin scroll) y 1366×768 (igual que antes). Celular y tablet sin cambios.
 - Barras de Chrome en el celular: una web no puede sacarlas; se juega sin barras instalando la app (Play Store o «Agregar a pantalla principal»). Opción pendiente si Gonzalo la pide: botón de pantalla completa (se corta con «atrás»).
