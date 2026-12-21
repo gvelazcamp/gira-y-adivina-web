@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1431 Pool Bar: 2 vs 2 + bolas del saque en el tubo
+- Nuevo botón 🤝 2 vs 2: «Con un amigo contra 2 rivales» (sala por link, los 2 bots los maneja el celular del anfitrión), «Crear sala 2 vs 2» y «Con un compañero online» (vos + bot contra 2 bots). Turnos rotan Jugador A1 → B1 → A2 → B2; arriba se ven los dos avatares de cada pareja y se ilumina el que tira. Si el amigo se va, lo reemplaza la compu.
+- Arreglo: las bolas metidas con la mesa abierta (ej. en el saque) ahora caen al tubo de quien las metió al instante; antes recién aparecían cuando se definían lisas/rayadas.
 ### 21/12/2026 — v1430 Pool Bar: blanca adentro tirando a la negra = perdés
 - Regla de Gonzalo: si ya estás en la negra (no te quedan bolas tuyas) y embocás la blanca, perdés la partida (mensaje «X metió la blanca tirando a la negra», ES/EN/RU). Reglas del menú actualizadas; también se corrigió la del triángulo (ahora se acomoda solo). Gonzalo miró reglamentos oficiales (CASI, Panamericano): son de torneo (blanca en mano, se canta), no del pool de bar; seguimos con las reglas de bar.
 
