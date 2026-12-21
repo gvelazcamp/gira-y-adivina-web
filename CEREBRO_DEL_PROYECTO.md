@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1419 Pool Bar: línea de tiro como Plato
+- Comparado con el video de Plato que mandó Gonzalo: la línea que sale de la bola apuntada va en el color de esa bola y su largo depende del roce (de lleno = larga, finito = corta) y de la distancia (más lejos = más corta, así es más difícil). La línea de la blanca (hacia dónde se desvía) crece cuanto más finito es el roce. Si apuntás a una bola que no es tuya (o a la negra antes de tiempo) sale un ⊘ rojo y no se muestra la línea de la bola.
+
 ### 21/12/2026 — v1418 Pool Bar: tirar el taco para atrás
 - Gonzalo (video): al querer tirar el taco para atrás, el taco giraba. Ahora, si el dedo agarra el taco (detrás de la blanca, cerca de su línea), arrastrar para atrás carga la fuerza (se ve en la barra y el taco se echa atrás) y al soltar tira; ese gesto nunca gira el taco. Si lo devolvés a cero, no tira. Girar sigue siendo arrastrar en cualquier otro lado de la mesa.
 
