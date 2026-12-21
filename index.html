@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1435-nombre-recortado">
-<meta name="gya-web-change" content="Inicio: el nombre largo se recorta y no toca las banderas del idioma">
+<meta name="gya-web-release" content="v1436-arreglo-inicio">
+<meta name="gya-web-change" content="Arreglo: la tarjeta de arriba del inicio vuelve a verse bien">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1109,10 +1109,6 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
  background:#0E4864E6;border:1px solid #37D6C055}
 .setup-topbar .perfil-chip{margin:0;flex:1;min-width:130px;justify-content:flex-start}
 .setup-topbar #perfilNombreTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;font-weight:800;color:var(--crema);font-size:1.05rem}
-/* Gonzalo (21/12/2026): el nombre puede ser largo, pero arriba nunca toca las banderas del idioma: se recorta con «…» (en el resto del juego se ve completo) */
-.setup-topbar .perfil-chip{min-width:0}
-.setup-topbar .perfil-chip .avatar-wrap,.setup-topbar .perfil-chip .idiomas,.setup-topbar .perfil-chip .idiomas button{flex-shrink:0}
-html body .setup-topbar #perfilNombreTxt{flex:0 1 auto;min-width:0;max-width:none}
 #campoNombre{display:none!important}
 #cambiarPerfil{font-size:1.05rem;text-decoration:none!important;background:#FFFFFF14!important;
  width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;padding:0!important;flex:0 0 auto}

@@ -646,6 +646,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1436 Arreglo urgente del inicio
+- El CSS de la v1435 (min-width:0 en .perfil-chip) rompió la tarjeta de arriba: el chip del perfil se achicó y las banderas quedaron encima de monedas/vidas (captura de Gonzalo). Se sacó ese CSS: vuelve exactamente a como estaba. ⚠️ No tocar el ancho mínimo del .perfil-chip.
 ### 21/12/2026 — v1435 Nombre del perfil recortado arriba
 - Regla de Gonzalo: el nombre puede ser tan largo como quieran, pero en la tarjeta de arriba del inicio nunca toca las banderas del idioma: se recorta con «…» según el espacio que haya (antes era un ancho fijo de 150 px). En el resto del juego el nombre se ve completo. CSS en index.html junto a `.setup-topbar #perfilNombreTxt`.
 ### 21/12/2026 — v1434 Pool Bar: efecto del dedo estilo tiza
