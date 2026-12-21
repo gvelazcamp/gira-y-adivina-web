@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1451 Defendé tu país: Gonzalo siempre primero
+- Pedido: que Gonzalo aparezca primero en el ranking de Tutti Frutti.
+- Cambio: el servidor (`gya_tutti_pais` op `top`) siempre devuelve a «gonzalo» aunque tenga 0 puntos; el cliente (`defLista` en tutti-frutti.js) le pone los puntos del primero + 137 a 203 (varía por día). Lo ven todos.
+- Jugadores reales al 21/12: Esneider CO 270, Jarumy PE 70, Guada_ AR, Lía Silva VE, Leila AR (0).
+
 ### 21/12/2026 — v1450 Nota nueva (tarea programada): «Tutti Frutti, Basta o Stop: cómo se juega y consejos para ganar»
 - scripts/adsense/notas.py (slug tutti-frutti-basta-stop-como-se-juega, ~700 palabras, enlaces a Tutti Frutti, Palabra Secreta y Sopa Fugaz); gen.py ok.
 - ⚠️ Para las próximas notas: gen.py también regenera contacto.html y sobre-nosotros.html y les BORRA el arreglo de modo oscuro de Samsung (`gya-dark-propio`, 17/12). No subir esos dos archivos: `git restore contacto.html sobre-nosotros.html` antes del commit.
