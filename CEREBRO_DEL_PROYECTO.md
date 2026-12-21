@@ -646,7 +646,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Comparado con el billar de Plato (blanca en mano tras falta, negra en cualquier tronera, línea de guía/«apunte fino»/efecto). No hay reglamento uruguayo escrito; estas son las reglas de bar que Gonzalo confirmó:
   1. Lisas 1-7, rayadas 9-15, mesa abierta tras el saque; gana quien mete todas las suyas y después la negra.
   2. La negra va en la MISMA tronera donde entró tu última bola. Si entra en otra tronera, perdés.
-  3. Si las dos últimas (de ambos) fueron a la misma tronera, el que tira primero a la negra elige la tronera (esa o la contraria) y al otro le queda la otra (a confirmar).
+  3. Si las dos últimas (de ambos) fueron a la misma tronera, el que tira primero a la negra elige la tronera y el otro va obligatoriamente a la contraria de la elegida.
   4. Falta = dos tiros para el rival: tocar primero una bola que no es tuya, meter la blanca (el rival la pone detrás de la raya del saque), no tocar ninguna bola, tirar una bola fuera de la mesa (la de color vuelve).
   5. Los dos tiros: si metés en el primero seguís normal y el segundo se guarda; si hacés falta, perdés lo que te quedaba y el rival tiene dos tiros (esto último salió de las reglas de pub británicas, Gonzalo lo dio por bueno).
   6. Meter la negra junto con la blanca en el tiro final = perdés.
