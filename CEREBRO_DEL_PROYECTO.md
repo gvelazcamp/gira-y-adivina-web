@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1410 Pool primero en Más populares
+- Qué: Gonzalo no lo encontraba (quedaba al final de Desafíos). Ahora es el primero de "🔥 Más populares"; como tiene soloGonzalo, los demás no lo ven. Al abrirlo a todos, decidir dónde va.
+
 ### 21/12/2026 — v1409 Pool: jugadores pegados a la mesa
 - Qué: el "Gonzalo VS Compu" quedaba muy arriba y lejos de la mesa. Ahora encabezado + aviso + mesa van juntos y centrados en la pantalla.
 

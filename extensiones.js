@@ -468,7 +468,7 @@ const Extensiones=(()=>{
      Más populares, Desafiá a un amigo, Colaborativos, Desafíos y Juegos de previa. Un juego nuevo sin
      sección va a Desafíos (o a previa si tiene grupo:"previa"). */
   const SECCIONES_LOBBY=[
-    {id:"populares",titulo:"🔥 Más populares",sub:"Los que más se juegan",ids:["tutti-frutti","impostor-trivia","palabra-secreta","rosco-rioplatense","puzzle"]},
+    {id:"populares",titulo:"🔥 Más populares",sub:"Los que más se juegan",ids:["pool-uruguayo","tutti-frutti","impostor-trivia","palabra-secreta","rosco-rioplatense","puzzle"]},
     {id:"amigo",titulo:"⚔️ Desafiá a un amigo",sub:"1 vs 1, cada uno en su celular",ids:["ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]},
     {id:"equipo",titulo:"🤝 Colaborativos",sub:"Jueguen juntos en el mismo tablero",ids:["sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"]},
     {id:"desafios",titulo:"🏆 Desafíos",sub:"Superá tus récords",ids:[]},
