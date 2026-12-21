@@ -106,7 +106,7 @@ const PalabraSecreta=(()=>{
   function iniciarNivel(){if(!datos.partidaNivel||datos.partidaNivel.terminada||!esSecreta(datos.partidaNivel.objetivo)){if(datos.diaria?.objetivo)Vistas.marcar("palabra",datos.diaria.objetivo);datos.partidaNivel=nueva(elegirPalabra(largoDelNivel(datos.nivel)),datos.nivel);guardar();}else if(datos.partidaNivel.repeticiones===undefined){/* Una ronda empezada antes de esta regla conserva sus intentos. */datos.partidaNivel.repeticiones=datos.partidaNivel.intentos.length<=1?repeticionesDelNivel(datos.partidaNivel.nivel):0;if(datos.partidaNivel.repeticiones)datos.partidaNivel.max=MAX;guardar();}partida=datos.partidaNivel;borrador="";cursor=null;}
   function siguienteNivel(){iniciarNivel();tablero();mensaje("");}
   function pantalla(){
-    raiz.innerHTML='<div class="ps-game"><button type="button" class="ext-volver" id="psVolver">⟵ Extensiones</button><div class="ps-top"><div><h2 class="ps-logo-h"><img class="ps-logo" src="'+ARTE("logo")+'" alt="Palabra Secreta" draggable="false"></h2><p class="ps-aviso">💡 Tocá "?" para ver cómo se juega</p></div><button type="button" id="psDia">🗓️ Del día</button><button type="button" id="psEstadisticas" class="ps-btn-img" aria-label="Estadísticas">'+ico("stats")+'</button><button type="button" id="psAyuda" aria-label="Cómo se juega">?</button></div><div class="ps-reto" id="psReto"></div><div class="ps-stats" id="psStats"></div><div class="ps-play"><div class="ps-tablero-zona"><div class="ps-leyenda" role="group" aria-label="Significado de los colores"><span><i class="ps-color-ausente" aria-hidden="true"></i><span>Gris: no está o sobra</span></span><span><i class="ps-color-presente" aria-hidden="true"></i><span>Amarillo: otro lugar</span></span><span><i class="ps-color-exacta" aria-hidden="true"></i><span>Verde: lugar correcto</span></span><span><i class="ps-color-repetida" aria-hidden="true"></i><span>Raya violeta: hay otra más</span></span></div><div class="ps-tablero" id="psTablero"></div><div class="ps-reloj" id="psReloj" hidden><span class="ps-reloj-barra"><i></i></span><b></b></div></div><div class="ps-entrada"><div class="ps-mensaje" id="psMensaje" aria-live="polite"></div><button type="button" class="ps-mic-btn" id="psMic" aria-pressed="false">🎙️ Activar micrófono</button><div class="ps-teclado" id="psTeclado"></div><div class="ps-acciones"><button type="button" id="psPista" style="background:linear-gradient(#ffd75e,#F5B301);color:#3A2400;border-color:#F5B301;white-space:nowrap">💡 Pista</button><button type="button" id="psProponer" hidden>💡 Proponer</button><button type="button" id="psEnviar">Enviar</button><button type="button" id="psBorrar">Borrar</button></div><div class="ps-online"><button type="button" class="ps-duelo" id="psDuelo">⚔️ Jugá contra un amigo</button><button type="button" class="ps-duelo ps-colaborativo" id="psColaborativo">🤝 Jugá colaborativo con tu amigo</button></div><section id="psEquipo" class="ps-equipo" aria-label="Equipo colaborativo" hidden><p id="psEquipoEstado" role="status" aria-live="polite"></p><button type="button" id="psTomarTeclado">Tomar el teclado</button><button type="button" id="psSalirEquipo">Salir del colaborativo</button></section></div></div><div class="ps-final" id="psFinal" hidden></div><div class="sf-panel-capa" id="psAyudaPanel" hidden></div><div class="ps-mic-aviso" id="psMicAviso" role="dialog" aria-modal="true" aria-labelledby="psMicTitulo" hidden><div class="ps-mic-aviso-caja"><button type="button" class="ps-mic-aviso-cerrar" id="psVozCerrar" aria-label="Cerrar y jugar sin micrófono">✕</button><h3 id="psMicTitulo">🎙️ Micrófono para jugar</h3><p>En horizontal podés decir una palabra de cinco letras. Si está en el diccionario, se envía sola.</p><p>El micrófono seguirá activo durante la partida. Podés apagarlo o prenderlo con el botón del juego.</p><div class="ps-mic-aviso-botones"><button type="button" id="psVozNo">No, usar teclado</button><button type="button" id="psVozSi">Sí, usar micrófono</button></div><small id="psVozPermiso" role="status"></small></div></div></div>';
+    raiz.innerHTML='<div class="ps-game"><button type="button" class="ext-volver" id="psVolver">⟵ Extensiones</button><div class="ps-top"><div><h2 class="ps-logo-h"><img class="ps-logo" src="'+ARTE("logo")+'" alt="Palabra Secreta" draggable="false"></h2><p class="ps-aviso">💡 Tocá "?" para ver cómo se juega</p></div><button type="button" id="psDia">🗓️ Del día</button><button type="button" id="psEstadisticas" class="ps-btn-img" aria-label="Estadísticas">'+ico("stats")+'</button><button type="button" id="psAyuda" aria-label="Cómo se juega">?</button></div><div class="ps-reto" id="psReto"></div><div class="ps-stats" id="psStats"></div><div class="ps-play"><div class="ps-tablero-zona"><div class="ps-leyenda" role="group" aria-label="Significado de los colores"><span><i class="ps-color-ausente" aria-hidden="true"></i><span>Gris: no está o sobra</span></span><span><i class="ps-color-presente" aria-hidden="true"></i><span>Amarillo: otro lugar</span></span><span><i class="ps-color-exacta" aria-hidden="true"></i><span>Verde: lugar correcto</span></span><span><i class="ps-color-repetida" aria-hidden="true"></i><span>Raya violeta: hay otra más</span></span></div><div class="ps-tablero" id="psTablero"></div><div class="ps-reloj" id="psReloj" hidden><span class="ps-reloj-barra"><i></i></span><b></b></div></div><div class="ps-entrada"><div class="ps-mensaje" id="psMensaje" aria-live="polite"></div><button type="button" class="ps-mic-btn" id="psMic" aria-pressed="false">🎙️ Activar micrófono</button><div class="ps-teclado" id="psTeclado"></div><div class="ps-acciones"><button type="button" id="psPista" style="background:linear-gradient(#ffd75e,#F5B301);color:#3A2400;border-color:#F5B301;white-space:nowrap">💡 Pista</button><button type="button" id="psProponer" hidden>💡 Proponer</button><button type="button" id="psEnviar">Enviar</button><button type="button" id="psBorrar">Borrar</button></div><div class="ps-online"><button type="button" class="ps-duelo ps-defensa" id="psDefensa">🌎 '+T3("Defendé tu país","Defend your country","Защити свою страну")+'</button><button type="button" class="ps-duelo" id="psDuelo">⚔️ Jugá contra un amigo</button><button type="button" class="ps-duelo ps-colaborativo" id="psColaborativo">🤝 Jugá colaborativo con tu amigo</button></div><section id="psEquipo" class="ps-equipo" aria-label="Equipo colaborativo" hidden><p id="psEquipoEstado" role="status" aria-live="polite"></p><button type="button" id="psTomarTeclado">Tomar el teclado</button><button type="button" id="psSalirEquipo">Salir del colaborativo</button></section></div></div><div class="ps-final" id="psFinal" hidden></div><div class="sf-panel-capa" id="psAyudaPanel" hidden></div><div class="ps-mic-aviso" id="psMicAviso" role="dialog" aria-modal="true" aria-labelledby="psMicTitulo" hidden><div class="ps-mic-aviso-caja"><button type="button" class="ps-mic-aviso-cerrar" id="psVozCerrar" aria-label="Cerrar y jugar sin micrófono">✕</button><h3 id="psMicTitulo">🎙️ Micrófono para jugar</h3><p>En horizontal podés decir una palabra de cinco letras. Si está en el diccionario, se envía sola.</p><p>El micrófono seguirá activo durante la partida. Podés apagarlo o prenderlo con el botón del juego.</p><div class="ps-mic-aviso-botones"><button type="button" id="psVozNo">No, usar teclado</button><button type="button" id="psVozSi">Sí, usar micrófono</button></div><small id="psVozPermiso" role="status"></small></div></div></div>';
     raiz.querySelector("#psVolver").onclick=()=>Extensiones.abrirLobby();
     raiz.querySelector("#psAyuda").onclick=ayuda;
     raiz.querySelector("#psEstadisticas").onclick=mostrarEstadisticas;
@@ -114,7 +114,7 @@ const PalabraSecreta=(()=>{
     raiz.querySelector("#psPista").onclick=usarPista;
     raiz.querySelector("#psProponer").onclick=proponerPalabra;
     raiz.querySelector("#psBorrar").onclick=()=>tecla("Backspace");
-    raiz.querySelector("#psDuelo").onclick=iniciarDuelo;
+    raiz.querySelector("#psDuelo").onclick=()=>{defOn=false;window.gyaDueloDef=null;iniciarDuelo();};raiz.querySelector("#psDefensa").onclick=()=>{pdCss();defAbrir();};pdCss();
     raiz.querySelector("#psDia").onclick=()=>{if(especial&&especial.tipo==="dia"&&!partida.terminada)return;empezarEspecial("dia",palabraDia());};
     raiz.querySelector("#psColaborativo").onclick=iniciarColaborativo;
     raiz.querySelector("#psTomarTeclado").onclick=()=>accionColaborativa("tomar");
@@ -706,19 +706,19 @@ const PalabraSecreta=(()=>{
     Duelo.enviarProgreso({n:partida.intentos.length,gano:partida.gano,filas:filasColores()});
     if(partida.terminada){
       Duelo.enviarFinal({valor:ptsDuelo(),n:partida.intentos.length,filas:filasColores()});
-      setTimeout(()=>Duelo.mostrarResultado({valor:ptsDuelo()},{etiqueta:gyaT("puntos: 7 − intentos (0 si no la encontrás)","points: 7 − tries (0 if you don't find it)"),extra:tablerosDuelo,onVolver:()=>{duelo=false;idiomaDuelo=null;if(raiz){limpiarVistaLigaPS();iniciarNivel();tablero();mensaje("");}}}),900);
+      setTimeout(()=>Duelo.mostrarResultado({valor:ptsDuelo()},{etiqueta:gyaT("puntos: 7 − intentos (0 si no la encontrás)","points: 7 − tries (0 if you don't find it)"),extra:extraDuelo,onVolver:()=>{const volverDef=defEnDuelo&&defOn;duelo=false;idiomaDuelo=null;defEnDuelo=false;defOn=false;window.gyaDueloDef=null;if(raiz){limpiarVistaLigaPS();iniciarNivel();tablero();mensaje("");if(volverDef)defRanking();}}}),900);
     }
   }
   function iniciarDuelo(){
     if(colaborativo||colaborativoLobby)return;especial=null;
     if(typeof Duelo==="undefined")return;
-    Duelo.mostrarLobby(gyaT("Palabra Secreta","Secret Word"),"palabra",{detalle:gyaT("Los dos adivinan la <b>misma palabra</b>, cada uno en su tablero. Gana el que la descubre en <b>menos intentos</b>.","You both guess the <b>same word</b>, each on your own board. Whoever finds it in <b>fewer tries</b> wins."),onListo:soyHost=>{
+    Duelo.mostrarLobby(gyaT("Palabra Secreta","Secret Word"),"palabra",{frase:defOn?T3("te desafía a defender su país en","challenges you to defend your country in","вызывает тебя защитить свою страну в"):undefined,detalle:gyaT("Los dos adivinan la <b>misma palabra</b>, cada uno en su tablero. Gana el que la descubre en <b>menos intentos</b>.","You both guess the <b>same word</b>, each on your own board. Whoever finds it in <b>fewer tries</b> wins."),onListo:soyHost=>{
       const arrancar=(w,lang,bilingue=false)=>{if(!raiz)return;limpiarVistaLigaPS();idiomaDuelo=lang;duelo=true;partida=nueva(w);borrador="";cursor=null;Duelo.mostrarBadge();Duelo.actualizarBadge("0/6");raiz.querySelector("#psAyudaPanel").hidden=true;tablero();vistaLigaPS();mensaje(bilingue?gyaT("👥 Duelo bilingüe: mismo significado, cada uno en su idioma.","👥 Bilingual duel: same meaning, each in their own language."):gyaT("👥 Duelo: misma palabra para los dos.","👥 Duel: same word for both players."));};
       Duelo.onProgresoRival(p=>{if(p&&typeof p==="object")badgeRival(p);});
       const local=RU()?"ru":enIdioma()?"en":"es",rival=Duelo.rivalActual?.(),bilingue=!!(local!=="ru"&&rival?.bilingue&&rival.idioma!==local&&typeof PS_PARES_BILINGUES!=="undefined"&&PS_PARES_BILINGUES.length);
       const empezar=async(w,lang,bi)=>{const rz=raiz;if(lang!=="es"&&!await cargarEn()){if(raiz===rz)mensaje(gyaT("No se pudo cargar el diccionario inglés. Volvé a intentar.","Could not load the English dictionary. Try again."));return;}if(raiz===rz&&raiz)arrancar(w,lang,bi);};
-      if(soyHost){if(bilingue){const idx=Math.floor(Math.random()*PS_PARES_BILINGUES.length),par=PS_PARES_BILINGUES[idx],w=par[local==="en"?1:0];Duelo.enviarRonda({palabra:w,idioma:local,par:idx,bilingue:1});empezar(w,local,true);}else{const w=elegirPalabra();Duelo.enviarRonda({palabra:w,idioma:local});empezar(w,local,false);}}
-      else Duelo.onRondaRecibida(d=>{if(d?.bilingue===1&&Number.isInteger(d.par)&&typeof PS_PARES_BILINGUES!=="undefined"&&PS_PARES_BILINGUES[d.par]){empezar(PS_PARES_BILINGUES[d.par][local==="en"?1:0],local,true);return;}if(typeof d?.palabra==="string"&&/^[A-ZÑА-Я]{5}$/.test(d.palabra))empezar(d.palabra,d.idioma==="en"?"en":d.idioma==="es"?"es":d.idioma==="ru"?"ru":local,false);});
+      defEnDuelo=false;defFinTxt="";const ronda=x=>{if(!defOn){Duelo.enviarRonda(x);return;}let ya=false;const env=id=>{if(ya)return;ya=true;Duelo.enviarRonda(id?{...x,dm:id}:x);};defStart(null,env);setTimeout(()=>env(null),3500);};if(soyHost){if(bilingue){const idx=Math.floor(Math.random()*PS_PARES_BILINGUES.length),par=PS_PARES_BILINGUES[idx],w=par[local==="en"?1:0];ronda({palabra:w,idioma:local,par:idx,bilingue:1});empezar(w,local,true);}else{const w=elegirPalabra();ronda({palabra:w,idioma:local});empezar(w,local,false);}}
+      else Duelo.onRondaRecibida(d=>{if(defOn&&d&&typeof d.dm==="string"&&/^[0-9a-f-]{36}$/.test(d.dm))defStart(d.dm);if(d?.bilingue===1&&Number.isInteger(d.par)&&typeof PS_PARES_BILINGUES!=="undefined"&&PS_PARES_BILINGUES[d.par]){empezar(PS_PARES_BILINGUES[d.par][local==="en"?1:0],local,true);return;}if(typeof d?.palabra==="string"&&/^[A-ZÑА-Я]{5}$/.test(d.palabra))empezar(d.palabra,d.idioma==="en"?"en":d.idioma==="es"?"es":d.idioma==="ru"?"ru":local,false);});
     }});
   }
   function abrir(contenedor){if(enIdioma()&&typeof PALABRA_SECRETAS_EN==="undefined"){cargarEn().then(()=>{if(contenedor.isConnected)abrirJuego(contenedor);});return;}abrirJuego(contenedor);}
@@ -746,9 +746,130 @@ const PalabraSecreta=(()=>{
       },350);
     }catch(e){}
   }
-  function salir(){limpiarVistaLigaPS();const avisar=!!(raiz&&partida&&!duelo&&!colaborativo&&!especial);especial=null;clearInterval(relojInt);relojInt=null;detenerEquipo();pararMicrofono();token++;animando=false;if((duelo||colaborativoLobby)&&typeof Duelo!=="undefined")Duelo.salir();duelo=false;idiomaDuelo=null;colaborativoLobby=false;document.removeEventListener("visibilitychange",alVisibilidad);window.removeEventListener("resize",revisarHorizontal);detenerMusicaJuego();raiz=null;partida=null;borrador="";cursor=null;if(avisar)avisoSalida();}
+  function salir(){pdCerrar();defOn=false;defEnDuelo=false;defMatch=null;window.gyaDueloDef=null;limpiarVistaLigaPS();const avisar=!!(raiz&&partida&&!duelo&&!colaborativo&&!especial);especial=null;clearInterval(relojInt);relojInt=null;detenerEquipo();pararMicrofono();token++;animando=false;if((duelo||colaborativoLobby)&&typeof Duelo!=="undefined")Duelo.salir();duelo=false;idiomaDuelo=null;colaborativoLobby=false;document.removeEventListener("visibilitychange",alVisibilidad);window.removeEventListener("resize",revisarHorizontal);detenerMusicaJuego();raiz=null;partida=null;borrador="";cursor=null;if(avisar)avisoSalida();}
+  /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma lógica que en Pool Bar y Tutti Frutti.
+     Ranking mundial de Palabra Secreta. Solo suma el DUELO GANADO (+100), jugado desde «Defendé tu país»
+     (contra rivales online o con un amigo por link ?duelo=palabra&sala=…&def=1).
+     Servidor: public.gya_ps_pais (top/join/start/finish), blindado como el de Pool: dueño del perfil,
+     una partida por vez, mínimo 15 s, 40 por día y un solo ganador por partida. */
+  const T3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:es;};
+  const PD_LS="gya_ps_pais",PD_DIA0=20808;
+  const PD_AV_M=["avatar-01","avatar-03","avatar-05","avatar-07","avatar-09","avatar-11","avatar-13","avatar-15","avatar-18","avatar-21","avatar-33"],PD_AV_F=["avatar-02","avatar-04","avatar-06","avatar-08","avatar-10","avatar-12","avatar-14","avatar-16","avatar-17","avatar-19","avatar-20"];
+  const PD_BOTS=[["Mica_Salto","UY","f",30,3],["Nacho.Mendoza","AR","m",28,3],["Sofi_Lima","PE","f",26,3],["Juanpi.Cali","CO","m",24,3],["Agus_Maldonado","UY","f",22,2],
+    ["Martu.LaPlata","AR","f",20,2],["Diego_Guayaquil","EC","m",18,2],["Cata.Santiago","CL","f",16,2],["Emi_Monterrey","MX","m",14,2],["Vero.Maracaibo","VE","f",12,2],
+    ["Pablo_Valencia","ES","m",10,2],["Bia.Río","BR","f",8,1],["Gabo_Asunción","PY","m",7,1],["Lau.Cochabamba","BO","f",5,1],["Isa_Panamá","PA","f",4,1]];
+  let defOn=false,defMatch=null,defFinTxt="",defEnDuelo=false,defCapa=null;
+  const pdEsc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pdNorm=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
+  function pdDatos(){try{const d=JSON.parse(localStorage.getItem(PD_LS)||"null");if(d&&typeof d==="object")return d;}catch(_){}return {si:false,pts:0,partidas:0,ganadas:0};}
+  function pdGuardar(d){try{localStorage.setItem(PD_LS,JSON.stringify(d));}catch(_){}}
+  function pdApodo(){try{return String((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||localStorage.getItem("gya_nombre")||"").trim().slice(0,40);}catch(_){return ""}}
+  function pdAvatar(){try{return (typeof perfil!=="undefined"&&perfil&&perfil.avatar)||null;}catch(_){return null}}
+  function pdPais(){try{return typeof paisOrigenActual==="function"?paisOrigenActual():"UY";}catch(_){return "UY"}}
+  function pdBand(c){try{return /^[A-Z]{2}$/.test(String(c||""))&&typeof pilotoBandera==="function"?pilotoBandera(c):"🏳️";}catch(_){return "🏳️"}}
+  const pdFmt=n=>Math.round(n).toLocaleString(T3("es-UY","en-US","ru-RU"));
+  async function pdRpc(op,p){const supa=typeof obtenerSupa==="function"&&obtenerSupa();if(!supa)throw new Error("sin conexión");
+    const r=await supa.rpc("gya_ps_pais",{p_op:op,p:Object.assign({token:typeof claveDispositivoSegura==="function"?claveDispositivoSegura():null,alias:pdApodo()},p||{})});
+    if(r.error)throw r.error;return r.data;}
+  /* Virtuales: sus victorias suben un poco cada día (nunca bajan) → el orden va cambiando. */
+  function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
+    return PD_BOTS.map(([nombre,pais,g,base,prom],i)=>{const h=((d*2654435761+i*40503)>>>0)%(prom+1),L=g==="m"?PD_AV_M:PD_AV_F;
+      return {nombre,pais,avatar:L[(i*7+2)%L.length],pts:(base+d*prom+h)*100};});}
+  async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:pdAvatar(),oculto:!d.si});
+    if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);}return r;}
+  async function pdLista(){let rem=[];try{const r=await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+    const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
+    const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true})));
+    const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
+    if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:pdAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,yo:true});
+    /* El creador (Gonzalo) siempre primero, para todos. */
+    const gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");
+    if(gz)gz.pts=todos.reduce((m,x)=>x===gz?m:Math.max(m,x.pts),0)+(2+Math.floor(Date.now()/86400000)%3)*100;
+    return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
+  function pdToast(t){let d=document.getElementById("psdToast");if(!d){d=document.createElement("div");d.id="psdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
+  function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T3("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T3("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
+  function pdCss(){if(document.getElementById("psd-css"))return;const s=document.createElement("style");s.id="psd-css";
+    s.textContent=`.ps-online .ps-defensa{background:linear-gradient(135deg,#1E7BD8,#12A150);color:#fff;border-color:#ffffff55}
+.psd-capa{position:fixed;inset:0;z-index:9990;background:#0d0820e6;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.psd-caja{max-width:420px;width:100%;max-height:100%;overflow-y:auto;background:#2a1d44;border:2px solid #FFD23F;border-radius:18px;padding:16px;text-align:center;color:#fff;font-family:Outfit,system-ui,sans-serif;box-sizing:border-box}
+.psd-caja h3{margin:0 0 4px;font-size:1.45rem;color:#FFD23F}.psd-caja p{margin:6px 0;font-size:14px;opacity:.92}
+.psd-btn{display:block;width:100%;margin:8px 0 0;padding:12px;border:0;border-radius:14px;font:900 16px Outfit,system-ui,sans-serif;background:#4a3a6a;color:#fff;cursor:pointer}
+.psd-btn.def{background:linear-gradient(135deg,#1E7BD8,#12A150)}.psd-btn.wpp{background:#25d366;color:#05300f}.psd-btn.ok{background:#FFD23F;color:#2a1700}
+.psd-lista{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:42vh;overflow-y:auto;text-align:left}
+.psd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:5px 9px;min-width:0}
+.psd-lista li.yo{background:#FFD23F33;border-color:#FFD23F}.psd-lista .ps{width:26px;text-align:center;font-weight:900;flex:none}.psd-lista .pb{font-size:1.25rem;flex:none}
+.psd-lista img,.psd-lista .pa{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#ffffff1a}
+.psd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.psd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}
+.psd-arenga{margin:8px 0 0!important;font-weight:700;color:#ffd23f;line-height:1.35}.psd-chico{background:none;border:0;color:#ffffffaa;text-decoration:underline;font:600 13px Outfit,system-ui,sans-serif;margin-top:8px;cursor:pointer}
+.psd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:8px 0}.psd-yo span{font-size:2rem}
+#psdToast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:#2a1d44;border:2px solid #FFD23F;border-radius:14px;padding:10px 14px;color:#fff;font-weight:700;text-align:center;width:min(320px,calc(100% - 32px));font-family:Outfit,system-ui,sans-serif}
+.psd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;font-weight:800;text-align:center}.psd-fin:empty{display:none}`;
+    document.head.appendChild(s);}
+  function pdCerrar(){if(defCapa){defCapa.remove();defCapa=null;}}
+  function pdCapa(html){pdCss();pdCerrar();defCapa=document.createElement("div");defCapa.className="psd-capa";defCapa.innerHTML=`<div class="psd-caja">${html}</div>`;document.body.appendChild(defCapa);return defCapa;}
+  const pq=id=>defCapa&&defCapa.querySelector("#"+id);
+  function pdComoCambiar(){pdToast(T3("Tu bandera se cambia en el inicio: tocá la bandera de arriba, al lado de la campanita.","Change your flag on the home screen: tap the flag at the top, next to the bell.","Флаг меняется на главном экране: нажми на флаг вверху, рядом с колокольчиком."));}
+  /* Primera vez (o desafío de un amigo): aceptar aparecer con bandera y nombre. */
+  function defAbrir(desafio){
+    if(!desafio||typeof desafio.ir!=="function")desafio=null;
+    const d=pdDatos(),ir=on=>{pdCerrar();desafio.ir();defOn=on;};
+    if(!pdApodo()){if(desafio)ir(false);else pdToast(T3("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
+    if(d.si){if(desafio)ir(true);else defRanking();return;}
+    pdCapa(`<h3>${desafio?"⚔️ "+(desafio.de?pdEsc(desafio.de)+" "+T3("te desafió","challenged you","бросает тебе вызов"):T3("¡Te desafiaron!","You've been challenged!","Тебе бросили вызов!")):"🌎 "+T3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+    ${desafio?`<p><b>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")} · Palabra Secreta</b></p>`:""}
+    <p>${T3("Ganá duelos online y sumá <b>+100 por cada victoria</b> en el <b>Ranking mundial de Palabra Secreta</b>.","Win online duels and get <b>+100 for every win</b> in the <b>Secret Word World Ranking</b>.","Побеждай в онлайн-дуэлях и получай <b>+100 за каждую победу</b> в <b>мировом рейтинге «Тайного слова»</b>.")}</p>
+    <p>${T3("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
+    <div class="psd-yo"><span>${pdBand(pdPais())}</span><b>${pdEsc(pdApodo())}</b></div>
+    <button type="button" class="psd-chico" id="psdBand">${T3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+    <button type="button" class="psd-btn ok" id="psdSi">✅ ${T3("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button><button type="button" class="psd-btn" id="psdNo">${T3("Ahora no","Not now","Не сейчас")}</button>`);
+    pq("psdBand").onclick=pdComoCambiar;
+    pq("psdNo").onclick=()=>{if(desafio)ir(false);else pdCerrar();};
+    pq("psdSi").onclick=()=>{const b=pq("psdSi");b.disabled=true;const n=pdDatos();n.si=true;
+      pdSubir(n).then(r=>{if(r&&r.ok){const k=pdDatos();k.si=true;pdGuardar(k);if(desafio)ir(true);else defRanking();}else throw 0;})
+        .catch(e=>{pdToast(pdError(e));if(desafio)ir(false);else b.disabled=false;});};
+  }
+  async function defRanking(){
+    defOn=false;window.gyaDueloDef=null;
+    pdCapa(`<h3>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")}</h3><p>🏆 ${T3("Ranking mundial de Palabra Secreta","Secret Word World Ranking","Мировой рейтинг «Тайного слова»")} · <b>+100</b> ${T3("por victoria","per win","за победу")}</p>
+    <ol class="psd-lista" id="psdLista"><li>⏳</li></ol>
+    <button type="button" class="psd-btn def" id="psdJugar">⚔️ ${T3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+    <button type="button" class="psd-btn wpp" id="psdComp">📲 ${T3("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
+    <p class="psd-arenga">📣 ${T3("¡Compartilo con tus amigos y ganá más partidas para sumar más puntos! Defiendan su país 🌎","Share it with your friends and win more games to score more points! Defend your country 🌎","Поделись с друзьями и побеждай чаще, чтобы набрать больше очков! Защитите свою страну 🌎")}</p>
+    <button type="button" class="psd-btn" id="psdBand2">${pdBand(pdPais())} ${T3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+    <button type="button" class="psd-chico" id="psdSalir">${T3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
+    <button type="button" class="psd-btn" id="psdVolver">${T3("Volver","Back","Назад")}</button>`);
+    pq("psdJugar").onclick=()=>{pdCerrar();if(typeof Duelo==="undefined")return;defOn=true;Duelo.prepararBot(null,"palabra");iniciarDuelo();};
+    pq("psdComp").onclick=()=>{pdCerrar();if(typeof Duelo==="undefined")return;defOn=true;window.gyaDueloDef="palabra";iniciarDuelo();
+      let k=0;const t=setInterval(()=>{const b=document.querySelector("#dlCrear");if(b&&b.offsetParent){clearInterval(t);b.click();}else if(++k>20)clearInterval(t);},100);};
+    pq("psdBand2").onclick=pdComoCambiar;
+    pq("psdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});pdCerrar();};
+    pq("psdVolver").onclick=pdCerrar;
+    try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+    const L=await pdLista(),ul=pq("psdLista");if(!ul)return;
+    const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${pdEsc(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${pdEsc(f.nombre)}${f.yo?" ("+T3("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
+    const yoI=L.findIndex(f=>f.yo);let h=L.slice(0,30).map(fila).join("");if(yoI>=30)h+=`<li>⋯</li>`+fila(L[yoI],yoI);
+    ul.innerHTML=h;ul.scrollTop=0;
+  }
+  function defStart(match,cb){defMatch=null;defFinTxt="";defEnDuelo=true;
+    pdRpc("start",match?{match}:{}).then(r=>{if(r&&r.ok){defMatch=r.id;if(cb)cb(r.id);return;}if(cb)cb(null);
+      pdToast(r&&r.motivo==="limite"?T3("Llegaste a 40 partidas del ranking hoy: esta no suma. ¡Mañana seguís!","You reached 40 ranking matches today: this one won't count.","Сегодня уже 40 рейтинговых партий: эта не засчитается."):T3("Esta partida no suma para el ranking.","This match won't count for the ranking.","Эта партия не засчитается в рейтинг."));})
+     .catch(()=>{if(cb)cb(null);pdToast(T3("Sin conexión con el ranking: esta partida no suma.","No connection to the ranking: this match won't count.","Нет связи с рейтингом: партия не засчитается."));});}
+  function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
+    const pon=t=>{defFinTxt=t;const f=document.getElementById("psDefFin");if(f)f.innerHTML=t;};
+    pon("🌎 …");
+    const intento=n=>pdRpc("finish",{id,gane:!!gane}).then(r=>{
+      if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);
+        pon(r.sumados>0?`🌎 +${pdFmt(r.sumados)} ${T3("para","for","для")} ${pdBand(pdPais())} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)}`:`🌎 ${T3("Ganá la próxima para sumar +100","Win the next one to get +100","Выиграй следующую, чтобы получить +100")} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
+      else pon(r&&r.motivo==="invalida"?"🌎 "+T3("Partida muy corta: no suma.","Match too short: it doesn't count.","Слишком короткая партия: не засчитана."):"🌎 "+T3("Esta partida no suma.","This match doesn't count.","Эта партия не засчитана."));})
+     .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T3("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});
+    intento(0);}
+  /* Tarjeta final del duelo: cuando llega el resultado del rival, se cierra la partida del ranking. */
+  function extraDuelo(fr){
+    if(fr&&defMatch&&partida)defFinish(ptsDuelo()>(Number(fr.valor)||0));
+    return tablerosDuelo(fr)+(defEnDuelo?'<p class="psd-fin" id="psDefFin">'+defFinTxt+'</p>':'');
+  }
   /* Doña Rosa (rosa.js): el que viene del anuncio y la sacó arranca en el nivel 2 si todavía no jugó acá. */
   function empezarEnNivel(n){if(datos.nivel>=n||datos.jugadas)return false;datos.nivel=n;datos.partidaNivel=null;datos.ganadas=Math.max(1,datos.ganadas);datos.jugadas=Math.max(1,datos.jugadas);datos.racha=Math.max(1,datos.racha);datos.mejorRacha=Math.max(1,datos.mejorRacha);guardar();return true;}
-  return{listoLiga:()=>!!raiz&&(!enIdioma()||typeof PALABRA_SECRETAS_EN!=="undefined"),duelo:iniciarDuelo,abrir,salir,tecla,indiceDia,palabraDia,evaluar,rachaActual,empezarEnNivel,nivelActual:()=>datos.nivel,estadisticasGuardadas:()=>({...datos}),textoCompartir};
+  return{defDesafio:d=>{pdCss();defAbrir(d);},listoLiga:()=>!!raiz&&(!enIdioma()||typeof PALABRA_SECRETAS_EN!=="undefined"),duelo:iniciarDuelo,abrir,salir,tecla,indiceDia,palabraDia,evaluar,rachaActual,empezarEnNivel,nivelActual:()=>datos.nivel,estadisticasGuardadas:()=>({...datos}),textoCompartir};
 })();
 window.PalabraSecreta=PalabraSecreta;

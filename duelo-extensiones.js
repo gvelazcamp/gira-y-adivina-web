@@ -132,11 +132,11 @@ const Duelo=(()=>{
   let invitacion=null,ligaPendiente=null,ligaReal=null;
   try{
     const q=new URLSearchParams(location.search),j=q.get("duelo"),s=(q.get("sala")||"").toUpperCase();
-    if(DUELO_EXT[j]&&/^[A-HJ-NP-Z2-9]{4}$/.test(s))invitacion={juego:j,sala:s,de:(q.get("de")||"").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,14),host:q.get("anfitrion")==="1"};
+    if(DUELO_EXT[j]&&/^[A-HJ-NP-Z2-9]{4}$/.test(s))invitacion={juego:j,sala:s,de:(q.get("de")||"").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,14),host:q.get("anfitrion")==="1",def:q.get("def")==="1"};
   }catch(e){}
   function linkInvitacion(){
     let base="";try{base=location.origin+location.pathname;}catch(e){}
-    return base+"?duelo="+juego+"&sala="+sala+"&de="+encodeURIComponent((perfil&&perfil.nombre)||"");
+    return base+"?duelo="+juego+"&sala="+sala+"&de="+encodeURIComponent((perfil&&perfil.nombre)||"")+(window.gyaDueloDef&&window.gyaDueloDef===juego?"&def=1":"");
   }
   function limpiarUrl(){try{history.replaceState(null,"",location.pathname);}catch(e){}}
   async function abrirInvitacion(){
@@ -146,8 +146,8 @@ const Duelo=(()=>{
     if(!abierto||invitacion!==invitada)return;
     if(invitacion.juego==="pee"){let k=0;const t=setInterval(()=>{if(++k>40){clearInterval(t);return;}if(window.PeeVsPoop?.listoLiga()){clearInterval(t);PeeVsPoop.duelo();}},250);return;}
     let n=0;const t=setInterval(()=>{
-      const b=invitacion?.juego==="palabra-colaborativa"?document.querySelector("#psColaborativo"):/-colab$/.test(invitacion?.juego||"")?[...document.querySelectorAll("button[data-equipo]")].find(x=>x.offsetParent):[...document.querySelectorAll("#extContenido button")].find(x=>/con un amigo|👥/i.test(x.textContent)&&x.offsetParent);
-      if(b){clearInterval(t);b.click();}else if(++n>24)clearInterval(t);
+      const b=invitacion?.juego==="palabra-colaborativa"?document.querySelector("#psColaborativo"):invitacion?.juego==="palabra"?document.querySelector("#psDuelo"):/-colab$/.test(invitacion?.juego||"")?[...document.querySelectorAll("button[data-equipo]")].find(x=>x.offsetParent):[...document.querySelectorAll("#extContenido button")].find(x=>/con un amigo|👥/i.test(x.textContent)&&x.offsetParent);
+      if(b){clearInterval(t);/* 🌎 Defendé tu país (21/12): primero el desafío, después entra a la sala. */if(invitada.def&&invitada.juego==="palabra"&&window.PalabraSecreta?.defDesafio)PalabraSecreta.defDesafio({de:invitada.de,ir:()=>b.click()});else b.click();}else if(++n>24)clearInterval(t);
     },250);
   }
   /* Revancha en la misma sala: al terminar, si los dos tocan "Revancha"

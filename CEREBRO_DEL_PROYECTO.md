@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1461 Palabra Secreta «🌎 Defendé tu país» (misma lógica que Pool y Tutti)
+- Botón «🌎 Defendé tu país» arriba de «Jugá contra un amigo». Primera vez: popup para aceptar aparecer con bandera y nombre. Ranking mundial con 15 bots (banderas variadas, suben cada día) y Gonzalo siempre primero; +100 por DUELO GANADO.
+- «Jugar y sumar puntos» = duelo contra rival online (bot de Duelo); «Compartir y jugar con un amigo» = crea la sala del duelo y el link lleva `&def=1` (texto «te desafía a defender su país»). El invitado ve «⚔️ X te desafió», acepta y entra directo a la sala.
+- Servidor: `public.gya_ps_pais` (schema `gya_ps_priv`, copia blindada de Pool; mínimo 15 s, 40 por día, un ganador por partida). SQL en el puente: `herramientas/gya-ps-pais/tabla.sql`. El anfitrión manda el id de la partida dentro de la ronda (`dm`).
+- Arreglo de paso: los links `?duelo=palabra&sala=…` no tocaban el botón del duelo (el texto ya no decía «con un amigo»); ahora apuntan a `#psDuelo`.
+
 ### 21/12/2026 — v1460 Tutti «Defendé tu país»: entra todo en la pantalla
 - Título más chico, «Tocá a un jugador…» pasó abajo de la lista, y la lista ocupa el espacio que sobra (mínimo 150px). En 412px entra todo sin deslizar.
 
