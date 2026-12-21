@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Girá y Adiviná · Reel de juegos</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL de varios juegos (21/12/2026, Gonzalo: «un vídeo estilo del de Tutti Frutti de varios juegos… ajustá el audio todo»).
+   Mismo motor que reel-tutti.html: todo sale del tiempo T. Las escenas de cada juego son los reels de cada juego
+   (iframes manejados por T) + capturas reales (Pool, Truco) + gameplay de Agarrame un huevo.
+   Audio: reel-varios-juegos.mp3 = voz Charon (Gemini, por frases, silencios recortados) + reel-tutti-musica.mp3 bajita. */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--verde:#2ED18A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4b1f72 0%,#241239 45%,#100818 85%)}
+.marco{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+.capa{position:absolute;will-change:transform,opacity}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.06;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);z-index:30}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+body.limpio #ctrl{display:none}
+.rayos{background:repeating-conic-gradient(#F5B30140 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.chip{position:absolute;left:50%;white-space:nowrap;background:#2b1a45;border:.5cqw solid var(--c,#ffffff44);border-radius:99cqw;padding:2cqw 5cqw;font:900 6cqw 'Archivo Black';color:#fff;box-shadow:0 1.2cqw 0 #0008,0 0 5cqw color-mix(in srgb,var(--c,#fff) 40%,transparent);z-index:22}
+/* ranking de países */
+.pais{position:absolute;left:7cqw;right:7cqw;height:15cqw;border-radius:4cqw;background:#2b1a45;display:flex;align-items:center;gap:3cqw;padding:0 4cqw;border:.5cqw solid #ffffff22;box-shadow:0 1.2cqw 0 #0008}
+.pais .pos{font:900 6.4cqw 'Archivo Black';width:9cqw;text-align:center}
+.pais .fl{font-size:9.5cqw;line-height:1}
+.pais span{flex:1;font:800 5.8cqw Outfit}
+.pais em{font:900 6cqw 'Archivo Black';font-style:normal;color:var(--oro)}
+.pais.yo{border-color:var(--oro);background:#4A3A1E;box-shadow:0 0 6cqw #F5B30188,0 1.2cqw 0 #0008}
+/* capturas en celular */
+.cel{position:absolute;left:50%;width:74cqw;aspect-ratio:390/844;margin-left:-37cqw;border-radius:7cqw;border:1.6cqw solid #111;outline:.5cqw solid #ffffff2a;overflow:hidden;box-shadow:0 4cqw 10cqw #000c,0 0 8cqw #a88cff44;background:#000}
+.cel img,.cel video{width:100%;height:100%;object-fit:cover}
+.logoJ{position:absolute;left:50%;width:50cqw;margin-left:-25cqw;filter:drop-shadow(0 2cqw 2cqw #000a);z-index:21}
+.banda{position:absolute;left:0;right:0;bottom:0;height:34cqw;background:linear-gradient(transparent,#100818 40%);z-index:19}
+.grilla{position:absolute;left:6cqw;right:6cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:2.4cqw}
+.grilla div{aspect-ratio:1;border-radius:4cqw;background:#2b1a45;border:.4cqw solid #ffffff22;display:grid;place-items:center;box-shadow:0 1cqw 0 #0008}
+.grilla img{width:84%;height:84%;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="escenario">
+  <!-- reels de cada juego, manejados por T -->
+  <iframe class="marco" id="fTutti" data-src="reel-tutti.html"></iframe>
+  <iframe class="marco" id="fRosco" data-src="reel-rosco.html"></iframe>
+  <iframe class="marco" id="fPalabra" data-src="reel-palabra.html"></iframe>
+  <iframe class="marco" id="fCien" data-src="reel-cien.html"></iframe>
+  <iframe class="marco" id="fPuzzle" data-src="reel-puzzle.html"></iframe>
+  <iframe class="marco" id="fAhorcado" data-src="reel-ahorcado.html"></iframe>
+  <iframe class="marco" id="fTele" data-src="reel-tele-redes.html"></iframe>
+
+  <!-- Defendé tu país -->
+  <section class="esc" id="sPais">
+    <div class="capa rayos" id="pRayos" style="left:50%;top:40cqw;width:150cqw;height:150cqw;margin:-75cqw"></div>
+    <div class="titulo" id="pT1" style="top:14cqw;font-size:9.4cqw">¡DEFENDÉ A<br><span class="oro">TU PAÍS!</span></div>
+    <div class="titulo" id="pT2" style="top:39cqw;font-size:5.4cqw;font-family:Outfit;font-weight:900;text-shadow:0 .5cqw 0 #000">🏆 RANKING DE PAÍSES</div>
+    <div id="pFilas"></div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- Agarrame un huevo -->
+  <section class="esc" id="sHuevo" style="background:#000">
+    <video id="vHuevo" src="reel-juegos/huevo.mp4" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+    <div class="banda" style="height:66cqw;background:linear-gradient(transparent,#100818 22%)"></div>
+    <img class="logoJ" id="hLogo" src="../logo-agarrame-un-huevo-v2.png" alt="" style="top:12cqw;width:46cqw;margin-left:-23cqw">
+    <div class="titulo" id="hT" style="bottom:20cqw;font-size:8.6cqw">¡AGARRÁ UN<br><span class="oro">MILLÓN DE HUEVOS!</span></div>
+    <div class="titulo" id="hNum" style="bottom:8cqw;font-size:7cqw;font-family:Outfit;font-weight:900">🥚 0</div>
+  </section>
+
+  <!-- Pool del bar -->
+  <section class="esc" id="sPool">
+    <div class="cel" id="poolCel" style="top:30cqw"><img src="reel-juegos/pool.webp" alt=""></div>
+    <img class="logoJ" id="poolLogo" src="../logo-pool.svg" alt="" style="top:5cqw;width:40cqw;margin-left:-20cqw">
+    <div class="titulo" id="poolT" style="bottom:10cqw;font-size:9cqw">EL POOL<br><span class="oro">DEL BAR</span> 🎱</div>
+    <div class="banda" style="height:40cqw;z-index:19"></div>
+  </section>
+
+  <!-- Truco -->
+  <section class="esc" id="sTruco">
+    <div class="cel" id="trucoCel" style="top:22cqw"><img src="reel-juegos/truco.webp" alt=""></div>
+    <div class="banda" style="height:44cqw"></div>
+    <div class="titulo" id="trucoT" style="bottom:12cqw;font-size:11cqw">¡Y EL <span class="oro">TRUCO!</span> 🃏</div>
+  </section>
+
+  <!-- Muchos juegos más -->
+  <section class="esc" id="sMas">
+    <div class="titulo" id="mT" style="top:10cqw;font-size:8.6cqw">¡Y MUCHOS<br><span class="oro">JUEGOS MÁS!</span></div>
+    <div class="grilla" id="mGrilla" style="top:38cqw"></div>
+    <div class="chip" id="mC1" style="top:112cqw;--c:#37D6C0">🌐 ONLINE</div>
+    <div class="chip" id="mC2" style="top:130cqw;--c:#F5B301">🤝 EN EQUIPO</div>
+    <div class="chip" id="mC3" style="top:148cqw;--c:#ff4fa8">👨‍👩‍👧‍👦 EN FAMILIA</div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- Y no solo eso -->
+  <section class="esc" id="sNo">
+    <div class="capa rayos" id="nRayos" style="left:50%;top:88cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="titulo" id="nT" style="top:70cqw;font-size:12cqw">Y NO SOLO<br><span class="mag">ESO…</span> 👀</div>
+  </section>
+
+  <!-- Final -->
+  <section class="esc" id="sFin">
+    <div class="capa rayos" id="fRayos" style="left:50%;top:62cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <img class="capa" id="fLogo" src="../assets/logo.webp" alt="Girá y Adiviná" style="left:50%;top:22cqw;width:76cqw;margin-left:-38cqw;filter:drop-shadow(0 2cqw 3cqw #000a)">
+    <div class="titulo" id="fGratis" style="top:98cqw;font-size:13cqw"><span class="oro">¡GRATIS!</span></div>
+    <div class="chip" id="fPlay" style="top:121cqw;--c:#2ED18A;font-size:5.4cqw">▶ Disponible en Google Play</div>
+    <div class="titulo" id="fWeb" style="top:142cqw;font-size:6.6cqw;font-family:Outfit;font-weight:900;color:#37D6C0">girayadivina.com</div>
+    <div class="titulo" id="fTele" style="top:157cqw;font-size:4.6cqw;font-family:Outfit;font-weight:800;text-shadow:none;color:#ddd">📱 Celu · 💻 PC · 📺 Tele</div>
+  </section>
+
+  <div id="flash"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl">
+  <button id="bPlay">▶</button><button id="bStop">⏹</button>
+  <input type="range" id="barra" min="0" max="1000" value="0"><span id="tiempo">0:00</span>
+  <button id="bLimpio" title="Pantalla limpia">⛶</button>
+</div>
+<audio id="musica" src="reel-varios-juegos.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,pr=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const eOut=x=>1-Math.pow(1-x,3),eBack=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function set(el,o){el=typeof el==="string"?$(el):el;if(!el)return;if(o.o!=null)el.style.opacity=o.o;el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) rotate(${o.r||0}deg) scale(${o.s==null?1:o.s})`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x,s:lerp(.3,1,eBack(x))});};
+
+/* ---------- datos ---------- */
+const PAISES=[["🇺🇾","Uruguay",[880,1240]],["🇦🇷","Argentina",[1010,1150]],["🇪🇸","España",[960,1020]],["🇲🇽","México",[900,940]],["🇨🇱","Chile",[760,810]]];
+(function(){const c=$("pFilas");PAISES.forEach(([f,n],i)=>{const d=document.createElement("div");d.className="pais"+(i===0?" yo":"");d.innerHTML=`<b class="pos"></b><b class="fl">${f}</b><span>${n}</span><em></em>`;c.appendChild(d);});})();
+const LOGOS=["logo-tutti-frutti.svg","logo-rosco-rioplatense.svg","logo-palabra-secreta.svg","logo-cien-rioplatenses.svg","logo-puzzle.svg","logo-ahorcado-rioplatense.svg","logo-pool.svg","logo-sopa-fugaz.svg","logo-impostor.svg","logo-quien-soy.svg","logo-mimica.svg","logo-silabario-rioplatense.svg","logo-memoria-en-giro.svg","logo-frases-en-giro.svg","logo-bomba.svg"];
+(function(){const g=$("mGrilla");LOGOS.forEach(l=>{const d=document.createElement("div");d.innerHTML=`<img src="../${l}" alt="">`;g.appendChild(d);});})();
+
+/* ---------- escenas (tiempos = voz) ----------
+   cada escena: [desde, hasta, tipo, render(lt)] — tipo "f:<iframe>" usa el reel de ese juego con su propio tiempo */
+const ESC=[];
+function escena(a,b,nombre,render){ESC.push({a,b,nombre,render});}
+let marcoActivo=null,marcoT=0;
+const reel=(id,t)=>{marcoActivo=id;marcoT=t;};
+/* «¿Te acordás del Tutti Frutti de papelito?» */
+escena(0,2.98,"Papelito",lt=>reel("fTutti",3.2+lt*.85));
+/* «¡Ahora es online…» */
+escena(2.98,5.05,"Online",lt=>reel("fTutti",9.6+lt));
+/* «…y defendés a tu país en el ranking de países!» */
+escena(5.05,7.43,"Defendé tu país",lt=>{
+  set("pRayos",{o:.8,r:lt*25});golpe("pT1",lt,0);golpe("pT2",lt,.35);
+  const k=eOut(pr(lt,.5,2.0));const pts=PAISES.map(p=>Math.round(lerp(p[2][0],p[2][1],k)));
+  const orden=PAISES.map((p,i)=>i).sort((x,y)=>pts[y]-pts[x]);
+  document.querySelectorAll("#pFilas .pais").forEach((el,i)=>{const pos=orden.indexOf(i),e=pr(lt,.3+i*.08,.6+i*.08);
+    el.style.top=(56+lerp(i,pos,eOut(pr(lt,1.2,1.7)))*18)+"cqw";el.style.opacity=e;el.style.translate=`${lerp(-30,0,eOut(e))}cqw 0`;
+    el.querySelector(".pos").textContent=(pos+1)+"º";el.querySelector("em").textContent=pts[i];
+    el.style.scale=i===0&&lt>1.7?String(1+.05*Math.sin((lt-1.7)*14)*(1-pr(lt,1.7,2.3))):"1";});
+  $("flash").style.opacity=lt>=1.7&&lt<1.9?.35*(1-pr(lt,1.7,1.9)):0;
+});
+/* «El Rosco: ¿quién completa más roscos?» */
+escena(7.43,10.32,"Rosco",lt=>reel("fRosco",lt<.9?4.4+lt:10.0+(lt-.9)));
+/* «Palabra Secreta…» */
+escena(10.32,11.63,"Palabra Secreta",lt=>reel("fPalabra",lt<.6?4.5+lt:11.3+(lt-.6)));
+/* «¡Cien Rioplatenses dicen!» */
+escena(11.63,13.57,"100 Rioplatenses",lt=>reel("fCien",lt<.75?4.4+lt:10.4+(lt-.75)));
+/* «El Puzzle…» */
+escena(13.57,14.72,"Puzzle",lt=>reel("fPuzzle",10.2+lt));
+/* «…el Ahorcado…» */
+escena(14.72,16.09,"Ahorcado",lt=>reel("fAhorcado",lt<.55?4.5+lt:11.2+(lt-.55)));
+/* «Agarrame un Huevo: ¡agarrá un millón de huevos!» */
+escena(16.09,19.5,"Agarrame un huevo",lt=>{
+  verVideo("vHuevo",lt);pop("hLogo",lt,0);golpe("hT",lt,1.0);
+  const n=Math.round(1e6*Math.pow(pr(lt,1.1,3.1),2.2));$("hNum").textContent="🥚 "+n.toLocaleString("es-UY");set("hNum",{o:pr(lt,1.1,1.3)});
+});
+/* «El Pool del bar…» */
+escena(19.5,20.8,"Pool",lt=>{set("poolCel",{o:pr(lt,0,.2),s:lerp(1.12,1,eOut(pr(lt,0,1.3))),y:lerp(10,0,eOut(pr(lt,0,.4)))});pop("poolLogo",lt,.05);golpe("poolT",lt,.15);});
+/* «…¡y el Truco!» */
+escena(20.8,21.99,"Truco",lt=>{set("trucoCel",{o:pr(lt,0,.2),s:lerp(1.12,1,eOut(pr(lt,0,1.2))),r:lerp(-3,0,eOut(pr(lt,0,.5)))});golpe("trucoT",lt,.1);});
+/* «Y muchos juegos más, online y en equipo, hechos para jugar en familia.» */
+escena(21.99,26.74,"Muchos más",lt=>{
+  golpe("mT",lt,0);
+  document.querySelectorAll("#mGrilla div").forEach((d,i)=>{const a=.15+i*.07,x=pr(lt,a,a+.3);d.style.opacity=x;d.style.transform=`scale(${lerp(.2,1,eBack(x))}) rotate(${Math.sin(lt*3+i)*2*(x)}deg)`;});
+  pop("mC1",lt,1.55);pop("mC2",lt,2.25);pop("mC3",lt,3.55);
+  ["mC1","mC2","mC3"].forEach(id=>{$(id).style.translate="-50% 0";});
+});
+/* «Y no solo eso…» */
+escena(26.74,28.13,"No solo eso",lt=>{set("nRayos",{o:.9,r:lt*40});set("nT",{o:pr(lt,0,.15),s:lerp(1.6,1,eOut(pr(lt,0,.35)))*(1+lt*.04)});});
+/* «¡Jugá en la tele, con tu celu como control!» */
+escena(28.13,31.15,"Tele",lt=>reel("fTele",10.15+lt*1.05));
+/* «¡Girá y Adiviná, gratis!» + cierre */
+escena(31.15,35.6,"Final",lt=>{
+  set("fRayos",{o:.9,r:lt*30});
+  const x=pr(lt,0,.45);set("fLogo",{o:x,s:lerp(.4,1,eBack(x))*(1+.02*Math.sin(lt*4))});
+  golpe("fGratis",lt,1.0);pop("fPlay",lt,1.5);$("fPlay").style.translate="-50% 0";golpe("fWeb",lt,1.9);golpe("fTele",lt,2.3);
+  $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
+});
+
+/* ---------- video y reels ---------- */
+let esperar=[];
+function verVideo(id,lt){const v=$(id);const d=Math.min(lt,(v.duration||3.5)-.05);if(Math.abs(v.currentTime-d)>.04){v.currentTime=d;if(EXPORT)esperar.push(new Promise(ok=>v.addEventListener("seeked",ok,{once:true})));}}
+function pintarMarco(){document.querySelectorAll(".marco").forEach(f=>{f.style.display=f.id===marcoActivo?"block":"none";});
+  if(!marcoActivo)return;const w=$(marcoActivo).contentWindow;try{w.eval(`T=${marcoT};pintar();`);}catch(e){}}
+
+/* ---------- motor ---------- */
+const TOTAL=35.6,EXPORT=new URLSearchParams(location.search).get("export")==="1";
+let T=0,tocando=false,ult=null;
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=ESC[i].a)return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-e.a;marcoActivo=null;
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});
+  $("flash").style.opacity=0;
+  const secc={"Defendé tu país":"sPais","Agarrame un huevo":"sHuevo","Pool":"sPool","Truco":"sTruco","Muchos más":"sMas","No solo eso":"sNo","Final":"sFin"}[e.nombre];
+  if(secc)$(secc).style.display="block";
+  e.render(lt);pintarMarco();
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");$("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+}
+/* export cuadro por cuadro: await window.cuadro(t) */
+window.cuadro=async t=>{T=t;esperar=[];pintar();await Promise.all(esperar);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));};
+window.listo=async()=>{await Promise.all([...document.querySelectorAll(".marco")].map(f=>new Promise(ok=>{f.onload=()=>{try{f.contentWindow.document.body.classList.add("limpio");}catch(e){}setTimeout(ok,300);};f.src=f.dataset.src+"?t=0";})));await document.fonts.ready;return true;};
+function syncMusica(){const m=$("musica");if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;if(!EXPORT)pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("barra").oninput=e=>{T=e.target.value/1000*TOTAL;try{$("musica").currentTime=T;}catch(_){};syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}});
+const q=new URLSearchParams(location.search);if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+if(!EXPORT)listo();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

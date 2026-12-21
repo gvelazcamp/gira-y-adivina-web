@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Video de publicidad de varios juegos (sin publicar)
+- Pedido: «Un vídeo estilo del de Tutti Frutti de varios juegos… Tutti de papelito ahora online y defendé tu país, el Rosco, Palabra Secreta, 100 Rioplatenses, Puzzle, Ahorcado, Agarrame un huevo, Pool del bar, Truco… cooperativo y online, en familia, y jugá desde la tele con tu celu. Ajustá el audio todo».
+- `promo/reel-varios-juegos.html` (mismo motor que reel-tutti.html; `?export=1` + `await listo()` + `await cuadro(t)`). Usa los reels de cada juego como iframes manejados por T (Tutti, Rosco, Palabra, 100, Puzzle, Ahorcado, Tele), escena propia de «Defendé a tu país» (ranking de países con banderas), capturas reales de Pool y Truco y 3,6 s del gameplay de Agarrame un huevo (`promo/reel-juegos/`), grilla de 15 logos + ONLINE / EN EQUIPO / EN FAMILIA, «Y no solo eso…», tele, cierre con logo, ¡GRATIS!, Google Play y girayadivina.com.
+- Audio `promo/reel-varios-juegos.mp3` (35,6 s): voz Charon de Gemini (puente `bandeja/para-gemini-voz/reel-varios-juegos-20261221.json`, 12 frases, silencios recortados) + reel-tutti-musica.mp3 que baja sola cuando habla la voz y sube en el cierre; -14 LUFS. MP4 1080×1920 exportado cuadro a cuadro (no se guarda en el repo).
+
 ### 21/12/2026 — v1474 Liga competitiva sin los ◆
 - **Qué pidió Gonzalo:** lo mismo que en Comunidad: sacar los ◆ en la Liga competitiva.
 - **Qué se hizo:** liga-competitiva.js ya no pone ◆ en el ranking (general y semanal), en el historial ni en los puntos; el filtro «◆» ahora dice «Prácticas» y cada partida de práctica dice «Práctica» (ES/EN/RU). También se sacó el ◆ del nombre del rival al buscar partida y en su ficha (index.html).
