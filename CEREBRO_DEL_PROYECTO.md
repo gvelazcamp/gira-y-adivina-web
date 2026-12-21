@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1409 Pool: jugadores pegados a la mesa
+- Qué: el "Gonzalo VS Compu" quedaba muy arriba y lejos de la mesa. Ahora encabezado + aviso + mesa van juntos y centrados en la pantalla.
+
 ### 21/12/2026 — v1408 Pool: mesa nueva
 - Qué: Gonzalo dijo que se veía "muy código" comparado con el pool de Plato. Se rehízo el dibujo: fondo con dibujo, avatares VS arriba, mesa de madera con troneras cromadas y bandas, bolas más grandes con brillo y sombra, taco de madera con punta, marcador de bolas a los costados, aviso flotante y fuerza con un taco que se baja (sin la palabra FUERZA que no entraba).
 

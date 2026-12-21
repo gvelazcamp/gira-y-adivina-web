@@ -8,8 +8,8 @@
 :root{--oro:#f5b301}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-serif;background:#2b2240 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.6'%3E%3Cpath d='M23 9q6 8 0 14q-6-6 0-14zM23 37q6-8 0-14q-6 6 0 14zM9 23q8 6 14 0q-6-6-14 0zM37 23q-8 6-14 0q6-6 14 0z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='46' cy='0' r='4'/%3E%3Ccircle cx='0' cy='46' r='4'/%3E%3Ccircle cx='46' cy='46' r='4'/%3E%3C/g%3E%3C/svg%3E")}
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
-#barra{display:grid;grid-template-columns:44px 1fr auto 1fr 44px;align-items:center;padding:10px 10px 4px;padding-top:max(10px,env(safe-area-inset-top))}
+#app{position:fixed;inset:0}
+#barra{position:absolute;left:0;right:0;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto 1fr 44px;align-items:center;padding:10px 10px 4px;padding-top:max(10px,env(safe-area-inset-top))}
 #volver{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:22px;font-weight:900}
 .jug{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background:linear-gradient(145deg,#ffd23f,#f08a00);border:3px solid #1b1430;box-shadow:0 0 0 2px rgba(255,255,255,.15);transition:box-shadow .3s}
@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 .jug b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tiros{font-size:11px;opacity:.85;min-height:14px;white-space:nowrap}
 #vs{font-weight:900;font-size:20px;padding:0 8px;letter-spacing:1px}
-#zona{flex:1;position:relative;min-height:0}
+#zona{position:absolute;inset:0}
 #mesa{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #aviso{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:86%;text-align:center;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;background:rgba(10,6,20,.78);border:1px solid rgba(255,255,255,.15);opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}
 #aviso.ver{opacity:1}
@@ -268,8 +268,11 @@ function medir(){
   const r=cv.getBoundingClientRect();dpr=Math.min(2.5,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;
   MARGEN=Math.max(40,Math.min(64,r.width*0.12));
-  const tw=W+2*F,th=H+2*F;esc=Math.min((r.width-2*MARGEN)/tw,(r.height-14)/th);
-  ox=(r.width-tw*esc)/2+F*esc;oy=(r.height-th*esc)/2+F*esc;tablaIzq=ox-F*esc;
+  const barra=$("barra"),hb=barra.offsetHeight,aire=46;
+  const tw=W+2*F,th=H+2*F;esc=Math.min((r.width-2*MARGEN)/tw,(r.height-hb-aire-14)/th);
+  /* encabezado + aviso + mesa van juntos y centrados en la pantalla */
+  const top0=Math.max(0,(r.height-(hb+aire+th*esc))/2);barra.style.top=top0+"px";$("aviso").style.top=(top0+hb+4)+"px";
+  ox=(r.width-tw*esc)/2+F*esc;oy=top0+hb+aire+F*esc;tablaIzq=ox-F*esc;
   const fz=$("fuerza"),cx=tablaIzq/2;
   fz.style.left=(cx-15)+"px";fz.style.top=(oy+H*esc*0.42)+"px";fz.style.height=(H*esc*0.56)+"px";
   const xd=r.width-cx-18;$("finoA").style.left=xd+"px";$("finoB").style.left=xd+"px";
