@@ -132,6 +132,7 @@ const MSG={
   negraSaque:["Entró la negra en el saque: se vuelve a armar","The 8-ball went in on the break: re-rack","Чёрный шар забит на разбое: расставляем заново"],
   negraAntes:["{0} metió la negra antes de tiempo","{0} potted the 8-ball too early","{0} забил чёрный шар раньше времени"],
   negraFalta:["{0} metió la negra con falta ({1})","{0} potted the 8-ball with a foul ({1})","{0} забил чёрный шар с фолом ({1})"],
+  blancaNegra:["{0} metió la blanca tirando a la negra","{0} potted the cue ball while on the 8-ball","{0} забил биток, играя на чёрный шар"],
   negraOtra:["{0} metió la negra en otra tronera","{0} potted the 8-ball in the wrong pocket","{0} забил чёрный шар не в ту лузу"],
   negraBien:["{0} metió la negra en su tronera","{0} potted the 8-ball in the right pocket","{0} забил чёрный шар в свою лузу"],
   falta:["Falta: {1}. Dos tiros para {0}","Foul: {1}. Two shots for {0}","Фол: {1}. Два удара у {0}"],
@@ -231,6 +232,8 @@ function evaluar(r){
     if(!falta&&miG&&r.metidas.some(m=>grupoDe(m.n)&&grupoDe(m.n)!==miG))falta="ajena";
   }
   const negra=r.metidas.find(m=>m.n===8);
+  /* Gonzalo (21/12/2026): si ya estás en la negra (solo te queda la negra) y embocás la blanca, perdés */
+  if(negraAntes&&r.blancaAdentro&&!eraSaque)return terminar(o,["blancaNegra",nombres[p]]);
   if(negra){
     if(eraSaque){mensajeK("negraSaque");tono(300,.3,.2);setTimeout(()=>{armar();st.saque=true;st.colocar=false;pintarBarra();siguienteTurno()},1400);return}
     if(!negraAntes)return terminar(o,["negraAntes",nombres[p]]);
@@ -836,12 +839,12 @@ function menu(){
   $("mOnline").onclick=buscarRival;$("mAmigo").onclick=menuAmigo;$("mReglas").onclick=reglas;
 }
 function reglas(){
-  const ES=`<li><b>Triángulo:</b> el que no saca acomoda el triángulo hasta que la negra quede sobre su punto.</li>
+  const ES=`<li><b>Triángulo:</b> se acomoda solo al empezar y la negra queda sobre su punto.</li>
   <li><b>Saque:</b> si entra alguna bola, seguís tirando. Si entra la negra en el saque, se vuelve a armar.</li>
   <li><b>Lisas (1 al 7) o rayadas (9 al 15):</b> te tocan las de la primera bola que metés después del saque.</li>
   <li>Siempre tenés que tocar primero una bola tuya. Si metés una tuya, seguís tirando.</li>
   <li><b>La negra:</b> cuando metiste todas las tuyas, la negra tiene que entrar en la <b>misma tronera</b> donde entró tu última bola (se ilumina en amarillo).</li>
-  <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta.</li>
+  <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta, o si metés la blanca cuando ya estás tirando a la negra.</li>
   <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
   <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola, tocar primero una del otro (o la negra antes de tiempo) o meter una bola del otro (aunque también metas una tuya; la del otro queda adentro).</li>
   <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Son dos oportunidades para embocar: si mete una, se terminan los dos tiros y sigue jugando normal. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
@@ -851,12 +854,12 @@ function reglas(){
   <li><b>👁 Visor:</b> el ojo muestra u oculta la línea de tiro. Cada uno elige cómo juega.</li>
   <li><b>Tiza:</b> dale tiza al taco cada tanto. Sin tiza, en los tiros fuertes el taco puede pifiar.</li>
   <li><b>⭐ Nivel:</b> cada victoria te sube un nivel. Todas las partidas son igual de difíciles.</li>`;
-  const EN=`<li><b>Rack:</b> the player who doesn't break drags the triangle until the 8-ball sits on its spot.</li>
+  const EN=`<li><b>Rack:</b> it sets itself up at the start, with the 8-ball on its spot.</li>
   <li><b>Break:</b> if any ball goes in, you keep shooting. If the 8-ball goes in on the break, the balls are racked again.</li>
   <li><b>Solids (1–7) or stripes (9–15):</b> you get the group of the first ball you pot after the break.</li>
   <li>You always have to hit one of your balls first. If you pot one of yours, you keep shooting.</li>
   <li><b>The 8-ball:</b> once all your balls are in, the 8-ball must go into the <b>same pocket</b> as your last ball (it lights up in yellow).</li>
-  <li>You lose if the 8-ball goes into another pocket, too early or with a foul.</li>
+  <li>You lose if the 8-ball goes into another pocket, too early or with a foul, or if you pot the cue ball while shooting at the 8-ball.</li>
   <li><b>Same pocket:</b> if both players end up with the same pocket, the first to shoot at the 8-ball chooses it and the other gets the opposite one.</li>
   <li><b>Fouls:</b> potting the cue ball, hitting no ball, hitting an opponent's ball first (or the 8-ball too early) or potting an opponent's ball (even if you also pot one of yours; theirs stays in).</li>
   <li><b>Two shots:</b> every foul gives the opponent two shots. They are two chances to pot: once they pot a ball, the two shots are over and they keep playing as usual. If they foul, they lose them and the two shots go to you.</li>
@@ -866,12 +869,12 @@ function reglas(){
   <li><b>👁 Guide:</b> the eye shows or hides the aiming line. Each player chooses.</li>
   <li><b>Chalk:</b> chalk your cue every now and then. Without chalk, hard shots can miscue.</li>
   <li><b>⭐ Level:</b> every win takes you up one level. All games are equally hard.</li>`;
-  const RU=`<li><b>Треугольник:</b> тот, кто не разбивает, двигает треугольник, пока чёрный шар не встанет на точку.</li>
+  const RU=`<li><b>Треугольник:</b> расставляется сам в начале, чёрный шар стоит на точке.</li>
   <li><b>Разбой:</b> если забит любой шар, бьёшь дальше. Если на разбое забит чёрный, шары расставляют заново.</li>
   <li><b>Сплошные (1–7) или полосатые (9–15):</b> твоя группа — та, чей шар ты первым забил после разбоя.</li>
   <li>Первым всегда нужно задеть свой шар. Если забил свой — бьёшь дальше.</li>
   <li><b>Чёрный шар:</b> когда все твои забиты, чёрный должен войти в <b>ту же лузу</b>, что и твой последний шар (она подсвечена жёлтым).</li>
-  <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом.</li>
+  <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом, или если ты забил биток, играя на чёрный.</li>
   <li><b>Одна луза:</b> если у обоих одна и та же луза, первый, кто бьёт по чёрному, выбирает её, а сопернику — противоположная.</li>
   <li><b>Фолы:</b> забить биток, не задеть ни один шар, первым задеть шар соперника (или чёрный раньше времени) или забить шар соперника (даже если забил и свой; шар соперника остаётся в лузе).</li>
   <li><b>Два удара:</b> за любой фол сопернику даются два удара. Это две попытки забить: как только он забивает шар, два удара заканчиваются и он играет дальше как обычно. Если фолит — теряет их, и два удара переходят к тебе.</li>

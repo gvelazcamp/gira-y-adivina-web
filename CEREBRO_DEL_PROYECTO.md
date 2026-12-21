@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1430 Pool Bar: blanca adentro tirando a la negra = perdés
+- Regla de Gonzalo: si ya estás en la negra (no te quedan bolas tuyas) y embocás la blanca, perdés la partida (mensaje «X metió la blanca tirando a la negra», ES/EN/RU). Reglas del menú actualizadas; también se corrigió la del triángulo (ahora se acomoda solo). Gonzalo miró reglamentos oficiales (CASI, Panamericano): son de torneo (blanca en mano, se canta), no del pool de bar; seguimos con las reglas de bar.
+
 ### 21/12/2026 — v1429 Pool Bar: la blanca en su punto fijo
 - Gonzalo (con foto de una mesa de bar): la blanca sale siempre de su punto fijo, enfrente de la punta del triángulo, y no se mueve; en el saque y cuando vuelve después de embocarla (si hay una bola encima, se corre por la línea del medio al lugar libre más cercano). st.colocar queda siempre en false. Reglas en ES/EN/RU actualizadas. Online no encontré regla del pool de bar uruguayo (los reglamentos oficiales dejan ponerla detrás de la raya): «por ahora» así, puede cambiar.
 
