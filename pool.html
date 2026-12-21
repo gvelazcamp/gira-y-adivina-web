@@ -74,13 +74,14 @@ const POCKETS=[{x:-4,y:-4,r:31},{x:W+4,y:-4,r:31},{x:-11,y:H/2,r:27},{x:W+11,y:H
 const CONTRARIA=[5,4,3,2,1,0];
 /* Bandas: nariz de la goma (x=0,W / y=0,H) cortada en cada tronera, más las "puntas" (mandíbulas) que entran a la tronera.
    Boca de esquina ≈ 2 bolas; las del medio son más exigentes de costado. */
-const BOCA_E=40,BOCA_M=30,JE=24,JM=18;
+const BOCA_E=40,BOCA_M=30,JA=30,JB=18,JM=18;
+/* puntas de esquina: se cierran un poco hacia adentro (como la mesa real), así una bola fuerte y torcida rebota entre las puntas y se puede salir */
 const BANDAS=[
  [BOCA_E,0,W-BOCA_E,0],[BOCA_E,H,W-BOCA_E,H],
  [0,BOCA_E,0,H/2-BOCA_M],[0,H/2+BOCA_M,0,H-BOCA_E],[W,BOCA_E,W,H/2-BOCA_M],[W,H/2+BOCA_M,W,H-BOCA_E],
- [BOCA_E,0,BOCA_E-JE,-JE],[0,BOCA_E,-JE,BOCA_E-JE],[W-BOCA_E,0,W-BOCA_E+JE,-JE],[W,BOCA_E,W+JE,BOCA_E-JE],
- [BOCA_E,H,BOCA_E-JE,H+JE],[0,H-BOCA_E,-JE,H-BOCA_E+JE],[W-BOCA_E,H,W-BOCA_E+JE,H+JE],[W,H-BOCA_E,W+JE,H-BOCA_E+JE],
- [0,H/2-BOCA_M,-JM,H/2-BOCA_M+6],[0,H/2+BOCA_M,-JM,H/2+BOCA_M-6],[W,H/2-BOCA_M,W+JM,H/2-BOCA_M+6],[W,H/2+BOCA_M,W+JM,H/2+BOCA_M-6]];
+ [BOCA_E,0,BOCA_E-JA,-JB],[0,BOCA_E,-JB,BOCA_E-JA],[W-BOCA_E,0,W-BOCA_E+JA,-JB],[W,BOCA_E,W+JB,BOCA_E-JA],
+ [BOCA_E,H,BOCA_E-JA,H+JB],[0,H-BOCA_E,-JB,H-BOCA_E+JA],[W-BOCA_E,H,W-BOCA_E+JA,H+JB],[W,H-BOCA_E,W+JB,H-BOCA_E+JA],
+ [0,H/2-BOCA_M,-JM,H/2-BOCA_M+7],[0,H/2+BOCA_M,-JM,H/2+BOCA_M-7],[W,H/2-BOCA_M,W+JM,H/2-BOCA_M+7],[W,H/2+BOCA_M,W+JM,H/2+BOCA_M-7]];
 const RAYA=H*0.75;
 const COLORES={1:"#f6c22e",2:"#2c5fd4",3:"#e2382c",4:"#7a3fb6",5:"#f27b1c",6:"#1e9a4b",7:"#8c2626",8:"#151515",9:"#f6c22e",10:"#2c5fd4",11:"#e2382c",12:"#7a3fb6",13:"#f27b1c",14:"#1e9a4b",15:"#8c2626"};
 const $=id=>document.getElementById(id);
@@ -184,6 +185,7 @@ function terminarLocal(ganador,motivo){
 }
 function siguienteTurno(){
   if(fin)return;
+  if(rack){pintarBarra();mensajeRack();return}
   prepararNegra(st.turno);pintarBarra();
   if(st.eligiendo)mensaje(`${nombres[st.turno]}: comparten tronera. Tocá la tronera para la negra (el otro va a la contraria)`,true);
   else if(st.colocar&&!st.saque)mensaje(`${nombres[st.turno]}: mové la blanca detrás de la raya`,true);
@@ -194,6 +196,47 @@ function siguienteTurno(){
 function elegirTronera(k){
   const p=st.turno;if(modo==="online"&&p===yo)mandar({k:"tronera",n:k});st.negra[p]=k;st.negra[1-p]=CONTRARIA[k];st.eligiendo=false;
   mensaje(`${nombres[p]} eligió la tronera. ${nombres[1-p]} va a la contraria`);pintarBarra();
+}
+
+/* ---------- armar el triángulo (como en el bar) ----------
+   Al empezar, el que NO saca acomoda el triángulo: lo arrastra hasta que la negra queda sobre su punto. */
+let rack=null,arrRack=null,tRack=0;
+const RK_D=R*2+0.6,RK_H=4*RK_D*0.866,RK_AY=H*0.27,SPOT={x:W/2,y:RK_AY-2*RK_D*0.866};
+function iniciarRack(quien,dx,dy){
+  const base={};bolas.forEach(b=>{if(b.n)base[b.n]=[b.x,b.y]});
+  rack={quien,dx:0,dy:0,base,listo:false,alza:0};
+  if(dx==null){dx=(Math.random()<.5?-1:1)*(70+Math.random()*60);dy=100+Math.random()*120;}
+  moverRack(dx,dy);
+}
+function rackDesde(q,dx,dy){const base={};bolas.forEach(b=>{if(b.n)base[b.n]=[b.x-dx,b.y-dy]});rack={quien:q,dx,dy,base,listo:false,alza:0};}
+function moverRack(dx,dy){
+  if(!rack)return;const xs=Object.values(rack.base);
+  const minx=Math.min(...xs.map(v=>v[0])),maxx=Math.max(...xs.map(v=>v[0])),miny=Math.min(...xs.map(v=>v[1])),maxy=Math.max(...xs.map(v=>v[1]));
+  dx=Math.max(R+6-minx,Math.min(W-R-6-maxx,dx));dy=Math.max(R+6-miny,Math.min(RAYA-R-20-maxy,dy));
+  rack.dx=dx;rack.dy=dy;bolas.forEach(b=>{const v=rack.base[b.n];if(b.n&&v){b.x=v[0]+dx;b.y=v[1]+dy;b.vx=b.vy=0;}});
+}
+function mensajeRack(){if(!rack||rack.listo)return;mensaje(rack.quien===yo?"Arrastrá el triángulo hasta que la negra quede sobre el punto":`${nombres[rack.quien]} está acomodando el triángulo…`,true);}
+function rackListo(){
+  if(!rack||rack.listo)return;moverRack(0,0);rack.listo=true;tono(520,.08,.2);setTimeout(()=>tono(780,.1,.15),90);
+  if(modo==="online"&&rack.quien===yo)mandar({k:"rackOk"});
+  mensaje("¡Triángulo armado!");const t0=performance.now();
+  const sube=()=>{if(!rack)return;rack.alza=Math.min(1,(performance.now()-t0)/650);if(rack.alza<1)requestAnimationFrame(sube);else{rack=null;pintarBarra();siguienteTurno();}};
+  setTimeout(()=>requestAnimationFrame(sube),250);
+}
+function rackBot(){
+  if(!rack||rack.listo||rack.quien!==1||modo!=="bot")return;
+  const x0=rack.dx,y0=rack.dy,t0=performance.now(),dur=1300+Math.random()*500;
+  const paso_=()=>{if(!rack||rack.listo)return;const k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,3);moverRack(x0*(1-e),y0*(1-e));if(k<1)requestAnimationFrame(paso_);else rackListo();};
+  requestAnimationFrame(paso_);
+}
+function centroRack(){return {x:W/2+rack.dx,y:RK_AY-RK_H*2/3+rack.dy}}
+function mandarRack(){if(modo!=="online")return;const n=performance.now();if(n-tRack<80)return;tRack=n;mandar({k:"rack",dx:+rack.dx.toFixed(1),dy:+rack.dy.toFixed(1)});}
+function trianguloDib(){
+  if(!rack)return;const C=centroRack(),t=R+5,V=[[W/2,RK_AY],[W/2-2*RK_D,RK_AY-RK_H],[W/2+2*RK_D,RK_AY-RK_H]].map(([x,y])=>{x+=rack.dx;y+=rack.dy;const vx=x-C.x,vy=y-C.y,l=Math.hypot(vx,vy),k=1+2*t/l;return [C.x+vx*k,C.y+vy*k-rack.alza*30];});
+  ctx.save();ctx.globalAlpha=1-rack.alza;ctx.lineJoin="round";
+  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=8;ctx.shadowOffsetY=4;
+  ctx.strokeStyle="#b97a3e";ctx.lineWidth=S(8);ctx.beginPath();V.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.stroke();
+  ctx.shadowColor="transparent";ctx.strokeStyle="#e0b07a";ctx.lineWidth=S(2);ctx.stroke();ctx.restore();
 }
 
 /* ---------- física ---------- */
@@ -219,14 +262,15 @@ function paso(dt){
     }
   }
   for(const b of vivos){
-    for(let k=0;k<6;k++){const P=POCKETS[k];if(Math.hypot(b.x-P.x,b.y-P.y)<P.r-R*0.9){meter(b,k);break}}
+    /* una bola muy rápida tiene que entrar más adentro para caer (si no, pega en las puntas y puede salir) */
+    const vel=Math.hypot(b.vx,b.vy);for(let k=0;k<6;k++){const P=POCKETS[k];const dp=Math.hypot(b.x-P.x,b.y-P.y);if(dp<P.r-R*0.9-Math.min(9,vel/200)||(vel<110&&dp<P.r-R*0.35)){meter(b,k);break}}
     if(!b.dentro)continue;
     /* Bandas y puntas de las troneras (como la mesa de verdad): si entra torcida, pega en la punta y rebota. */
-    for(const g of BANDAS){
+    for(let gi=0;gi<BANDAS.length;gi++){const g=BANDAS[gi],punta=gi>=6;
       const ex=g[2]-g[0],ey=g[3]-g[1],L2=ex*ex+ey*ey,t=Math.max(0,Math.min(1,((b.x-g[0])*ex+(b.y-g[1])*ey)/L2));
       const qx=g[0]+ex*t,qy=g[1]+ey*t,dx=b.x-qx,dy=b.y-qy,d=Math.hypot(dx,dy);
       if(d<R&&d>0){const nx=dx/d,ny=dy/d;b.x=qx+nx*R;b.y=qy+ny*R;const vn=b.vx*nx+b.vy*ny;
-        if(vn<0){const e=t===0||t===1?0.65:0.78;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;b.vx*=0.97;b.vy*=0.97;if(-vn>120)tono(260+Math.random()*60,.05,Math.min(.1,-vn/6000));}}
+        if(vn<0){/* las puntas: despacio la goma la frena y cae; fuerte rebota y se puede ir */const e=punta?Math.min(0.9,0.2+(-vn)/1000):(t===0||t===1?0.65:0.78);b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;const fr=punta?0.9:0.97;b.vx*=fr;b.vy*=fr;if(-vn>120)tono(260+Math.random()*60,.05,Math.min(.1,-vn/6000));}}
     }
     if(b.x<-60||b.x>W+60||b.y<-60||b.y>H+60){let m=0,md=1e9;POCKETS.forEach((P,k)=>{const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<md){md=d;m=k}});meter(b,m);}
   }
@@ -358,10 +402,13 @@ function mesaDib(){
   for(let i=1;i<8;i++){if(i===4)continue;[[dm,H*i/8],[W-dm,H*i/8]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(X(x),Y(y),S(2.6),0,7);ctx.fill()});}
   /* raya y punto */
   ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(0),Y(RAYA));ctx.lineTo(X(W),Y(RAYA));ctx.stroke();
-  ctx.fillStyle="rgba(255,255,255,.3)";ctx.beginPath();ctx.arc(X(W/2),Y(H*0.27),S(2.5),0,7);ctx.fill();
+  /* puntos de la negra y de la blanca */
+  ctx.fillStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.arc(X(SPOT.x),Y(SPOT.y),S(3),0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.arc(X(W/2),Y(H*0.82),S(2.5),0,7);ctx.fill();
+  if(rack&&!rack.listo){const t=performance.now()/350;ctx.strokeStyle=`rgba(255,215,60,${0.55+0.35*Math.sin(t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(SPOT.x),Y(SPOT.y),S(R+4+3*Math.sin(t)),0,7);ctx.stroke();}
   /* boca de cada tronera con la forma real de las puntas (lo mismo que usa la física) */
   ctx.save();ctx.beginPath();ctx.rect(X(-F),Y(-F),S(W+2*F),S(H+2*F));ctx.rect(X(0),Y(0),S(W),S(H));ctx.clip("evenodd");
-  ctx.fillStyle="#0b0b0b";
+  ctx.fillStyle="#0f3a1b";
   [[6,7],[8,9],[10,11],[12,13],[14,15],[16,17]].forEach(([i,j])=>{const A=BANDAS[i],Bq=BANDAS[j];ctx.beginPath();ctx.moveTo(X(A[0]),Y(A[1]));ctx.lineTo(X(A[2]),Y(A[3]));ctx.lineTo(X(Bq[2]),Y(Bq[3]));ctx.lineTo(X(Bq[0]),Y(Bq[1]));ctx.closePath();ctx.fill();});
   ctx.restore();
   ctx.strokeStyle="rgba(140,230,150,.35)";ctx.lineWidth=1;
@@ -401,7 +448,8 @@ function dibujar(){
   cayendo.forEach(c=>{const k=Math.min(1,c.t/c.dur);ctx.save();ctx.beginPath();ctx.arc(X(c.px),Y(c.py),S(c.pr+R*(1-k)),0,7);ctx.clip();
     bolaEn(X(c.x),Y(c.y),S(R*(1-0.4*k)),c.n,false);ctx.fillStyle=`rgba(0,0,0,${0.75*k})`;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),S(R*(1-0.4*k))+1,0,7);ctx.fill();ctx.restore();});
   bolas.forEach(b=>{if(b.dentro)bolaEn(X(b.x),Y(b.y),S(R),b.n,true)});
-  if(st&&!moviendo&&!fin&&!st.eligiendo&&blanca().dentro){
+  trianguloDib();
+  if(st&&!rack&&!moviendo&&!fin&&!st.eligiendo&&blanca().dentro){
     const b=blanca(),rr=rayo(angulo);
     if(st.colocar){ctx.strokeStyle="rgba(255,255,255,.6)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(X(b.x),Y(b.y),S(R*2.2),0,7);ctx.stroke();ctx.setLineDash([]);}
     ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(rr.x),Y(rr.y));ctx.stroke();
@@ -434,9 +482,10 @@ function mensaje(t,fijo){ultimoMsg=t;const a=$("aviso");a.textContent=t;a.classL
 
 /* ---------- control táctil ---------- */
 function aMesa(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left-ox)/esc,y:(e.clientY-r.top-oy)/esc}}
-function puedoJugar(){return st&&!fin&&!moviendo&&st.turno===yo}
+function puedoJugar(){return st&&!fin&&!rack&&!moviendo&&st.turno===yo}
 function libre(x,y){return x>R&&x<W-R&&y>RAYA+R&&y<H-R&&!bolas.some(o=>o.dentro&&o.n!==0&&Math.hypot(o.x-x,o.y-y)<2*R+1)}
 cv.addEventListener("pointerdown",e=>{
+  if(rack&&!rack.listo&&rack.quien===yo&&!fin){const m=aMesa(e),c=centroRack();if(Math.hypot(m.x-c.x,m.y-c.y)<120){arrRack={x:m.x,y:m.y,dx:rack.dx,dy:rack.dy};try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}
   if(!puedoJugar())return;const m=aMesa(e);
   if(st.eligiendo){POCKETS.forEach((P,k)=>{if(Math.hypot(m.x-P.x,m.y-P.y)<P.r+18)elegirTronera(k)});return}
   const b=blanca();
@@ -446,6 +495,7 @@ cv.addEventListener("pointerdown",e=>{
   tocando=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
 cv.addEventListener("pointermove",e=>{
+  if(arrRack&&rack&&!rack.listo){const m=aMesa(e);moverRack(arrRack.dx+m.x-arrRack.x,arrRack.dy+m.y-arrRack.y);if(Math.hypot(rack.dx,rack.dy)<6){arrRack=null;rackListo();}else mandarRack();return}
   if(!tocando||!puedoJugar())return;const m=aMesa(e),b=blanca();
   if(arrastrandoBlanca){if(libre(m.x,m.y)){b.x=m.x;b.y=m.y;mandarApunta();}return}
   if(!toque)return;if(Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>6)toque.movio=true;if(!toque.movio)return;
@@ -456,6 +506,7 @@ cv.addEventListener("pointermove",e=>{
 });
 let toque=null;
 const soltar=()=>{
+  if(arrRack){arrRack=null;if(rack&&!rack.listo){if(Math.hypot(rack.dx,rack.dy)<12)rackListo();else{mandarRack();tRack=0;mandarRack();}}return}
   /* Tocar sin arrastrar una bola o un punto de la mesa delante de la blanca apunta ahí; tocar el taco no hace nada. */
   if(toque&&!toque.movio&&!arrastrandoBlanca&&performance.now()-toque.t<350&&puedoJugar()){const b=blanca(),m=toque.m,dx=m.x-b.x,dy=m.y-b.y;
     const adelante=dx*Math.cos(angulo)+dy*Math.sin(angulo),lado=Math.abs(-dx*Math.sin(angulo)+dy*Math.cos(angulo));
@@ -486,7 +537,7 @@ function menu(){
 }
 function miNombre(){try{return (localStorage.getItem("gya_nombre")||"").trim().slice(0,16)||"Vos"}catch(_){return "Vos"}}
 function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
-function nuevaPartida(){armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");pintarBarra();siguienteTurno();}
+function nuevaPartida(){armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();if(modo==="bot"&&rack.quien===1)setTimeout(rackBot,900);}
 /* Rival online (como en el resto del juego): aparece un jugador con nombre y avatar que van cambiando. */
 function rivalOnline(){
   let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnlineFalso()}catch(_){}
@@ -566,7 +617,7 @@ function aplicarEstado(m){
 function empezarOnline(){
   /* el anfitrión arma la mesa y se la manda al invitado */
   armar();st=nuevoEstado();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;revYo=revOtro=false;
-  capa("");mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares});pintarBarra();siguienteTurno();
+  capa("");rack=null;iniciarRack(1-st.turno);mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,rack:{q:rack.quien,dx:rack.dx,dy:rack.dy}});pintarBarra();mensajeRack();
 }
 function pedirRevancha(){
   const t=$("revTxt");if(t)t.textContent=revOtro?"":`Esperando a ${nombres[1-yo]}…`;
@@ -579,12 +630,16 @@ function recibir(pl){
   tVisto=Date.now();
   if(m.k==="hola"){if(!soyHost)return;
     if(!otroId){otroId=m.de;nombres[1]=String(m.nom||"Amigo").slice(0,16);avatares[1]=m.av||null;tono(784,.12,.12);empezarOnline();}
-    else if(m.de===otroId&&st)mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,fin:fin?1:0});
+    else if(m.de===otroId&&st)mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,fin:fin?1:0,rack:rack&&!rack.listo?{q:rack.quien,dx:rack.dx,dy:rack.dy}:null});
     return}
   if(m.k==="inicio"){if(soyHost)return;if(!otroId)otroId=m.de;clearInterval(tHola);
     nombres=[String(m.nombres?.[0]||m.nom||"Amigo").slice(0,16),miNombre()];avatares=[m.avatares?.[0]||m.av||null,miAvatar()];
     if(st&&!fin&&m.s<=ultEst)return;ultEst=m.s;ultTiro=-1;
-    fin=false;cayendo=[];estadoPend=null;tiroMio=false;revYo=revOtro=false;capa("");aplicarEstado({b:m.b,st:m.st});return}
+    fin=false;cayendo=[];estadoPend=null;tiroMio=false;revYo=revOtro=false;capa("");rack=null;arrRack=null;
+    if(m.rack){aplicarBolas(m.b);rackDesde(m.rack.q,m.rack.dx,m.rack.dy);}
+    aplicarEstado({b:m.b,st:m.st});return}
+  if(m.k==="rack"){if(rack&&!rack.listo&&rack.quien!==yo)moverRack(m.dx,m.dy);return}
+  if(m.k==="rackOk"){if(rack&&!rack.listo&&rack.quien!==yo)rackListo();return}
   if(!st)return;
   if(m.k==="apunta"){if(st.turno!==yo&&!moviendo){angulo=m.a;const b=blanca();if(st.colocar&&b.dentro&&m.bx!=null){b.x=m.bx;b.y=m.by;}}return}
   if(m.k==="tronera"){if(st.turno!==yo&&st.eligiendo)elegirTronera(m.n);return}
@@ -614,7 +669,7 @@ medir();armar();menu();requestAnimationFrame(bucle);
 /* Invitación por link (?pool=XXXX): entra directo a la sala. */
 {let inv=null;try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
 
-window.__pool={get st(){return st},get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={get st(){return st},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>

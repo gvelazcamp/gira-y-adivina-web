@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1415 Pool: triángulo y puntas según la fuerza
+- Triángulo: al empezar, el que NO saca acomoda el triángulo de madera arrastrándolo hasta que la negra queda sobre su punto (punto marcado que titila; también hay punto de la blanca). Cerca del punto encaja solo, suena y el triángulo se levanta. Si lo arma el rival online (bot), se ve cómo lo mueve; con un amigo se ve en vivo («rack» / «rackOk»).
+- Puntas: las de esquina se cierran un poco hacia adentro; rebote de la punta según la velocidad (despacio la goma frena y cae, fuerte rebota y se puede ir) y una bola rápida tiene que entrar más hondo para caer; una lenta que queda colgando del borde cae. Probado con barridos de puntería y fuerza: cerca de la punta a veces entra y a veces sale según la fuerza.
+
 ### 21/12/2026 — v1414 Pool online
 - Qué (pedido de Gonzalo: sacar «2 jugadores mismo celular», jugar contra un rival): menú con «🌐 Jugar online» (rival bot con nombre y avatar que cambian, de `rivalOnlineFalso()` del index; busca rival 2-3 s, apunta y tira animado como una persona) y «👥 Jugar con un amigo»: 📲 Invitar por WhatsApp, Crear sala (código de 4 letras) o Entrar con código.
 - Cómo funciona: `MultiBroker` (tema `gyapool/<código>`). El que crea la sala es el anfitrión (arma la mesa y manda «inicio»); el que tira manda «tiro» (ángulo, fuerza, blanca), los dos simulan igual (paso fijo 1/480 s) y al final el que tiró manda «estado» (bolas + reglas) y el otro se acomoda a eso. También «apunta» (el rival ve moverse el taco), «tronera», «revancha», «chau» (si el otro se va, ganás).
