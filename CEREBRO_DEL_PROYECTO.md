@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1423 Pool Bar: compartir resultado
+- Al terminar la partida, botón «📲 Compartir resultado» (ES/EN/RU). Arma una imagen 1080×1350 dibujada a mano en canvas (nunca rota): «🏆 Victoria de X contra Y», avatares y marcador de bolas metidas, y los tubos acostados con las bolas en el orden en que entraron: arriba el de las lisas, abajo el de las rayadas (con el nombre de quien las tenía; la negra va al tubo del ganador). Comparte con navigator.share (archivo + texto con link) y si no se puede, la descarga.
+
 ### 21/12/2026 — v1422 Pool Bar para todos: niveles, resultado e idiomas
 - **Publicado para todos** (sin `soloGonzalo` ni insignia de prueba), sigue primero en «🔥 Más populares». En la lista: «Mejor: N victorias».
 - **Niveles** (pedido de Gonzalo): solo cuentan victorias, todas las partidas son igual de difíciles (bot medio-difícil: error de puntería ±0,016 rad). Nivel = victorias + 1 (`gya_pool.ganadas`). Se ve una estrellita con el nivel en el avatar de cada uno (el rival online del bot tiene un nivel parecido al tuyo; con un amigo cada mensaje lleva `nv`). En el menú: «⭐ Nivel X · N victorias»; al ganar: «¡Pasaste el nivel X! Ahora sos nivel X+1».

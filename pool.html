@@ -166,7 +166,7 @@ const BANDAS=[
 const RAYA=H*0.75;
 const COLORES={1:"#f6c22e",2:"#2c5fd4",3:"#e2382c",4:"#7a3fb6",5:"#f27b1c",6:"#1e9a4b",7:"#8c2626",8:"#151515",9:"#f6c22e",10:"#2c5fd4",11:"#e2382c",12:"#7a3fb6",13:"#f27b1c",14:"#1e9a4b",15:"#8c2626"};
 const $=id=>document.getElementById(id);
-const cv=$("mesa"),ctx=cv.getContext("2d");
+const cv=$("mesa"),ctx=cv.getContext("2d"),ctxMesa=ctx;
 let esc=1,ox=0,oy=0,dpr=1;
 let bolas=[],modo="bot",nombres=["Vos","Rival"];
 /* online: yo = mi lugar (0 anfitrión, 1 invitado). En «bot» yo=0 y el rival online simulado es 1. */
@@ -271,9 +271,93 @@ function terminarLocal(ganador,motivo0){
   const resu=`<div class="resu"><div class="rv">🏆 ${T("Victoria de","Win for","Победа:")} <b>${escH(nombres[ganador])}</b> ${T("contra","against","против")} ${escH(nombres[perd])}</div>
     <div class="rm"><span>${escH(nombres[ganador])}</span><b>${metio(ganador)} – ${metio(perd)}</b><span>${escH(nombres[perd])}</span></div></div>`;
   const nvTxt=ganador===yo?`<p class="nv">⭐ ${T(`¡Pasaste el nivel ${nvAntes}! Ahora sos nivel ${nvAntes+1}`,`You passed level ${nvAntes}! Now you're level ${nvAntes+1}`,`Уровень ${nvAntes} пройден! Теперь у тебя уровень ${nvAntes+1}`)}</p>`:`<p class="nv">⭐ ${T(`Seguís en nivel ${nvAntes}`,`You're still level ${nvAntes}`,`Твой уровень: ${nvAntes}`)}</p>`;
-  capa(`<h1>${titulo}</h1>${resu}<p>${escH(motivo)}</p>${nvTxt}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`);
+  /* datos para la foto de compartir (se guardan ahora: después la mesa puede cambiar) */
+  const tubo=g=>{const L=g?listaTubo(g).slice():[];return L;};
+  const gr=st&&st.grupos?st.grupos:null,negraBien=!bolas.some(b=>b.n===8&&b.dentro);
+  datosFin={ganador,perd,nombres:nombres.slice(),avatares:avatares.slice(),grupos:gr?gr.slice():null,marcador:[metio(ganador),metio(perd)],
+    lisas:tubo("lisas"),rayadas:tubo("rayadas"),negra:negraBien?ganador:null,motivo,nivel:miNivel(),gane:ganador===yo};
+  htmlFin=`<h1>${titulo}</h1>${resu}<p>${escH(motivo)}</p>${nvTxt}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
+  mostrarFin();
+}
+let htmlFin="",datosFin=null;
+function mostrarFin(){
+  capa(htmlFin);
   $("otra").onclick=()=>{if(modo==="online"){revYo=true;mandar({k:"revancha"});pedirRevancha();}else buscarRival();};
   $("menu").onclick=()=>{cortarRed();menu();};
+  $("compartirR").onclick=compartirResultado;
+  if(modo==="online"){const t=$("revTxt");if(t&&revOtro)t.textContent=T(`¡${nombres[1-yo]} quiere la revancha!`,`${nombres[1-yo]} wants a rematch!`,`${nombres[1-yo]} хочет реванш!`);}
+}
+/* ---------- compartir resultado: foto 1080×1350 hecha a mano (nunca sale rota) con el marcador y los dos tubos acostados ---------- */
+const cargarImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;setTimeout(()=>ok(null),4000);});
+async function fotoResultado(d){
+  try{await Promise.all(['900 60px Outfit','700 30px Outfit'].map(f=>document.fonts&&document.fonts.load(f)));}catch(_){}
+  const W2=1080,H2=1350,c=document.createElement("canvas");c.width=W2;c.height=H2;const g=c.getContext("2d");
+  const F_="Outfit,system-ui,sans-serif";
+  const fondo=g.createLinearGradient(0,0,0,H2);fondo.addColorStop(0,"#4a2a7a");fondo.addColorStop(.45,"#2A1A3C");fondo.addColorStop(1,"#160B24");g.fillStyle=fondo;g.fillRect(0,0,W2,H2);
+  g.save();g.globalAlpha=.07;g.translate(W2/2,170);for(let i=0;i<16;i++){g.rotate(Math.PI/8);g.fillStyle="#fff";g.beginPath();g.moveTo(0,0);g.lineTo(900,-70);g.lineTo(900,70);g.fill();}g.restore();
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+  const corta=(t,max)=>{t=String(t||"");if(g.measureText(t).width<=max)return t;while(t.length>1&&g.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…";};
+  g.textAlign="center";g.textBaseline="middle";
+  /* logo */
+  const logo=await cargarImg("logo-pool.svg");let y=40;
+  if(logo){const s2=Math.min(200/logo.width,200/logo.height),lw=logo.width*s2,lh=logo.height*s2;g.drawImage(logo,(W2-lw)/2,y,lw,lh);y+=lh+10;}
+  g.fillStyle="#F5B301";g.font=`900 64px ${F_}`;g.fillText("POOL BAR",W2/2,y+30);y+=84;
+  /* título */
+  const nG=d.nombres[d.ganador],nP=d.nombres[d.perd];
+  g.fillStyle="#37D6C0";g.font=`900 50px ${F_}`;g.fillText(corta("🏆 "+T("Victoria de ","Win for ","Победа: ")+nG,980),W2/2,y+26);y+=70;
+  g.fillStyle="#F6EFE2";g.font=`600 32px ${F_}`;g.fillText(corta(T("contra ","against ","против ")+nP,960),W2/2,y+14);y+=56;
+  /* marcador con avatares */
+  const bh=230;g.fillStyle="rgba(0,0,0,.28)";rr(60,y,W2-120,bh,32);g.fill();g.strokeStyle="#F5B30177";g.lineWidth=3;g.stroke();
+  const jug=async(q,cx2)=>{const av=d.avatares[q],im=av?await cargarImg(`assets/avatars/${av}.webp`):null,cy=y+90,r2=62;
+    g.save();g.beginPath();g.arc(cx2,cy,r2,0,7);g.closePath();g.fillStyle=q===d.ganador?"#ffd23f":"#7a5aa8";g.fill();
+    if(im){g.clip();g.drawImage(im,cx2-r2,cy-r2,2*r2,2*r2);}else{g.fillStyle="#2a1700";g.font=`900 60px ${F_}`;g.fillText((d.nombres[q]||"?").trim().charAt(0).toUpperCase(),cx2,cy+3);}
+    g.restore();g.lineWidth=6;g.strokeStyle=q===d.ganador?"#F5B301":"#4a3a6a";g.beginPath();g.arc(cx2,cy,r2,0,7);g.stroke();
+    g.fillStyle="#fff";g.font=`700 30px ${F_}`;g.fillText(corta(d.nombres[q],280),cx2,y+190);};
+  await jug(d.ganador,230);await jug(d.perd,W2-230);
+  g.fillStyle="#F5B301";g.font=`900 120px ${F_}`;g.fillText(`${d.marcador[0]} – ${d.marcador[1]}`,W2/2,y+100);
+  g.fillStyle="#E4D8EB";g.font=`600 24px ${F_}`;g.fillText(T("bolas metidas","balls potted","забито шаров"),W2/2,y+180);
+  y+=bh+36;
+  /* tubos acostados: arriba lisas, abajo rayadas */
+  const tubo=(lista,grupo,dueno,y0)=>{
+    const th=84,r2=34,pasoB=2*r2+6,tw=th/2+4+7*pasoB+r2+12,tx=(W2-tw)/2;
+    g.textAlign="left";g.fillStyle="#F5B301";g.font=`800 30px ${F_}`;
+    g.fillText((grupo==="lisas"?T("Lisas","Solids","Сплошные"):T("Rayadas","Stripes","Полосатые"))+(dueno!=null?" · "+corta(d.nombres[dueno],520):""),tx+6,y0-26);
+    const gt=g.createLinearGradient(0,y0,0,y0+th);gt.addColorStop(0,"#050309");gt.addColorStop(.5,"#1b1529");gt.addColorStop(1,"#050309");
+    g.fillStyle=gt;rr(tx,y0,tw,th,th/2);g.fill();g.strokeStyle="rgba(255,255,255,.2)";g.lineWidth=3;g.stroke();
+    /* lugares vacíos */
+    for(let i=0;i<8;i++){const bx=tx+th/2+i*pasoB+4,by=y0+th/2;g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=2;g.beginPath();g.arc(bx,by,r2-2,0,7);g.stroke();}
+    lista.forEach((n,i)=>bolaEn(tx+th/2+i*pasoB+4,y0+th/2,r2,n,false,g));
+    const gl=g.createLinearGradient(0,y0,0,y0+th);gl.addColorStop(0,"rgba(255,255,255,0)");gl.addColorStop(.18,"rgba(255,255,255,.22)");gl.addColorStop(.32,"rgba(255,255,255,0)");gl.addColorStop(.85,"rgba(255,255,255,.06)");gl.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=gl;rr(tx,y0,tw,th,th/2);g.fill();g.textAlign="center";};
+  const dueno=grupo=>d.grupos?d.grupos.indexOf(grupo):-1;
+  const conNegra=grupo=>{const L=d[grupo].slice();const q=dueno(grupo);if(d.negra!=null&&q===d.negra&&L.length===7)L.push(8);return L;};
+  y+=50;tubo(conNegra("lisas"),"lisas",dueno("lisas")>=0?dueno("lisas"):null,y);y+=84+90;
+  tubo(conNegra("rayadas"),"rayadas",dueno("rayadas")>=0?dueno("rayadas"):null,y);y+=84+46;
+  /* motivo y nivel */
+  g.fillStyle="#F6EFE2";g.font=`600 30px ${F_}`;g.fillText(corta(d.motivo,960),W2/2,y+10);y+=56;
+  if(d.gane){g.fillStyle="#ffe066";g.font=`800 32px ${F_}`;g.fillText("⭐ "+T("Nivel ","Level ","Уровень ")+d.nivel,W2/2,y+10);}
+  g.fillStyle="#F5B301";g.font=`900 50px ${F_}`;g.fillText(T("¿Me ganás?","Can you beat me?","Обыграешь меня?"),W2/2,H2-112);
+  g.fillStyle="#E4D8EB";g.font=`600 29px ${F_}`;g.fillText("Girá y Adiviná · Pool Bar",W2/2,H2-58);
+  return await new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+async function compartirResultado(){
+  const d=datosFin;if(!d)return;
+  capa(`<h1>📲 ${T("Compartí tu resultado","Share your result","Поделись результатом")}</h1><div id="fotoR" style="margin:10px 0;min-height:120px;display:flex;align-items:center;justify-content:center">${T("Armando la foto…","Making the picture…","Готовим картинку…")}</div><button class="btn wpp" id="crOk" disabled>📲 ${T("Compartir","Share","Поделиться")}</button><button class="btn sec" id="crVolver">${T("Volver","Back","Назад")}</button>`);
+  $("crVolver").onclick=mostrarFin;
+  let png=null;try{png=await fotoResultado(d);}catch(_){}
+  const zona=$("fotoR");if(!zona)return;
+  if(!png){zona.textContent=T("No se pudo crear la foto.","Couldn't create the picture.","Не удалось создать картинку.");return;}
+  const url=URL.createObjectURL(png);zona.innerHTML=`<img alt="" style="width:100%;max-height:52vh;object-fit:contain;border-radius:12px">`;zona.querySelector("img").src=url;
+  let base="https://girayadivina.com";try{const o=parent.location.origin;if(o&&o!=="null")base=o;}catch(_){}
+  const nG=d.nombres[d.ganador],nP=d.nombres[d.perd],m=`${d.marcador[0]} – ${d.marcador[1]}`;
+  const texto=(d.gane?T(`🎱 Pool Bar: ¡le gané ${m} a ${nP}!`,`🎱 Pool Bar: I beat ${nP} ${m}!`,`🎱 Pool Bar: я обыграл ${nP} ${m}!`):T(`🎱 Pool Bar: ${nG} me ganó ${m}`,`🎱 Pool Bar: ${nG} beat me ${m}`,`🎱 Pool Bar: ${nG} обыграл меня ${m}`))+" "+T("¿Me ganás? Jugá en Girá y Adiviná 👉 ","Can you beat me? Play Girá y Adiviná 👉 ","Обыграешь меня? Играй в Girá y Adiviná 👉 ")+base;
+  const ok=$("crOk");ok.disabled=false;
+  ok.onclick=async()=>{
+    const archivo=typeof File==="function"?new File([png],"pool-bar.png",{type:"image/png"}):null;
+    const nav=navigator;
+    if(archivo&&typeof nav.share==="function"){try{if(!nav.canShare||nav.canShare({files:[archivo]})){await nav.share({files:[archivo],text:texto});return;}}catch(e){if(e&&e.name==="AbortError")return;}}
+    const a=document.createElement("a");a.href=url;a.download="pool-bar.png";document.body.appendChild(a);a.click();a.remove();ok.textContent=T("Foto guardada · subila donde quieras","Picture saved · post it anywhere","Картинка сохранена · выложи куда хочешь");
+  };
 }
 function siguienteTurno(){
   if(fin)return;
@@ -473,7 +557,7 @@ function medir(){
   $("tiza").style.left=(xd-4)+"px";$("tiza").style.top=(oy+H*esc*0.62+104)+"px";
 }
 const X=v=>ox+v*esc,Y=v=>oy+v*esc,S=v=>v*esc;
-function bolaEn(x,y,r,n,sombra){
+function bolaEn(x,y,r,n,sombra,cx0){const ctx=cx0||ctxMesa;
   if(sombra){ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x+r*0.22,y+r*0.32,r*1.02,r*0.95,0,0,7);ctx.fill();}
   ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
   const base=n===0?"#f6f3ea":n>8?"#f6f3ea":COLORES[n];
@@ -943,7 +1027,7 @@ medir();armar();menu();requestAnimationFrame(bucle);
 /* Invitación por link (?pool=XXXX): entra directo a la sala. */
 {let inv=null;try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
 
-window.__pool={get st(){return st},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>
