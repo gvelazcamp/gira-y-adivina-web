@@ -525,7 +525,7 @@ const TuttiFrutti=(()=>{
   function nuevaSala(host,sala){
     cerrarSala();
     on={cli:null,sala,host,idioma:miIdioma(),pid:Math.random().toString(36).slice(2,10),jug:[],ganadas:{},usadas:[],n:0,letra:"",cats:cats.slice(),tiempo,fase:"lobby",resps:{},ganador:null,basta:null,timers:[]};
-    if(host)on.jug=[{pid:on.pid,nombre:yo(),idioma:on.idioma}];
+    if(host)on.jug=[{pid:on.pid,nombre:yo(),idioma:on.idioma,av:miAvatar(),pais:miPais()}];
   }
   function conectarSala(listo){
     const mio=on;if(!mio)return;
@@ -542,14 +542,14 @@ const TuttiFrutti=(()=>{
   }
   function crearSala(liga=null){
     nuevaSala(true,liga?.code||Array.from({length:4},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join(""));on.liga=liga;
-    if(defSalaPend&&!liga){defSalaPend=false;on.defensa=true;}
+    if(defSalaPend&&!liga){defSalaPend=false;on.defensa=true;on.defVs=true;}
     zonaAnfitrion();if(liga){for(const id of ["tfWpp","tfCopiar"]){const b=q(id);if(b)b.hidden=true;}}
     conectarSala(()=>{on.timers.push(setInterval(()=>{if(on&&on.host&&on.fase!=="jugando")difundirSala();},3000));difundirSala();});
   }
   function unirse(sala,de,liga=null){
     nuevaSala(false,sala);on.liga=liga;
     lobby(de);
-    conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo(),idioma:miIdioma(),bilingue:1});};hola();on.timers.push(setInterval(hola,2000));});
+    conectarSala(()=>{const hola=()=>{if(on&&!on.jug.some(j=>j.pid===on.pid))mandar({t:"hola",nombre:yo(),idioma:miIdioma(),bilingue:1,av:miAvatar(),pais:miPais()});};hola();on.timers.push(setInterval(hola,2000));});
   }
   function cerrarSala(){
     if(!on)return;on.reconectar=null;
@@ -590,6 +590,7 @@ const TuttiFrutti=(()=>{
   function lobby(de){
     if(!raiz||!on)return;
     PantallaFija.activar({completa:false});
+    if(on.defVs){lobbyVs();return;}
     pantalla(`<div class="mg-panel imp-panel"><h3>🍓 Sala de Tutti Frutti</h3>
       ${on.defensa||window.gyaTuttiDefSala?`<p class="tfd-fin">🌎 ${t3("Defendé tu país: esta partida suma para el ranking","Defend your country: this match counts for the ranking","Защити свою страну: партия засчитывается в рейтинг")}</p>`:""}
       ${on.host?`<p>Pasales el código o invitalos por WhatsApp. Cuando estén todos, tocá <b>Empezar</b>.</p>
@@ -603,7 +604,46 @@ const TuttiFrutti=(()=>{
     q("tfReintentar").onclick=()=>{if(on&&on.reconectar)on.reconectar();};
     if(on.host)eventosAnfitrion();
   }
+  /* Defendé tu país con un amigo (21/12, Gonzalo): en vez de la sala con código, los dos
+     avatares frente a frente; el del amigo dice «Ingresando…» hasta que entra y arranca solo. */
+  function lobbyVs(){
+    pantalla(`<div class="mg-panel imp-panel tfv"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+      <div class="tfv-duelo"><div class="tfv-j" id="tfvA"></div><div class="tfv-vs">VS</div><div class="tfv-j" id="tfvB"></div></div>
+      <p class="tfv-msj" id="tfvMsj" role="status"></p>
+      ${on.host?`<button type="button" id="tfWpp">📲 ${t3("Volver a mandar el link","Send the link again","Отправить ссылку ещё раз")}</button>`:""}
+      <p class="imp-ayuda" id="tfEstado" role="status"></p><button type="button" id="tfReintentar" hidden>🔄 Reintentar</button>
+      <button type="button" class="tfd-chico" id="tfvSalir">✖ ${t3("Cancelar","Cancel","Отмена")}</button></div>`);
+    if(!document.getElementById("tfv-css")){const st=document.createElement("style");st.id="tfv-css";st.textContent=`.tfv{text-align:center}.tfv h3{margin:6px 0 14px}
+.tfv-duelo{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 14px}
+.tfv-j{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tfv-j .tfv-av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #FFD23F;box-shadow:0 0 0 4px #FFD23F33;background:#ffffff14;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
+.tfv-j b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.05rem}.tfv-j small{font-size:1.3rem;line-height:1}
+.tfv-j.esperando .tfv-av{border-color:#ffffff55;box-shadow:none;animation:tfvLatido 1.2s ease-in-out infinite}
+.tfv-j.esperando b{opacity:.8;font-weight:700}.tfv-j.esperando b::after{content:"";animation:tfvPuntos 1.2s steps(4) infinite}
+.tfv-vs{font-family:'Luckiest Guy',inherit;font-size:2rem;color:#FFD23F;text-shadow:0 3px 0 #0008;flex:none}
+.tfv-msj{min-height:1.4em;font-weight:800;color:#FFD23F;margin:0 0 10px}
+@keyframes tfvLatido{50%{transform:scale(.92);opacity:.6}}@keyframes tfvPuntos{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}`;document.head.appendChild(st);}
+    const w=raiz.querySelector("#tfWpp");if(w)w.onclick=()=>{try{window.open("https://wa.me/?text="+encodeURIComponent(textoInvitacion()),"_blank");}catch(e){}};
+    q("tfReintentar").onclick=()=>{if(on&&on.reconectar)on.reconectar();};
+    q("tfvSalir").onclick=()=>{cerrarSala();configurar();};
+    pintarVs();
+  }
+  function pintarVs(){
+    const a=raiz&&raiz.querySelector("#tfvA"),b=raiz&&raiz.querySelector("#tfvB");if(!a||!b||!on)return;
+    const ficha=(j,yoMismo)=>`${j&&j.av?`<img class="tfv-av" src="assets/avatars/${esc(j.av)}.webp" alt="">`:`<span class="tfv-av">🙂</span>`}<b>${esc(j?j.nombre:"")}${yoMismo?" ("+t3("vos","you","ты")+")":""}</b><small>${j&&j.pais?banderaDe(j.pais):""}</small>`;
+    const yoJ={nombre:yo(),av:miAvatar(),pais:miPais()},otro=on.jug.find(j=>j.pid!==on.pid);
+    a.innerHTML=ficha(yoJ,true);
+    if(otro){b.className="tfv-j";b.innerHTML=ficha(otro,false);}
+    else{b.className="tfv-j esperando";b.innerHTML=`<span class="tfv-av">❔</span><b>${on.host?t3("Ingresando","Joining","Подключается"):esc(on.defDe||"")}</b><small></small>`;}
+    const msj=raiz.querySelector("#tfvMsj");
+    if(on.host&&otro&&!on.vsArranque){on.vsArranque=true;const sala=on;let n=3;
+      const tic=()=>{if(on!==sala||on.fase!=="lobby")return;if(n<=0){if(on.jug.length>=2)nuevaRonda();else{on.vsArranque=false;pintarVs();}return;}
+        if(msj)msj.textContent="¡"+t3("Entró","Joined:","Вошёл")+" "+otro.nombre+"! "+t3("Arranca en","Starting in","Старт через")+" "+n+"…";n--;on.timers.push(setTimeout(tic,1000));};tic();}
+    else if(msj&&!otro)msj.textContent=on.host?t3("Esperando que tu amigo toque el link…","Waiting for your friend to tap the link…","Ждём, пока друг откроет ссылку…"):"";
+    else if(msj&&!on.host)msj.textContent=t3("¡Ya casi! Arranca enseguida…","Almost there! Starting soon…","Почти! Сейчас начнём…");
+  }
   function pintarJugadores(){
+    if(on&&on.defVs&&on.fase==="lobby")pintarVs();
     const ul=raiz&&raiz.querySelector("#tfJugs");if(!ul||!on)return;
     ul.innerHTML=on.jug.map(j=>`<li><span>${esc(j.nombre)}${j.pid===on.pid?" (vos)":""}</span><b>${on.ganadas[j.pid]?on.ganadas[j.pid]+" pts":""}</b></li>`).join("");
   }
@@ -775,7 +815,7 @@ const TuttiFrutti=(()=>{
       return;
     }
     if(m.t==="hola"&&on.host){
-      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14),idioma:m.bilingue===1?idiomaDe(m.idioma):on.idioma});}
+      if(!on.jug.some(j=>j.pid===m.pid)){if(on.jug.length>=(on.liga?.real?2:MAXJ))return;on.jug.push({pid:m.pid,nombre:String(m.nombre||"Jugador").slice(0,14),idioma:m.bilingue===1?idiomaDe(m.idioma):on.idioma,av:/^avatar-\d{2}$/.test(String(m.av||""))?m.av:null,pais:/^[A-Z]{2}$/.test(String(m.pais||""))?m.pais:null});}
       difundirSala();pintarJugadores();
     }else if(m.t==="sala"&&!on.host){
       on.idioma=idiomaDe(m.idioma);
@@ -1543,7 +1583,7 @@ const TuttiFrutti=(()=>{
     if(typeof Extensiones==="undefined")return;
     Extensiones.abrirJuego("tutti-frutti");
     const def=window.gyaTuttiDef===true;window.gyaTuttiDef=false;
-    setTimeout(()=>{if(!raiz)return;if(def)defensaAbrir({de,ir:()=>{if(!raiz)return;window.gyaTuttiDefSala=defDatos().si;unirse(sala,de);window.gyaTuttiDefSala=false;}});else unirse(sala,de);},300);
+    setTimeout(()=>{if(!raiz)return;if(def)defensaAbrir({de,ir:()=>{if(!raiz)return;window.gyaTuttiDefSala=defDatos().si;unirse(sala,de);window.gyaTuttiDefSala=false;if(on&&!on.host){on.defVs=true;on.defDe=de;lobby(de);}}});else unirse(sala,de);},300);
   }
   /* Invitación desde «Mis amigos» (09/11): abre el juego, crea la sala y devuelve el código para mandárselo al amigo. */
   function crearParaInvitar(cb){

@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1456 Defendé tu país con un amigo: sin «sala», avatares frente a frente
+- Pedido de Gonzalo: que no se vea lo de sala/código; el que invita queda esperando y el avatar del otro dice «Ingresando…».
+- Cómo: `lobbyVs()`/`pintarVs()` en tutti-frutti.js (on.defVs, solo en las salas creadas con «Compartir y jugar con un amigo» y en el invitado que llega por ?def=1). Vos (avatar, nombre, bandera) VS ❔ «Ingresando…»; al entrar el amigo se ve su avatar y bandera («hola» ahora manda av y pais), «¡Entró X! Arranca en 3…» y empieza solo (nuevaRonda). Botones: «Volver a mandar el link» y «Cancelar». Las salas comunes de Tutti siguen igual.
+
 ### 21/12/2026 — v1455 Defendé tu país: «📲 Compartir y jugar con un amigo»
 - Pedido de Gonzalo: botón para compartir desde Defendé tu país; el invitado se registra, acepta Defendé tu país y juega directo contra el que lo invitó.
 - Cómo: botón verde en el ranking → crea una sala con on.defensa y abre WhatsApp con «¡Te desafío en Tutti Frutti! 🌎 …» + link `?tutti=SALA&de=NOMBRE&def=1`. extensiones.js guarda `window.gyaTuttiDef` (def=1); el link espera a que tenga perfil (si es nuevo, se registra primero). Al abrir: popup «⚔️ <nombre> te desafió» (el opt-in de siempre); «Sí, quiero estar» lo anota (join) y entra a la sala; «Ahora no» entra igual pero no suma. Si ya estaba anotado entra directo. La sala muestra «🌎 Defendé tu país: esta partida suma para el ranking».
