@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1445 Defendé tu país: categorías de la semana, 60 s y +50 al ganador
+- Pedido de Gonzalo (para que no haya trampa, «es mundial»): todos juegan con las mismas 6 categorías, que cambian cada semana (lunes, hora de Uruguay), y siempre 60 segundos. Las elige el servidor (gya_tutti_priv.semana(): 6 de las 12 ordenadas por md5(categoría+n.º de semana)); el jugador no puede elegirlas. Op nueva 'semana' para mostrarlas en el ranking («📅 Esta semana, para todos: …»). 'start' devuelve cats y tiempo y el juego los usa.
+- Puntos: suman los dos (cada uno lo que valen sus palabras) y el que gana la partida suma +50 (uno solo por partida, lo controla el servidor). Tope por partida: 3 rondas × 6 × 20 + 50 = 410 (probado: mandó 99.999 con 12 categorías → 410).
+- Semana 1 (21/12): Marca · Comida · Película o serie · Famoso · Color · Animal.
+
 ### 21/12/2026 — v1444 Defendé tu país: rivales difíciles y «Cambiar bandera» explica
 - Pedido de Gonzalo: en Tutti Frutti la bandera NO se cambia. «Cambiar bandera» (en el popup de entrar y en el ranking) abre un aviso (defComoCambiar): «¿Te equivocaste de país cuando te registraste? Cambiala desde el inicio tocando la bandera de al lado de la campanita», con un dibujito de la barra (📺 🔊 🔔 bandera resaltada con 👆 ⚙️). ES/EN/RU.
 - Las partidas de «Defendé tu país» son contra rivales del nivel ⚡ Difícil (jugarBots("dificil",…)).

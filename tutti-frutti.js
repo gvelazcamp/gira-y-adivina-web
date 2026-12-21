@@ -1361,9 +1361,12 @@ const TuttiFrutti=(()=>{
   /* Partida nueva en el servidor (anfitrión): devuelve las 3 letras. */
   function defPedirPartida(){
     const sala=on;on.defPidiendo=true;
-    defRpc("start",{cats:on.cats.length,alfabeto:LETRAS[0]==="А"?"ru":"es"}).then(r=>{
+    defRpc("start",{alfabeto:LETRAS[0]==="А"?"ru":"es"}).then(r=>{
       if(on!==sala)return;on.defPidiendo=false;
-      if(r&&r.ok&&Array.isArray(r.letras)){on.defMatch={id:r.id,letras:r.letras};on.defR={};}
+      if(r&&r.ok&&Array.isArray(r.letras)){on.defMatch={id:r.id,letras:r.letras};on.defR={};
+        /* Categorías de la semana y 60 s: las elige el servidor, iguales para todos. */
+        if(Array.isArray(r.cats)){const cs=r.cats.filter(c=>CLAVE_CAT[c]);if(cs.length)on.cats=cs;}
+        if(Number(r.tiempo)>0)on.tiempo=Number(r.tiempo);}
       else{on.defensa=false;toastDef(r&&r.motivo==="limite"?t3("Llegaste a 40 partidas del ranking hoy: esta no suma. ¡Mañana seguís!","You reached 40 ranking matches today: this one won't count.","Сегодня уже 40 рейтинговых партий: эта не засчитается."):t3("Esta partida no suma para el ranking.","This match won't count for the ranking.","Эта партия не засчитается в рейтинг."));}
       nuevaRonda();
     }).catch(()=>{if(on!==sala)return;on.defPidiendo=false;on.defensa=false;toastDef(t3("Sin conexión con el ranking: esta partida no suma.","No connection to the ranking: this match won't count.","Нет связи с рейтингом: партия не засчитается."));nuevaRonda();});
@@ -1420,6 +1423,7 @@ const TuttiFrutti=(()=>{
 .tfd-mock .tfd-mock-flag{box-shadow:0 0 0 3px #FFD23F;animation:tfdLatido 1.2s ease-in-out infinite}
 .tfd-mock .tfd-mock-flag i{position:absolute;bottom:-24px;left:50%;font-style:normal;font-size:1.4rem;transform:translateX(-30%);animation:tfdDedo 1.2s ease-in-out infinite}
 @keyframes tfdLatido{50%{box-shadow:0 0 0 6px #FFD23F88}}@keyframes tfdDedo{50%{transform:translate(-30%,-6px)}}
+.tfd-semana{margin:0;text-align:center;font-size:.82rem;line-height:1.35;padding:6px 8px;border-radius:10px;background:#ffffff12}.tfd-semana:empty{display:none}
 .tfd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;text-align:center;font-weight:800}`;
     document.head.appendChild(s);
   }
@@ -1432,6 +1436,7 @@ const TuttiFrutti=(()=>{
     const c=document.createElement("div");c.className="pf-confirmar tf-modos";
     c.innerHTML=`<div class="mg-panel pf-caja"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
       <p class="imp-ayuda">${t3("Jugá online, sumá puntos en cada partida y subí en el <b>Ranking mundial de Tutti Frutti</b>.","Play online, add points every match and climb the <b>Tutti Frutti World Ranking</b>.","Играй онлайн, набирай очки в каждой партии и поднимайся в <b>мировом рейтинге Tutti Frutti</b>.")}</p>
+      <p class="imp-ayuda"><small>${t3("Todos juegan con las mismas 6 categorías de la semana y 60 segundos. El que gana la partida suma +50.","Everyone plays the same 6 categories of the week with 60 seconds. The match winner gets +50.","Все играют в одни и те же 6 категорий недели, 60 секунд. Победитель партии получает +50.")}</small></p>
       <p class="imp-ayuda">${t3("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
       <div class="tfd-yo"><span id="tfdBand">${banderaDe(miPais())}</span><b>${esc(miApodo())}</b></div>
       <button type="button" class="tfd-chico" data-b="1">${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
@@ -1450,6 +1455,7 @@ const TuttiFrutti=(()=>{
     pantalla(`<div class="mg-panel tfd"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
       <p class="imp-ayuda">🏆 ${t3("Ranking mundial de Tutti Frutti","Tutti Frutti World Ranking","Мировой рейтинг Tutti Frutti")}</p>
       <p class="imp-ayuda"><small>⚔️ ${t3("Tocá a un jugador para invitarlo a jugar","Tap a player to invite them","Нажми на игрока, чтобы пригласить")}</small></p>
+      <p class="tfd-semana" id="tfdSemana"></p>
       <ol class="tfd-lista" id="tfdLista"><li class="tfd-sep">⏳</li></ol>
       <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
       <button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
@@ -1457,6 +1463,8 @@ const TuttiFrutti=(()=>{
     q("tfdJugar").onclick=()=>jugarBots("dificil",null,false,true);
     q("tfdBandera").onclick=defComoCambiar;
     q("tfdSalirRk").onclick=()=>{const n=defDatos();n.si=false;defGuardar(n);defSubir(n);configurar();};
+    defRpc("semana",{}).then(w=>{const e=raiz&&raiz.querySelector("#tfdSemana");if(!e||!w||!Array.isArray(w.cats))return;
+      e.innerHTML=`📅 <b>${t3("Esta semana, para todos:","This week, for everyone:","На этой неделе для всех:")}</b> ${w.cats.map(c=>esc(etiq(c))).join(" · ")} · ⏱️ ${Number(w.tiempo)||60} s`;}).catch(()=>{});
     await defSubir(defDatos());
     const lista=await defLista(),ul=raiz&&raiz.querySelector("#tfdLista");if(!ul)return;
     const yoI=lista.findIndex(f=>f.yo),TOP=30;
@@ -1476,7 +1484,7 @@ const TuttiFrutti=(()=>{
     let r=null;for(let k=0;k<3&&!(r&&(r.ok||r.motivo));k++){try{r=await defRpc("finish",{id:mt.id,pts:Math.max(0,Math.round(pts||0)),gane:!!gane,rondas});}catch(e){r=null;await new Promise(z=>setTimeout(z,1500));}}
     if(!r||!r.ok){p.textContent="🌎 "+t3("Esta partida no sumó para el ranking.","This match didn't count for the ranking.","Эта партия не засчитана в рейтинг.");return;}
     const d=defDatos();d.si=true;d.pts=Number(r.pts)||0;d.partidas=r.partidas||0;d.ganadas=r.ganadas||0;defGuardar(d);
-    p.innerHTML=`🌎 +${fmtPts(r.sumados||0)} ${t3("puntos para","points for","очков для")} ${banderaDe(miPais())} · ${t3("Total","Total","Всего")} ${fmtPts(d.pts)}<br><span id="tfdPuesto"></span>`;
+    p.innerHTML=`🌎 +${fmtPts(r.sumados||0)} ${t3("puntos para","points for","очков для")} ${banderaDe(miPais())} · ${t3("Total","Total","Всего")} ${fmtPts(d.pts)}${r.bono?`<br>🏆 ${t3("Incluye +50 por ganar la partida","Includes +50 for winning","Включая +50 за победу")}`:""}<br><span id="tfdPuesto"></span>`;
     const lista=await defLista(),i=lista.findIndex(f=>f.yo),e=raiz&&raiz.querySelector("#tfdPuesto");
     if(e&&i>=0)e.textContent=t3("Puesto ","Rank ","Место ")+"#"+(i+1)+t3(" del mundo"," in the world"," в мире");
   }
