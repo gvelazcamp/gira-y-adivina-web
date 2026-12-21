@@ -366,7 +366,7 @@ function terminarLocal(ganador,motivo0){
   const gr=st&&st.grupos?st.grupos:null,negraBien=!bolas.some(b=>b.n===8&&b.dentro);
   datosFin={ganador,perd,nombres:nombres.slice(),avatares:avatares.slice(),grupos:gr?gr.slice():null,marcador:[metio(ganador),metio(perd)],
     lisas:tubo("lisas"),rayadas:tubo("rayadas"),negra:negraBien?ganador:null,motivo,nivel:miNivel(),gane:ganador===yo};
-  htmlFin=`<h1>${titulo}</h1>${resu}<p>${escH(motivo)}</p>${nvTxt}${defOn?'<p class="pd-fin" id="defFin">🌎 …</p>':""}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
+  htmlFin=`<h1>${titulo}</h1>${resu}<canvas id="tubosFin" style="display:block;width:100%;height:116px;margin:6px 0 2px"></canvas><p>${escH(motivo)}</p>${nvTxt}${defOn?'<p class="pd-fin" id="defFin">🌎 …</p>':""}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
   mostrarFin();
   if(defOn)defFinish(ganador===yo);
   /* 21/12/2026 (Gonzalo): anuncios como en Tutti Frutti, también con amigos (solo en la app de Android; lo decide gya-ads-live.js). */
@@ -375,10 +375,26 @@ function terminarLocal(ganador,motivo0){
 let htmlFin="",datosFin=null;
 function mostrarFin(){
   capa(htmlFin);if(defOn&&defFinTxt){const f=$("defFin");if(f)f.innerHTML=defFinTxt;}
+  tubosFin(datosFin);
   $("otra").onclick=()=>{if(modo==="online"){revYo=true;mandar({k:"revancha"});pedirRevancha();}else if(dob==="bot")buscarDobles();else buscarRival();};
   $("menu").onclick=()=>{cortarRed();menu();};
   $("compartirR").onclick=compartirResultado;
   if(modo==="online"){const t=$("revTxt");if(t&&revOtro)t.textContent=T(`¡${nomOtro()} quiere la revancha!`,`${nomOtro()} wants a rematch!`,`${nomOtro()} хочет реванш!`);}
+}
+/* 21/12/2026 (Gonzalo): el cartel del final muestra los dos tubos acostados con las bolas que entró cada uno (como la foto). */
+function tubosFin(d){
+  const c=$("tubosFin");if(!c||!d)return;const w=c.clientWidth||300,h=116,k=Math.min(3,window.devicePixelRatio||1);c.width=w*k;c.height=h*k;
+  const g=c.getContext("2d");g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+  const dueno=grupo=>d.grupos?d.grupos.indexOf(grupo):-1;
+  const conNegra=grupo=>{const L=d[grupo].slice();const q=dueno(grupo);if(d.negra!=null&&q===d.negra&&L.length===7)L.push(8);return L;};
+  const r2=Math.min(13,(w-28)/16.6),paso=2*r2+3,th=2*r2+8,tw=th/2+8*paso+4,tx=(w-tw)/2;
+  [["lisas",0],["rayadas",1]].forEach(([grupo,i])=>{const y0=18+i*58,q=dueno(grupo);
+    g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle="#F5B301";g.font="800 12px Outfit,system-ui,sans-serif";
+    g.fillText((grupo==="lisas"?T("Lisas","Solids","Сплошные"):T("Rayadas","Stripes","Полосатые"))+(q>=0?" · "+String(d.nombres[q]||"").slice(0,18):""),tx+4,y0-5);
+    const gt=g.createLinearGradient(0,y0,0,y0+th);gt.addColorStop(0,"#050309");gt.addColorStop(.5,"#1b1529");gt.addColorStop(1,"#050309");
+    g.fillStyle=gt;g.beginPath();g.roundRect?g.roundRect(tx,y0,tw,th,th/2):g.rect(tx,y0,tw,th);g.fill();g.strokeStyle="rgba(255,255,255,.2)";g.lineWidth=1.5;g.stroke();
+    for(let j=0;j<8;j++){g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=1;g.beginPath();g.arc(tx+th/2+j*paso+2,y0+th/2,r2-1,0,7);g.stroke();}
+    conNegra(grupo).forEach((n,j)=>bolaEn(tx+th/2+j*paso+2,y0+th/2,r2,n,false,g));});
 }
 /* ---------- compartir resultado: foto 1080×1350 hecha a mano (nunca sale rota) con el marcador y los dos tubos acostados ---------- */
 const cargarImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;setTimeout(()=>ok(null),4000);});
@@ -946,7 +962,7 @@ cv.addEventListener("pointermove",e=>{
   if(arrRack&&rack&&!rack.listo){const m=aMesa(e);moverRack(arrRack.dx+m.x-arrRack.x,arrRack.dy+m.y-arrRack.y);if(Math.hypot(rack.dx,rack.dy)<6){arrRack=null;rackListo();}else mandarRack();return}
   if(!tocando||!puedoJugar())return;const m=aMesa(e),b=blanca();
   if(arrastrandoBlanca){if(libre(m.x,m.y)){b.x=m.x;b.y=m.y;mandarApunta();}return}
-  if(!toque)return;if(Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>6)toque.movio=true;if(!toque.movio)return;
+  if(!toque)return;if(Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>12)toque.movio=true;if(!toque.movio)return;
   let d=Math.atan2(m.y-b.y,m.x-b.x)-toque.f0;d=Math.atan2(Math.sin(d),Math.cos(d));
   /* cerca de la blanca el giro sería muy sensible: se frena */
   const dist=Math.hypot(m.x-b.x,m.y-b.y),fr=Math.min(1,Math.max(0.35,dist/220));
@@ -956,9 +972,12 @@ let toque=null;
 const soltar=()=>{
   if(arrRack){arrRack=null;if(rack&&!rack.listo){if(Math.hypot(rack.dx,rack.dy)<12)rackListo();else{mandarRack();tRack=0;mandarRack();}}return}
   /* Tocar sin arrastrar una bola o un punto de la mesa delante de la blanca apunta ahí; tocar el taco no hace nada. */
-  if(toque&&!toque.movio&&!arrastrandoBlanca&&performance.now()-toque.t<350&&puedoJugar()){const b=blanca(),m=toque.m,dx=m.x-b.x,dy=m.y-b.y;
+  if(toque&&!toque.movio&&!arrastrandoBlanca&&performance.now()-toque.t<900&&puedoJugar()){const b=blanca();let m=toque.m;
+    /* 21/12/2026 (Gonzalo: «selecciono bolas y la línea no va»): si el dedo cae sobre una bola (o muy cerca), apunta al centro de esa bola */
+    let mejor=null,dm=R*1.9;bolas.forEach(o=>{if(!o.dentro||o.n===0)return;const dd=Math.hypot(o.x-m.x,o.y-m.y);if(dd<dm){dm=dd;mejor=o;}});if(mejor)m={x:mejor.x,y:mejor.y};
+    const dx=m.x-b.x,dy=m.y-b.y;
     const adelante=dx*Math.cos(angulo)+dy*Math.sin(angulo),lado=Math.abs(-dx*Math.sin(angulo)+dy*Math.cos(angulo));
-    if(Math.hypot(dx,dy)>R*2&&!(adelante<0&&lado<45))angulo=Math.atan2(dy,dx);}
+    if(Math.hypot(dx,dy)>R*2&&(mejor||!(adelante<0&&lado<45))){angulo=Math.atan2(dy,dx);mandarApunta();}}
   toque=null;tocando=false;arrastrandoBlanca=false};
 cv.addEventListener("pointerup",soltar);cv.addEventListener("pointercancel",soltar);
 /* taco de fuerza: arrastrar hacia abajo y soltar para tirar */
