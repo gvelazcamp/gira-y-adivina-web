@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1432 Pool Bar: el saque define lisas/rayadas
+- Pedido de Gonzalo: si en el saque metés dos lisas, ya sos lisas (antes la mesa quedaba abierta hasta la próxima bola). Se define por la primera bola que entra, también en el saque; si en el saque además entra una del otro grupo, es falta y el rival tiene dos tiros. Reglas del menú actualizadas en ES/EN/RU.
 ### 21/12/2026 — v1431 Pool Bar: 2 vs 2 + bolas del saque en el tubo
 - Nuevo botón 🤝 2 vs 2: «Con un amigo contra 2 rivales» (sala por link, los 2 bots los maneja el celular del anfitrión), «Crear sala 2 vs 2» y «Con un compañero online» (vos + bot contra 2 bots). Turnos rotan Jugador A1 → B1 → A2 → B2; arriba se ven los dos avatares de cada pareja y se ilumina el que tira. Si el amigo se va, lo reemplaza la compu.
 - Arreglo: las bolas metidas con la mesa abierta (ej. en el saque) ahora caen al tubo de quien las metió al instante; antes recién aparecían cuando se definían lisas/rayadas.

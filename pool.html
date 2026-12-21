@@ -265,12 +265,17 @@ function evaluar(r){
     if(negra.pocket!==st.negra[p])return terminar(o,["negraOtra",nombres[p]]);
     return terminar(p,["negraBien",nombres[p]]);
   }
+  /* Gonzalo (21/12/2026): en el saque la primera bola que entra define lo que sos (lisas o rayadas).
+     Si en el saque también metiste una del otro grupo, es falta: dos tiros para el rival. */
+  if(eraSaque&&!st.grupos){const c0=r.metidas.filter(m=>m.n!==0&&m.n!==8);
+    if(c0.length){const g=grupoDe(c0[0].n);st.grupos=[null,null];st.grupos[p]=g;st.grupos[o]=g==="lisas"?"rayadas":"lisas";
+      if(!falta&&c0.some(m=>grupoDe(m.n)!==g))falta="ajena";}}
   /* última tronera de cada grupo */
   r.metidas.forEach(m=>{const g=grupoDe(m.n);if(g&&quedan(g)===0)st.ultima[g]=m.pocket;});
   let sigue=false;
   if(!falta){
     const color=r.metidas.filter(m=>m.n!==0&&m.n!==8);
-    if(!st.grupos&&color.length&&!eraSaque){const g=grupoDe(color[0].n);st.grupos=[null,null];st.grupos[p]=g;st.grupos[o]=g==="lisas"?"rayadas":"lisas";}
+    if(!st.grupos&&color.length){const g=grupoDe(color[0].n);st.grupos=[null,null];st.grupos[p]=g;st.grupos[o]=g==="lisas"?"rayadas":"lisas";}
     if(eraSaque)sigue=color.length>0;
     else if(st.grupos)sigue=color.some(m=>grupoDe(m.n)===grupoJug(p));
   }
@@ -875,7 +880,7 @@ function menu(){
 function reglas(){
   const ES=`<li><b>Triángulo:</b> se acomoda solo al empezar y la negra queda sobre su punto.</li>
   <li><b>Saque:</b> si entra alguna bola, seguís tirando. Si entra la negra en el saque, se vuelve a armar.</li>
-  <li><b>Lisas (1 al 7) o rayadas (9 al 15):</b> te tocan las de la primera bola que metés después del saque.</li>
+  <li><b>Lisas (1 al 7) o rayadas (9 al 15):</b> te tocan las de la primera bola que entra, también en el saque. Si en el saque entra primero una lisa, sos lisas; si además metiste una rayada, el rival tiene dos tiros.</li>
   <li>Siempre tenés que tocar primero una bola tuya. Si metés una tuya, seguís tirando.</li>
   <li><b>La negra:</b> cuando metiste todas las tuyas, la negra tiene que entrar en la <b>misma tronera</b> donde entró tu última bola (se ilumina en amarillo).</li>
   <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta, o si metés la blanca cuando ya estás tirando a la negra.</li>
@@ -890,7 +895,7 @@ function reglas(){
   <li><b>⭐ Nivel:</b> cada victoria te sube un nivel. Todas las partidas son igual de difíciles.</li>`;
   const EN=`<li><b>Rack:</b> it sets itself up at the start, with the 8-ball on its spot.</li>
   <li><b>Break:</b> if any ball goes in, you keep shooting. If the 8-ball goes in on the break, the balls are racked again.</li>
-  <li><b>Solids (1–7) or stripes (9–15):</b> you get the group of the first ball you pot after the break.</li>
+  <li><b>Solids (1–7) or stripes (9–15):</b> you get the group of the first ball that drops, the break included. If a solid drops first on the break you are solids; if a stripe also drops, your rival gets two shots.</li>
   <li>You always have to hit one of your balls first. If you pot one of yours, you keep shooting.</li>
   <li><b>The 8-ball:</b> once all your balls are in, the 8-ball must go into the <b>same pocket</b> as your last ball (it lights up in yellow).</li>
   <li>You lose if the 8-ball goes into another pocket, too early or with a foul, or if you pot the cue ball while shooting at the 8-ball.</li>
@@ -905,7 +910,7 @@ function reglas(){
   <li><b>⭐ Level:</b> every win takes you up one level. All games are equally hard.</li>`;
   const RU=`<li><b>Треугольник:</b> расставляется сам в начале, чёрный шар стоит на точке.</li>
   <li><b>Разбой:</b> если забит любой шар, бьёшь дальше. Если на разбое забит чёрный, шары расставляют заново.</li>
-  <li><b>Сплошные (1–7) или полосатые (9–15):</b> твоя группа — та, чей шар ты первым забил после разбоя.</li>
+  <li><b>Сплошные (1–7) или полосатые (9–15):</b> твоя группа — та, чей шар упал первым, включая разбой. Если на разбое первой упала сплошная — ты играешь сплошными; если упала и полосатая, у соперника два удара.</li>
   <li>Первым всегда нужно задеть свой шар. Если забил свой — бьёшь дальше.</li>
   <li><b>Чёрный шар:</b> когда все твои забиты, чёрный должен войти в <b>ту же лузу</b>, что и твой последний шар (она подсвечена жёлтым).</li>
   <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом, или если ты забил биток, играя на чёрный.</li>
