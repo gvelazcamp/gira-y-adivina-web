@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1424 Novedad: nuevo juego Pool Bar
+- Novedad local para todos (novedades.js, id 2026-12-21-pool-bar, 🎱 «¡Nuevo juego para todos: Pool Bar!») en ES/EN/RU (ruso en i18n-ru-menu.js), botón «▶ Jugar ahora» que abre Pool Bar. Pedido de Gonzalo.
+
 ### 21/12/2026 — v1423 Pool Bar: compartir resultado
 - Al terminar la partida, botón «📲 Compartir resultado» (ES/EN/RU). Arma una imagen 1080×1350 dibujada a mano en canvas (nunca rota): «🏆 Victoria de X contra Y», avatares y marcador de bolas metidas, y los tubos acostados con las bolas en el orden en que entraron: arriba el de las lisas, abajo el de las rayadas (con el nombre de quien las tenía; la negra va al tubo del ganador). Comparte con navigator.share (archivo + texto con link) y si no se puede, la descarga.
 

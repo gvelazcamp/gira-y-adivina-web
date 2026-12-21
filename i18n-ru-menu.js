@@ -472,6 +472,8 @@ Monedas: se ganan jugando y sirven para comprar en la Tienda|Монеты мин
 Monedas|Монеты мини-игр
 Recargar|Пополнить
 Sacar publicidad|Убрать рекламу
+¡Nuevo juego para todos: Pool Bar! 🎱|Новая игра для всех: Pool Bar! 🎱
+Llegó el pool como en el bar: lisas contra rayadas y la negra va a la tronera de tu última bola. Jugá contra rivales online o invitá a un amigo por WhatsApp. Dale tiza al taco, chateá durante la partida, subí de nivel con cada victoria y compartí el resultado. ¡Ya disponible para todos!|Пул как в баре: сплошные против полосатых, а чёрный шар — в лузу твоего последнего шара. Играй с соперниками онлайн или пригласи друга через WhatsApp. Натри кий мелом, общайся в чате во время партии, повышай уровень с каждой победой и делись результатом. Уже доступно всем!
 No hay un anuncio disponible en este momento.|Сейчас реклама недоступна.`;
 const map=new Map(pairs.split("\n").map(l=>l.split("|")));
 /* Auditoría del menú ruso (sw v1174) */
