@@ -256,11 +256,13 @@
     const probar=P.get("probar")==="1";
     try{if(!probar&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
     if(inicioPopupTimer||document.getElementById("popTeleNov"))return;
+    /* 21/12/2026: no tapar invitaciones (?tutti=…&def=1 de Defendé tu país, salas, juegos por link). */
+    try{if(!probar&&[...P.keys()].some(k=>/^(ext|amigo|tv|tele|tutti|sala|pool|puzzle|duelo|canta|quien|def|rosa|cap|trucoSolo|tvhost)$/.test(k)))return;}catch(e){}
     let n=0;const t=inicioPopupTimer=setInterval(()=>{const b=document.getElementById("btnTeleCast");
       const stop=()=>{clearInterval(t);inicioPopupTimer=0;};
       if(++n>120){stop();return;}
       const pp=document.getElementById("pantPerfil");
-      if(!b||b.offsetParent===null||document.hidden||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa,#popTeleNov"))return;
+      if(!b||b.offsetParent===null||document.hidden||document.body.classList.contains("ext-abierta")||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa,#popTeleNov"))return;
       try{
         const hoy=dia(),anterior=localStorage.getItem("gya_popup_tele_dia");
         if(!probar&&anterior===hoy){stop();return;}

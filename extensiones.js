@@ -711,7 +711,7 @@ try{
   const q=new URLSearchParams(location.search),hayDuelo=!!q.get("duelo"),haySala=/^[A-Za-z0-9]{4}$/.test(q.get("sala")||""),salaDuelo=(q.get("duelo_conocimiento")||"").toUpperCase(),haySalaDuelo=/^[A-HJ-NP-Z2-9]{4}$/.test(salaDuelo);
   /* Invitación simple a un juego (?ext=<id>), sin sala. */
   /* Sala de Tutti Frutti (?tutti=XXXX&de=<nombre>). */
-  const salaTutti=(q.get("tutti")||"").toUpperCase(),hayTutti=/^[A-HJ-NP-Z2-9]{4}$/.test(salaTutti),deTutti=(q.get("de")||"").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,14);
+  window.gyaTuttiDef=q.get("def")==="1";const salaTutti=(q.get("tutti")||"").toUpperCase(),hayTutti=/^[A-HJ-NP-Z2-9]{4}$/.test(salaTutti),deTutti=(q.get("de")||"").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,14);
   /* Sala del Puzzle en pareja (?puzzle=XXXXX&de=<nombre>). */
   const salaPuzzle=(q.get("puzzle")||"").toUpperCase(),hayPuzzle=/^[A-HJ-NP-Z2-9]{5}$/.test(salaPuzzle);
   /* Sala de Canta la Canción (?canta=XXXX&de=<nombre>), 14/12/2026. */

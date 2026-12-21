@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1455 Defendé tu país: «📲 Compartir y jugar con un amigo»
+- Pedido de Gonzalo: botón para compartir desde Defendé tu país; el invitado se registra, acepta Defendé tu país y juega directo contra el que lo invitó.
+- Cómo: botón verde en el ranking → crea una sala con on.defensa y abre WhatsApp con «¡Te desafío en Tutti Frutti! 🌎 …» + link `?tutti=SALA&de=NOMBRE&def=1`. extensiones.js guarda `window.gyaTuttiDef` (def=1); el link espera a que tenga perfil (si es nuevo, se registra primero). Al abrir: popup «⚔️ <nombre> te desafió» (el opt-in de siempre); «Sí, quiero estar» lo anota (join) y entra a la sala; «Ahora no» entra igual pero no suma. Si ya estaba anotado entra directo. La sala muestra «🌎 Defendé tu país: esta partida suma para el ranking».
+- tele.js: el popup diario de inicio ya no sale con links de invitación (?tutti=, ?ext=, ?def=…) ni con una extensión abierta (tapaba el desafío).
+- Probado con Playwright (link, popup del invitado, anotado en el ranking). La conexión real de la sala no se pudo probar desde el sandbox (brokers bloqueados).
+
 ### 21/12/2026 — v1454 Banderas en «Ver el avance de los jugadores» + texto en Defendé tu país
 - Pedido de Gonzalo (lo había dicho varias veces): en Social → Ver el avance, los jugadores de Ecuador/Perú no mostraban su bandera.
 - Causa REAL: el disparador de Supabase `gya_profile_priv.sanitize_profile` (sobre gya_ranking) solo deja pasar una lista fija de claves de localStorage y `gya_pais_origen` NO estaba: el servidor la borraba siempre, para todos. El cliente la mandaba bien. Arreglado: agregada a la lista (solo si es 2 letras A-Z). Copia en chatgpt-claude-puente/herramientas/gya-perfil/sanitize_profile.sql.

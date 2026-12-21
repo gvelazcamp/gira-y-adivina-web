@@ -559,13 +559,13 @@ const TuttiFrutti=(()=>{
     actualizarChat();
   }
   function difundirSala(){mandar({t:"sala",idioma:on.idioma,jug:on.jug,ganadas:on.ganadas,rg:on.rg||{},re:on.re||{},cats:on.cats,tiempo:on.tiempo,fase:on.fase});}
-  function textoInvitacion(){return gyaT("¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: ","Let's play Stop on Spin & Guess! 🍓 Tap to join: ")+linkInvitacion()+gyaT(" (código "," (code ")+on.sala+")";}
+  function textoInvitacion(){if(on&&on.defensa)return t3("¡Te desafío en Tutti Frutti! 🌎 Defendé tu país conmigo en el Ranking mundial de Girá y Adiviná. Tocá para jugar: ","I challenge you to Tutti Frutti! 🌎 Defend your country with me in the Girá y Adiviná World Ranking. Tap to play: ","Вызываю тебя в Tutti Frutti! 🌎 Защити свою страну со мной в мировом рейтинге Girá y Adiviná. Нажми, чтобы играть: ")+linkInvitacion();return gyaT("¡Juguemos Tutti Frutti en Girá y Adiviná! 🍓 Tocá para unirte: ","Let's play Stop on Spin & Guess! 🍓 Tap to join: ")+linkInvitacion()+gyaT(" (código "," (code ")+on.sala+")";}
   function copiarInvitacion(){
     const t=textoInvitacion(),ok=()=>estado("✅ Invitación copiada. Pegala en el chat.");
     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>{try{window.prompt("Copiá la invitación:",t);}catch(e){}});return;}}catch(e){}
     try{window.prompt("Copiá la invitación:",t);}catch(e){}
   }
-  function linkInvitacion(){let base="";try{base=location.origin+location.pathname;}catch(e){}return base+"?tutti="+on.sala+"&de="+encodeURIComponent(yo());}
+  function linkInvitacion(){let base="";try{base=location.origin+location.pathname;}catch(e){}return base+"?tutti="+on.sala+"&de="+encodeURIComponent(yo())+(on.defensa?"&def=1":"");}
   /* Anfitrión: el código, la invitación y los que van entrando aparecen en
      la misma pantalla de las categorías (se pueden seguir cambiando). */
   function zonaAnfitrion(){
@@ -591,6 +591,7 @@ const TuttiFrutti=(()=>{
     if(!raiz||!on)return;
     PantallaFija.activar({completa:false});
     pantalla(`<div class="mg-panel imp-panel"><h3>🍓 Sala de Tutti Frutti</h3>
+      ${on.defensa||window.gyaTuttiDefSala?`<p class="tfd-fin">🌎 ${t3("Defendé tu país: esta partida suma para el ranking","Defend your country: this match counts for the ranking","Защити свою страну: партия засчитывается в рейтинг")}</p>`:""}
       ${on.host?`<p>Pasales el código o invitalos por WhatsApp. Cuando estén todos, tocá <b>Empezar</b>.</p>
         <div class="dl-codigo tf-cod">${on.sala}</div>
         <button type="button" id="tfWpp">📲 Invitar por WhatsApp</button><button type="button" id="tfCopiar">📋 Copiar invitación</button>`
@@ -1418,7 +1419,7 @@ const TuttiFrutti=(()=>{
 .tfd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tfd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}
 .tfd-lista li.tfd-real{cursor:pointer}.tfd-lista li i{font-style:normal;flex:none;opacity:.8}
 .tfd-sep{justify-content:center;opacity:.6;background:none!important;border:0!important;padding:0!important}
-.tfd-botones{display:flex;flex-direction:column;gap:6px}.tfd-arenga{margin:4px 2px 2px;text-align:center;font-size:14px;line-height:1.35;font-weight:700;color:#ffd23f}.tfd-botones button{margin:0!important}
+.tfd-botones{display:flex;flex-direction:column;gap:6px}.tfd-compartir{background:linear-gradient(135deg,#25D366,#128C7E)!important;color:#fff!important}.tfd-arenga{margin:4px 2px 2px;text-align:center;font-size:14px;line-height:1.35;font-weight:700;color:#ffd23f}.tfd-botones button{margin:0!important}
 .tfd-chico{background:none!important;border:0!important;color:#ffffffaa!important;font-size:.8rem!important;text-decoration:underline;box-shadow:none!important;padding:4px!important;min-height:0!important}
 .tfd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:6px 0}.tfd-yo span{font-size:2rem;line-height:1}
 .tfd-mock{display:flex;justify-content:center;gap:8px;margin:10px 0 4px;padding:10px 6px 22px;border-radius:14px;background:#0f3b55}
@@ -1431,13 +1432,16 @@ const TuttiFrutti=(()=>{
     document.head.appendChild(s);
   }
   /* Primera vez: aceptar aparecer en el ranking con bandera y nombre. */
-  function defensaAbrir(){
+  function defensaAbrir(desafio){
+    if(!desafio||typeof desafio.ir!=="function")desafio=null;
     defCss();const d=defDatos();
+    if(desafio&&(d.si||!miApodo())){desafio.ir();return;}
     if(!miApodo()){if(typeof mostrarToast==="function")mostrarToast("🙂",t3("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
     if(d.si){defensaRanking();return;}
-    if(document.querySelector(".tf-modos"))return;
+    if(document.querySelector(".tf-modos")){if(desafio)desafio.ir();return;}
     const c=document.createElement("div");c.className="pf-confirmar tf-modos";
-    c.innerHTML=`<div class="mg-panel pf-caja"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+    c.innerHTML=`<div class="mg-panel pf-caja"><h3>${desafio?"⚔️ "+(desafio.de?esc(desafio.de)+" "+t3("te desafió","challenged you","бросает тебе вызов"):t3("¡Te desafiaron!","You've been challenged!","Тебе бросили вызов!")):"🌎 "+t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+      ${desafio?`<p class="imp-ayuda"><b>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</b></p>`:""}
       <p class="imp-ayuda">${t3("Jugá online, sumá puntos en cada partida y subí en el <b>Ranking mundial de Tutti Frutti</b>.","Play online, add points every match and climb the <b>Tutti Frutti World Ranking</b>.","Играй онлайн, набирай очки в каждой партии и поднимайся в <b>мировом рейтинге Tutti Frutti</b>.")}</p>
       <p class="imp-ayuda"><small>${t3("Todos juegan con las mismas 6 categorías de la semana y 60 segundos. El que gana la partida suma +50.","Everyone plays the same 6 categories of the week with 60 seconds. The match winner gets +50.","Все играют в одни и те же 6 категорий недели, 60 секунд. Победитель партии получает +50.")}</small></p>
       <p class="imp-ayuda">${t3("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
@@ -1449,7 +1453,8 @@ const TuttiFrutti=(()=>{
     c.addEventListener("click",e=>{const b=e.target.closest("button");
       if(b&&b.dataset.b){defComoCambiar();return;}
       if(!b&&e.target!==c)return;c.remove();clearInterval(reloj);
-      if(b&&b.dataset.ok){const n=defDatos();n.si=true;defSubir(n).then(r=>{if(r&&r.ok){const k=defDatos();k.si=true;defGuardar(k);defensaRanking();}else toastDef(avisoDef(r));});}});
+      if(b&&b.dataset.ok){const n=defDatos();n.si=true;defSubir(n).then(r=>{if(r&&r.ok){const k=defDatos();k.si=true;defGuardar(k);if(desafio)desafio.ir();else defensaRanking();}else{toastDef(avisoDef(r));if(desafio)desafio.ir();}});}
+      else if(desafio)desafio.ir();});
     document.body.appendChild(c);
   }
   function filaRk(f,k){return `<li class="${f.yo?"yo":""}${f.real?" tfd-real":""}"${f.real?` data-inv="${esc(f.nombre)}"`:""}><span class="tfd-pos">${["🥇","🥈","🥉"][k]||k+1}</span><span class="tfd-band">${banderaDe(f.pais)}</span>${avatarImg(f.avatar)}<b>${esc(f.nombre)}${f.yo?" ("+t3("vos","you","ты")+")":""}</b>${f.real?"<i>⚔️</i>":""}<em>${fmtPts(f.pts)}</em></li>`;}
@@ -1461,10 +1466,15 @@ const TuttiFrutti=(()=>{
       <p class="tfd-semana" id="tfdSemana"></p>
       <ol class="tfd-lista" id="tfdLista"><li class="tfd-sep">⏳</li></ol>
       <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+      <button type="button" class="mg-principal tfd-compartir" id="tfdCompartir">📲 ${t3("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
       <p class="tfd-arenga">📣 ${t3("¡Compartilo con tus amigos y jugá más partidas para sumar más puntos! Defiendan su país 🌎","Share it with your friends and play more games to score more points! Defend your country 🌎","Поделись с друзьями и играй больше, чтобы набрать больше очков! Защитите свою страну 🌎")}</p>
       <button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
       <button type="button" class="tfd-chico" id="tfdSalirRk">${t3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button></div></div>`);
     q("tfdJugar").onclick=()=>jugarBots("dificil",null,false,true);
+    /* Compartir (21/12, Gonzalo): abre una sala de «Defendé tu país» y manda el link por WhatsApp.
+       El amigo se registra si hace falta, acepta entrar al ranking y cae directo en esta sala. */
+    q("tfdCompartir").onclick=()=>{defSalaPend=true;crearSala();
+      try{window.open("https://wa.me/?text="+encodeURIComponent(textoInvitacion()),"_blank");}catch(e){}};
     q("tfdBandera").onclick=defComoCambiar;
     q("tfdSalirRk").onclick=()=>{const n=defDatos();n.si=false;defGuardar(n);defSubir(n);configurar();};
     defRpc("semana",{}).then(w=>{const e=raiz&&raiz.querySelector("#tfdSemana");if(!e||!w||!Array.isArray(w.cats))return;
@@ -1532,7 +1542,8 @@ const TuttiFrutti=(()=>{
   function abrirInvitacion(sala,de){
     if(typeof Extensiones==="undefined")return;
     Extensiones.abrirJuego("tutti-frutti");
-    setTimeout(()=>{if(raiz)unirse(sala,de);},300);
+    const def=window.gyaTuttiDef===true;window.gyaTuttiDef=false;
+    setTimeout(()=>{if(!raiz)return;if(def)defensaAbrir({de,ir:()=>{if(!raiz)return;window.gyaTuttiDefSala=defDatos().si;unirse(sala,de);window.gyaTuttiDefSala=false;}});else unirse(sala,de);},300);
   }
   /* Invitación desde «Mis amigos» (09/11): abre el juego, crea la sala y devuelve el código para mandárselo al amigo. */
   function crearParaInvitar(cb){
