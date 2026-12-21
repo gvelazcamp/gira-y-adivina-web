@@ -1450,8 +1450,8 @@ const TuttiFrutti=(()=>{
     const s=document.createElement("style");s.id="tf-defensa-css";
     s.textContent=`.tf-defensa{background:linear-gradient(135deg,#1E7BD8,#12A150)!important;color:#fff!important}
 .tfd{width:min(100%,520px);margin:0 auto;padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px;max-height:100%;box-sizing:border-box}
-.tfd h3{margin:30px 0 0;text-align:center;font-size:1.35rem}.tfd .imp-ayuda{text-align:center;margin:0}
-.tfd-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:0 0 auto;max-height:42vh}
+.tfd h3{margin:26px 0 0;text-align:center;font-size:1.1rem}.tfd-toca{margin:0;text-align:center;font-size:.78rem;opacity:.85}.tfd .imp-ayuda{text-align:center;margin:0}
+.tfd-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1 1 auto;min-height:150px}
 .tfd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:6px 10px;min-width:0}
 .tfd-lista li.yo{background:#FFD23F33;border-color:#FFD23F;box-shadow:0 0 0 1px #FFD23F inset}
 .tfd-lista .tfd-pos{width:28px;text-align:center;font-weight:900;flex:none}.tfd-lista .tfd-band{font-size:1.35rem;flex:none;line-height:1}
@@ -1502,9 +1502,9 @@ const TuttiFrutti=(()=>{
     defCss();parar();cerrarSala();
     pantalla(`<div class="mg-panel tfd"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
       <p class="imp-ayuda">🏆 ${t3("Ranking mundial de Tutti Frutti","Tutti Frutti World Ranking","Мировой рейтинг Tutti Frutti")}</p>
-      <p class="imp-ayuda"><small>⚔️ ${t3("Tocá a un jugador para invitarlo a jugar","Tap a player to invite them","Нажми на игрока, чтобы пригласить")}</small></p>
       <p class="tfd-semana" id="tfdSemana"></p>
       <ol class="tfd-lista" id="tfdLista"><li class="tfd-sep">⏳</li></ol>
+      <p class="tfd-toca">⚔️ ${t3("Tocá a un jugador para invitarlo a jugar","Tap a player to invite them","Нажми на игрока, чтобы пригласить")}</p>
       <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
       <button type="button" class="mg-principal tfd-compartir" id="tfdCompartir">📲 ${t3("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
       <p class="tfd-arenga">📣 ${t3("¡Compartilo con tus amigos y jugá más partidas para sumar más puntos! Defiendan su país 🌎","Share it with your friends and play more games to score more points! Defend your country 🌎","Поделись с друзьями и играй больше, чтобы набрать больше очков! Защитите свою страну 🌎")}</p>

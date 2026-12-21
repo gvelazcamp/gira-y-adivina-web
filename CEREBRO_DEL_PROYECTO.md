@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1460 Tutti «Defendé tu país»: entra todo en la pantalla
+- Título más chico, «Tocá a un jugador…» pasó abajo de la lista, y la lista ocupa el espacio que sobra (mínimo 150px). En 412px entra todo sin deslizar.
+
 ### 21/12/2026 — v1459 Tutti «Defendé tu país»: lista como la del Pool
 - La lista del ranking se achicaba a 3 filas y saltaba a la fila propia. Ahora mide hasta 42vh (como Pool), muestra ~8 filas y arranca arriba (sin scrollIntoView).
 
