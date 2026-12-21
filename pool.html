@@ -45,6 +45,16 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 .btn{display:block;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:14px;font:900 17px Outfit,system-ui,sans-serif;background:var(--oro);color:#2a1700}
 .btn.sec{background:#4a3a6a;color:#fff}
 .btn.wpp{background:#25d366;color:#05300f}
+.btn.def{background:linear-gradient(135deg,#1E7BD8,#12A150);color:#fff}
+.pd-lista{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:42vh;overflow-y:auto;text-align:left}
+.pd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:5px 9px;min-width:0}
+.pd-lista li.yo{background:#FFD23F33;border-color:#FFD23F}.pd-lista .ps{width:26px;text-align:center;font-weight:900;flex:none}.pd-lista .pb{font-size:1.25rem;flex:none}
+.pd-lista img,.pd-lista .pa{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#ffffff1a}
+.pd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}
+.pd-arenga{margin:8px 0 0;font-weight:700;color:#ffd23f;font-size:14px;line-height:1.35}.pd-chico{background:none;border:0;color:#ffffffaa;text-decoration:underline;font:600 13px Outfit,system-ui,sans-serif;margin-top:8px;cursor:pointer}
+.pd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:8px 0}.pd-yo span{font-size:2rem}
+#pdToast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9;background:#2a1d44;border:2px solid var(--oro);border-radius:14px;padding:10px 14px;color:#fff;font-weight:700;text-align:center;width:min(320px,calc(100% - 32px))}
+.pd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;font-weight:800}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .codigo{font:900 44px/1 Outfit,system-ui,sans-serif;letter-spacing:8px;color:var(--oro);margin:10px 0 4px}
 .campo{width:100%;padding:12px;border-radius:12px;border:2px solid #4a3a6a;background:#160f26;color:#fff;font:900 28px Outfit,system-ui,sans-serif;text-align:center;letter-spacing:8px;text-transform:uppercase;margin-top:10px}
@@ -153,6 +163,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 /* Idioma (ES / EN / RU) igual que el resto del juego: lo toma de la página madre. */
 const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
 const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+let defOn=false,defMatch=null,defMatchPedido=null,defFinTxt="";
 const FALTAS={blanca:["entró la blanca","the cue ball went in","биток в лузе"],nada:["no tocó ninguna bola","no ball was hit","не задет ни один шар"],
   negra1:["tocó primero la negra","the 8-ball was hit first","первым задет чёрный шар"],negraTenia:["tenía que tocar primero la negra","the 8-ball had to be hit first","сначала нужно было задеть чёрный шар"],
   otra1:["tocó primero una bola del otro","an opponent's ball was hit first","первым задет шар соперника"],ajena:["metió una bola del otro","an opponent's ball was potted","забит шар соперника"]};
@@ -342,14 +353,15 @@ function terminarLocal(ganador,motivo0){
   const gr=st&&st.grupos?st.grupos:null,negraBien=!bolas.some(b=>b.n===8&&b.dentro);
   datosFin={ganador,perd,nombres:nombres.slice(),avatares:avatares.slice(),grupos:gr?gr.slice():null,marcador:[metio(ganador),metio(perd)],
     lisas:tubo("lisas"),rayadas:tubo("rayadas"),negra:negraBien?ganador:null,motivo,nivel:miNivel(),gane:ganador===yo};
-  htmlFin=`<h1>${titulo}</h1>${resu}<p>${escH(motivo)}</p>${nvTxt}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
+  htmlFin=`<h1>${titulo}</h1>${resu}<p>${escH(motivo)}</p>${nvTxt}${defOn?'<p class="pd-fin" id="defFin">🌎 …</p>':""}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
   mostrarFin();
+  if(defOn)defFinish(ganador===yo);
   /* 21/12/2026 (Gonzalo): anuncios como en Tutti Frutti, también con amigos (solo en la app de Android; lo decide gya-ads-live.js). */
   try{parent.GYAAds?.complete("pool-uruguayo",st);}catch(_){}
 }
 let htmlFin="",datosFin=null;
 function mostrarFin(){
-  capa(htmlFin);
+  capa(htmlFin);if(defOn&&defFinTxt){const f=$("defFin");if(f)f.innerHTML=defFinTxt;}
   $("otra").onclick=()=>{if(modo==="online"){revYo=true;mandar({k:"revancha"});pedirRevancha();}else if(dob==="bot")buscarDobles();else buscarRival();};
   $("menu").onclick=()=>{cortarRed();menu();};
   $("compartirR").onclick=compartirResultado;
@@ -949,8 +961,8 @@ function menu(){
   const d=datosPool(),g=d.ganadas||0;niveles[0]=miNivel();
   capa(`<h1>🎱 Pool Bar</h1><p>${T("Pool uruguayo, como en el bar","Uruguayan pool, just like at the bar","Уругвайский пул, как в баре")}</p>
   <p class="nv">⭐ ${T("Nivel","Level","Уровень")} ${miNivel()} · ${g} ${g===1?T("victoria","win","победа"):T("victorias","wins","побед")}</p>
-  <button class="btn" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button><button class="btn sec" id="mAmigo">👥 ${T("Jugar con un amigo","Play with a friend","Играть с другом")}</button><button class="btn sec" id="mDob">🤝 ${T("2 vs 2","2 vs 2","2 на 2")}</button><button class="btn sec" id="mReglas">📜 ${T("Reglas","Rules","Правила")}</button><button class="btn sec" id="mExt">← ${T("Volver a Extensiones","Back to Extensions","Назад к расширениям")}</button>`);
-  $("mExt").onclick=()=>$("volver").click();
+  <button class="btn" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button><button class="btn def" id="mDef">🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</button><button class="btn sec" id="mAmigo">👥 ${T("Jugar con un amigo","Play with a friend","Играть с другом")}</button><button class="btn sec" id="mDob">🤝 ${T("2 vs 2","2 vs 2","2 на 2")}</button><button class="btn sec" id="mReglas">📜 ${T("Reglas","Rules","Правила")}</button><button class="btn sec" id="mExt">← ${T("Volver a Extensiones","Back to Extensions","Назад к расширениям")}</button>`);
+  $("mExt").onclick=()=>$("volver").click();defOn=false;$("mDef").onclick=defAbrir;
   $("mOnline").onclick=buscarRival;$("mAmigo").onclick=menuAmigo;$("mDob").onclick=menuDobles;$("mReglas").onclick=reglas;
 }
 function reglas(){
@@ -1009,7 +1021,7 @@ function reglas(){
 }
 function miNombre(){const v=T("Vos","You","Ты");try{return (localStorage.getItem("gya_nombre")||"").trim().slice(0,16)||v}catch(_){return v}}
 function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
-function nuevaPartida(eq){armar();st=nuevoEstado();if(eq){st.eq=eq;sincEq();}fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();setTimeout(rackAuto,900);
+function nuevaPartida(eq){if(defOn&&modo==="bot"&&!eq)defStart(null);armar();st=nuevoEstado();if(eq){st.eq=eq;sincEq();}fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;capa("");rack=null;iniciarRack(1-st.turno);pintarBarra();mensajeRack();setTimeout(rackAuto,900);
   if(modo==="bot"&&Math.random()<0.45){const r=nombres[1];setTimeout(()=>{if(modo==="bot"&&!fin&&nombres[1]===r)chatAgregar(1,azar(T(["hola 👋","suerte!","buenas, dale que va 🎱","hola, a ver qué tal 😄"],["hi 👋","good luck!","hey, let's go 🎱","hello, let's see 😄"],["привет 👋","удачи!","привет, погнали 🎱","привет, посмотрим 😄"])))},2500+Math.random()*2500);}}
 /* Rival online (como en el resto del juego): aparece un jugador con nombre y avatar que van cambiando. */
 function rivalOnline(){
@@ -1045,7 +1057,7 @@ function buscarDobles(){if(!conFicha(buscarDobles))return;
   setTimeout(()=>{if(cancel)return;const eq=armarEq(null);$("busca").innerHTML=`✅ ${T("Tu compañero","Your teammate","Твой напарник")}: <b>${escH(eq[0][1].n)}</b><br>${T("Rivales","Rivals","Соперники")}: <b>${escH(eq[1][0].n)}</b> ${T("y","&","и")} <b>${escH(eq[1][1].n)}</b>`;tono(784,.12,.12);
     setTimeout(()=>{if(cancel)return;nuevaPartida(eq);},1500);},1600+Math.random()*1500);
 }
-function menuAmigo(){
+function menuAmigo(){defOn=false;
   capa(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular","Each on their own phone","Каждый со своего телефона")}</p>
   <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
   <button class="btn" id="aCrear">${T("Crear sala","Create room","Создать комнату")}</button>
@@ -1053,9 +1065,9 @@ function menuAmigo(){
   <button class="btn sec" id="aVolver">${T("Volver","Back","Назад")}</button>`);
   $("aWpp").onclick=()=>esperarEnMesa();$("aCrear").onclick=()=>crearSala(false);$("aUnir").onclick=pedirCodigo;$("aVolver").onclick=menu;
 }
-function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/pool\.html$/,"")}return base+"?pool="+sala+"&de="+encodeURIComponent(miNombre())}
+function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/pool\.html$/,"")}return base+"?pool="+sala+"&de="+encodeURIComponent(miNombre())+(defOn&&!dob?"&def=1":"")}
 function invitar(){
-  const texto=dob?T(`🎱 ¡${miNombre()} te invita a jugar juntos al Pool Bar, 2 vs 2 contra dos rivales! Entrá acá: ${linkSala()}  (código de sala: ${sala})`,`🎱 ${miNombre()} invites you to team up in Pool Bar, 2 vs 2 against two rivals! Join here: ${linkSala()}  (room code: ${sala})`,`🎱 ${miNombre()} зовёт тебя в команду в Pool Bar, 2 на 2 против двух соперников! Заходи: ${linkSala()}  (код комнаты: ${sala})`):T(`🎱 ¡${miNombre()} te desafía al Pool Bar en Girá y Adiviná! Entrá acá y jugamos: ${linkSala()}  (código de sala: ${sala})`,`🎱 ${miNombre()} challenges you to Pool Bar in Girá y Adiviná! Join here and let's play: ${linkSala()}  (room code: ${sala})`,`🎱 ${miNombre()} вызывает тебя на Pool Bar в Girá y Adiviná! Заходи и сыграем: ${linkSala()}  (код комнаты: ${sala})`);
+  const texto=defOn&&!dob?T(`🌎 ¡${miNombre()} te desafía en el Pool Bar! Defendé tu país conmigo en el Ranking mundial de Girá y Adiviná. Entrá acá: ${linkSala()}`,`🌎 ${miNombre()} challenges you to Pool Bar! Defend your country with me in the Girá y Adiviná World Ranking. Join here: ${linkSala()}`,`🌎 ${miNombre()} вызывает тебя в Pool Bar! Защити свою страну со мной в мировом рейтинге Girá y Adiviná. Заходи: ${linkSala()}`):dob?T(`🎱 ¡${miNombre()} te invita a jugar juntos al Pool Bar, 2 vs 2 contra dos rivales! Entrá acá: ${linkSala()}  (código de sala: ${sala})`,`🎱 ${miNombre()} invites you to team up in Pool Bar, 2 vs 2 against two rivals! Join here: ${linkSala()}  (room code: ${sala})`,`🎱 ${miNombre()} зовёт тебя в команду в Pool Bar, 2 на 2 против двух соперников! Заходи: ${linkSala()}  (код комнаты: ${sala})`):T(`🎱 ¡${miNombre()} te desafía al Pool Bar en Girá y Adiviná! Entrá acá y jugamos: ${linkSala()}  (código de sala: ${sala})`,`🎱 ${miNombre()} challenges you to Pool Bar in Girá y Adiviná! Join here and let's play: ${linkSala()}  (room code: ${sala})`,`🎱 ${miNombre()} вызывает тебя на Pool Bar в Girá y Adiviná! Заходи и сыграем: ${linkSala()}  (код комнаты: ${sala})`);
   const u="https://wa.me/?text="+encodeURIComponent(texto);try{(parent.open||window.open)(u,"_blank")}catch(_){window.open(u,"_blank")}
 }
 function crearSala(conWpp,dobles){chatReset();niveles=[miNivel(),1];dob=dobles?"online":null;compa=null;
@@ -1118,7 +1130,7 @@ function aplicarEstado(m){
   if(m.fin){terminarLocal(m.fin.g,m.fin.mk||m.fin.motivo);return}
   if(m.mk&&MSG[m.mk[0]])mensajeK(...m.mk);else if(m.msg)mensaje(m.msg);pintarBarra();siguienteTurno();
 }
-function empezarOnline(){espera(false);
+function empezarOnline(){espera(false);if(defOn&&soyHost)defStart(null,id=>{mandar({k:"dm",id});setTimeout(()=>mandar({k:"dm",id}),2500);});
   /* el anfitrión arma la mesa y se la manda al invitado */
   armar();st=nuevoEstado();if(dob==="online")st.eq=armarEq(compa);sincEq();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;revYo=revOtro=false;
   capa("");rack=null;iniciarRack(1-st.turno);mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,rack:{q:rack.quien,dx:rack.dx,dy:rack.dy}});pintarBarra();mensajeRack();setTimeout(rackAuto,900);
@@ -1143,6 +1155,7 @@ function recibir(pl){
     if(m.st&&m.st.eq){yo=0;dob="online";}else dob=null;
     if(m.rack){aplicarBolas(m.b);rackDesde(m.rack.q,m.rack.dx,m.rack.dy);setTimeout(rackAuto,900);}
     aplicarEstado({b:m.b,st:m.st});return}
+  if(m.k==="dm"){if(!soyHost&&defOn&&typeof m.id==="string"&&m.id!==defMatchPedido)defStart(m.id);return}
   if(m.k==="rack"){if(rack&&!rack.listo&&rack.quien!==yo)moverRack(m.dx,m.dy);return}
   if(m.k==="rackOk"){if(rack&&!rack.listo&&rack.quien!==yo)rackListo();return}
   if(m.k==="chat"){chatAgregar(st&&st.eq?yo:1-yo,m.t);return}
@@ -1250,8 +1263,100 @@ $("volver").onclick=()=>{cortarRed();musEnPausa=true;mus.pause();try{parent.Exte
 window.addEventListener("pagehide",cortarRed);
 window.addEventListener("resize",medir);
 medir();armar();menu();requestAnimationFrame(bucle);
-/* Invitación por link (?pool=XXXX): entra directo a la sala. */
-{let inv=null;try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
+/* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma lógica que en Tutti Frutti.
+   Ranking mundial del Pool Bar, para siempre. Solo suma la partida GANADA (+100), jugada desde
+   «Defendé tu país» (contra rivales online o con un amigo por link ?pool=…&def=1).
+   Servidor: public.gya_pool_pais (top/join/start/finish), blindado como el de Tutti:
+   dueño del perfil, una partida por vez, mínimo 60 s, 40 por día y un solo ganador por partida. */
+const PD_LS="gya_pool_pais",PD_DIA0=20808;
+const PD_AV_M=["avatar-01","avatar-03","avatar-05","avatar-07","avatar-09","avatar-11","avatar-13","avatar-15","avatar-18","avatar-21","avatar-33"],PD_AV_F=["avatar-02","avatar-04","avatar-06","avatar-08","avatar-10","avatar-12","avatar-14","avatar-16","avatar-17","avatar-19","avatar-20"];
+const PD_BOTS=[["Santi_Tacuarembó","UY","m",31,3],["Lu.Córdoba","AR","f",29,3],["Kevin_Quito","EC","m",27,3],["Dani.Caracas","VE","f",25,3],["Joaco8Bola","UY","m",23,2],
+  ["Rodri_Rosario","AR","m",21,2],["Paola.Cusco","PE","f",19,2],["Mateo_Valpo","CL","m",17,2],["Ximena.GDL","MX","f",15,2],["Brayan_Barranquilla","CO","m",13,2],
+  ["Lucía_Madrid","ES","f",11,2],["Thiago.SP","BR","m",9,1],["Andre_LaPaz","BO","m",7,1],["Majo.SanJosé","CR","f",5,1],["Fede_Encarnación","PY","m",4,1]];
+function pdDatos(){try{const d=JSON.parse(localStorage.getItem(PD_LS)||"null");if(d&&typeof d==="object")return d;}catch(_){}return {si:false,pts:0,partidas:0,ganadas:0};}
+function pdGuardar(d){try{localStorage.setItem(PD_LS,JSON.stringify(d));}catch(_){}}
+const pdNorm=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
+function pdApodo(){try{return String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim().slice(0,40);}catch(_){return ""}}
+function pdPais(){try{return parent.paisOrigenActual?parent.paisOrigenActual():"UY";}catch(_){return "UY"}}
+function pdBand(c){try{return /^[A-Z]{2}$/.test(String(c||""))&&parent.pilotoBandera?parent.pilotoBandera(c):"🏳️";}catch(_){return "🏳️"}}
+const pdFmt=n=>Math.round(n).toLocaleString(T("es-UY","en-US","ru-RU"));
+async function pdRpc(op,p){const supa=parent.obtenerSupa&&parent.obtenerSupa();if(!supa)throw new Error("sin conexión");
+  const r=await supa.rpc("gya_pool_pais",{p_op:op,p:Object.assign({token:parent.claveDispositivoSegura&&parent.claveDispositivoSegura(),alias:pdApodo()},p||{})});
+  if(r.error)throw r.error;return r.data;}
+/* Virtuales: sus victorias suben un poco cada día (nunca bajan) → el orden va cambiando. */
+function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
+  return PD_BOTS.map(([nombre,pais,g,base,prom],i)=>{const h=((d*2654435761+i*40503)>>>0)%(prom+1),L=g==="m"?PD_AV_M:PD_AV_F;
+    return {nombre,pais,avatar:L[(i*5+3)%L.length],pts:(base+d*prom+h)*100};});}
+async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:miAvatar(),oculto:!d.si});
+  if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);}return r;}
+async function pdLista(){let rem=[];try{const r=await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+  const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
+  const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true})));
+  const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
+  if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:miAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,yo:true});
+  /* El creador (Gonzalo) siempre primero, para todos. */
+  const gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");
+  if(gz)gz.pts=todos.reduce((m,x)=>x===gz?m:Math.max(m,x.pts),0)+(2+Math.floor(Date.now()/86400000)%3)*100;
+  return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
+function pdToast(t){let d=$("pdToast");if(!d){d=document.createElement("div");d.id="pdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
+function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
+/* Primera vez (o desafío de un amigo): aceptar aparecer con bandera y nombre. */
+function defAbrir(desafio){
+  if(!desafio||typeof desafio.ir!=="function")desafio=null;
+  const d=pdDatos();
+  if(!pdApodo()){if(desafio)desafio.ir();else pdToast(T("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
+  if(d.si){if(desafio){defOn=true;desafio.ir();}else defRanking();return;}
+  capa(`<h1>${desafio?"⚔️ "+(desafio.de?escH(desafio.de)+" "+T("te desafió","challenged you","бросает тебе вызов"):T("¡Te desafiaron!","You've been challenged!","Тебе бросили вызов!")):"🌎 "+T("Defendé tu país","Defend your country","Защити свою страну")}</h1>
+  ${desafio?`<p><b>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")} · Pool Bar</b></p>`:""}
+  <p>${T("Ganá partidas online y sumá <b>+100 por cada victoria</b> en el <b>Ranking mundial del Pool Bar</b>.","Win online matches and get <b>+100 for every win</b> in the <b>Pool Bar World Ranking</b>.","Побеждай онлайн и получай <b>+100 за каждую победу</b> в <b>мировом рейтинге Pool Bar</b>.")}</p>
+  <p>${T("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
+  <div class="pd-yo"><span>${pdBand(pdPais())}</span><b>${escH(pdApodo())}</b></div>
+  <button class="pd-chico" id="pdBand">${T("Cambiar bandera","Change flag","Сменить флаг")}</button>
+  <button class="btn" id="pdSi">✅ ${T("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button><button class="btn sec" id="pdNo">${T("Ahora no","Not now","Не сейчас")}</button>`);
+  $("pdBand").onclick=pdComoCambiar;
+  $("pdNo").onclick=()=>{if(desafio){defOn=false;desafio.ir();}else menu();};
+  $("pdSi").onclick=()=>{const b=$("pdSi");b.disabled=true;const n=pdDatos();n.si=true;
+    pdSubir(n).then(r=>{if(r&&r.ok){const k=pdDatos();k.si=true;pdGuardar(k);if(desafio){defOn=true;desafio.ir();}else defRanking();}else throw 0;})
+      .catch(e=>{pdToast(pdError(e));if(desafio){defOn=false;desafio.ir();}else b.disabled=false;});};
+}
+function pdComoCambiar(){pdToast(T("Tu bandera se cambia en el inicio: tocá la bandera de arriba, al lado de la campanita.","Change your flag on the home screen: tap the flag at the top, next to the bell.","Флаг меняется на главном экране: нажми на флаг вверху, рядом с колокольчиком."));}
+async function defRanking(){
+  defOn=false;
+  capa(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial del Pool Bar","Pool Bar World Ranking","Мировой рейтинг Pool Bar")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p>
+  <ol class="pd-lista" id="pdLista"><li>⏳</li></ol>
+  <button class="btn def" id="pdJugar">⚔️ ${T("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+  <button class="btn wpp" id="pdComp">📲 ${T("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
+  <p class="pd-arenga">📣 ${T("¡Compartilo con tus amigos y ganá más partidas para sumar más puntos! Defiendan su país 🌎","Share it with your friends and win more games to score more points! Defend your country 🌎","Поделись с друзьями и побеждай чаще, чтобы набрать больше очков! Защитите свою страну 🌎")}</p>
+  <button class="btn sec" id="pdBand2">${pdBand(pdPais())} ${T("Cambiar bandera","Change flag","Сменить флаг")}</button>
+  <button class="pd-chico" id="pdSalir">${T("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
+  <button class="btn sec" id="pdVolver">${T("Volver","Back","Назад")}</button>`);
+  $("pdJugar").onclick=()=>{defOn=true;buscarRival();};
+  $("pdComp").onclick=()=>{defOn=true;esperarEnMesa();};
+  $("pdBand2").onclick=pdComoCambiar;
+  $("pdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});menu();};
+  $("pdVolver").onclick=menu;
+  try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+  const L=await pdLista(),ul=$("pdLista");if(!ul)return;
+  const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${escH(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
+  const yoI=L.findIndex(f=>f.yo);let h=L.slice(0,30).map(fila).join("");if(yoI>=30)h+=`<li>⋯</li>`+fila(L[yoI],yoI);
+  ul.innerHTML=h;
+}
+function defStart(match,cb){defMatch=null;defFinTxt="";defMatchPedido=match;
+  pdRpc("start",match?{match}:{}).then(r=>{if(r&&r.ok){defMatch=r.id;if(cb)cb(r.id);}
+    else pdToast(r&&r.motivo==="limite"?T("Llegaste a 40 partidas del ranking hoy: esta no suma. ¡Mañana seguís!","You reached 40 ranking matches today: this one won't count.","Сегодня уже 40 рейтинговых партий: эта не засчитается."):T("Esta partida no suma para el ranking.","This match won't count for the ranking.","Эта партия не засчитается в рейтинг."));})
+   .catch(()=>pdToast(T("Sin conexión con el ranking: esta partida no suma.","No connection to the ranking: this match won't count.","Нет связи с рейтингом: партия не засчитается.")));}
+function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
+  const pon=t=>{defFinTxt=t;const f=$("defFin");if(f)f.innerHTML=t;};
+  pon("🌎 …");
+  const intento=n=>pdRpc("finish",{id,gane:!!gane}).then(r=>{
+    if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);
+      pon(r.sumados>0?`🌎 +${pdFmt(r.sumados)} ${T("para","for","для")} ${pdBand(pdPais())} · ${T("Total","Total","Всего")} ${pdFmt(r.pts)}`:`🌎 ${T("Ganá la próxima para sumar +100","Win the next one to get +100","Выиграй следующую, чтобы получить +100")} · ${T("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
+    else pon(r&&r.motivo==="invalida"?"🌎 "+T("Partida muy corta: no suma.","Match too short: it doesn't count.","Слишком короткая партия: не засчитана."):"🌎 "+T("Esta partida no suma.","This match doesn't count.","Эта партия не засчитана."));})
+   .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});
+  intento(0);}
+/* Invitación por link (?pool=XXXX): entra directo a la sala. Con &def=1 (Defendé tu país): primero el desafío. */
+{let inv=null,def=false,de="";try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null;def=parent.gyaPoolDef===true;parent.gyaPoolDef=false;de=parent.gyaPoolDe||"";}catch(_){}
+ if(inv&&/^[A-Z0-9]{4}$/.test(inv)){if(def)defAbrir({de,ir:()=>unirse(inv)});else unirse(inv);}}
 
 window.__pool={terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();

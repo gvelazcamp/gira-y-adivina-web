@@ -718,7 +718,7 @@ try{
   const salaCanta=(q.get("canta")||"").toUpperCase(),hayCanta=/^[A-HJ-NP-Z2-9]{4}$/.test(salaCanta);
   const salaQuien=(q.get("quien")||"").toUpperCase(),hayQuien=/^[A-HJ-NP-Z2-9]{4}$/.test(salaQuien);
   /* Sala del Pool uruguayo (?pool=XXXX&de=<nombre>), 21/12/2026. */
-  const salaPool=(q.get("pool")||"").toUpperCase(),hayPool=/^[A-HJ-NP-Z2-9]{4}$/.test(salaPool);if(hayPool)window.gyaPoolInvitado=true;
+  const salaPool=(q.get("pool")||"").toUpperCase(),hayPool=/^[A-HJ-NP-Z2-9]{4}$/.test(salaPool);if(hayPool)window.gyaPoolInvitado=true;if(hayPool){window.gyaPoolDef=q.get("def")==="1";window.gyaPoolDe=(q.get("de")||"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,16);}
   const extDirecta=!haySala&&/^[a-z-]{3,40}$/.test(q.get("ext")||"")?q.get("ext"):"";
   if(EXTENSIONES_HABILITADAS&&(haySala||extDirecta||hayTutti||hayPuzzle||haySalaDuelo||hayCanta||hayQuien||hayPool)){
     let intentos=0;
