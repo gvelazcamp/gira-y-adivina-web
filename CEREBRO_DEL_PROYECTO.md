@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Impostor Trivia al mismo nivel que los demás (sw v1401)
+- Pedido: «Ponele los rayos… mismo nivel todo».
+- Cambio: `impostor-trivia` en `Fichas.JUEGOS` (⚡⚡⚡, 1 por partida solo en `iniciarTrivia`, la sala con amigos no gasta), etiqueta «⚔️ Vs amigo» (MODOS_JUEGO.amigo) y «Mejor: N puntos».
+
 ### 21/12/2026 — Impostor Trivia con tarjeta propia en Populares (sw v1400)
 - Pedido: que Impostor Trivia no se pierda dentro de Impostor; agregarlo a Populares con nombre «Impostor Trivia».
 - Cambio: nueva extensión `impostor-trivia` (extensiones.js) con logo `assets/impostor/logo-trivia.webp` (logo del Impostor + cinta turquesa «🔎 TRIVIA»), 2.º en «🔥 Más populares». Abre `Impostor.abrir(c,"trivia")` directo en «¿Solo o con amigos?». Oculta en inglés/ruso (preguntas solo en español). El objetivo diario de Impostor Trivia ahora apunta a esta tarjeta. El Impostor clásico sigue en Juegos de previa con su menú de modalidades. Link directo: `?ext=impostor-trivia`.

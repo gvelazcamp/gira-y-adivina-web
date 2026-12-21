@@ -256,6 +256,8 @@ const Impostor=(()=>{
   function iniciarTrivia(){
     if(!esPrueba())return menuModos();
     const lista=listaTrivia();if(!lista.length)return elegirCategoriasTrivia();
+    /* 21/12/2026 (Gonzalo): fichas ⚡ como los demás juegos de Populares (1 por partida solo; la sala con amigos no gasta). */
+    if(window.Fichas&&!Fichas.usar("impostor-trivia",iniciarTrivia))return;
     pararTrivia();trivia={lista,i:0,energias:3,aciertos:0,puntos:0,racha:0,bloqueada:false};
     PantallaFija.activar();mostrarTrivia();
   }

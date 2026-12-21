@@ -198,7 +198,7 @@ const EXTENSIONES=[
   {id:"tele",grupo:"previa",soloUsuarios:[],/* oculto en la lista (31/10/2026, Gonzalo): a la tele se entra con el 📺 del inicio o Sala TV / Familia */nombre:"Juegos en la tele",descripcion:"La tele muestra el juego y respondés desde el celular",icono:"assets/social/tv-familia-icono.webp",estado:"disponible",insignia:"📺 Prueba",abrir:contenedor=>Tele.abrir(contenedor),record:()=>"Rosco · Ahorcado · Puzzle"},
   {id:"trato-sucio",grupo:"previa",soloUsuarios:[],/* prueba contra bots (30/10/2026), IDEA_TRATO_SUCIO.md */nombre:"El Trato Sucio",descripcion:"Pactos, sospechas y traiciones · prueba contra bots",icono:"assets/trato/icono.webp",estado:"disponible",insignia:"🧪 Prueba",abrir:contenedor=>TratoSucio.abrir(contenedor),record:()=>TratoSucio.partidasJugadas()+" partidas"},
   /* 21/12/2026 (Gonzalo): Impostor Trivia con tarjeta propia en Populares (antes solo como modalidad dentro de Impostor). Preguntas en español: oculto en inglés/ruso. */
-  {id:"impostor-trivia",nombre:"Impostor Trivia",descripcion:"Encontrá al intruso · Solo o con amigos (de 2 a 12)",icono:"assets/impostor/logo-trivia.webp?v=1",estado:"disponible",abrir:contenedor=>Impostor.abrir(contenedor,"trivia"),record:()=>{let r=0;try{r=Number(localStorage.getItem("gya_impostor_trivia_best"))||0;}catch(e){}return r;}},
+  {id:"impostor-trivia",nombre:"Impostor Trivia",descripcion:"Encontrá al intruso · Solo o con amigos (de 2 a 12)",icono:"assets/impostor/logo-trivia.webp?v=1",estado:"disponible",abrir:contenedor=>Impostor.abrir(contenedor,"trivia"),record:()=>{let r=0;try{r=Number(localStorage.getItem("gya_impostor_trivia_best"))||0;}catch(e){}return r+" puntos";}},
   {id:"impostor",grupo:"previa",nombre:"Impostor",descripcion:"Todos tienen la misma palabra… menos uno",icono:"assets/impostor/logo.webp?v=logos1324",estado:"disponible",insignia:"👥 3+",abrir:contenedor=>Impostor.abrir(contenedor),record:()=>Impostor.partidasJugadas()+" rondas"},
   {id:"mimica",grupo:"previa",nombre:"Mímica rioplatense",descripcion:"Actuá sin hablar, tu equipo adivina",icono:"assets/mimica/icono.webp",estado:"disponible",insignia:"👥 4+",abrir:contenedor=>Mimica.abrir(contenedor),record:()=>Mimica.partidasJugadas()+" partidas"},
   {id:"canta-la-cancion",grupo:"previa",nombre:"Canta la Canción",descripcion:"Cantá una canción con la palabra antes de que se acabe el tiempo",icono:"assets/canta/icono.webp",estado:"disponible",abrir:contenedor=>CantaLaCancion.abrir(contenedor),record:()=>CantaLaCancion.partidasJugadas()+" partidas"},
@@ -228,7 +228,7 @@ const Fichas=(()=>{
   const MAX=3,MS=30*60*1000,CLAVE="gya_fichas_ext",PRECIO=400;
   const ru=()=>!!window.GyaRuMenuActive?.();
   const tx=(es,en,ruso)=>ru()?ruso:gyaT(es,en);
-  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo"];
+  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia"];
   const TESTERS_LIBRES=new Set(["andres","flor","grace","mari","meg","romina","ruben","vale"]);
   const activo=()=>{
     try{
@@ -476,7 +476,7 @@ const Extensiones=(()=>{
   /* Cómo se puede jugar cada juego: etiquetas debajo del logo y filtros de arriba del lobby. */
   const MODOS_JUEGO={
     equipo:["palabra-secreta","puzzle","sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"],
-    amigo:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]
+    amigo:["tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento","impostor-trivia"]
   };
   const FILTROS_LOBBY=[{id:"todos",texto:"Todos"},{id:"equipo",texto:"🤝 En equipo",sub:"Jueguen juntos en el mismo tablero"},{id:"amigo",texto:"⚔️ Vs amigo",sub:"Desafiá a un amigo, cada uno en su celular"},{id:"previa",texto:"🎉 Previa",sub:"Para jugar en grupo con un solo celular"}];
   let filtroLobby="todos";
