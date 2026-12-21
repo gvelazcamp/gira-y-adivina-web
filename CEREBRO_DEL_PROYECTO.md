@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1463 Novedad «💛 ¡Gracias por jugar!» (para todos)
+- Mensaje de Gonzalo en la campanita: lo hace una sola persona, ya son más de 800 jugadores registrados (meta 1.000), no todo es competir (juegos colaborativos), errores e ideas por Social ➜ Mensajes, y pedido de reseña en Play Store (botón «⭐ Dejar reseña», target "review"). ES + EN, `siempre:true` (la ven también los que entraron hoy).
+- novedades.js: los textos con saltos de línea ahora se muestran en párrafos (white-space:pre-line solo si el texto tiene \n).
+
 ### 21/12/2026 — v1462 El Rosco «🌎 Defendé tu país» (opción B: roscos completos + racha)
 - Botón «🌎 Defendé tu país» en el menú del Rosco (entre «Jugar nivel» y «Jugá contra un amigo»). Se juega SOLO: cada ROSCO COMPLETO suma +1 (todas las letras respondidas, 80 % o más bien, 12 letras o más) y lleva la 🔥 racha de completos seguidos (si uno no se completa, la racha vuelve a 0; el total no baja).
 - Números chicos a pedido de Gonzalo: él primero con ~28 (máximo de los bots + 3); 15 bots de 25 para abajo que suben despacio (1–2 por semana) con racha que cambia cada día.
