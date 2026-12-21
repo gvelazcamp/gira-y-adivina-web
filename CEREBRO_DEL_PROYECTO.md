@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1412 Pool: taco como en Plato y bolas que entran suave
+- Qué: (1) al tocar el taco se daba vuelta porque apuntaba hacia el dedo. Ahora se gira arrastrando (relativo, como Plato; cerca de la blanca gira más lento); tocar sin arrastrar una bola o un punto delante de la blanca apunta ahí, tocar el taco no hace nada. (2) la bola desaparecía de golpe: ahora se desliza al centro de la tronera, se achica y se oscurece (~0,2–0,3 s).
+
 ### 21/12/2026 — v1411 Cartel amarillo vuelve a salir con cada versión nueva
 - Qué: si Gonzalo cerraba el cartel con ✕, quedaba oculto mientras siguiera cargada esa versión aunque se publicara otra. Ahora, al detectar una revisión publicada distinta, el cartel vuelve a aparecer en el inicio con «↻ Aplicar actualización».
 
