@@ -652,10 +652,20 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1443 «Defendé tu país» BLINDADO + invitaciones entre jugadores
+- Pedido de Gonzalo: «hacelo blindado que nadie pueda inflarse» y «entre las personas de defiende tu país pueden invitarse a jugar».
+- Servidor (Supabase, aplicado y probado): esquema privado `gya_tutti_priv` (players, matches, entries; anon NO lo puede leer ni escribir) + función `public.gya_tutti_pais(p_op, p)` (ops top/join/start/finish). Fuente: chatgpt-claude-puente/herramientas/gya-tutti-pais/tabla.sql.
+  - Dueño del perfil: el mismo de gya_ranking 'usuarios' (cuenta de Google = sha256(uid), o clave del celular claveDispositivoSegura = 'device:'+sha256); perfiles viejos sin dueño: el primero que entra queda dueño. «Gonzalo» solo con la cuenta de Gonzalo.
+  - El servidor elige las 3 letras de cada partida; al terminar solo suma hasta 20 por cada palabra que empieza con la letra correcta (2-30 letras), con tope de 20×categorías×rondas; mínimo 15 s por ronda; una sola vez por partida; máx. 40 partidas por día; no se puede empezar otra antes de 20 s.
+  - Probado: mandar 99.999 puntos → sumó 120 (lo que valían las palabras); repetir el final → rechazado; otro celular con el mismo nombre → bloqueado; «Gonzalo» → bloqueado; leer la tabla privada con la clave pública → error.
+- Juego (tutti-frutti.js): defRpc → supa.rpc("gya_tutti_pais"). nuevaRonda pide la partida al servidor antes de la 1.ª ronda (y en cada revancha) y usa sus letras; el mensaje "ronda" lleva dm (id) y los invitados anotados en el ranking se suman a la misma partida. Si no hay conexión la partida se juega igual pero no suma (aviso).
+- Invitar: en el ranking, los jugadores reales tienen ⚔️; tocar uno → «Invitar a jugar» → invEnviarJuego(apodo,"tutti") con la sala marcada como de Defendé (suma para los dos). Los 15 virtuales no se pueden invitar.
+- Herramienta nueva para Claude: workflow `gya-sql.yml` del puente corre `herramientas/gya-sql/ejecutar.sql` en Supabase al hacer push (usa SUPABASE_ACCESS_TOKEN, vence ~14/01/2027) y muestra el resultado en el log (gh api …/actions/jobs/<id>/logs).
+
 ### 21/12/2026 — v1442 Tutti Frutti: «🌎 Defendé tu país» (ranking mundial)
 - Qué: botón nuevo abajo de «Jugar online». La primera vez pregunta si querés aparecer con tu bandera (gya_pais_origen, se puede cambiar ahí) y tu nombre. Pantalla de ranking (top 30 + tu puesto) con «Jugar y sumar puntos» (partida online normal contra rivales virtuales, al mejor de 3), «Cambiar bandera» y «No quiero aparecer». Al terminar suma tus puntos y muestra «Puesto #N del mundo».
 - Ranking para siempre (no se reinicia). Solo suman las partidas de «Defendé tu país». 15 jugadores virtuales fijos (Fabri_Paysandú, Tomi_ARG, Valen_Medellín… de UY/AR/CO/CL/PY/PE/MX) que suben puntos distintos cada día (base + promedio diario + extra del día, nunca bajan; día 1 = 21/12/2026).
-- Supabase: gya_ranking grupo "tutti_pais", apodo = perfil.nombre, monedas_totales = puntos, ciudades_ganadas = partidas, mejor_racha = ganadas, estado_juego {pais, avatar, oculto}. Local: gya_tutti_pais {si,pts,partidas,ganadas} (entra en el respaldo). Si otro celular tiene más puntos, se toma ese.
+- (Viejo: v1442 guardaba en gya_ranking grupo "tutti_pais"; desde v1443 ya no, ver la entrada blindada.)
 - Pendiente por pedido de Gonzalo: la tabla por países (suma de cada país) todavía NO.
 - Probado: celular 412 y PC 1366 (Supabase simulado: aparecen reales, se ocultan los que salieron, se sube la fila). Desde el sandbox no se llega al Supabase real.
 
