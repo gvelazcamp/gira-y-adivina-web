@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1418 Pool Bar: tirar el taco para atrás
+- Gonzalo (video): al querer tirar el taco para atrás, el taco giraba. Ahora, si el dedo agarra el taco (detrás de la blanca, cerca de su línea), arrastrar para atrás carga la fuerza (se ve en la barra y el taco se echa atrás) y al soltar tira; ese gesto nunca gira el taco. Si lo devolvés a cero, no tira. Girar sigue siendo arrastrar en cualquier otro lado de la mesa.
+
 ### 21/12/2026 — v1417 Pool Bar: tubo y visor
 - Los redondeles de los costados ahora son un **tubo de vidrio** por jugador: cada bola de su grupo que entra cae desde arriba del tubo, rueda hasta el fondo (rebotito y «toc») y se apila. Las que entran antes de que haya grupos caen al tubo cuando se definen.
 - Botón **👁 visor** (arriba de las flechas finas): saca o vuelve a poner la línea de tiro (línea, bola fantasma y desvío). Cada jugador elige; se guarda en `gya_pool_visor`. Agregado a las Reglas.

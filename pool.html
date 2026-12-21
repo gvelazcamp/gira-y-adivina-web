@@ -556,12 +556,17 @@ cv.addEventListener("pointerdown",e=>{
   if(st.eligiendo){POCKETS.forEach((P,k)=>{if(Math.hypot(m.x-P.x,m.y-P.y)<P.r+18)elegirTronera(k)});return}
   const b=blanca();
   if(st.colocar&&Math.hypot(m.x-b.x,m.y-b.y)<R*3.2){arrastrandoBlanca=true;}
+  /* Agarrar el taco (detrás de la blanca) y tirarlo para atrás = fuerza, como en el bar. No lo gira. */
+  else if(!st.eligiendo&&b.dentro){const dx=m.x-b.x,dy=m.y-b.y,ca=Math.cos(angulo),sa=Math.sin(angulo),adelante=dx*ca+dy*sa,lado=Math.abs(-dx*sa+dy*ca);
+    if(adelante<-R&&lado<Math.max(42,30/esc)){tacoTiro={x:e.clientX,y:e.clientY};tocando=true;toque=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}}
   /* Como en el bar: al tocar, el taco NO salta hacia el dedo; se gira arrastrando (relativo). */
   toque={x:e.clientX,y:e.clientY,t:performance.now(),a0:angulo,f0:Math.atan2(m.y-b.y,m.x-b.x),m,movio:false};
   tocando=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
 cv.addEventListener("pointermove",e=>{
   if(arrRack&&rack&&!rack.listo){const m=aMesa(e);moverRack(arrRack.dx+m.x-arrRack.x,arrRack.dy+m.y-arrRack.y);if(Math.hypot(rack.dx,rack.dy)<6){arrRack=null;rackListo();}else mandarRack();return}
+  if(tacoTiro){if(!puedoJugar()){tacoTiro=null;potencia=0;verFuerza();return}
+    const pull=(-(e.clientX-tacoTiro.x)*Math.cos(angulo)-(e.clientY-tacoTiro.y)*Math.sin(angulo))/esc;potencia=Math.max(0,Math.min(1,pull/240));verFuerza();return}
   if(!tocando||!puedoJugar())return;const m=aMesa(e),b=blanca();
   if(arrastrandoBlanca){if(libre(m.x,m.y)){b.x=m.x;b.y=m.y;mandarApunta();}return}
   if(!toque)return;if(Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>6)toque.movio=true;if(!toque.movio)return;
@@ -570,8 +575,9 @@ cv.addEventListener("pointermove",e=>{
   const dist=Math.hypot(m.x-b.x,m.y-b.y),fr=Math.min(1,Math.max(0.35,dist/220));
   angulo=toque.a0+d*fr;mandarApunta();
 });
-let toque=null;
+let toque=null,tacoTiro=null;
 const soltar=()=>{
+  if(tacoTiro){tacoTiro=null;tocando=false;const f=potencia;potencia=0;verFuerza();if(f>0.03)disparar(f);return}
   if(arrRack){arrRack=null;if(rack&&!rack.listo){if(Math.hypot(rack.dx,rack.dy)<12)rackListo();else{mandarRack();tRack=0;mandarRack();}}return}
   /* Tocar sin arrastrar una bola o un punto de la mesa delante de la blanca apunta ahí; tocar el taco no hace nada. */
   if(toque&&!toque.movio&&!arrastrandoBlanca&&performance.now()-toque.t<350&&puedoJugar()){const b=blanca(),m=toque.m,dx=m.x-b.x,dy=m.y-b.y;
@@ -584,12 +590,13 @@ const fz=$("fuerza"),fzFill=fz.querySelector("i"),fzTaco=$("taco");let fzY=null;
 const verFuerza=()=>{fzFill.style.height=(potencia*100)+"%";fzTaco.style.transform=`translateY(${potencia*fz.clientHeight*0.6}px)`;};
 fz.addEventListener("pointerdown",e=>{if(!puedoJugar()||st.eligiendo)return;fzY=e.clientY;try{fz.setPointerCapture(e.pointerId)}catch(_){};});
 fz.addEventListener("pointermove",e=>{if(fzY==null)return;potencia=Math.max(0,Math.min(1,(e.clientY-fzY)/(fz.clientHeight*0.7)));verFuerza();});
-const soltarFz=()=>{if(fzY==null)return;fzY=null;const f=potencia;potencia=0;verFuerza();if(f>0.03&&puedoJugar()){
+const soltarFz=()=>{if(fzY==null)return;fzY=null;const f=potencia;potencia=0;verFuerza();if(f>0.03)disparar(f);};
+function disparar(f){if(!puedoJugar()||st.eligiendo)return;{
   /* sin tiza, en los tiros fuertes el taco puede pifiar (se desvía un poquito), como en el bar */
   let a=angulo,pifia=false;if(tiza<=0.001&&f>0.55&&Math.random()<0.7){a+=(Math.random()<.5?-1:1)*(0.008+Math.random()*0.01);pifia=true;}
   tiza=Math.max(0,tiza-0.25);
   if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);
-  if(pifia){mensaje("¡Pifia! Al taco le faltaba tiza 🟦");tono(160,.12,.15);}pintarBarra();}};
+  if(pifia){mensaje("¡Pifia! Al taco le faltaba tiza 🟦");tono(160,.12,.15);}pintarBarra();}}
 fz.addEventListener("pointerup",soltarFz);fz.addEventListener("pointercancel",soltarFz);
 let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
 [["finoA",-0.004],["finoB",0.004]].forEach(([id,d])=>{const el=$(id);el.addEventListener("pointerdown",()=>{fino(d);clearInterval(finoT);finoT=setInterval(()=>fino(d),60)});["pointerup","pointerleave","pointercancel"].forEach(t=>el.addEventListener(t,()=>clearInterval(finoT)));});
