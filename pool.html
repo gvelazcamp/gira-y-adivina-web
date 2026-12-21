@@ -56,6 +56,22 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 #tiza{position:absolute;width:44px;height:52px;border-radius:12px;border:0;background:rgba(0,0,0,.4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 10px Outfit,system-ui,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.1);padding:0}
 #tiza.pide{animation:pide 1.2s infinite}
 @keyframes pide{50%{box-shadow:0 0 0 3px #4c82e6,0 0 14px 4px rgba(76,130,230,.75)}}
+#dedoFx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:none}
+#dedoFx.ver{display:block}
+#dedoFx .lente{transform-origin:100px 100px;animation:dfxv 2.6s ease forwards}
+@keyframes dfxv{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1)}88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+#dedoFx .blanca{animation:dfbl 2.6s ease-in-out forwards}
+@keyframes dfbl{0%,40%{transform:translateX(0)}60%,100%{transform:translateX(22px)}}
+#dedoFx .dedo{animation:dfdd 2.6s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes dfdd{0%,8%{transform:translate(0,-130px);opacity:0}12%{opacity:1}28%{transform:translate(0,0)}40%{transform:translate(0,0)}60%{transform:translate(11px,0)}74%{transform:translate(11px,0);opacity:1}88%,100%{transform:translate(11px,-130px);opacity:0}}
+#dedoFx .pega{transform-origin:96px 112px;animation:dfpg 2.6s ease-out forwards}
+@keyframes dfpg{0%{opacity:0;transform:scale(.6)}6%{opacity:1}12%{transform:scale(1.15)}18%{transform:scale(.9)}24%{opacity:1;transform:scale(1.1)}32%,100%{opacity:0;transform:scale(1.4)}}
+#dedoFx .chispa circle{opacity:0;animation:dfch 2.6s ease-out forwards}
+@keyframes dfch{0%,27%{opacity:0;transform:translate(0,0)}30%{opacity:1}52%,100%{opacity:0;transform:translate(var(--x),var(--y))}}
+#dedoFx .medida{opacity:0;animation:dfmd 2.6s ease forwards}
+@keyframes dfmd{0%,58%{opacity:0;transform:translateY(6px)}66%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0}}
+#dedoFx .txt{animation:dftx 2.6s ease forwards}
+@keyframes dftx{0%,6%{opacity:0}14%,90%{opacity:1}100%{opacity:0}}
 #tizaFx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:none}
 #tizaFx.ver{display:block;animation:fxv 1.9s ease forwards}
 @keyframes fxv{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
@@ -117,6 +133,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
   <button class="fino" id="finoB" aria-label="Girar a la derecha">⟳</button>
   <button id="tiza" aria-label="Dar tiza al taco"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 10h11v10H4z" fill="#2559c4"/><path d="M4 10l4-4h11l-4 4z" fill="#5b8ff0"/><path d="M15 10l4-4v10l-4 4z" fill="#1a3f91"/><circle cx="9.5" cy="8" r="2" fill="#163a85"/></svg>Tiza</button>
   <div id="tizaFx"></div>
+  <div id="dedoFx"></div>
   <div id="chat" role="dialog" aria-label="Chat"><div class="chcab"><b>💬 Chat</b><button id="chatX" aria-label="Cerrar chat">✕</button></div><div id="chatL"></div><div id="chatR"></div><form id="chatF" autocomplete="off"><input id="chatI" maxlength="100" placeholder="Escribí un mensaje…" enterkeyhint="send"><button aria-label="Enviar">➤</button></form></div>
   <div id="capa"></div>
  </div>
@@ -406,7 +423,7 @@ async function compartirResultado(){
 }
 /* «Bola mamando» (Gonzalo, 21/12/2026): si la blanca queda pegada a una bola que no es tuya (del otro o la negra antes de tiempo),
    aparece un dedo entre las dos y separa la blanca el ancho de un dedo. Si está pegada a una tuya, no pasa nada. */
-const DEDO=R*0.6,DEDO_T=1.5;let dedo=null;
+const DEDO=R*0.6,DEDO_T=2.6;let dedo=null;
 function mamando(){
   if(!st||st.saque||rack||fin)return null;const b=blanca();if(!b.dentro)return null;
   const pega=bolas.filter(o=>o!==b&&o.dentro&&Math.hypot(o.x-b.x,o.y-b.y)<2*R+1.5&&!bolaValida(o.n));
@@ -418,33 +435,39 @@ function mamando(){
     let x=b.x+Math.cos(a)*DEDO,y=b.y+Math.sin(a)*DEDO;
     /* separar desde la bola pegada: la blanca queda a «un dedo» de distancia */
     pega.forEach(o=>{const d=Math.hypot(x-o.x,y-o.y);if(d<2*R+DEDO){const k=(2*R+DEDO)/(d||1);x=o.x+(x-o.x)*k;y=o.y+(y-o.y)*k;}});
-    if(libre(x,y)){const r={x0:b.x,y0:b.y,x1:+x.toFixed(2),y1:+y.toFixed(2),ox:o0.x,oy:o0.y};b.x=r.x1;b.y=r.y1;b.vx=b.vy=0;return r;}}
+    if(libre(x,y)){const r={x0:b.x,y0:b.y,x1:+x.toFixed(2),y1:+y.toFixed(2),ox:o0.x,oy:o0.y,n:o0.n};b.x=r.x1;b.y=r.y1;b.vx=b.vy=0;return r;}}
   return null;
 }
-function dedoEmpezar(d){if(!d)return;dedo=Object.assign({t:0},d);tono(900,.05,.06);}
-function dedoPos(){const k=Math.max(0,Math.min(1,(dedo.t-0.35)/0.45)),e=k*k*(3-2*k);return [dedo.x0+(dedo.x1-dedo.x0)*e,dedo.y0+(dedo.y1-dedo.y0)*e];}
-function dedoDib(){if(!dedo)return;const t=dedo.t,[wx,wy]=dedoPos();
-  let ux=wx-dedo.ox,uy=wy-dedo.oy;const L0=Math.hypot(ux,uy)||1;ux/=L0;uy/=L0;const nx=-uy,ny=ux;
-  /* punta del dedo en el hueco entre las dos bolas, entrando de costado */
-  const gx=dedo.ox+ux*(R+(L0-2*R)/2),gy=dedo.oy+uy*(R+(L0-2*R)/2);
-  const ent=Math.min(1,t/0.35),sal=t>1.15?Math.min(1,(t-1.15)/0.35):0,off=(1-ent+sal)*R*3.5;
-  const tx=gx+nx*off,ty=gy+ny*off,len=R*5.2,fw=R*1.25;
-  ctx.save();ctx.globalAlpha=1-sal;ctx.translate(X(tx),Y(ty));ctx.rotate(Math.atan2(ny,nx));
-  const L=S(len),w=S(fw);
-  ctx.fillStyle="rgba(0,0,0,.25)";roundRect(S(3),-w/2+S(3),L,w,w/2);ctx.fill();
-  const g=ctx.createLinearGradient(0,-w/2,0,w/2);g.addColorStop(0,"#f6d2b0");g.addColorStop(.5,"#eab48c");g.addColorStop(1,"#c98a63");
-  ctx.fillStyle=g;roundRect(0,-w/2,L,w,w/2);ctx.fill();
-  ctx.strokeStyle="rgba(120,60,30,.45)";ctx.lineWidth=Math.max(1,S(1.2));
-  [[0.38,0.32],[0.42,0.26],[0.72,0.34],[0.76,0.28]].forEach(([f,h])=>{ctx.beginPath();ctx.moveTo(L*f,-w*h);ctx.quadraticCurveTo(L*f+w*0.12,0,L*f,w*h);ctx.stroke();});
-  const ng=ctx.createLinearGradient(0,-w/2,0,w/2);ng.addColorStop(0,"#fff4ee");ng.addColorStop(1,"#f0c4b4");
-  ctx.fillStyle=ng;roundRect(S(2.5),-w*0.32,w*0.95,w*0.64,w*0.3);ctx.fill();ctx.strokeStyle="rgba(150,80,60,.5)";ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle="rgba(255,255,255,.7)";roundRect(S(2.5),-w*0.32,w*0.22,w*0.64,w*0.11);ctx.fill();
-  ctx.restore();
-  if(t>0.3&&t<1.3){const txt=T("¡Mamando! Se separa un dedo","Touching! One finger apart","Касание! Отодвигаем на палец");
-    ctx.save();ctx.font=`800 ${Math.round(Math.max(13,S(17)))}px Outfit,system-ui,sans-serif`;const tw=ctx.measureText(txt).width+S(20),th=Math.max(22,S(28));
-    let ly=Y(wy)-S(R*5.5);if(ly-th/2<Y(0)+4)ly=Y(wy)+S(R*5.5);const lx=Math.max(X(0)+tw/2+4,Math.min(X(W)-tw/2-4,X(wx)));
-    ctx.fillStyle="rgba(20,12,30,.88)";roundRect(lx-tw/2,ly-th/2,tw,th,th/2);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly+1);ctx.restore();}
-}
+function dedoEmpezar(d){if(!d)return;dedo=Object.assign({t:0},d);dedoFx(d.n);}
+/* efecto en un círculo, como el de la tiza: el dedo baja entre las dos bolas y separa la blanca */
+function dedoFx(n){const fx=$("dedoFx");if(!fx)return;n=n==null?11:n;
+  let ch="";for(let i=0;i<12;i++){const a=i/12*Math.PI*2,d=26+Math.random()*14;ch+=`<circle cx="96" cy="112" r="${(1.6+Math.random()*1.8).toFixed(1)}" fill="${i%2?"#ffd54a":"#fff3b0"}" style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;animation-delay:${(Math.random()*.08).toFixed(2)}s"/>`}
+  const col=COLORES[n]||"#e2382c",raya=n>8,cuerpo=raya?'<circle cx="62" cy="112" r="34" fill="url(#dfbb)"/><rect x="20" y="96" width="90" height="32" fill="'+col+'"/>':'<circle cx="62" cy="112" r="34" fill="'+col+'"/>';
+  fx.innerHTML=`<svg viewBox="0 0 200 224" width="180" height="202"><defs>
+<clipPath id="dflente"><circle cx="100" cy="100" r="92"/></clipPath>
+<radialGradient id="dfpano" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#56c766"/><stop offset="1" stop-color="#2b8a3b"/></radialGradient>
+<radialGradient id="dfbb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eeeae2"/><stop offset="1" stop-color="#bdb8ad"/></radialGradient>
+<radialGradient id="dfsh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(0,0,0,.35)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+<clipPath id="dfb"><circle cx="62" cy="112" r="34"/></clipPath>
+<linearGradient id="dfpiel" x1="0" x2="1"><stop offset="0" stop-color="#c98a63"/><stop offset=".45" stop-color="#f3c9a4"/><stop offset="1" stop-color="#c4845d"/></linearGradient>
+<linearGradient id="dfuna" x1="0" x2="1"><stop offset="0" stop-color="#f0c4b4"/><stop offset=".5" stop-color="#fff4ee"/><stop offset="1" stop-color="#e9b8a6"/></linearGradient></defs>
+<g class="lente"><circle cx="100" cy="100" r="94" fill="rgba(12,8,24,.9)" stroke="#f5b301" stroke-width="3"/>
+<g clip-path="url(#dflente)"><circle cx="100" cy="100" r="92" fill="url(#dfpano)"/>
+<ellipse cx="70" cy="150" rx="40" ry="10" fill="url(#dfsh)"/><g class="blanca"><ellipse cx="138" cy="150" rx="40" ry="10" fill="url(#dfsh)"/></g>
+<g clip-path="url(#dfb)">${cuerpo}<circle cx="62" cy="112" r="34" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/></g>
+<circle cx="62" cy="112" r="12" fill="#fff"/><text x="62" y="117" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-weight="900" font-size="14" fill="#222">${n}</text>
+<ellipse cx="50" cy="94" rx="10" ry="6" fill="rgba(255,255,255,.5)" transform="rotate(-30 50 94)"/>
+<g class="blanca"><circle cx="130" cy="112" r="34" fill="url(#dfbb)"/><ellipse cx="118" cy="94" rx="10" ry="6" fill="rgba(255,255,255,.8)" transform="rotate(-30 118 94)"/></g>
+<circle class="pega" cx="96" cy="112" r="14" fill="none" stroke="#ff4d4d" stroke-width="3"/><g class="chispa">${ch}</g>
+<g class="medida"><path d="M96 160H118M96 154V166M118 154V166" stroke="#ffd54a" stroke-width="2.5" stroke-linecap="round"/><path d="M100 157L96 160L100 163M114 157L118 160L114 163" fill="none" stroke="#ffd54a" stroke-width="2" stroke-linejoin="round"/>
+<text x="107" y="182" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-weight="900" font-size="12" fill="#fff" stroke="#123" stroke-width="3" paint-order="stroke">${T("1 dedo","1 finger","1 палец")}</text></g>
+<g class="dedo"><rect x="88" y="-30" width="18" height="150" rx="9" fill="rgba(0,0,0,.25)" transform="translate(5 4)"/><rect x="84" y="-30" width="24" height="150" rx="12" fill="url(#dfpiel)"/>
+<path d="M88 52Q96 48 104 52M89 57Q96 53 103 57M88 14Q96 10 104 14M89 19Q96 15 103 19" stroke="rgba(120,60,30,.45)" stroke-width="1.3" fill="none"/>
+<rect x="88" y="92" width="16" height="22" rx="7" fill="url(#dfuna)" stroke="rgba(150,80,60,.5)" stroke-width="1"/><rect x="89" y="109" width="14" height="4" rx="2" fill="rgba(255,255,255,.85)"/></g></g>
+<text class="txt" x="100" y="218" text-anchor="middle" font-family="Outfit,system-ui,sans-serif" font-weight="900" font-size="16" fill="#f5b301" stroke="#120c20" stroke-width="4" paint-order="stroke">${T("¡Bola mamando!","Touching ball!","Касание шаров!")}</text></g></svg>`;
+  fx.classList.remove("ver");void fx.offsetWidth;fx.classList.add("ver");
+  setTimeout(()=>tono(900,.05,.06),700);setTimeout(()=>{if(!dedo)fx.classList.remove("ver")},2700);}
+function dedoPos(){const k=Math.max(0,Math.min(1,(dedo.t-1.04)/0.52)),e=k*k*(3-2*k);return [dedo.x0+(dedo.x1-dedo.x0)*e,dedo.y0+(dedo.y1-dedo.y0)*e];}
 let dedoMsg=null;
 function siguienteTurno(){
   if(fin)return;sincEq();
@@ -800,7 +823,7 @@ function dibujar(){
   tuboDib(yo,tablaIzq/2);tuboDib(1-yo,w-tablaIzq/2);
   cayendo.forEach(c=>{const k=Math.min(1,c.t/c.dur);ctx.save();ctx.beginPath();ctx.arc(X(c.px),Y(c.py),S(c.pr+R*(1-k)),0,7);ctx.clip();
     bolaEn(X(c.x),Y(c.y),S(R*(1-0.4*k)),c.n,false);ctx.fillStyle=`rgba(0,0,0,${0.75*k})`;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),S(R*(1-0.4*k))+1,0,7);ctx.fill();ctx.restore();});
-  bolas.forEach(b=>{if(b.dentro&&!(b.n===0&&blancaTubo)){if(b.n===0&&dedo){const q=dedoPos();bolaEn(X(q[0]),Y(q[1]),S(R),0,true);}else bolaEn(X(b.x),Y(b.y),S(R),b.n,true);}});dedoDib();
+  bolas.forEach(b=>{if(b.dentro&&!(b.n===0&&blancaTubo)){if(b.n===0&&dedo){const q=dedoPos();bolaEn(X(q[0]),Y(q[1]),S(R),0,true);}else bolaEn(X(b.x),Y(b.y),S(R),b.n,true);}});
   /* dos tiros: la blanca vuelve remarcada con un cartel «2 tiros» */
   if(st&&st.tiros===2&&!moviendo&&!fin&&!rack&&!blancaTubo&&!dedo&&blanca().dentro){const b=blanca(),t=performance.now()/300,bx=X(b.x),by=Y(b.y);
     ctx.save();ctx.strokeStyle=`rgba(255,200,40,${0.6+0.3*Math.sin(t)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,S(R*1.7+2*Math.sin(t)),0,7);ctx.stroke();

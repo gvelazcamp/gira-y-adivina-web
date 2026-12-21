@@ -644,6 +644,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1434 Pool Bar: efecto del dedo estilo tiza
+- Gonzalo aprobó el efecto (video de prueba): cuando a alguien le toca y la blanca quedó mamando, aparece un círculo con borde dorado (como el de la tiza, #dedoFx) con la bola real pegada (número y color), anillo rojo, el dedo baja, chispas, la blanca se corre y aparece la medida «1 dedo»; abajo «¡Bola mamando!» (ES/EN/RU). Dura 2,6 s; la blanca en la mesa se corre al mismo tiempo. Se sacó el dedo dibujado sobre la mesa de la v1433.
 ### 21/12/2026 — v1433 Pool Bar: bola mamando
 - Pedido de Gonzalo: si la blanca queda pegada a una bola que no es tuya (del rival, o la negra antes de tiempo), aparece un dedo entre las dos y la blanca se separa el ancho de un dedo (0,6 radios) con un cartel «¡Mamando! Se separa un dedo» (ES/EN/RU). Pegada a una tuya: no pasa nada. Online: lo calcula el celular que tiró y manda el dedo en el estado, así el otro también lo ve. No se puede tirar mientras está el dedo (≈1,5 s). Regla agregada al menú.
 ### 21/12/2026 — v1432 Pool Bar: el saque define lisas/rayadas
