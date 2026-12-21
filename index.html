@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1448-pool-anuncios">
-<meta name="gya-web-change" content="Pool Bar muestra anuncios al terminar la partida, como Tutti Frutti">
+<meta name="gya-web-release" content="v1449-barras-chrome-gonzalo">
+<meta name="gya-web-change" content="Prueba de Gonzalo: al deslizar el inicio se esconden las barras de Chrome, como en Ovación">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13901,23 +13901,21 @@ var n=0,iv=setInterval(function(){n++;
  if((localStorage.getItem("gya_nombre")||"").trim()||n>900)clearInterval(iv);},400);
 }catch(e){}})();</script>
 <script src="tele-actualizar.js?v=1"></script><script>setTimeout(()=>{if(window.top===window&&document.documentElement.classList.contains("tele-modo"))gyaTeleActualizar(()=>document.querySelector('meta[name="gya-web-release"]').content);},3000);</script>
-<script id="pantalla-completa-cel-20261221">
-/* 21/12/2026 (Gonzalo): en el navegador del celular, al primer toque el juego
-   pasa a pantalla completa (se van las barras de Chrome). NO toca el deslizado:
-   es un "click" pasivo, no frena nada. Por ahora SOLO para el perfil «Gonzalo»
-   (prueba). Si sale con «atrás», vuelve al siguiente toque (después de 3 s).
-   No corre en la app de Android, en la app instalada, en iPhone ni en la PC. */
+<style id="barras-chrome-20261221">html.gya-barras-chrome #setup{padding-bottom:170px!important}</style>
+<script id="barras-chrome-20261221-js">
+/* 21/12/2026 (Gonzalo, video de Ovación/El País): en Chrome del celular las
+   barras de arriba y de abajo se esconden solas al deslizar hacia abajo, pero
+   SOLO si la página es más larga que la pantalla + las barras. El inicio era
+   apenas más largo que la pantalla, por eso nunca se escondían. Se agrega aire
+   abajo del inicio para que alcance. NO toca el deslizado (ni overflow, ni
+   overscroll, ni touch): solo el largo del inicio. Por ahora SOLO «Gonzalo»,
+   solo navegador de Android (no app, no instalada, no iPhone, no PC). */
 (function(){
-  const enApp=()=>{try{return localStorage.getItem("gya_origen_app")==="playstore"||String(document.referrer||"").startsWith("android-app://")||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;}catch(e){return true;}};
-  const cel=()=>{try{return /Android/i.test(navigator.userAgent)&&matchMedia("(pointer: coarse)").matches;}catch(e){return false;}};
-  const habilitado=()=>{try{return typeof esGonzalo==="function"&&esGonzalo();}catch(e){return false;}};
-  let salioEn=0;
-  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)salioEn=Date.now();});
-  document.addEventListener("click",()=>{
-    if(document.fullscreenElement||Date.now()-salioEn<3000||!cel()||enApp()||!habilitado())return;
-    const el=document.documentElement;if(!el.requestFullscreen)return;
-    try{const p=el.requestFullscreen({navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{});}catch(e){}
-  },{capture:true,passive:true});
+  try{
+    const app=localStorage.getItem("gya_origen_app")==="playstore"||String(document.referrer||"").startsWith("android-app://")||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+    const cel=/Android/i.test(navigator.userAgent)&&matchMedia("(pointer: coarse)").matches;
+    if(!app&&cel&&typeof esGonzalo==="function"&&esGonzalo())document.documentElement.classList.add("gya-barras-chrome");
+  }catch(e){}
 })();
 </script>
 </body>

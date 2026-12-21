@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1449 Barras de Chrome que se esconden al deslizar (PRUEBA solo «Gonzalo»)
+- La pantalla completa al primer toque (v1447) no era lo que quería: Gonzalo quiere lo de Ovación/El País (al deslizar hacia abajo Chrome esconde sus barras). Chrome solo deja pantalla completa con un toque, nunca deslizando, y lo de El País es Chrome mismo: esconde las barras al deslizar la página SOLO si la página es más larga que la pantalla + las barras. El inicio era apenas más largo (≈40 px), por eso nunca pasaba.
+- Se sacó el script de pantalla completa. Nuevo: `<style id="barras-chrome-20261221">` + script: en el navegador de Android (no app, no instalada, no iPhone, no PC) y solo con esGonzalo(), html.gya-barras-chrome → #setup con 170 px de aire abajo. No toca el deslizado (ni overflow ni touch). Falta que Gonzalo confirme en su celular; para todos: sacar la condición esGonzalo().
+
 ### 21/12/2026 — v1448 Pool Bar con anuncios (como Tutti Frutti)
 - Gonzalo preguntó si las partidas con amigos muestran anuncios. Tutti sí (GYAAds.complete al final de cada partida, con o sin amigos); el Pool NUNCA mostraba. Ahora terminarLocal() de pool.html llama parent.GYAAds.complete("pool-uruguayo",st) en todos los modos (compu, amigos, 2 vs 2). Cuenta como 2 partidas (como Tutti/Rosco/Puzzle): anuncio al terminar cada partida, respetando los 3 min entre anuncios. Solo en la app de Android (en el navegador GYAAds es un stub).
 - Música del pool callada durante el anuncio: window.GyaAdAudioGate en pool.html. window.__pool expone terminarLocal (para pruebas). pool.html?v=27, gya-ads-live.js?v=pool1448.
