@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1439-inicio-navegador">
-<meta name="gya-web-change" content="Inicio en el navegador del celular igual que en la app: con descripciones y más separado">
+<meta name="gya-web-release" content="v1440-pc-dos-lineas">
+<meta name="gya-web-change" content="PC: la barra de arriba va en dos líneas (perfil e idiomas arriba, monedas y botones abajo)">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13612,8 +13612,10 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     display:block;grid-column:1;align-self:center;justify-self:center;
     width:min(190px,80%);height:clamp(48px,10vh,86px);object-fit:contain;margin:0;
   }
-  /* (21/12/2026) con la bandera del país en la fila, en PC «monedas» va sin la palabra (como en el celular) para que nada se pise */
-  html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .txt-monedas {display:none}
+  /* (21/12/2026, Gonzalo) en PC la barra de arriba va en DOS líneas: arriba foto, nombre y banderas de idioma; abajo racha, monedas, vidas y botones */
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {flex-wrap:wrap!important;row-gap:8px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .perfil-chip {flex:1 1 100%!important}
+  html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar #perfilNombreTxt {max-width:none}
   html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {
     grid-column:2/-1;align-self:center;margin:0;padding:10px 15px;
     border-color:#37b5e899;background:linear-gradient(125deg,#10476b,#112d55);

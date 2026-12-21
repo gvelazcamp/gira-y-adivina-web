@@ -650,6 +650,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1440 PC: barra de arriba en dos líneas
+- Gonzalo eligió (con captura de prueba) que en PC la barra de arriba vaya en DOS líneas: arriba foto, nombre, lápiz y banderas de idioma; abajo racha, «35647 monedas» (vuelve la palabra), vidas, tele, sonido, campanita, bandera del país y tuerquita. Reemplaza lo de la v1438 (monedas sin palabra). Probado en 1920, 1366 y 1024 (también con el botón «Continuar con Google» de quien no conectó Google); tablet 768 y celular 412 quedan igual.
+- «Continuar con Google» (#bGooglePC) ya existía: solo lo ve quien no conectó Google; Gonzalo no lo ve.
 ### 21/12/2026 — v1439 Inicio en el navegador del celular como en Android
 - Gonzalo: en Chrome del celular el inicio salía apretado y sin descripciones en los botones. Causa: la regla del 17/12 para pantallas bajas (≤700 px de alto) se activaba por la barra del navegador. Ahora esa regla solo aplica en la app instalada (display-mode standalone/fullscreen); en el navegador se ve como en Android, con descripciones y separado, y se desliza un poco para ver la fila de Ruleta/Ranking/Objetivos/Logros. No se tocó nada del deslizado.
 ### 21/12/2026 — v1438 Barra de arriba en PC y tablet
