@@ -1451,7 +1451,7 @@ const TuttiFrutti=(()=>{
     s.textContent=`.tf-defensa{background:linear-gradient(135deg,#1E7BD8,#12A150)!important;color:#fff!important}
 .tfd{width:min(100%,520px);margin:0 auto;padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px;max-height:100%;box-sizing:border-box}
 .tfd h3{margin:30px 0 0;text-align:center;font-size:1.35rem}.tfd .imp-ayuda{text-align:center;margin:0}
-.tfd-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0;flex:1 1 auto}
+.tfd-lista{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:0 0 auto;max-height:42vh}
 .tfd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:6px 10px;min-width:0}
 .tfd-lista li.yo{background:#FFD23F33;border-color:#FFD23F;box-shadow:0 0 0 1px #FFD23F inset}
 .tfd-lista .tfd-pos{width:28px;text-align:center;font-weight:900;flex:none}.tfd-lista .tfd-band{font-size:1.35rem;flex:none;line-height:1}
@@ -1526,7 +1526,7 @@ const TuttiFrutti=(()=>{
     if(yoI>=TOP)html+=`<li class="tfd-sep">…</li>`+filaRk(lista[yoI],yoI);
     ul.innerHTML=html;
     ul.querySelectorAll("li[data-inv]").forEach(li=>li.onclick=()=>defInvitar(li.dataset.inv));
-    const yoLi=ul.querySelector("li.yo");if(yoLi&&yoI>4)try{yoLi.scrollIntoView({block:"center"});}catch(e){}
+    ul.scrollTop=0;
   }
   /* Al terminar una partida de «Defendé tu país»: sumar y mostrar el puesto. */
   async function defensaFinal(pts,gane){

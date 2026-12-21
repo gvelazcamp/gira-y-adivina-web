@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1459 Tutti «Defendé tu país»: lista como la del Pool
+- La lista del ranking se achicaba a 3 filas y saltaba a la fila propia. Ahora mide hasta 42vh (como Pool), muestra ~8 filas y arranca arriba (sin scrollIntoView).
+
 ### 21/12/2026 — v1458 Pool Bar: «🌎 Defendé tu país» (misma lógica que Tutti)
 - Pedido de Gonzalo: lo mismo que Tutti en el pool, con otros bots y banderas variadas; puntos solo por partida ganada.
 - Servidor (Supabase, blindado como Tutti): esquema privado `gya_pool_priv` (players, matches, entries) + `public.gya_pool_pais(op,p)`: top / join / start / finish. +100 solo al GANAR; una partida a la vez (20 s entre partidas), mínimo 60 s de juego, 40 por día, un solo ganador por partida, dueño del perfil verificado, «Gonzalo» reservado. Copia: chatgpt-claude-puente/herramientas/gya-pool-pais/tabla.sql. Probado (corta → invalida, repetida → ya, otro dispositivo → rechazado, Gonzalo → reservado, larga ganada → +100); pruebas con rollback.
