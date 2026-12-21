@@ -641,6 +641,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — Palabra Secreta fútbol 6 min (2) publicado + REGLAS de videos
+- Publicado: https://www.youtube.com/watch?v=5Xt7j4VEksw (29 futbolistas nuevos, nivel difícil, el último —Verón— sin revelar, cierre animado con «Suscribite» + campanita + «comentá quién era el último»). Repo puente: resultados/youtube/palabra-secreta-futbol-6min-2-20261220.
+- Error: se subió una primera versión SIN el OK de Gonzalo (se tomó «hacé la miniatura y ponele descripción» como permiso). Gonzalo la borró. REGLA: subir SOLO cuando Gonzalo diga explícitamente «subilo»/«dale a YouTube»; pedir miniatura o textos NO es permiso.
+- REGLA Palabra Secreta: la pista final muestra 3 letras (como siempre), no 1.
+- REGLA miniatura de videos verticales: miniatura vertical 1080×1920 con todo centrado dentro del marco (en el celular la 16:9 se corta).
 ### 20/12/2026 — «No te caigas» (Ahora caigo) eliminado del todo (sw v1397)
 - Pedido de Gonzalo: «Ahora caigo elimínalo también». Se sacó la tarjeta del lobby de Extensiones y todas sus referencias en extensiones.js (catálogo, carga de módulos, alias no-te-caigas, finales, «parecido» → 100 Rioplatenses ahora sugiere Línea del Tiempo, frase), index.html (recursos y ahora-caigo.css), sw.js y tests/auditar-palabras.cjs. Borrados: ahora-caigo.js, ahora-caigo-datos.js, ahora-caigo.css, assets/no-te-caigas/, assets/ahora-caigo/, assets/audio/ahora-caigo-musica-v1.mp3 y tests/ahora-caigo.cjs. Quedan selectores muertos en extensiones.css y traducciones sueltas en i18n (no molestan). Probado: el lobby abre sin la tarjeta, 100 Rioplatenses abre, sin errores. extensiones.js v=sincaigo1397.
 ### 20/12/2026 — Mahjong eliminado del todo (sw v1396)
