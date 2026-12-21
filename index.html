@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1410-pool-populares">
-<meta name="gya-web-change" content="Pool uruguayo primero en Más populares (solo lo ve Gonzalo)">
+<meta name="gya-web-release" content="v1411-cartel-version">
+<meta name="gya-web-change" content="Pool uruguayo (solo Gonzalo) y el cartel amarillo vuelve a salir con cada versión nueva">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13721,6 +13721,8 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
       try{const t=await(await pedir("/sw.js")).text();swRed=t.match(/gya-cache-v\d+(?:-[a-z0-9-]+)?/i)?.[0]||"";}catch(_){}
       try{const worker=navigator.serviceWorker?.controller;if(worker){swActual=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve("");},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.cache||"");};worker.postMessage({type:"GYA_VERSION_QUERY"},[ch.port2]);});}}catch(_){}
       const distinta=nueva!==version||(swRed&&swActual&&swRed!==swActual);
+      /* 21/12/2026: si se publicó una revisión nueva, el cartel vuelve a salir en el inicio aunque se haya cerrado con ✕. */
+      if(distinta){cerradaSesion=false;try{if(localStorage.getItem("gya_version_cerrada")===version)localStorage.removeItem("gya_version_cerrada");}catch(_){}}
       pintar((distinta?"Nueva revisión: "+nueva+" · "+detalle:"Última revisión web cargada")+" · "+permiso+(swRed?" · caché "+(swActual||"sin confirmar")+"/"+swRed:""));
       if(button)button.textContent=distinta?"↻ Aplicar actualización":"↻ Actualizar ahora";
       if(!distinta&&!forzar)return;

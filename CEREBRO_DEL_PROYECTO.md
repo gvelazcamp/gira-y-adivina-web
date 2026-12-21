@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1411 Cartel amarillo vuelve a salir con cada versión nueva
+- Qué: si Gonzalo cerraba el cartel con ✕, quedaba oculto mientras siguiera cargada esa versión aunque se publicara otra. Ahora, al detectar una revisión publicada distinta, el cartel vuelve a aparecer en el inicio con «↻ Aplicar actualización».
+
 ### 21/12/2026 — v1410 Pool primero en Más populares
 - Qué: Gonzalo no lo encontraba (quedaba al final de Desafíos). Ahora es el primero de "🔥 Más populares"; como tiene soloGonzalo, los demás no lo ven. Al abrirlo a todos, decidir dónde va.
 
