@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1448 Pool Bar con anuncios (como Tutti Frutti)
+- Gonzalo preguntó si las partidas con amigos muestran anuncios. Tutti sí (GYAAds.complete al final de cada partida, con o sin amigos); el Pool NUNCA mostraba. Ahora terminarLocal() de pool.html llama parent.GYAAds.complete("pool-uruguayo",st) en todos los modos (compu, amigos, 2 vs 2). Cuenta como 2 partidas (como Tutti/Rosco/Puzzle): anuncio al terminar cada partida, respetando los 3 min entre anuncios. Solo en la app de Android (en el navegador GYAAds es un stub).
+- Música del pool callada durante el anuncio: window.GyaAdAudioGate en pool.html. window.__pool expone terminarLocal (para pruebas). pool.html?v=27, gya-ads-live.js?v=pool1448.
+- Los rayitos siguen igual: con amigos no gastan ⚡, pero sí ven anuncios.
+
 ### 21/12/2026 — v1447 Pantalla completa al primer toque (PRUEBA solo «Gonzalo»)
 - Gonzalo mostró El País en Chrome: al deslizar se esconden las barras. Eso lo hace Chrome solo cuando se desliza la página entera; el juego no lo hace porque el inicio casi no desliza y Extensiones desliza dentro de su recuadro. Hacerlo igual tocaría el deslizado (regla: no se toca), así que se eligió la opción 2.
 - `<script id="pantalla-completa-cel-20261221">` al final de index.html: en el navegador de un Android (no app Play, no instalada, no iPhone, no PC), el primer toque (click pasivo, captura) pide requestFullscreen({navigationUI:"hide"}). Si sale con «atrás», vuelve al siguiente toque pasados 3 s. Solo con esGonzalo(). Para todos: cambiar `habilitado()` cuando él lo apruebe.
