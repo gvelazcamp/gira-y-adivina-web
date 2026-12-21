@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1428 Pool Bar: blanca por el tubo y «2 tiros»
+- Al embocar la blanca, rueda por todo el tubo del que tiró (con el sonido del tubo) y desaparece por abajo; después vuelve a la mesa remarcada (aro dorado que late) con un cartel «2 TIROS» (ES/EN/RU). El cartel sale en cualquier falta mientras queden los dos tiros.
+- Regla de Gonzalo: los dos tiros son dos oportunidades para embocar; si metés una, se terminan los dos tiros y seguís normal (antes el segundo se guardaba). Reglas del menú actualizadas en los 3 idiomas.
+
 ### 21/12/2026 — v1427 Pool Bar: sonidos de verdad + la compu juega a la banda
 - Sonidos que eligió Gonzalo en Pixabay (freesound_community «ball bounce» y «rolling ball wood floor», Alex_Jauk «billiard hole 2» y «billiard sound 02»), recortados en assets/pool/sfx-choque/ruptura/tronera/tubo.mp3 y tocados con Web Audio: choque de bolas y taco (volumen según la fuerza, tono un poco distinto cada vez), banda (el mismo choque más grave), ruptura en el saque, tronera al embocar y la bola rodando por el tubo. Si no cargan, suenan los pitidos de antes.
 - La compu (mejorTiro) ahora tiene tres tiros: directo, a la banda (la bola rebota y entra; espejo corrido por la goma, que devuelve el 78 %) y por tabla (la blanca rebota y pega). Si no tiene tiro para meter, igual toca una bola suya (directo o por tabla) para no hacer falta. A veces elige el segundo mejor tiro y varía la fuerza, como una persona. Probado en 400 mesas al azar: directo entra 67 %, a la banda 40 %, por tabla 66 %.

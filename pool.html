@@ -118,8 +118,8 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 /* Pool uruguayo (21/12/2026, solo Gonzalo; los invitados por link también entran). Reglas confirmadas por Gonzalo
    (CEREBRO_DEL_PROYECTO.md): la negra va en la misma tronera que la última bola de tu
    grupo (si entra en otra, perdés); tronera compartida → el primero que tira a la negra
-   elige y el otro va a la contraria; toda falta da dos tiros al rival (el segundo se
-   guarda si metés); blanca adentro → el rival la pone detrás de la raya; no se canta. */
+   elige y el otro va a la contraria; toda falta da dos tiros al rival (son dos oportunidades
+   para embocar: si metés una, se terminan y seguís normal); blanca adentro → el rival la pone detrás de la raya; no se canta. */
 (()=>{
 "use strict";
 /* Idioma (ES / EN / RU) igual que el resto del juego: lo toma de la página madre. */
@@ -252,7 +252,8 @@ function evaluar(r){
     if(r.blancaAdentro){const b=blanca();b.dentro=true;b.x=W/2;b.y=H*0.85;b.vx=b.vy=0;}
     mensajeK("falta",nombres[o],"F:"+falta);tono(220,.25,.15);
   }else if(sigue){
-    mensajeK(st.tiros>1?"sigue2":"sigue",nombres[p]);
+    /* Gonzalo (21/12/2026): los dos tiros son dos oportunidades para embocar; si metés, se terminan y seguís normal */
+    st.tiros=1;mensajeK("sigue",nombres[p]);
   }else{
     st.tiros--;
     if(st.tiros>0)mensajeK("segundo",nombres[p]);
@@ -481,6 +482,7 @@ function meter(b,k){
   const P=POCKETS[k],sp=Math.min(900,Math.hypot(b.vx,b.vy));
   cayendo.push({n:b.n,x:b.x,y:b.y,sx:b.x,sy:b.y,px:P.x,py:P.y,pr:P.r,t:0,dur:Math.max(0.18,Math.min(0.34,60/(sp+1)+0.16))});
   b.dentro=false;b.vx=b.vy=0;setTimeout(()=>sfx("tronera",.9,0.92+Math.random()*.16,()=>tono(120,.22,.22)),90);if(b.n&&b.n!==8)setTimeout(()=>sfx("tubo",.4,0.92+Math.random()*.18),480);
+  if(b.n===0){blancaTubo={p:st?st.turno:0,y:null,wait:0.45};setTimeout(()=>sfx("tubo",.4,1.05),480);}
   if(b.n&&b.n!==8){ordenMet=ordenMet.filter(x=>x!==b.n);ordenMet.push(b.n);tuboA[b.n]={y:null,vy:0,wait:0.45,al:0};}
   if(!disparo)return;
   if(b.n===0)disparo.blancaAdentro=true;else disparo.metidas.push({n:b.n,pocket:k});
@@ -674,7 +676,7 @@ function tacoDib(b,ang,atras,punta){
   ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=Math.max(1,S(1));ctx.beginPath();let q=pt(a+14,-1);ctx.moveTo(q[0],q[1]);q=pt(a+330,-2);ctx.lineTo(q[0],q[1]);ctx.stroke();
 }
 /* Tubo de cada jugador (como la mesa de verdad): la bola que metés cae desde arriba, rueda hasta el fondo y se apila. */
-let ordenMet=[],tuboA={},dtF=0;
+let ordenMet=[],tuboA={},dtF=0,blancaTubo=null;
 function listaTubo(g){const fuera=n=>{const b=bolas.find(o=>o.n===n);return b&&!b.dentro};
   const L=ordenMet.filter(n=>grupoDe(n)===g&&fuera(n));bolas.forEach(b=>{if(!b.dentro&&grupoDe(b.n)===g&&!L.includes(b.n))L.push(b.n)});return L;}
 function tuboDib(p,cx){
@@ -695,6 +697,9 @@ function tuboDib(p,cx){
     if(a.y<meta||a.vy!==0){a.vy+=2400*dtF;a.y+=a.vy*dtF;if(a.y>=meta){a.y=meta;if(a.vy>170){a.vy=-a.vy*0.24;tono(1300,.035,.05);}else a.vy=0;}}
     if(a.y>meta){a.y=meta;a.vy=0;}
     ctx.globalAlpha=a.al;bolaEn(cx,a.y,r,num,false);ctx.globalAlpha=1;});
+  /* la blanca que se embocó rueda por todo el tubo y desaparece por abajo; después vuelve a la mesa */
+  if(blancaTubo&&blancaTubo.p===p){const a=blancaTubo;if(a.wait>0)a.wait-=dtF;else{if(a.y==null)a.y=top+pad+r;a.y+=230*dtF;const sal=top+th+r;
+    const al=a.y>fondo?Math.max(0,1-(a.y-fondo)/(sal-fondo)):1;ctx.globalAlpha=al;bolaEn(cx,a.y,r,0,false);ctx.globalAlpha=1;if(a.y>=sal)blancaTubo=null;}}
   ctx.restore();
   /* vidrio */
   const gl=ctx.createLinearGradient(x0,0,x0+tw,0);gl.addColorStop(0,"rgba(255,255,255,0)");gl.addColorStop(.2,"rgba(255,255,255,.2)");gl.addColorStop(.32,"rgba(255,255,255,0)");gl.addColorStop(.78,"rgba(255,255,255,.06)");gl.addColorStop(1,"rgba(255,255,255,0)");
@@ -709,9 +714,15 @@ function dibujar(){
   tuboDib(yo,tablaIzq/2);tuboDib(1-yo,w-tablaIzq/2);
   cayendo.forEach(c=>{const k=Math.min(1,c.t/c.dur);ctx.save();ctx.beginPath();ctx.arc(X(c.px),Y(c.py),S(c.pr+R*(1-k)),0,7);ctx.clip();
     bolaEn(X(c.x),Y(c.y),S(R*(1-0.4*k)),c.n,false);ctx.fillStyle=`rgba(0,0,0,${0.75*k})`;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),S(R*(1-0.4*k))+1,0,7);ctx.fill();ctx.restore();});
-  bolas.forEach(b=>{if(b.dentro)bolaEn(X(b.x),Y(b.y),S(R),b.n,true)});
+  bolas.forEach(b=>{if(b.dentro&&!(b.n===0&&blancaTubo))bolaEn(X(b.x),Y(b.y),S(R),b.n,true)});
+  /* dos tiros: la blanca vuelve remarcada con un cartel «2 tiros» */
+  if(st&&st.tiros===2&&!moviendo&&!fin&&!rack&&!blancaTubo&&blanca().dentro){const b=blanca(),t=performance.now()/300,bx=X(b.x),by=Y(b.y);
+    ctx.save();ctx.strokeStyle=`rgba(255,200,40,${0.6+0.3*Math.sin(t)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,S(R*1.7+2*Math.sin(t)),0,7);ctx.stroke();
+    const txt=T("2 TIROS","2 SHOTS","2 УДАРА");ctx.font=`900 ${Math.round(Math.max(15,S(22)))}px Outfit,system-ui,sans-serif`;const tw=ctx.measureText(txt).width+S(24),thh=Math.max(24,S(32));
+    let ly=by-S(R*3.6);if(ly-thh/2<Y(0)+4)ly=by+S(R*3.6);const lx=Math.max(X(0)+tw/2+4,Math.min(X(W)-tw/2-4,bx));
+    ctx.fillStyle="#ffc928";roundRect(lx-tw/2,ly-thh/2,tw,thh,thh/2);ctx.fill();ctx.fillStyle="#2a1700";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly+1);ctx.restore();}
   trianguloDib();
-  if(st&&!rack&&!moviendo&&!fin&&!st.eligiendo&&blanca().dentro){
+  if(st&&!rack&&!moviendo&&!fin&&!st.eligiendo&&!blancaTubo&&blanca().dentro){
     const b=blanca(),rr=rayo(angulo);
     if(st.colocar){ctx.strokeStyle="rgba(255,255,255,.6)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(X(b.x),Y(b.y),S(R*2.2),0,7);ctx.stroke();ctx.setLineDash([]);}
     if(visor){
@@ -830,7 +841,7 @@ function reglas(){
   <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta.</li>
   <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
   <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola, tocar primero una del otro (o la negra antes de tiempo) o meter una bola del otro (aunque también metas una tuya; la del otro queda adentro).</li>
-  <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Si mete en el primero, sigue y el segundo se le guarda. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
+  <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Son dos oportunidades para embocar: si mete una, se terminan los dos tiros y sigue jugando normal. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
   <li>Si metiste la blanca, el rival la pone donde quiera detrás de la raya.</li>
   <li>No hace falta cantar las bolas.</li>
   <li><b>⟲ ⟳ Apunte fino:</b> giran el taco de a poquito para afinar la puntería.</li>
@@ -845,7 +856,7 @@ function reglas(){
   <li>You lose if the 8-ball goes into another pocket, too early or with a foul.</li>
   <li><b>Same pocket:</b> if both players end up with the same pocket, the first to shoot at the 8-ball chooses it and the other gets the opposite one.</li>
   <li><b>Fouls:</b> potting the cue ball, hitting no ball, hitting an opponent's ball first (or the 8-ball too early) or potting an opponent's ball (even if you also pot one of yours; theirs stays in).</li>
-  <li><b>Two shots:</b> every foul gives the opponent two shots. If they pot on the first one, they keep going and the second is saved. If they foul, they lose them and the two shots go to you.</li>
+  <li><b>Two shots:</b> every foul gives the opponent two shots. They are two chances to pot: once they pot a ball, the two shots are over and they keep playing as usual. If they foul, they lose them and the two shots go to you.</li>
   <li>If you potted the cue ball, your opponent places it anywhere behind the line.</li>
   <li>You don't need to call your shots.</li>
   <li><b>⟲ ⟳ Fine aim:</b> turns the cue a tiny bit to sharpen your aim.</li>
@@ -860,7 +871,7 @@ function reglas(){
   <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом.</li>
   <li><b>Одна луза:</b> если у обоих одна и та же луза, первый, кто бьёт по чёрному, выбирает её, а сопернику — противоположная.</li>
   <li><b>Фолы:</b> забить биток, не задеть ни один шар, первым задеть шар соперника (или чёрный раньше времени) или забить шар соперника (даже если забил и свой; шар соперника остаётся в лузе).</li>
-  <li><b>Два удара:</b> за любой фол сопернику даются два удара. Если он забивает первым, бьёт дальше, а второй сохраняется. Если фолит — теряет их, и два удара переходят к тебе.</li>
+  <li><b>Два удара:</b> за любой фол сопернику даются два удара. Это две попытки забить: как только он забивает шар, два удара заканчиваются и он играет дальше как обычно. Если фолит — теряет их, и два удара переходят к тебе.</li>
   <li>Если ты забил биток, соперник ставит его куда хочет за линией.</li>
   <li>Заказывать шары не нужно.</li>
   <li><b>⟲ ⟳ Точный прицел:</b> чуть-чуть поворачивает кий.</li>
