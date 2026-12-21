@@ -23,6 +23,8 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 #aviso{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:86%;text-align:center;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;background:rgba(10,6,20,.78);border:1px solid rgba(255,255,255,.15);opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}
 #aviso.ver{opacity:1}
 #fuerza{position:absolute;width:30px;border-radius:15px;background:linear-gradient(90deg,#0d0a16,#1d1730 50%,#0d0a16);box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 2px rgba(255,255,255,.08);touch-action:none;overflow:hidden}
+#fzZona{position:absolute;z-index:1;touch-action:none}
+#fuerza{pointer-events:none}
 #fuerza i{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#ffe066,#ff7a00 60%,#e0261b);opacity:.85}
 #taco{position:absolute;left:50%;top:6px;bottom:-40%;width:9px;margin-left:-4.5px;border-radius:5px 5px 3px 3px;background:linear-gradient(#5a8fc4 0 2%,#f4f1e8 2% 6%,#ecd3a0 6%,#c99b58 52%,#d8b25a 52% 54%,#3a1a0a 54%,#1c0b04);box-shadow:1px 0 2px rgba(0,0,0,.6)}
 .fino{position:absolute;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.4);color:#fff;font-size:17px;font-weight:900;box-shadow:0 0 0 2px rgba(255,255,255,.1)}
@@ -88,6 +90,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
  <div id="zona">
   <canvas id="mesa"></canvas>
   <div id="aviso"></div>
+  <div id="fzZona" aria-hidden="true"></div>
   <div id="fuerza" aria-label="Fuerza: bajá el taco y soltá"><i></i><div id="taco"></div></div>
   <button class="fino" id="ojo" aria-label="Mostrar u ocultar la línea de tiro"></button>
   <button class="fino" id="finoA" aria-label="Girar a la izquierda">⟲</button>
@@ -280,7 +283,20 @@ function trianguloDib(){
 function tirar(ang,fuerza){
   if(moviendo||fin||st.eligiendo)return;
   const v=180+fuerza*2300;const b=blanca();b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v;
-  st.colocar=false;moviendo=true;$("aviso").classList.remove("ver");disparo={primera:null,metidas:[],blancaAdentro:false,grupo:grupoJug(st.turno),negraAntes:enNegra(st.turno)};tono(500,.06,.12);
+  st.colocar=false;moviendo=true;$("aviso").classList.remove("ver");disparo={primera:null,metidas:[],blancaAdentro:false,grupo:grupoJug(st.turno),negraAntes:enNegra(st.turno),saque:!!st.saque,ang,f:fuerza,rompio:false};tono(500,.06,.12);
+}
+/* Saque: en la mesa de verdad el triángulo nunca está perfecto y la bola reparte el golpe; con choques
+   "perfectos" se queda todo junto (péndulo de Newton). Al primer choque del saque el golpe se reparte
+   hacia afuera, con azar fijo por tiro (mismo resultado en los dos celulares del online). */
+function romper(bl,rel){
+  let sd=(Math.floor(Math.abs(disparo.ang*1e6)+disparo.f*1e4)>>>0)||1;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  const rk=bolas.filter(b=>b.dentro&&b.n);if(!rk.length)return;
+  const cx=rk.reduce((t,b)=>t+b.x,0)/rk.length,cy=rk.reduce((t,b)=>t+b.y,0)/rk.length;
+  rk.forEach(b=>{let ux=b.x-cx,uy=b.y-cy,ul=Math.hypot(ux,uy);let vx=b.x-bl.x,vy=b.y-bl.y,vl=Math.hypot(vx,vy)||1;
+    if(ul<1){const a=rnd()*6.283;ux=Math.cos(a);uy=Math.sin(a);ul=1;}
+    let dx=0.8*ux/ul+0.6*vx/vl,dy=0.8*uy/ul+0.6*vy/vl;const j=(rnd()-.5)*0.9,cj=Math.cos(j),sj=Math.sin(j);[dx,dy]=[dx*cj-dy*sj,dx*sj+dy*cj];
+    const dl=Math.hypot(dx,dy)||1,m=rel*(0.16+0.24*rnd());b.vx+=dx/dl*m;b.vy+=dy/dl*m;});
+  bl.vx*=0.3;bl.vy*=0.3;
 }
 function paso(dt){
   const vivos=bolas.filter(b=>b.dentro);
@@ -294,6 +310,7 @@ function paso(dt){
       const nx=dx/d,ny=dy/d,sol=(2*R-d)/2;a.x-=nx*sol;a.y-=ny*sol;c.x+=nx*sol;c.y+=ny*sol;
       const rel=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;
       if(rel>0){const k=rel*0.97;a.vx-=k*nx;a.vy-=k*ny;c.vx+=k*nx;c.vy+=k*ny;
+        if(disparo&&disparo.saque&&!disparo.rompio&&(a.n===0||c.n===0)){disparo.rompio=true;romper(a.n===0?a:c,rel);}
         if(disparo&&disparo.primera==null){if(a.n===0)disparo.primera=c.n;else if(c.n===0)disparo.primera=a.n;}
         if(rel>60)tono(900+Math.random()*200,.03,Math.min(.12,rel/4000));}
     }
@@ -395,6 +412,8 @@ function medir(){
   ox=(r.width-tw*esc)/2+F*esc;oy=top0+hb+aire+F*esc;tablaIzq=ox-F*esc;
   const fz=$("fuerza"),cx=tablaIzq/2;
   fz.style.left=(cx-15)+"px";fz.style.top=(oy+H*esc*0.42)+"px";fz.style.height=(H*esc*0.56)+"px";
+  /* zona de toque más ancha que la barra, para que el dedo no caiga en la mesa y gire el taco */
+  const zl=Math.max(0,cx-32),zr=Math.max(cx+15,Math.min(ox-6,cx+44)),zn=$("fzZona");zn.style.left=zl+"px";zn.style.width=(zr-zl)+"px";zn.style.top=(oy+H*esc*0.42-14)+"px";zn.style.height=(H*esc*0.56+28)+"px";
   const xd=r.width-cx-18;$("finoA").style.left=xd+"px";$("finoB").style.left=xd+"px";
   $("finoA").style.top=(oy+H*esc*0.62)+"px";$("finoB").style.top=(oy+H*esc*0.62+46)+"px";
   $("ojo").style.left=xd+"px";$("ojo").style.top=(oy+H*esc*0.62-58)+"px";
@@ -567,17 +586,12 @@ cv.addEventListener("pointerdown",e=>{
   if(st.eligiendo){POCKETS.forEach((P,k)=>{if(Math.hypot(m.x-P.x,m.y-P.y)<P.r+18)elegirTronera(k)});return}
   const b=blanca();
   if(st.colocar&&Math.hypot(m.x-b.x,m.y-b.y)<R*3.2){arrastrandoBlanca=true;}
-  /* Agarrar el taco (detrás de la blanca) y tirarlo para atrás = fuerza, como en el bar. No lo gira. */
-  else if(!st.eligiendo&&b.dentro){const dx=m.x-b.x,dy=m.y-b.y,ca=Math.cos(angulo),sa=Math.sin(angulo),adelante=dx*ca+dy*sa,lado=Math.abs(-dx*sa+dy*ca);
-    if(adelante<-R&&lado<Math.max(42,30/esc)){tacoTiro={x:e.clientX,y:e.clientY};tocando=true;toque=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}}
   /* Como en el bar: al tocar, el taco NO salta hacia el dedo; se gira arrastrando (relativo). */
   toque={x:e.clientX,y:e.clientY,t:performance.now(),a0:angulo,f0:Math.atan2(m.y-b.y,m.x-b.x),m,movio:false};
   tocando=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
 cv.addEventListener("pointermove",e=>{
   if(arrRack&&rack&&!rack.listo){const m=aMesa(e);moverRack(arrRack.dx+m.x-arrRack.x,arrRack.dy+m.y-arrRack.y);if(Math.hypot(rack.dx,rack.dy)<6){arrRack=null;rackListo();}else mandarRack();return}
-  if(tacoTiro){if(!puedoJugar()){tacoTiro=null;potencia=0;verFuerza();return}
-    const pull=(-(e.clientX-tacoTiro.x)*Math.cos(angulo)-(e.clientY-tacoTiro.y)*Math.sin(angulo))/esc;potencia=Math.max(0,Math.min(1,pull/240));verFuerza();return}
   if(!tocando||!puedoJugar())return;const m=aMesa(e),b=blanca();
   if(arrastrandoBlanca){if(libre(m.x,m.y)){b.x=m.x;b.y=m.y;mandarApunta();}return}
   if(!toque)return;if(Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>6)toque.movio=true;if(!toque.movio)return;
@@ -586,9 +600,8 @@ cv.addEventListener("pointermove",e=>{
   const dist=Math.hypot(m.x-b.x,m.y-b.y),fr=Math.min(1,Math.max(0.35,dist/220));
   angulo=toque.a0+d*fr;mandarApunta();
 });
-let toque=null,tacoTiro=null;
+let toque=null;
 const soltar=()=>{
-  if(tacoTiro){tacoTiro=null;tocando=false;const f=potencia;potencia=0;verFuerza();if(f>0.03)disparar(f);return}
   if(arrRack){arrRack=null;if(rack&&!rack.listo){if(Math.hypot(rack.dx,rack.dy)<12)rackListo();else{mandarRack();tRack=0;mandarRack();}}return}
   /* Tocar sin arrastrar una bola o un punto de la mesa delante de la blanca apunta ahí; tocar el taco no hace nada. */
   if(toque&&!toque.movio&&!arrastrandoBlanca&&performance.now()-toque.t<350&&puedoJugar()){const b=blanca(),m=toque.m,dx=m.x-b.x,dy=m.y-b.y;
@@ -599,8 +612,9 @@ cv.addEventListener("pointerup",soltar);cv.addEventListener("pointercancel",solt
 /* taco de fuerza: arrastrar hacia abajo y soltar para tirar */
 const fz=$("fuerza"),fzFill=fz.querySelector("i"),fzTaco=$("taco");let fzY=null;
 const verFuerza=()=>{fzFill.style.height=(potencia*100)+"%";fzTaco.style.transform=`translateY(${potencia*fz.clientHeight*0.6}px)`;};
-fz.addEventListener("pointerdown",e=>{if(!puedoJugar()||st.eligiendo)return;fzY=e.clientY;try{fz.setPointerCapture(e.pointerId)}catch(_){};});
-fz.addEventListener("pointermove",e=>{if(fzY==null)return;potencia=Math.max(0,Math.min(1,(e.clientY-fzY)/(fz.clientHeight*0.7)));verFuerza();});
+const fzZ=$("fzZona");
+fzZ.addEventListener("pointerdown",e=>{if(!puedoJugar()||st.eligiendo)return;fzY=e.clientY;try{fzZ.setPointerCapture(e.pointerId)}catch(_){};});
+fzZ.addEventListener("pointermove",e=>{if(fzY==null)return;potencia=Math.max(0,Math.min(1,(e.clientY-fzY)/(fz.clientHeight*0.7)));verFuerza();});
 const soltarFz=()=>{if(fzY==null)return;fzY=null;const f=potencia;potencia=0;verFuerza();if(f>0.03)disparar(f);};
 function disparar(f){if(!puedoJugar()||st.eligiendo)return;{
   /* sin tiza, en los tiros fuertes el taco puede pifiar (se desvía un poquito), como en el bar */
@@ -608,7 +622,7 @@ function disparar(f){if(!puedoJugar()||st.eligiendo)return;{
   tiza=Math.max(0,tiza-0.25);
   if(modo==="online"){const b=blanca();tiroMio=true;mandar({k:"tiro",s:++seq,a,f,bx:b.x,by:b.y});}tirar(a,f);
   if(pifia){mensaje("¡Pifia! Al taco le faltaba tiza 🟦");tono(160,.12,.15);}pintarBarra();}}
-fz.addEventListener("pointerup",soltarFz);fz.addEventListener("pointercancel",soltarFz);
+fzZ.addEventListener("pointerup",soltarFz);fzZ.addEventListener("pointercancel",soltarFz);
 let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
 [["finoA",-0.004],["finoB",0.004]].forEach(([id,d])=>{const el=$(id);el.addEventListener("pointerdown",()=>{fino(d);clearInterval(finoT);finoT=setInterval(()=>fino(d),60)});["pointerup","pointerleave","pointercancel"].forEach(t=>el.addEventListener(t,()=>clearInterval(finoT)));});
 
