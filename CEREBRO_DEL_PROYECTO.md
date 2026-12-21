@@ -649,6 +649,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1439 Inicio en el navegador del celular como en Android
+- Gonzalo: en Chrome del celular el inicio salía apretado y sin descripciones en los botones. Causa: la regla del 17/12 para pantallas bajas (≤700 px de alto) se activaba por la barra del navegador. Ahora esa regla solo aplica en la app instalada (display-mode standalone/fullscreen); en el navegador se ve como en Android, con descripciones y separado, y se desliza un poco para ver la fila de Ruleta/Ranking/Objetivos/Logros. No se tocó nada del deslizado.
 ### 21/12/2026 — v1438 Barra de arriba en PC y tablet
 - Pedido de Gonzalo («fijate que esté bien en la PC, nunca podés romper»). Con la v1437, en PC (1366/1920) la fila de racha/monedas se corría y tapaba la bandera rusa; en tablet (768) la campanita ya se salía de la tarjeta desde antes. Arreglo: en PC «monedas» va sin la palabra (🪙 2050, como en el celular); en 481–959 px la fila baja de línea dentro de la tarjeta; si al nombre le queda un pedacito ilegible no se muestra (ResizeObserver), como antes en PC. Comparado con capturas antes/después en 1920, 1366, 1024, 768 y 412.
 - ⚠️ Regla: todo cambio en la barra de arriba del inicio se prueba en celular (412 y 360), tablet (768/1024) y PC (1366/1920) antes de publicar.

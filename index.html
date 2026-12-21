@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1438-arriba-pc-tablet">
-<meta name="gya-web-change" content="Arreglo: la barra de arriba se ve bien en PC y tablet con la bandera del país">
+<meta name="gya-web-release" content="v1439-inicio-navegador">
+<meta name="gya-web-change" content="Inicio en el navegador del celular igual que en la app: con descripciones y más separado">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -379,7 +379,8 @@ html{background:#160B24}
 #setup .menu-card{padding-top:clamp(6px,1.2dvh,10px);padding-bottom:clamp(6px,1.2dvh,10px)}
 #setup .menu-grid{gap:clamp(6px,1.4dvh,12px)}
 }
-@media (max-width:520px) and (orientation:portrait) and (max-height:700px){
+/* 21/12/2026 (Gonzalo): en el navegador del celular el inicio se ve igual que en la app de Android (con descripciones y separado, se desliza); lo apretado queda solo para la app instalada en pantallas bajas. */
+@media (max-width:520px) and (orientation:portrait) and (max-height:700px) and (display-mode:standalone),(max-width:520px) and (orientation:portrait) and (max-height:700px) and (display-mode:fullscreen){
 #setup .menu-card .mc-sub{display:none}
 #setup .menu-card{padding-top:7px;padding-bottom:7px}
 #setup .menu-card .mc-ico{width:30px;height:30px}
