@@ -654,6 +654,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 ### 21/12/2026 — v1450 Nota nueva (tarea programada): «Tutti Frutti, Basta o Stop: cómo se juega y consejos para ganar»
 - scripts/adsense/notas.py (slug tutti-frutti-basta-stop-como-se-juega, ~700 palabras, enlaces a Tutti Frutti, Palabra Secreta y Sopa Fugaz); gen.py ok.
+- ⚠️ Para las próximas notas: gen.py también regenera contacto.html y sobre-nosotros.html y les BORRA el arreglo de modo oscuro de Samsung (`gya-dark-propio`, 17/12). No subir esos dos archivos: `git restore contacto.html sobre-nosotros.html` antes del commit.
 
 ### 21/12/2026 — v1449 Barras de Chrome que se esconden al deslizar (PRUEBA solo «Gonzalo»)
 - La pantalla completa al primer toque (v1447) no era lo que quería: Gonzalo quiere lo de Ovación/El País (al deslizar hacia abajo Chrome esconde sus barras). Chrome solo deja pantalla completa con un toque, nunca deslizando, y lo de El País es Chrome mismo: esconde las barras al deslizar la página SOLO si la página es más larga que la pantalla + las barras. El inicio era apenas más largo (≈40 px), por eso nunca pasaba.
