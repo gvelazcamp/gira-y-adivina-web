@@ -201,7 +201,9 @@ const Impostor=(()=>{
   function menuModos(){
     cerrarConcurso();
     pararTrivia();trivia=null;ronda=null;PantallaFija.desactivar();
-    if(!esPrueba()){configurar();return;}
+    /* 21/12/2026 (Gonzalo): Impostor Trivia tiene su propia tarjeta, así que el Impostor normal va directo al clásico (sin elegir modalidad) y la Trivia vuelve a su menú. */
+    if(!esPrueba()||!soloTrivia){configurar();return;}
+    menuTrivia();return;
     estiloTrivia();
     /* 15/12/2026 (Gonzalo): portada más linda, estilo del popup de Tutti Frutti (logo grande + tarjetas con dibujo). */
     raiz.innerHTML=`<div class="it-centro"><div class="it-wrap it-portada"><img class="it-logo" src="${logoImp()}" alt="${itT("Impostor")}"><p class="it-sub">${itT("¿Cómo querés jugar?")}</p>
@@ -223,11 +225,10 @@ const Impostor=(()=>{
       <button type="button" class="it-mode it-mode2" id="itSolo"><img src="assets/impostor/atrapado.webp" alt=""><span><strong>${itT("Jugar solo")}</strong><small>${itT("Encontrá al intruso y superá tu récord.")}</small><em>${itT("⚡ 3 energías")}</em></span></button>
       <button type="button" class="it-mode it-mode2 it-new" id="itCrearSala"><img src="assets/impostor/votar.webp" alt=""><span><strong>${itT("Crear sala")}</strong><small>${itT("Cada uno con su celular, gana el que más sabe.")}</small><em>${itT("👥 De 2 a 12")}</em></span></button>
       <div class="it-unir"><strong>${itT("🔑 ¿Te pasaron un código?")}</strong><div class="it-unir-fila"><input id="itCodigo" placeholder="${itT("CÓDIGO")}" maxlength="6" autocomplete="off" autocapitalize="characters"><button type="button" id="itUnir">${itT("Entrar ▶")}</button></div><small id="itError" role="status"></small></div>
-      <button type="button" class="it-volver2" id="itVolver">${itT("← Modalidades")}</button></div></div>`;
+      </div></div>`;
     q("itSolo").onclick=elegirCategoriasTrivia;
     q("itCrearSala").onclick=()=>abrirConcurso(true);
     q("itUnir").onclick=()=>{const c=q("itCodigo").value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){q("itError").textContent=itT("Ingresá el código de 6 caracteres.");return;}abrirConcurso(false,c);};
-    q("itVolver").onclick=menuModos;
   }
   function abrirConcurso(host,code){
     if(!raiz||host&&!esPrueba()||!window.ImpostorConcurso)return;
@@ -312,12 +313,14 @@ const Impostor=(()=>{
     window.GyaReferral?.attach(q("itOtra"),"impostor");
   }
 
+  let soloTrivia=false;
   function abrir(contenedor,modo){
     salir();cargar();puntos={};
     raiz=document.createElement("section");raiz.className="imp";
     contenedor.appendChild(raiz);
     /* 21/12/2026 (Gonzalo): la tarjeta propia «Impostor Trivia» (en Populares) entra directo a la trivia. */
-    if(esPrueba()){if(modo==="trivia"&&window.ImpostorConcurso){estiloTrivia();menuTrivia();}else menuModos();return;}
+    soloTrivia=modo==="trivia";
+    if(esPrueba()&&soloTrivia&&window.ImpostorConcurso){estiloTrivia();menuTrivia();return;}
     abrirClasico(contenedor);
   }
   function abrirClasico(contenedor){
@@ -336,7 +339,7 @@ const Impostor=(()=>{
       <div class="qs-sub">🗂️ ${itT("Tocá una categoría para repartir las palabras")}</div>
       <div class="imp-tarjetas" id="impCats">${cats().map(c=>tarjeta(c.id,ITL()?.idioma()==="ru"?c.nombre:(ITL()?.idioma()==="en"?CORTO_EN:CORTO_ES)[c.id]||c.nombre)).join("")}${tarjeta("mezcla",itT("Mezcla"))}</div>
       <button type="button" id="impWpp">💬 ${itT("Jugar con un amigo")}</button>
-      ${esPrueba()?`<button type="button" id="impModos">${itT("← Elegir modalidad")}</button>`:""}
+      
     </div>`;
     const pintar=()=>{
       q("impCant").textContent=cant;
@@ -437,6 +440,6 @@ const Impostor=(()=>{
     q("impOtra").onclick=nuevaRonda;q("impCambiar").onclick=configurar;
   }
   function salir(){cerrarConcurso();pararTrivia();trivia=null;if(raiz)PantallaFija.salir();if(raiz)raiz.remove();raiz=null;ronda=null;}
-  return{abrir,salir,abrirTrivia:()=>{if(raiz&&esPrueba())menuTrivia();},abrirInvitacion:code=>{if(raiz&&/^[A-HJ-NP-Z2-9]{6}$/.test(code))abrirConcurso(false,code);},partidasJugadas:()=>{cargar();return partidas;}};
+  return{abrir,salir,abrirTrivia:()=>{if(raiz&&esPrueba()){soloTrivia=true;estiloTrivia();menuTrivia();}},abrirInvitacion:code=>{if(raiz&&/^[A-HJ-NP-Z2-9]{6}$/.test(code))abrirConcurso(false,code);},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.Impostor=Impostor;

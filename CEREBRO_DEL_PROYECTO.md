@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1470 Impostor sin la opción Trivia adentro
+- **Qué pidió Gonzalo:** como Impostor Trivia ya tiene su propia tarjeta, sacar la Trivia del Impostor normal para que no esté dos veces.
+- **Qué se hizo:** `Impostor.abrir()` sin "trivia" va directo al clásico (sin la portada «¿Cómo querés jugar?» ni el botón «← Elegir modalidad»). La tarjeta Impostor Trivia entra a su menú y sus «volver» quedan dentro de la Trivia (`soloTrivia`).
+- **Archivos:** impostor.js, index.html, sw.js.
+
 ### 21/12/2026 — v1469 Pool: tubos en el cartel final y toque para apuntar
 - **Qué pidió Gonzalo:** que el cartel del final muestre los tubos acostados con las bolas (como la foto), y que al tocar una bola o un lugar la línea vaya siempre ahí.
 - **Qué se hizo:** `tubosFin()` dibuja los dos tubos (lisas arriba, rayadas abajo, con el nombre del dueño y la negra en el del ganador) en el cartel. Tocar ahora cuenta como toque aunque el dedo se mueva hasta 12 px o dure hasta 0,9 s, y si cae sobre una bola (o casi) apunta al centro de esa bola, aunque esté atrás de la blanca.
