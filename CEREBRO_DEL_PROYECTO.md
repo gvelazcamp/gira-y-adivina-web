@@ -650,7 +650,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
   4. Falta = dos tiros para el rival: tocar primero una bola que no es tuya, meter la blanca (el rival la pone detrás de la raya del saque), no tocar ninguna bola, tirar una bola fuera de la mesa (la de color vuelve).
   5. Los dos tiros: si metés en el primero seguís normal y el segundo se guarda; si hacés falta, perdés lo que te quedaba y el rival tiene dos tiros (esto último salió de las reglas de pub británicas, Gonzalo lo dio por bueno).
   6. Meter la negra junto con la blanca en el tiro final = perdés.
-- Falta saber: si hay que cantar la negra. No empezar el juego sin su OK (es un juego de física grande).
+  7. No se canta: la tronera de la negra se ilumina sola; solo en el caso de tronera compartida el primero toca la que elige (Gonzalo: «dale, anotá»).
 
 ### 21/12/2026 — Duelo: 599 famosos y 229 lugares (v1406)
 - «Cientos más en las otras categorías». Famosos 34→599 (música rioplatense/latina/mundial, actores, conductores, deportistas no futbolistas, políticos, científicos, artistas, próceres) con `dif` y `mixDeck`. Ciudades turísticas: además de las 64 imágenes propias, `PEOPLE.ciudades` con 229 lugares con foto de es.wikipedia (Uruguay, Argentina, América, Europa, Asia, África); 65% de las veces sale un lugar de Wikipedia («¿QUÉ LUGAR ES?») y cuando se acaban las imágenes propias sigue solo con esos. Se sacaron los que repetían ciudades de las imágenes propias.
