@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1454 Banderas en «Ver el avance de los jugadores» + texto en Defendé tu país
+- Pedido de Gonzalo (lo había dicho varias veces): en Social → Ver el avance, los jugadores de Ecuador/Perú no mostraban su bandera.
+- Causa REAL: el disparador de Supabase `gya_profile_priv.sanitize_profile` (sobre gya_ranking) solo deja pasar una lista fija de claves de localStorage y `gya_pais_origen` NO estaba: el servidor la borraba siempre, para todos. El cliente la mandaba bien. Arreglado: agregada a la lista (solo si es 2 letras A-Z). Copia en chatgpt-claude-puente/herramientas/gya-perfil/sanitize_profile.sql.
+- Relleno: a los que están en Defendé tu país se les cargó el país desde gya_tutti_priv.players (Esneider CO, Jarumy PE, Lía Silva VE, Guada_ AR, Leila AR). Los demás aparecen con su bandera la próxima vez que abran el juego.
+- ⚠️ Si se agrega otra clave al respaldo público de Social, también hay que sumarla en sanitize_profile.
+- Defendé tu país: arriba de «Cambiar bandera», «📣 ¡Compartilo con tus amigos y jugá más partidas para sumar más puntos! Defiendan su país 🌎» (ES/EN/RU).
+
 ### 21/12/2026 — v1453 Novedad «¡Nuevo en Tutti Frutti: Defendé tu país!»
 - Pedido de Gonzalo: mandar a todos la novedad. Entrada `2026-12-21-defende-tu-pais` en `localNews` de novedades.js (ES/EN), botón al juego Tutti Frutti.
 

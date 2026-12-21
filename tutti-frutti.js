@@ -1418,7 +1418,7 @@ const TuttiFrutti=(()=>{
 .tfd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tfd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}
 .tfd-lista li.tfd-real{cursor:pointer}.tfd-lista li i{font-style:normal;flex:none;opacity:.8}
 .tfd-sep{justify-content:center;opacity:.6;background:none!important;border:0!important;padding:0!important}
-.tfd-botones{display:flex;flex-direction:column;gap:6px}.tfd-botones button{margin:0!important}
+.tfd-botones{display:flex;flex-direction:column;gap:6px}.tfd-arenga{margin:4px 2px 2px;text-align:center;font-size:14px;line-height:1.35;font-weight:700;color:#ffd23f}.tfd-botones button{margin:0!important}
 .tfd-chico{background:none!important;border:0!important;color:#ffffffaa!important;font-size:.8rem!important;text-decoration:underline;box-shadow:none!important;padding:4px!important;min-height:0!important}
 .tfd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:6px 0}.tfd-yo span{font-size:2rem;line-height:1}
 .tfd-mock{display:flex;justify-content:center;gap:8px;margin:10px 0 4px;padding:10px 6px 22px;border-radius:14px;background:#0f3b55}
@@ -1461,6 +1461,7 @@ const TuttiFrutti=(()=>{
       <p class="tfd-semana" id="tfdSemana"></p>
       <ol class="tfd-lista" id="tfdLista"><li class="tfd-sep">⏳</li></ol>
       <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+      <p class="tfd-arenga">📣 ${t3("¡Compartilo con tus amigos y jugá más partidas para sumar más puntos! Defiendan su país 🌎","Share it with your friends and play more games to score more points! Defend your country 🌎","Поделись с друзьями и играй больше, чтобы набрать больше очков! Защитите свою страну 🌎")}</p>
       <button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
       <button type="button" class="tfd-chico" id="tfdSalirRk">${t3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button></div></div>`);
     q("tfdJugar").onclick=()=>jugarBots("dificil",null,false,true);
