@@ -645,6 +645,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1435 Nombre del perfil recortado arriba
+- Regla de Gonzalo: el nombre puede ser tan largo como quieran, pero en la tarjeta de arriba del inicio nunca toca las banderas del idioma: se recorta con «…» según el espacio que haya (antes era un ancho fijo de 150 px). En el resto del juego el nombre se ve completo. CSS en index.html junto a `.setup-topbar #perfilNombreTxt`.
 ### 21/12/2026 — v1434 Pool Bar: efecto del dedo estilo tiza
 - Gonzalo aprobó el efecto (video de prueba): cuando a alguien le toca y la blanca quedó mamando, aparece un círculo con borde dorado (como el de la tiza, #dedoFx) con la bola real pegada (número y color), anillo rojo, el dedo baja, chispas, la blanca se corre y aparece la medida «1 dedo»; abajo «¡Bola mamando!» (ES/EN/RU). Dura 2,6 s; la blanca en la mesa se corre al mismo tiempo. Se sacó el dedo dibujado sobre la mesa de la v1433.
 ### 21/12/2026 — v1433 Pool Bar: bola mamando
