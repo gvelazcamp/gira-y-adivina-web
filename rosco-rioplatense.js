@@ -565,7 +565,7 @@ const RoscoRioplatense=(()=>{
   }
   function iniciar(){fijarIdioma(idiomaElegido());if(window.Fichas&&!Fichas.usar("rosco-rioplatense",iniciar))return;soUsadaRr=false;
     /* La presentación aparece antes de arrancar la partida. */
-    const empezar=()=>{if(!raiz)return;duelo=false;config=configNivel(nivel);items=armarRonda();guardar();arrancarRonda();};
+    const empezar=()=>{if(!raiz)return;duelo=false;config=configNivel(nivel);items=armarRonda();guardar();arrancarRonda();if(defOn)defStart();};
     /* La rueda arranca cuando ya se fue la presentación (antes empezaba a girar por detrás del fundido). */
     if(!ingles()&&pruebaG&&window.GiroRoscoPiloto?.presentarSolo?.(()=>{if(raiz){raiz.classList.add("rr-estudio");const sp=$("#rrPasar span");if(sp)sp.textContent="Pasar";}setTimeout(empezar,450);})){
       /* El cartel de Jugar queda oculto debajo de la presentación (si no, se veía al desvanecerse). */
@@ -588,7 +588,7 @@ const RoscoRioplatense=(()=>{
     }
   }
   function iniciarDuelo(){
-    fijarIdioma(idiomaElegido());
+    defOn=false;fijarIdioma(idiomaElegido());
     if(typeof Duelo==="undefined")return;
     Duelo.mostrarLobby(ingles()?"The Word Wheel":"El Rosco","rosco",{onListo:(soyHost)=>{
       duelo=true;raiz?.classList.remove("rr-estudio");
@@ -661,7 +661,7 @@ const RoscoRioplatense=(()=>{
     const tarjeta=document.createElement("div");tarjeta.className="rr-panel";
     if(dibujo){const im=document.createElement("img");im.className="rr-panel-dibujo";im.src=ARTE(dibujo);im.alt="";im.draggable=false;tarjeta.appendChild(im);}
     const h=document.createElement("h3"),p=document.createElement("p");h.textContent=titulo;p.textContent=detalle;tarjeta.append(h,p);
-    acciones.forEach(([texto,accion],i)=>{const b=document.createElement("button");b.type="button";b.textContent=texto;b.className=i===0?"rr-principal":"";b.onclick=()=>accion(b);tarjeta.appendChild(b);});
+    acciones.forEach(([texto,accion,cls],i)=>{const b=document.createElement("button");b.type="button";b.textContent=texto;b.className=i===0?"rr-principal":(cls||"");b.onclick=()=>accion(b);tarjeta.appendChild(b);});
     capa.appendChild(tarjeta);
   }
   function mostrarMenu(){
@@ -673,6 +673,7 @@ const RoscoRioplatense=(()=>{
     config=configNivel(nivel);
     const acciones=[["Jugar nivel "+nivel,iniciar]];
     if(nivel>1)acciones.push(["Practicar desde el nivel 1",()=>{nivel=1;iniciar();}]);
+    acciones.push(["🌎 "+T3("Defendé tu país","Defend your country","Защити свою страну"),()=>{pdCss();defAbrir();},"rr-defensa"]);
     acciones.push(["⚔️ Jugá contra un amigo",iniciarDuelo]);
     if(ingles()){panel("The Word Wheel",config.letras+" letters and "+config.segundos+" seconds. Read each clue and type or say the answer. Pass to return later. Get at least "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" correct and answer every letter to advance. Best: "+datos.mejor+" points.",acciones,"personaje");const credits=document.createElement("a");credits.href="rosco-english-LICENSE.txt";credits.target="_blank";credits.rel="noopener";credits.textContent="Dictionary: Open English WordNet (CC BY 4.0)";if(RUSO())credits.hidden=true;credits.style.cssText="font-size:11px;color:inherit;opacity:.85;display:block;margin-top:8px";$("#rrPanel .rr-panel")?.appendChild(credits);if(!credits.isConnected)$("#rrPanel").appendChild(credits);}else panel("El Rosco Rioplatense",config.letras+" letras y "+config.segundos+" segundos. Leé cada pista y escribí la palabra: tenés un intento por letra. Pasar la deja para después. El reloj se pausa al girar. Acertá al menos "+Math.ceil(config.letras*ROSCO_CONFIG.proporcionAvance)+" y respondé todas para avanzar. Jugás gratis, sin gastar vidas ni monedas. Mejor: "+datos.mejor+" puntos.",acciones,"personaje");
     $(".rr-principal")?.focus({preventScroll:true});ajustarPantalla();
@@ -709,7 +710,8 @@ const RoscoRioplatense=(()=>{
       logroDesbloquear("roscoPerfecto");if(tiempo>30000)logroDesbloquear("roscoVeloz");
     }
     hud();
-    const continuar=()=>{nivel=avanzar?nivel+1:nivel;mostrarMenu();};
+    const enDef=defOn&&!!defMatch;defOn=false;
+    const continuar=()=>{nivel=avanzar?nivel+1:nivel;mostrarMenu();if(enDef){pdCss();defRanking();}};
     panel(faltan?"¡Se terminó el tiempo!":errores?"Rosco terminado":"¡Rosco perfecto!",
       aciertos+" aciertos · "+errores+" errores · "+faltan+" sin responder · "+puntos+" puntos"+(bonus?" ("+bonus+" por tiempo)":"")+" · Récord: "+datos.mejor+(avanzar?" · Nivel "+(nivel+1)+" desbloqueado":""),[["Continuar",continuar]]);
     const capa=$("#rrPanel");capa.classList.add("rr-resultado-capa");
@@ -718,7 +720,8 @@ const RoscoRioplatense=(()=>{
     const revision=document.createElement("div");revision.innerHTML=tablaRespuestas(respuestas,null);
     const leyenda=document.createElement("small");leyenda.className="rr-resultado-leyenda";
     leyenda.textContent="Letra · Respuesta correcta · Tu respuesta";revision.prepend(leyenda);
-    $(".rr-panel").insertBefore(revision,$(".rr-panel button"));$(".rr-principal").focus({preventScroll:true});
+    $(".rr-panel").insertBefore(revision,$(".rr-panel button"));
+    if(enDef){pdCss();const fin=document.createElement("p");fin.className="rrd-fin";$(".rr-panel").insertBefore(fin,revision);defFinish(aciertos,items.length,faltan,fin);}$(".rr-principal").focus({preventScroll:true});
     if(window.CompartirResultado){const bc=CompartirResultado.boton(()=>null);bc.onclick=ev=>{ev.stopPropagation();compartir(bc,puntos,aciertos,errores,faltan);};const pb=$(".rr-panel button");pb.after(bc);window.GyaReferral?.attach(bc,"rosco-rioplatense");}
     if(!ingles()&&pruebaG&&typeof window.GiroRoscoPiloto?.mostrarFinal==="function"){
       window.GiroRoscoPiloto.mostrarFinal({aciertos,errores,total:items.length,puntos,estudio:raiz.classList.contains("rr-estudio")});
@@ -886,8 +889,125 @@ const RoscoRioplatense=(()=>{
     if(!ingles())cargarEscenaGiroG(raiz);
     pedirWakeR();
   }
+  /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma idea que en Pool, Tutti y Palabra Secreta.
+     Ranking mundial del Rosco: suma +1 por cada ROSCO COMPLETO (todas las letras respondidas y 80 % o más bien)
+     jugado desde «Defendé tu país», y lleva la racha de roscos completos seguidos. Números chicos (Gonzalo ~28).
+     Servidor: public.gya_rosco_pais (top/join/start/finish): dueño del perfil, mínimo 30 s, 40 por día. */
+  const T3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:es;};
+  const PD_LS="gya_rosco_pais",PD_DIA0=20808;
+  const PD_AV_M=["avatar-01","avatar-03","avatar-05","avatar-07","avatar-09","avatar-11","avatar-13","avatar-15","avatar-18","avatar-21","avatar-33"],PD_AV_F=["avatar-02","avatar-04","avatar-06","avatar-08","avatar-10","avatar-12","avatar-14","avatar-16","avatar-17","avatar-19","avatar-20"];
+  /* [nombre, país, género, roscos al arrancar, roscos que suma por semana] → crecen despacio y nunca bajan. */
+  const PD_BOTS=[["Flor_Rivera","UY","f",25,2],["Tincho.Tandil","AR","m",22,2],["Caro_Arequipa","PE","f",20,2],["Andrés.Medellín","CO","m",19,2],["Bruno_Minas","UY","m",17,2],
+    ["Ani.Rosario","AR","f",15,1],["Josué_Cuenca","EC","m",13,1],["Javi.Viña","CL","m",11,1],["Regina_Puebla","MX","f",10,1],["Gabi.Valencia","VE","f",8,1],
+    ["Lola_Sevilla","ES","f",7,1],["Rafa.Recife","BR","m",5,1],["Nati_Luque","PY","f",4,1],["Mauri.Tarija","BO","m",3,1],["Kari_Heredia","CR","f",2,1]];
+  let defOn=false,defMatch=null,defCapa=null;
+  const pdEsc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pdNorm=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
+  function pdDatos(){try{const d=JSON.parse(localStorage.getItem(PD_LS)||"null");if(d&&typeof d==="object")return d;}catch(_){}return {si:false,pts:0,racha:0,mejor:0};}
+  function pdGuardar(d){try{localStorage.setItem(PD_LS,JSON.stringify(d));}catch(_){}}
+  function pdApodo(){try{return String((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||localStorage.getItem("gya_nombre")||"").trim().slice(0,40);}catch(_){return ""}}
+  function pdAvatar(){try{return (typeof perfil!=="undefined"&&perfil&&perfil.avatar)||null;}catch(_){return null}}
+  function pdPais(){try{return typeof paisOrigenActual==="function"?paisOrigenActual():"UY";}catch(_){return "UY"}}
+  function pdBand(c){try{return /^[A-Z]{2}$/.test(String(c||""))&&typeof pilotoBandera==="function"?pilotoBandera(c):"🏳️";}catch(_){return "🏳️"}}
+  const pdFmt=n=>Math.round(n).toLocaleString(T3("es-UY","en-US","ru-RU"));
+  async function pdRpc(op,p){const supa=typeof obtenerSupa==="function"&&obtenerSupa();if(!supa)throw new Error("sin conexión");
+    const r=await supa.rpc("gya_rosco_pais",{p_op:op,p:Object.assign({token:typeof claveDispositivoSegura==="function"?claveDispositivoSegura():null,alias:pdApodo()},p||{})});
+    if(r.error)throw r.error;return r.data;}
+  /* Virtuales: suben de a poco (nunca bajan); su racha cambia cada día. */
+  function pdBots(){const d=Math.max(0,Math.floor(Date.now()/86400000)-PD_DIA0);
+    return PD_BOTS.map(([nombre,pais,g,base,sem],i)=>{const L=g==="m"?PD_AV_M:PD_AV_F;
+      return {nombre,pais,avatar:L[(i*3+5)%L.length],pts:base+Math.floor((d+i)*sem/7),racha:((d*7+i*5)>>>0)%6};});}
+  async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:pdAvatar(),oculto:!d.si});
+    if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.racha=r.racha;k.mejor=r.mejor;pdGuardar(k);}return r;}
+  async function pdLista(){let rem=[];try{const r=await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+    const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
+    const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,racha:Number(x.racha)||0,real:true})));
+    const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
+    if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:pdAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,racha:yoR?Number(yoR.racha)||0:d.racha||0,yo:true});
+    /* El creador (Gonzalo) siempre primero, para todos. */
+    const gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");
+    if(gz){gz.pts=todos.reduce((m,x)=>x===gz?m:Math.max(m,x.pts),0)+3;gz.racha=Math.max(gz.racha||0,7);}
+    return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
+  function pdToast(t){let d=document.getElementById("rrdToast");if(!d){d=document.createElement("div");d.id="rrdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
+  function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T3("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T3("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
+  function pdCss(){if(document.getElementById("rrd-css"))return;const s=document.createElement("style");s.id="rrd-css";
+    s.textContent=`.rr-panel button.rr-defensa{background:linear-gradient(135deg,#1E7BD8,#12A150)!important;color:#fff!important}
+.rrd-capa{position:fixed;inset:0;z-index:9990;background:#0d0820e6;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.rrd-caja{max-width:420px;width:100%;max-height:100%;overflow-y:auto;background:#2a1d44;border:2px solid #FFD23F;border-radius:18px;padding:16px;text-align:center;color:#fff;font-family:Outfit,system-ui,sans-serif;box-sizing:border-box}
+.rrd-caja h3{margin:0 0 4px;font-size:1.45rem;color:#FFD23F}.rrd-caja p{margin:6px 0;font-size:14px;opacity:.92}
+.rrd-btn{display:block;width:100%;margin:8px 0 0;padding:12px;border:0;border-radius:14px;font:900 16px Outfit,system-ui,sans-serif;background:#4a3a6a;color:#fff;cursor:pointer}
+.rrd-btn.def{background:linear-gradient(135deg,#1E7BD8,#12A150)}.rrd-btn.wpp{background:#25d366;color:#05300f}.rrd-btn.ok{background:#FFD23F;color:#2a1700}
+.rrd-lista{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:42vh;overflow-y:auto;text-align:left}
+.rrd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:5px 9px;min-width:0}
+.rrd-lista li.yo{background:#FFD23F33;border-color:#FFD23F}.rrd-lista .ps{width:26px;text-align:center;font-weight:900;flex:none}.rrd-lista .pb{font-size:1.25rem;flex:none}
+.rrd-lista img,.rrd-lista .pa{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#ffffff1a}
+.rrd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}.rrd-lista i{font-style:normal;font-size:.8rem;opacity:.9;flex:none}
+.rrd-arenga{margin:8px 0 0!important;font-weight:700;color:#ffd23f;line-height:1.35}.rrd-chico{background:none;border:0;color:#ffffffaa;text-decoration:underline;font:600 13px Outfit,system-ui,sans-serif;margin-top:8px;cursor:pointer}
+.rrd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:8px 0}.rrd-yo span{font-size:2rem}
+#rrdToast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:#2a1d44;border:2px solid #FFD23F;border-radius:14px;padding:10px 14px;color:#fff;font-weight:700;text-align:center;width:min(320px,calc(100% - 32px));font-family:Outfit,system-ui,sans-serif}
+.rrd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;font-weight:800;text-align:center}.rrd-fin:empty{display:none}`;
+    document.head.appendChild(s);}
+  function pdCerrar(){if(defCapa){defCapa.remove();defCapa=null;}}
+  function pdCapa(html){pdCss();pdCerrar();defCapa=document.createElement("div");defCapa.className="rrd-capa";defCapa.innerHTML=`<div class="rrd-caja">${html}</div>`;document.body.appendChild(defCapa);return defCapa;}
+  const pq=id=>defCapa&&defCapa.querySelector("#"+id);
+  function pdComoCambiar(){pdToast(T3("Tu bandera se cambia en el inicio: tocá la bandera de arriba, al lado de la campanita.","Change your flag on the home screen: tap the flag at the top, next to the bell.","Флаг меняется на главном экране: нажми на флаг вверху, рядом с колокольчиком."));}
+  /* Primera vez (o invitación de un amigo): aceptar aparecer con bandera y nombre. */
+  function defAbrir(desafio){
+    if(!desafio||typeof desafio!=="object")desafio=null;
+    const d=pdDatos();
+    if(!pdApodo()){pdToast(T3("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
+    if(d.si){defRanking();return;}
+    pdCapa(`<h3>${desafio&&desafio.de?"⚔️ "+pdEsc(desafio.de)+" "+T3("te invitó","invited you","приглашает тебя"):"🌎 "+T3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
+    ${desafio?`<p><b>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")} · El Rosco</b></p>`:""}
+    <p>${T3("Cada <b>rosco completo</b> suma <b>+1</b> en el <b>Ranking mundial del Rosco</b>: respondé todas las letras y acertá al menos el 80 %. ¡Y cuidá tu 🔥 racha!","Every <b>complete wheel</b> adds <b>+1</b> in the <b>Word Wheel World Ranking</b>: answer every letter and get at least 80% right. Keep your 🔥 streak!","Каждый <b>пройденный круг</b> даёт <b>+1</b> в <b>мировом рейтинге</b>: ответь на все буквы и угадай не меньше 80 %. Береги 🔥 серию!")}</p>
+    <p>${T3("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
+    <div class="rrd-yo"><span>${pdBand(pdPais())}</span><b>${pdEsc(pdApodo())}</b></div>
+    <button type="button" class="rrd-chico" id="rrdBand">${T3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+    <button type="button" class="rrd-btn ok" id="rrdSi">✅ ${T3("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button><button type="button" class="rrd-btn" id="rrdNo">${T3("Ahora no","Not now","Не сейчас")}</button>`);
+    pq("rrdBand").onclick=pdComoCambiar;
+    pq("rrdNo").onclick=pdCerrar;
+    pq("rrdSi").onclick=()=>{const b=pq("rrdSi");b.disabled=true;const n=pdDatos();n.si=true;
+      pdSubir(n).then(r=>{if(r&&r.ok){const k=pdDatos();k.si=true;pdGuardar(k);defRanking();}else throw 0;})
+        .catch(e=>{pdToast(pdError(e));b.disabled=false;});};
+  }
+  function textoInvitarRosco(){let base="https://girayadivina.com/";try{base=location.origin+location.pathname;}catch(_){}
+    return T3(`🎡 ¡${pdApodo()||"Tu amigo"} te invita a defender tu país en El Rosco! Cada rosco completo suma para tu bandera en el Ranking mundial de Girá y Adiviná. Entrá acá: `,`🎡 ${pdApodo()||"Your friend"} invites you to defend your country in The Word Wheel! Every complete wheel counts for your flag in the Girá y Adiviná World Ranking. Join here: `,`🎡 ${pdApodo()||"Твой друг"} приглашает тебя защитить свою страну в «Круге»! Каждый пройденный круг идёт в зачёт твоему флагу в мировом рейтинге Girá y Adiviná: `)+base+"?ext=rosco-rioplatense&def=1&de="+encodeURIComponent(pdApodo());}
+  async function defRanking(){
+    defOn=false;
+    pdCapa(`<h3>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")}</h3><p>🏆 ${T3("Ranking mundial del Rosco","Word Wheel World Ranking","Мировой рейтинг «Круга»")} · <b>+1</b> ${T3("por rosco completo","per complete wheel","за пройденный круг")}</p>
+    <ol class="rrd-lista" id="rrdLista"><li>⏳</li></ol>
+    <button type="button" class="rrd-btn def" id="rrdJugar">⚔️ ${T3("Jugar y sumar roscos","Play and add wheels","Играть и набирать круги")}</button>
+    <button type="button" class="rrd-btn wpp" id="rrdComp">📲 ${T3("Compartir con un amigo","Share with a friend","Поделиться с другом")}</button>
+    <p class="rrd-arenga">📣 ${T3("¡Compartilo con tus amigos y completá más roscos para sumar más puntos! Defiendan su país 🌎","Share it with your friends and complete more wheels to score more! Defend your country 🌎","Поделись с друзьями и проходи больше кругов! Защитите свою страну 🌎")}</p>
+    <button type="button" class="rrd-btn" id="rrdBand2">${pdBand(pdPais())} ${T3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+    <button type="button" class="rrd-chico" id="rrdSalir">${T3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
+    <button type="button" class="rrd-btn" id="rrdVolver">${T3("Volver","Back","Назад")}</button>`);
+    pq("rrdJugar").onclick=()=>{pdCerrar();defOn=true;iniciar();};
+    pq("rrdComp").onclick=()=>{const t=textoInvitarRosco();try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}}catch(_){}try{window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");}catch(_){}};
+    pq("rrdBand2").onclick=pdComoCambiar;
+    pq("rrdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});pdCerrar();};
+    pq("rrdVolver").onclick=pdCerrar;
+    try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+    const L=await pdLista(),ul=pq("rrdLista");if(!ul)return;
+    const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${pdEsc(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${pdEsc(f.nombre)}${f.yo?" ("+T3("vos","you","ты")+")":""}</b>${f.racha>1?`<i>🔥${f.racha}</i>`:""}<em>${pdFmt(f.pts)}</em></li>`;
+    const yoI=L.findIndex(f=>f.yo);let h=L.slice(0,30).map(fila).join("");if(yoI>=30)h+=`<li>⋯</li>`+fila(L[yoI],yoI);
+    ul.innerHTML=h;ul.scrollTop=0;
+  }
+  function defStart(){defMatch=null;
+    pdRpc("start",{}).then(r=>{if(r&&r.ok){defMatch=r.id;return;}
+      pdToast(r&&r.motivo==="limite"?T3("Llegaste a 40 roscos del ranking hoy: este no suma. ¡Mañana seguís!","You reached 40 ranking wheels today: this one won't count.","Сегодня уже 40 рейтинговых кругов: этот не засчитается."):T3("Este rosco no suma para el ranking.","This wheel won't count for the ranking.","Этот круг не засчитается в рейтинг."));})
+     .catch(()=>pdToast(T3("Sin conexión con el ranking: este rosco no suma.","No connection to the ranking: this wheel won't count.","Нет связи с рейтингом: круг не засчитается.")));}
+  function defFinish(aciertos,total,faltan,el){const id=defMatch;defMatch=null;if(!id||!el)return;
+    const pon=t=>{el.innerHTML=t;if(t!=="🌎 …"){pdCss();pdToast(el.textContent);clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>document.getElementById("rrdToast")?.remove(),6000);}};
+    pon("🌎 …");
+    const intento=n=>pdRpc("finish",{id,aciertos,total,faltan}).then(r=>{
+      if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.racha=r.racha;k.mejor=r.mejor;pdGuardar(k);
+        pon(r.completo?`🌎 +1 ${T3("rosco para","wheel for","круг для")} ${pdBand(pdPais())} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)} · 🔥 ${T3("racha","streak","серия")} ${r.racha}`:`🌎 ${T3("Rosco incompleto: para sumar respondé todas las letras y acertá el 80 %. La racha vuelve a 0.","Incomplete wheel: answer every letter and get 80% right to score. Your streak resets.","Круг не пройден: ответь на все буквы и угадай 80 %. Серия сброшена.")} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
+      else pon(r&&r.motivo==="invalida"?"🌎 "+T3("Rosco muy corto: no suma.","Too short: it doesn't count.","Слишком быстро: не засчитано."):"🌎 "+T3("Este rosco no suma.","This wheel doesn't count.","Этот круг не засчитан."));})
+     .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T3("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});
+    intento(0);}
   function salir(){
-    cortinaG(false);soltarWakeR();
+    pdCerrar();defOn=false;defMatch=null;cortinaG(false);soltarWakeR();
     cerrarConsultaVozG();vozConsultadaG=false;
     if(window.GiroRoscoPiloto)window.GiroRoscoPiloto.cerrar();
     if(pruebaG)pararVozG();
@@ -902,6 +1022,6 @@ const RoscoRioplatense=(()=>{
     if(typeof Duelo!=="undefined")Duelo.salir();
     duelo=false;raiz=null;shell=null;fase="inicio";items=[];estados=[];
   }
-  return{duelo:iniciarDuelo,abrir,salir,enviar,configNivel,mejorPuntaje:()=>cargar().mejor};
+  return{defDesafio:d=>{/* espera a que se vea el menú del Rosco sin nada encima (la presentación del show lo tapa) */let k=0;const t=setInterval(()=>{if(!raiz||++k>360){clearInterval(t);return;}const b=raiz.querySelector(".rr-panel button.rr-defensa");if(!b||!b.offsetParent)return;const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(e!==b&&!b.contains(e))return;clearInterval(t);pdCss();defAbrir(d);},500);},duelo:iniciarDuelo,abrir,salir,enviar,configNivel,mejorPuntaje:()=>cargar().mejor};
 })();
 window.RoscoRioplatense=RoscoRioplatense;

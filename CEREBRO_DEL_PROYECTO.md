@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1462 El Rosco «🌎 Defendé tu país» (opción B: roscos completos + racha)
+- Botón «🌎 Defendé tu país» en el menú del Rosco (entre «Jugar nivel» y «Jugá contra un amigo»). Se juega SOLO: cada ROSCO COMPLETO suma +1 (todas las letras respondidas, 80 % o más bien, 12 letras o más) y lleva la 🔥 racha de completos seguidos (si uno no se completa, la racha vuelve a 0; el total no baja).
+- Números chicos a pedido de Gonzalo: él primero con ~28 (máximo de los bots + 3); 15 bots de 25 para abajo que suben despacio (1–2 por semana) con racha que cambia cada día.
+- Al terminar: línea «🌎 +1 rosco para 🇺🇾 · Total N · 🔥 racha R» en el resultado y también como aviso (la pantalla final del show tapa el panel). «Continuar» vuelve al ranking.
+- «Compartir con un amigo»: link `?ext=rosco-rioplatense&def=1&de=NOMBRE` → abre el Rosco y, cuando termina la presentación del show, sale «⚔️ X te invitó» para entrar al ranking.
+- Servidor: `public.gya_rosco_pais` (schema `gya_rosco_priv`; mínimo 30 s, 40 por día, dueño del perfil, «Gonzalo» reservado). SQL en el puente: `herramientas/gya-rosco-pais/tabla.sql`. Probado (join/start/corta/completo/otro dispositivo/Gonzalo).
+
 ### 21/12/2026 — v1461 Palabra Secreta «🌎 Defendé tu país» (misma lógica que Pool y Tutti)
 - Botón «🌎 Defendé tu país» arriba de «Jugá contra un amigo». Primera vez: popup para aceptar aparecer con bandera y nombre. Ranking mundial con 15 bots (banderas variadas, suben cada día) y Gonzalo siempre primero; +100 por DUELO GANADO.
 - «Jugar y sumar puntos» = duelo contra rival online (bot de Duelo); «Compartir y jugar con un amigo» = crea la sala del duelo y el link lleva `&def=1` (texto «te desafía a defender su país»). El invitado ve «⚔️ X te desafió», acepta y entra directo a la sala.
