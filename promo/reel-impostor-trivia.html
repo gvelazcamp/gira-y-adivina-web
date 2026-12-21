@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Impostor Trivia · Reel</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL de Impostor Trivia (21/12/2026, Gonzalo: «siguiendo la publicidad del Tutti, algo parecido de Impostor Trivia, con audio»).
+   Mismo motor que reel-tutti.html: todo sale del tiempo T. Voz Charon (Gemini) por frases + música reel-tutti-musica.mp3.
+   Cada escena dura lo que su frase (DUR, se ajusta al audio). */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--lila:#a88cff;--vio:#160B24;--verde:#2ED18A;--rojo:#ff4d6d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4b1f72 0%,#241239 45%,#100818 85%)}
+.capa{position:absolute;will-change:transform,opacity}
+.abs{position:absolute}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.06;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}.rojo{color:var(--rojo)}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);z-index:30}
+.barras::before,.barras::after{content:"";position:absolute;left:0;right:0;height:7cqw;background:#000;z-index:40}
+.barras::before{top:0}.barras::after{bottom:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#negro{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:59}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#ctrl button.prin{background:var(--mag)}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+#escenas{width:min(100vw,520px);display:flex;gap:4px;overflow-x:auto;padding:0 8px 6px}
+#escenas button{flex:none;border:0;border-radius:8px;background:#1a1024;color:#ccc;font:700 11px Outfit;padding:6px 8px}
+#escenas button.activa{background:var(--oro);color:#160B24}
+body.limpio #ctrl,body.limpio #escenas{display:none}
+.rayos{background:repeating-conic-gradient(#F5B30140 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+/* Opciones como en el juego */
+.op{position:absolute;left:8cqw;right:8cqw;height:15cqw;display:flex;align-items:center;gap:3.4cqw;border-radius:4cqw;background:#2b1a45;border:.6cqw solid var(--c);box-shadow:0 1.2cqw 0 #0008,inset 0 0 0 .3cqw #fff1;padding:0 4cqw}
+.op small{width:8.6cqw;height:8.6cqw;border-radius:50%;background:var(--c);color:#160B24;display:grid;place-items:center;font:900 4.8cqw 'Archivo Black'}
+.op span{font:800 6.2cqw Outfit;color:#fff}
+.op.good{background:#1d7a4f;border-color:#6dffb6;box-shadow:0 0 6cqw #2ED18Aaa,0 1.2cqw 0 #0008}
+.op.good small{background:#6dffb6}
+.op.bad{filter:brightness(.5) saturate(.6)}
+.op.mira{border-color:#ff4d6d;box-shadow:0 0 5cqw #ff4d6daa,0 1.2cqw 0 #0008}
+.op.mira small{background:#ff4d6d;color:#fff}
+.chip{display:inline-block;white-space:nowrap;background:#2b1a45;border:.4cqw solid #ffffff33;border-radius:99cqw;padding:1.6cqw 4cqw;font:800 4.6cqw Outfit;color:#fff}
+.preg{position:absolute;left:6cqw;right:6cqw;border-radius:5cqw;background:linear-gradient(#3a2160,#2a1748);border:.5cqw solid #a88cff66;padding:4cqw;text-align:center;box-shadow:0 2cqw 5cqw #0009}
+.preg .k{font:800 3.6cqw Outfit;color:var(--tur);letter-spacing:.04em}
+.preg h3{font:900 7.4cqw 'Archivo Black';line-height:1.1;margin-top:2cqw;color:#fff}
+.barT{position:absolute;left:6cqw;right:6cqw;height:2.6cqw;border-radius:9cqw;background:#ffffff22;overflow:hidden}
+.barT i{display:block;height:100%;background:linear-gradient(90deg,#2ED18A,#F5B301,#ff4d6d);border-radius:9cqw}
+.dedo{position:absolute;font-size:12cqw;z-index:26;filter:drop-shadow(0 1cqw 1cqw #000a)}
+.cat{position:absolute;width:40cqw;height:17cqw;border-radius:4cqw;background:#2b1a45;border:.6cqw solid var(--c);display:flex;align-items:center;gap:2cqw;padding:0 3cqw;box-shadow:0 1cqw 0 #0008}
+.cat b{font-size:8cqw}.cat span{font:800 4.8cqw Outfit}
+.modo{position:absolute;left:7cqw;right:7cqw;height:30cqw;border-radius:5cqw;display:flex;align-items:center;gap:4cqw;padding:0 4cqw;border:.6cqw solid var(--c);background:linear-gradient(135deg,#3a2160,#22123a);box-shadow:0 1.4cqw 0 #0008}
+.modo img{width:24cqw;height:24cqw;object-fit:contain}
+.modo strong{display:block;font:900 6.6cqw 'Archivo Black';color:var(--c)}
+.modo small{display:block;font:700 4.2cqw Outfit;color:#eee;margin-top:1cqw}
+.av{position:absolute;width:16cqw;height:16cqw;border-radius:50%;border:.7cqw solid var(--c);background:#241239;overflow:hidden;box-shadow:0 1cqw 2cqw #000a}
+.av img{width:100%;height:100%;object-fit:cover}
+.fila{position:absolute;left:8cqw;right:8cqw;height:14cqw;border-radius:4cqw;background:#2b1a45;display:flex;align-items:center;gap:3cqw;padding:0 3cqw;border:.5cqw solid #ffffff22}
+.fila .pos{font:900 6cqw 'Archivo Black';width:9cqw;text-align:center}
+.fila img{width:10cqw;height:10cqw;border-radius:50%;object-fit:cover}
+.fila span{flex:1;font:800 5.4cqw Outfit}
+.fila em{font:900 5.6cqw 'Archivo Black';font-style:normal;color:var(--oro)}
+.fila.yo{border-color:var(--oro);background:#4A3A1E;box-shadow:0 0 5cqw #F5B30166}
+</style>
+</head>
+<body>
+<div id="escenario" class="barras">
+  <!-- 0 · Gancho -->
+  <section class="esc" id="e0">
+    <div class="capa rayos" id="e0rayos" style="left:50%;top:92cqw;width:160cqw;height:160cqw;margin:-80cqw"></div>
+    <div class="titulo" id="e0t" style="top:14cqw;font-size:9.4cqw">¿TE ANIMÁS A<br>ENCONTRAR AL<br><span class="mag">IMPOSTOR</span>?</div>
+    <img class="capa" id="e0logo" src="../assets/impostor/logo-trivia.webp" style="left:15cqw;top:60cqw;width:70cqw">
+    <div class="capa" id="e0lupa" style="left:40cqw;top:96cqw;font-size:22cqw;z-index:25;filter:drop-shadow(0 1cqw 2cqw #000)">🔍</div>
+  </section>
+  <!-- 1 · Cuatro opciones, una no pertenece -->
+  <section class="esc" id="e1">
+    <div class="titulo" id="e1t" style="top:14cqw;font-size:8.6cqw">4 OPCIONES…</div>
+    <div class="titulo" id="e1t2" style="top:30cqw;font-size:8.6cqw"><span class="rojo">¡Y UNA NO<br>PERTENECE!</span></div>
+    <div id="e1ops"></div>
+    <img class="capa" id="e1char" src="../assets/impostor/carta_impostor.webp" style="left:58cqw;top:122cqw;width:32cqw">
+  </section>
+  <!-- 2 · Pregunta -->
+  <section class="esc" id="e2">
+    <div class="abs" id="e2head" style="left:6cqw;right:6cqw;top:12cqw;display:flex;justify-content:space-between"><span class="chip">⚡ 3/3</span><span class="chip" id="e2pts">⭐ 0</span></div>
+    <div class="abs" id="e2seg" style="left:6cqw;right:6cqw;top:26cqw;display:flex;justify-content:space-between;font:800 4.4cqw Outfit;color:#ddd"><span>Ronda 1/10</span><strong id="e2segn" style="color:#fff">15 s</strong></div>
+    <div class="barT" id="e2bar" style="top:33cqw"><i id="e2bari" style="width:100%"></i></div>
+    <div class="preg" id="e2preg" style="top:40cqw"><div class="k">⚽ FÚTBOL · ENCONTRÁ AL IMPOSTOR</div><h3>¿Cuál no es un club uruguayo?</h3></div>
+    <div id="e2ops"></div>
+    <div class="dedo" id="e2dedo">👆</div>
+    <div class="abs" id="e2fb" style="left:6cqw;right:6cqw;top:152cqw;text-align:center;font:800 5cqw Outfit;color:#ddd"></div>
+    <div class="titulo" id="e2ok" style="top:150cqw;font-size:10cqw;z-index:27"><span class="verde">¡CORRECTO!</span></div>
+    <div class="capa" id="e2mas" style="right:8cqw;top:20cqw;font:900 7cqw 'Archivo Black';color:#F5B301;z-index:27;text-shadow:0 .6cqw 0 #7a4b00">+100</div>
+  </section>
+  <!-- 3 · 15 segundos y 3 vidas -->
+  <section class="esc" id="e3">
+    <div class="capa rayos" id="e3rayos" style="left:50%;top:70cqw;width:150cqw;height:150cqw;margin:-75cqw"></div>
+    <div class="titulo" id="e3t" style="top:14cqw;font-size:9cqw">TENÉS <span class="oro">15</span><br>SEGUNDOS…</div>
+    <div class="capa" id="e3reloj" style="left:27cqw;top:44cqw;width:46cqw;height:46cqw;border-radius:50%;background:conic-gradient(var(--oro) var(--p,100%),#ffffff22 0);display:grid;place-items:center;box-shadow:0 0 8cqw #F5B30155">
+      <div style="width:38cqw;height:38cqw;border-radius:50%;background:#241239;display:grid;place-items:center;font:900 17cqw 'Archivo Black'" id="e3num">15</div></div>
+    <div class="titulo" id="e3t2" style="top:104cqw;font-size:9cqw">¡Y <span class="tur">3 VIDAS</span>!</div>
+    <div class="abs" id="e3vidas" style="left:0;right:0;top:124cqw;display:flex;justify-content:center;gap:5cqw;font-size:17cqw"><span>⚡</span><span>⚡</span><span>⚡</span></div>
+  </section>
+  <!-- 4 · Categorías -->
+  <section class="esc" id="e4">
+    <div class="titulo" id="e4t" style="top:13cqw;font-size:8.4cqw">FÚTBOL, ANIME,<br>CINE, MÚSICA…</div>
+    <div id="e4cats"></div>
+    <div class="titulo" id="e4t2" style="top:150cqw;font-size:8cqw"><span class="oro">¡Y UN MONTÓN MÁS!</span></div>
+  </section>
+  <!-- 5 · Solo o sala con amigos -->
+  <section class="esc" id="e5">
+    <div class="titulo" id="e5t" style="top:13cqw;font-size:8.6cqw">JUGÁ <span class="oro">SOLO</span>…</div>
+    <div class="modo" id="e5solo" style="--c:#F5B301;top:32cqw"><img src="../assets/impostor/atrapado.webp" alt=""><div><strong>Jugar solo</strong><small>Superá tu récord</small></div></div>
+    <div class="titulo" id="e5t2" style="top:70cqw;font-size:8.2cqw">¡O ARMÁ UNA SALA<br>CON <span class="tur">12 AMIGOS</span>!</div>
+    <div id="e5avs"></div>
+    <div class="capa" id="e5cod" style="left:50%;top:118cqw;margin-left:-22cqw;width:44cqw;text-align:center;font:900 7cqw 'Archivo Black';background:#F5B301;color:#160B24;border-radius:4cqw;padding:2cqw 0;box-shadow:0 1.2cqw 0 #7a4b00">K7P4QZ</div>
+  </section>
+  <!-- 6 · ¿Quién sabe más? -->
+  <section class="esc" id="e6">
+    <div class="capa rayos" id="e6rayos" style="left:50%;top:40cqw;width:150cqw;height:150cqw;margin:-75cqw"></div>
+    <div class="titulo" id="e6t" style="top:13cqw;font-size:11cqw">¿QUIÉN<br><span class="oro">SABE MÁS?</span> 🏆</div>
+    <div id="e6filas"></div>
+  </section>
+  <!-- 7 · Final -->
+  <section class="esc" id="e7">
+    <div class="capa" id="e7fondo" style="inset:-10%;background:radial-gradient(ellipse at 50% 40%,#5a1a6a 0%,#160B24 50%,#000 80%)"></div>
+    <img class="capa" id="e7logo" src="../assets/impostor/logo-trivia.webp" style="left:14cqw;top:12cqw;width:72cqw">
+    <div class="titulo" id="e7en" style="top:90cqw;font-size:5cqw;color:#E4D8EB">GRATIS EN</div>
+    <img class="capa" id="e7gya" src="../assets/logo.webp" style="left:27cqw;top:96cqw;width:46cqw">
+    <div class="titulo" id="e7play" style="top:147cqw;font-size:5.2cqw"><span style="display:inline-block;white-space:nowrap;background:#fff;color:#160B24;border-radius:3cqw;padding:2cqw 5cqw;text-shadow:none">▶ Disponible en Google Play</span></div>
+    <div class="titulo" id="e7web" style="top:160cqw;font-size:7cqw;color:var(--tur)">girayadivina.com</div>
+  </section>
+  <div class="viñeta"></div>
+  <div id="flash"></div><div id="negro"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl"><button id="bAnt">⏮</button><button id="bPlay" class="prin">▶</button><button id="bStop">⏹</button><button id="bSig">⏭</button><input id="barra" type="range" min="0" max="1000" value="0"><span id="tiempo">0:00</span><button id="bSon">🔊</button><button id="bLimpio">⛶</button></div>
+<div id="escenas"></div>
+<audio id="musica" src="reel-impostor-trivia.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const pr=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3),eIn=x=>x*x*x,eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function set(el,o){if(typeof el==="string")el=$(el);if(!el)return;
+  if("o" in o)el.style.opacity=o.o;
+  el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) scale(${o.s==null?1:o.s}) rotate(${o.r||0}deg)`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a,fuera=null)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x*(fuera!=null?1-pr(t,fuera,fuera+.2):1),s:lerp(.3,1,eBack(x))});};
+const ESC=[];
+function escena(id,nombre,dur,render){ESC.push({id,nombre,dur,render});}
+/* Duraciones = frases de la voz (se ajustan con ?dur= o al exportar). Marcas M = momentos dentro de la frase. */
+const DUR=(new URLSearchParams(location.search).get("dur")||"3.2,6.0,9.6,4.3,4.6,5.6,3.2,4.6").split(",").map(Number);
+const M=JSON.parse(decodeURIComponent(new URLSearchParams(location.search).get("m")||"%7B%7D"));
+const COL=["#f5b301","#37d6c0","#e5197c","#a88cff"];
+
+/* 0 · Gancho */
+escena("e0","Gancho",DUR[0],t=>{
+  golpe("e0t",t,0);
+  const l=pr(t,.25,.6);set("e0logo",{o:l,s:lerp(.4,1,eBack(l))*(1+.02*Math.sin(t*5))});
+  set("e0rayos",{o:pr(t,.3,.7),r:t*30});
+  const a=t*2.2;set("e0lupa",{o:pr(t,.6,.9),x:Math.sin(a)*22,y:Math.cos(a*1.3)*8,r:Math.sin(a)*12});
+});
+
+/* 1 · Cuatro opciones */
+const OPS1=["🐶 Perro","🐱 Gato","🐴 Caballo","🚗 Auto"];
+(function(){const b=$("e1ops");OPS1.forEach((w,i)=>{const d=document.createElement("div");d.className="op";d.style.setProperty("--c",COL[i]);d.style.top=(56+i*19)+"cqw";d.innerHTML=`<small>${"ABCD"[i]}</small><span>${w}</span>`;b.appendChild(d);});})();
+escena("e1","4 opciones",DUR[1],t=>{
+  const m=M.e1||[0.9,2.6];/* m[0]: «y una no pertenece» */
+  golpe("e1t",t,0);golpe("e1t2",t,m[0]);
+  document.querySelectorAll("#e1ops .op").forEach((o,i)=>{const a=.25+i*.18;set(o,{o:pr(t,a,a+.2),x:lerp(-30,0,eOut(pr(t,a,a+.3)))*(i%2?-1:1),s:i===3&&t>=m[0]?1+.04*Math.sin(t*14):1});
+    o.classList.toggle("mira",i===3&&t>=m[0]);o.classList.toggle("bad",i!==3&&t>=m[0]+.4);});
+  const c=pr(t,m[0]+.3,m[0]+.6);set("e1char",{o:c,s:lerp(.4,1,eBack(c)),r:Math.sin(t*3)*5});
+  $("flash").style.opacity=t>=m[0]&&t<m[0]+.2?.5*(1-pr(t,m[0],m[0]+.2)):0;
+});
+
+/* 2 · Pregunta + opciones + respuesta */
+const OPS2=["Peñarol","Nacional","Defensor Sporting","Boca Juniors"];
+(function(){const b=$("e2ops");OPS2.forEach((w,i)=>{const d=document.createElement("div");d.className="op";d.style.setProperty("--c",COL[i]);d.style.top=(82+i*17)+"cqw";d.innerHTML=`<small>${"ABCD"[i]}</small><span>${w}</span>`;b.appendChild(d);});})();
+escena("e2","Pregunta",DUR[2],t=>{
+  /* m: [Peñarol, Nacional, Defensor, Boca, «¿Lo tenés?», «¡Boca!», «¡Es argentino!»] (segundos desde el inicio de la escena) */
+  const m=M.e2||[2.2,3.0,3.8,4.6,5.8,7.0,7.8];
+  ["e2head","e2seg","e2bar"].forEach(id=>set(id,{o:pr(t,0,.25)}));
+  const pp=pr(t,0,.35);set("e2preg",{o:pp,s:lerp(.7,1,eBack(pp))});
+  const ok=t>=m[5];
+  const seg=ok?Math.max(0,Math.ceil(15-(m[5]-.3)*1.2)):Math.max(0,Math.ceil(15-t*1.2));$("e2segn").textContent=seg+" s";
+  $("e2bari").style.width=(ok?(15-(m[5]-.3)*1.2)/15*100:Math.max(0,(15-t*1.2)/15*100))+"%";
+  document.querySelectorAll("#e2ops .op").forEach((o,i)=>{const a=m[i];const x=pr(t,a,a+.25);set(o,{o:t<a?0:x,s:t<a?.6:lerp(1.25,1,eOut(x))*(i===3&&ok&&t<m[5]+.3?1.08:1)});
+    o.classList.toggle("good",i===3&&ok);o.classList.toggle("bad",i!==3&&ok);});
+  /* dedo: duda entre opciones durante «¿Lo tenés?» y toca Boca */
+  const d=$("e2dedo");let x=74,y=180,o=0;
+  if(t>=m[4]-.2&&t<m[5]+.5){o=1;const ys=[96,113,130,147];const k=t<m[5]-.35?Math.floor(pr(t,m[4]-.2,m[5]-.35)*3.99):3;const tgt=ys[k];
+    const mv=eIO(pr(t,m[4]-.2,m[4]+.2));x=lerp(74,72,mv);y=t<m[4]+.2?lerp(180,tgt,mv):tgt;}
+  d.style.opacity=o;d.style.left=x+"cqw";d.style.top=y+"cqw";d.style.transform=t>=m[5]-.15&&t<m[5]+.1?"scale(.85)":"";
+  $("e2fb").innerHTML=ok?"Boca Juniors es de Argentina 🇦🇷":"Elegí la opción que no pertenece al grupo.";
+  $("e2fb").style.top=ok?"162cqw":"152cqw";
+  set("e2fb",{o:ok?pr(t,m[6],m[6]+.25):t>=m[3]+.3&&t<m[4]?1:0});
+  $("e2pts").textContent="⭐ "+(t>=m[6]+.35?100:0);
+  golpe("e2ok",t,m[5]);
+  {const x=pr(t,m[6],m[6]+.5);set("e2mas",{o:t<m[6]?0:1-pr(t,m[6]+.35,m[6]+.55),y:lerp(4,-6,x),s:lerp(.5,1.2,eOut(x))});}
+  $("flash").style.opacity=t>=m[5]&&t<m[5]+.25?.6*(1-pr(t,m[5],m[5]+.25)):0;
+});
+
+/* 3 · 15 segundos y 3 vidas */
+escena("e3","15 s · 3 vidas",DUR[3],t=>{
+  const m=M.e3||[1.9];/* «¡y tres vidas!» */
+  golpe("e3t",t,0);set("e3rayos",{o:pr(t,.2,.5),r:t*25});
+  const r=pr(t,.2,.5);set("e3reloj",{o:r,s:lerp(.5,1,eBack(r))});
+  const n=Math.max(0,15-Math.floor(t*3.2));$("e3num").textContent=n;$("e3reloj").style.setProperty("--p",(n/15*100)+"%");
+  golpe("e3t2",t,m[0]);
+  document.querySelectorAll("#e3vidas span").forEach((s,i)=>{const a=m[0]+.2+i*.15,x=pr(t,a,a+.25);set(s,{o:t<a?0:x,s:lerp(2,1,eOut(x)),y:Math.sin(t*5+i)*.8});});
+  $("flash").style.opacity=t>=m[0]&&t<m[0]+.2?.5*(1-pr(t,m[0],m[0]+.2)):0;
+});
+
+/* 4 · Categorías */
+const CATS=[["⚽","Fútbol","#f5b301"],["⚡","Anime","#37d6c0"],["🍿","Cine","#e5197c"],["🎵","Música","#a88cff"],["🌍","Geografía","#37d6c0"],["🎮","Videojuegos","#f5b301"],["🐾","Animales","#a88cff"],["🏆","Mundiales","#e5197c"],["🔬","Ciencia","#f5b301"],["🧉","Fútbol rioplat.","#37d6c0"]];
+(function(){const b=$("e4cats");CATS.forEach(([e,n,c],i)=>{const d=document.createElement("div");d.className="cat";d.style.setProperty("--c",c);d.style.left=(i%2?53:7)+"cqw";d.style.top=(42+Math.floor(i/2)*20.5)+"cqw";d.innerHTML=`<b>${e}</b><span>${n}</span>`;b.appendChild(d);});})();
+escena("e4","Categorías",DUR[4],t=>{
+  const m=M.e4||[.3,.75,1.2,1.65,2.9];/* Fútbol, anime, cine, música, «¡y un montón más!» */
+  golpe("e4t",t,0);
+  document.querySelectorAll("#e4cats .cat").forEach((c,i)=>{const a=i<4?m[i]:m[4]+(i-4)*.1;pop(c,t,a);});
+  golpe("e4t2",t,m[4]);
+});
+
+/* 5 · Solo o sala */
+const AVS=["01","04","07","10","13","16","19","21","33","44","47","52"];
+(function(){const b=$("e5avs");AVS.forEach((a,i)=>{const d=document.createElement("div");d.className="av";const ang=i/12*Math.PI*2-Math.PI/2;d.style.left=(42+Math.cos(ang)*33)+"cqw";d.style.top=(122+Math.sin(ang)*28)+"cqw";d.style.setProperty("--c",COL[i%4]);d.innerHTML=`<img src="../assets/avatars/avatar-${a}.webp" alt="">`;b.appendChild(d);});})();
+escena("e5","Solo o sala",DUR[4+1],t=>{
+  const m=M.e5||[1.6];/* «¡o armá una sala…» */
+  golpe("e5t",t,0);
+  const s=pr(t,.2,.5);set("e5solo",{o:s,s:lerp(.6,1,eBack(s))});
+  golpe("e5t2",t,m[0]);
+  pop("e5cod",t,m[0]+.3);
+  document.querySelectorAll("#e5avs .av").forEach((a,i)=>pop(a,t,m[0]+.5+i*.11));
+});
+
+/* 6 · ¿Quién sabe más? */
+const RANK=[["🥇","avatar-07","Sofi","1.450"],["🥈","avatar-13","Vos","1.320"],["🥉","avatar-44","Nico","980"],["4","avatar-21","Lucas","760"]];
+(function(){const b=$("e6filas");RANK.forEach(([p,a,n,pt],i)=>{const d=document.createElement("div");d.className="fila"+(n==="Vos"?" yo":"");d.style.top=(68+i*17)+"cqw";d.innerHTML=`<div class="pos">${p}</div><img src="../assets/avatars/${a}.webp" alt=""><span>${n}</span><em>${pt}</em>`;b.appendChild(d);});})();
+escena("e6","¿Quién sabe más?",DUR[6],t=>{
+  golpe("e6t",t,0);set("e6rayos",{o:pr(t,.2,.5),r:t*30});
+  document.querySelectorAll("#e6filas .fila").forEach((f,i)=>{const a=.4+(3-i)*.18,x=pr(t,a,a+.25);set(f,{o:t<a?0:x,x:lerp(40,0,eOut(x))});});
+});
+
+/* 7 · Final */
+escena("e7","Final",DUR[7],t=>{
+  set("e7fondo",{o:pr(t,0,.4),s:1+t*.03});
+  const l=pr(t,0,.5);set("e7logo",{o:l,s:lerp(.3,1,eBack(l))*(1+.02*Math.sin(t*4)),r:Math.sin(t*2)*2});
+  golpe("e7en",t,.9);const g=pr(t,1,1.4);set("e7gya",{o:t<1?0:g,s:lerp(.5,1,eBack(g))});
+  golpe("e7play",t,1.7);golpe("e7web",t,2.2);
+  $("flash").style.opacity=t>=.08&&t<.25?.7*(1-pr(t,.08,.25)):0;
+});
+
+/* ---------- Motor (igual que reel-tutti.html) ---------- */
+let T=0;const INI=[];let acc=0;ESC.forEach(e=>{INI.push(acc);acc+=e.dur;});const TOTAL=acc;
+let tocando=false,ult=null,sonido=true;
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=INI[i])return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-INI[i];
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});$(e.id).style.display="block";
+  $("flash").style.opacity=0;
+  e.render(lt);
+  const fin=e.dur-lt;$("negro").style.opacity=i===0?0:Math.max(lt<.08?1-lt/.08:0,fin<.06&&i<ESC.length-1?1-fin/.06:0);
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+  $("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`Escena ${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+  document.querySelectorAll("#escenas button").forEach((b,k)=>b.classList.toggle("activa",k===i));
+}
+window.pintarEn=t=>{T=clamp(t,0,TOTAL);pintar();};window.TOTAL_REEL=TOTAL;
+function syncMusica(){const m=$("musica");m.muted=!sonido;if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;if(!window.EXPORTANDO)pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+function ir(t){T=clamp(t,0,TOTAL);try{$("musica").currentTime=T;}catch(e){}syncMusica();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("bAnt").onclick=()=>{const i=cual(T);ir(T-INI[i]>1?INI[i]:INI[Math.max(0,i-1)]);};
+$("bSig").onclick=()=>{const i=cual(T);ir(INI[Math.min(ESC.length-1,i+1)]);};
+$("barra").oninput=e=>ir(e.target.value/1000*TOTAL);
+$("bSon").onclick=()=>{sonido=!sonido;$("bSon").textContent=sonido?"🔊":"🔇";syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+ESC.forEach((e,i)=>{const b=document.createElement("button");b.textContent=(i+1)+" · "+e.nombre;b.onclick=()=>ir(INI[i]);$("escenas").appendChild(b);});
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}if(e.code==="ArrowRight")$("bSig").click();if(e.code==="ArrowLeft")$("bAnt").click();});
+const q=new URLSearchParams(location.search);if(q.get("e"))T=INI[clamp(+q.get("e")-1,0,ESC.length-1)];if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
