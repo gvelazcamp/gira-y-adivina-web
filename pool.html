@@ -119,7 +119,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
    (CEREBRO_DEL_PROYECTO.md): la negra va en la misma tronera que la última bola de tu
    grupo (si entra en otra, perdés); tronera compartida → el primero que tira a la negra
    elige y el otro va a la contraria; toda falta da dos tiros al rival (son dos oportunidades
-   para embocar: si metés una, se terminan y seguís normal); blanca adentro → el rival la pone detrás de la raya; no se canta. */
+   para embocar: si metés una, se terminan y seguís normal); blanca adentro → vuelve a su punto fijo (enfrente de la punta del triángulo); no se canta. */
 (()=>{
 "use strict";
 /* Idioma (ES / EN / RU) igual que el resto del juego: lo toma de la página madre. */
@@ -206,7 +206,7 @@ const grupoDe=n=>n>=1&&n<=7?"lisas":n>=9?"rayadas":null;
 const quedan=g=>bolas.filter(b=>b.dentro&&grupoDe(b.n)===g).length;
 
 /* ---------- estado y reglas ---------- */
-function nuevoEstado(){return {turno:Math.random()<.5?0:1,tiros:1,grupos:null,saque:true,colocar:true,ultima:{lisas:null,rayadas:null},negra:[null,null],eligiendo:false};}
+function nuevoEstado(){return {turno:Math.random()<.5?0:1,tiros:1,grupos:null,saque:true,colocar:false,ultima:{lisas:null,rayadas:null},negra:[null,null],eligiendo:false};}
 function grupoJug(p){return st.grupos?st.grupos[p]:null}
 function enNegra(p){const g=grupoJug(p);return !!g&&quedan(g)===0}
 function prepararNegra(p){
@@ -232,7 +232,7 @@ function evaluar(r){
   }
   const negra=r.metidas.find(m=>m.n===8);
   if(negra){
-    if(eraSaque){mensajeK("negraSaque");tono(300,.3,.2);setTimeout(()=>{armar();st.saque=true;st.colocar=true;pintarBarra();siguienteTurno()},1400);return}
+    if(eraSaque){mensajeK("negraSaque");tono(300,.3,.2);setTimeout(()=>{armar();st.saque=true;st.colocar=false;pintarBarra();siguienteTurno()},1400);return}
     if(!negraAntes)return terminar(o,["negraAntes",nombres[p]]);
     if(falta)return terminar(o,["negraFalta",nombres[p],"F:"+falta]);
     if(negra.pocket!==st.negra[p])return terminar(o,["negraOtra",nombres[p]]);
@@ -248,8 +248,11 @@ function evaluar(r){
     else if(st.grupos)sigue=color.some(m=>grupoDe(m.n)===grupoJug(p));
   }
   if(falta){
-    st.turno=o;st.tiros=2;st.colocar=!!r.blancaAdentro;
-    if(r.blancaAdentro){const b=blanca();b.dentro=true;b.x=W/2;b.y=H*0.85;b.vx=b.vy=0;}
+    st.turno=o;st.tiros=2;st.colocar=false;
+    /* Gonzalo (21/12/2026): la blanca vuelve siempre a su punto fijo, enfrente de la punta del triángulo (no se mueve).
+       Si hay una bola encima, se corre por la línea del medio al lugar libre más cercano. */
+    if(r.blancaAdentro){const b=blanca();b.dentro=true;b.vx=b.vy=0;b.x=W/2;const libre=y=>bolas.every(o=>o===b||!o.dentro||Math.hypot(o.x-W/2,o.y-y)>2*R+2);
+      let y=H*0.82;for(let k=1;!libre(y)&&k<40;k++){const c=[H*0.82+k*(R+1),H*0.82-k*(R+1)].find(v=>v>R+2&&v<H-R-2&&libre(v));if(c!=null){y=c;break}}b.y=y;}
     mensajeK("falta",nombres[o],"F:"+falta);tono(220,.25,.15);
   }else if(sigue){
     /* Gonzalo (21/12/2026): los dos tiros son dos oportunidades para embocar; si metés, se terminan y seguís normal */
@@ -842,7 +845,7 @@ function reglas(){
   <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
   <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola, tocar primero una del otro (o la negra antes de tiempo) o meter una bola del otro (aunque también metas una tuya; la del otro queda adentro).</li>
   <li><b>Dos tiros:</b> toda falta le da dos tiros al rival. Son dos oportunidades para embocar: si mete una, se terminan los dos tiros y sigue jugando normal. Si hace falta, los pierde y los dos tiros pasan a vos.</li>
-  <li>Si metiste la blanca, el rival la pone donde quiera detrás de la raya.</li>
+  <li>La blanca siempre sale de su punto fijo, enfrente de la punta del triángulo. Si la metés, vuelve a ese punto.</li>
   <li>No hace falta cantar las bolas.</li>
   <li><b>⟲ ⟳ Apunte fino:</b> giran el taco de a poquito para afinar la puntería.</li>
   <li><b>👁 Visor:</b> el ojo muestra u oculta la línea de tiro. Cada uno elige cómo juega.</li>
@@ -857,7 +860,7 @@ function reglas(){
   <li><b>Same pocket:</b> if both players end up with the same pocket, the first to shoot at the 8-ball chooses it and the other gets the opposite one.</li>
   <li><b>Fouls:</b> potting the cue ball, hitting no ball, hitting an opponent's ball first (or the 8-ball too early) or potting an opponent's ball (even if you also pot one of yours; theirs stays in).</li>
   <li><b>Two shots:</b> every foul gives the opponent two shots. They are two chances to pot: once they pot a ball, the two shots are over and they keep playing as usual. If they foul, they lose them and the two shots go to you.</li>
-  <li>If you potted the cue ball, your opponent places it anywhere behind the line.</li>
+  <li>The cue ball always starts on its fixed spot, facing the tip of the triangle. If you pot it, it goes back to that spot.</li>
   <li>You don't need to call your shots.</li>
   <li><b>⟲ ⟳ Fine aim:</b> turns the cue a tiny bit to sharpen your aim.</li>
   <li><b>👁 Guide:</b> the eye shows or hides the aiming line. Each player chooses.</li>
@@ -872,7 +875,7 @@ function reglas(){
   <li><b>Одна луза:</b> если у обоих одна и та же луза, первый, кто бьёт по чёрному, выбирает её, а сопернику — противоположная.</li>
   <li><b>Фолы:</b> забить биток, не задеть ни один шар, первым задеть шар соперника (или чёрный раньше времени) или забить шар соперника (даже если забил и свой; шар соперника остаётся в лузе).</li>
   <li><b>Два удара:</b> за любой фол сопернику даются два удара. Это две попытки забить: как только он забивает шар, два удара заканчиваются и он играет дальше как обычно. Если фолит — теряет их, и два удара переходят к тебе.</li>
-  <li>Если ты забил биток, соперник ставит его куда хочет за линией.</li>
+  <li>Биток всегда стоит на своей точке напротив вершины треугольника. Если ты его забил, он возвращается на эту точку.</li>
   <li>Заказывать шары не нужно.</li>
   <li><b>⟲ ⟳ Точный прицел:</b> чуть-чуть поворачивает кий.</li>
   <li><b>👁 Прицел:</b> глаз показывает или прячет линию удара. Каждый выбирает сам.</li>

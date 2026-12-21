@@ -642,6 +642,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1429 Pool Bar: la blanca en su punto fijo
+- Gonzalo (con foto de una mesa de bar): la blanca sale siempre de su punto fijo, enfrente de la punta del triángulo, y no se mueve; en el saque y cuando vuelve después de embocarla (si hay una bola encima, se corre por la línea del medio al lugar libre más cercano). st.colocar queda siempre en false. Reglas en ES/EN/RU actualizadas. Online no encontré regla del pool de bar uruguayo (los reglamentos oficiales dejan ponerla detrás de la raya): «por ahora» así, puede cambiar.
+
 ### 21/12/2026 — v1428 Pool Bar: blanca por el tubo y «2 tiros»
 - Al embocar la blanca, rueda por todo el tubo del que tiró (con el sonido del tubo) y desaparece por abajo; después vuelve a la mesa remarcada (aro dorado que late) con un cartel «2 TIROS» (ES/EN/RU). El cartel sale en cualquier falta mientras queden los dos tiros.
 - Regla de Gonzalo: los dos tiros son dos oportunidades para embocar; si metés una, se terminan los dos tiros y seguís normal (antes el segundo se guardaba). Reglas del menú actualizadas en los 3 idiomas.
