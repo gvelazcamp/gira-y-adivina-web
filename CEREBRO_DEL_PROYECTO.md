@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Duelo de Conocimiento publicado para todos (sw v1399)
+- Pedido: «Publica para todos duelo de conocimiento».
+- Cambio: en extensiones.js se sacó `soloGonzalo:true` y la insignia «🧪 Prueba». Sigue fuera de «Jugar online» (regla 07/12, index.html) y en Sala TV sigue solo para Gonzalo (tele.js `soloGonz`).
+
 ### 21/12/2026 — Duelo de Conocimiento: nombres por voz (sw v1398)
 - Pedido: Gonzalo dijo «Salah» varias veces y no se lo tomó (el reconocedor escribió «Mohamed sala»).
 - Cambio: en duelo-conocimiento.html la respuesta de futbolistas/famosos ahora vale si la frase contiene el nombre, y se compara también «como suena» (`sonido()`: h muda, v=b, z=s, c/qu=k, ll=y, letras dobles). Lo mismo para las preguntas con imagen (`openAnswer`). Probado: «Mohamed sala», «binicius junior», «mesi» valen; «sala» no vale para Messi.
