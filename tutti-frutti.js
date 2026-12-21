@@ -1375,6 +1375,19 @@ const TuttiFrutti=(()=>{
     const sala=on;on.defMatch={id,letras:[]};on.defensa=true;on.defR={};
     defRpc("start",{match:id}).then(r=>{if(on===sala&&!(r&&r.ok)){on.defensa=false;on.defMatch=null;}}).catch(()=>{if(on===sala){on.defensa=false;on.defMatch=null;}});
   }
+  /* «Cambiar bandera» (21/12, Gonzalo): acá no se cambia; se explica que se
+     cambia en el inicio, tocando la bandera de al lado de la campanita. */
+  function defComoCambiar(){
+    defCss();if(document.querySelector(".tfd-como"))return;
+    const c=document.createElement("div");c.className="pf-confirmar tf-modos tfd-como";
+    c.innerHTML=`<div class="mg-panel pf-caja"><h3>${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</h3>
+      <p class="imp-ayuda">${t3("¿Te equivocaste de país cuando te registraste? Podés cambiar tu bandera desde el <b>inicio</b>: tocá la bandera de arriba, al lado de la campanita.","Did you pick the wrong country when you signed up? You can change your flag from the <b>home screen</b>: tap the flag at the top, next to the bell.","Ошибся страной при регистрации? Флаг можно сменить на <b>главном экране</b>: нажми на флаг вверху, рядом с колокольчиком.")}</p>
+      <div class="tfd-mock" aria-hidden="true"><span>📺</span><span>🔊</span><span>🔔</span><span class="tfd-mock-flag">${banderaDe(miPais())}<i>👆</i></span><span>⚙️</span></div>
+      <p class="imp-ayuda"><small>${t3("Tu nueva bandera aparece en el ranking la próxima vez que lo abras.","Your new flag shows in the ranking next time you open it.","Новый флаг появится в рейтинге, когда ты откроешь его снова.")}</small></p>
+      <button type="button" class="mg-principal" data-x="1">${t3("Entendido","Got it","Понятно")}</button></div>`;
+    c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b&&e.target!==c)return;c.remove();});
+    document.body.appendChild(c);
+  }
   let defSalaPend=false;
   function defInvitar(nombre){
     if(document.querySelector(".tf-modos"))return;
@@ -1402,6 +1415,11 @@ const TuttiFrutti=(()=>{
 .tfd-botones{display:flex;flex-direction:column;gap:6px}.tfd-botones button{margin:0!important}
 .tfd-chico{background:none!important;border:0!important;color:#ffffffaa!important;font-size:.8rem!important;text-decoration:underline;box-shadow:none!important;padding:4px!important;min-height:0!important}
 .tfd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:6px 0}.tfd-yo span{font-size:2rem;line-height:1}
+.tfd-mock{display:flex;justify-content:center;gap:8px;margin:10px 0 4px;padding:10px 6px 22px;border-radius:14px;background:#0f3b55}
+.tfd-mock span{width:40px;height:40px;border-radius:50%;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:1.3rem;position:relative;flex:none}
+.tfd-mock .tfd-mock-flag{box-shadow:0 0 0 3px #FFD23F;animation:tfdLatido 1.2s ease-in-out infinite}
+.tfd-mock .tfd-mock-flag i{position:absolute;bottom:-24px;left:50%;font-style:normal;font-size:1.4rem;transform:translateX(-30%);animation:tfdDedo 1.2s ease-in-out infinite}
+@keyframes tfdLatido{50%{box-shadow:0 0 0 6px #FFD23F88}}@keyframes tfdDedo{50%{transform:translate(-30%,-6px)}}
 .tfd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;text-align:center;font-weight:800}`;
     document.head.appendChild(s);
   }
@@ -1421,7 +1439,7 @@ const TuttiFrutti=(()=>{
       <button type="button" data-x="1">${t3("Ahora no","Not now","Не сейчас")}</button></div>`;
     const reloj=setInterval(()=>{const b=c.querySelector("#tfdBand");if(!document.body.contains(c)){clearInterval(reloj);return;}if(b)b.textContent=banderaDe(miPais());},500);
     c.addEventListener("click",e=>{const b=e.target.closest("button");
-      if(b&&b.dataset.b){if(typeof abrirPaisOrigen==="function")abrirPaisOrigen();return;}
+      if(b&&b.dataset.b){defComoCambiar();return;}
       if(!b&&e.target!==c)return;c.remove();clearInterval(reloj);
       if(b&&b.dataset.ok){const n=defDatos();n.si=true;defSubir(n).then(r=>{if(r&&r.ok){const k=defDatos();k.si=true;defGuardar(k);defensaRanking();}else toastDef(avisoDef(r));});}});
     document.body.appendChild(c);
@@ -1436,9 +1454,8 @@ const TuttiFrutti=(()=>{
       <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
       <button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
       <button type="button" class="tfd-chico" id="tfdSalirRk">${t3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button></div></div>`);
-    q("tfdJugar").onclick=()=>jugarBots("normal",null,false,true);
-    q("tfdBandera").onclick=()=>{if(typeof abrirPaisOrigen!=="function")return;abrirPaisOrigen();
-      const t=setInterval(()=>{if(!document.getElementById("capaPaisOrigen")){clearInterval(t);const b=raiz&&raiz.querySelector("#tfdBandera");if(b){b.textContent=banderaDe(miPais())+" "+t3("Cambiar bandera","Change flag","Сменить флаг");defSubir(defDatos());defensaRanking();}}},400);};
+    q("tfdJugar").onclick=()=>jugarBots("dificil",null,false,true);
+    q("tfdBandera").onclick=defComoCambiar;
     q("tfdSalirRk").onclick=()=>{const n=defDatos();n.si=false;defGuardar(n);defSubir(n);configurar();};
     await defSubir(defDatos());
     const lista=await defLista(),ul=raiz&&raiz.querySelector("#tfdLista");if(!ul)return;

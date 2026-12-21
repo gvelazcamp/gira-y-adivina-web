@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1444 Defendé tu país: rivales difíciles y «Cambiar bandera» explica
+- Pedido de Gonzalo: en Tutti Frutti la bandera NO se cambia. «Cambiar bandera» (en el popup de entrar y en el ranking) abre un aviso (defComoCambiar): «¿Te equivocaste de país cuando te registraste? Cambiala desde el inicio tocando la bandera de al lado de la campanita», con un dibujito de la barra (📺 🔊 🔔 bandera resaltada con 👆 ⚙️). ES/EN/RU.
+- Las partidas de «Defendé tu país» son contra rivales del nivel ⚡ Difícil (jugarBots("dificil",…)).
+
 ### 21/12/2026 — v1443 «Defendé tu país» BLINDADO + invitaciones entre jugadores
 - Pedido de Gonzalo: «hacelo blindado que nadie pueda inflarse» y «entre las personas de defiende tu país pueden invitarse a jugar».
 - Servidor (Supabase, aplicado y probado): esquema privado `gya_tutti_priv` (players, matches, entries; anon NO lo puede leer ni escribir) + función `public.gya_tutti_pais(p_op, p)` (ops top/join/start/finish). Fuente: chatgpt-claude-puente/herramientas/gya-tutti-pais/tabla.sql.
