@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1466 Tutti «Defendé tu país»: más filas con letra grande
+- En el celular de Gonzalo (letra del sistema más grande) la lista seguía mostrando 3 filas. Se compactó: menos espacio entre bloques, «Esta semana…» y la arenga más chicas, y «Cambiar bandera» + «No quiero aparecer» en una sola fila. Probado con letra al 125 %: se ven 7–8 jugadores y entra todo sin deslizar.
+
 ### 21/12/2026 — v1465 Pool Bar: velocidad y línea de apunte medidas del video de Plato
 - Video de Plato (78 s) medido cuadro a cuadro: el saque mueve bolas ~5,5 s; un tiro medio queda quieto en ~2,5–3 s y no se arrastra al final. El nuestro: tiro medio ~4,4 s con cola lenta larga.
 - Roce: `dec = 200 + 0,45·v` (antes `70 + 0,55·v`). Tiro medio ~3,1 s (antes 4,4); a fondo ~4,2 s y casi la misma distancia (~3,6 largos de mesa); los suaves llegan ~25 % menos.

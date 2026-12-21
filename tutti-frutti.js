@@ -1468,6 +1468,7 @@ const TuttiFrutti=(()=>{
 .tfd-mock .tfd-mock-flag i{position:absolute;bottom:-24px;left:50%;font-style:normal;font-size:1.4rem;transform:translateX(-30%);animation:tfdDedo 1.2s ease-in-out infinite}
 @keyframes tfdLatido{50%{box-shadow:0 0 0 6px #FFD23F88}}@keyframes tfdDedo{50%{transform:translate(-30%,-6px)}}
 .tfd-semana{margin:0;text-align:center;font-size:.82rem;line-height:1.35;padding:6px 8px;border-radius:10px;background:#ffffff12}.tfd-semana:empty{display:none}
+.tfd{gap:4px!important}.tfd .tfd-lista{margin:2px 0}.tfd .tfd-semana{font-size:.7rem;padding:4px 8px;line-height:1.3}.tfd .tfd-toca{font-size:.72rem}.tfd .tfd-botones{gap:5px}.tfd .tfd-arenga{font-size:12.5px;margin:1px 2px}.tfd-fila{display:flex;align-items:center;gap:8px}.tfd-fila>button:first-child{flex:1 1 auto;padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}.tfd-fila .tfd-chico{flex:0 1 auto;max-width:48%;line-height:1.2}
 .tfd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;text-align:center;font-weight:800}`;
     document.head.appendChild(s);
   }
@@ -1508,8 +1509,8 @@ const TuttiFrutti=(()=>{
       <div class="tfd-botones"><button type="button" class="mg-principal tf-defensa" id="tfdJugar">⚔️ ${t3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
       <button type="button" class="mg-principal tfd-compartir" id="tfdCompartir">📲 ${t3("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
       <p class="tfd-arenga">📣 ${t3("¡Compartilo con tus amigos y jugá más partidas para sumar más puntos! Defiendan su país 🌎","Share it with your friends and play more games to score more points! Defend your country 🌎","Поделись с друзьями и играй больше, чтобы набрать больше очков! Защитите свою страну 🌎")}</p>
-      <button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
-      <button type="button" class="tfd-chico" id="tfdSalirRk">${t3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button></div></div>`);
+      <div class="tfd-fila"><button type="button" id="tfdBandera">${banderaDe(miPais())} ${t3("Cambiar bandera","Change flag","Сменить флаг")}</button>
+      <button type="button" class="tfd-chico" id="tfdSalirRk">${t3("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button></div></div></div>`);
     q("tfdJugar").onclick=()=>jugarBots("dificil",null,false,true);
     /* Compartir (21/12, Gonzalo): abre una sala de «Defendé tu país» y manda el link por WhatsApp.
        El amigo se registra si hace falta, acepta entrar al ranking y cae directo en esta sala. */
