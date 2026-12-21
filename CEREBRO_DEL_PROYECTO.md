@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Duelo: 717 futbolistas (v1405)
+- «Agregá cientos de futbolistas más»: 113→717 (32 dif 1, 340 dif 2, 345 dif 3): Uruguay (históricos y actuales), Argentina, Brasil, Europa, África, Asia, Norte/Centroamérica y el resto de Sudamérica. Títulos de en.wikipedia; la consulta de foto ahora usa `redirects=1` y prueba hasta 6 jugadores antes de caer en una cuenta de matemática (antes eran 3: esa era otra razón de que apareciera Matemática).
+- `mixDeck()` arma el mazo mezclando 30% fáciles, 40% medios y 30% difíciles. Sin poder ver las fotos desde el sandbox: si alguno sale con foto rara, pedir captura.
+
 ### 21/12/2026 — Duelo de Conocimiento: nombre, desafíos, futbolistas y errores del rival (v1404)
 - Gonzalo: le salió Matemática jugando «futbolistas» (venían 4 desafíos marcados por defecto), tenía que escribir su nombre, los futbolistas eran fáciles y el bot erraba con Messi/Cavani sin decir qué contestó.
 - Ahora: Jugador 1 viene con el nombre del perfil (`gya_nombre`); los desafíos marcados se recuerdan (`gya_duelo_categorias`); futbolistas 32→113 con `dif` 1/2/3 (fotos desde en.wikipedia, si una no carga pasa a otro); el bot erra con `botError×0,35` en dif 1, ×1 en dif 2 y ×1,5 en dif 3; al errar se muestra y se dice «Sofía dijo «X» · Era Y» (bot, local y online).
