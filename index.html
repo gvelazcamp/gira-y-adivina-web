@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1473-comunidad">
-<meta name="gya-web-change" content="Comunidad: sin los rombitos ◆ al lado de los nombres">
+<meta name="gya-web-release" content="v1474-liga">
+<meta name="gya-web-change" content="Liga competitiva y Comunidad: sin los rombitos al lado de los nombres">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -230,7 +230,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="pinterest-attribution.js?v=1"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=6"></script>
-<script src="i18n-ru-menu.js?v=com1473"></script>
+<script src="i18n-ru-menu.js?v=liga1474"></script>
 <script src="i18n-ru-games.js?v=pooltv1468"></script>
 <script src="i18n-ru-juegos.js?v=pool1422"></script>
 <script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=amigo1264"></script><script src="i18n-ru-tele.js?v=bot1472"></script>
@@ -9661,7 +9661,7 @@ function jugarOnlineFalso(velocidad,seleccion=null){
   $("eventos").style.display="none";
   modoVelocidadElegido=!!velocidad;
   const rival=seleccion||rivalOnlineFalso();
-  $("buscandoTit").textContent=seleccion?"◆ "+rival.n:"🌐 Buscando rival…";
+  $("buscandoTit").textContent=seleccion?rival.n:"🌐 Buscando rival…";
   $("buscandoTxt").textContent=seleccion?gyaT("Preparando partida contra rival automático","Preparing match against automated opponent"):"Conectando con jugadores online";
   $("capaBuscando").classList.add("ver");
   setTimeout(()=>{
@@ -10513,7 +10513,7 @@ const INV_JUEGOS=[{id:"gya",n:"Girá y Adiviná",i:"assets/logo-chico.webp"},{id
 /* «rueda» (o sin juego) = partida de Girá y Adiviná: así llamaba la versión anterior a la partida principal. */
 const invJuegoDe=id=>INV_JUEGOS.find(j=>j.id===id)||INV_JUEGOS[0];   /* «rueda»/vacío → Girá y Adiviná */
 function cmElegirRival(r){
-  $("ijNombre").textContent=r.n+" ◆";const g=$("ijGrilla");g.replaceChildren();
+  $("ijNombre").textContent=r.n;const g=$("ijGrilla");g.replaceChildren();
   const map={palabra:["palabra-secreta","PalabraSecreta"],sopa:["sopa-fugaz","SopaFugaz"],rosco:["rosco-rioplatense","RoscoRioplatense"],ahorcado:["ahorcado-rioplatense","AhorcadoRioplatense"],cien:["cien-rioplatenses","CienRioplatenses"],silabario:["silabario-rioplatense","SilabarioRioplatense"],frases:["frases-en-giro","FrasesEnGiro"],memoria:["memoria-en-giro","MemoriaEnGiro"],letras:["rueda-de-letras","RuedaDeLetras"],linea:["linea-tiempo","LineaTiempo"]};
   for(const j of INV_JUEGOS){const cfg=map[j.id];if(j.id!=="gya"&&!cfg)continue;if(cfg){const x=(window.EXTENSIONES||[]).find(x=>x.id===cfg[0]);if(!x||x.estado!=="disponible"||(typeof extensionVisible==="function"&&!extensionVisible(x)))continue;}
     const b=document.createElement("button");b.type="button";b.className="no";b.style.cssText="padding:8px 4px;border-radius:16px;font-size:.78rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15";const im=document.createElement("img");im.src=j.i;im.alt="";im.style.cssText="width:62px;height:62px;object-fit:contain";b.append(im,document.createTextNode(j.n));
@@ -13862,7 +13862,7 @@ el("mensajesActualizar").onclick=()=>cargar();
 el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("ver");el("mensajesLista").replaceChildren();el("capaMas").classList.add("ver");contador();};
 })();
 </script>
-<script src="liga-competitiva.js?v=sinGoogle1"></script>
+<script src="liga-competitiva.js?v=sinRombo1474"></script>
 <script src="novedades.js?v=gracias1464"></script>
 <script>window.GyaCargaExtensiones.iniciar();</script>
 <script>/* 11/12/2026 (Gonzalo): buscador de usuarios en la lista. */

@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1474 Liga competitiva sin los ◆
+- **Qué pidió Gonzalo:** lo mismo que en Comunidad: sacar los ◆ en la Liga competitiva.
+- **Qué se hizo:** liga-competitiva.js ya no pone ◆ en el ranking (general y semanal), en el historial ni en los puntos; el filtro «◆» ahora dice «Prácticas» y cada partida de práctica dice «Práctica» (ES/EN/RU). También se sacó el ◆ del nombre del rival al buscar partida y en su ficha (index.html).
+- **Archivos:** liga-competitiva.js, i18n-ru-menu.js, index.html, sw.js.
+
 ### 21/12/2026 — v1473 Comunidad sin los ◆
 - **Qué pidió Gonzalo:** sacar los puntos (◆) de la lista de Jugadores en Comunidad.
 - **Qué se hizo:** `renderPlayers()` ya no agrega el `.cm-rival-mark` ◆ a los rivales automáticos, y el texto de arriba quedó «Jugadores que aceptaron participar y rivales para jugar.» (ES/EN/RU, sin «◆ Rival automático»).

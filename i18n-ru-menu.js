@@ -358,6 +358,8 @@ Empate|Ничья
 Sin confirmar|Не подтверждено
 Todas|Все
 Competitivas|Соревновательные
+Prácticas|Тренировочные
+Práctica|Тренировка
 Ganadas|Победы
 Perdidas|Поражения
 Empates|Ничьи
