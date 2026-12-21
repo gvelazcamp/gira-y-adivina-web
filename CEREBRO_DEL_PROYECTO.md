@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Más palabras en Rosco, Palabra Secreta, Tutti Frutti e Impostor Trivia (v1403)
+- Pedido de Gonzalo: «muchas más palabras». Rosco 671→854 definiciones (todas las letras, más en K/Q/U/Y/Z); Palabra Secreta 5 letras 622→925, 6 letras 125→211, 7 letras 88→164; Tutti Frutti +264 respuestas válidas (verduras, marcas uruguayas, famosos rioplatenses, películas/series, nombres); Impostor Trivia 524→650 preguntas (las 16 categorías, sobre todo Historia, Mundiales y Cracks).
+- Las listas de Tutti ya eran muy grandes (2800 lugares, 1100 comidas): se agregó solo lo que faltaba. `auditar-palabras.cjs` con 0 errores (ojo: la auditoría trata la Ñ como N). Los tests viejos `rosco-banco-respuestas`/`rosco-rioplatense`/`palabra-secreta` ya fallaban antes por conteos fijos.
+
 ### 21/12/2026 — REGLA DE GONZALO: sin créditos en la descripción de YouTube
 - «No quiero más que pongas los créditos en la descripción». Las fotos de Wikimedia (CC BY / BY-SA) exigen nombrar al autor: en los videos nuevos los créditos van en letra chica en los últimos segundos del video, nunca en la descripción. Se le avisó del riesgo para los ya publicados sin créditos.
 - Video 1 de Palabra Secreta fútbol (6:01): Gonzalo pegó a mano la descripción nueva (estilo del video 2, capítulos, puntajes, link, hashtags) sin créditos. Video 2 (5Xt7j4VEksw): miniatura 16:9 nueva igual a la del 1 con «NIVEL DIFÍCIL · 29 JUGADORES».
