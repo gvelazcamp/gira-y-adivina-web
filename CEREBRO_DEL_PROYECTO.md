@@ -642,8 +642,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
-### 21/12/2026 — v1407 Pool uruguayo de prueba (solo perfil «gonzalooo»)
-- Qué: juego nuevo `pool.html` (canvas, física propia) abierto en iframe por `pool.js` (como Puzzle). En extensiones.js con `soloUsuarios:["gonzalooo"]`, ícono `logo-pool.svg`. Modos: contra la compu y 2 jugadores en el mismo celular.
+### 21/12/2026 — v1408 Pool: mesa nueva
+- Qué: Gonzalo dijo que se veía "muy código" comparado con el pool de Plato. Se rehízo el dibujo: fondo con dibujo, avatares VS arriba, mesa de madera con troneras cromadas y bandas, bolas más grandes con brillo y sombra, taco de madera con punta, marcador de bolas a los costados, aviso flotante y fuerza con un taco que se baja (sin la palabra FUERZA que no entraba).
+
+### 21/12/2026 — v1407 Pool uruguayo de prueba (v1408: solo Gonzalo)
+- Qué: juego nuevo `pool.html` (canvas, física propia) abierto en iframe por `pool.js` (como Puzzle). En extensiones.js con `soloGonzalo:true` (v1407 había quedado por error para el perfil «gonzalooo»; Gonzalo aclaró que es solo para él), ícono `logo-pool.svg`. Modos: contra la compu y 2 jugadores en el mismo celular.
 - Reglas implementadas (las de la sección PENDIENTE pool uruguayo): lisas/rayadas por la primera metida después del saque; la negra a la tronera de tu última bola (se ilumina, no se canta); tronera compartida → el primero que tira a la negra la elige tocándola y el otro va a la contraria; toda falta = dos tiros al rival (si metés seguís y se guarda el segundo); blanca adentro → el rival la pone detrás de la raya; negra en el saque → se vuelve a armar; negra con falta, antes de tiempo o en otra tronera → perdés.
 - Ojo: textos solo en español. Antes de abrirlo a todos falta EN + RU y sacarle el soloUsuarios.
 
