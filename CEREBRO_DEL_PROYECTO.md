@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — Duelo: 599 famosos y 229 lugares (v1406)
+- «Cientos más en las otras categorías». Famosos 34→599 (música rioplatense/latina/mundial, actores, conductores, deportistas no futbolistas, políticos, científicos, artistas, próceres) con `dif` y `mixDeck`. Ciudades turísticas: además de las 64 imágenes propias, `PEOPLE.ciudades` con 229 lugares con foto de es.wikipedia (Uruguay, Argentina, América, Europa, Asia, África); 65% de las veces sale un lugar de Wikipedia («¿QUÉ LUGAR ES?») y cuando se acaban las imágenes propias sigue solo con esos. Se sacaron los que repetían ciudades de las imágenes propias.
+- `isImageQuestion` ahora es falso si la pregunta tiene `person`, y la foto/crédito se muestran por `q.person`. Banderas ya tenía 189 países (no hay más) y Videojuegos no se amplía: las portadas no tienen licencia libre.
+
 ### 21/12/2026 — Duelo: 717 futbolistas (v1405)
 - «Agregá cientos de futbolistas más»: 113→717 (32 dif 1, 340 dif 2, 345 dif 3): Uruguay (históricos y actuales), Argentina, Brasil, Europa, África, Asia, Norte/Centroamérica y el resto de Sudamérica. Títulos de en.wikipedia; la consulta de foto ahora usa `redirects=1` y prueba hasta 6 jugadores antes de caer en una cuenta de matemática (antes eran 3: esa era otra razón de que apareciera Matemática).
 - `mixDeck()` arma el mazo mezclando 30% fáciles, 40% medios y 30% difíciles. Sin poder ver las fotos desde el sandbox: si alguno sale con foto rara, pedir captura.
