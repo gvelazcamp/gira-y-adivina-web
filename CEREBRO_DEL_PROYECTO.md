@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1457 Pool Bar: «Volver a Extensiones» + invitar por WhatsApp sin sala
+- Pedido de Gonzalo: faltaba «Volver a Extensiones» en el menú del pool; y al invitar por WhatsApp, como en Tutti: quedar en la mesa y que el avatar del otro diga «Ingresando…».
+- Cómo (pool.html): botón `#mExt` (usa el mismo ← de arriba). «Invitar por WhatsApp» (con un amigo) llama `esperarEnMesa()`: crea la sala y manda el link igual que antes, pero sin la pantalla del código: se ve la mesa, el rival con «?» y «Ingresando…» (sin «en línea») y un cartel abajo «⏳ Esperando que tu amigo toque el link…» con «Volver a mandar» y «Cancelar». Cuando entra, arranca solo (empezarOnline). «Crear sala» y «Entrar con código» siguen igual; 2 vs 2 no cambió. `window.__pool.recibir` expuesto para pruebas.
+
 ### 21/12/2026 — v1456 Defendé tu país con un amigo: sin «sala», avatares frente a frente
 - Pedido de Gonzalo: que no se vea lo de sala/código; el que invita queda esperando y el avatar del otro dice «Ingresando…».
 - Cómo: `lobbyVs()`/`pintarVs()` en tutti-frutti.js (on.defVs, solo en las salas creadas con «Compartir y jugar con un amigo» y en el invitado que llega por ?def=1). Vos (avatar, nombre, bandera) VS ❔ «Ingresando…»; al entrar el amigo se ve su avatar y bandera («hola» ahora manda av y pais), «¡Entró X! Arranca en 3…» y empieza solo (nuevaRonda). Botones: «Volver a mandar el link» y «Cancelar». Las salas comunes de Tutti siguen igual.

@@ -52,6 +52,10 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 @keyframes gira{to{transform:rotate(360deg)}}
 .enlinea{font-size:11px;color:#7dff9a}
 #capa .caja{max-height:calc(100% - 8px);overflow-y:auto}
+#esperaAmigo{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;width:min(340px,calc(100% - 32px));background:rgba(42,29,68,.95);border:2px solid var(--oro);border-radius:16px;padding:10px 12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#esperaAmigo p{margin:0 0 8px;font-weight:700;color:#fff}#esperaAmigo .eBot{display:flex;gap:8px}#esperaAmigo .btn{margin:0;flex:1;padding:10px 6px;font-size:15px}
+.jug.ingresando .av{animation:ingLat 1.2s ease-in-out infinite;opacity:.8}.jug.ingresando b{color:var(--oro)}
+@keyframes ingLat{50%{transform:scale(.9);opacity:.5}}
 #finoTxt{position:absolute;width:52px;text-align:center;font:800 9px/10px Outfit,system-ui,sans-serif;letter-spacing:.3px;text-transform:uppercase;opacity:.75;pointer-events:none}
 #tiza{position:absolute;width:44px;height:52px;border-radius:12px;border:0;background:rgba(0,0,0,.4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 10px Outfit,system-ui,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.1);padding:0}
 #tiza.pide{animation:pide 1.2s infinite}
@@ -868,12 +872,13 @@ function pintarBarra(){
     $("j"+lado).classList.toggle("dob",!!(st&&st.eq));
     if(st&&st.eq){/* 2 vs 2: los dos de la pareja; el que tira (o el próximo de esa pareja) se ilumina */
       const q=st.jug[p]||0;$("a"+lado).innerHTML=st.eq[p].map((l,i)=>`<span class="mini${i===q?" prox":""}" title="${escH(l.n)}">${avH(l.a,l.n)}</span>`).join("");}
-    else $("a"+lado).innerHTML=avH(avatares[p],nombres[p]);
+    else $("a"+lado).innerHTML=p!==yo&&document.getElementById("esperaAmigo")?"?":avH(avatares[p],nombres[p]);
     const g=st?grupoJug(p):null;let t=g?(g==="lisas"?T("Lisas","Solids","Сплошные"):T("Rayadas","Stripes","Полосатые")):"";
     if(g&&st&&enNegra(p))t=T("¡A la negra!","On the 8-ball!","На чёрный!");
     if(st&&!fin&&st.turno===p&&st.tiros>1)t=(t?t+" · ":"")+T("2 tiros","2 shots","2 удара");
     const enl=T("🟢 en línea","🟢 online","🟢 в сети");
-    if(!t&&p!==yo&&(modo==="bot"||modo==="online"))t=enl;
+    const esperando=p!==yo&&!!document.getElementById("esperaAmigo");
+    if(!t&&p!==yo&&!esperando&&(modo==="bot"||modo==="online"))t=enl;
     $("g"+lado).textContent=t;$("g"+lado).classList.toggle("enlinea",t===enl);
     const nv=$("nv"+lado);nv.textContent=niveles[p]||1;nv.title=T("Nivel","Level","Уровень")+" "+(niveles[p]||1);
   }
@@ -938,13 +943,14 @@ let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
 [["finoA",-0.004],["finoB",0.004]].forEach(([id,d])=>{const el=$(id);el.addEventListener("pointerdown",()=>{fino(d);clearInterval(finoT);finoT=setInterval(()=>fino(d),60)});["pointerup","pointerleave","pointercancel"].forEach(t=>el.addEventListener(t,()=>clearInterval(finoT)));});
 
 /* ---------- menú ---------- */
-function capa(html){const c=$("capa");if(!html){c.style.display="none";c.innerHTML="";return}c.style.display="flex";c.innerHTML=`<div class="caja">${html}</div>`;}
+function capa(html){if(html&&typeof espera==="function")espera(false);const c=$("capa");if(!html){c.style.display="none";c.innerHTML="";return}c.style.display="flex";c.innerHTML=`<div class="caja">${html}</div>`;}
 function menu(){
   fin=true;clearTimeout(botTimer);modo="bot";
   const d=datosPool(),g=d.ganadas||0;niveles[0]=miNivel();
   capa(`<h1>🎱 Pool Bar</h1><p>${T("Pool uruguayo, como en el bar","Uruguayan pool, just like at the bar","Уругвайский пул, как в баре")}</p>
   <p class="nv">⭐ ${T("Nivel","Level","Уровень")} ${miNivel()} · ${g} ${g===1?T("victoria","win","победа"):T("victorias","wins","побед")}</p>
-  <button class="btn" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button><button class="btn sec" id="mAmigo">👥 ${T("Jugar con un amigo","Play with a friend","Играть с другом")}</button><button class="btn sec" id="mDob">🤝 ${T("2 vs 2","2 vs 2","2 на 2")}</button><button class="btn sec" id="mReglas">📜 ${T("Reglas","Rules","Правила")}</button>`);
+  <button class="btn" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button><button class="btn sec" id="mAmigo">👥 ${T("Jugar con un amigo","Play with a friend","Играть с другом")}</button><button class="btn sec" id="mDob">🤝 ${T("2 vs 2","2 vs 2","2 на 2")}</button><button class="btn sec" id="mReglas">📜 ${T("Reglas","Rules","Правила")}</button><button class="btn sec" id="mExt">← ${T("Volver a Extensiones","Back to Extensions","Назад к расширениям")}</button>`);
+  $("mExt").onclick=()=>$("volver").click();
   $("mOnline").onclick=buscarRival;$("mAmigo").onclick=menuAmigo;$("mDob").onclick=menuDobles;$("mReglas").onclick=reglas;
 }
 function reglas(){
@@ -1045,7 +1051,7 @@ function menuAmigo(){
   <button class="btn" id="aCrear">${T("Crear sala","Create room","Создать комнату")}</button>
   <button class="btn sec" id="aUnir">${T("Entrar con código","Join with code","Войти по коду")}</button>
   <button class="btn sec" id="aVolver">${T("Volver","Back","Назад")}</button>`);
-  $("aWpp").onclick=()=>crearSala(true);$("aCrear").onclick=()=>crearSala(false);$("aUnir").onclick=pedirCodigo;$("aVolver").onclick=menu;
+  $("aWpp").onclick=()=>esperarEnMesa();$("aCrear").onclick=()=>crearSala(false);$("aUnir").onclick=pedirCodigo;$("aVolver").onclick=menu;
 }
 function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/pool\.html$/,"")}return base+"?pool="+sala+"&de="+encodeURIComponent(miNombre())}
 function invitar(){
@@ -1059,8 +1065,22 @@ function crearSala(conWpp,dobles){chatReset();niveles=[miNivel(),1];dob=dobles?"
   capa(`<h1>🎱 ${T("Tu sala","Your room","Твоя комната")}</h1><p>${T("Pasale este código a tu amigo o mandale la invitación","Give this code to your friend or send the invite","Передай этот код другу или отправь приглашение")}</p><div class="codigo">${sala}</div>
   <button class="btn wpp" id="sWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button><div class="spin"></div><p id="sEst">${T("Conectando…","Connecting…","Подключение…")}</p><button class="btn sec" id="sCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
   $("sWpp").onclick=invitar;$("sCancel").onclick=()=>{cortarRed();dob?menuDobles():menuAmigo();};
-  conectar(ok=>{const e=$("sEst");if(!e)return;e.textContent=ok?T("Esperando a tu amigo…","Waiting for your friend…","Ждём друга…"):T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");});
+  conectar(ok=>{const e2=$("eEst");if(e2&&!ok)e2.textContent=T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");const e=$("sEst");if(!e)return;e.textContent=ok?T("Esperando a tu amigo…","Waiting for your friend…","Ждём друга…"):T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");});
   if(conWpp)invitar();
+}
+/* 21/12/2026 (Gonzalo): «Invitar por WhatsApp» ya no muestra la sala con código: quedás en la mesa
+   y el avatar del rival dice «Ingresando…» hasta que tu amigo toca el link; ahí arranca solo. */
+function esperarEnMesa(){
+  crearSala(true);capa("");
+  nombres=[miNombre(),T("Ingresando…","Joining…","Подключается…")];avatares=[miAvatar(),null];espera(true);pintarBarra();
+}
+function espera(on){
+  let d=$("esperaAmigo");
+  if(!on){if(d)d.remove();document.getElementById("j1")?.classList.remove("ingresando");return;}
+  if(!d){d=document.createElement("div");d.id="esperaAmigo";document.body.appendChild(d);}
+  document.getElementById("j1")?.classList.add("ingresando");
+  d.innerHTML=`<p id="eEst">⏳ ${T("Esperando que tu amigo toque el link…","Waiting for your friend to tap the link…","Ждём, пока друг откроет ссылку…")}</p><div class="eBot"><button class="btn wpp" id="eWpp">📲 ${T("Volver a mandar","Send again","Отправить ещё раз")}</button><button class="btn sec" id="eCancel">✖ ${T("Cancelar","Cancel","Отмена")}</button></div>`;
+  $("eWpp").onclick=invitar;$("eCancel").onclick=()=>{espera(false);cortarRed();menuAmigo();};
 }
 function pedirCodigo(){
   capa(`<h1>${T("Entrar con código","Join with code","Войти по коду")}</h1><p>${T("Escribí el código de 4 letras de la sala","Type the room's 4-letter code","Введи код комнаты из 4 символов")}</p><input class="campo" id="cCod" maxlength="4" autocomplete="off" autocapitalize="characters"><button class="btn" id="cOk">${T("Entrar","Join","Войти")}</button><button class="btn sec" id="cVolver">${T("Volver","Back","Назад")}</button>`);
@@ -1098,7 +1118,7 @@ function aplicarEstado(m){
   if(m.fin){terminarLocal(m.fin.g,m.fin.mk||m.fin.motivo);return}
   if(m.mk&&MSG[m.mk[0]])mensajeK(...m.mk);else if(m.msg)mensaje(m.msg);pintarBarra();siguienteTurno();
 }
-function empezarOnline(){
+function empezarOnline(){espera(false);
   /* el anfitrión arma la mesa y se la manda al invitado */
   armar();st=nuevoEstado();if(dob==="online")st.eq=armarEq(compa);sincEq();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;revYo=revOtro=false;
   capa("");rack=null;iniciarRack(1-st.turno);mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,rack:{q:rack.quien,dx:rack.dx,dy:rack.dy}});pintarBarra();mensajeRack();setTimeout(rackAuto,900);
@@ -1233,7 +1253,7 @@ medir();armar();menu();requestAnimationFrame(bucle);
 /* Invitación por link (?pool=XXXX): entra directo a la sala. */
 {let inv=null;try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
 
-window.__pool={terminarLocal,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 </body>
