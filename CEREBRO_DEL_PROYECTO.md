@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1425 Pool Bar: música
+- Música de fondo «Three AM Chalk» (hecha por Gonzalo con Gemini, 2:54, en loop): assets/pool/musica.mp3 (96 kbps, 2 MB, fundido de entrada). Volumen 0,3; botón 🔊/🔇 abajo del ← (se guarda en gya_pool_musica); respeta el sonido general del juego, se pausa al minimizar y se corta al volver.
+- Nota: Lyria RealTime (la música por API del puente) fue retirada por Google; Lyria 3.5/4 con la clave gratis da «cuota excedida». La música la sigue haciendo Gonzalo en la app de Gemini.
+
 ### 21/12/2026 — v1424 Novedad: nuevo juego Pool Bar
 - Novedad local para todos (novedades.js, id 2026-12-21-pool-bar, 🎱 «¡Nuevo juego para todos: Pool Bar!») en ES/EN/RU (ruso en i18n-ru-menu.js), botón «▶ Jugar ahora» que abre Pool Bar. Pedido de Gonzalo.
 
