@@ -642,6 +642,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — REGLA DE GONZALO: sin créditos en la descripción de YouTube
+- «No quiero más que pongas los créditos en la descripción». Las fotos de Wikimedia (CC BY / BY-SA) exigen nombrar al autor: en los videos nuevos los créditos van en letra chica en los últimos segundos del video, nunca en la descripción. Se le avisó del riesgo para los ya publicados sin créditos.
+- Video 1 de Palabra Secreta fútbol (6:01): Gonzalo pegó a mano la descripción nueva (estilo del video 2, capítulos, puntajes, link, hashtags) sin créditos. Video 2 (5Xt7j4VEksw): miniatura 16:9 nueva igual a la del 1 con «NIVEL DIFÍCIL · 29 JUGADORES».
+
 ### 21/12/2026 — Video de publicidad de Impostor Trivia (sin publicar)
 - Pedido: «Siguiendo la publicidad del Tutti, algo parecido de Impostor Trivia… con audio todo».
 - `promo/reel-impostor-trivia.html` (mismo motor que reel-tutti.html) + `promo/reel-impostor-trivia.mp3` (voz Charon de Gemini, pedida en el puente `bandeja/para-gemini-voz/tiktok-impostor-trivia-frases-20261221.json`, silencios recortados + música reel-tutti-musica). 34,6 s, 1080×1920, exportado cuadro a cuadro. Guion: ¿Te animás a encontrar al impostor? → 4 opciones, una no pertenece → ¿Cuál no es un club uruguayo? Peñarol, Nacional, Defensor, Boca → ¡Boca! ¡Es argentino! → 15 s y 3 vidas → categorías → solo o sala con 12 amigos → ¿Quién sabe más? → cierre. Duraciones por escena en `?dur=` y marcas en `?m=`.
