@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1440-pc-dos-lineas">
-<meta name="gya-web-change" content="PC: la barra de arriba va en dos líneas (perfil e idiomas arriba, monedas y botones abajo)">
+<meta name="gya-web-release" content="v1441-pc-pantalla-grande">
+<meta name="gya-web-change" content="PC con pantalla grande: el inicio más grande y junto, sin huecos">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13741,6 +13741,30 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     min-height:calc(100dvh - 58px - var(--safe-top,0px) - var(--safe-bottom,0px));
     align-content:space-between;
   }
+}
+/* 21/12/2026 (Gonzalo): en pantallas grandes (1920×1080 o más) el inicio quedaba chiquito y con huecos enormes.
+   Ahí todo va más grande y junto en el centro, en vez de estirarse hasta abajo. */
+@media (min-width:1500px) and (min-height:850px) and (hover:hover) and (pointer:fine) {
+  html:not(.tele-modo) body:not(.tvhost) #setup:not([style*="display:none"]):not([style*="display: none"]) {
+    max-width:min(1600px,88vw);align-content:center;gap:clamp(22px,2.6vh,34px) clamp(28px,2vw,40px);
+  }
+  html:not(.tele-modo) body:not(.tvhost) #setup > .logo-inicio {height:clamp(110px,15vh,170px);width:min(300px,90%)}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .rondas,
+  html:not(.tele-modo) body:not(.tvhost) #setup #juegosDia {zoom:1.22}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .cta-jugar,
+  html:not(.tele-modo) body:not(.tvhost) #setup > .menu-grid > .menu-card,
+  html:not(.tele-modo) body:not(.tvhost) #setup > #bExtensiones {min-height:clamp(130px,15vh,170px);padding:16px 28px;border-radius:22px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-play,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-ico {width:clamp(64px,8vh,84px);height:clamp(64px,8vh,84px);font-size:2rem}
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt b,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-tit {font-size:clamp(1.5rem,1.5vw,1.9rem)}
+  html:not(.tele-modo) body:not(.tvhost) #setup .cta-txt small,
+  html:not(.tele-modo) body:not(.tvhost) #setup .menu-card .mc-sub {font-size:clamp(1.02rem,1vw,1.22rem)}
+  html:not(.tele-modo) body:not(.tvhost) #setup > .mini-grid {gap:24px}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card {min-height:clamp(70px,8vh,88px)}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card .mn-tit {font-size:clamp(1.05rem,1vw,1.25rem)}
+  html:not(.tele-modo) body:not(.tvhost) #setup .mini-card .mn-ico {width:46px;height:46px}
 }
 </style>
 <script>

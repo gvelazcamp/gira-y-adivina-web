@@ -651,6 +651,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1441 Inicio en PC con pantalla grande
+- Gonzalo (captura 1920×1080): el inicio quedaba chiquito y con huecos enormes porque se estiraba al alto (align-content:space-between). En pantallas ≥1500×850 con mouse: ancho hasta 1600px, todo junto en el centro (align-content:center), botones/letras/íconos más grandes y la barra de arriba + la fila de juegos del día (#juegosDia) con zoom 1.22. Probado en 2560×1440, 1920×1080, 1600×900 (sin scroll) y 1366×768 (igual que antes). Celular y tablet sin cambios.
+- Barras de Chrome en el celular: una web no puede sacarlas; se juega sin barras instalando la app (Play Store o «Agregar a pantalla principal»). Opción pendiente si Gonzalo la pide: botón de pantalla completa (se corta con «atrás»).
 ### 21/12/2026 — v1440 PC: barra de arriba en dos líneas
 - Gonzalo eligió (con captura de prueba) que en PC la barra de arriba vaya en DOS líneas: arriba foto, nombre, lápiz y banderas de idioma; abajo racha, «35647 monedas» (vuelve la palabra), vidas, tele, sonido, campanita, bandera del país y tuerquita. Reemplaza lo de la v1438 (monedas sin palabra). Probado en 1920, 1366 y 1024 (también con el botón «Continuar con Google» de quien no conectó Google); tablet 768 y celular 412 quedan igual.
 - «Continuar con Google» (#bGooglePC) ya existía: solo lo ve quien no conectó Google; Gonzalo no lo ve.
