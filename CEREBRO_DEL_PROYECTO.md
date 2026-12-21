@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1465 Pool Bar: velocidad y línea de apunte medidas del video de Plato
+- Video de Plato (78 s) medido cuadro a cuadro: el saque mueve bolas ~5,5 s; un tiro medio queda quieto en ~2,5–3 s y no se arrastra al final. El nuestro: tiro medio ~4,4 s con cola lenta larga.
+- Roce: `dec = 200 + 0,45·v` (antes `70 + 0,55·v`). Tiro medio ~3,1 s (antes 4,4); a fondo ~4,2 s y casi la misma distancia (~3,6 largos de mesa); los suaves llegan ~25 % menos.
+- Línea de apunte como Plato: blanca de 2,4 px con borde oscuro, sale del borde de la blanca y llega al anillo de la bola fantasma (también con borde). Línea de la bola en su color, más finita (2,6 px) y más corta (máx. 95, mínimo 1,6 radios). Línea de desvío de la blanca igual que la principal, desde el borde del anillo.
+
 ### 21/12/2026 — v1463 Novedad «💛 ¡Gracias por jugar!» (para todos)
 - Mensaje de Gonzalo en la campanita: lo hace una sola persona, ya son más de 800 jugadores registrados (meta 1.000), no todo es competir (juegos colaborativos), errores e ideas por Social ➜ Mensajes, y pedido de reseña en Play Store (botón «⭐ Dejar reseña», target "review"). ES + EN, `siempre:true` (la ven también los que entraron hoy).
 - novedades.js: los textos con saltos de línea ahora se muestran en párrafos (white-space:pre-line solo si el texto tiene \n).

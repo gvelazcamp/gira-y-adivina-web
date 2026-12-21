@@ -569,7 +569,7 @@ function romper(bl,rel){
 function paso(dt){
   const vivos=bolas.filter(b=>b.dentro);
   for(const b of vivos){
-    const sp=Math.hypot(b.vx,b.vy);if(sp>0){const dec=Math.max(0,sp-(70+sp*0.55)*dt);b.vx*=dec/sp;b.vy*=dec/sp;}
+    /* Roce medido en el video de Plato (21/12): un tiro medio frena en ~3 s y no se arrastra al final. */const sp=Math.hypot(b.vx,b.vy);if(sp>0){const dec=Math.max(0,sp-(200+sp*0.45)*dt);b.vx*=dec/sp;b.vy*=dec/sp;}
     b.x+=b.vx*dt;b.y+=b.vy*dt;
   }
   for(let i=0;i<vivos.length;i++)for(let j=i+1;j<vivos.length;j++){
@@ -853,22 +853,24 @@ function dibujar(){
     const b=blanca(),rr=rayo(angulo);
     if(st.colocar){ctx.strokeStyle="rgba(255,255,255,.6)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(X(b.x),Y(b.y),S(R*2.2),0,7);ctx.stroke();ctx.setLineDash([]);}
     if(visor){
-    ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(rr.x),Y(rr.y));ctx.stroke();
+    /* Como Plato (video 21/12): línea blanca más gruesa con borde oscuro, sale del borde de la blanca. */
+    const ux=Math.cos(angulo),uy=Math.sin(angulo),blanco=(x0,y0,x1,y1)=>{ctx.lineCap="round";ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=4.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineCap="butt";};
+    if(Math.hypot(rr.x-b.x,rr.y-b.y)>2*R)blanco(X(b.x+ux*R),Y(b.y+uy*R),X(rr.x-ux*R),Y(rr.y-uy*R));
     /* Como Plato: la línea de la bola sale de su color y se achica cuanto más finito la rozás y más lejos está;
        la de la blanca (para dónde se desvía) crece con el roce. Si no es tu bola: ⊘ rojo. */
     const okB=rr.bola?bolaValida(rr.bola.n):true;
     if(rr.bola&&!okB){ctx.strokeStyle="#ff3b30";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(X(rr.x),Y(rr.y),S(R),0,7);ctx.stroke();
       const q=S(R)*0.7;ctx.beginPath();ctx.moveTo(X(rr.x)-q,Y(rr.y)-q);ctx.lineTo(X(rr.x)+q,Y(rr.y)+q);ctx.stroke();}
-    else{ctx.beginPath();ctx.arc(X(rr.x),Y(rr.y),S(R),0,7);ctx.stroke();}
+    else{ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=4.4;ctx.beginPath();ctx.arc(X(rr.x),Y(rr.y),S(R),0,7);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(X(rr.x),Y(rr.y),S(R),0,7);ctx.stroke();}
     if(rr.bola){const l=Math.hypot(rr.nx,rr.ny)||1,nx=rr.nx/l,ny=rr.ny/l;
       const dx=Math.cos(angulo),dy=Math.sin(angulo),dot=Math.max(0,dx*nx+dy*ny),tx=dx-dot*nx,ty=dy-dot*ny,tl=Math.hypot(tx,ty);
       const dist=Math.hypot(rr.x-b.x,rr.y-b.y),lejos=Math.max(0.45,Math.min(1,1.15-dist/1100));
-      if(okB){const L=130*dot*dot*lejos,col=rr.bola.n===8?"#2a2a2a":COLORES[rr.bola.n];
+      if(okB){const L=Math.max(R*1.6,95*dot*dot*lejos),col=rr.bola.n===8?"#2a2a2a":COLORES[rr.bola.n];
         if(L>3){const x0=X(rr.bola.x+nx*R),y0=Y(rr.bola.y+ny*R),x1=X(rr.bola.x+nx*(R+L)),y1=Y(rr.bola.y+ny*(R+L));
-          ctx.lineCap="round";ctx.strokeStyle=rr.bola.n===8?"rgba(255,255,255,.75)":"rgba(0,0,0,.45)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
-          ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineCap="butt";}}
+          ctx.lineCap="round";ctx.strokeStyle=rr.bola.n===8?"rgba(255,255,255,.75)":"rgba(0,0,0,.45)";ctx.lineWidth=4.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+          ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineCap="butt";}}
       const Lb=(okB?75:60)*tl*lejos;
-      if(Lb>3){ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(X(rr.x),Y(rr.y));ctx.lineTo(X(rr.x+tx/tl*Lb),Y(rr.y+ty/tl*Lb));ctx.stroke();}}
+      if(Lb>3)blanco(X(rr.x+tx/tl*R),Y(rr.y+ty/tl*R),X(rr.x+tx/tl*(R+Lb)),Y(rr.y+ty/tl*(R+Lb)));}
     }
     tacoDib(b,angulo,R+4+potencia*80,miTurno()?colorPunta():null);
   }
