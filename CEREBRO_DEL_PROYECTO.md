@@ -642,6 +642,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1407 Pool uruguayo de prueba (solo perfil «gonzalooo»)
+- Qué: juego nuevo `pool.html` (canvas, física propia) abierto en iframe por `pool.js` (como Puzzle). En extensiones.js con `soloUsuarios:["gonzalooo"]`, ícono `logo-pool.svg`. Modos: contra la compu y 2 jugadores en el mismo celular.
+- Reglas implementadas (las de la sección PENDIENTE pool uruguayo): lisas/rayadas por la primera metida después del saque; la negra a la tronera de tu última bola (se ilumina, no se canta); tronera compartida → el primero que tira a la negra la elige tocándola y el otro va a la contraria; toda falta = dos tiros al rival (si metés seguís y se guarda el segundo); blanca adentro → el rival la pone detrás de la raya; negra en el saque → se vuelve a armar; negra con falta, antes de tiempo o en otra tronera → perdés.
+- Ojo: textos solo en español. Antes de abrirlo a todos falta EN + RU y sacarle el soloUsuarios.
+
 ### 21/12/2026 — PENDIENTE (para después): reglas del Pool uruguayo confirmadas por Gonzalo
 - Comparado con el billar de Plato (blanca en mano tras falta, negra en cualquier tronera, línea de guía/«apunte fino»/efecto). No hay reglamento uruguayo escrito; estas son las reglas de bar que Gonzalo confirmó:
   1. Lisas 1-7, rayadas 9-15, mesa abierta tras el saque; gana quien mete todas las suyas y después la negra.
