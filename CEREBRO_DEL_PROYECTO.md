@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1450 Nota nueva (tarea programada): «Tutti Frutti, Basta o Stop: cómo se juega y consejos para ganar»
+- scripts/adsense/notas.py (slug tutti-frutti-basta-stop-como-se-juega, ~700 palabras, enlaces a Tutti Frutti, Palabra Secreta y Sopa Fugaz); gen.py ok.
+
 ### 21/12/2026 — v1449 Barras de Chrome que se esconden al deslizar (PRUEBA solo «Gonzalo»)
 - La pantalla completa al primer toque (v1447) no era lo que quería: Gonzalo quiere lo de Ovación/El País (al deslizar hacia abajo Chrome esconde sus barras). Chrome solo deja pantalla completa con un toque, nunca deslizando, y lo de El País es Chrome mismo: esconde las barras al deslizar la página SOLO si la página es más larga que la pantalla + las barras. El inicio era apenas más largo (≈40 px), por eso nunca pasaba.
 - Se sacó el script de pantalla completa. Nuevo: `<style id="barras-chrome-20261221">` + script: en el navegador de Android (no app, no instalada, no iPhone, no PC) y solo con esGonzalo(), html.gya-barras-chrome → #setup con 170 px de aire abajo. No toca el deslizado (ni overflow ni touch). Falta que Gonzalo confirme en su celular; para todos: sacar la condición esGonzalo().
