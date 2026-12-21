@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=rosco1369"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1436-arreglo-inicio">
-<meta name="gya-web-change" content="Arreglo: la tarjeta de arriba del inicio vuelve a verse bien">
+<meta name="gya-web-release" content="v1437-bandera-pais">
+<meta name="gya-web-change" content="Inicio: al lado de la campanita está la bandera de tu país; tocala para cambiarlo">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1010,6 +1010,21 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .perfil-pais-btn{border:1px solid #FFFFFF22;background:#2A1A3C;color:var(--crema);border-radius:16px;padding:12px 8px;font-weight:900;box-shadow:0 4px 0 #150C1F}
 .perfil-pais-btn.elegido{background:var(--agua);color:var(--tinta);border-color:var(--agua);box-shadow:0 4px 0 #16796D}
 #perfilPaisesPiloto[hidden],#perfilMapaPiloto[hidden]{display:none!important}
+#bPaisOrigen[hidden]{display:none!important}
+#bPaisOrigen{cursor:pointer;line-height:1;margin-left:4px}
+@media(max-width:380px){.setup-topbar .setup-stats{gap:3px}.setup-topbar .setup-stats .stat-pill{padding-left:5px;padding-right:5px}}
+#capaPaisOrigen{position:fixed;inset:0;z-index:2147483000;background:#0a0614cc;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#capaPaisOrigen .po-caja{background:#1d1230;border:1px solid #ffffff2a;border-radius:18px;padding:16px 14px;width:100%;max-width:420px;max-height:86vh;overflow:auto;box-sizing:border-box;color:var(--crema);text-align:center;box-shadow:0 12px 40px #000a}
+#capaPaisOrigen h3{margin:0 0 4px;color:#ffd76e;font-size:1.15rem}
+#capaPaisOrigen .po-sub{margin:0 0 10px;font-size:.85rem;color:#c9b8de}
+#capaPaisOrigen .paises-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#capaPaisOrigen .perfil-pais-btn{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.72rem;line-height:1.15;min-width:0;min-height:36px;padding:4px 3px;border-radius:9px;box-shadow:none;overflow-wrap:anywhere;cursor:pointer}
+#capaPaisOrigen .perfil-pais-btn span{font-size:1.12rem;line-height:1;flex-shrink:0}
+#capaPaisOrigen details{margin-top:4px;border:1px solid #ffffff22;border-radius:9px;padding:4px;text-align:left}
+#capaPaisOrigen summary{cursor:pointer;font-weight:700;font-size:.82rem;padding:3px}
+#capaPaisOrigen input{width:100%;margin:8px 0 3px;box-sizing:border-box;border-radius:9px;padding:8px;background:#2a1a3c;color:#f6efe2;border:1px solid #ffffff44;font-size:16px}
+#capaPaisOrigen [hidden]{display:none!important}
+#capaPaisOrigen .po-cerrar{margin-top:12px;width:100%}
 #perfilPaisesPiloto .paises-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #perfilPaisesPiloto .perfil-pais-btn{display:flex;align-items:center;justify-content:center;flex-direction:row;gap:5px;font-size:.72rem;line-height:1.15;min-width:0;min-height:34px;padding:4px 3px;border-radius:9px;box-shadow:none;overflow-wrap:anywhere}
 #perfilPaisesPiloto .perfil-pais-btn span{font-size:1.12rem;line-height:1;flex-shrink:0}
@@ -1122,7 +1137,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .setup-stats{flex-wrap:nowrap;flex:0 0 auto;justify-content:flex-start}
 .txt-monedas{font-style:normal}
 @media(max-width:480px){.txt-monedas{display:none}.setup-stats{gap:4px}.setup-stats .stat-pill{padding-left:7px;padding-right:7px;font-size:.8rem;white-space:nowrap}
- #btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast{width:24px;height:24px;font-size:.8rem}}
+ #btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast,#bPaisOrigen{width:24px;height:24px;font-size:.8rem}}
 @media(max-width:350px){.setup-stats{flex-wrap:nowrap}.setup-stats .stat-pill{padding-left:5px;padding-right:5px;font-size:.74rem}}
 /* (19/10/2026) Se sacó html,body{overscroll-behavior-y:none} (puesto el 17/10 para que
    deslizar hacia abajo arriba de todo no recargue): desde ahí a Gonzalo el inicio
@@ -1137,7 +1152,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .gya-news-count{background:#e81a85;color:white;min-width:19px;height:19px;display:inline-grid;place-items:center;border-radius:999px;font-size:11px;font-weight:800;line-height:1;padding:0 4px;box-sizing:border-box;border:1px solid #ffffff33}
 .gya-news-count[hidden]{display:none!important}
 #bNovedades .gya-news-count{position:absolute;top:-7px;right:-7px;z-index:2;box-shadow:0 2px 5px #0005;pointer-events:none}
-@media(max-width:480px){.setup-stats{max-width:100%;flex-wrap:wrap} .setup-stats #bMasOpciones,.setup-stats #bNovedades{width:24px;height:24px;font-size:.8rem}}
+@media(max-width:480px){.setup-stats{max-width:100%;flex-wrap:wrap} .setup-stats #bMasOpciones,.setup-stats #bNovedades,.setup-stats #bPaisOrigen{width:24px;height:24px;font-size:.8rem}}
 #capaNovedades .news-card{background:#ffffff0a;border:1px solid #ffffff20;border-radius:14px;padding:13px;margin:9px 0;text-align:left;overflow-wrap:anywhere}
 #capaNovedades .news-card.unread{border-color:#e81a8577;background:#e81a850c}
 #capaNovedades .news-card h3{color:#ffd76e;font-size:1rem;margin:0 0 6px}
@@ -1151,7 +1166,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 #capaNovedades .news-play{padding:9px 13px;border-radius:9px;font-size:.86rem;font-weight:800}
 #capaNovedades [hidden]{display:none!important}
 #capaNovedades .news-read{padding:7px 12px;border-radius:9px;font-size:.78rem}
-#btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
+#btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast,#bPaisOrigen{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
  display:inline-grid;place-items:center;padding:0;flex:0 0 auto;color:var(--crema)}
 .cta-jugar{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;
  background:linear-gradient(135deg,#FF3D94,#C21368);padding:18px 20px;box-shadow:0 6px 0 #8E0D4B}
@@ -1794,6 +1809,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
       <button id="btnMusica" type="button" title="Silenciar todo el sonido">🔊</button>
       <button id="bGooglePC" type="button" hidden style="border:1px solid #ffffff55;border-radius:9px;padding:6px 10px;background:#fff;color:#302344;font:600 .78rem system-ui;white-space:nowrap;cursor:pointer">Continuar con Google</button>
       <button id="bNovedades" type="button" title="Novedades" aria-label="Novedades">🔔<span id="newsOptionCount" class="gya-news-count" hidden aria-hidden="true"></span></button>
+      <button id="bPaisOrigen" type="button" title="Tu país" aria-label="Tu país" hidden></button>
       <button id="bMasOpciones" type="button" title="Más opciones">⚙️</button>
     </div>
   </div>
@@ -9264,6 +9280,7 @@ function actualizarChipPerfil(){
     $("perfilNombreTxt").textContent=perfil.nombre;
     pintarMiMarco("perfilFrameImg");
   }else chip.style.display="none";
+  try{pintarBanderaOrigen();}catch(e){}
   if($("campoNombre"))$("campoNombre").style.display=perfilExiste()?"none":"";
   const parametros=new URLSearchParams(location.search);
   /* Desde el 30/10/2026 el inicio es igual para todos al de Gonzalo y Vale: Sala TV / Familia y sin Torneos. */
@@ -9420,6 +9437,43 @@ function renderPaisesPiloto(){
  paisesPilotoRegiones.forEach(([region,codes],i)=>{const d=document.createElement("details"),t=document.createElement("summary");t.textContent=pilotoIdioma()==="en"?regionEN[i]:region;d.append(t,grid(codes.split(" ").sort((a,b)=>pilotoNombrePais(a).localeCompare(pilotoNombrePais(b),pilotoIdioma()))));regions.append(d);});
  search.oninput=()=>{const q=pilotoNormalizar(search.value.trim());results.hidden=!q;fav.hidden=!!q;fav.style.display=q?"none":"";more.hidden=!!q;results.replaceChildren();if(q){const codes=[...paisesPilotoTodos].filter(c=>pilotoNormalizar(pilotoNombrePais(c)).includes(q)||c.toLowerCase()===q).sort((a,b)=>pilotoNombrePais(a).localeCompare(pilotoNombrePais(b),pilotoIdioma()));if(codes.length)results.append(grid(codes));else results.textContent=pilotoIdioma()==="en"?"No results":"Sin resultados";}actualizarBotonPerfil();};
 }
+/* Gonzalo (21/12/2026): al lado de la campanita está la bandera del país que puso al registrarse.
+   Tocándola elige otro (por si se equivocó). Se guarda en gya_pais_origen, que viaja en el respaldo
+   del jugador, así en Social (avance de jugadores) se ve el país nuevo. No cambia el mapa que recorre. */
+function tPais(es,en,ru){const l=pilotoIdioma();return l==="ru"?ru:l==="en"?en:es;}
+function paisOrigenActual(){let c="";try{c=String(localStorage.getItem("gya_pais_origen")||"").trim().toUpperCase();}catch(e){}
+ if(paisesPilotoTodos.has(c))return c;let m="";try{m=localStorage.getItem("gya_pais")||"";}catch(e){}return m==="argentina"?"AR":"UY";}
+function pintarBanderaOrigen(){const b=$("bPaisOrigen");if(!b)return;if(!perfilExiste()){b.hidden=true;return;}
+ const c=paisOrigenActual(),t=tPais("Tu país: ","Your country: ","Твоя страна: ")+pilotoNombrePais(c);b.textContent=pilotoBandera(c);b.title=t;b.setAttribute("aria-label",t);b.hidden=false;}
+function abrirPaisOrigen(){
+ let capa=$("capaPaisOrigen");if(!capa){capa=document.createElement("div");capa.id="capaPaisOrigen";document.body.append(capa);}
+ const cerrar=()=>{capa.remove();};capa.onclick=e=>{if(e.target===capa)cerrar();};
+ const actual=paisOrigenActual(),lang=pilotoIdioma();
+ const elegir=c=>{if(c!==actual){try{localStorage.setItem("gya_pais_origen",c);}catch(e){}
+   pintarBanderaOrigen();mostrarToast("✅",tPais("Listo, tu país ahora es ","Done, your country is now ","Готово, теперь твоя страна: ")+pilotoBandera(c)+" "+pilotoNombrePais(c));
+   try{chequearCambioEstadoJuego();}catch(e){}try{programarSyncEstadoJuego();}catch(e){}}
+  cerrar();};
+ const grid=codes=>{const g=document.createElement("div");g.className="paises-grid";codes.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="perfil-pais-btn"+(c===actual?" elegido":"");const f=document.createElement("span");f.textContent=pilotoBandera(c);const n=document.createElement("b");n.textContent=pilotoNombrePais(c);b.append(f,n);b.onclick=()=>elegir(c);g.append(b);});return g;};
+ const caja=document.createElement("div");caja.className="po-caja";
+ const h=document.createElement("h3");h.textContent=tPais("¿De qué país sos?","Where are you from?","Из какой ты страны?");
+ const sub=document.createElement("p");sub.className="po-sub";sub.textContent=tPais("Ahora: ","Now: ","Сейчас: ")+pilotoBandera(actual)+" "+pilotoNombrePais(actual)+" · "+tPais("tocá otro para cambiarlo","tap another one to change it","нажми другую, чтобы изменить");
+ const favs=paisesPilotoFavoritos.includes(actual)?paisesPilotoFavoritos:[actual,...paisesPilotoFavoritos];
+ const fav=grid(favs);
+ const search=document.createElement("input");search.type="search";search.placeholder=tPais("Buscar país…","Search country…","Найти страну…");search.setAttribute("aria-label",search.placeholder);
+ const more=document.createElement("details");const sum=document.createElement("summary");sum.textContent=tPais("Ver más países","More countries","Другие страны");more.append(sum);
+ const regionEN=["South America","North America","Central America & Caribbean","Europe","Asia","Africa","Oceania","Other territories"];
+ const regionRU=["Южная Америка","Северная Америка","Центральная Америка и Карибы","Европа","Азия","Африка","Океания","Другие территории"];
+ paisesPilotoRegiones.forEach(([region,codes],i)=>{const d=document.createElement("details"),t=document.createElement("summary");t.textContent=lang==="ru"?(regionRU[i]||region):lang==="en"?(regionEN[i]||region):region;d.append(t,grid(codes.split(" ").sort((a,b)=>pilotoNombrePais(a).localeCompare(pilotoNombrePais(b),lang))));more.append(d);});
+ const results=document.createElement("div");results.hidden=true;
+ search.oninput=()=>{const q=pilotoNormalizar(search.value.trim());results.hidden=!q;fav.hidden=!!q;more.hidden=!!q;results.replaceChildren();
+  if(q){const codes=[...paisesPilotoTodos].filter(c=>pilotoNormalizar(pilotoNombrePais(c)).includes(q)||c.toLowerCase()===q).sort((a,b)=>pilotoNombrePais(a).localeCompare(pilotoNombrePais(b),lang));
+   if(codes.length)results.append(grid(codes));else{const v=document.createElement("p");v.className="po-sub";v.textContent=tPais("No encontré ese país","No country found","Страна не найдена");results.append(v);}}};
+ const x=document.createElement("button");x.type="button";x.className="btn-grande sec po-cerrar";x.textContent=tPais("Cerrar","Close","Закрыть");x.onclick=cerrar;
+ caja.append(h,sub,fav,search,results,more,x);capa.replaceChildren(caja);
+}
+$("bPaisOrigen").onclick=abrirPaisOrigen;
+document.addEventListener("gya-idioma",()=>{try{pintarBanderaOrigen();}catch(e){}});
+try{pintarBanderaOrigen();}catch(e){}
 function finalizarPerfilPiloto(){
  if(idiomaAntesPiloto){window.gyaCambiarIdioma?.(idiomaAntesPiloto,false);idiomaAntesPiloto=null;}
  previsualizandoPerfil=false;perfilObligatorio=false;tutOcultarSpotlight();

@@ -647,6 +647,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+
+### 21/12/2026 — v1437 Bandera del país al lado de la campanita
+- Pedido de Gonzalo: botón #bPaisOrigen con la bandera del país que puso al registrarse (gya_pais_origen; si no hay, UY/AR según el mapa). Al tocarlo abre #capaPaisOrigen (favoritos, buscador y «Ver más países» por región, ES/EN/RU) para cambiarlo por si se equivocó. Guarda gya_pais_origen y dispara la sincronización del respaldo, así en Social (avance de jugadores) se ve el país nuevo. No cambia gya_pais (el mapa que recorre) ni el idioma. Gonzalo dijo que después explica para qué lo quiere en Social.
+- En celulares de ≤380 px se achicó un poco el relleno de las pastillas (racha/monedas/vidas) para que la fila siga entrando en una línea con el botón nuevo (probado en 412 y 360 con 35647 monedas, ∞ y botón de tele).
+- Además se comprobó que el nombre largo ya se recortaba con «…» antes de las banderas del idioma sin tocar nada (lo de la v1435 no hacía falta y rompió el inicio; ver v1436).
 ### 21/12/2026 — v1436 Arreglo urgente del inicio
 - El CSS de la v1435 (min-width:0 en .perfil-chip) rompió la tarjeta de arriba: el chip del perfil se achicó y las banderas quedaron encima de monedas/vidas (captura de Gonzalo). Se sacó ese CSS: vuelve exactamente a como estaba. ⚠️ No tocar el ancho mínimo del .perfil-chip.
 ### 21/12/2026 — v1435 Nombre del perfil recortado arriba
