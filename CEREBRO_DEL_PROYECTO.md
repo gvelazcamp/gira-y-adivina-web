@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 21/12/2026 — v1471 Pool: saque más suave
+- **Qué pidió Gonzalo:** «siempre que sacás se meten dos o tres bolas»; que respete la velocidad de Plato.
+- **Qué se hizo:** en `romper()` el golpe repartido bajó de `rel*(0.16+0.24*rnd)` a `rel*(0.09+0.15*rnd)`. Medido con 300 saques a fuerza máxima: antes promedio 1,4 bolas (solo 17% sin meter); ahora 0,6 (53% ninguna, 36% una, 11% dos, casi nunca tres). `__pool` expone `armar` y `disparo` para probarlo.
+- **Archivos:** pool.html, pool.js, tele.js, index.html, sw.js.
+
 ### 21/12/2026 — v1470 Impostor sin la opción Trivia adentro
 - **Qué pidió Gonzalo:** como Impostor Trivia ya tiene su propia tarjeta, sacar la Trivia del Impostor normal para que no esté dos veces.
 - **Qué se hizo:** `Impostor.abrir()` sin "trivia" va directo al clásico (sin la portada «¿Cómo querés jugar?» ni el botón «← Elegir modalidad»). La tarjeta Impostor Trivia entra a su menú y sus «volver» quedan dentro de la Trivia (`soloTrivia`).
