@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1478-revancha">
-<meta name="gya-web-change" content="Pool: cartel de revancha con Sí / No">
+<meta name="gya-web-release" content="v1479-anuncio-en">
+<meta name="gya-web-change" content="Social: se cuenta el anuncio en inglés">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -410,7 +410,16 @@ html{background:#160B24}
 #pantPerfil .pv-empeza{margin:12px 0 0;line-height:1.4;font-weight:800;color:#FFC928;font-size:1rem}
 #pantPerfil .pv-vitrina:not([hidden])~#perfilTitulo{font-size:1.6rem!important;margin:22px 0 14px!important;line-height:1.15!important;text-shadow:0 2px 0 #7A2E00,0 0 18px rgba(245,179,1,.3)!important}
 #pantPerfil .pv-vitrina{margin-bottom:8px}
-</style></head>
+</style><script>/* 22/12/2026 (Gonzalo): anuncio en inglés (utm_source=ig_en → juego completo, no tutti.html). Se cuenta en la misma
+   publicidad del Tutti (grupo promo_tutti_20261218) con red "ig_en": v_ llegó sin jugador; los pasos y r_ los manda el código de siempre. */
+(function(){try{var q=new URLSearchParams(location.search);if((q.get("utm_source")||"").toLowerCase()!=="ig_en")return;
+if((localStorage.getItem("gya_nombre")||"").trim()||localStorage.getItem("gya_promo_tutti"))return;
+var p={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2),t:Date.now(),pasos:{v_:1},red:"ig_en"};
+localStorage.setItem("gya_promo_tutti",JSON.stringify(p));var SB="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
+fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,headers:{apikey:SB,Authorization:"Bearer "+SB,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
+body:JSON.stringify({grupo:"promo_tutti_20261218",apodo:"v_"+p.id,monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{t:Date.now(),red:"ig_en",ua:(navigator.userAgent||"").slice(0,160)},actualizado_en:new Date().toISOString()})}).catch(function(){});
+}catch(e){}})();</script>
+</head>
 <body>
 <noscript><p><strong>Disponible en Google Play · Apto para todo público</strong> · Juegos de palabras y de previa para toda la familia: <a href="https://play.google.com/store/apps/details?id=io.github.gvelazcamp.twa">descargá la app de Android</a>.</p><p><a href="/juegos/">Todos los juegos de Girá y Adiviná Rioplatense</a> · <a href="/notas/">Notas</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/en/" lang="en">English game guide</a> · <a href="/juegos/rosco.html">Rosco</a> · <a href="/juegos/palabra-secreta.html">Palabra Secreta</a> · <a href="/juegos/tutti-frutti.html">Tutti Frutti</a> · <a href="/juegos/truco-uruguayo.html">Truco Uruguayo</a> · <a href="/juegos/juegos-en-la-tele.html">Juegos en la tele</a></p></noscript>
 <div id="splash">
@@ -6723,7 +6732,7 @@ async function usrCargarLista(){
         const redDe=f=>{const j=f.estado_juego||{};if(j.red)return j.red;const ua=String(j.ua||"");return /musical_ly|Bytedance|TikTok/i.test(ua)?"tiktok":/Instagram/i.test(ua)?"instagram":/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?"facebook":"otra";};
         const idRed={};filas.filter(f=>String(f.apodo).startsWith("v_")).forEach(f=>{idRed[String(f.apodo).slice(2)]=redDe(f);});
         const porRed={};filas.forEach(f=>{const a=String(f.apodo),pre=a.slice(0,2),r=idRed[a.slice(2)];if(!r||(pre!=="v_"&&pre!=="r_"))return;porRed[r]=porRed[r]||{v:0,r:0};porRed[r][pre[0]]++;});
-        const NOM={ig_juegos:"🎮 Anuncio varios juegos (IG)",tiktok:"🎵 TikTok",instagram:"📸 Instagram",facebook:"📘 Facebook",whatsapp:"💬 WhatsApp",otra:"🌐 Otra"};
+        const NOM={ig_en:"🇺🇸 Anuncio en inglés (IG)",ig_juegos:"🎮 Anuncio varios juegos (IG)",tiktok:"🎵 TikTok",instagram:"📸 Instagram",facebook:"📘 Facebook",whatsapp:"💬 WhatsApp",otra:"🌐 Otra"};
         const lineas=Object.keys(porRed).sort((x,y)=>porRed[y].v-porRed[x].v).map(k=>(NOM[k]||rkEsc(k))+": "+porRed[k].v+" llegaron · "+porRed[k].r+" se registraron");
         if(lineas.length)e.innerHTML+="<br><b>Por red:</b> "+lineas.join(" &nbsp;|&nbsp; ");
         /* 22/12/2026 (Gonzalo): el anuncio del Reel de varios juegos salió con el mismo link de Instagram → se separa por fecha (desde el 22/12 0:00 hora de Uruguay). */

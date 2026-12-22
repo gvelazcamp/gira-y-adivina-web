@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1479 Anuncio en inglés contado en Social
+- Link del anuncio en inglés: https://girayadivina.com/?ext=tutti-frutti&lang=en&utm_source=ig_en (va al juego completo, no a tutti.html). Un script en el `<head>` de index.html, si no hay jugador, crea `gya_promo_tutti` con red `ig_en` y manda `v_`; el registro (`r_`) y los pasos (`p_`, `e_`, `n_`) los manda el código de siempre. En Social → Usuarios (solo Gonzalo) sale en «Por red: 🇺🇸 Anuncio en inglés (IG): N llegaron · N se registraron».
+
 ### 22/12/2026 — v1478 Pool: cartel de revancha con Sí / No
 - Gonzalo: cuando el otro pedía revancha no se veía nada (el aviso «¡X quiere la revancha!» lo borraba `pedirRevancha()` al instante); sí se veía «X salió».
 - Ahora en el final online aparece un cartel «🔁 ¡X pidió revancha!» con **Sí** (acepta, igual que tocar Revancha) y **No** (manda `revNo`; al otro le sale «X no quiere la revancha»), con sonido y vibración. ES/EN/RU. pool.html v35.
