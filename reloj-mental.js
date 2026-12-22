@@ -61,6 +61,14 @@ const RelojMental=(()=>{
 .rm-ya{display:block;width:min(62vw,210px);aspect-ratio:1;margin:6px auto;border-radius:50%;border:7px solid #fff;background:radial-gradient(circle at 35% 30%,#ff8a7a,#d62d20);color:#fff;font:900 2.1rem system-ui;box-shadow:0 9px 0 #7a1810;cursor:pointer;-webkit-user-select:none;user-select:none}
 .rm-ya:disabled{background:#3b2a55;border-color:#ffffff40;box-shadow:0 9px 0 #1d1330;color:#ffffffa0}
 .rm-res{background:#06102ee6;border:3px solid #ffd23f;border-radius:18px;padding:10px;margin:6px 0}
+.rm-res2{margin:4px 0 8px}.rm-quien{font-weight:900;font-size:1.15rem;margin:0 0 8px;color:#fff}
+.rm-col{position:relative;background:#06102ee6;border:3px solid var(--tc);border-radius:16px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:inset 0 0 0 1px #ffffff14}
+.rm-col.gana{box-shadow:0 0 16px var(--tc),inset 0 0 0 1px #ffffff22}
+.rm-corona{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:1.3rem}
+.rm-tiempo{font:800 1.75rem/1 ui-monospace,Consolas,monospace;color:#fff;letter-spacing:1px}
+.rm-dif{font:700 .85rem ui-monospace,Consolas,monospace;opacity:.8}
+.rm-chip{background:var(--tc);color:#0b1030;font-weight:900;font-size:.8rem;padding:3px 10px;border-radius:999px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-gan{font-weight:900;font-size:1rem;color:#ffd23f}
 .rm-res .rm-t{font-size:1.35rem;font-weight:900}.rm-res .rm-d{font:800 2rem ui-monospace,Consolas,monospace}
 .rm-rk{list-style:none;padding:0;margin:8px 0;text-align:left}.rm-rk li{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:5px 0;border-radius:12px;background:#ffffff0e;border:1px solid #ffffff1c}
 .rm-rk li.yo{background:#ffd23f22;border-color:#ffd23f}.rm-rk .p{width:2.1em;text-align:center;font-weight:900}.rm-rk .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm-rk .a{font-weight:900;color:#ffd23f}
@@ -151,14 +159,18 @@ const RelojMental=(()=>{
   function cabecera(){if(!g||!raiz)return;const r=raiz.querySelector("[data-rm-r]"),p=raiz.querySelector("[data-rm-p]");if(!r)return;
     r.textContent=(g.ronda===RONDAS-1?"🔥 "+L("FINAL x2","FINAL x2","ФИНАЛ x2"):L("Ronda ","Round ","Раунд ")+(g.ronda+1)+"/"+RONDAS);
     p.innerHTML='<span style="color:#ff7ab8">⭐ '+g.yo.pts+'</span> · <span style="color:#7fc3ff">⭐ '+g.riv.pts+'</span>';}
-  function lineaRes(j){const t=tierDe(j.ms),d=j.ms==null?0:(j.ms-META)/1000,gan=PTS[t]*(g.ronda===RONDAS-1?2:1);
-    return'<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin:4px 0"><b style="color:'+j.c+';filter:brightness(1.4)">'+esc(j.n)+'</b><span style="font:800 1.15rem ui-monospace,Consolas,monospace">'+(j.ms!=null?fmt(j.ms)+' <small style="opacity:.8">('+(d>=0?"+":"-")+Math.abs(d).toFixed(2)+')</small>':"--.--")+'</span><b style="color:'+TC[t]+'">'+tierTxt(t)+(gan?" +"+gan+"⭐":"")+'</b></div>';}
+  /* 22/12/2026 (Gonzalo: «que esté bien alineado y se vea lindo»): una tarjeta debajo de cada reloj, con la misma grilla. */
+  function lineaRes(j,gana){const t=tierDe(j.ms),d=j.ms==null?0:(j.ms-META)/1000,gan=PTS[t]*(g.ronda===RONDAS-1?2:1);
+    return'<div class="rm-col'+(gana?" gana":"")+'" style="--tc:'+TC[t]+';--jc:'+j.c+'">'+(gana?'<span class="rm-corona">👑</span>':"")+
+      '<div class="rm-tiempo">'+(j.ms!=null?fmt(j.ms):"--.--")+'</div>'+
+      '<div class="rm-dif">'+(j.ms!=null?(d>=0?"+":"−")+Math.abs(d).toFixed(2)+" s":L("No frenó","Didn't stop","Не остановил"))+'</div>'+
+      '<div class="rm-chip">'+tierTxt(t)+'</div><div class="rm-gan">'+(gan?"+"+gan+" ⭐":"0 ⭐")+'</div></div>';}
   function zona(){const z=raiz&&raiz.querySelector("[data-rm-z]");if(!z)return;
     if(g.fase==="listo"||g.fase==="corre"){const on=g.fase==="corre"&&g.yo.ms==null;z.innerHTML='<button type="button" class="rm-ya" '+(on?"":"disabled")+'>'+(on?L("¡YA!","NOW!","СТОП!"):g.fase==="corre"?"✋":"…")+'</button>';
       const b=z.querySelector(".rm-ya");b.onpointerdown=ev=>{ev.preventDefault();if(!g||g.fase!=="corre"||g.yo.ms!=null)return;const now=performance.now(),ts=ev.timeStamp,t=ts>g.t0-50&&ts<=now+50?ts:now;apretar(t-g.t0);};}
     else if(g.fase==="res"){const a=tierDe(g.yo.ms),b=tierDe(g.riv.ms),da=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),db=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);
-      const quien=da<db?"🏆 "+L("¡Ganaste la ronda!","You won the round!","Раунд твой!"):db<da?"👤 "+esc(g.riv.n)+L(" quedó más cerca"," got closer"," ближе"):"🤝 "+L("Empate","Tie","Ничья");
-      z.innerHTML='<div class="rm-res'+(a===0?" rm-flash":"")+'" style="border-color:'+TC[a]+'"><div class="rm-t">'+quien+'</div>'+lineaRes(g.yo)+lineaRes(g.riv)+'</div>'+
+      const quien=da<db?"🏆 "+L("¡Ganaste la ronda!","You won the round!","Раунд твой!"):db<da?esc(g.riv.n)+L(" quedó más cerca"," got closer"," ближе"):"🤝 "+L("Empate","Tie","Ничья");
+      z.innerHTML='<div class="rm-res2'+(a===0?" rm-flash":"")+'"><div class="rm-quien">'+quien+'</div><div class="rm-dos rm-cols">'+lineaRes(g.yo,da<db)+lineaRes(g.riv,db<da)+'</div></div>'+
         '<button type="button" class="rm-btn oro" data-rm="sig">'+(g.ronda>=RONDAS-1?L("Ver resultado","See result","Результат"):L("Siguiente ronda ▶","Next round ▶","Следующий раунд ▶"))+'</button>';
       z.querySelector('[data-rm="sig"]').onclick=siguiente;}
     else z.innerHTML="";}

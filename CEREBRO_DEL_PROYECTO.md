@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1504 Reloj Mental: resultados en tarjetas alineadas
+- Gonzalo: «que esté bien alineado y se vea lindo como salen los resultados». `reloj-mental.js` v=6: debajo de cada reloj, una tarjeta en la misma grilla con el tiempo grande, la diferencia, el chip del resultado y los puntos; la del que quedó más cerca lleva 👑 y brillo.
+
 ### 22/12/2026 — v1503 Reloj Mental (celular): pantalla partida, bots con nombre y música del Pool
 - Gonzalo: «pantalla partida, ves el reloj de cada uno»; «no la compu, que aparezcan bots como siempre»; «la música del Pool Bar en este juego». `reloj-mental.js` v=5: dos relojes lado a lado (vos y el rival); arrancan juntos, el que aprieta se tapa con ✋ sin mostrar el tiempo y la repetición lleva cada aguja a su tiempo. «Jugar online» contra un bot de la lista `BOTS` (nombre + bandera). Contra un amigo cada ronda arranca cuando los dos tocaron «Siguiente» (mensajes `progreso` k:"listo"/"ya" por Duelo). Suena `assets/pool/musica.mp3` mientras el juego está abierto (se corta al salir, con la app en segundo plano y durante el anuncio).
 
