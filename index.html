@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1476-anuncio-fecha">
-<meta name="gya-web-change" content="Social: anuncio de varios juegos contado desde el 22/12">
+<meta name="gya-web-release" content="v1477-sin-lista">
+<meta name="gya-web-change" content="Social: publicidad del Tutti sin la lista de nombres">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -6718,7 +6718,7 @@ async function usrCargarLista(){
       try{const filas=[];for(let desde=0;;desde+=1000){const r=await supa.from("gya_ranking").select("apodo,estado_juego").eq("grupo","promo_tutti_20261218").order("apodo",{ascending:true}).range(desde,desde+999);if(r.error)throw r.error;const lote=r.data||[];filas.push(...lote);if(lote.length<1000)break;}
         const n=k=>filas.filter(f=>String(f.apodo).startsWith(k)).length,reg=filas.filter(f=>String(f.apodo).startsWith("r_")),vis=n("v_");
         const nombres=reg.map(f=>(f.estado_juego||{}).nombre).filter(Boolean);
-        e.innerHTML="📣 <b>Publicidad Tutti Frutti</b> (desde 18/12): "+vis+" llegaron · "+n("j_")+" empezaron la ronda · "+n("f_")+" la terminaron · "+n("c_")+" tocaron «Crear mi jugador» · "+n("p_")+" vieron el registro · "+n("e_")+" escribieron nombre · "+n("n_")+" pasaron a elegir personaje · <b>"+reg.length+" se registraron</b>"+(vis?" · "+(100*reg.length/vis).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes nuevos (sin jugador) por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(nombres.length?"<br>👤 "+nombres.map(x=>rkEsc(String(x))).join(", "):"");
+        e.innerHTML="📣 <b>Publicidad Tutti Frutti</b> (desde 18/12): "+vis+" llegaron · "+n("j_")+" empezaron la ronda · "+n("f_")+" la terminaron · "+n("c_")+" tocaron «Crear mi jugador» · "+n("p_")+" vieron el registro · "+n("e_")+" escribieron nombre · "+n("n_")+" pasaron a elegir personaje · <b>"+reg.length+" se registraron</b>"+(vis?" · "+(100*reg.length/vis).toFixed(1).replace(".",",")+"% conversión":"")+"<br><small style=\"opacity:.75\">Visitantes nuevos (sin jugador) por navegador; incluye pruebas propias. No son impresiones de Instagram.</small>"+(""/* 22/12/2026 (Gonzalo): sin la lista de nombres, era muy larga */);
         /* 19/12/2026 (Gonzalo): separado por red (TikTok / Instagram / …), según el link o el navegador de la app. */
         const redDe=f=>{const j=f.estado_juego||{};if(j.red)return j.red;const ua=String(j.ua||"");return /musical_ly|Bytedance|TikTok/i.test(ua)?"tiktok":/Instagram/i.test(ua)?"instagram":/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?"facebook":"otra";};
         const idRed={};filas.filter(f=>String(f.apodo).startsWith("v_")).forEach(f=>{idRed[String(f.apodo).slice(2)]=redDe(f);});
