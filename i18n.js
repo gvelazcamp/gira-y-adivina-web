@@ -360,7 +360,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Bomba":"Bomb","Decí una palabra y pasala antes de que explote":"Say a word and pass it before it explodes",
   "¿Qué número soy?":"What number am I?","Preguntas por voz: da vuelta el celular y acertá en 30 segundos":"Voice questions: flip the phone and get it right in 30 seconds",
   "Rueda de Letras":"Letter Wheel","Completá el crucigrama uniendo letras":"Complete the crossword by joining letters",
-  "Duelo de Conocimiento":"Knowledge Duel","Banderas, matemática, famosos y fútbol · Contra BOT u online con micrófono":"Flags, maths, celebrities and soccer · Against a BOT or online with microphone",
+  "Duelo de Conocimiento":"Knowledge Duel","Banderas, matemática, famosos y fútbol · Contra BOT u online con micrófono":"Flags, math, celebrities and sports stars · Against a BOT or online by voice",
   "🔥 Más populares":"🔥 Most popular","Los que más se juegan":"The most played","⚔️ Desafiá a un amigo":"⚔️ Challenge a friend","1 vs 1, cada uno en su celular":"1 vs 1, each on their own phone",
   "🤝 Colaborativos":"🤝 Co-op","Jueguen juntos en el mismo tablero":"Play together on the same board","🏆 Desafíos":"🏆 Challenges","Superá tus récords":"Beat your records",
   "🎉 Juegos de previa":"🎉 Party games","Para jugar en grupo con un solo celular":"To play in a group with a single phone","Todos":"All","🤝 En equipo":"🤝 Team","⚔️ Vs amigo":"⚔️ Vs friend","🎉 Previa":"🎉 Party",
