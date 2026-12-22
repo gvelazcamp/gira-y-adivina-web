@@ -1,0 +1,185 @@
+/* Reloj Mental en el celular (22/12/2026, Gonzalo: «que se pueda jugar en el cel, un ranking de los que
+   frenaron en 10 y que puedan jugar contra alguien»). Mismas reglas que el de la tele pero la meta es siempre
+   10,00 s: el cronómetro corre a la vista y se tapa (3 s → 1 s según la ronda), 5 rondas, la última vale doble.
+   Puntos: 10,00 clavado = 5 ⭐ · perfecto (±0,10) = 3 · muy cerca (±0,40) = 2 · cerca (±1) = 1.
+   Modos: solo contra La Compu, o 1 vs 1 con un amigo (Duelo, clave «reloj»).
+   Ranking mundial «Frenaron justo en 10,00»: los jugadores reales (Supabase gya_ranking, grupo "reloj10",
+   logros = veces que clavaron 10,00) junto con jugadores bot (máximo 8, a pedido de Gonzalo). Local en gya_reloj_mental. */
+const RelojMental=(()=>{
+  const CLAVE="gya_reloj_mental",RK="reloj10",META=10000,RONDAS=5,VIS=[3000,2500,2000,1500,1000],SC=20000,TOPE=META+8000;
+  const L=(es,en,ru)=>{const r=!!(window.GYA_RU||window.GyaRuMenuActive?.());return r?ru:window.GYA_IDIOMA==="en"?en:es;};
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const bip_=(f,d,t,g)=>{try{if(typeof bip==="function")bip(f,d,t,g);}catch(e){}};
+  const fmt=ms=>(Math.max(0,ms||0)/1000).toFixed(2).padStart(5,"0");
+  const clavado=ms=>ms!=null&&Math.round(ms/10)===META/10;
+  const tierDe=ms=>{if(ms==null)return 5;if(clavado(ms))return 0;const d=Math.round(Math.abs(ms-META)/10)*10;return d<=100?1:d<=400?2:d<=1000?3:4;};
+  const PTS=[5,3,2,1,0,0],TC=["#ffd23f","#ffd23f","#3dff8a","#7fd0ff","#ff9a9a","#ff9a9a"];
+  const tierTxt=t=>[L("¡10,00 CLAVADO!","10.00 NAILED IT!","10,00 В ТОЧКУ!"),L("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"),L("¡Muy cerca!","So close!","Очень близко!"),L("Cerca","Close","Близко"),L("Lejos","Too far","Далеко"),L("No apretó","Didn't press","Не нажал")][t];
+  /* ---------- Memoria local ---------- */
+  let st={aciertos:0,partidas:0,mejor:0,mejorMs:null};
+  try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&typeof d==="object")st={...st,...d};}catch(e){}
+  const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(st));}catch(e){}};
+  const miNombre=()=>{try{return String((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||localStorage.getItem("gya_nombre")||"").trim().slice(0,40);}catch(e){return"";}};
+  const miPais=()=>{try{return String((typeof perfil!=="undefined"&&perfil&&perfil.pais)||localStorage.getItem("gya_pais")||"");}catch(e){return"";}};
+  const bandera=p=>{p=String(p||"").trim();const l=p.toLowerCase();if(l==="argentina")return"🇦🇷";if(l==="uruguay")return"🇺🇾";
+    if(/^[a-z]{2}$/i.test(p))return String.fromCodePoint(...[...p.toUpperCase()].map(c=>0x1F1E6+c.charCodeAt(0)-65));return"🌎";};
+  /* ---------- Ranking ---------- */
+  const BOTS=[["Mati_10","ar",8],["Sofi.uy","uy",7],["Lucas R.","ar",7],["Valen","uy",6],["Cami Gómez","ar",6],["Tomás","cl",5],["Agus","ar",5],["Jenny","us",5],
+    ["Nico P.","uy",4],["Mica","ar",4],["Diego_77","pe",4],["Flor","uy",4],["Santi","co",3],["Juli","ar",3],["Mike","us",3],["Pato","uy",3],["Ana López","mx",3],
+    ["Bruno","py",2],["Rodri","ar",2],["Lu","uy",2],["Emma","us",2],["Joaco","ar",2],["Caro","bo",2],["Fede","uy",1],["Ramiro","ec",1],["Dani","ve",1],["Ximena","pe",1],["Leo","ar",1]];
+  let remotos=null,cargandoRk=false;
+  const supa=()=>{try{return typeof obtenerSupa==="function"?obtenerSupa():null;}catch(e){return null;}};
+  async function subirRanking(){const n=miNombre(),s=supa();if(!n||!s||!st.aciertos)return;
+    try{await s.from("gya_ranking").upsert({grupo:RK,apodo:n,monedas_totales:0,ciudades_ganadas:st.partidas||0,mejor_racha:st.mejor||0,logros:st.aciertos,
+      avatar:(typeof perfil!=="undefined"&&perfil&&perfil.avatar)||null,estado_juego:{pais:miPais()},actualizado_en:new Date().toISOString()},{onConflict:"grupo,apodo"});}catch(e){}}
+  async function bajarRanking(){const s=supa();if(!s||cargandoRk)return;cargandoRk=true;
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+      const r=await s.from("gya_ranking").select("apodo,logros,estado_juego").eq("grupo",RK).gt("logros",0).order("logros",{ascending:false}).limit(60).abortSignal(c.signal);clearTimeout(t);
+      if(r&&Array.isArray(r.data))remotos=r.data.map(x=>({n:String(x.apodo||"").slice(0,24),p:(x.estado_juego&&x.estado_juego.pais)||"",a:Number(x.logros)||0}));}catch(e){}
+    cargandoRk=false;}
+  function filasRanking(){const m=new Map(),yo=miNombre();
+    BOTS.forEach(([n,p,a])=>m.set(n.toLowerCase(),{n,p,a}));
+    (remotos||[]).forEach(x=>{if(x.n)m.set(x.n.toLowerCase(),x);});
+    if(yo&&st.aciertos)m.set(yo.toLowerCase(),{n:yo,p:miPais(),a:st.aciertos,yo:true});
+    else if(yo&&m.has(yo.toLowerCase()))m.get(yo.toLowerCase()).yo=true;
+    return[...m.values()].sort((x,y)=>y.a-x.a||(y.yo?1:0)-(x.yo?1:0)||x.n.localeCompare(y.n));}
+  /* ---------- Estilos ---------- */
+  function css(){if(document.getElementById("rmCss"))return;const s=document.createElement("style");s.id="rmCss";s.textContent=`
+.rm{max-width:520px;margin:0 auto;padding:10px 12px 24px;color:#fff;font-family:'Outfit',system-ui,sans-serif;text-align:center}
+.rm h2{margin:6px 0 2px;font-size:1.7rem;color:#ffd23f}.rm .rm-sub{opacity:.85;margin:0 0 12px;font-size:.95rem}
+.rm-logo{width:150px;max-width:44vw;display:block;margin:6px auto}
+.rm-btn{display:block;width:100%;margin:9px 0;padding:14px 12px;border-radius:16px;border:0;font:800 1.05rem 'Outfit',system-ui,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff30;cursor:pointer}
+.rm-btn.oro{background:linear-gradient(180deg,#ffcf3a,#e59a00);color:#2a1600;border:0;box-shadow:0 5px 0 #8a5a00}
+.rm-btn.rosa{background:linear-gradient(180deg,#ff4f9a,#d41f6e);border:0;box-shadow:0 5px 0 #7a0f3d}
+.rm-stats{display:flex;gap:8px;justify-content:center;margin:10px 0}.rm-stats div{flex:1;background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:8px 4px}
+.rm-stats b{display:block;font-size:1.35rem;color:#ffd23f}.rm-stats small{opacity:.8;font-size:.75rem}
+.rm-cab{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:4px 2px 6px;font-size:.95rem}
+.rm-cv{width:min(84vw,340px);aspect-ratio:1;display:block;margin:0 auto}
+.rm-msg{min-height:2.6em;margin:6px 0;font-weight:800;font-size:1.05rem}
+.rm-ya{display:block;width:min(62vw,210px);aspect-ratio:1;margin:6px auto;border-radius:50%;border:7px solid #fff;background:radial-gradient(circle at 35% 30%,#ff8a7a,#d62d20);color:#fff;font:900 2.1rem system-ui;box-shadow:0 9px 0 #7a1810;cursor:pointer;-webkit-user-select:none;user-select:none}
+.rm-ya:disabled{background:#3b2a55;border-color:#ffffff40;box-shadow:0 9px 0 #1d1330;color:#ffffffa0}
+.rm-res{background:#06102ee6;border:3px solid #ffd23f;border-radius:18px;padding:10px;margin:6px 0}
+.rm-res .rm-t{font-size:1.35rem;font-weight:900}.rm-res .rm-d{font:800 2rem ui-monospace,Consolas,monospace}
+.rm-rk{list-style:none;padding:0;margin:8px 0;text-align:left}.rm-rk li{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:5px 0;border-radius:12px;background:#ffffff0e;border:1px solid #ffffff1c}
+.rm-rk li.yo{background:#ffd23f22;border-color:#ffd23f}.rm-rk .p{width:2.1em;text-align:center;font-weight:900}.rm-rk .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm-rk .a{font-weight:900;color:#ffd23f}
+.rm-flash{animation:rmFlash .9s ease 2}@keyframes rmFlash{50%{transform:scale(1.08);filter:brightness(1.5)}}`;document.head.appendChild(s);}
+  /* ---------- Cronómetro ---------- */
+  function cronometro(cv,o){const x=cv.getContext("2d"),W=cv.width,CX=W/2,CY=W/2+18,RR=W*.36,ang=t=>-Math.PI/2+2*Math.PI*Math.min(Math.max(t,0),SC)/SC;
+    x.clearRect(0,0,W,W);const rr=(X,Y,w,h,r,f,s,lw)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);if(f){x.fillStyle=f;x.fill();}if(s){x.strokeStyle=s;x.lineWidth=lw||3;x.stroke();}};
+    const tx=(t,X,Y,sz,c)=>{x.font="900 "+sz+"px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.lineWidth=Math.max(3,sz/7);x.strokeStyle="#06102e";x.strokeText(t,X,Y);x.fillStyle=c;x.fillText(t,X,Y);};
+    rr(CX-18,CY-RR-48,36,34,6,"#c9a23a","#4a3008",3);rr(CX-36,CY-RR-64,72,22,11,"#ffd86b","#4a3008",3);
+    for(const s of[-1,1]){x.save();x.translate(CX,CY);x.rotate(s*Math.PI/4);rr(-12,-RR-38,24,24,5,"#c9a23a","#4a3008",3);x.restore();}
+    x.beginPath();x.arc(CX,CY,RR+18,0,7);const gb=x.createLinearGradient(CX-RR,CY-RR,CX+RR,CY+RR);gb.addColorStop(0,"#fff3c4");gb.addColorStop(.45,"#e3ad33");gb.addColorStop(1,"#7a5212");x.fillStyle=gb;x.fill();x.lineWidth=4;x.strokeStyle="#3d2806";x.stroke();
+    x.beginPath();x.arc(CX,CY,RR,0,7);const gf=x.createRadialGradient(CX,CY-RR*.35,RR*.1,CX,CY,RR);gf.addColorStop(0,"#1b3a8c");gf.addColorStop(1,"#050c2a");x.fillStyle=gf;x.fill();
+    const band=RR*.12,arc=(a,b,c)=>{x.beginPath();x.arc(CX,CY,RR-band/2-2,ang(a),ang(b));x.lineWidth=band;x.strokeStyle=c;x.stroke();};
+    arc(META-1000,META+1000,"#7fd0ff40");arc(META-400,META+400,"#3dff8a90");arc(META-100,META+100,"#ffd23f");
+    for(let i=0;i<100;i++){const a=-Math.PI/2+i/100*2*Math.PI,m=i%25===0?3:i%5===0?2:1,l=m===3?RR*.17:m===2?RR*.11:RR*.05;
+      x.beginPath();x.moveTo(CX+Math.cos(a)*(RR-3),CY+Math.sin(a)*(RR-3));x.lineTo(CX+Math.cos(a)*(RR-3-l),CY+Math.sin(a)*(RR-3-l));x.lineWidth=m===3?4:m===2?3:1.5;x.strokeStyle=m>1?"#fff":"#ffffff80";x.stroke();}
+    [0,5,10,15].forEach(s=>{const a=ang(s*1000);tx(String(s),CX+Math.cos(a)*RR*.66,CY+Math.sin(a)*RR*.66,RR*.16,"#ffffffd0");});
+    rr(CX-RR*.46,CY+RR*.2,RR*.92,RR*.3,10,"#020617","#3fa0ff88",2);
+    x.save();x.font="800 "+Math.round(RR*.22)+"px ui-monospace,Consolas,monospace";x.textAlign="center";x.textBaseline="middle";x.shadowColor=o.digC;x.shadowBlur=10;x.fillStyle=o.digC;x.fillText(o.dig,CX,CY+RR*.35);x.restore();
+    if(o.tapa<1){x.save();x.globalAlpha=1-o.tapa;x.translate(CX,CY);x.rotate(ang(o.tH)+Math.PI/2);x.lineCap="round";x.beginPath();x.moveTo(0,RR*.2);x.lineTo(0,-RR*.84);x.lineWidth=RR*.05;x.strokeStyle="#ff3b30";x.stroke();x.restore();}
+    if(o.tapa>0){x.save();x.globalAlpha=o.tapa;x.beginPath();x.arc(CX,CY,RR-band-4,0,7);const gc=x.createRadialGradient(CX,CY,8,CX,CY,RR);gc.addColorStop(0,"#43228a");gc.addColorStop(1,"#140b3a");x.fillStyle=gc;x.fill();
+      tx("?",CX,CY+RR*.08,RR*.95*(1+Math.sin(performance.now()/240)*.07),"#ffd23f");x.restore();}
+    tx("🎯 10 s",CX,CY-RR*.33,RR*.16,"#ffd23f");
+    x.beginPath();x.arc(CX,CY,RR*.075,0,7);x.fillStyle="#ffd86b";x.fill();x.lineWidth=2;x.strokeStyle="#4a3008";x.stroke();
+    if(o.big){x.save();x.beginPath();x.arc(CX,CY,RR-band-4,0,7);x.fillStyle="#050c2acc";x.fill();tx(o.big,CX,CY+RR*.06,RR*.95,"#fff");x.restore();}
+    (o.flags||[]).forEach((f,k,arr)=>{const a0=ang(f.ms),prev=k?arr[k-1]._a:-1e9,D=44/(RR+40),a=Math.max(a0,prev+D);f._a=a;const r2=RR+40,fx=CX+Math.cos(a)*r2,fy=CY+Math.sin(a)*r2;
+      x.beginPath();x.moveTo(CX+Math.cos(a0)*(RR+14),CY+Math.sin(a0)*(RR+14));x.lineTo(fx,fy);x.lineWidth=3;x.strokeStyle="#fff";x.stroke();
+      x.beginPath();x.arc(fx,fy,19,0,7);x.fillStyle=f.c;x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke();tx(f.l,fx,fy+1,20,"#fff");});
+  }
+  /* ---------- Pantallas ---------- */
+  let raiz=null,raf=0,g=null;
+  const parar=()=>{cancelAnimationFrame(raf);raf=0;};
+  function abrir(cont){css();parar();raiz=cont;g=null;menu();bajarRanking().then(()=>{if(raiz&&raiz.querySelector("[data-rm-top]"))pintarTop();});}
+  function menu(){parar();g=null;if(!raiz)return;
+    raiz.innerHTML='<div class="rm"><img class="rm-logo" src="assets/reloj-tv/logo.svg" alt=""><h2>⏱️ '+L("Reloj Mental","Mental Clock","Часы в голове")+'</h2>'+
+      '<p class="rm-sub">'+L("El cronómetro corre a la vista y se tapa. Contá en tu cabeza y frená justo en <b>10,00</b>.","The stopwatch runs in plain sight and then gets covered. Count in your head and stop it right at <b>10.00</b>.","Секундомер идёт на виду, а потом закрывается. Считай про себя и останови ровно на <b>10,00</b>.")+'</p>'+
+      '<div class="rm-stats"><div><b>'+st.aciertos+'</b><small>🎯 '+L("Veces en 10,00","Times at 10.00","Раз на 10,00")+'</small></div><div><b>'+(st.mejorMs!=null?fmt(st.mejorMs):"--.--")+'</b><small>'+L("Tu más cerca","Your closest","Ближе всего")+'</small></div><div><b>'+st.mejor+'</b><small>⭐ '+L("Récord","Best","Рекорд")+'</small></div></div>'+
+      '<button type="button" class="rm-btn oro" data-rm="solo">▶ '+L("Jugar contra la compu","Play against the computer","Играть против компьютера")+'</button>'+
+      '<button type="button" class="rm-btn rosa" data-rm="duelo">👥 '+L("Jugar contra un amigo","Play against a friend","Играть против друга")+'</button>'+
+      '<button type="button" class="rm-btn" data-rm="rk">🏆 '+L("Ranking mundial","World ranking","Мировой рейтинг")+'</button>'+
+      '<div data-rm-top></div>'+
+      '<p class="rm-sub" style="margin-top:14px;font-size:.85rem">'+L("5 rondas · cada vez se ve menos · la última vale doble.<br>10,00 clavado = 5 ⭐ · ±0,10 = 3 · ±0,40 = 2 · ±1 = 1","5 rounds · less time in sight each round · the last one counts double.<br>10.00 nailed = 5 ⭐ · ±0.10 = 3 · ±0.40 = 2 · ±1 = 1","5 раундов · каждый раз видно меньше · последний — очки x2.<br>Ровно 10,00 = 5 ⭐ · ±0,10 = 3 · ±0,40 = 2 · ±1 = 1")+'</p></div>';
+    raiz.querySelector('[data-rm="solo"]').onclick=()=>empezar("solo");
+    raiz.querySelector('[data-rm="duelo"]').onclick=iniciarDuelo;
+    raiz.querySelector('[data-rm="rk"]').onclick=ranking;
+    pintarTop();}
+  function filaHtml(f,i){return'<li class="'+(f.yo?"yo":"")+'"><span class="p">'+(i<3?["🥇","🥈","🥉"][i]:(i+1))+'</span><span>'+bandera(f.p)+'</span><span class="n">'+esc(f.n)+(f.yo?" · "+L("Vos","You","Ты"):"")+'</span><span class="a">🎯 '+f.a+'</span></li>';}
+  function pintarTop(){const el=raiz&&raiz.querySelector("[data-rm-top]");if(!el)return;const f=filasRanking();
+    el.innerHTML='<p style="margin:16px 0 0;font-weight:900;color:#ffd23f">🏆 '+L("Frenaron justo en 10,00","Stopped right at 10.00","Остановили ровно на 10,00")+'</p><ul class="rm-rk">'+f.slice(0,5).map(filaHtml).join("")+'</ul>';}
+  function ranking(){parar();const f=filasRanking(),yoI=f.findIndex(x=>x.yo);
+    raiz.innerHTML='<div class="rm"><h2>🏆 '+L("Ranking mundial","World ranking","Мировой рейтинг")+'</h2><p class="rm-sub">'+L("Personas que frenaron el reloj justo en <b>10,00</b> y cuántas veces lo lograron","People who stopped the clock right at <b>10.00</b> and how many times they did it","Кто остановил часы ровно на <b>10,00</b> и сколько раз")+'</p>'+
+      (yoI<0?'<p class="rm-sub">'+L("Todavía no clavaste ningún 10,00. ¡Jugá y aparecé acá!","You haven't nailed a 10.00 yet. Play and show up here!","Ты ещё ни разу не остановил на 10,00. Играй и попади сюда!")+'</p>':"")+
+      '<ul class="rm-rk">'+f.slice(0,50).map(filaHtml).join("")+'</ul>'+(yoI>=50?'<ul class="rm-rk">'+filaHtml(f[yoI],yoI)+'</ul>':"")+
+      '<button type="button" class="rm-btn oro" data-rm="solo">▶ '+L("Jugar","Play","Играть")+'</button><button type="button" class="rm-btn" data-rm="menu">⟵ '+L("Volver","Back","Назад")+'</button></div>';
+    raiz.querySelector('[data-rm="solo"]').onclick=()=>empezar("solo");raiz.querySelector('[data-rm="menu"]').onclick=menu;}
+  /* ---------- Partida ---------- */
+  function empezar(modo){parar();
+    g={modo,ronda:0,pts:0,cpuPts:0,hits:0,fase:"listo",t0:0,hasta:0,ms:null,cpu:null,tRep:0,res:[],ultSeg:-1,tapSon:false,fin:false};
+    raiz.innerHTML='<div class="rm"><div class="rm-cab"><span data-rm-r></span><span data-rm-p></span></div><canvas class="rm-cv" width="600" height="600"></canvas><p class="rm-msg" data-rm-m></p><div data-rm-z></div></div>';
+    nuevaRonda();raf=requestAnimationFrame(frame);}
+  const cpuMs=()=>{if(Math.random()<.035)return META+(Math.random()<.5?-3:3);const sd=380+g.ronda*70,u=Math.random()+Math.random()+Math.random()-1.5;return Math.max(1500,Math.round(META+u*sd*1.4));};
+  function nuevaRonda(){g.fase="listo";g.hasta=performance.now()+3000;g.ms=null;g.cpu=g.modo==="solo"?cpuMs():null;g.ultSeg=-1;g.tapSon=false;bip_(660,.1,"sine",.05);setTimeout(()=>bip_(880,.14,"triangle",.06),100);zona();cabecera();}
+  function cabecera(){if(!g||!raiz)return;const r=raiz.querySelector("[data-rm-r]"),p=raiz.querySelector("[data-rm-p]");if(!r)return;
+    r.textContent=(g.ronda===RONDAS-1?"🔥 "+L("FINAL x2","FINAL x2","ФИНАЛ x2"):L("Ronda ","Round ","Раунд ")+(g.ronda+1)+"/"+RONDAS);
+    p.textContent="⭐ "+g.pts+(g.modo==="solo"?" · 🤖 "+g.cpuPts:"");}
+  function zona(){const z=raiz&&raiz.querySelector("[data-rm-z]");if(!z)return;
+    if(g.fase==="listo"||g.fase==="corre"){z.innerHTML='<button type="button" class="rm-ya" '+(g.fase==="corre"?"":"disabled")+'>'+(g.fase==="corre"?L("¡YA!","NOW!","СТОП!"):"…")+'</button>';
+      const b=z.querySelector(".rm-ya");b.onpointerdown=ev=>{ev.preventDefault();if(!g||g.fase!=="corre"||g.ms!=null)return;const now=performance.now(),ts=ev.timeStamp,t=ts>g.t0-50&&ts<=now+50?ts:now;apretar(t-g.t0);};}
+    else if(g.fase==="res"){const t=tierDe(g.ms),d=g.ms==null?null:(g.ms-META)/1000,mul=g.ronda===RONDAS-1?2:1,gan=PTS[t]*mul;
+      z.innerHTML='<div class="rm-res'+(t===0?" rm-flash":"")+'" style="border-color:'+TC[t]+'"><div class="rm-t" style="color:'+TC[t]+'">'+tierTxt(t)+(gan?" +"+gan+" ⭐":"")+'</div>'+
+        (g.ms!=null?'<div class="rm-d">'+fmt(g.ms)+' <small style="font-size:1rem;opacity:.85">('+(d>=0?"+":"-")+Math.abs(d).toFixed(2)+' s)</small></div>':"")+
+        (g.modo==="solo"?'<div style="opacity:.9;margin-top:4px">🤖 La Compu: '+fmt(g.cpu)+' · '+tierTxt(tierDe(g.cpu))+'</div>':"")+'</div>'+
+        '<button type="button" class="rm-btn oro" data-rm="sig">'+(g.ronda>=RONDAS-1?L("Ver resultado","See result","Результат"):L("Siguiente ronda ▶","Next round ▶","Следующий раунд ▶"))+'</button>';
+      z.querySelector('[data-rm="sig"]').onclick=siguiente;}
+    else z.innerHTML="";}
+  function apretar(ms){g.ms=Math.round(ms);bip_(520,.06,"sine",.05);try{navigator.vibrate?.(40);}catch(e){}terminarRonda();}
+  function terminarRonda(){g.fase="repe";g.tRep=performance.now();g.ultSeg=-1;zona();
+    const t=tierDe(g.ms),mul=g.ronda===RONDAS-1?2:1;g.pts+=PTS[t]*mul;if(g.modo==="solo")g.cpuPts+=PTS[tierDe(g.cpu)]*mul;
+    if(t===0){g.hits++;st.aciertos++;guardar();void subirRanking();}
+    if(g.ms!=null&&(st.mejorMs==null||Math.abs(g.ms-META)<Math.abs(st.mejorMs-META))){st.mejorMs=g.ms;guardar();}
+    if(g.modo==="duelo"&&typeof Duelo!=="undefined")try{Duelo.enviarProgreso({puntos:g.pts,ronda:g.ronda+1,hits:g.hits});}catch(e){}}
+  function siguiente(){if(!g)return;g.ronda++;if(g.ronda>=RONDAS)return final();nuevaRonda();}
+  const repMax=()=>Math.min(SC,Math.max(META,g.ms||0,g.cpu||0)+600);
+  function frame(now){if(!g||!raiz||!raiz.isConnected){parar();return;}
+    const cv=raiz.querySelector(".rm-cv");if(!cv){raf=requestAnimationFrame(frame);return;}
+    let o={tH:0,tapa:0,dig:"00.00",digC:"#ffd23f",big:"",flags:[]},msg="";
+    if(g.fase==="listo"){const s=Math.max(1,Math.ceil((g.hasta-now)/1000));if(s!==g.ultSeg){g.ultSeg=s;bip_(520,.06,"sine",.04);}o.big=String(s);
+      msg=(g.ronda===RONDAS-1?L("¡Última ronda, vale doble! ","Last round, double points! ","Последний раунд, очки x2! "):"")+L("Preparate…","Get ready…","Приготовься…");
+      if(now>=g.hasta){g.fase="corre";g.t0=now;g.ultSeg=-1;bip_(880,.18,"triangle",.07);zona();}}
+    else if(g.fase==="corre"){const e=now-g.t0,v=VIS[Math.min(g.ronda,4)];o.tH=e;
+      if(e<v){o.dig=fmt(e);msg=L("¡Mirá y contá en tu cabeza!","Watch and count in your head!","Смотри и считай про себя!");const s=Math.floor(e/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1000,.05,"sine",.05);}}
+      else{o.tapa=Math.min(1,(e-v)/450);o.dig="??.??";o.digC="#8fb8ff";msg=L("¡Se tapó! Seguí contando y apretá en 10","It's covered! Keep counting and press at 10","Закрыто! Считай дальше и нажми на 10");if(!g.tapSon){g.tapSon=true;bip_(196,.4,"sine",.07);}}
+      if(e>TOPE){g.ms=null;terminarRonda();}}
+    else if(g.fase==="repe"){const p=Math.min(1,(now-g.tRep)/1800),rt=repMax()*p;o.tH=rt;o.dig=fmt(rt);msg=L("A ver dónde frenaste…","Let's see where you stopped…","Смотрим, где ты остановил…");
+      const s=Math.floor(rt/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1250,.025,"square",.02);}
+      o.flags=banderas(rt);if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.ms);if(t<=1){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0)setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
+    else if(g.fase==="res"){o.tH=META;o.dig=fmt(META);o.digC="#3dff8a";o.flags=banderas(SC);msg="";}
+    cronometro(cv,o);const m=raiz.querySelector("[data-rm-m]");if(m&&m.textContent!==msg)m.textContent=msg;
+    raf=requestAnimationFrame(frame);}
+  function banderas(rt){const f=[];if(g.ms!=null&&g.ms<=rt)f.push({ms:g.ms,c:"#e5197c",l:(miNombre()||"?").charAt(0).toUpperCase()});if(g.cpu!=null&&g.cpu<=rt)f.push({ms:g.cpu,c:"#2e86de",l:"🤖"});return f.sort((a,b)=>a.ms-b.ms);}
+  function final(){parar();const pts=g.pts;st.partidas++;if(pts>st.mejor)st.mejor=pts;guardar();void subirRanking();try{window.GYAAds?.complete?.("reloj-mental",{valor:pts});}catch(e){}
+    if(g.modo==="duelo"&&typeof Duelo!=="undefined"){try{Duelo.enviarFinal({valor:pts});Duelo.mostrarResultado({valor:pts},{etiqueta:L("puntos en 5 rondas","points in 5 rounds","очков за 5 раундов"),onVolver:()=>{if(raiz)menu();}});}catch(e){}menuFin(pts);return;}
+    menuFin(pts);}
+  function menuFin(pts){const solo=g.modo==="solo",gano=solo?(pts>g.cpuPts?1:pts<g.cpuPts?-1:0):null;
+    raiz.innerHTML='<div class="rm"><h2>'+(solo?(gano>0?"🏆 "+L("¡Le ganaste a la compu!","You beat the computer!","Ты обыграл компьютер!"):gano<0?"🤖 "+L("Ganó la compu","The computer won","Победил компьютер"):"🤝 "+L("¡Empate!","It's a tie!","Ничья!")):"⏱️ "+L("¡Terminaste!","You're done!","Готово!"))+'</h2>'+
+      '<div class="rm-stats"><div><b>'+pts+'</b><small>⭐ '+L("Tus puntos","Your points","Твои очки")+'</small></div>'+(solo?'<div><b>'+g.cpuPts+'</b><small>🤖 La Compu</small></div>':"")+'<div><b>'+g.hits+'</b><small>🎯 '+L("10,00 clavados","10.00 nailed","Ровно 10,00")+'</small></div></div>'+
+      (g.hits?'<p class="rm-sub">🏆 '+L("¡Sumaste al ranking mundial!","You added to the world ranking!","Ты попал в мировой рейтинг!")+'</p>':"")+
+      '<button type="button" class="rm-btn oro" data-rm="otra">🔄 '+L("Jugar otra vez","Play again","Ещё раз")+'</button>'+
+      '<button type="button" class="rm-btn rosa" data-rm="duelo">👥 '+L("Jugar contra un amigo","Play against a friend","Играть против друга")+'</button>'+
+      '<button type="button" class="rm-btn" data-rm="rk">🏆 '+L("Ranking mundial","World ranking","Мировой рейтинг")+'</button>'+
+      '<button type="button" class="rm-btn" data-rm="menu">⟵ '+L("Menú","Menu","Меню")+'</button></div>';
+    const modo=g.modo;g=null;
+    raiz.querySelector('[data-rm="otra"]').onclick=()=>modo==="duelo"?iniciarDuelo():empezar("solo");
+    raiz.querySelector('[data-rm="duelo"]').onclick=iniciarDuelo;raiz.querySelector('[data-rm="rk"]').onclick=ranking;raiz.querySelector('[data-rm="menu"]').onclick=menu;}
+  /* ---------- Duelo con un amigo ---------- */
+  function iniciarDuelo(){if(typeof Duelo==="undefined")return;parar();
+    Duelo.mostrarLobby(L("Reloj Mental","Mental Clock","Часы в голове"),"reloj",{detalle:L("Cada uno juega las <b>5 rondas</b> en su celular y ves en vivo los puntos del otro. Gana el que suma <b>más puntos</b>.","Each one plays the <b>5 rounds</b> on their phone and you see the other's points live. Whoever scores <b>the most points</b> wins.","Каждый играет <b>5 раундов</b> на своём телефоне и видит очки соперника. Побеждает тот, у кого <b>больше очков</b>."),
+      onListo:soyHost=>{const arrancar=()=>{Duelo.mostrarBadge();Duelo.actualizarBadge("0 ⭐");empezar("duelo");};
+        Duelo.onProgresoRival(p=>Duelo.actualizarBadge((Number(p.puntos)||0)+" ⭐ · "+L("ronda ","round ","раунд ")+(Number(p.ronda)||0)+"/5"));
+        if(soyHost){Duelo.enviarRonda({meta:META});arrancar();}else Duelo.onRondaRecibida(()=>arrancar());}});}
+  function salir(){parar();g=null;raiz=null;}
+  return{abrir,salir,aciertos:()=>st.aciertos,mejor:()=>st.mejor,_filas:filasRanking};
+})();
+window.RelojMental=RelojMental;

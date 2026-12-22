@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1497 Reloj Mental en el celular, para todos
+- Gonzalo: «que se pueda jugar en el cel, un ranking de los que frenaron en 10 y que puedan jugar contra alguien». Archivo nuevo `reloj-mental.js` (`RelojMental`, extensión `reloj-mental`, carga diferida en index.html y `MODULOS_CARGA`, en «⚔️ Desafiá a un amigo»). Meta siempre 10,00 s, 5 rondas (a la vista 3 → 1 s), la última x2. Puntos: 10,00 clavado 5 ⭐, ±0,10 3, ±0,40 2, ±1 1. Modos: contra La Compu y 1 vs 1 con `Duelo` (clave `reloj` en `DUELO_EXT`). Ranking mundial «Frenaron justo en 10,00»: filas reales en Supabase `gya_ranking` grupo `reloj10` (`logros` = veces en 10,00, `estado_juego.pais`) mezcladas con 28 jugadores bot (máximo 8, pedido de Gonzalo; si un real usa el mismo nombre, pisa al bot). Local en `gya_reloj_mental`. ES/EN/RU. Sin probar desde el sandbox: la escritura/lectura real en Supabase (red bloqueada) — si el ranking no muestra a otros reales, revisar permisos de la tabla para el grupo nuevo.
+
 ### 22/12/2026 — v1496 Reloj Mental (Sala TV) rehecho
 - Gonzalo: «Reloj Mental no me gusta para nada». En `tele.js` (`juegoBotonTV`, rama `reloj`; Atrapá el Barril sin cambios): cronómetro dibujado con la meta marcada (zona dorada ±0,10 s, verde ±0,40, celeste ±1), 5 rondas con meta distinta (5-6, 7-8, 10, 12-13 y 15 s) y cada vez menos tiempo a la vista (3 → 1 s); al taparse queda un «?». Cuando todos aprietan hay una repetición rápida que muestra con banderitas dónde frenó cada uno. Puntos: perfecto 3, muy cerca 2, cerca 1, +1 al más cerca; la última ronda vale doble. Cierre con `podioTele`. Textos de tele y celular en ES/EN/RU con `LRM()`. Sigue en prueba solo para Vale/Gonzalo (`soloVale`).
 

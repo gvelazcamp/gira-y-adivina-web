@@ -34,6 +34,9 @@ Toss the token into the frog's mouth|Брось фишку лягушке в р�
 Penalty Shootout|Пенальти
 Choose where to shoot and where to save|Выбери, куда бить и где ловить
 Mental Clock|Часы в голове
+Reloj Mental|Часы в голове
+Stop the stopwatch blind right at 10.00 · World ranking|Останови секундомер вслепую ровно на 10,00 · Мировой рейтинг
+Frená el cronómetro a ciegas justo en 10,00 · Ranking mundial|Останови секундомер вслепую ровно на 10,00 · Мировой рейтинг
 Stop the stopwatch blind, right on the target|Останови секундомер вслепую ровно на цели
 Pará el cronómetro a ciegas justo en la meta|Останови секундомер вслепую ровно на цели
 ⏱️ Mental Clock|⏱️ Часы в голове
