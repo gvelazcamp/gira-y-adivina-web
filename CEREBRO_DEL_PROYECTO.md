@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1489 Inglés: más palabras en Impostor, Secret Word y Stop
+- Gonzalo: «Impostor trivia, palabra secreta y stop cientos de palabras más». Impostor Trivia está oculto en inglés (extensionVisible), así que se agrandó el Impostor en inglés: `previa-datos-en.js` IMPOSTOR_CATEGORIAS +227 (de ~241 a 468; muchas de EE.UU.: diner, drive-in, Thanksgiving dinner, school bus…). Secret Word: `palabra-secreta-datos-en.js` +162 palabras secretas comunes (622 → 784), todas dentro de PALABRA_VALIDAS_EN, sin plurales. Stop: bloque al final de `tutti-frutti-datos.js` que suma 355 palabras a `TUTTI_EN` (estados y ciudades de EE.UU., apellidos y nombres americanos, marcas, famosos, series…). Versiones usa1489 (tutti.html también).
+
 ### 22/12/2026 — v1488 Timeline (Línea del tiempo en inglés): 154 acontecimientos de Estados Unidos
 - Gonzalo: «línea del tiempo cientos de acontecimientos en inglés». Al final de `linea-tiempo-datos.js` (v=usa1488) un bloque que, solo para `LINEA_TIEMPO_DATOS_EN`: saca los temas rioplatenses (futbol, historia, musica, tele) y los hechos rioplatenses de otros temas (Vucetich, colectivo, Biro, Havanna, MercadoLibre, Sarmiento, Martín Fierro, Rodó, Quiroga, Don Segundo Sombra, Borges, Sabato, Benedetti, Cortázar, Galeano, Bagley, Conaprole, Arcor), y agrega 6 temas primeros: American History 🦅 (33), American Sports 🏈 (24), American Music 🎸 (25), Hollywood and TV 🎬 (31), American Landmarks 🗽 (22), Made in America 💡 (19). Sin repetir hechos de los temas mundiales. Inglés queda con 485 hechos. Español y ruso sin cambios. Descripción en inglés: «Place each event from America and the world in its year».
 
