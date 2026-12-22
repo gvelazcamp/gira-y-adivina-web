@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1481 Pool online: el palo del otro fluido
+- Gonzalo: jugando de a dos, cuando el otro apuntaba se veía «trancado». Antes el ángulo llegaba cada 110 ms y se ponía de golpe. Ahora `mandarApunta()` manda cada 60 ms (y siempre manda la última posición), y el que mira guarda el objetivo en `apObj` y `bucle()` lo acerca suave cada cuadro (ángulo por el camino corto; también la blanca cuando la está ubicando). El tiro llega exacto (`apObj=null`). pool.html v36.
+
 ### 22/12/2026 — v1480 Línea fija del anuncio en inglés
 - En el cuadro de la publicidad del Tutti (Social → Usuarios, solo Gonzalo) se agrega siempre «🇺🇸 Anuncio en inglés (desde 22/12): N llegaron · N se registraron», aunque sea 0 (antes solo aparecía dentro de «Por red» cuando ya había visitas).
 
