@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1512: Silabario con 242 palabras nuevas ("cientos más")
+- Qué: 242 palabras generales nuevas en `SILABARIO_DATOS` (categoría "general", también en `SILABARIO_GENERICAS`): casa, cocina, animales, plantas, cuerpo, oficios, deportes, viajes, ciencia, comidas del mundo… El banco español pasa de 203 a 445; para jugadores de otros países (`GyaRio`) de 85 a 326 (+2 rioplatenses). Ninguna respuesta ni pista se repite con otro juego (`auditar-palabras` sale 0).
+- Por qué: Gonzalo preguntó si alguien se puede quedar sin palabras. Respuesta: no, todos los juegos reinician la lista cuando ya viste todas (`Vistas.filtrar` / propio en Rosco y Silabario); Palabras Cruzadas vuelve al nivel 1. Pero el Silabario para otros países tenía solo 85 y se repetía rápido.
+
 ### 22/12/2026 — v1511: ajustes de palabras para otros países (pedido de Gonzalo)
 - Sopa Fugaz vuelve a ser igual para todos (Gonzalo: no importa, el juego te dice qué palabra buscar); se sacó `SOPA_TEMAS_RIO`.
 - ¿Quién soy?: Mujica y Forlán vuelven a salir para todos ("lo conocen todos").
