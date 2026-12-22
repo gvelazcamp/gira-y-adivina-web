@@ -250,4 +250,6 @@ const CIEN_PREGUNTAS_RU=[{"id":"ru_1","categoria":"comida","pregunta":"Что м
 /* 22/12/2026 (Gonzalo): para jugadores de otros países (window.GyaRio, no Uruguay/Argentina) sin Carnaval, Lunfardo ni Ciudades. */
 const CIEN_RIO_CATS=new Set(["carnaval","lunfardo","ciudades"]);
 const cienExtranjero=window.GYA_IDIOMA!=="en"&&!!window.GyaRio?.extranjero();
-window.GyaCienBase=cienExtranjero?{preguntas:CIEN_PREGUNTAS.filter(p=>!CIEN_RIO_CATS.has(p.categoria)),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};
+/* Y las preguntas de cosas solo de acá (clubes, mate, Celeste, escuela uruguaya, cortes de parrilla). */
+const CIEN_RIO_IDS=new Set(["equipo","mate","futbol_mundial","escuela_tunica","comida_parrilla"]);
+window.GyaCienBase=cienExtranjero?{preguntas:CIEN_PREGUNTAS.filter(p=>!CIEN_RIO_CATS.has(p.categoria)&&!CIEN_RIO_IDS.has(p.id)),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};

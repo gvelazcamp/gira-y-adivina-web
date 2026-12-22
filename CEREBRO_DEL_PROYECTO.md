@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1511: ajustes de palabras para otros países (pedido de Gonzalo)
+- Sopa Fugaz vuelve a ser igual para todos (Gonzalo: no importa, el juego te dice qué palabra buscar); se sacó `SOPA_TEMAS_RIO`.
+- ¿Quién soy?: Mujica y Forlán vuelven a salir para todos ("lo conocen todos").
+- 100 Rioplatenses para otros países: además de sin Carnaval/Lunfardo/Ciudades, sin 5 preguntas solo de acá (`CIEN_RIO_IDS`: clubes del Río de la Plata, mate, la Celeste, escuela uruguaya, cortes de parrilla). Quedan 57 preguntas generales (comida, playa, casa, animales…).
+
 ### 22/12/2026 — v1510: Palabras Cruzadas generales para otros países
 - Qué: 12 crucigramas nuevos (`window.PALABRAS_CRUZADAS_DATOS_GEN`, ids `pc-gen-1..12`, temas En casa, Animales, Frutas y verduras, La cocina, El cuerpo, La escuela, La ciudad, Naturaleza, Deportes, Oficios, Viajes, Ciencia y espacio; 8 a 14 palabras). Los ve quien eligió un país que no es Uruguay/Argentina (`GyaRio.extranjero()`): en `palabras-cruzadas.js` es el "idioma" `gen`, con guardado propio `gya_palabras_cruzadas_gen` (no pisa el progreso de los crucigramas rioplatenses). Las respuestas no se repiten con ningún otro juego; `tests/auditar-palabras.cjs` ahora también revisa estos.
 - Se armaron con la clase `Grilla` de `scripts/generar-palabras-cruzadas.py` (validados con `validar`).
