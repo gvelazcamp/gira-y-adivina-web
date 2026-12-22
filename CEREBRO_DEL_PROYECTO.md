@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — Video de varios juegos en inglés (sin publicar)
+- `promo/reel-varios-juegos-en.html` + `promo/reel-varios-juegos-en.mp3` (voz Charon en inglés, puente `bandeja/para-gemini-voz/reel-varios-juegos-en-20261222.json`). 33 s. Usa los mismos reels de cada juego traducidos en vivo (diccionario `EN` + palabras escritas cambiadas por prefijo) y los logos de `assets/logos-en/`.
+- Gonzalo: en inglés NO va el Truco uruguayo ni 100 Rioplatenses (no está en inglés y hablaba de mate); el Rosco usa pistas reales de `rosco-english-datos.js` (CANDLE, YARN) y Palabra Secreta palabras inglesas (CRATE, DRAPE → GRAPE). Tutti = «Stop».
+- Link para el anuncio en inglés: https://girayadivina.com/?ext=tutti-frutti&lang=en&utm_source=ig_en (registro en inglés; tutti.html liviana no está en inglés).
+
 ### 22/12/2026 — v1477 Publicidad del Tutti sin lista de nombres
 - En Social → Usuarios (solo Gonzalo) el cuadro de la publicidad del Tutti ya no muestra la lista «👤 nombres» de los registrados (era enorme). Siguen los números y la separación por red/anuncio. La lista de la publicidad vieja del Rosco no se tocó.
 
