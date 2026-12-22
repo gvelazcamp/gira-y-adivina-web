@@ -177,7 +177,7 @@ const RelojMental=(()=>{
     cronometro(cv,o);const m=raiz.querySelector("[data-rm-m]");if(m&&m.textContent!==msg)m.textContent=msg;
     raf=requestAnimationFrame(frame);}
   function banderas(rt){const f=[];if(g.ms!=null&&g.ms<=rt)f.push({ms:g.ms,c:"#e5197c",l:(miNombre()||"?").charAt(0).toUpperCase()});if(g.cpu!=null&&g.cpu<=rt)f.push({ms:g.cpu,c:"#2e86de",l:"🤖"});return f.sort((a,b)=>a.ms-b.ms);}
-  function final(){parar();const pts=g.pts;st.partidas++;if(pts>st.mejor)st.mejor=pts;guardar();void subirRanking();try{window.GYAAds?.complete?.("reloj-mental",{valor:pts});}catch(e){}
+  function final(){parar();const pts=g.pts;st.partidas++;if(pts>st.mejor)st.mejor=pts;guardar();void subirRanking();/* Anuncio cada 2 partidas (gya-ads-live.js, solo en la app de Android). En el duelo cuenta Duelo.mostrarResultado, para no sumar dos veces. */if(g.modo!=="duelo")try{window.GYAAds?.complete?.("reloj-mental",{valor:pts});}catch(e){}
     if(g.modo==="duelo"&&typeof Duelo!=="undefined"){try{Duelo.enviarFinal({valor:pts});Duelo.mostrarResultado({valor:pts},{etiqueta:L("puntos en 5 rondas","points in 5 rounds","очков за 5 раундов"),onVolver:()=>{if(raiz)menu();}});}catch(e){}menuFin(pts);return;}
     menuFin(pts);}
   function menuFin(pts){const solo=g.modo==="solo",gano=solo?(pts>g.cpuPts?1:pts<g.cpuPts?-1:0):null;

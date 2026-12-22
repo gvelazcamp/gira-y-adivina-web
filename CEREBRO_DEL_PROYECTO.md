@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1499 Reloj Mental: anuncio cada 2 partidas
+- Gonzalo: «después de dos partidas un anuncio». Reloj Mental ya avisaba `GYAAds.complete("reloj-mental")` al terminar (anuncio después de la 2.ª partida, solo en la app de Android, con los 3 min mínimos entre anuncios de siempre). `reloj-mental.js` v=3: en el duelo no se avisa dos veces (ya lo hace `Duelo.mostrarResultado`), así también es cada 2 partidas.
+
 ### 22/12/2026 — v1498 Reloj Mental: popup al clavar 10,00
 - `reloj-mental.js` (v=2): al frenar justo en 10,00 sale un popup «¡FELICITACIONES!» con papelitos, aplausos, vibración, el puesto en el ranking mundial y cuántas veces lo clavó (el acierto ya se suma al ranking en ese momento).
 
