@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1492 Letter Wheel (Rueda de Letras en inglés): +90 ruedas
+- `RUEDA_DATOS_EN` (rueda-de-letras-datos.js v=usa1492) pasa de 30 a 120 ruedas y el diccionario EN de ~670 a 1513 palabras (+845). Generadas con la lista de frecuencia `wordfreq` (solo palabras comunes, cruzadas con el diccionario web2 en minúscula para sacar nombres propios), palabras de 3 letras solo de una lista a mano, y una lista negra de groserías y nombres.
+
 ### 22/12/2026 — v1491 Syllable Board (Silabario en inglés): +146 palabras de EE.UU.
 - `SILABARIO_EN` en `silabario-rioplatense-datos.js` (v=usa1491) pasa de 116 a 262: comida americana, estados y ciudades, deportes, feriados, vida cotidiana, historia y música (pistas originales; nivel según cantidad de sílabas: 2→1, 3→2, 4+→3).
 
