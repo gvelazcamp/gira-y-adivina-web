@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1474-liga">
-<meta name="gya-web-change" content="Liga competitiva y Comunidad: sin los rombitos al lado de los nombres">
+<meta name="gya-web-release" content="v1475-anuncio-juegos">
+<meta name="gya-web-change" content="Social: el anuncio de varios juegos se cuenta aparte">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -6723,7 +6723,7 @@ async function usrCargarLista(){
         const redDe=f=>{const j=f.estado_juego||{};if(j.red)return j.red;const ua=String(j.ua||"");return /musical_ly|Bytedance|TikTok/i.test(ua)?"tiktok":/Instagram/i.test(ua)?"instagram":/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?"facebook":"otra";};
         const idRed={};filas.filter(f=>String(f.apodo).startsWith("v_")).forEach(f=>{idRed[String(f.apodo).slice(2)]=redDe(f);});
         const porRed={};filas.forEach(f=>{const a=String(f.apodo),pre=a.slice(0,2),r=idRed[a.slice(2)];if(!r||(pre!=="v_"&&pre!=="r_"))return;porRed[r]=porRed[r]||{v:0,r:0};porRed[r][pre[0]]++;});
-        const NOM={tiktok:"🎵 TikTok",instagram:"📸 Instagram",facebook:"📘 Facebook",whatsapp:"💬 WhatsApp",otra:"🌐 Otra"};
+        const NOM={ig_juegos:"🎮 Anuncio varios juegos (IG)",tiktok:"🎵 TikTok",instagram:"📸 Instagram",facebook:"📘 Facebook",whatsapp:"💬 WhatsApp",otra:"🌐 Otra"};
         const lineas=Object.keys(porRed).sort((x,y)=>porRed[y].v-porRed[x].v).map(k=>(NOM[k]||rkEsc(k))+": "+porRed[k].v+" llegaron · "+porRed[k].r+" se registraron");
         if(lineas.length)e.innerHTML+="<br><b>Por red:</b> "+lineas.join(" &nbsp;|&nbsp; ");
       }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Tutti.";}

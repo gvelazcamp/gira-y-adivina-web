@@ -106,6 +106,8 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=
   window.GyaPromoTuttiPaso=function(pre,extra){var a=leer()||p;a.pasos=a.pasos||{};if(a.pasos[pre])return;a.pasos[pre]=1;guardar(a);enviar(a,pre,extra);};
   /* 19/12/2026 (Gonzalo): saber de qué red viene cada visita (TikTok / Instagram / Facebook / WhatsApp / otra). */
   var red=(function(){var q=new URLSearchParams(location.search),u=(q.get("utm_source")||"").toLowerCase(),ua=navigator.userAgent||"",rf=document.referrer||"";
+    /* 22/12/2026: el anuncio del Reel de varios juegos (utm_source=ig_juegos) se cuenta aparte */
+    if(/juegos/.test(u))return"ig_juegos";
     if(/tiktok/.test(u)||q.has("ttclid")||/musical_ly|Bytedance|TikTok/i.test(ua)||/tiktok\.com/i.test(rf))return"tiktok";
     if(/^(ig|instagram)$/.test(u)||/Instagram/i.test(ua)||/instagram\.com/i.test(rf))return"instagram";
     if(/^(fb|facebook)$/.test(u)||q.has("fbclid")||/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)||/facebook\.com/i.test(rf))return"facebook";

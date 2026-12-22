@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1475 Anuncio de varios juegos contado aparte
+- Pedido: saber cuántos entran por el anuncio nuevo (Reel de varios juegos) sin mezclarlo con la publicidad vieja del Tutti.
+- Link del anuncio: https://girayadivina.com/?ext=tutti-frutti&probar=1&utm_source=ig_juegos . tutti.html guarda esa visita como red `ig_juegos` (antes de mirar el navegador de Instagram) y Social → Usuarios (solo Gonzalo) la muestra en «Por red: 🎮 Anuncio varios juegos (IG): N llegaron · N se registraron».
+
 ### 21/12/2026 — Video de publicidad de varios juegos (sin publicar)
 - Pedido: «Un vídeo estilo del de Tutti Frutti de varios juegos… Tutti de papelito ahora online y defendé tu país, el Rosco, Palabra Secreta, 100 Rioplatenses, Puzzle, Ahorcado, Agarrame un huevo, Pool del bar, Truco… cooperativo y online, en familia, y jugá desde la tele con tu celu. Ajustá el audio todo».
 - `promo/reel-varios-juegos.html` (mismo motor que reel-tutti.html; `?export=1` + `await listo()` + `await cuadro(t)`). Usa los reels de cada juego como iframes manejados por T (Tutti, Rosco, Palabra, 100, Puzzle, Ahorcado, Tele), escena propia de «Defendé a tu país» (ranking de países con banderas), capturas reales de Pool y Truco y 3,6 s del gameplay de Agarrame un huevo (`promo/reel-juegos/`), grilla de 15 logos + ONLINE / EN EQUIPO / EN FAMILIA, «Y no solo eso…», tele, cierre con logo, ¡GRATIS!, Google Play y girayadivina.com.
