@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1478 Pool: cartel de revancha con Sí / No
+- Gonzalo: cuando el otro pedía revancha no se veía nada (el aviso «¡X quiere la revancha!» lo borraba `pedirRevancha()` al instante); sí se veía «X salió».
+- Ahora en el final online aparece un cartel «🔁 ¡X pidió revancha!» con **Sí** (acepta, igual que tocar Revancha) y **No** (manda `revNo`; al otro le sale «X no quiere la revancha»), con sonido y vibración. ES/EN/RU. pool.html v35.
+
 ### 22/12/2026 — Video de varios juegos en inglés (sin publicar)
 - `promo/reel-varios-juegos-en.html` + `promo/reel-varios-juegos-en.mp3` (voz Charon en inglés, puente `bandeja/para-gemini-voz/reel-varios-juegos-en-20261222.json`). 33 s. Usa los mismos reels de cada juego traducidos en vivo (diccionario `EN` + palabras escritas cambiadas por prefijo) y los logos de `assets/logos-en/`.
 - Gonzalo: en inglés NO va el Truco uruguayo ni 100 Rioplatenses (no está en inglés y hablaba de mate); el Rosco usa pistas reales de `rosco-english-datos.js` (CANDLE, YARN) y Palabra Secreta palabras inglesas (CRATE, DRAPE → GRAPE). Tutti = «Stop».

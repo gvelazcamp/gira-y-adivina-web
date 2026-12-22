@@ -379,7 +379,7 @@ function mostrarFin(){
   $("otra").onclick=()=>{if(modo==="online"){revYo=true;mandar({k:"revancha"});pedirRevancha();}else if(dob==="bot")buscarDobles();else buscarRival();};
   $("menu").onclick=()=>{cortarRed();menu();};
   $("compartirR").onclick=compartirResultado;
-  if(modo==="online"){const t=$("revTxt");if(t&&revOtro)t.textContent=T(`¡${nomOtro()} quiere la revancha!`,`${nomOtro()} wants a rematch!`,`${nomOtro()} хочет реванш!`);}
+  if(modo==="online"&&(revOtro||revYo))pedirRevancha();
 }
 /* 21/12/2026 (Gonzalo): el cartel del final muestra los dos tubos acostados con las bolas que entró cada uno (como la foto). */
 function tubosFin(d){
@@ -1202,8 +1202,15 @@ function empezarOnline(){espera(false);if(defOn&&soyHost)defStart(null,id=>{mand
   armar();st=nuevoEstado();if(dob==="online")st.eq=armarEq(compa);sincEq();fin=false;moviendo=false;tiroMio=false;estadoPend=null;cayendo=[];angulo=-Math.PI/2;revYo=revOtro=false;
   capa("");rack=null;iniciarRack(1-st.turno);mandar({k:"inicio",s:++seq,b:serBolas(),st,nombres,avatares,rack:{q:rack.quien,dx:rack.dx,dy:rack.dy}});pintarBarra();mensajeRack();setTimeout(rackAuto,900);
 }
+/* 22/12/2026 (Gonzalo): cuando el otro pide revancha aparece un cartel con Sí / No (antes el aviso se borraba solo). */
 function pedirRevancha(){
-  const t=$("revTxt");if(t)t.textContent=revOtro?"":T(`Esperando a ${nomOtro()}…`,`Waiting for ${nomOtro()}…`,`Ждём ${nomOtro()}…`);
+  const t=$("revTxt");
+  if(t){if(revYo&&revOtro)t.textContent=T("¡Arranca la revancha!","Rematch starting!","Реванш начинается!");
+    else if(revYo)t.textContent=T(`Esperando a ${nomOtro()}…`,`Waiting for ${nomOtro()}…`,`Ждём ${nomOtro()}…`);
+    else if(revOtro){t.innerHTML=`<span style="display:block;margin:8px 0 0;padding:12px;border-radius:14px;background:#3a2a5e;border:2px solid var(--oro);color:#fff;font-weight:900;font-size:17px">🔁 ${escH(T(`¡${nomOtro()} pidió revancha!`,`${nomOtro()} wants a rematch!`,`${nomOtro()} хочет реванш!`))}<span style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="revSi" style="margin:0;flex:1">${T("Sí","Yes","Да")}</button><button class="btn sec" id="revNo" style="margin:0;flex:1">${T("No","No","Нет")}</button></span></span>`;
+      $("revSi").onclick=()=>$("otra")?.click();
+      $("revNo").onclick=()=>{revOtro=false;mandar({k:"revNo"});t.textContent=T("Le dijiste que no a la revancha","You declined the rematch","Ты отказался от реванша");};}
+    else t.textContent="";}
   if(revYo&&revOtro&&soyHost)empezarOnline();
 }
 function recibir(pl){
@@ -1235,7 +1242,8 @@ function recibir(pl){
   if(m.k==="tronera"){if(!miTurno()&&st.eligiendo)elegirTronera(m.n);return}
   if(m.k==="tiro"){if(m.s<=ultTiro||miTurno())return;ultTiro=m.s;const b=blanca();b.dentro=true;b.x=m.bx;b.y=m.by;angulo=m.a;tiroMio=false;estadoPend=null;tirar(m.a,m.f);return}
   if(m.k==="estado"){if(m.s<=ultEst)return;ultEst=m.s;if(moviendo)estadoPend=m;else aplicarEstado(m);return}
-  if(m.k==="revancha"){revOtro=true;const t=$("revTxt");if(t)t.textContent=T(`¡${nomOtro()} quiere la revancha!`,`${nomOtro()} wants a rematch!`,`${nomOtro()} хочет реванш!`);pedirRevancha();return}
+  if(m.k==="revancha"){revOtro=true;tono(660,.12,.15);setTimeout(()=>tono(880,.15,.15),140);try{navigator.vibrate?.(150)}catch(_){}pedirRevancha();return}
+  if(m.k==="revNo"){revYo=false;const t=$("revTxt");if(t)t.textContent=T(`${nomOtro()} no quiere la revancha`,`${nomOtro()} declined the rematch`,`${nomOtro()} отказался от реванша`);return}
   if(m.k==="chau"){
     /* 2 vs 2: si se va el amigo, su lugar lo toma la compu; si se va el anfitrión, se termina */
     if(st&&st.eq&&!fin&&soyHost){const l=st.eq[0][1];l.c="b";otroId=null;mensaje(T(`${l.n} salió: lo reemplaza la compu`,`${l.n} left: the computer takes over`,`${l.n} вышел: его заменяет компьютер`));pintarBarra();if(!moviendo&&botTurno()){clearTimeout(botTimer);botTimer=setTimeout(jugarBot,1200);}return}

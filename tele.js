@@ -3551,7 +3551,7 @@
     function accion(m){if(m.a!=="pool_tv"||m.pid!==dueno||!m.m||typeof m.m!=="object")return;if(m.m.k==="salir"){T.volverMenu();return;}enviar(m.m);}
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=34" title="Pool Bar"></iframe></div>`;
+        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=35" title="Pool Bar"></iframe></div>`;
         iframe=raiz.querySelector("iframe");}
     }
     function cel(){return{pantalla:"pool_tv",dueno,nombre:nombreDe(T,dueno)};}
@@ -4200,7 +4200,7 @@
       if(c.dueno!==yo){if(poolMarco){poolMarco.remove();poolMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p><b>${esc(c.nombre||"")}</b> está jugando desde su celular. ¡Mirá la tele 📺!</p></div>`;return;}
       if(poolMarco&&document.body.contains(poolMarco))return;
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>Se ve en la tele 📺</p></div>`;
-      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=34";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
+      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=35";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
       poolMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#1d1430";
       document.body.appendChild(poolMarco);
       if(!poolOyendo){poolOyendo=true;addEventListener("message",e=>{if(!poolMarco||e.source!==poolMarco.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-tv"||!e.data.m)return;
