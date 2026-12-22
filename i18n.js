@@ -83,6 +83,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Tirá desde el celular y mirá la mesa en la tele":"Shoot from your phone and watch the table on TV",
   "Reloj Mental":"Mental Clock",
   "Contá 10 segundos a ciegas y apretá":"Count ten seconds without looking and press",
+  "Pará el cronómetro a ciegas justo en la meta":"Stop the stopwatch blind, right on the target",
   "Atrapá el Barril":"Catch the Barrel",
   "Agarralo antes de que toque el piso":"Catch it before it hits the floor",
   "Muestra, flor, envido y truco: 1 contra 1 o parejas":"Uruguayan Truco: one-on-one or teams",

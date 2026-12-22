@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1496 Reloj Mental (Sala TV) rehecho
+- Gonzalo: «Reloj Mental no me gusta para nada». En `tele.js` (`juegoBotonTV`, rama `reloj`; Atrapá el Barril sin cambios): cronómetro dibujado con la meta marcada (zona dorada ±0,10 s, verde ±0,40, celeste ±1), 5 rondas con meta distinta (5-6, 7-8, 10, 12-13 y 15 s) y cada vez menos tiempo a la vista (3 → 1 s); al taparse queda un «?». Cuando todos aprietan hay una repetición rápida que muestra con banderitas dónde frenó cada uno. Puntos: perfecto 3, muy cerca 2, cerca 1, +1 al más cerca; la última ronda vale doble. Cierre con `podioTele`. Textos de tele y celular en ES/EN/RU con `LRM()`. Sigue en prueba solo para Vale/Gonzalo (`soloVale`).
+
 ### 22/12/2026 — v1495 Juegos de previa en inglés: cientos de palabras de EE.UU.
 - `previa-datos-en.js` (v=usa1495), bloque nuevo antes de `const RU=` que agrega sin repetir: Charades (Mímica) frases 96→215, películas/series 67→157, difíciles 50→107; Canta la Canción 194→284; Who am I? (Quién soy) 224→490 (famosos, personajes, animales, casa y oficios de EE.UU.). `numero-voz-datos.js` (v=usa1495): en inglés se sacan las preguntas de Uruguay/Argentina/fútbol y se suman 155 de EE.UU. (196 en total). `bomba.js` (v=usa1495): sílabas en inglés 72→180. Español sin cambios; auditoría de palabras OK.
 
