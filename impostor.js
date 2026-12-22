@@ -77,10 +77,13 @@ const Impostor=(()=>{
   const coloresTrivia=["#f5b301","#37d6c0","#e5197c","#a88cff"];
   const emojiTrivia={"Fútbol":"⚽","Anime":"⚡","Dibujos animados":"🎬","Cine":"🍿","Música":"🎵","Geografía":"🌍","Cultura general":"💡","Animales":"🐾","Ciencia":"🔬","Comidas":"🍕","Videojuegos":"🎮","Deportes":"🏅","Historia":"🏛️","Mundiales":"🏆","Cracks del fútbol":"⭐","Fútbol rioplatense":"🧉"};
   const temasTrivia=Object.keys(emojiTrivia);
+  /* 22/12/2026: en inglés usa su propio banco (impostor-trivia-en.js). */
+  const enTrivia=()=>window.IMPOSTOR_TRIVIA_EN&&window.IMPOSTOR_TRIVIA_EN_ACTIVO?.()?window.IMPOSTOR_TRIVIA_EN:null;
+  const PT=()=>enTrivia()?.banco||preguntasTrivia,TT=()=>enTrivia()?Object.keys(enTrivia().emoji):temasTrivia,ET=()=>enTrivia()?.emoji||emojiTrivia;
   let seleccionTrivia=[];
   function listaTrivia(){
     const vistas=new Set();
-    return mezclarTrivia(preguntasTrivia.filter(p=>seleccionTrivia.includes(p[0]))).filter(p=>{const k=p[0]+"|"+p[1];if(vistas.has(k))return false;vistas.add(k);return true;});
+    return mezclarTrivia(PT().filter(p=>seleccionTrivia.includes(p[0]))).filter(p=>{const k=p[0]+"|"+p[1];if(vistas.has(k))return false;vistas.add(k);return true;});
   }
   function mezclarTrivia(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
   function pararTrivia(){if(triviaTimer!==null){clearInterval(triviaTimer);triviaTimer=null;}if(triviaHabla){triviaHabla=false;try{window.speechSynthesis&&speechSynthesis.cancel();}catch(_){}}}
@@ -241,16 +244,16 @@ const Impostor=(()=>{
     seleccionTrivia=[];
     if(!esPrueba())return menuModos();
     estiloTrivia();
-    raiz.innerHTML=`<div class="it-cat-screen"><div class="it-wrap"><button type="button" class="it-back" id="itVolver">${itT("← Modalidades")}</button><div class="it-kicker">${itT("IMPOSTOR TRIVIA")}</div><h2 class="it-title">${itT("Elegí categorías")}</h2><p class="it-sub">${itT("Jugá con tus favoritas o mezclalas todas.")}</p><div class="it-tools"><strong id="itCuenta"></strong><button class="it-back" type="button" id="itTodas">${itT("Todas")}</button><button class="it-back" type="button" id="itNinguna">${itT("Ninguna")}</button></div><div class="it-cats">${temasTrivia.map((c,i)=>`<button type="button" class="it-cat" data-cat-trivia="${esc(c)}" aria-pressed="false" style="--it-cat-color:${coloresTrivia[i%coloresTrivia.length]}"><i>✓</i><b>${emojiTrivia[c]}</b><strong>${esc(itC(c))}</strong><small>${preguntasTrivia.filter(p=>p[0]===c).length} ${itT("desafíos")}</small></button>`).join("")}</div><div class="it-start"><p class="it-sub" id="itTotal" aria-live="polite"></p><button type="button" class="it-action" id="itJugar">${itT("¡A jugar! ➜")}</button></div></div></div>`;
+    raiz.innerHTML=`<div class="it-cat-screen"><div class="it-wrap"><button type="button" class="it-back" id="itVolver">${itT("← Modalidades")}</button><div class="it-kicker">${itT("IMPOSTOR TRIVIA")}</div><h2 class="it-title">${itT("Elegí categorías")}</h2><p class="it-sub">${itT("Jugá con tus favoritas o mezclalas todas.")}</p><div class="it-tools"><strong id="itCuenta"></strong><button class="it-back" type="button" id="itTodas">${itT("Todas")}</button><button class="it-back" type="button" id="itNinguna">${itT("Ninguna")}</button></div><div class="it-cats">${TT().map((c,i)=>`<button type="button" class="it-cat" data-cat-trivia="${esc(c)}" aria-pressed="false" style="--it-cat-color:${coloresTrivia[i%coloresTrivia.length]}"><i>✓</i><b>${ET()[c]}</b><strong>${esc(itC(c))}</strong><small>${PT().filter(p=>p[0]===c).length} ${itT("desafíos")}</small></button>`).join("")}</div><div class="it-start"><p class="it-sub" id="itTotal" aria-live="polite"></p><button type="button" class="it-action" id="itJugar">${itT("¡A jugar! ➜")}</button></div></div></div>`;
     const pintar=()=>{
       raiz.querySelectorAll("[data-cat-trivia]").forEach(b=>b.setAttribute("aria-pressed",String(seleccionTrivia.includes(b.dataset.catTrivia))));
-      q("itCuenta").textContent=seleccionTrivia.length+" "+itT("de")+" "+temasTrivia.length;
-      const n=preguntasTrivia.filter(p=>seleccionTrivia.includes(p[0])).length;
+      q("itCuenta").textContent=seleccionTrivia.length+" "+itT("de")+" "+TT().length;
+      const n=PT().filter(p=>seleccionTrivia.includes(p[0])).length;
       q("itTotal").textContent=n?n+" "+itT("desafíos disponibles"):itT("Seleccioná al menos una categoría.");
       q("itJugar").disabled=!n;
     };
-    raiz.querySelectorAll("[data-cat-trivia]").forEach(b=>b.onclick=()=>{const c=b.dataset.catTrivia;seleccionTrivia=seleccionTrivia.includes(c)?seleccionTrivia.filter(x=>x!==c):temasTrivia.filter(x=>x===c||seleccionTrivia.includes(x));pintar();});
-    q("itTodas").onclick=()=>{seleccionTrivia=temasTrivia.slice();pintar();};
+    raiz.querySelectorAll("[data-cat-trivia]").forEach(b=>b.onclick=()=>{const c=b.dataset.catTrivia;seleccionTrivia=seleccionTrivia.includes(c)?seleccionTrivia.filter(x=>x!==c):TT().filter(x=>x===c||seleccionTrivia.includes(x));pintar();});
+    q("itTodas").onclick=()=>{seleccionTrivia=TT().slice();pintar();};
     q("itNinguna").onclick=()=>{seleccionTrivia=[];pintar();};
     q("itVolver").onclick=menuTrivia;q("itJugar").onclick=iniciarTrivia;pintar();
   }
@@ -271,7 +274,7 @@ const Impostor=(()=>{
       <div class="it-head"><button type="button" class="it-back" id="itSalir" aria-label="${itT("Salir de Trivia")}">${itT("✕ Salir")}</button><span class="it-chip">⚡ ${t.energias}/3</span><span class="it-chip">⭐ ${t.puntos}</span></div>
       <div class="it-head"><span>${itT("Ronda")} ${t.i+1}/${t.lista.length}</span><strong id="itSeg">15${itT(" s")}</strong></div>
       <div class="it-bar" role="progressbar" aria-label="${itT("Tiempo restante")}" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="itBar"><i id="itTiempo" style="width:100%"></i></div>
-      <div class="it-question"><div class="it-kicker">${emojiTrivia[cat]} ${esc(itC(cat))} · ${itT("Encontrá al impostor")}</div><h3>${esc(itQ(preg))}</h3></div>
+      <div class="it-question"><div class="it-kicker">${ET()[cat]} ${esc(itC(cat))} · ${itT("Encontrá al impostor")}</div><h3>${esc(itQ(preg))}</h3></div>
       <div class="it-answers">${t.opciones.map((a,i)=>`<button type="button" class="it-answer" data-it="${i}" style="--it-accent:${coloresTrivia[i]}"><small>${"ABCD"[i]}</small><span>${esc(itA(a,preg))}</span></button>`).join("")}</div>
       <div class="it-feedback" id="itFeedback" role="status" aria-live="polite">${itT("Elegí la opción que no pertenece al grupo.")}</div>
       <button type="button" class="it-action" id="itSiguiente" hidden>${itT("Siguiente ➜")}</button>
