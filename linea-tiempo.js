@@ -6,7 +6,11 @@
   let raiz=null,estado=null,tema="mezcla",arrastre=null,reloj=null,equipo=null;
   const ru=()=>!!window.GyaRuMenuActive?.();
   const gyaT=(es,en)=>window.GyaGameT?.(es,en)??window.gyaT(es,en);
-  const D=()=>((ru()&&window.LINEA_TIEMPO_DATOS_RU)||(window.GYA_IDIOMA==='en'&&window.LINEA_TIEMPO_DATOS_EN)||window.LINEA_TIEMPO_DATOS).temas;
+  /* 22/12/2026 (Gonzalo): fuera de Uruguay/Argentina (window.GyaRio) sin los hechos de historia uruguaya/argentina. */
+  const LT_RIO=/urugua|argentin|montevid|peñarol|nacional|rioplat|buenos aires|charrúa|artigas|celeste|punta del este|colonia|maradona|messi|gardel|carnaval|murga|candombe|batlle/i;
+  const D=()=>{const d=(ru()&&window.LINEA_TIEMPO_DATOS_RU)||(window.GYA_IDIOMA==='en'&&window.LINEA_TIEMPO_DATOS_EN)||window.LINEA_TIEMPO_DATOS;
+    if(d!==window.LINEA_TIEMPO_DATOS||!window.GyaRio?.extranjero())return d.temas;
+    return d.temas.map(t=>({...t,hechos:t.hechos.filter(h=>!LT_RIO.test(h[1]+" "+h[2]))})).filter(t=>t.hechos.length>0);};
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const mezclar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const leerNum=k=>{try{return Number(localStorage.getItem(k))||0;}catch(e){return 0;}};

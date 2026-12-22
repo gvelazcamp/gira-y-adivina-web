@@ -57,7 +57,7 @@ window.NumeroVoz=(()=>{
       },350+espera);/* espera: deja terminar el sonido de acierto antes de leer (06/12) */
     }
     function next(espera=0){
-      const all=(ruso?window.NUMERO_VOZ_DATOS_RU:ingles?window.NUMERO_VOZ_DATOS_EN:window.NUMERO_VOZ_DATOS)||[];if(!all.length){notice='No se pudieron cargar las preguntas';phase='paused';changed();return;}
+      let all=(ruso?window.NUMERO_VOZ_DATOS_RU:ingles?window.NUMERO_VOZ_DATOS_EN:window.NUMERO_VOZ_DATOS)||[];if(!ruso&&!ingles&&window.GyaRio?.extranjero()&&window.NUMERO_VOZ_RIO){const R=new Set(window.NUMERO_VOZ_RIO);all=all.filter(q=>!R.has(q[0]));}if(!all.length){notice='No se pudieron cargar las preguntas';phase='paused';changed();return;}
       let pool=window.Vistas?Vistas.filtrar('numero_voz_preguntas',all,q=>q.id):all;pool=pool.filter(q=>!used.has(q.id));
       if(!pool.length){used.clear();pool=all;}
       current=(!used.size&&pool.find(q=>q.id==='guerra-1939'))||pool[Math.floor(Math.random()*pool.length)];used.add(current.id);

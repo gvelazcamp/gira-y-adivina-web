@@ -27,6 +27,11 @@ const AHORCADO_CATEGORIAS=[
   {id:"paises",nombre:"Países",emoji:"🌎",color:"#00897b"},
   {id:"herramientas",nombre:"Herramientas",emoji:"🔧",color:"#607d8b"}
 ];
+/* 22/12/2026 (Gonzalo): para jugadores de otros países (window.GyaRio) salen casi siempre palabras genéricas:
+   fuera las categorías rioplatenses y estas palabras sueltas de las otras categorías. */
+const AHORCADO_RIO_CATS=new Set(["comida","carnaval","costumbres","lunfardo","ciudades"]);
+const AHORCADO_RIO_PALABRAS=new Set("MARACANAZO OFSAI LIGUILLA BANDERAZO PATADON ALARGUE GUAZUBIRA TUCUTUCU AGUARACHAY TEROTERO CHURRINCHE CABECITANEGRA CALEFON VENTILUZ CUADERNOLA CANTINERA CHAMARRA RUTERO COROMILLO SOLERO CHOMBA SACON TAPADO BABUCHA PELOTAPALETA FRATACHO TRINCHETA TROPERO ALAMBRADOR CHARRUA MONTONERA GAUCHAJE ESTANCIERO SOBRETODO".split(" "));
+const ahorcadoGenerica=d=>!AHORCADO_RIO_CATS.has(d.categoria)&&!AHORCADO_RIO_PALABRAS.has(d.palabra);
 const AHORCADO_DATOS=[
   {categoria:"comida",palabra:"CHAJA"},
   {categoria:"comida",palabra:"MATAMBRE"},

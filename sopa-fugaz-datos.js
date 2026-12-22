@@ -2,6 +2,8 @@
    Cada palabra sale una sola vez en todo el juego (gya_vistas_sopa); recién
    cuando se agotan todas vuelven a salir. Antes de agregar: node tests/auditar-palabras.cjs --md
    (ninguna puede estar en otro juego de respuesta única). */
+/* 22/12/2026 (Gonzalo): temas rioplatenses. A quien no es de UY/AR (window.GyaRio) no le salen (salvo de vez en cuando). */
+const SOPA_TEMAS_RIO=new Set(["Sabores y lugares conocidos","Ciudades del mapa","Mesa rioplatense","Carnaval y costumbres","Fauna del campo y el monte","Ritual del mate","Barrios de Montevideo","Argentina","Asado","Gauchos y tradición","Ríos, lagos y cerros","Lunfardo","Pueblos de la costa","Juegos de mesa"]);
 const SOPA_DATOS={
   inicial:{nombre:"Sabores y lugares conocidos",palabras:[
       "PIBA","PIBE","BIRRA","PORTON","PUNTA","CHANGA","QUINTA","FERIA","ALJIBE",

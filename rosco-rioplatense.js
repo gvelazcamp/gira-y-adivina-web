@@ -131,8 +131,11 @@ const RoscoRioplatense=(()=>{
        todavía no viste de esa letra (de cualquier nivel, prefiriendo el tuyo);
        recién cuando se agotan todas, esa letra vuelve a empezar. */
     const vistas=Vistas.cargar(claveVistas());
+    /* 22/12/2026: fuera de Uruguay/Argentina, palabras genéricas y solo 2 letras pueden traer una rioplatense (🧉). */
+    const rioOk=!ingles()&&window.GyaRio?.extranjero()&&typeof ROSCO_RIO!=="undefined"?new Set(mezclar(letras).slice(0,2)):null;
     const elegidas=letras.map(letra=>{
-      const banco=(ingles()?BANCO_EN():ROSCO_DATOS).filter(d=>d.letra===letra);
+      let banco=(ingles()?BANCO_EN():ROSCO_DATOS).filter(d=>d.letra===letra);
+      if(rioOk&&!rioOk.has(letra)){const g=banco.filter(d=>!ROSCO_RIO.has(d.palabra));if(g.length)banco=g;}
       let libres=banco.filter(d=>!vistas.has(d.palabra)&&!usadasSesion.has(d.palabra));
       if(!libres.length){banco.forEach(d=>vistas.delete(d.palabra));libres=banco.filter(d=>d.palabra!==datos.ultimas[letra]);if(!libres.length)libres=banco;}
       const preferidas=libres.filter(d=>nivel<3?d.nivel<=2:d.nivel>=2);
@@ -557,7 +560,7 @@ const RoscoRioplatense=(()=>{
     /* Giro no habla encima de la pista que comienza ahora. */
     window.GiroRoscoPiloto?.detenerReaccion?.();
     $("#rrGrande").textContent=d.letra;$("#rrRegla").textContent=(ingles()?(d.contiene?"Contains ":"Starts with "):(d.contiene?"Contiene la ":"Empieza con "))+d.letra;
-    $("#rrDefinicion").textContent=d.definicion;hud();enfocar();
+    $("#rrDefinicion").textContent=!ingles()&&window.GyaRio&&typeof ROSCO_RIO!=="undefined"?GyaRio.marca(d.definicion,!ROSCO_RIO.has(d.palabra)):d.definicion;hud();enfocar();
     if(vozPendienteG){vozPendienteG=false;if(!vozG){alternarVozG();return;}}
     if(mostrarConsultaVozG())return;
     if(pruebaG&&vozG)leerPistaG();

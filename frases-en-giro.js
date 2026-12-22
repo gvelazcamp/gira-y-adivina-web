@@ -86,7 +86,9 @@ const FrasesEnGiro=(()=>{
      cercano; recién cuando viste TODAS las frases del juego vuelven a salir. */
   function elegir(n){
     const grupo=configNivel(n).grupo,todas=((window.GyaRuMenuActive?.()||window.GYA_RU)&&typeof FRASES_EN_GIRO_DATOS_RU!=="undefined"?FRASES_EN_GIRO_DATOS_RU:window.GYA_IDIOMA==="en"&&typeof FRASES_EN_GIRO_DATOS_EN!=="undefined"?FRASES_EN_GIRO_DATOS_EN:FRASES_EN_GIRO_DATOS).map((d,id)=>({...d,id}));
-    const libres=Vistas.filtrar("frases",todas,d=>d.texto);
+    /* 22/12/2026: fuera de Uruguay/Argentina, casi sin frases rioplatenses. */
+    const todasV=!(window.GyaRuMenuActive?.()||window.GYA_RU)&&window.GYA_IDIOMA!=="en"&&window.GyaRio&&typeof FRASES_RIO_RX!=="undefined"?GyaRio.banco(todas,d=>!FRASES_RIO_RX.test(d.pista+" "+d.texto)):todas;
+    const libres=Vistas.filtrar("frases",todasV,d=>d.texto);
     const cerca=Math.min(...libres.map(d=>Math.abs(d.nivel-grupo)));
     const posibles=libres.filter(d=>Math.abs(d.nivel-grupo)===cerca);
     const elegida=posibles[azar(posibles.length)];

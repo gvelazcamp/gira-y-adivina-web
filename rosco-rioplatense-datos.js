@@ -1,5 +1,8 @@
 /* Definiciones originales. Ampliar este banco no requiere cambiar el juego.
    Nivel 1: cotidiano; 2: intermedio; 3: desafío. */
+/* 22/12/2026 (Gonzalo): palabras rioplatenses (lunfardo, campo, carnaval, lugares, definiciones que hablan de
+   Uruguay/Argentina…). A quien no es de UY/AR (window.GyaRio) le salen genéricas y como mucho 2 de estas, con 🧉. */
+const ROSCO_RIO=new Set(["ACHURAS", "ADOQUIN", "ALAMBRADO", "ALFAJOR", "ALPARGATA", "AMATISTA", "ARRABAL", "ASADO", "ATLETISMO", "BAQUEANO", "BARBIJO", "BIZCOCHO", "BOCHAS", "BOLEADORAS", "BOLICHE", "BOMBILLA", "BOTIJA", "BOTON", "CACHIVACHE", "CANDOMBE", "CASTAÑA", "CHAMUYO", "CHIRIPA", "CHIVITO", "CHUPETE", "CHURRASCO", "CORSO", "CORTADO", "DARSENA", "DEPARTAMENTO", "DESBANDE", "DESFILE", "DIABLITO", "DOCENA", "DOMA", "DOMINGO", "DULCE DE LECHE", "DURAZNO", "ENVIDO", "ESCARAPELA", "ESTANCIA", "FAINA", "FAJINA", "FERIANTE", "FERRETERIA", "FILETEADO", "FIRULETE", "FLETE", "FORTALEZA", "FRONTERA", "GALLETITA", "GALPON", "GARRAFA", "GARUA", "GAUCHO", "GEMELO", "GOMERIA", "GRAMILLA", "GURI", "GURISADA", "HIPODROMO", "HISTORIA", "HORNERO", "HUMITA", "INCUBADORA", "INTENDENCIA", "INTERIOR", "JERGA", "JINETEADA", "JUNTADA", "JURADO", "KEBAB", "KEPI", "KINDER", "KIOSCO", "LABURO", "LAPACHO", "LAPICERA", "LAZO", "LLAMADAS", "LOMITO", "LUNFARDO", "MALEVO", "MALVON", "MANGRULLO", "MASCARA", "MASCOTA", "MATAFUEGO", "MATE", "MATUNGO", "MAÑANITA", "MILONGA", "MIRADOR", "MOLLEJA", "MORFI", "MURGA", "MUÑEQUERA", "NACIONAL", "NAFTA", "NAFTERO", "NARIGON", "NOSTALGIA", "NOVELERO", "OJOTA", "OMBU", "ORQUESTA", "OVEJA", "PANQUEQUE", "PANTUFLA", "PASTAFLORA", "PAYADOR", "PEON", "PILETA", "PIOLIN", "POCHOCLO", "POTRERO", "PULPERIA", "QUERENCIA", "QUILOMBO", "QUINCHO", "QUINOTO", "QUIRQUINCHO", "RAMBLA", "RASCACIELOS", "REMERA", "REPIQUE", "RESERO", "RIÑONERA", "ROCHA", "SABALO", "SALTO", "SANGUCHE", "SAPUCAI", "SOL", "SUBTE", "TABLADO", "TALABARTERO", "TAMBERO", "TANGO", "TERMO", "TERO", "TORTUGUITA", "TRIBUNA", "TUCO", "URUBU", "URUGUAY", "VECINDARIO", "VERDULERIA", "VEREDA", "VINCHA", "VOLANTIN", "VOLQUETA", "YAPA", "YARARA", "YATAY", "YERBA", "YIRA", "YUYAL", "YUYERO", "YUYO", "ZAFARRANCHO", "ZAMBA", "ZANCO", "ZAPALLITO", "ZAPALLO", "ZOQUETE", "ZORRINO"]);
 const ROSCO_DATOS=[
   ["A","ASADO","Carne cocinada a las brasas para compartir en la mesa.","comida",1],
   ["A","ALFAJOR","Dulce de dos tapas unidas por un relleno, muchas veces de dulce de leche.","comida",2],
@@ -866,7 +869,7 @@ const ROSCO_DATOS=[
    de otra letra que lleva esa letra adentro (no al principio). La usan el Rosco del celular y el de la tele. */
 function roscoContiene(letra,usadas,vistas){
   const n=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
-  const ops=ROSCO_DATOS.filter(d=>d.letra!==letra&&!/\s/.test(d.palabra)&&n(d.palabra).indexOf(letra)>0&&!usadas.has(d.palabra));
+  const ops=ROSCO_DATOS.filter(d=>d.letra!==letra&&!(window.GyaRio?.extranjero()&&ROSCO_RIO.has(d.palabra))&&!/\s/.test(d.palabra)&&n(d.palabra).indexOf(letra)>0&&!usadas.has(d.palabra));
   const libres=vistas?ops.filter(d=>!vistas.has(d.palabra)):ops,l=libres.length?libres:ops;
   if(!l.length)return null;const d=l[Math.floor(Math.random()*l.length)];return{...d,letra,contiene:true};
 }

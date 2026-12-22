@@ -103,7 +103,7 @@ const AhorcadoRioplatense=(()=>{
     setTimeout(()=>{if(raiz===partida)cb();},reducido?30:AHORCADO_CONFIG.giroMs);
   }
   function elegirPalabra(excluir){
-    const libres=Vistas.filtrar("ahorcado",DATOS().filter(d=>!excluir.some(u=>u.palabra===d.palabra)),d=>d.palabra);
+    const libres=Vistas.filtrar("ahorcado",(!modoEn()&&window.GyaRio&&typeof ahorcadoGenerica==="function"?GyaRio.banco(DATOS(),ahorcadoGenerica):DATOS()).filter(d=>!excluir.some(u=>u.palabra===d.palabra)),d=>d.palabra);
     const cats=[...new Set(libres.map(d=>d.categoria))];
     const catId=cats[Math.floor(Math.random()*cats.length)];
     const opciones=libres.filter(d=>d.categoria===catId);

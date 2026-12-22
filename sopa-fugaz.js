@@ -70,7 +70,9 @@ const SopaFugaz=(()=>{
   function mezclar(lista){
     const a=[...lista];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;
   }
-  const temas=()=>{const d=ru()?SOPA_DATOS_RU:en()?SOPA_DATOS_EN:SOPA_DATOS;return [d.inicial,...d.categorias]};
+  const temas=()=>{const d=ru()?SOPA_DATOS_RU:en()?SOPA_DATOS_EN:SOPA_DATOS,l=[d.inicial,...d.categorias];
+    /* 22/12/2026: fuera de Uruguay/Argentina, sin los temas rioplatenses (1 de cada 8 tableros sí pueden salir). */
+    return !en()&&window.GyaRio&&typeof SOPA_TEMAS_RIO!=="undefined"?GyaRio.banco(l,t=>!SOPA_TEMAS_RIO.has(t.nombre)):l;};
   const mascaraCuadrada=n=>Array.from({length:n},()=>"#".repeat(n));
   const dentro=(m,r,c)=>r>=0&&c>=0&&r<m.length&&c<m.length&&m[r][c]==="#";
   /* Lo más largo que entra en línea recta en la máscara. */

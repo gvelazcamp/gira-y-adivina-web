@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1509: palabras generales para jugadores de otros países (resto de juegos)
+- Qué: siguiendo lo de Silabario (v1508), a quien eligió un país que no es Uruguay ni Argentina (`gya_pais_origen`, vía `window.GyaRio`) le salen palabras generales en: Rosco (`ROSCO_RIO`, 167 rioplatenses; solo 2 letras por rosco pueden traer una, con 🧉), Ahorcado (`ahorcadoGenerica`), Sopa Fugaz (`SOPA_TEMAS_RIO`, temas como Barrios de Montevideo/Lunfardo/Mate), 100 Rioplatenses (sin Carnaval, Lunfardo ni Ciudades), Impostor, Mímica, ¿Quién soy?, Canta la Canción, ¿Qué número soy? (sin historia uruguaya), Frases en Giro (`FRASES_RIO_RX`) y Línea del tiempo (sin hechos uruguayos/argentinos). `GyaRio.banco` deja que de vez en cuando (12 %) salga el banco completo.
+- Uruguay, Argentina, sin país, inglés y ruso: igual que antes.
+- No se tocó: Palabras cruzadas (los 12 crucigramas son rioplatenses y fijos; habría que generar otros), Palabra Secreta y Rueda de Letras (ya son palabras comunes), Contra Reloj (oculto).
+
 ### 22/12/2026 — v1508 Palabras genéricas para otros países (empieza por el Silabario)
 - Gonzalo: el juego se hizo para Uruguay/Argentina pero ya entra gente de toda Latinoamérica (≈8%); eligió el «camino A»: a quien no es de UY/AR le salen palabras genéricas y como mucho unas pocas rioplatenses marcadas con 🧉. Nuevo `window.GyaRio` en index.html (`extranjero()` por `gya_pais_origen`, en español; `filtrar(lista,esGenerica,max)`; `marca(texto,esGenerica)`). Silabario (datos y juego v=rio1508): `SILABARIO_GENERICAS` (82 de 203) y máx. 2 rioplatenses por tablero. 4 pistas genéricas reescritas sin murga/ómnibus/corsos/bandoneón. Uruguay, Argentina, inglés y ruso: sin cambios. Pendiente: hacer lo mismo en el resto de los juegos de palabras («hagamos todo»).
 
