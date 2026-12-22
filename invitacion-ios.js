@@ -15,10 +15,14 @@ const PARAMS=/[?&](pool|sala|duelo|canta|quien|tutti|itroom|amigo|rosco|cod|tvho
 const esInvitacion=u=>{try{const x=new URL(u);return (x.host===location.host||/girayadivina\.com$/i.test(x.host))&&PARAMS.test(x.search);}catch(_){return false;}};
 const linkEn=t=>{const m=String(t||"").match(/https?:\/\/[^\s<>"']+/g)||[];return m.find(esInvitacion)||null;};
 const MARCA="📋";
+const codigoDe=u=>{try{const q=new URL(u).searchParams;for(const k of ["pool","sala","tutti","canta","quien","rosco","itroom","cod"]){const v=q.get(k);if(v&&/^[A-Za-z0-9]{3,8}$/.test(v))return v.toUpperCase();}}catch(_){}return null;};
+const lineaCod=c=>T(`📱 ¿Tenés la app en iPhone? Abrila y entrá con el código ${c}, o copiá este mensaje y tocá «📋 Pegar invitación».`,
+  `📱 Got the app on iPhone? Open it and join with the code ${c}, or copy this message and tap «📋 Paste invite».`,
+  `📱 Приложение на iPhone? Открой его и войди по коду ${c} или скопируй это сообщение и нажми «📋 Вставить приглашение».`);
 const linea=()=>T("📱 ¿Tenés el juego en la pantalla de inicio del iPhone? Copiá este mensaje, abrí el juego y tocá «📋 Pegar invitación».",
   "📱 Got the game on your iPhone home screen? Copy this message, open the game and tap «📋 Paste invite».",
   "📱 Игра на главном экране iPhone? Скопируй это сообщение, открой игру и нажми «📋 Вставить приглашение».");
-const conLinea=t=>{t=String(t||"");if(!linkEn(t)||t.includes(MARCA+" "+T("Pegar invitación","Paste invite","Вставить приглашение")))return t;return t+"\n\n"+linea();};
+const conLinea=t=>{t=String(t||"");if(!linkEn(t)||t.includes(MARCA+" "+T("Pegar invitación","Paste invite","Вставить приглашение")))return t;const c=codigoDe(linkEn(t));return t+"\n\n"+(c?lineaCod(c):linea());};
 
 /* 1) invitaciones */
 try{const abrir=window.open;window.open=function(u,...r){try{const s=String(u||"");const p="https://wa.me/?text=";
