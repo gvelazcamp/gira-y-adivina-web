@@ -39,7 +39,7 @@ ctx.SILABARIO_DATOS.forEach(d=>{add(unicas,"Silabario",{r:d.respuesta,nivel:d.ni
 [["inicial",ctx.SOPA_DATOS.inicial],...ctx.SOPA_DATOS.categorias.map(c=>[c.nombre,c])].forEach(([n,c])=>c.palabras.forEach(w=>add(unicas,"Sopa Fugaz",{r:w,nivel:1,donde:n})));
 ctx.NUMERO_VOZ_DATOS.forEach(q=>add(pistas,"Qué número soy (voz)",{p:q.pregunta,donde:q.id}));
 ctx.GIRA_ENCAJA_PREGUNTAS.forEach(q=>add(pistas,"Girá y encajá (preguntas)",{p:q.pregunta,donde:q.id}));
-ctx.CIEN_PREGUNTAS.forEach(q=>{add(pistas,"100 Rioplatenses",{p:q.pregunta,donde:q.id});q.respuestas.forEach(a=>add(avisos,"100 Rioplatenses",{r:a.texto}));});
+ctx.CIEN_PREGUNTAS.concat(ctx.CIEN_LATAM||[]).forEach(q=>{add(pistas,"100 Rioplatenses",{p:q.pregunta,donde:q.id});q.respuestas.forEach(a=>add(avisos,"100 Rioplatenses",{r:a.texto}));});
 ctx.FRASES_EN_GIRO_DATOS.forEach(d=>{add(pistas,"Frases en Giro",{p:d.texto,donde:"nivel "+d.nivel});add(pistas,"Frases en Giro (pista)",{p:d.pista,donde:"nivel "+d.nivel});});
 ctx.CANTA_PALABRAS.forEach(w=>add(avisos,"Canta la Canción",{r:w}));
 ctx.PALABRA_SECRETAS.forEach(w=>add(avisos,"Palabra Secreta",{r:w}));

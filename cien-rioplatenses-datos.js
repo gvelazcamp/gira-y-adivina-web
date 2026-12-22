@@ -253,6 +253,213 @@ const cienExtranjero=window.GYA_IDIOMA!=="en"&&!!window.GyaRio?.extranjero();
 /* Y las preguntas de cosas solo de acá (clubes, mate, Celeste, escuela uruguaya, cortes de parrilla). */
 /* 22/12/2026 (Gonzalo: «a ellos sacales las rioplatenses»): también fuera las que tienen respuestas de acá (mate, asado, alfajor, dulce de leche, chivito, ómnibus, golero, heladera, lampazo, teru teru…). */
 const CIEN_RIO_IDS=new Set(["equipo","mate","futbol_mundial","escuela_tunica","comida_parrilla","asado","panaderia","merienda","domingo","lluvia","fiesta","transporte","campo","heladeria","picada","domingo_almuerzo","desayuno","futbol_puestos","costumbre_verano","playa_vender","musica_fogon","comida_rapida","animales_ruido","casa_arreglos","futbol_gritos","cocina","limpieza"]);
+/* 22/12/2026 (Gonzalo: «hacele tipo 200 preguntas con cosas latinoamericanas»): 203 preguntas lat_* SOLO para jugadores de otros países (100 Latinoamericanos Dicen), con respuestas que sirven en toda Latinoamérica. UY/AR no las ven. Puntos 30/24/18/12/9/7; alias sin tildes. */
+const CIEN_LATAM=window.GYA_IDIOMA==="en"?[]:`lat_1|comida|Una comida típica de Latinoamérica|Tacos:30:taco;Arepas:24:arepa;Empanadas:18:empanada;Ceviche:12:cebiche;Tamales:9:tamal;Pupusas:7:pupusa
+lat_2|comida|Algo que se toma en el desayuno|Café:30:cafecito,tinto;Jugo:24:jugo de naranja,zumo;Leche:18:leche con chocolate,chocolate;Té:12;Agua:9;Avena:7:avena caliente
+lat_3|comida|Algo que se come en el desayuno|Huevos:30:huevo,huevos revueltos,huevo frito;Pan:24:pan tostado,tostadas;Arepa:18:arepas;Frutas:12:fruta;Cereal:9:cereales;Tortillas:7:tortilla
+lat_4|comida|Una fruta tropical|Mango:30:mangos;Piña:24:anana;Papaya:18:papayas,lechosa;Banano:12:banana,platano,guineo;Coco:9:cocos;Maracuyá:7:parchita,fruta de la pasion
+lat_5|comida|Algo que se le pone a un taco|Carne:30:carne asada,pastor,al pastor;Salsa:24:salsa verde,salsa roja,picante;Cebolla:18:cebollita;Cilantro:12;Limón:9:lima;Queso:7
+lat_6|comida|Un ingrediente que no falta en la cocina latina|Arroz:30;Frijoles:24:frijol,porotos,caraotas,habichuelas;Maíz:18:elote,choclo;Cebolla:12;Ajo:9;Tomate:7:jitomate
+lat_7|comida|Algo que se hace con maíz|Tortillas:30:tortilla;Arepas:24:arepa;Tamales:18:tamal;Palomitas:12:pochoclo,cabritas,canchita,crispetas,cotufas;Pozole:9;Atole:7
+lat_8|comida|Algo que se hace con plátano|Tostones:30:patacones,toston;Maduros:24:maduro,platano frito;Chips:18:chifles,mariquitas,platanitos;Mofongo:12;Pastel:9:torta de platano;Batido:7:licuado,jugo
+lat_9|comida|Una bebida para un día de calor|Agua:30;Limonada:24;Jugo:18:jugo natural,zumo;Refresco:12:gaseosa,soda;Agua de coco:9:coco;Cerveza:7:chela,birra
+lat_10|comida|Algo que se vende en la calle|Elotes:30:elote,choclo,mazorca;Tacos:24:taco;Empanadas:18:empanada;Helados:12:helado,paletas,paleta;Raspados:9:raspado,granizado,cepillado;Frutas:7:fruta picada
+lat_11|comida|Un postre latinoamericano|Flan:30;Tres leches:24:pastel de tres leches,torta tres leches;Arroz con leche:18;Churros:12:churro;Dulce de leche:9:cajeta,arequipe,manjar;Brigadeiro:7:brigadeiros
+lat_12|comida|Una salsa para acompañar la comida|Guacamole:30;Salsa picante:24:picante,aji,chile;Pico de gallo:18;Mayonesa:12;Kétchup:9:catsup;Salsa verde:7
+lat_13|comida|Algo que se pone en una sopa|Papas:30:papa,patatas;Zanahoria:24;Pollo:18:carne;Fideos:12:pasta;Cilantro:9;Yuca:7:mandioca
+lat_14|comida|Algo que se come en Navidad|Pavo:30;Tamales:24:tamal;Hallacas:18:hallaca;Pan dulce:12:paneton,panettone;Cerdo:9:lechon,pernil;Ensalada:7:ensalada de papa
+lat_15|comida|Algo que se cocina a la parrilla|Carne:30:bistec,res;Pollo:24;Chorizo:18:salchicha;Costillas:12:costilla;Elote:9:mazorca,choclo;Pescado:7
+lat_16|comida|Un tipo de chile o ají|Jalapeño:30;Habanero:24;Serrano:18;Chipotle:12;Ají amarillo:9;Rocoto:7
+lat_17|comida|Una comida que se prepara con arroz|Arroz con pollo:30;Paella:24;Arroz frito:18:chaufa,arroz chino;Arroz con leche:12;Gallo pinto:9:moros y cristianos,casamiento;Sushi:7
+lat_18|comida|Algo que se come en el cine|Palomitas:30:canchita,pochoclo,crispetas,cotufas,cabritas;Nachos:24;Hot dog:18:perro caliente,pancho;Dulces:12:golosinas,caramelos;Refresco:9:gaseosa;Chocolate:7
+lat_19|comida|Una comida que se come con las manos|Tacos:30:taco;Pizza:24;Hamburguesa:18;Empanadas:12:empanada;Arepas:9:arepa;Pollo frito:7:alitas
+lat_20|comida|Algo que se toma bien caliente|Café:30:tinto;Chocolate caliente:24:chocolate;Té:18;Sopa:12:caldo;Atole:9;Aguapanela:7:agua de panela
+lat_21|comida|Una fruta que se pone en un licuado|Fresa:30:fresas,frutilla;Banano:24:banana,platano;Mango:18;Papaya:12:lechosa;Piña:9;Mora:7:moras
+lat_22|futbol|Una selección de fútbol de Latinoamérica|Brasil:30;México:24;Colombia:18;Chile:12;Perú:9;Ecuador:7
+lat_23|futbol|Algo que hace un hincha en el estadio|Gritar:30:gritar gol;Cantar:24:canciones;Saltar:18;Aplaudir:12;Insultar:9;Comer:7
+lat_24|futbol|Algo que se usa para jugar al fútbol|Pelota:30:balon;Zapatos:24:botines,tachones,guayos,taquetes,chimpunes;Camiseta:18:playera,polera;Canilleras:12:espinilleras;Medias:9:calcetas;Guantes:7
+lat_25|futbol|Una razón para que un partido se suspenda|Lluvia:30:tormenta;Peleas:24:pelea,violencia;Rayos:18:tormenta electrica;Falta de luz:12:se fue la luz,apagon;Invasión:9:invasion de cancha;Lesión:7
+lat_26|futbol|Algo que hace un portero|Atajar:30:tapar,parar la pelota;Saque:24:despejar,sacar;Gritar:18:dirigir;Volar:12:lanzarse,tirarse;Ponerse guantes:9:guantes;Atajar penales:7:penal
+lat_27|futbol|Una tarjeta o sanción en el fútbol|Amarilla:30:tarjeta amarilla;Roja:24:tarjeta roja;Penal:18:penalti;Tiro libre:12:falta;Expulsión:9;Suspensión:7
+lat_28|futbol|Un deporte popular en Latinoamérica además del fútbol|Béisbol:30;Básquetbol:24:basquet,baloncesto,basketball;Vóleibol:18:voley;Boxeo:12;Tenis:9;Ciclismo:7
+lat_29|futbol|Algo que hay en un estadio de béisbol|Bate:30:bates;Pelota:24:bola;Guante:18:guantes,manopla;Bases:12:base,diamante;Lanzador:9:pitcher,picher;Gorra:7:gorras
+lat_30|futbol|Una palabra que se grita en un partido|Gol:30:golazo;Penal:24:penalti;Árbitro:18;Fuera:12:fuera de lugar;Falta:9;Vamos:7
+lat_31|futbol|Algo que pasa en una final de mundial|Llorar:30:lagrimas,llanto;Celebrar:24:festejo,fiesta;Penales:18:penaltis,tanda de penales;Nervios:12;Gritar:9;Trofeo:7:copa
+lat_32|futbol|Algo que hace un jugador antes del partido|Calentar:30:calentamiento;Estirar:24:estiramiento;Rezar:18:persignarse;Cantar el himno:12:himno;Concentrarse:9;Atarse los zapatos:7:zapatos
+lat_33|futbol|Algo que se ve en la tele durante un partido|Repetición:30;Marcador:24:resultado;Comerciales:18:anuncios,publicidad;Comentaristas:12:narrador;Público:9:aficion,hinchada;Tiempo:7:reloj
+lat_34|futbol|Un jugador latinoamericano famoso|Pelé:30;Neymar:24;Ronaldinho:18;Falcao:12:radamel falcao;James:9:james rodriguez;Luis Díaz:7
+lat_35|futbol|Algo que hace un entrenador|Gritar:30;Dar instrucciones:24:instrucciones,indicaciones;Cambios:18:hacer cambios;Entrenar:12;Pensar tácticas:9:tactica,estrategia;Enojarse:7
+lat_36|futbol|Algo que se lleva a un partido para animar|Camiseta:30:playera,jersey;Bandera:24;Bufanda:18;Tambor:12:bombo;Corneta:9:trompeta,vuvuzela;Pintura:7:cara pintada
+lat_37|futbol|Un lugar donde se juega fútbol|Estadio:30;Cancha:24:campo;Calle:18;Parque:12;Playa:9;Escuela:7:patio
+lat_38|futbol|Un país que ganó un mundial|Brasil:30;Alemania:24;Italia:18;Francia:12;España:9;Inglaterra:7
+lat_39|costumbres|Algo que se hace en una quinceañera|Bailar:30:vals,baile;Comer:24;Partir el pastel:18:pastel,torta;Cambiar zapatos:12:zapatillas;Fotos:9;Brindar:7
+lat_40|costumbres|Algo que no falta en una boda latina|Música:30:baile;Comida:24;Pastel:18:torta;Vestido:12:vestido blanco;Anillos:9:anillo;Flores:7
+lat_41|costumbres|Algo que se hace en el Día de los Muertos|Altar:30:ofrenda;Flores:24:cempasuchil;Visitar el cementerio:18:cementerio;Calaveras:12:calaveritas;Pan de muerto:9;Velas:7
+lat_42|costumbres|Algo que se hace para recibir el Año Nuevo|Comer uvas:30:uvas,doce uvas;Abrazos:24:abrazar;Brindar:18;Fuegos artificiales:12:cohetes,pirotecnia;Ropa interior amarilla:9:calzones amarillos;Salir con maletas:7:maleta
+lat_43|costumbres|Algo que se rompe en una fiesta infantil|Piñata:30;Globos:24:globo;Platos:18;Vasos:12;Juguetes:9;Huevos:7
+lat_44|costumbres|Algo que hace una abuela latina|Cocinar:30;Regañar:24;Dar besos:18:besos;Rezar:12;Ver novelas:9:novelas,telenovelas;Dar comida:7
+lat_45|costumbres|Algo que dice una mamá latina|Ya te dije:30:te lo dije;Abrígate:24:ponte el sueter,abrigo;Come:18:comete todo;Recoge tu cuarto:12:ordena;Llámame:9:avisame;Pórtate bien:7
+lat_46|costumbres|Una telenovela o algo típico de una novela|Gemelos:30:gemela;Amnesia:24;Villana:18:villano;Boda:12;Herencia:9;Bofetada:7:cachetada
+lat_47|costumbres|Algo que se hace en un domingo en familia|Almorzar:30:comer;Ir a misa:24:misa,iglesia;Visitar a la abuela:18:abuela;Ver fútbol:12:partido;Descansar:9:dormir;Pasear:7
+lat_48|costumbres|Una fiesta que se celebra en Latinoamérica|Navidad:30;Año Nuevo:24;Carnaval:18;Semana Santa:12;Día de la Independencia:9:independencia;Día de Muertos:7
+lat_49|costumbres|Algo que se regala en Navidad|Ropa:30;Juguetes:24:juguete;Perfume:18;Dinero:12:plata;Celular:9:telefono;Chocolates:7:dulces
+lat_50|costumbres|Algo que no falta en una fiesta latina|Música:30;Baile:24;Comida:18;Bebida:12:tragos;Familia:9;Pastel:7:torta
+lat_51|costumbres|Un ritmo para bailar|Salsa:30;Cumbia:24;Bachata:18;Merengue:12;Reguetón:9:reggaeton;Samba:7
+lat_52|costumbres|Algo que se pide en un cumpleaños|Deseo:30;Pastel:24:torta;Regalos:18:regalo;Fiesta:12;Mañanitas:9:las mananitas,cancion;Piñata:7
+lat_53|costumbres|Algo que se hace en Semana Santa|Ir a la playa:30:playa;Ir a misa:24:misa,iglesia;Procesión:18:procesiones;Comer pescado:12:pescado;Descansar:9;Viajar:7
+lat_54|costumbres|Algo que se hace en un velorio|Llorar:30;Rezar:24;Tomar café:18:cafe;Recordar:12;Abrazar:9;Llevar flores:7:flores
+lat_55|costumbres|Una superstición latinoamericana|Pasar bajo una escalera:30:escalera;Gato negro:24;Romper un espejo:18:espejo;Martes 13:12;Abrir un paraguas adentro:9:paraguas;Barrer los pies:7:escoba
+lat_56|costumbres|Algo que hace la gente en la sobremesa|Conversar:30:hablar;Tomar café:24:cafe;Reírse:18;Comer postre:12:postre;Chismear:9:chisme;Jugar cartas:7:cartas
+lat_57|playa|Una playa famosa de Latinoamérica|Cancún:30;Copacabana:24;Punta Cana:18;Tulum:12;Varadero:9;Ipanema:7
+lat_58|playa|Algo que se come en la playa|Ceviche:30:cebiche;Pescado frito:24:pescado;Mariscos:18:camarones;Coco:12:agua de coco;Helado:9:paleta;Fruta:7:mango
+lat_59|playa|Algo que se hace en el mar|Nadar:30;Surfear:24:surf;Bucear:18:snorkel;Saltar olas:12:olas;Pescar:9;Flotar:7
+lat_60|playa|Algo que se encuentra en la arena|Conchas:30:concha,caracoles;Cangrejos:24:cangrejo;Basura:18;Piedras:12;Algas:9;Estrellas de mar:7:estrella de mar
+lat_61|playa|Un deporte de playa|Voleibol:30:voley playa,voley;Fútbol playa:24:futbol;Surf:18;Paleta:12:raquetas,paletas;Buceo:9;Kayak:7
+lat_62|playa|Algo que hay en un hotel de playa|Piscina:30:alberca;Bar:24;Restaurante:18;Hamacas:12:camastros,reposeras;Spa:9;Buffet:7:bufe
+lat_63|playa|Algo que se ve bajo el agua al bucear|Peces:30:pez;Corales:24:coral,arrecife;Tortugas:18:tortuga;Tiburón:12;Medusas:9:aguamala;Pulpo:7
+lat_64|playa|Una bebida típica de la playa|Agua de coco:30:coco;Piña colada:24;Cerveza:18:chela;Mojito:12;Limonada:9;Margarita:7
+lat_65|playa|Algo que pasa cuando hay mucho sol|Quemarse:30:quemadura;Sudar:24:sudor;Tener sed:18:sed;Broncearse:12:bronceado;Dolor de cabeza:9;Insolación:7
+lat_66|playa|Un animal del mar|Delfín:30;Tiburón:24;Ballena:18;Tortuga:12;Pulpo:9;Pez:7
+lat_67|playa|Algo que se construye en la arena|Castillo:30:castillo de arena;Hoyo:24:pozo;Muñeco:18:sirena;Túnel:12;Muralla:9;Camino:7
+lat_68|musica|Un cantante latino famoso|Shakira:30;Bad Bunny:24;Luis Miguel:18;Juanes:12;Maluma:9;Karol G:7
+lat_69|musica|Un instrumento típico de Latinoamérica|Guitarra:30;Maracas:24;Charango:18;Marimba:12;Quena:9:flauta;Bongó:7:bongos
+lat_70|musica|Algo que lleva un mariachi|Sombrero:30;Guitarra:24;Trompeta:18;Violín:12;Traje:9:traje de charro;Moño:7:corbata
+lat_71|musica|Un género musical latino|Reguetón:30:reggaeton;Salsa:24;Bachata:18;Cumbia:12;Merengue:9;Bolero:7
+lat_72|musica|Una canción que se canta en un cumpleaños|Las mañanitas:30:mananitas;Feliz cumpleaños:24:cumpleanos feliz;Happy birthday:18;Que lo baile:12;Ay qué noche tan preciosa:9;Sapo verde:7
+lat_73|musica|Algo que se hace en un concierto|Cantar:30;Bailar:24;Gritar:18;Grabar:12:filmar,videos;Saltar:9;Aplaudir:7
+lat_74|musica|Una plataforma para escuchar música|Spotify:30;YouTube:24;Apple Music:18;Radio:12;Deezer:9;Amazon Music:7
+lat_75|musica|Algo que se necesita para una serenata|Guitarra:30;Mariachi:24:musicos;Flores:18:rosas;Ventana:12:balcon;Canción:9;Valor:7
+lat_76|musica|Un tema del que hablan las canciones de amor|Desamor:30:corazon roto;Besos:24:beso;Extrañar:18:te extrano;Traición:12;Boda:9;Celos:7
+lat_77|musica|Algo que hace un DJ|Poner música:30:musica;Mezclar:24;Gritar:18:animar;Bailar:12;Subir el volumen:9:volumen;Pedir canciones:7
+lat_78|musica|Un baile en pareja|Salsa:30;Bachata:24;Tango:18;Merengue:12;Cumbia:9;Vals:7
+lat_79|musica|Algo que se encuentra en un karaoke|Micrófono:30;Pantalla:24:tele;Letra:18:letras;Canciones:12:lista;Bebidas:9:tragos;Amigos:7
+lat_80|musica|Un lugar donde se escucha música|Carro:30:auto,coche;Casa:24;Fiesta:18;Radio:12;Discoteca:9:disco,antro;Iglesia:7
+lat_81|viajes|Un país de Latinoamérica para visitar|México:30;Brasil:24;Perú:18;Colombia:12;Costa Rica:9;Cuba:7
+lat_82|viajes|Algo que se hace en un viaje|Tomar fotos:30:fotos;Comer:24;Pasear:18:caminar;Comprar:12:compras;Nadar:9;Dormir:7
+lat_83|viajes|Una maravilla o lugar famoso de Latinoamérica|Machu Picchu:30;Chichén Itzá:24;Cristo Redentor:18;Cataratas del Iguazú:12:iguazu;Islas Galápagos:9:galapagos;Salar de Uyuni:7:uyuni
+lat_84|viajes|Algo que pasa en un aeropuerto|Esperar:30:espera;Retrasos:24:retraso,demora;Revisión:18:seguridad,revisan maletas;Comprar:12:tiendas;Despedidas:9:despedirse;Perder la maleta:7:maleta
+lat_85|viajes|Un medio de transporte en Latinoamérica|Autobús:30:bus,camion,micro,colectivo,guagua;Taxi:24;Metro:18;Carro:12:auto;Moto:9:mototaxi;Bicicleta:7
+lat_86|viajes|Algo que se compra como recuerdo de un viaje|Imán:30:imanes;Llavero:24;Camiseta:18:playera;Artesanías:12:artesania;Postales:9:postal;Taza:7
+lat_87|viajes|Algo que se olvida al viajar|Cargador:30;Cepillo de dientes:24:cepillo;Pasaporte:18;Ropa interior:12:calzones;Lentes:9:gafas;Medicinas:7:medicina
+lat_88|viajes|Una ciudad grande de Latinoamérica|Ciudad de México:30:cdmx,mexico;São Paulo:24;Bogotá:18;Lima:12;Santiago:9;Río de Janeiro:7:rio
+lat_89|viajes|Algo que se lleva en una mochila de viaje|Agua:30;Ropa:24;Celular:18:telefono;Snacks:12:comida;Cargador:9;Dinero:7:plata
+lat_90|viajes|Una montaña o volcán de Latinoamérica|Los Andes:30:andes;Aconcagua:24;Chimborazo:18;Popocatépetl:12;Cotopaxi:9;Pico de Orizaba:7:orizaba
+lat_91|viajes|Algo que hay en la selva amazónica|Árboles:30;Monos:24:mono;Serpientes:18:serpiente,culebras;Río:12;Insectos:9:mosquitos;Jaguar:7
+lat_92|viajes|Algo que pide la aduana|Pasaporte:30;Visa:24;Boleto:18:pasaje;Declaración:12;Maleta:9:maletas;Dirección:7
+lat_93|viajes|Algo que se hace en un viaje en autobús|Dormir:30;Escuchar música:24:musica;Mirar por la ventana:18:ventana;Comer:12;Ver películas:9:pelicula;Hablar:7
+lat_94|viajes|Algo que se busca al llegar a un hotel|Wifi:30:internet;Cama:24;Baño:18;Piscina:12:alberca;Desayuno:9;Aire acondicionado:7:aire
+lat_95|casa|Algo que hay en una cocina|Estufa:30:cocina;Refrigerador:24:nevera,refri,heladera;Microondas:18;Licuadora:12;Ollas:9:olla;Platos:7
+lat_96|casa|Algo que se hace los fines de semana en casa|Limpiar:30:limpieza;Dormir:24:descansar;Cocinar:18;Ver tele:12:television,series;Lavar ropa:9:lavar;Jugar:7
+lat_97|casa|Algo que se usa para limpiar|Escoba:30;Trapeador:24:trapero,mopa,trapo;Cloro:18:lejia,lavandina;Jabón:12:detergente;Esponja:9;Recogedor:7
+lat_98|casa|Algo que hay en el patio|Plantas:30:flores;Perro:24;Ropa tendida:18:tendedero;Árbol:12;Hamaca:9;Sillas:7
+lat_99|casa|Algo que se guarda en el refrigerador|Leche:30;Huevos:24;Agua:18;Queso:12;Carne:9;Frutas:7:verduras
+lat_100|casa|Un electrodoméstico|Refrigerador:30:nevera,heladera;Lavadora:24:lavarropas;Microondas:18;Licuadora:12;Televisor:9:tele;Plancha:7
+lat_101|casa|Algo que hay en el baño|Inodoro:30:taza,retrete,excusado;Ducha:24:regadera;Lavamanos:18:lavabo;Espejo:12;Toalla:9;Papel higiénico:7:papel
+lat_102|casa|Algo que se rompe seguido en la casa|Foco:30:bombilla,bombillo;Llave:24:grifo,canilla;Puerta:18;Ventana:12:vidrio;Platos:9:vasos;Control remoto:7:control
+lat_103|casa|Algo que se hace al llegar a casa|Quitarse los zapatos:30:zapatos;Comer:24;Bañarse:18:ducharse;Descansar:12:acostarse;Saludar:9;Prender la tele:7:tele
+lat_104|casa|Algo que da miedo de noche en la casa|Ruidos:30:ruido;Oscuridad:24;Fantasmas:18:fantasma;Ladrones:12:ladron;Cucarachas:9;Sombras:7
+lat_105|casa|Un mueble de la casa|Cama:30;Mesa:24;Silla:18;Sofá:12;Ropero:9:armario,closet;Escritorio:7
+lat_106|casa|Algo que se hace cuando se va la luz|Prender velas:30:velas;Usar el celular:24:linterna;Dormir:18;Conversar:12;Jugar:9;Esperar:7
+lat_107|animales|Un animal de Latinoamérica|Jaguar:30;Llama:24;Tucán:18;Perezoso:12;Cóndor:9;Guacamaya:7:papagayo
+lat_108|animales|Un animal de la granja|Vaca:30;Gallina:24;Cerdo:18:cochino,chancho;Caballo:12;Oveja:9;Cabra:7:chivo
+lat_109|animales|Un ave de colores|Guacamaya:30:papagayo;Loro:24:perico;Tucán:18;Colibrí:12;Flamenco:9;Pavo real:7
+lat_110|animales|Un animal de la selva|Mono:30;Jaguar:24;Serpiente:18:culebra;Tucán:12;Perezoso:9;Rana:7
+lat_111|animales|Un animal que vive en el agua|Pez:30;Delfín:24;Tortuga:18;Cocodrilo:12:caiman;Ballena:9;Pulpo:7
+lat_112|animales|Un animal que pica|Mosquito:30:zancudo;Abeja:24;Avispa:18;Hormiga:12;Alacrán:9:escorpion;Araña:7
+lat_113|animales|Un animal de los Andes|Llama:30;Alpaca:24;Cóndor:18;Vicuña:12;Puma:9;Cuy:7
+lat_114|animales|Algo que hace un perro|Ladrar:30;Jugar:24;Comer:18;Dormir:12;Morder:9;Mover la cola:7:cola
+lat_115|animales|Un animal que da leche|Vaca:30;Cabra:24;Oveja:18;Burra:12;Búfala:9;Camella:7
+lat_116|animales|Un animal muy lento|Tortuga:30;Caracol:24;Perezoso:18;Koala:12;Babosa:9;Estrella de mar:7
+lat_117|animales|Un animal muy rápido|Guepardo:30:chita;Caballo:24;Liebre:18:conejo;Avestruz:12;Halcón:9;Leopardo:7
+lat_118|animales|Un animal nocturno|Búho:30:lechuza;Murciélago:24;Gato:18;Zorro:12;Mapache:9;Grillo:7
+lat_119|escuela|Algo que se compra para volver a clases|Cuadernos:30:cuaderno;Lápices:24:lapiz;Mochila:18;Uniforme:12;Zapatos:9;Libros:7
+lat_120|escuela|Algo que se lleva en la lonchera|Sándwich:30:emparedado;Jugo:24;Fruta:18;Galletas:12;Agua:9;Yogur:7
+lat_121|escuela|Algo que hace un estudiante en clase|Escribir:30;Escuchar:24;Hablar:18;Dormir:12;Copiar:9;Preguntar:7
+lat_122|escuela|Algo que hace un maestro|Explicar:30:ensenar;Regañar:24;Calificar:18:corregir;Dejar tarea:12:tarea;Escribir en el pizarrón:9:pizarron;Pasar lista:7:lista
+lat_123|escuela|Una materia difícil|Matemáticas:30;Física:24;Química:18;Inglés:12;Historia:9;Biología:7
+lat_124|escuela|Algo que hay en un salón de clases|Pizarrón:30:pizarra,tablero;Pupitres:24:pupitre,bancos;Escritorio:18;Sillas:12;Reloj:9;Ventanas:7
+lat_125|escuela|Algo que pasa en la graduación|Fotos:30;Llorar:24:lagrimas;Fiesta:18;Discursos:12:discurso;Toga:9:birrete;Diploma:7
+lat_126|escuela|Un lugar de la escuela|Salón:30:aula;Patio:24;Biblioteca:18;Baños:12:bano;Cafetería:9:comedor;Dirección:7:oficina
+lat_127|escuela|Algo que pasa en un examen|Nervios:30;Copiar:24;Olvidarse:18:quedarse en blanco;Sudar:12;Silencio:9;Tiempo:7
+lat_128|escuela|Algo que se hace en las vacaciones|Dormir:30;Viajar:24;Jugar:18;Ver tele:12:series;Ir a la playa:9:playa;Visitar familia:7:familia
+lat_129|escuela|Algo que se necesita para estudiar|Libros:30:libro;Cuaderno:24;Computadora:18:laptop;Silencio:12;Lápiz:9;Internet:7
+lat_130|escuela|Algo que se pierde en la escuela|Lápiz:30;Borrador:24:goma;Suéter:18:chaqueta;Cuaderno:12;Lonchera:9;Botella de agua:7:termo
+lat_131|comida|Algo que se pone en una pizza|Queso:30;Jamón:24;Pepperoni:18:peperoni,salami;Piña:12;Champiñones:9:hongos;Tomate:7:salsa
+lat_132|comida|Una comida para cuando hace frío|Sopa:30:caldo;Pozole:24;Ajiaco:18;Chocolate caliente:12:chocolate;Café:9;Tamales:7:tamal
+lat_133|comida|Algo que se come en una fiesta infantil|Pastel:30:torta;Dulces:24:golosinas;Gelatina:18;Papitas:12:papas fritas;Sándwiches:9:sandwich;Hot dogs:7:perros calientes
+lat_134|comida|Algo que se toma en una fiesta|Refresco:30:gaseosa;Cerveza:24:chela;Agua:18;Ponche:12;Vino:9;Tequila:7
+lat_135|comida|Algo que se le pone a las papas fritas|Sal:30;Kétchup:24:catsup;Mayonesa:18;Queso:12;Mostaza:9;Picante:7:salsa picante
+lat_136|comida|Una verdura|Tomate:30;Lechuga:24;Zanahoria:18;Papa:12;Cebolla:9;Brócoli:7
+lat_137|comida|Una comida china que se come en Latinoamérica|Arroz chino:30:chaufa,arroz frito;Chop suey:24;Wantán:18:wonton;Lumpias:12:rollitos,rollos primavera;Pollo agridulce:9;Tallarines:7:chow mein
+lat_138|futbol|Algo que se come mientras se ve un partido|Botanas:30:papitas,snacks;Pizza:24;Alitas:18;Cerveza:12;Nachos:9;Tacos:7
+lat_139|futbol|Un equipo de fútbol famoso del mundo|Real Madrid:30;Barcelona:24;Manchester United:18;Bayern Múnich:12:bayern;Juventus:9;Liverpool:7
+lat_140|futbol|Algo que hace el árbitro|Pitar:30:silbar;Sacar tarjeta:24:tarjetas;Correr:18;Marcar faltas:12:faltas;Ver el VAR:9:var;Agregar tiempo:7:tiempo extra
+lat_141|costumbres|Algo que se hace cuando alguien estornuda|Decir salud:30:salud;Taparse:24:taparse la boca;Alejarse:18;Dar un pañuelo:12:panuelo;Decir Jesús:9:jesus;Reírse:7
+lat_142|costumbres|Algo que se hace al visitar a alguien|Saludar:30:besito;Llevar algo:24:regalo;Tomar café:18:cafe;Comer:12;Conversar:9;Quitarse los zapatos:7
+lat_143|costumbres|Algo que hace la gente en la fila del banco|Esperar:30;Mirar el celular:24:celular;Quejarse:18;Platicar:12;Desesperarse:9;Leer:7
+lat_144|costumbres|Algo que se hace en las fiestas patrias|Desfiles:30:desfile;Comer:24;Bailar:18;Fuegos artificiales:12;Cantar el himno:9:himno;Vestirse con los colores:7:bandera
+lat_145|costumbres|Algo que se hace en el día de la madre|Regalar flores:30:flores;Comer en familia:24:comida;Dar regalos:18:regalo;Llamar:12:visitar;Cantar:9;Dar abrazos:7:abrazos
+lat_146|costumbres|Una excusa para llegar tarde|Tráfico:30:transito;Me quedé dormido:24:dormido;Lluvia:18;El bus:12:autobus;Se me olvidó:9:olvido;Estaba enfermo:7:enfermo
+lat_147|costumbres|Algo que se hace en una carne asada con amigos|Comer:30;Tomar:24:cerveza;Conversar:18:platicar;Escuchar música:12:musica;Jugar:9;Reírse:7
+lat_148|costumbres|Algo que se usa en un día de lluvia|Paraguas:30:sombrilla;Botas:24;Impermeable:18:capa;Chaqueta:12:abrigo;Gorro:9;Bolsa:7
+lat_149|costumbres|Algo que se hace los lunes por la mañana|Tomar café:30:cafe;Ir a trabajar:24:trabajar;Bañarse:18;Quejarse:12;Desayunar:9;Llevar a los niños:7:escuela
+lat_150|playa|Algo que vende un vendedor ambulante en la playa|Coco:30:agua de coco;Helados:24:paletas;Fruta:18:mango;Gafas:12:lentes;Collares:9:pulseras,artesanias;Sombreros:7
+lat_151|playa|Algo que se hace en un crucero|Comer:30:buffet;Nadar:24:piscina;Bailar:18;Tomar sol:12;Visitar islas:9:islas;Ver shows:7:show
+lat_152|playa|Un lugar para pasar las vacaciones|Playa:30;Montaña:24;Campo:18:finca;Ciudad:12;Casa de la abuela:9:abuela;Parque de diversiones:7
+lat_153|playa|Algo que da miedo en el mar|Tiburones:30:tiburon;Olas grandes:24:olas;Medusas:18:aguamalas;Ahogarse:12;Corriente:9:remolino;Rayas:7
+lat_154|musica|Algo que se ve en un video musical|Baile:30:bailarines;Cantante:24;Carros:18:autos;Playa:12;Luces:9;Fiesta:7
+lat_155|musica|Un instrumento de viento|Flauta:30;Trompeta:24;Saxofón:18;Clarinete:12;Trombón:9;Armónica:7
+lat_156|musica|Algo que se canta en el carro|Reguetón:30:reggaeton;Canciones de moda:24:moda;Baladas:18;Salsa:12;Rock:9;Cumbia:7
+lat_157|musica|Un instrumento de cuerdas|Guitarra:30;Violín:24;Arpa:18;Bajo:12;Charango:9;Ukelele:7
+lat_158|viajes|Algo que se hace en un viaje de campamento|Fogata:30:fuego;Dormir en carpa:24:carpa,tienda;Asar malvaviscos:18:malvaviscos;Caminar:12;Pescar:9;Contar historias:7:historias
+lat_159|viajes|Algo que hay en un parque de diversiones|Montaña rusa:30;Rueda de la fortuna:24:noria;Carritos chocones:18:chocones;Algodón de azúcar:12:algodon;Carrusel:9:caballitos;Casa del terror:7
+lat_160|viajes|Un idioma que se habla en Latinoamérica|Español:30;Portugués:24;Inglés:18;Quechua:12;Guaraní:9;Francés:7
+lat_161|viajes|Algo que se lleva para el frío|Chaqueta:30:abrigo,chamarra;Bufanda:24;Guantes:18;Gorro:12;Botas:9;Suéter:7
+lat_162|viajes|Algo que se hace en la montaña|Caminar:30:senderismo;Escalar:24;Acampar:18;Tomar fotos:12:fotos;Esquiar:9;Ver el paisaje:7:paisaje
+lat_163|viajes|Algo que se ve en una ciudad de noche|Luces:30;Edificios:24;Carros:18:autos;Restaurantes:12;Gente:9;Estrellas:7:luna
+lat_164|casa|Algo que hace una mascota en la casa|Dormir:30;Romper cosas:24:romper;Comer:18;Jugar:12;Ladrar:9:maullar;Ensuciar:7
+lat_165|casa|Algo que se pone en la mesa para comer|Platos:30;Cubiertos:24:tenedores;Vasos:18;Servilletas:12;Mantel:9;Sal:7
+lat_166|casa|Algo que se hace en la cocina|Cocinar:30;Lavar platos:24:lavar;Comer:18;Conversar:12;Hornear:9;Picar:7:cortar
+lat_167|casa|Una tarea que nadie quiere hacer en la casa|Lavar platos:30:platos;Limpiar el baño:24:bano;Sacar la basura:18:basura;Planchar:12;Barrer:9;Tender la cama:7:cama
+lat_168|casa|Algo que se encuentra debajo de la cama|Polvo:30;Zapatos:24;Juguetes:18;Calcetines:12:medias;Monstruos:9:monstruo;Cajas:7
+lat_169|animales|Un animal que vive en el desierto|Camello:30;Serpiente:24:vibora;Escorpión:18:alacran;Lagartija:12;Coyote:9;Buitre:7
+lat_170|animales|Un animal que pone huevos|Gallina:30;Pato:24;Tortuga:18;Serpiente:12;Cocodrilo:9;Pájaro:7:pajaros
+lat_171|animales|Un animal con trompa, cuernos o algo raro|Elefante:30;Rinoceronte:24;Toro:18;Venado:12;Jirafa:9;Cebra:7
+lat_172|animales|Un insecto|Mosca:30;Mosquito:24:zancudo;Hormiga:18;Cucaracha:12;Abeja:9;Mariposa:7
+lat_173|animales|Algo que hace un gato|Dormir:30;Maullar:24;Rascar:18:aranar;Comer:12;Jugar:9;Ronronear:7
+lat_174|animales|Un animal de cuento infantil|Lobo:30;Cerdito:24:cerditos;Oso:18;Conejo:12;Zorro:9;Pato:7
+lat_175|escuela|Algo que se escribe en el pizarrón|Fecha:30;Tarea:24;Ejercicios:18;Nombre:12;Fórmulas:9;Palabras:7
+lat_176|escuela|Algo que hace un niño el primer día de clases|Llorar:30;Conocer amigos:24:amigos;Estrenar uniforme:18:uniforme;Jugar:12;Portarse bien:9;Tener miedo:7:nervios
+lat_177|escuela|Un castigo en la escuela|Quedarse sin recreo:30:recreo;Llamar a los papás:24:papas;Ir a la dirección:18:direccion;Suspensión:12;Escribir planas:9:planas;Reporte:7
+lat_178|escuela|Algo que hace un estudiante cuando no estudia|Copiar:30;Rezar:24;Inventar:18:adivinar;Pedir ayuda:12;Llorar:9;Faltar:7
+lat_179|escuela|Un útil escolar|Lápiz:30;Cuaderno:24;Borrador:18:goma;Tijeras:12;Regla:9;Colores:7:crayones
+lat_180|escuela|Algo que hace un estudiante en internet|Buscar información:30:investigar;Ver videos:24:videos;Hacer tareas:18:tarea;Chatear:12;Jugar:9;Redes sociales:7
+lat_181|comida|Algo que se toma con hielo|Refresco:30:gaseosa;Agua:24;Jugo:18;Té helado:12;Café frío:9:frappe;Limonada:7
+lat_182|musica|Algo que se aprende en clases de música|Notas:30:notas musicales;Tocar guitarra:24:guitarra;Cantar:18;Leer partituras:12:partituras;Ritmo:9;Piano:7
+lat_183|viajes|Algo que se hace en un pueblo pequeño|Caminar:30;Comer comida típica:24:comida;Ir a la plaza:18:plaza;Visitar la iglesia:12:iglesia;Comprar artesanías:9:artesanias;Descansar:7
+lat_184|playa|Algo que se hace al atardecer en la playa|Ver el atardecer:30:atardecer;Tomar fotos:24:fotos;Caminar:18;Cenar:12;Bailar:9;Tomar algo:7:trago
+lat_185|casa|Algo que se riega o se cuida en la casa|Plantas:30;Flores:24;Jardín:18;Pasto:12:cesped;Árbol:9;Huerto:7
+lat_186|futbol|Algo que se dice cuando un equipo pierde|Robaron:30:robo;Árbitro vendido:24:arbitro;La próxima:18:proxima;Mala suerte:12:suerte;Jugamos mal:9;No importa:7
+lat_187|escuela|Algo que se hace en clase de educación física|Correr:30;Jugar fútbol:24:futbol;Saltar:18;Estirar:12;Abdominales:9;Básquetbol:7:basquet
+lat_188|comida|Un pan o algo de panadería latina|Pan dulce:30:concha,conchas;Bolillo:24:pan frances,birote;Pan de bono:18:pandebono;Pan de yuca:12;Cachitos:9:cachito;Croissant:7:cuerno,cuernito
+lat_189|comida|Una comida típica de México|Tacos:30;Enchiladas:24;Pozole:18;Mole:12;Chilaquiles:9;Tamales:7
+lat_190|comida|Una comida típica de Perú|Ceviche:30:cebiche;Lomo saltado:24;Ají de gallina:18;Causa:12;Anticuchos:9;Papa a la huancaína:7:huancaina
+lat_191|comida|Una comida típica de Colombia|Bandeja paisa:30;Arepa:24:arepas;Ajiaco:18;Sancocho:12;Empanadas:9;Buñuelos:7:bunuelo
+lat_192|comida|Una comida típica de Venezuela|Arepa:30:arepas;Hallaca:24:hallacas;Pabellón:18:pabellon criollo;Cachapa:12:cachapas;Tequeños:9:tequeno;Empanadas:7
+lat_193|costumbres|Algo que se hace en una posada o fiesta navideña|Romper piñata:30:pinata;Cantar villancicos:24:villancicos;Comer:18;Tomar ponche:12:ponche;Rezar:9;Pedir posada:7
+lat_194|costumbres|Algo que hace un papá latino|Trabajar:30;Ver fútbol:24:futbol;Hacer la carne asada:18:asar;Regañar:12;Contar chistes:9:chistes;Dormirse en el sillón:7:dormir
+lat_195|costumbres|Algo que se compra en la tiendita de la esquina|Refresco:30:gaseosa;Pan:24;Leche:18;Huevos:12;Dulces:9:golosinas;Papitas:7:papas
+lat_196|viajes|Un país donde se habla español|México:30;España:24;Colombia:18;Argentina:12;Perú:9;Chile:7
+lat_197|viajes|Algo que se ve en el Caribe|Playas:30:playa;Palmeras:24:palmera;Mar azul:18:mar;Turistas:12;Cruceros:9:crucero;Islas:7:isla
+lat_198|animales|Algo que hace un pájaro|Volar:30;Cantar:24;Comer:18;Hacer nido:12:nido;Picotear:9;Poner huevos:7
+lat_199|musica|Un lugar donde se baila salsa|Discoteca:30:disco,antro;Fiesta:24;Casa:18;Salsoteca:12;Calle:9;Boda:7
+lat_200|escuela|Algo que se dice al maestro|Buenos días:30;Gracias:24;Puedo ir al baño:18:bano;No entendí:12;Profe:9;No hice la tarea:7:tarea
+lat_201|futbol|Algo que se ve en un estadio de fútbol|Jugadores:30;Árbitro:24;Hinchas:18:aficion,fanaticos;Banderas:12;Pantalla:9;Pelota:7
+lat_202|playa|Algo que se hace en una piscina|Nadar:30;Clavados:24:tirarse,saltar;Jugar:18;Tomar sol:12;Flotar:9;Bucear:7
+lat_203|casa|Algo que se encuentra en el garaje|Carro:30:auto,coche;Herramientas:24;Bicicleta:18;Cajas:12;Llantas:9:llanta;Escalera:7`.split("\n").map(linea=>{
+  const [id,categoria,pregunta,panel]=linea.split("|");
+  return{id,categoria,pregunta,respuestas:panel.split(";").map(entrada=>{const [texto,puntos,alias=""]=entrada.split(":");return{texto,puntos:Number(puntos),alias:alias?alias.split(","):[]};})};
+});
 /* En duelo/equipo manda el anfitrión: si es de UY/AR puede tocar una pregunta que este jugador no tiene en su lista; se busca en todas. */
-window.GyaCienTodas={preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};
-window.GyaCienBase=cienExtranjero?{preguntas:CIEN_PREGUNTAS.filter(p=>!CIEN_RIO_CATS.has(p.categoria)&&!CIEN_RIO_IDS.has(p.id)),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};
+window.GyaCienTodas={preguntas:CIEN_PREGUNTAS.concat(CIEN_LATAM),categorias:CIEN_CATEGORIAS};
+window.GyaCienBase=cienExtranjero?{preguntas:CIEN_PREGUNTAS.filter(p=>!CIEN_RIO_CATS.has(p.categoria)&&!CIEN_RIO_IDS.has(p.id)).concat(CIEN_LATAM),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};

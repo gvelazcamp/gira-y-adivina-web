@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1517: 100 Latinoamericanos Dicen con 203 preguntas nuevas
+- Pedido de Gonzalo: «hacele tipo 200 preguntas con cosas latinoamericanas». `CIEN_LATAM` (ids `lat_1`…`lat_203`, en cien-rioplatenses-datos.js) solo para jugadores de otros países. Respuestas que sirven en toda Latinoamérica (tacos, arepas, ceviche, quinceañera, Día de Muertos, uvas de Año Nuevo, mariachi, salsa, Machu Picchu, llama, cóndor…), con alias de cada país (palomitas/canchita/pochoclo/crispetas/cotufas, autobús/camión/micro/guagua…). Puntos 30/24/18/12/9/7.
+- Ellos tienen ahora 238 preguntas (35 generales + 203). UY/AR siguen con las 86. Están también en `GyaCienTodas` (duelos mixtos).
+- Se sacaron las que se parecían a las 35 que ya tenían (recreo, dormitorio, antes de dormir, festejo de gol, living, cosas perdidas, mascotas, zoológico, bolso de playa, feria, Año Nuevo, árbitro). `tests/auditar-palabras.cjs` ahora revisa también `CIEN_LATAM` (sin preguntas repetidas).
+
 ### 22/12/2026 — v1516: 100 Latinoamericanos Dicen sin preguntas rioplatenses
 - Pedido de Gonzalo («a ellos sacales las rioplatenses»): fuera de UY/AR se sacan también las 22 preguntas con respuestas de acá (asado, panadería, merienda, domingo, lluvia, fiesta, transporte, campo, heladería, picada, almuerzo del domingo, desayuno, puestos y gritos de fútbol, verano, playa, fogón, comida rápida, animales que hacen ruido, arreglos de la casa, cocina, limpieza), en `CIEN_RIO_IDS` (cien-rioplatenses-datos.js). Quedan 35 preguntas de 9 temas para ellos (UY/AR siguen con 86). Al verlas todas, la lista se reinicia (no se quedan sin preguntas).
 - Arreglo: en duelo/equipo el anfitrión elige las preguntas. Si era de UY/AR, al invitado de otro país podía tocarle una que no tiene y la partida se trababa. Ahora se busca en `window.GyaCienTodas` (todas las preguntas). Si el tema no está en su ruleta, la ruleta cae en cualquier gajo, pero el tema y la pregunta que se muestran son los correctos.
