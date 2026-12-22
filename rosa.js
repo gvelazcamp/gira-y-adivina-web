@@ -91,6 +91,7 @@
   async function subir(p){
     try{if(tienePerfil())p.nombre=perfil.nombre;}catch(e){}
     ls.set(K_PASOS,JSON.stringify(p));
+    return;/* 22/12/2026 (Gonzalo): contador de la promo Doña Rosa apagado (campaña terminada); el registro del jugador sigue igual. */
     try{const sb=typeof obtenerSupa==="function"?obtenerSupa():null;
       /* Si la conexión todavía no cargó (internet lento), se reintenta en vez de perder el paso. */
       if(!sb){if((subir.n=(subir.n||0)+1)<=20)setTimeout(()=>subir(pasos()),3000);return;}

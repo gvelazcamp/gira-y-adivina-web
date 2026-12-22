@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1519: contadores de la promo Doña Rosa apagados
+- Pedido de Gonzalo: apagar los contadores de campañas terminadas, SOLO la promo Doña Rosa, sin romper ni sacar nada más. El registro de jugadores (usuario, bandera, país), los respaldos y los contadores de las campañas actuales (Tutti, varios juegos, inglés, consola) siguen igual.
+- Apagados: index.html (fila `embudo_rosa_raw` por cada visitante de Instagram/Facebook, `if(false&&anuncio)`), rosa.html (`anotar` → return: `embudo_rosa_raw`/`embudo_rosa_err`) y rosa.js v26 (`subir` → return: grupo `embudo_rosa`). El flujo de Doña Rosa con ?rosa=1 / ?cap=N sigue andando, solo no anota.
+- Las filas viejas de esos grupos siguen en `gya_ranking`. Gonzalo dijo que se pueden borrar, pero desde el sandbox no se llega a Supabase. Si se borran desde el panel de Supabase: `delete from gya_ranking where grupo in ('embudo_rosa','embudo_rosa_raw','embudo_rosa_err');`. No tocar `usuarios`/`global`.
+- Pendiente ofrecido y no aprobado (Gonzalo: «solo hablo de la promo Doña Rosa»): mandar el respaldo completo como máximo 1 vez por minuto en vez de a los 2 s de cada cambio.
+
 ### 22/12/2026 — v1518: salas online, Supabase solo cuando hace falta (aviso de cupo)
 - Por qué: Supabase avisó que la organización pasó el cupo gratis de mensajes Realtime del mes (2.300.216, el tope es 2.200.000). Este mes lo regalan; desde el 22/01/2027 rige el uso justo y pueden restringir. La causa: `MultiBroker` mandaba TODOS los mensajes de las salas (Tutti online, Defendé tu país, duelos) por los 4 MQTT y además por Supabase. El puente no usa Supabase Realtime.
 - Qué (duelo-extensiones.js, `GYA_VERSION_SALAS="v5 (multi+supabase a demanda)"`): se sigue escuchando en los 5 caminos, pero por Supabase se manda solo (1) los primeros 25 s de cada conexión, (2) si el celular no tiene ningún MQTT, (3) si otro celular de la sala no comparte ningún MQTT con este (cada uno manda por Supabase, cada 20 s y al conectar cada MQTT, un aviso chiquito `event:"p"` con qué servidores tiene; no llega al juego), (4) si llega por Supabase un mensaje que no llegó por MQTT. (3) y (4) lo prenden 45 s y se renuevan mientras sigan pasando.

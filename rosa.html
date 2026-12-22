@@ -16,7 +16,8 @@
    no le carga. Va directo a la API de Supabase (sin la librería), con keepalive. Gonzalo lo ve en 🧪 Pruebas → Anuncio Doña Rosa. */
 (function(){
   var URL_SB="https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking",K="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";
-  function anotar(grupo,datos){try{fetch(URL_SB,{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"return=minimal"},
+  /* 22/12/2026: contadores de la promo Doña Rosa apagados (campaña terminada). */
+  function anotar(grupo,datos){return;try{fetch(URL_SB,{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify({grupo:grupo,apodo:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:datos,actualizado_en:new Date().toISOString()})}).catch(function(){});}catch(e){}}
   var ua=(navigator.userAgent||"").slice(0,200),vis=null;try{vis=localStorage.getItem("gya_rosa_visitante");}catch(e){}
   anotar("embudo_rosa_raw",{etapa:"rosa",vs:document.visibilityState,ua:ua,v:vis,q:location.search.slice(0,60),t:Date.now()});
@@ -41,6 +42,6 @@ function obtenerSupa(){if(!supaCliente&&window.supabase&&window.supabase.createC
 </head>
 <body>
 <script src="palabra-secreta-datos.js?v=4"></script>
-<script src="rosa.js?v=24"></script>
+<script src="rosa.js?v=26"></script>
 </body>
 </html>
