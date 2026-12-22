@@ -6,7 +6,7 @@
 (function(){
   let permitido=false;
   try{permitido=(localStorage.getItem("gya_nombre")||"").trim().toLowerCase()==="gonzalo";}catch(e){}
-  if(!permitido){document.documentElement.style.display="none";location.replace("./");}
+  /* 22/12/2026: el Duelo es para todos desde el 21/12 (extensiones.js); el candado quedó olvidado acá y a los demás los mandaba al inicio. */
 })();
 </script>
 <meta charset="UTF-8" />
