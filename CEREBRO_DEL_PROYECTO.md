@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1476 Anuncio de varios juegos contado por fecha
+- Gonzalo ya había publicado el anuncio con `utm_source=instagram` (el mismo del Tutti) y no lo va a rehacer («tenés que pensar antes»). Social → Usuarios suma la línea «🎮 Anuncio varios juegos (Instagram desde 22/12)»: visitas de Instagram a tutti.html desde el 22/12 0:00 (UY) y cuántas de esas se registraron. Si el anuncio viejo del Tutti en Instagram sigue activo, esas visitas se mezclan. LECCIÓN: dar el link con etiqueta propia ANTES de que publique.
+
 ### 22/12/2026 — v1475 Anuncio de varios juegos contado aparte
 - Pedido: saber cuántos entran por el anuncio nuevo (Reel de varios juegos) sin mezclarlo con la publicidad vieja del Tutti.
 - Link del anuncio: https://girayadivina.com/?ext=tutti-frutti&probar=1&utm_source=ig_juegos . tutti.html guarda esa visita como red `ig_juegos` (antes de mirar el navegador de Instagram) y Social → Usuarios (solo Gonzalo) la muestra en «Por red: 🎮 Anuncio varios juegos (IG): N llegaron · N se registraron».

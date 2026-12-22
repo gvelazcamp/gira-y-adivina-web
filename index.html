@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1475-anuncio-juegos">
-<meta name="gya-web-change" content="Social: el anuncio de varios juegos se cuenta aparte">
+<meta name="gya-web-release" content="v1476-anuncio-fecha">
+<meta name="gya-web-change" content="Social: anuncio de varios juegos contado desde el 22/12">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -6726,6 +6726,11 @@ async function usrCargarLista(){
         const NOM={ig_juegos:"🎮 Anuncio varios juegos (IG)",tiktok:"🎵 TikTok",instagram:"📸 Instagram",facebook:"📘 Facebook",whatsapp:"💬 WhatsApp",otra:"🌐 Otra"};
         const lineas=Object.keys(porRed).sort((x,y)=>porRed[y].v-porRed[x].v).map(k=>(NOM[k]||rkEsc(k))+": "+porRed[k].v+" llegaron · "+porRed[k].r+" se registraron");
         if(lineas.length)e.innerHTML+="<br><b>Por red:</b> "+lineas.join(" &nbsp;|&nbsp; ");
+        /* 22/12/2026 (Gonzalo): el anuncio del Reel de varios juegos salió con el mismo link de Instagram → se separa por fecha (desde el 22/12 0:00 hora de Uruguay). */
+        {const desde=Date.UTC(2026,11,22,3,0),tv={};filas.forEach(f=>{const a=String(f.apodo);if(a.startsWith("v_"))tv[a.slice(2)]=+((f.estado_juego||{}).t||0);});
+          const ids=Object.keys(tv).filter(id=>idRed[id]==="instagram"&&tv[id]>=desde);const setIds=new Set(ids);
+          const regN=reg.filter(f=>setIds.has(String(f.apodo).slice(2))).length;
+          e.innerHTML+="<br><b>🎮 Anuncio varios juegos</b> (Instagram desde 22/12): "+ids.length+" llegaron · <b>"+regN+" se registraron</b>";}
       }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Tutti.";}
 
     }
