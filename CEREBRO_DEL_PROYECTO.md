@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1488 Timeline (Línea del tiempo en inglés): 154 acontecimientos de Estados Unidos
+- Gonzalo: «línea del tiempo cientos de acontecimientos en inglés». Al final de `linea-tiempo-datos.js` (v=usa1488) un bloque que, solo para `LINEA_TIEMPO_DATOS_EN`: saca los temas rioplatenses (futbol, historia, musica, tele) y los hechos rioplatenses de otros temas (Vucetich, colectivo, Biro, Havanna, MercadoLibre, Sarmiento, Martín Fierro, Rodó, Quiroga, Don Segundo Sombra, Borges, Sabato, Benedetti, Cortázar, Galeano, Bagley, Conaprole, Arcor), y agrega 6 temas primeros: American History 🦅 (33), American Sports 🏈 (24), American Music 🎸 (25), Hollywood and TV 🎬 (31), American Landmarks 🗽 (22), Made in America 💡 (19). Sin repetir hechos de los temas mundiales. Inglés queda con 485 hechos. Español y ruso sin cambios. Descripción en inglés: «Place each event from America and the world in its year».
+
 ### 22/12/2026 — v1487 Rosco en inglés: palabras de Estados Unidos (+ arreglo del cartel amarillo)
 - Gonzalo: «el rosco cientos de palabras en inglés». `rosco-english-datos.js` (v=usa1487) pasa de 676 a 848 palabras: 172 nuevas de Estados Unidos con pistas originales (categoria "usa": estados, ciudades, presidentes, comida, deportes, feriados, parques, Wild West…; X y Z con contiene:true, ej. BRONX, GRIZZLY) y 25 que ya estaban con pista nueva americana (PUMPKIN, TURKEY, QUARTER, TAXI…; se les sacó la fuente OEWN). 197 en total con categoria "usa".
 - ⚠️ Arreglo: en v1486 el meta `gya-web-change` quedó roto (re.sub con «\\1» + texto que empieza con «100» = referencia \\11). Rompía el aviso de versión nueva (error en index.html al leer `.content`). Lección: en re.sub usar `\\g<1>` cuando el reemplazo empieza con un número.

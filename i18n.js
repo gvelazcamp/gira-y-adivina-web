@@ -340,7 +340,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Armá rompecabezas de dibujos y ciudades":"Build jigsaw puzzles of drawings and cities","Como en el bar: la negra a la tronera de tu última":"Like at the bar: the 8-ball goes in your last ball's pocket",
   "Adiviná palabras y subí de nivel: cada vez tenés menos intentos":"Guess words and level up: you get fewer tries each time",
   "Palabras Cruzadas":"Crosswords","Crucigramas con pistas rioplatenses: completá horizontales y verticales":"Crosswords with Rio de la Plata clues: fill in across and down",
-  "Línea del tiempo":"Timeline","Ubicá cada hecho de Uruguay, Argentina y el mundo en su año":"Place each event from Uruguay, Argentina and the world in its year",
+  "Línea del tiempo":"Timeline","Ubicá cada hecho de Uruguay, Argentina y el mundo en su año":"Place each event from America and the world in its year",
   "Girá y encajá":"Spin & Fit","Clasificá las fichas que caen y giralas para entrar por el huequito":"Sort the falling tiles and spin them to fit through the gap",
   "No te caigas":"Don't Fall","Sorteá un rival, descubrí las palabras y evitá la caída":"Draw a rival, uncover the words and avoid the fall",
   "Frases en Giro":"Spinning Phrases","Ordená frases entre giros y señuelos":"Put phrases in order between spins and decoys",
