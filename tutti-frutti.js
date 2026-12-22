@@ -915,7 +915,7 @@ const TuttiFrutti=(()=>{
   }
   function sortearLetra(){
     if(!raiz||!on||on.fase!=="jugando"||on.basta)return;
-    pantalla(`<div class="imp-centro"><div class="imp-quien">🎲 Ronda ${on.rj||1} de ${on.tot||RONDAS} · sorteando la letra…</div><div class="tf-ficha"><img src="${ARTE("ficha")}" alt="" draggable="false"><div class="tf-letra" id="tfLetra">?</div></div></div>`);
+    pantalla(`<div class="imp-centro"><div class="imp-quien">🎲 ${gyaT("Ronda","Round")} ${on.rj||1} ${gyaT("de","of")} ${on.tot||RONDAS} · ${gyaT("sorteando la letra…","drawing the letter…")}</div><div class="tf-ficha"><img src="${ARTE("ficha")}" alt="" draggable="false"><div class="tf-letra" id="tfLetra">?</div></div></div>`);
     let k=0;const giro=()=>{if(!raiz||!on)return;const el=q("tfLetra");if(!el)return;
       if(k<12){el.textContent=LETRAS[Math.floor(Math.random()*LETRAS.length)];if(typeof bip==="function")bip(600+k*25,.04,"square",.03);k++;setTimeout(giro,60+k*8);return;}
       el.textContent=on.letra;el.classList.add("tf-final");if(typeof bip==="function"){bip(784,.15);setTimeout(()=>bip(1047,.25),120);}setTimeout(campos,800);};
@@ -927,7 +927,7 @@ const TuttiFrutti=(()=>{
     if(on.bots)planBots();
     if(audioMusica)try{audioMusica.currentTime=0;}catch(e){}
     if(!micActivo)iniciarMusica();
-    pantalla(`<div class="qs-tope"><span>🍓 Letra ${on.letra}</span><b id="tfReloj">${on.tiempo}</b><span></span></div>
+    pantalla(`<div class="qs-tope"><span>🍓 ${gyaT("Letra","Letter")} ${on.letra}</span><b id="tfReloj">${on.tiempo}</b><span></span></div>
       <div class="imp-centro tf-campo"><div class="tf-ficha tf-ficha-chica"><img src="${ARTE("ficha")}" alt="" draggable="false"><div class="tf-letra tf-final tf-chica">${on.letra}</div></div>
       <div class="tf-prog" id="tfProg"></div>
       <button type="button" class="tf-mic-btn" id="tfMic" aria-pressed="false">🎙️ Activar micrófono</button>
@@ -1284,7 +1284,7 @@ const TuttiFrutti=(()=>{
       b.classList.toggle("tf-anulada",an);b.classList.toggle("tf-salvada",salv);b.classList.toggle("tf-dudosa",!!v&&!ok&&!salv&&!an);
       const mk=b.querySelector(".tf-marca.mal");if(mk)mk.textContent=salv?"✓":"⚠️";
       /* El porqué de cada puntaje, al lado de los puntos (sugerencia de ChatGPT, 11/11/2026). */
-      const p=v?pr[a][i]:0,porque=!v?"vacía":an?"anulada":penalizado(a)?"penalizado":(!ok&&!salv)?"no vale":salv?"salvada":p===20?"nadie más":p===5?"repetida":"única";
+      const p=v?pr[a][i]:0,porque=!v?gyaT("vacía","empty"):an?gyaT("anulada","voided"):penalizado(a)?gyaT("penalizado","penalized"):(!ok&&!salv)?gyaT("no vale","not valid"):salv?gyaT("salvada","saved"):p===20?gyaT("nadie más","only one"):p===5?gyaT("repetida","repeated"):gyaT("única","unique");
       b.querySelector(".tf-pts").textContent="+"+p+" · "+porque;
     });
     const sumR=pid=>sumar(pr[pid]||[]);
@@ -1296,7 +1296,7 @@ const TuttiFrutti=(()=>{
     const t=raiz.querySelector("#tfTitulo");
     if(t)t.textContent=gyaT("RESULTADOS · ","RESULTS · ")+((on.rj||1)>=(on.tot||RONDAS)?gyaT("ÚLTIMA RONDA","LAST ROUND"):gyaT("RONDA ","ROUND ")+(on.rj||1)+gyaT(" DE "," OF ")+(on.tot||RONDAS));
     const fr=raiz.querySelector("#tfFrase");
-    if(fr){const emp=orden.length>1&&orden[0][2]===orden[1][2];let txt=emp?"Vienen empatados…":(orden[0][0].pid===on.pid?"Vas ganando…":esc(orden[0][0].nombre)+" va ganando…");
+    if(fr){const emp=orden.length>1&&orden[0][2]===orden[1][2];let txt=emp?gyaT("Vienen empatados…","It's a tie so far…"):(orden[0][0].pid===on.pid?gyaT("Vas ganando…","You're winning…"):esc(orden[0][0].nombre)+gyaT(" va ganando…"," is winning…"));
       const mias=on.resps[on.pid]||[],dud=on.cats.map((c,i)=>i).find(i=>mias[i]&&!marca(on.pid,i)&&!vale(on.pid,i)&&!(extraDe(on.pid,i)>0));
       if(dud!=null)txt+=` y tu «${esc(mias[dud])}» salió en <span class="tf-amar">amarillo</span>.`;
       fr.innerHTML=txt;}
@@ -1551,6 +1551,16 @@ const TuttiFrutti=(()=>{
     const orden=on.jug.map(j=>[j,on.rg[j.pid]||0,on.ganadas[j.pid]||0]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
     if(on.prueba){const yoRow=orden.find(o=>o[0].pid===on.pid),pts=yoRow?yoRow[2]:0,pos=orden.indexOf(yoRow)+1,gane=pos===1;
       try{localStorage.setItem("gya_tutti_prueba",JSON.stringify({pts,pos,f:Date.now()}));}catch(e){}
+      /* 22/12/2026: anuncio en inglés — llegaban a esta pantalla y no tocaban el botón. En inglés: botón arriba, grande y latiendo, con el puntaje grande. El español queda igual (convierte bien). */
+      if(window.GYA_IDIOMA==="en"&&window.GYA_TUTTI_EN){
+        pantalla(`<div class="mg-panel imp-panel imp-fin tf-fin-en"><style>.tf-fin-en .tf-puntaje{font-size:2.4rem;font-weight:900;color:#ffd54a;margin:.1rem 0 .2rem;line-height:1}.tf-fin-en #tfCrearJugador{font-size:1.15rem;padding:1rem 1.2rem;width:100%;animation:tfLatido 1.4s ease-in-out infinite}.tf-fin-en .tf-facil{font-size:.85rem;opacity:.85;margin:.4rem 0 .9rem}@keyframes tfLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}@media (prefers-reduced-motion:reduce){.tf-fin-en #tfCrearJugador{animation:none}}</style>
+          <img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${gane?"You won the round! 🎉":"Well played! 👏"}</h3>
+          <div class="tf-puntaje">${pts} pts</div><p class="imp-ayuda">You finished <b>${pos}${(["st","nd","rd"][pos-1]||"th")}</b> of ${orden.length}. Create your free player and play the <b>full game</b>: 3 rounds, with friends or people online.</p>
+          <button type="button" class="mg-principal" id="tfCrearJugador">🎉 Create my free player & play more</button>
+          <p class="tf-facil">✅ Free · No email · No password · Just your name (10 seconds)</p>
+          <ul class="imp-tabla">${orden.map((o,k)=>`<li><span>${["🥇","🥈","🥉"][k]||"🎖️"} ${esc(o[0].pid===on.pid?"You":o[0].nombre)}</span><b>${o[2]} pts</b></li>`).join("")}</ul></div>`);
+        q("tfCrearJugador").onclick=()=>{try{window.GyaPruebaTutti&&window.GyaPruebaTutti.registrar();}catch(e){}};
+        return;}
       pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${gane?gyaT("¡Ganaste la ronda!","You won the round!"):gyaT("¡Bien jugado!","Well played!")}</h3>
         <p class="imp-ayuda">${gyaT("Hiciste","You scored")} <b>${pts} ${gyaT("puntos","points")}</b> ${gyaT("y saliste","and finished")} <b>${pos}${window.GYA_IDIOMA==="en"?(["st","nd","rd"][pos-1]||"th"):"°"}</b> ${gyaT("de","of")} ${orden.length}.</p>
         <ul class="imp-tabla">${orden.map((o,k)=>`<li><span>${["🥇","🥈","🥉"][k]||"🎖️"} ${esc(o[0].pid===on.pid?gyaT("Vos","You"):o[0].nombre)}</span><b>${o[2]} pts</b></li>`).join("")}</ul>

@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1514: Tutti en inglés, final que empuja a registrarse y textos traducidos
+- Por qué: el anuncio en inglés daba 6 llegaron · 2 empezaron · 1 terminó · 0 tocaron «Crear mi jugador» (después se registró uno de Reino Unido). Se caían en la pantalla final.
+- Qué: en la prueba en inglés (`tutti.html?lang=en`), el final (`mostrarFinal`, `on.prueba` con `GYA_TUTTI_EN`) muestra el puntaje grande, el botón «Create my free player & play more» arriba, grande y latiendo (sin animación si el celular pide menos movimiento) y «Free · No email · No password · Just your name». La tabla va abajo. En el alta en inglés el personaje viene ya elegido al azar (se puede cambiar). El español queda igual.
+- Además, textos que salían en español en inglés: «vacía/única/repetida/nadie más/no vale/salvada/anulada/penalizado» de los resultados, «X va ganando… / Vas ganando… / Vienen empatados…», «Ronda 1 de 1 · sorteando la letra…» y «Letra M». Se armaban por partes y el traductor automático de `i18n.js` no los agarraba; ahora usan `gyaT`.
+
 ### 22/12/2026 — v1513: Palabras Cruzadas con 90 crucigramas más
 - Qué: 90 crucigramas generales nuevos (`pc-gen-13` a `pc-gen-102`, 7 a 10 palabras, 732 respuestas nuevas con pistas propias: acciones, cocina, emociones, contrarios, movimiento, escuela, clima, casa, cuerpo, mente, deporte, viajes, trabajo, valores, naturaleza, música, tecnología, calendario). Otros países (`gen`): 102 crucigramas. Uruguay/Argentina: los 12 rioplatenses y después los 102 generales (`bancoEs()` en `palabras-cruzadas.js`, nivel 13 en adelante), 114 en total, con el mismo guardado de siempre.
 - Ninguna respuesta ni pista se repite con otro juego (`auditar-palabras` 0). Se armaron con la clase `Grilla` del script y `validar`, no con `scripts/generar-palabras-cruzadas.py`. ⚠️ Ese script reescribe todo `palabras-cruzadas-datos.js`: antes de correrlo, guardar los bloques `_EN`, `_RU` y `_GEN`.

@@ -55,7 +55,7 @@ window.GyaPruebaTutti={registrar:function(){
   try{localStorage.setItem("gya_tutti_prueba","1");}catch(e){}
   try{GyaPrecargarJuego();}catch(e){}
   var AV=[];for(var i=1;i<=21;i++)AV.push("avatar-"+(i<10?"0":"")+i);[33,42,43,44,45,46,47,48,49,50,51,52,53,54].forEach(function(n){AV.push("avatar-"+n);});
-  var pais="",av="",c=document.createElement("div");c.id="tfAlta";
+  var pais="",av=EN?AV[Math.floor(Math.random()*21)]:"",c=document.createElement("div");c.id="tfAlta";/* EN: personaje ya elegido (un paso menos; lo puede cambiar). */
   c.innerHTML='<div class="ta-caja"><img class="ta-logo" src="assets/tutti/logo.webp" alt=""><h2>'+TX("Creá tu jugador","Create your player")+'</h2><p class="ta-sub">'+TX("Gratis, en 10 segundos","Free, in 10 seconds")+'</p>'+
    '<label>'+TX("Tu nombre","Your name")+'<input id="taNombre" maxlength="12" autocomplete="nickname" placeholder="'+TX("Escribí tu nombre","Type your name")+'"></label>'+
    '<div class="ta-tit">'+TX("¿De dónde sos?","Where are you from?")+'</div><div class="ta-paises">'+(EN?'<button type="button" data-p="US">🇺🇸 USA</button><button type="button" data-p="CA">🇨🇦 Canada</button><button type="button" data-p="GB">🇬🇧 UK</button><button type="button" data-p="AU">🇦🇺 Australia</button><button type="button" data-p="IE">🇮🇪 Ireland</button><button type="button" data-p="OT">🌎 Other</button>':'<button type="button" data-p="AR">🇦🇷 Argentina</button><button type="button" data-p="UY">🇺🇾 Uruguay</button><button type="button" data-p="OT">🌎 Otro país</button>')+'</div>'+
@@ -64,6 +64,7 @@ window.GyaPruebaTutti={registrar:function(){
   document.body.appendChild(c);
   var $=function(s){return c.querySelector(s);},inp=$("#taNombre"),ok=$("#taListo"),err=$("#taErr");
   var revisar=function(){ok.disabled=!(inp.value.trim().length>=2&&pais&&av);};
+  if(av){var bAv=c.querySelector('[data-a="'+av+'"]');if(bAv)bAv.classList.add("sel");}
   inp.addEventListener("input",function(){err.textContent="";revisar();if(inp.value.trim().length>=2)try{GyaPromoTuttiPaso("e_");}catch(x){}});
   c.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){pais=b.dataset.p;c.querySelectorAll("[data-p]").forEach(function(x){x.classList.toggle("sel",x===b);});revisar();};});
   c.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){av=b.dataset.a;c.querySelectorAll("[data-a]").forEach(function(x){x.classList.toggle("sel",x===b);});revisar();};});
@@ -132,7 +133,7 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace(DESTINO)
 <script src="duelo-extensiones.js?v=lt1467" defer></script>
 <script src="compartir-resultado.js?v=7" defer></script>
 <script src="tutti-frutti-datos.js?v=usa1489" defer></script>
-<script src="tutti-frutti.js?v=en1507" defer></script>
+<script src="tutti-frutti.js?v=fin1514" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
   var c=document.getElementById("extContenido"),fuera=function(){if(confirm(TX("¿Salir del Tutti Frutti?","Leave the game?")))location.href="./"+(EN?"?lang=en":"");};
