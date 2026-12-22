@@ -517,7 +517,7 @@
     const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
-    const soloVale=id=>id==="reloj"||id==="barril"||id==="huevo";
+    /* 22/12/2026 (Gonzalo): Reloj Mental para todos. */const soloVale=id=>id==="barril"||id==="huevo";
     /* 15/12/2026 (Gonzalo): Truco, Tiro al blanco, El Sapo y Duelo de Conocimiento en la tele solo para Gonzalo. */
     const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
     const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());

@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1501 Reloj Mental de la tele para todos
+- Gonzalo: «el juego para todos». `tele.js` (v=todos1501): `reloj` sale de `soloVale` (siguen en prueba Atrapá el Barril y Agarrame un huevo). El de celular ya era para todos desde v1497.
+
 ### 22/12/2026 — v1500 Reloj Mental: anuncio después de cada partida
 - Gonzalo: «son 5 rondas, entonces después de una partida nomás». `gya-ads-live.js` (v=reloj1500): `reloj-mental` cuenta como dos partidas (como Tutti, Puzzle, Rosco y Pool). `reloj-mental.js` v=4 avisa también en el duelo. Siguen los 3 min mínimos entre anuncios y solo en la app de Android.
 
