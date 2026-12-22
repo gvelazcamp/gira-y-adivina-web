@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1491 Syllable Board (Silabario en inglés): +146 palabras de EE.UU.
+- `SILABARIO_EN` en `silabario-rioplatense-datos.js` (v=usa1491) pasa de 116 a 262: comida americana, estados y ciudades, deportes, feriados, vida cotidiana, historia y música (pistas originales; nivel según cantidad de sílabas: 2→1, 3→2, 4+→3).
+
 ### 22/12/2026 — v1490 Impostor Trivia en inglés
 - Gonzalo: «impostor trivia habilitalo en inglés». Nuevo `impostor-trivia-en.js` (cargado en index.html antes de impostor-concurso.js): 65 grupos → 260 preguntas en 12 categorías de EE.UU. (American Sports, US Geography, Movies, Music, TV Shows, Food, Animals, Science, General Knowledge, American History, Video Games, Cartoons). `impostor.js` (PT/TT/ET) e `impostor-concurso.js` (B/EM/C, `cats` exportado como getter) usan ese banco cuando `GYA_IDIOMA==="en"` y no es ruso; en español todo igual. `extensionVisible` ya no lo oculta en inglés (en ruso sigue oculto; Truco sigue oculto en inglés y ruso); el objetivo diario de Impostor Trivia también vale en inglés.
 
