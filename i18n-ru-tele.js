@@ -10,6 +10,7 @@ Arrange the phrase before everyone else|Собери фразу раньше в�
 Hangman|Виселица
 Use your phone as the keyboard|Телефон служит клавиатурой
 100 Survey Answers|100 ответов
+100 Americans Say|100 ответов
 One phone, the whole group plays|Один телефон, играет вся компания
 The Wheel|Колесо
 🎡 The Wheel|🎡 Колесо
@@ -805,12 +806,16 @@ Guess the word letter by letter before the figure is complete.|Угадайте 
 Welcome to Hangman! Pick letters on your phone and uncover the word before the figure is complete. Watch out for letters that aren't there!|Добро пожаловать в «Виселицу»! Выбирайте буквы на телефоне и откройте слово, пока не нарисован человечек. Осторожно с буквами, которых нет!
 ¡100 Rioplatenses Dicen!|100 ответов!
 100 Survey Answers!|100 ответов!
+100 Americans Say!|100 ответов!
 Encuentren las respuestas más populares de la encuesta.|Найдите самые популярные ответы опроса.
 Find the most popular survey answers.|Найдите самые популярные ответы опроса.
 ¡Bienvenidos a 100 Rioplatenses Dicen! Preguntamos a cien rioplatenses y ustedes tienen que encontrar las respuestas más populares. Tres errores y se termina la ronda. ¡Vamos!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
 Welcome to 100 Survey Answers! We asked a hundred people and you have to find the most popular answers. Three mistakes and the round is over. Let's go!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
+Welcome to 100 Americans Say! We asked a hundred Americans and you have to find the most popular answers. Three mistakes and the round is over. Let's go!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
 Welcome to 100 Survey Answers! Preguntamos a cien rioplatenses y ustedes tienen que encontrar las respuestas más populares. Tres errores y se termina la ronda. ¡Vamos!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
+Welcome to 100 Americans Say! Preguntamos a cien rioplatenses y ustedes tienen que encontrar las respuestas más populares. Tres errores y se termina la ronda. ¡Vamos!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
 Welcome to 100 Survey Answers! We asked a hundred people and you have to find the most popular answers. Three mistakes and the round is over. Let's go!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
+Welcome to 100 Americans Say! We asked a hundred Americans and you have to find the most popular answers. Three mistakes and the round is over. Let's go!|Добро пожаловать в «100 ответов»! Мы опросили сто человек, а вам нужно найти самые популярные ответы. Три ошибки — и раунд окончен. Поехали!
 ¡La Ruleta!|Колесо!
 The Wheel!|Колесо!
 Giren la ruleta y adivinen el panel.|Крутите колесо и разгадайте табло.

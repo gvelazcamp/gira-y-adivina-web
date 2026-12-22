@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1486 100 Americans Say: preguntas de Estados Unidos
+- Gonzalo: «lo mismo con 100 norteamericanos dicen». `CIEN_TEXTO_EN` pasa de 62 a 121 paneles: 59 nuevos de Estados Unidos (Thanksgiving, drive-thru, Cuatro de Julio, prom, tailgate, NFL, béisbol, hockey, propinas, slang del sur, NYC/Las Vegas/LA, boardwalk, spring break, música country, karaoke, parques nacionales, garage/porche/sótano, animales de allá, autobús escolar amarillo, cafetería, college…), ~5 por tema. Nombre en inglés «100 Locals Say»/«100 Survey Answers» → «100 Americans Say» (i18n.js, index.html logros, cien-rioplatenses.js; en i18n-ru-tele.js se duplicaron las claves en inglés para que el ruso siga traducido). En inglés los temas Sports/Habits/Parties/Cities muestran emoji (🏈 ☕ 🎉 🗽) en vez del arte rioplatense (pelota de fútbol, mate, tambor, Palacio Salvo). Versiones usa1486.
+
 ### 22/12/2026 — v1485 Hangman: 222 palabras de Estados Unidos
 - Gonzalo: «cientos de palabras y cosas americanas» en el Ahorcado en inglés. 7 categorías nuevas al principio de `AHORCADO_CATEGORIAS_EN` (ids usa_*, ícono emoji): American Food 🍔, US States 🗺️, Landmarks 🗽, US Holidays 🦃, American Life 🇺🇸, Pop Culture 🎤, American History 🦅 — 222 palabras sin repetir con las que ya había (692 en total). Game Day (futbol) muestra 🏈 en vez del arte de pelota de fútbol. datos-en v=4, ahorcado-rioplatense.js v=usa1485.
 

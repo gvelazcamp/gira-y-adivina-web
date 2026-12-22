@@ -2,11 +2,11 @@
    Cada panel suma 100. Reemplazar puntos por resultados medidos al incorporar encuestas. */
 const CIEN_CATEGORIAS_EN=[
   {id:"comida",nombre:"Food",corto:"Food",icono:"🍖",color:"#BE2865"},
-  {id:"carnaval",nombre:"Parties",corto:"Parties",icono:"🥁",color:"#7044BD"},
+  {id:"carnaval",nombre:"Parties",corto:"Parties",icono:"🎉",color:"#7044BD"},
   {id:"futbol",nombre:"Sports",corto:"Sports",icono:"🏈",color:"#087F70"},
   {id:"costumbres",nombre:"Habits",corto:"Habits",icono:"☕",color:"#AF5B20"},
   {id:"lunfardo",nombre:"Slang",corto:"Slang",icono:"💬",color:"#2859AC"},
-  {id:"ciudades",nombre:"Cities",corto:"Cities",icono:"🏙️",color:"#997218"},
+  {id:"ciudades",nombre:"Cities",corto:"Cities",icono:"🗽",color:"#997218"},
   {id:"playa",nombre:"Beach",corto:"Beach",icono:"🏖️",color:"#087F96"},
   {id:"musica",nombre:"Music",corto:"Music",icono:"🎸",color:"#AE356E"},
   {id:"viajes",nombre:"Travel",corto:"Travel",icono:"🧳",color:"#5152AC"},
@@ -91,7 +91,66 @@ en_backpack|escuela|Something in a school backpack|Notebook:30:notebooks,books;P
 en_subject|escuela|A school subject|Math:30:maths,mathematics;Science:24:biology,chemistry;History:18:social studies;English:12:language,literature;Art:9:drawing;Gym:7:pe,physical education
 en_excuse|escuela|An excuse for not doing homework|The dog ate it:30:my dog ate it,dog ate it;I forgot:24:forgot;I was sick:18:sick,ill;Lost it:12:i lost it;No internet:9:no wifi,power outage;No time:7:too busy
 en_classroom|escuela|Something you see in a classroom|Desks:30:desk,tables;Blackboard:24:whiteboard,board,chalkboard;Teacher:18:teachers;Chairs:12:chair;Books:9:book;Clock:7:clocks
-en_recess|escuela|A game kids play at recess|Tag:30:tig,chase;Hide and seek:24:hide-and-seek;Jump rope:18:skipping rope,skipping;Soccer:12:football;Hopscotch:9:hop scotch;Basketball:7:basketball`;
+en_recess|escuela|A game kids play at recess|Tag:30:tig,chase;Hide and seek:24:hide-and-seek;Jump rope:18:skipping rope,skipping;Soccer:12:football;Hopscotch:9:hop scotch;Basketball:7:basketball
+en_thanksgiving_food|comida|Something on the table at Thanksgiving dinner|Turkey:30:roast turkey;Mashed potatoes:24:potatoes,mash;Stuffing:18:dressing;Pumpkin pie:12:pie,pumpkin;Cranberry sauce:9:cranberry,cranberries;Gravy:7:sauce
+en_fastfood|comida|Something you order at a drive-thru|Burger:30:hamburger,cheeseburger;Fries:24:french fries;Soda:18:coke,soft drink,drink;Chicken nuggets:12:nuggets;Milkshake:9:shake;Coffee:7:iced coffee
+en_bbq_side|comida|A side dish at a backyard cookout|Potato salad:30:potato salad;Coleslaw:24:slaw;Corn on the cob:18:corn;Baked beans:12:beans;Mac and cheese:9:mac n cheese,macaroni;Chips:7:potato chips
+en_gameday_food|comida|A snack for watching the big game|Wings:30:chicken wings,buffalo wings;Pizza:24:pizza;Nachos:18:nacho;Chips and dip:12:chips,dip,salsa;Sliders:9:mini burgers;Pretzels:7:pretzel
+en_lunchbox|comida|Something in a kid's lunch box|Sandwich:30:pb&j,peanut butter and jelly,sandwiches;Apple:24:fruit,apples;Juice box:18:juice;Chips:12:crisps;Cookies:9:cookie;Carrots:7:carrot sticks,veggies
+en_july4|carnaval|Something you see on the Fourth of July|Fireworks:30:firework;American flags:24:flag,flags;Barbecue:18:bbq,cookout,grill;Parade:12:parades;Hot dogs:9:hot dog,hotdogs;Sparklers:7:sparkler
+en_halloween_get|carnaval|Something kids get or say on Halloween|Candy:30:sweets,chocolate;Trick or treat:24:trick or treating;Costumes:18:costume;Pumpkins:12:pumpkin,jack o lantern;Scary masks:9:mask,masks;Toothbrush:7:toothbrushes
+en_prom|carnaval|Something you need for prom|Dress:30:gown,prom dress;Date:24:partner;Tux:18:tuxedo,suit;Limo:12:limousine;Corsage:9:flowers;Tickets:7:ticket
+en_babyshower|carnaval|A gift at a baby shower|Diapers:30:diaper,nappies;Clothes:24:onesies,onesie,baby clothes;Stroller:18:pram;Blanket:12:blankets;Bottles:9:bottle;Toys:7:toy,teddy bear
+en_tailgate|carnaval|Something you bring to a tailgate party|Beer:30:beers,drinks;Grill:24:bbq;Cooler:18:ice chest,ice;Chairs:12:lawn chairs,chair;Burgers:9:hamburgers,brats;Team jersey:7:jersey
+en_nfl_team|futbol|A famous NFL team|Cowboys:30:dallas cowboys,dallas;Patriots:24:new england;Packers:18:green bay;Chiefs:12:kansas city;Steelers:9:pittsburgh;49ers:7:niners,san francisco
+en_baseball_word|futbol|Something you hear at a baseball game|Strike:30:strike three,strikes;Home run:24:homer,homerun;You're out:18:out,yer out;Take me out to the ball game:12:take me out;Batter up:9:batter;Peanuts:7:get your peanuts
+en_hockey|futbol|Something you need to play hockey|Skates:30:ice skates,skate;Stick:24:hockey stick;Puck:18:pucks;Helmet:12:mask;Ice:9:rink;Pads:7:gloves
+en_coach|futbol|Something a coach yells|Hustle:30:run,move,go;Defense:24:d,de-fense;Come on:18:let's go;Pass:12:pass the ball;Timeout:9:time out;Hit the showers:7:showers
+en_fan_gear|futbol|Something fans bring to the stadium|Foam finger:30:foam hand;Jersey:24:shirt,team jersey;Signs:18:sign,banner;Face paint:12:paint;Cap:9:hat,baseball cap;Binoculars:7:binocular
+en_target|costumbres|Something people buy at the store without planning|Snacks:30:candy,food;Clothes:24:shirt;Candles:18:candle;Home decor:12:decor,pillows;Coffee:9:latte;Makeup:7:beauty
+en_tip|costumbres|Someone you tip in America|Waiter:30:waitress,server;Bartender:24:bartenders;Hairdresser:18:barber,hairstylist;Delivery driver:12:pizza guy,delivery;Taxi driver:9:uber driver,cab driver;Valet:7:valet parking
+en_sunday|costumbres|Something Americans do on Sunday|Watch football:30:football,nfl;Go to church:24:church;Brunch:18:eat brunch;Sleep in:12:sleep;Laundry:9:chores;Grocery shopping:7:shopping,groceries
+en_commute|costumbres|Something people do on the drive to work|Listen to music:30:music,radio;Drink coffee:24:coffee;Podcast:18:podcasts;Talk on the phone:12:call,phone;Sit in traffic:9:traffic;Sing:7:singing
+en_resolution|costumbres|A popular New Year's resolution|Lose weight:30:diet,weight;Exercise more:24:gym,work out,exercise;Save money:18:money;Eat healthy:12:healthy;Quit smoking:9:stop smoking;Read more:7:read
+en_yall|lunfardo|A word Southerners are famous for saying|Y'all:30:yall,you all;Howdy:24:howdy partner;Bless your heart:18:bless;Fixin' to:12:fixin,fixing to;Sweet tea:9:tea;Ma'am:7:maam
+en_good_job|lunfardo|Something you say when someone does great|Good job:30:great job,nice job;Awesome:24:great;Way to go:18:nice going;Nailed it:12:you nailed it;High five:9:hi five;Crushed it:7:killed it,you crushed it
+en_party_slang|lunfardo|A slang word for a party|Rager:30:rage;Bash:24:blowout;Kegger:18:keg party;Shindig:12:hoedown;Get-together:9:hangout;Turn up:7:function
+en_bye|lunfardo|A casual way to say goodbye|Bye:30:bye bye;See ya:24:see you,see you later;Later:18:laters;Take care:12:take it easy;Peace out:9:peace;Catch you later:7:catch ya
+en_yum|lunfardo|Something you say when the food is great|Yummy:30:yum;Delicious:24:tasty;Fire:18:lit;Bomb:12:the bomb;Finger lickin' good:9:finger licking;Mmm:7:mm,mmm
+en_uscity|ciudades|A big American city|New York:30:nyc,new york city;Los Angeles:24:la,l.a.;Chicago:18:chi;Miami:12:miami beach;Houston:9:houston;Las Vegas:7:vegas
+en_nyc|ciudades|Something you see in New York City|Times Square:30:times sq;Yellow cabs:24:taxis,taxi,cabs;Statue of Liberty:18:liberty;Central Park:12:park;Empire State Building:9:empire state;Hot dog carts:7:food carts,hot dogs
+en_vegas|ciudades|Something you do in Las Vegas|Gamble:30:casino,gambling;See a show:24:show,shows;Party:18:clubs,go out;Buffet:12:eat;Get married:9:wedding,chapel;Lose money:7:lose
+en_la|ciudades|Something Los Angeles is famous for|Hollywood:30:movies;Traffic:24:cars;Beaches:18:beach,santa monica;Celebrities:12:stars,famous people;Palm trees:9:palms;Sunshine:7:sun,weather
+en_roadside|ciudades|Something you see on an American highway|Gas stations:30:gas station;Billboards:24:billboard,signs;Diners:18:diner;Motels:12:motel;Trucks:9:semis,18 wheelers;Cops:7:police
+en_beach_state|playa|A state with great beaches|Florida:30:fl;California:24:ca,cali;Hawaii:18:hi;Texas:12:tx;South Carolina:9:carolina,north carolina;New Jersey:7:jersey,nj
+en_boardwalk|playa|Something you find on a boardwalk|Arcade:30:arcades,games;Funnel cake:24:funnel cakes;Rides:18:ferris wheel,roller coaster;Ice cream stand:12:ice cream;Saltwater taffy:9:taffy,candy;T-shirt shops:7:shops,souvenirs
+en_springbreak|playa|Something people do on spring break|Go to the beach:30:beach;Party:24:parties;Drink:18:drinking;Travel:12:trip;Sleep:9:rest;Tan:7:tanning,get a tan
+en_lifeguard|playa|Something a lifeguard does|Save people:30:rescue,save;Watch the water:24:watch,watch swimmers;Blow the whistle:18:whistle;CPR:12:first aid;Swim:9:swim fast;Sit in the chair:7:sit,tower
+en_pool|playa|Something you find at a public pool|Lifeguard:30:lifeguards;Diving board:24:board;Kids:18:children;Pool noodles:12:floaties,noodle,float;Chlorine:9:chlorine smell;Snack bar:7:snacks
+en_country|musica|Something country songs are about|Trucks:30:truck,pickup;Love:24:heartbreak;Beer:18:drinking,whiskey;Dogs:12:dog;Small towns:9:hometown;Mama:7:mom,mother
+en_singer|musica|A famous American singer|Taylor Swift:30:taylor;Beyonce:24:beyoncé;Elvis Presley:18:elvis;Michael Jackson:12:mj;Lady Gaga:9:gaga;Frank Sinatra:7:sinatra
+en_karaoke|musica|A song people sing at karaoke|Don't Stop Believin':30:dont stop believing,journey;Sweet Caroline:24:caroline;Bohemian Rhapsody:18:bohemian;I Will Survive:12:survive;Livin' on a Prayer:9:livin on a prayer,prayer;Friends in Low Places:7:low places
+en_marching|musica|An instrument in a marching band|Drum:30:drums,snare;Trumpet:24:trumpets;Trombone:18:trombones;Tuba:12:sousaphone;Flute:9:flutes;Saxophone:7:sax
+en_vacation_spot|viajes|A popular American vacation spot|Disney World:30:disney,disneyland,orlando;Hawaii:24:maui;Las Vegas:18:vegas;New York:12:nyc;Grand Canyon:9:canyon;Florida Keys:7:key west,keys
+en_roadtrip_need|viajes|Something you need on a road trip|Snacks:30:snack,food;Gas:24:fuel;Music:18:playlist,radio;GPS:12:map,phone;Water:9:drinks;Pillow:7:blanket
+en_national_park|viajes|A famous national park|Yellowstone:30:old faithful;Grand Canyon:24:canyon;Yosemite:18:half dome;Zion:12:zion;Glacier:9:glacier national park;Everglades:7:everglades
+en_motel|viajes|Something you find at a cheap motel|Ice machine:30:ice;Vending machine:24:vending;Pool:18:swimming pool;Old TV:12:tv;Neon sign:9:sign;Parking lot:7:parking
+en_cruise|viajes|Something you do on a cruise|Eat:30:buffet,food;Swim:24:pool;Relax:18:sunbathe;Dance:12:party;Visit islands:9:excursions,islands;Get seasick:7:seasick
+en_garage|casa|Something you find in an American garage|Car:30:cars;Tools:24:tool;Boxes:18:junk,stuff;Bikes:12:bicycle,bike;Lawn mower:9:mower;Freezer:7:fridge
+en_yard|casa|Something you find in a backyard|Grill:30:bbq;Grass:24:lawn;Swing set:18:swings;Patio furniture:12:chairs,table;Hot tub:9:pool;Trampoline:7:trampoline
+en_porch|casa|Something you find on a front porch|Rocking chair:30:chair,chairs;Welcome mat:24:doormat,mat;Packages:18:package,boxes;Plants:12:flowers;Porch swing:9:swing;Light:7:porch light
+en_fridge_door|casa|Something on the fridge door|Magnets:30:magnet;Photos:24:pictures;Kids' drawings:18:drawings,art;Shopping list:12:list;Calendar:9:schedule;Takeout menu:7:menu
+en_basement|casa|Something people keep in the basement|Boxes:30:storage;Washer:24:laundry,dryer,washing machine;Old furniture:18:furniture;Christmas decorations:12:decorations;Tools:9:workbench;Pool table:7:ping pong
+en_usa_animal|animales|An animal that lives in America|Bald eagle:30:eagle;Bear:24:grizzly,black bear;Deer:18:deer;Raccoon:12:raccoons;Bison:9:buffalo;Alligator:7:gator
+en_dog_name|animales|A popular name for a dog|Max:30:max;Buddy:24:bud;Bella:18:bella;Charlie:12:charlie;Lucy:9:lucy;Rocky:7:rocky
+en_mascot|animales|An animal used as a team mascot|Eagle:30:eagles;Bear:24:bears;Tiger:18:tigers;Lion:12:lions;Bulldog:9:bulldogs,dog;Wildcat:7:wildcats
+en_zoo_kids|animales|An animal kids want to see at the zoo|Lion:30:lions;Elephant:24:elephants;Giraffe:18:giraffes;Monkey:12:monkeys;Penguin:9:penguins;Panda:7:pandas
+en_yard_animal|animales|An animal that gets into your yard|Squirrel:30:squirrels;Raccoon:24:raccoons;Rabbit:18:bunny,rabbits;Skunk:12:skunks;Deer:9:deer;Opossum:7:possum
+en_school_bus|escuela|Something you see on a yellow school bus|Kids:30:children,students;Bus driver:24:driver;Backpacks:18:backpack;Stop sign:12:stop;Seats:9:seat;Windows:7:window
+en_school_event|escuela|A big event at an American high school|Prom:30:prom night;Homecoming:24:homecoming game;Graduation:18:graduate;Football game:12:game;Pep rally:9:rally;Talent show:7:show
+en_cafeteria|escuela|Something served in a school cafeteria|Pizza:30:pizza;Chicken nuggets:24:nuggets;Tater tots:18:tots;Milk:12:chocolate milk;Sloppy joe:9:sloppy joes;Mystery meat:7:meatloaf
+en_locker|escuela|Something you find in a student's locker|Books:30:textbooks;Backpack:24:bag;Photos:18:pictures;Mirror:12:mirror;Jacket:9:coat,hoodie;Snacks:7:food
+en_college|escuela|Something college students do|Study:30:studying;Party:24:parties;Sleep late:18:sleep;Eat ramen:12:ramen,noodles;Pull all-nighters:9:all nighter,cram;Go to football games:7:football,games`;
 const CIEN_PREGUNTAS=(window.GYA_IDIOMA==="en"?CIEN_TEXTO_EN:`asado|comida|Algo que ponés en la mesa cuando hay asado|Pan:30:pancito,panes;Ensalada:24:ensaladas;Chorizo:18:chori,chorizos;Vino:12:vinos;Chimichurri:9:chimi;Sal:7:salero
 panaderia|comida|Algo que comprás en una panadería|Pan:32:panes,pancito,flauta,flautas,baguette,felipe,felipes,pan flauta;Bizcochos:23:bizcocho,factura,facturas,croissant,cuernitos,cuernito,margarita,margaritas;Medialunas:17:medialuna;Tortas:12:torta,torta frita,tortas fritas,masas,masitas,pasteles,pastel;Galletas:9:galleta,galletitas,galletita,galleta de campaña,galletas marinas,galleta marina;Alfajores:7:alfajor,alfajor de maicena
 merienda|comida|Algo dulce para acompañar la merienda|Alfajor:30:alfajores,alfajores de maicena;Galletitas:24:galletita,galletas,galleta,bizcochitos,masitas,galletitas dulces;Torta:18:tortas,bizcochuelo,budin,budines,pastel,pasteles,torta de chocolate;Medialuna:12:medialunas,croissant,factura,facturas,bizcocho,bizcochos;Chocolate:9:chocolates,chocolatin,bombones,bombon;Churros:7:churro,churro con dulce de leche
