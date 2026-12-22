@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1482 iPhone: invitaciones al juego instalado
+- Gonzalo: su pareja tiene el juego instalado en la pantalla de inicio del iPhone y las invitaciones le abrían Safari. Apple no deja que un link abra una app web instalada (en Android sí, por la app de Play).
+- Nuevo `invitacion-ios.js` (cargado en index.html): (1) envuelve `window.open` de wa.me y `navigator.share`: si el texto trae un link de sala (pool, sala, duelo, canta, quien, tutti, itroom, amigo, rosco, cod, tvhost, jug, de) suma «📱 ¿Tenés el juego en la pantalla de inicio del iPhone? Copiá este mensaje, abrí el juego y tocá «📋 Pegar invitación»»; (2) en iPhone con el juego instalado (navigator.standalone) muestra 30 s al abrir/volver el botón «📋 Pegar invitación», que lee el portapapeles (o pide pegar) y entra a la sala ahí mismo; (3) en Safari del iPhone abierto con una invitación, cartel «Copiar» para abrirla en el juego instalado. ES/EN/RU. Duelo de Conocimiento (iframe propio) no suma la línea.
+
 ### 22/12/2026 — v1481 Pool online: el palo del otro fluido
 - Gonzalo: jugando de a dos, cuando el otro apuntaba se veía «trancado». Antes el ángulo llegaba cada 110 ms y se ponía de golpe. Ahora `mandarApunta()` manda cada 60 ms (y siempre manda la última posición), y el que mira guarda el objetivo en `apObj` y `bucle()` lo acerca suave cada cuadro (ángulo por el camino corto; también la blanca cuando la está ubicando). El tiro llega exacto (`apObj=null`). pool.html v36.
 
