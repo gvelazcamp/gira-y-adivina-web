@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1516: 100 Latinoamericanos Dicen sin preguntas rioplatenses
+- Pedido de Gonzalo («a ellos sacales las rioplatenses»): fuera de UY/AR se sacan también las 22 preguntas con respuestas de acá (asado, panadería, merienda, domingo, lluvia, fiesta, transporte, campo, heladería, picada, almuerzo del domingo, desayuno, puestos y gritos de fútbol, verano, playa, fogón, comida rápida, animales que hacen ruido, arreglos de la casa, cocina, limpieza), en `CIEN_RIO_IDS` (cien-rioplatenses-datos.js). Quedan 35 preguntas de 9 temas para ellos (UY/AR siguen con 86). Al verlas todas, la lista se reinicia (no se quedan sin preguntas).
+- Arreglo: en duelo/equipo el anfitrión elige las preguntas. Si era de UY/AR, al invitado de otro país podía tocarle una que no tiene y la partida se trababa. Ahora se busca en `window.GyaCienTodas` (todas las preguntas). Si el tema no está en su ruleta, la ruleta cae en cualquier gajo, pero el tema y la pregunta que se muestran son los correctos.
+
 ### 22/12/2026 — v1515: «100 Latinoamericanos Dicen» para los que no son de Uruguay ni Argentina
 - Pedido de Gonzalo: según la bandera del jugador (`gya_pais_origen`), 🇺🇾/🇦🇷 ven «100 Rioplatenses Dicen» y el resto «100 Latinoamericanos Dicen». Inglés y ruso quedan igual (100 Americans Say / 100 ответов).
 - Cómo: en index.html, junto a `GyaRio`, `GyaRio.cienNombre(texto)` y un MutationObserver que, si `GyaRio.extranjero()`, cambia en pantalla «100 Rioplatenses» → «100 Latinoamericanos» (y «cien rioplatenses») y el logo `assets/cien/logo.webp` / `logo-cien-rioplatenses.svg` → `assets/cien/logo-lat.webp`. Cubre menú, logros, bienvenida y título sin tocar cada lugar. La imagen para compartir usa `cienNombre` y el logo nuevo (`cien-rioplatenses.js`).

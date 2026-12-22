@@ -251,5 +251,8 @@ const CIEN_PREGUNTAS_RU=[{"id":"ru_1","categoria":"comida","pregunta":"Что м
 const CIEN_RIO_CATS=new Set(["carnaval","lunfardo","ciudades"]);
 const cienExtranjero=window.GYA_IDIOMA!=="en"&&!!window.GyaRio?.extranjero();
 /* Y las preguntas de cosas solo de acá (clubes, mate, Celeste, escuela uruguaya, cortes de parrilla). */
-const CIEN_RIO_IDS=new Set(["equipo","mate","futbol_mundial","escuela_tunica","comida_parrilla"]);
+/* 22/12/2026 (Gonzalo: «a ellos sacales las rioplatenses»): también fuera las que tienen respuestas de acá (mate, asado, alfajor, dulce de leche, chivito, ómnibus, golero, heladera, lampazo, teru teru…). */
+const CIEN_RIO_IDS=new Set(["equipo","mate","futbol_mundial","escuela_tunica","comida_parrilla","asado","panaderia","merienda","domingo","lluvia","fiesta","transporte","campo","heladeria","picada","domingo_almuerzo","desayuno","futbol_puestos","costumbre_verano","playa_vender","musica_fogon","comida_rapida","animales_ruido","casa_arreglos","futbol_gritos","cocina","limpieza"]);
+/* En duelo/equipo manda el anfitrión: si es de UY/AR puede tocar una pregunta que este jugador no tiene en su lista; se busca en todas. */
+window.GyaCienTodas={preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};
 window.GyaCienBase=cienExtranjero?{preguntas:CIEN_PREGUNTAS.filter(p=>!CIEN_RIO_CATS.has(p.categoria)&&!CIEN_RIO_IDS.has(p.id)),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};

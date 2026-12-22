@@ -158,8 +158,8 @@ const CienRioplatenses=(()=>{
   }
   function girar(){
     if(!raiz||fase==="giro"||fase==="seleccion"||ronda>=CIEN_CONFIG.rondas)return;
-    pregunta=duelo?CIEN_PREGUNTAS.find(p=>p.id===preguntasDuelo[ronda]):elegirPregunta();if(!pregunta)return;
-    if(!duelo)marcarDisponibles();categoriaActual=CIEN_CATEGORIAS.find(c=>c.id===pregunta.categoria);
+    pregunta=duelo?(CIEN_PREGUNTAS.find(p=>p.id===preguntasDuelo[ronda])||(!ru()&&window.GyaCienTodas?GyaCienTodas.preguntas.find(p=>p.id===preguntasDuelo[ronda]):null)):elegirPregunta();if(!pregunta)return;
+    if(!duelo)marcarDisponibles();categoriaActual=(CIEN_CATEGORIAS.find(c=>c.id===pregunta.categoria)||(!ru()&&window.GyaCienTodas?GyaCienTodas.categorias.find(c=>c.id===pregunta.categoria):null));
     ronda++;errores=0;encontradas=pregunta.respuestas.map(()=>false);fase="giro";if(equipo){equipo.errYo=0;equipo.errOtro=0;avisarEq();}
     usadasPartida.push(pregunta.id);datos.usadas.push(pregunta.id);guardar();
     $("#crEscenaRuleta").hidden=false;$("#crEscenaPanel").hidden=true;$("#crIntro").hidden=true;$("#crSiguiente").hidden=true;
