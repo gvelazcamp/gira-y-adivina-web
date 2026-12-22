@@ -33,7 +33,7 @@ function translate(v){
 }
 window.GyaRuGameT=translate;
 window.GyaGameT=(es,en)=>active()?(window.GyaGameLocale?.lookup(es,"ru",/<[^>]+>/.test(String(es)))??(()=>{const t=window.gyaT?.(es,en);return t!=null&&t!==es&&t!==en?t:translate(es);})()):typeof window.gyaT==="function"?window.gyaT(es,en):es;
-const skip="script,style,canvas,textarea,input,[contenteditable],#chatLista,#chatBurbuja,.tl-jugadores,.tl-nombre,.lg-standing b";
+const skip="script,style,canvas,textarea,input,[contenteditable],[data-no-ru],#chatLista,#chatBurbuja,.tl-jugadores,.tl-nombre,.lg-standing b";
 function walk(n){
  if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(skip)){if(window.GyaGameLocale?.block(n.parentElement,"ru"))return;const v=translate(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}return;}
  if(n.nodeType!==1||n.closest?.("script,style,canvas,[contenteditable],#chatLista,#chatBurbuja,.tl-jugadores,.tl-nombre"))return;

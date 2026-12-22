@@ -127,7 +127,7 @@ const RelojMental=(()=>{
     raiz.querySelector('[data-rm="duelo"]').onclick=iniciarDuelo;raiz.onpointerdown=musPlay;
     raiz.querySelector('[data-rm="rk"]').onclick=ranking;
     pintarTop();}
-  function filaHtml(f,i){return'<li class="'+(f.yo?"yo":"")+'"><span class="p">'+(i<3?["🥇","🥈","🥉"][i]:(i+1))+'</span><span>'+bandera(f.p)+'</span><span class="n">'+esc(f.n)+(f.yo?" · "+L("Vos","You","Ты"):"")+'</span><span class="a">🎯 '+f.a+'</span></li>';}
+  function filaHtml(f,i){return'<li class="'+(f.yo?"yo":"")+'"><span class="p">'+(i<3?["🥇","🥈","🥉"][i]:(i+1))+'</span><span>'+bandera(f.p)+'</span><span class="n" data-no-ru>'+esc(f.n)+(f.yo?" · "+L("Vos","You","Ты"):"")+'</span><span class="a">🎯 '+f.a+'</span></li>';}
   function pintarTop(){const el=raiz&&raiz.querySelector("[data-rm-top]");if(!el)return;const f=filasRanking();
     el.innerHTML='<p style="margin:16px 0 0;font-weight:900;color:#ffd23f">🏆 '+L("Frenaron justo en 10,00","Stopped right at 10.00","Остановили ровно на 10,00")+'</p><ul class="rm-rk">'+f.slice(0,5).map(filaHtml).join("")+'</ul>';}
   function ranking(){parar();const f=filasRanking(),yoI=f.findIndex(x=>x.yo);
@@ -145,8 +145,8 @@ const RelojMental=(()=>{
     g={modo,ronda:0,hits:0,fase:"listo",t0:0,hasta:0,tRep:0,ultSeg:-1,tapSon:false,espera:modo==="duelo",reenvio:0,
       yo:{n:L("Vos","You","Ты"),ms:null,pts:0,c:"#e5197c"},riv:{n:modo==="solo"?botRival():String(rv.nombre||L("Tu amigo","Your friend","Друг")).slice(0,14),ms:null,pts:0,ya:false,c:"#2e86de",listo:-1,yaR:{}}};
     raiz.innerHTML='<div class="rm"><div class="rm-cab"><span data-rm-r></span><span data-rm-p></span></div>'+
-      '<div class="rm-dos"><div><div class="rm-nom" style="background:#e5197c">'+esc(g.yo.n)+'</div><canvas class="rm-cv2" data-rm-c="yo" width="400" height="400"></canvas></div>'+
-      '<div><div class="rm-nom" style="background:#2e86de">'+esc(g.riv.n)+'</div><canvas class="rm-cv2" data-rm-c="riv" width="400" height="400"></canvas></div></div>'+
+      '<div class="rm-dos"><div><div class="rm-nom" data-no-ru style="background:#e5197c">'+esc(g.yo.n)+'</div><canvas class="rm-cv2" data-rm-c="yo" width="400" height="400"></canvas></div>'+
+      '<div><div class="rm-nom" data-no-ru style="background:#2e86de">'+'<span data-no-ru>'+esc(g.riv.n)+'</span>'+'</div><canvas class="rm-cv2" data-rm-c="riv" width="400" height="400"></canvas></div></div>'+
       '<p class="rm-msg" data-rm-m></p><div data-rm-z></div></div>';
     nuevaRonda();raf=requestAnimationFrame(frame);}
   /* 22/12/2026 (Gonzalo): «no sería la compu, como siempre, que aparezcan bots»: rival con nombre y bandera. */
@@ -169,7 +169,7 @@ const RelojMental=(()=>{
     if(g.fase==="listo"||g.fase==="corre"){const on=g.fase==="corre"&&g.yo.ms==null;z.innerHTML='<button type="button" class="rm-ya" '+(on?"":"disabled")+'>'+(on?L("¡YA!","NOW!","СТОП!"):g.fase==="corre"?"✋":"…")+'</button>';
       const b=z.querySelector(".rm-ya");b.onpointerdown=ev=>{ev.preventDefault();if(!g||g.fase!=="corre"||g.yo.ms!=null)return;const now=performance.now(),ts=ev.timeStamp,t=ts>g.t0-50&&ts<=now+50?ts:now;apretar(t-g.t0);};}
     else if(g.fase==="res"){const a=tierDe(g.yo.ms),b=tierDe(g.riv.ms),da=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),db=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);
-      const quien=da<db?"🏆 "+L("¡Ganaste la ronda!","You won the round!","Раунд твой!"):db<da?esc(g.riv.n)+L(" quedó más cerca"," got closer"," ближе"):"🤝 "+L("Empate","Tie","Ничья");
+      const quien=da<db?"🏆 "+L("¡Ganaste la ronda!","You won the round!","Раунд твой!"):db<da?'<span data-no-ru>'+esc(g.riv.n)+'</span>'+L(" quedó más cerca"," got closer"," ближе"):"🤝 "+L("Empate","Tie","Ничья");
       z.innerHTML='<div class="rm-res2'+(a===0?" rm-flash":"")+'"><div class="rm-quien">'+quien+'</div><div class="rm-dos rm-cols">'+lineaRes(g.yo,da<db)+lineaRes(g.riv,db<da)+'</div></div>'+
         '<button type="button" class="rm-btn oro" data-rm="sig">'+(g.ronda>=RONDAS-1?L("Ver resultado","See result","Результат"):L("Siguiente ronda ▶","Next round ▶","Следующий раунд ▶"))+'</button>';
       z.querySelector('[data-rm="sig"]').onclick=siguiente;}
@@ -226,8 +226,8 @@ const RelojMental=(()=>{
     if(g.modo==="duelo"&&typeof Duelo!=="undefined"){try{Duelo.enviarFinal({valor:pts});Duelo.mostrarResultado({valor:pts},{etiqueta:L("puntos en 5 rondas","points in 5 rounds","очков за 5 раундов"),onVolver:()=>{if(raiz)menu();}});}catch(e){}menuFin(pts);return;}
     menuFin(pts);}
   function menuFin(pts){const rp=g.riv.pts,gano=pts>rp?1:pts<rp?-1:0,solo=g.modo==="solo";
-    raiz.innerHTML='<div class="rm"><h2>'+(gano>0?"🏆 "+L("¡Ganaste!","You won!","Победа!"):gano<0?"👤 "+L("Ganó ","","Победил ")+esc(g.riv.n)+L(""," won",""):"🤝 "+L("¡Empate!","It's a tie!","Ничья!"))+'</h2>'+
-      '<div class="rm-stats"><div><b>'+pts+'</b><small>⭐ '+L("Tus puntos","Your points","Твои очки")+'</small></div><div><b>'+rp+'</b><small>⭐ '+esc(g.riv.n)+'</small></div><div><b>'+g.hits+'</b><small>🎯 '+L("10,00 clavados","10.00 nailed","Ровно 10,00")+'</small></div></div>'+
+    raiz.innerHTML='<div class="rm"><h2>'+(gano>0?"🏆 "+L("¡Ganaste!","You won!","Победа!"):gano<0?"👤 "+L("Ganó ","","Победил ")+'<span data-no-ru>'+esc(g.riv.n)+'</span>'+L(""," won",""):"🤝 "+L("¡Empate!","It's a tie!","Ничья!"))+'</h2>'+
+      '<div class="rm-stats"><div><b>'+pts+'</b><small>⭐ '+L("Tus puntos","Your points","Твои очки")+'</small></div><div><b>'+rp+'</b><small>⭐ '+'<span data-no-ru>'+esc(g.riv.n)+'</span>'+'</small></div><div><b>'+g.hits+'</b><small>🎯 '+L("10,00 clavados","10.00 nailed","Ровно 10,00")+'</small></div></div>'+
       (g.hits?'<p class="rm-sub">🏆 '+L("¡Sumaste al ranking mundial!","You added to the world ranking!","Ты попал в мировой рейтинг!")+'</p>':"")+
       '<button type="button" class="rm-btn oro" data-rm="otra">🔄 '+L("Jugar otra vez","Play again","Ещё раз")+'</button>'+
       '<button type="button" class="rm-btn rosa" data-rm="duelo">👥 '+L("Jugar contra un amigo","Play against a friend","Играть против друга")+'</button>'+

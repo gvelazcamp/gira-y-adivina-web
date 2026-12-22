@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1505 Reloj Mental en inglés y ruso
+- Gonzalo: «hacelo en inglés también, y ruso». Todo el juego ya tenía ES/EN/RU; el traductor automático ruso cambiaba los nombres de los jugadores («Vale» → «Засчитать»). `i18n-ru-games.js` (y el `SALTEAR` de `i18n.js`) ahora respetan `[data-no-ru]`, y `reloj-mental.js` v=7 marca con eso los nombres (rival, ranking, resultados).
+
 ### 22/12/2026 — v1504 Reloj Mental: resultados en tarjetas alineadas
 - Gonzalo: «que esté bien alineado y se vea lindo como salen los resultados». `reloj-mental.js` v=6: debajo de cada reloj, una tarjeta en la misma grilla con el tiempo grande, la diferencia, el chip del resultado y los puntos; la del que quedó más cerca lleva 👑 y brillo.
 

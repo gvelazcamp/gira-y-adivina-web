@@ -1087,7 +1087,7 @@ window.gyaEnAgregar=o=>{for(const k in o)MAPA.set(norm(k),o[k]);};
   }
   /* 07/12/2026 (Gonzalo): el idioma cambia al instante, sin recargar. Se guarda el texto original en español de
      cada nodo/atributo traducido para poder volver; si el juego cambia el texto, se toma el nuevo como original. */
-  const SALTEAR="#frase,.chat-msg,script,style,textarea";
+  const SALTEAR="#frase,.chat-msg,script,style,textarea,[data-no-ru]";
   const ORIG=new Map(),PUESTO=new WeakMap(),ORIG_AT=new Map();
   function ponerTexto(c){const v=c.nodeValue;if(PUESTO.get(c)===v)return;const r=traducirTexto(v);if(r!==null&&r!==v){ORIG.set(c,v);PUESTO.set(c,r);c.nodeValue=r;}else if(ORIG.has(c))ORIG.delete(c);}
   function attrs(el){for(const a of ["placeholder","title","aria-label"])if(el.hasAttribute(a)){const v=el.getAttribute(a),k=el,m=ORIG_AT.get(k)||{};if(m["_"+a]===v)continue;const r=traducirTexto(v);if(r!==null&&r!==v){m[a]=v;m["_"+a]=r;ORIG_AT.set(k,m);el.setAttribute(a,r);}}
