@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1480 Línea fija del anuncio en inglés
+- En el cuadro de la publicidad del Tutti (Social → Usuarios, solo Gonzalo) se agrega siempre «🇺🇸 Anuncio en inglés (desde 22/12): N llegaron · N se registraron», aunque sea 0 (antes solo aparecía dentro de «Por red» cuando ya había visitas).
+
 ### 22/12/2026 — v1479 Anuncio en inglés contado en Social
 - Link del anuncio en inglés: https://girayadivina.com/?ext=tutti-frutti&lang=en&utm_source=ig_en (va al juego completo, no a tutti.html). Un script en el `<head>` de index.html, si no hay jugador, crea `gya_promo_tutti` con red `ig_en` y manda `v_`; el registro (`r_`) y los pasos (`p_`, `e_`, `n_`) los manda el código de siempre. En Social → Usuarios (solo Gonzalo) sale en «Por red: 🇺🇸 Anuncio en inglés (IG): N llegaron · N se registraron».
 

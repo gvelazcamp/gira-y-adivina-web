@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=pool1448"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1479-anuncio-en">
-<meta name="gya-web-change" content="Social: se cuenta el anuncio en inglés">
+<meta name="gya-web-release" content="v1480-anuncio-en-linea">
+<meta name="gya-web-change" content="Social: línea fija del anuncio en inglés">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -6740,6 +6740,9 @@ async function usrCargarLista(){
           const ids=Object.keys(tv).filter(id=>idRed[id]==="instagram"&&tv[id]>=desde);const setIds=new Set(ids);
           const regN=reg.filter(f=>setIds.has(String(f.apodo).slice(2))).length;
           e.innerHTML+="<br><b>🎮 Anuncio varios juegos</b> (Instagram desde 22/12): "+ids.length+" llegaron · <b>"+regN+" se registraron</b>";}
+        /* 22/12/2026 (Gonzalo): el anuncio en inglés siempre visible, aunque todavía no haya entrado nadie. */
+        {const idsEn=new Set(Object.keys(idRed).filter(id=>idRed[id]==="ig_en"));const regEn=reg.filter(f=>idsEn.has(String(f.apodo).slice(2))).length;
+          e.innerHTML+="<br><b>🇺🇸 Anuncio en inglés</b> (desde 22/12): "+idsEn.size+" llegaron · <b>"+regEn+" se registraron</b>";}
       }catch(err){e.textContent="⚠️ No se pudo actualizar la publicidad del Tutti.";}
 
     }
