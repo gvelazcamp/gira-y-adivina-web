@@ -211,7 +211,7 @@ escena(31.15,35.6,"Final",lt=>{
 let esperar=[];
 function verVideo(id,lt){const v=$(id);const d=Math.min(lt,(v.duration||3.5)-.05);if(Math.abs(v.currentTime-d)>.04){v.currentTime=d;if(EXPORT)esperar.push(new Promise(ok=>v.addEventListener("seeked",ok,{once:true})));}}
 function pintarMarco(){document.querySelectorAll(".marco").forEach(f=>{f.style.display=f.id===marcoActivo?"block":"none";});
-  if(!marcoActivo)return;const w=$(marcoActivo).contentWindow;try{w.eval(`T=${marcoT};pintar();`);}catch(e){}}
+  if(!marcoActivo)return;const w=$(marcoActivo).contentWindow;try{w.eval(`T=${marcoT};pintar();`);if(T<.5)w.document.getElementById("negro").style.opacity=0;}catch(e){}}/* sin fundido negro al arrancar: Instagram usa el primer cuadro de portada */
 
 /* ---------- motor ---------- */
 const TOTAL=35.6,EXPORT=new URLSearchParams(location.search).get("export")==="1";
