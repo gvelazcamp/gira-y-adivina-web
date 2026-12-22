@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1495 Juegos de previa en inglés: cientos de palabras de EE.UU.
+- `previa-datos-en.js` (v=usa1495), bloque nuevo antes de `const RU=` que agrega sin repetir: Charades (Mímica) frases 96→215, películas/series 67→157, difíciles 50→107; Canta la Canción 194→284; Who am I? (Quién soy) 224→490 (famosos, personajes, animales, casa y oficios de EE.UU.). `numero-voz-datos.js` (v=usa1495): en inglés se sacan las preguntas de Uruguay/Argentina/fútbol y se suman 155 de EE.UU. (196 en total). `bomba.js` (v=usa1495): sílabas en inglés 72→180. Español sin cambios; auditoría de palabras OK.
+
 ### 22/12/2026 — v1494 Duelo de Conocimiento: se saca el candado «solo Gonzalo»
 - El 21/12 la tarjeta se abrió para todos en extensiones.js, pero quedó el candado del 6/12 al principio de duelo-conocimiento.html (si `gya_nombre` no era «gonzalo», `location.replace("./")`): a cualquier otro jugador el duelo le cargaba el inicio adentro. Se sacó la redirección (v=36). Probado con perfil «Maria»: entra.
 
