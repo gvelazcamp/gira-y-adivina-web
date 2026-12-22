@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1507 Bots en inglés
+- Gonzalo: «a ellos ponele bots en inglés para que jueguen». `NOMBRES_ONLINE` (index.html) ahora elige según el idioma del momento: `NOMBRES_ONLINE_ES` (los rioplatenses de siempre) o `NOMBRES_ONLINE_EN` (20 nombres de EE. UU.: Jake_TX, Emily22, Tyler.NYC…). Lo usan la rueda «Jugar online», los duelos de extensiones, el Tutti, la tele y el Pool (vía `rivalOnlineFalso`). Tutti «Persona mayor» y Reloj Mental (v=8) también con rivales de EE. UU. en inglés. El ruso sigue con los de siempre.
+
 ### 22/12/2026 — v1506 Anuncio en inglés → Tutti liviano en inglés
 - Gonzalo: «que entren a jugar al Tutti como el español, página liviana, todo». El link del anuncio (`?ext=tutti-frutti&lang=en&utm_source=ig_en`) ahora va a `tutti.html` (antes iba al juego completo). `tutti.html` con `?lang=en`/`ig_en`: todo en inglés (carga `i18n.js`), ronda gratis contra rivales con nombres de EE. UU., alta con países USA/Canada/UK/Australia/Ireland/Other, y después abre el juego completo en inglés con el Tutti (`gya_alta_tutti.en=1` → entra con el mapa de Uruguay, como la campaña rusa). La visita se cuenta como `ig_en` (antes de mirar si es Instagram). Social → Usuarios muestra el embudo del anuncio en inglés (llegaron · empezaron · terminaron · Crear mi jugador · se registraron). `tutti-frutti.js` v=en1506: textos de la prueba y bots «mayor» en inglés.
 

@@ -1093,7 +1093,7 @@ function nuevaPartida(eq){if(defOn&&modo==="bot"&&!eq)defStart(null);armar();st=
 /* Rival online (como en el resto del juego): aparece un jugador con nombre y avatar que van cambiando. */
 function rivalOnline(){
   let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnlineFalso()}catch(_){}
-  if(!r||!r.n){const L=["Fabri_Paysandu","CamiMdeo","Bruno.Salto","Vale_Punta","Tomi_ARG","NatyPaysandu","Gonza_Tacua","Nacho.Rivera"];r={n:L[Math.floor(Math.random()*L.length)],a:null};}
+  if(!r||!r.n){const L=LG==="en"?["Jake_TX","Emily22","Tyler.NYC","Madison_FL","Ryan88","Ashley.CA","Brandon_OH","Kayla_GA"]:["Fabri_Paysandu","CamiMdeo","Bruno.Salto","Vale_Punta","Tomi_ARG","NatyPaysandu","Gonza_Tacua","Nacho.Rivera"];r={n:L[Math.floor(Math.random()*L.length)],a:null};}
   return r;
 }
 /* 21/12/2026 (Gonzalo): rayitos ⚡ como los otros juegos: cada partida contra la compu (1 vs 1 o 2 vs 2) gasta uno; con amigos es gratis. */

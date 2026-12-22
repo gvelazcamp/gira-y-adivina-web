@@ -150,7 +150,7 @@ const RelojMental=(()=>{
       '<p class="rm-msg" data-rm-m></p><div data-rm-z></div></div>';
     nuevaRonda();raf=requestAnimationFrame(frame);}
   /* 22/12/2026 (Gonzalo): «no sería la compu, como siempre, que aparezcan bots»: rival con nombre y bandera. */
-  function botRival(){const b=BOTS[Math.floor(Math.random()*BOTS.length)];return bandera(b[1])+" "+b[0];}
+  function botRival(){if(window.GYA_IDIOMA==="en"&&!window.GYA_RU&&!window.GyaRuMenuActive?.()&&typeof NOMBRES_ONLINE!=="undefined"&&NOMBRES_ONLINE.length){const x=NOMBRES_ONLINE[Math.floor(Math.random()*NOMBRES_ONLINE.length)];return"🇺🇸 "+x.n;}const b=BOTS[Math.floor(Math.random()*BOTS.length)];return bandera(b[1])+" "+b[0];}
   const cpuMs=()=>{if(Math.random()<.035)return META+(Math.random()<.5?-3:3);const sd=380+g.ronda*70,u=Math.random()+Math.random()+Math.random()-1.5;return Math.max(1500,Math.round(META+u*sd*1.4));};
   const mandarD=d=>{try{if(g&&g.modo==="duelo"&&typeof Duelo!=="undefined")Duelo.enviarProgreso({...d,puntos:g.yo.pts,ronda:g.ronda+1});}catch(e){}};
   function nuevaRonda(){g.fase="listo";g.yo.ms=null;g.riv.ms=g.modo==="solo"?cpuMs():null;g.riv.ya=false;g.ultSeg=-1;g.tapSon=false;

@@ -655,7 +655,7 @@ const TuttiFrutti=(()=>{
      a manejar() porque on.cli es null. */
   const BOT_NOMBRES=["Fede_UY","Male98","Tomi_ARG","CamiMdeo","PatoCanario","Vale_Punta","Juli.Salto","Nacho_10","Sofi.Cba","Lucho_MVD"];
   /* 22/12/2026: en inglés, rivales con nombres de EE. UU. (nada rioplatense). */
-  const BOT_MAYORES=window.GYA_IDIOMA==="en"&&!window.GYA_RU?[{n:"Grandpa_Joe",g:"m"},{n:"Linda1958",g:"f"},{n:"Bob_Miller",g:"m"},{n:"Peggy.Ohio",g:"f"},{n:"Frank65",g:"m"},{n:"Betty_TX",g:"f"},{n:"Walt_Iowa",g:"m"},{n:"Carol.NJ",g:"f"}]:[{n:"Abuelo_Tito",g:"m"},{n:"Marta1958",g:"f"},{n:"Don_Carlos",g:"m"},{n:"Nelly.Salto",g:"f"},{n:"Raúl_Pocitos",g:"m"},{n:"Chela_MVD",g:"f"},{n:"Oscar65",g:"m"},{n:"Beba.Minas",g:"f"}];
+  const BOT_MAYORES_EN=[{n:"Grandpa_Joe",g:"m"},{n:"Linda1958",g:"f"},{n:"Bob_Miller",g:"m"},{n:"Peggy.Ohio",g:"f"},{n:"Frank65",g:"m"},{n:"Betty_TX",g:"f"},{n:"Walt_Iowa",g:"m"},{n:"Carol.NJ",g:"f"}],BOT_MAYORES_ES=[{n:"Abuelo_Tito",g:"m"},{n:"Marta1958",g:"f"},{n:"Don_Carlos",g:"m"},{n:"Nelly.Salto",g:"f"},{n:"Raúl_Pocitos",g:"m"},{n:"Chela_MVD",g:"f"},{n:"Oscar65",g:"m"},{n:"Beba.Minas",g:"f"}];
   /* Velocidad humana por categoría (pensar + escribir en el celular):
      normal 3,5-5 s, difícil (rivales rápidos) 3-4,5 s (como estaba, Gonzalo: "el difícil está bien"), persona mayor 9-14 s
      (25/10/2026: Gonzalo completaba todo y los bots "normales" iban por la 2ª categoría).
@@ -670,7 +670,7 @@ const TuttiFrutti=(()=>{
   const avatarImg=a=>a?`<img class="tf-av" src="assets/avatars/${esc(a)}.webp" alt="">`:`<span class="tf-av">🙂</span>`;
   function elegirBots(n,modo){
     const M=modo==="liga"?{seg:[3.2,4.7],hab:[.94,.99]}:(MODOS_BOT[modo]||MODOS_BOT.normal);
-    let pool=modo==="mayor"?BOT_MAYORES.slice():(typeof NOMBRES_ONLINE!=="undefined"?NOMBRES_ONLINE.slice():BOT_NOMBRES.map(x=>({n:x,g:Math.random()<.5?"m":"f"})));
+    let pool=modo==="mayor"?(window.GYA_IDIOMA==="en"&&!window.GYA_RU&&!window.GyaRuMenuActive?.()?BOT_MAYORES_EN:BOT_MAYORES_ES).slice():(typeof NOMBRES_ONLINE!=="undefined"?NOMBRES_ONLINE.slice():BOT_NOMBRES.map(x=>({n:x,g:Math.random()<.5?"m":"f"})));
     pool=pool.filter(p=>p.n.toLowerCase()!==yo().toLowerCase());
     const out=[];
     while(out.length<n&&pool.length){
