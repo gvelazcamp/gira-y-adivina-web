@@ -519,7 +519,7 @@ const TuttiFrutti=(()=>{
   const CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",MAXJ=10,RONDAS=3;
   const N=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().trim();
   let on=null;/* {cli,sala,host,pid,jug:[{pid,nombre}],ganadas:{},usadas:[],n,letra,cats,tiempo,fase,resps:{},ganador,timers} */
-  const yo=()=>((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||"Jugador").slice(0,14);
+  const yo=()=>((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||gyaT("Jugador","Player")).slice(0,14);
   function tema(){return "gyatutti/"+on.sala;}
   function mandar(m){m.pid=on.pid;try{on.cli&&on.cli.connected&&on.cli.publish(tema(),JSON.stringify(m));}catch(e){}manejar(m);}
   function nuevaSala(host,sala){
@@ -645,7 +645,7 @@ const TuttiFrutti=(()=>{
   function pintarJugadores(){
     if(on&&on.defVs&&on.fase==="lobby")pintarVs();
     const ul=raiz&&raiz.querySelector("#tfJugs");if(!ul||!on)return;
-    ul.innerHTML=on.jug.map(j=>`<li><span>${esc(j.nombre)}${j.pid===on.pid?" (vos)":""}</span><b>${on.ganadas[j.pid]?on.ganadas[j.pid]+" pts":""}</b></li>`).join("");
+    ul.innerHTML=on.jug.map(j=>`<li><span>${esc(j.nombre)}${j.pid===on.pid?gyaT(" (vos)"," (you)"):""}</span><b>${on.ganadas[j.pid]?on.ganadas[j.pid]+" pts":""}</b></li>`).join("");
   }
   /* ===== Jugar online (contra jugadores bot, como "Jugar online" de la rueda) =====
      Se simula una sala: el jugador es el anfitrión y los bots responden con
@@ -654,7 +654,8 @@ const TuttiFrutti=(()=>{
      BASTA). A veces se equivocan al tipear. No hay red: mandar() solo llama
      a manejar() porque on.cli es null. */
   const BOT_NOMBRES=["Fede_UY","Male98","Tomi_ARG","CamiMdeo","PatoCanario","Vale_Punta","Juli.Salto","Nacho_10","Sofi.Cba","Lucho_MVD"];
-  const BOT_MAYORES=[{n:"Abuelo_Tito",g:"m"},{n:"Marta1958",g:"f"},{n:"Don_Carlos",g:"m"},{n:"Nelly.Salto",g:"f"},{n:"Raúl_Pocitos",g:"m"},{n:"Chela_MVD",g:"f"},{n:"Oscar65",g:"m"},{n:"Beba.Minas",g:"f"}];
+  /* 22/12/2026: en inglés, rivales con nombres de EE. UU. (nada rioplatense). */
+  const BOT_MAYORES=window.GYA_IDIOMA==="en"&&!window.GYA_RU?[{n:"Grandpa_Joe",g:"m"},{n:"Linda1958",g:"f"},{n:"Bob_Miller",g:"m"},{n:"Peggy.Ohio",g:"f"},{n:"Frank65",g:"m"},{n:"Betty_TX",g:"f"},{n:"Walt_Iowa",g:"m"},{n:"Carol.NJ",g:"f"}]:[{n:"Abuelo_Tito",g:"m"},{n:"Marta1958",g:"f"},{n:"Don_Carlos",g:"m"},{n:"Nelly.Salto",g:"f"},{n:"Raúl_Pocitos",g:"m"},{n:"Chela_MVD",g:"f"},{n:"Oscar65",g:"m"},{n:"Beba.Minas",g:"f"}];
   /* Velocidad humana por categoría (pensar + escribir en el celular):
      normal 3,5-5 s, difícil (rivales rápidos) 3-4,5 s (como estaba, Gonzalo: "el difícil está bien"), persona mayor 9-14 s
      (25/10/2026: Gonzalo completaba todo y los bots "normales" iban por la 2ª categoría).
@@ -663,7 +664,7 @@ const TuttiFrutti=(()=>{
   const MODOS_BOT={
     normal:{nombre:"🙂 Normal",desc:"Rivales a velocidad normal",seg:[3.5,5],hab:[.9,.97]},
     dificil:{nombre:"⚡ Difícil",desc:"Rivales rápidos que cantan BASTA enseguida",seg:[3,4.5],hab:[.96,1]},
-    mayor:{nombre:"👴 Persona mayor",desc:"Rivales tranquilos, sin apuro",seg:[9,14],hab:[.75,.9]}};
+    mayor:{nombre:"👴 "+gyaT("Persona mayor","Relaxed players"),desc:gyaT("Rivales tranquilos, sin apuro","Easygoing opponents, no rush"),seg:[9,14],hab:[.75,.9]}};
   const CATS_DIFICILES=["Famoso","Marca","Película o serie","Cosa","Profesión"],LETRAS_DIFICILES=window.GYA_RU?"ЕИУЧШ":"UIJV";
   const azar=(a,b)=>a+Math.random()*(b-a);
   const avatarImg=a=>a?`<img class="tf-av" src="assets/avatars/${esc(a)}.webp" alt="">`:`<span class="tf-av">🙂</span>`;
@@ -705,7 +706,7 @@ const TuttiFrutti=(()=>{
     }
     pantalla(`<div class="imp-centro"><div class="buscando-spinner"></div><div class="imp-quien" id="tfBusca">🌐 Buscando jugadores online…</div>
       <p class="imp-ayuda">${on.defensa?"🌎 "+t3("Defendé tu país","Defend your country","Защити свою страну")+" "+banderaDe(miPais()):liga?"Liga competitiva online":esc((MODOS_BOT[modo]||MODOS_BOT.normal).nombre)}</p>
-      <ul class="tf-online" id="tfOnline"><li>${avatarImg(miAv)}<b>${esc(yo())} (vos)</b><em>✔ listo</em></li></ul></div>`);
+      <ul class="tf-online" id="tfOnline"><li>${avatarImg(miAv)}<b>${esc(yo())}${gyaT(" (vos)"," (you)")}</b><em>✔ listo</em></li></ul></div>`);
     let t=1200;
     bots.forEach((b,k)=>{t+=700+Math.random()*1100;on.timers.push(setTimeout(()=>{
       if(!on||!on.bots)return;const pid="bot"+k+Math.random().toString(36).slice(2,7);
@@ -1550,11 +1551,11 @@ const TuttiFrutti=(()=>{
     const orden=on.jug.map(j=>[j,on.rg[j.pid]||0,on.ganadas[j.pid]||0]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
     if(on.prueba){const yoRow=orden.find(o=>o[0].pid===on.pid),pts=yoRow?yoRow[2]:0,pos=orden.indexOf(yoRow)+1,gane=pos===1;
       try{localStorage.setItem("gya_tutti_prueba",JSON.stringify({pts,pos,f:Date.now()}));}catch(e){}
-      pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${gane?"¡Ganaste la ronda!":"¡Bien jugado!"}</h3>
-        <p class="imp-ayuda">Hiciste <b>${pts} puntos</b> y saliste <b>${pos}°</b> de ${orden.length}.</p>
-        <ul class="imp-tabla">${orden.map((o,k)=>`<li><span>${["🥇","🥈","🥉"][k]||"🎖️"} ${esc(o[0].pid===on.pid?"Vos":o[0].nombre)}</span><b>${o[2]} pts</b></li>`).join("")}</ul>
-        <p class="imp-ayuda">¿Te gustó? Creá tu jugador gratis y jugá el <b>Tutti completo</b>: 3 rondas, contra tus amigos o gente online.</p>
-        <button type="button" class="mg-principal" id="tfCrearJugador">🎉 Crear mi jugador y seguir jugando</button></div>`);
+      pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${gane?gyaT("¡Ganaste la ronda!","You won the round!"):gyaT("¡Bien jugado!","Well played!")}</h3>
+        <p class="imp-ayuda">${gyaT("Hiciste","You scored")} <b>${pts} ${gyaT("puntos","points")}</b> ${gyaT("y saliste","and finished")} <b>${pos}${window.GYA_IDIOMA==="en"?(["st","nd","rd"][pos-1]||"th"):"°"}</b> ${gyaT("de","of")} ${orden.length}.</p>
+        <ul class="imp-tabla">${orden.map((o,k)=>`<li><span>${["🥇","🥈","🥉"][k]||"🎖️"} ${esc(o[0].pid===on.pid?gyaT("Vos","You"):o[0].nombre)}</span><b>${o[2]} pts</b></li>`).join("")}</ul>
+        <p class="imp-ayuda">${gyaT("¿Te gustó? Creá tu jugador gratis y jugá el <b>Tutti completo</b>: 3 rondas, contra tus amigos o gente online.","Liked it? Create your free player and play the <b>full game</b>: 3 rounds, against your friends or people online.")}</p>
+        <button type="button" class="mg-principal" id="tfCrearJugador">🎉 ${gyaT("Crear mi jugador y seguir jugando","Create my player and keep playing")}</button></div>`);
       q("tfCrearJugador").onclick=()=>{try{window.GyaPruebaTutti&&window.GyaPruebaTutti.registrar();}catch(e){}};
       return;}
     const top=orden[0],ganan=orden.filter(o=>o[1]===top[1]&&o[2]===top[2]).map(o=>o[0].nombre);
@@ -1562,7 +1563,7 @@ const TuttiFrutti=(()=>{
     if(on.host){partidas++;guardar();}
     pantalla(`<div class="mg-panel imp-panel imp-fin"><img class="tf-trofeo" src="${ARTE("trofeo")}" alt="" draggable="false"><h3>${ganan.length>1?gyaT("¡Empate entre ","Tie between ")+esc(ganan.join(gyaT(" y "," and ")))+"!":gyaT("¡Ganó ","")+esc(ganan[0])+gyaT("!"," wins!")}</h3>
       <p class="imp-ayuda">${on.tot||RONDAS} rondas jugadas: gana el que ganó más rondas (un empate cuenta para los dos; si siguen iguales, el de más puntos).</p>
-      <ol class="kar-podio">${orden.map(([j,rg,p],k)=>`<li style="--c:#E5197C"><span>${k+1}</span><i>${esc((j.nombre||"?")[0].toUpperCase())}</i><b>${esc(j.nombre)}${j.pid===on.pid?" (vos)":""}</b><em>${rondasTxt(j.pid)} · ${p} pts</em></li>`).join("")}</ol>
+      <ol class="kar-podio">${orden.map(([j,rg,p],k)=>`<li style="--c:#E5197C"><span>${k+1}</span><i>${esc((j.nombre||"?")[0].toUpperCase())}</i><b>${esc(j.nombre)}${j.pid===on.pid?gyaT(" (vos)"," (you)"):""}</b><em>${rondasTxt(j.pid)} · ${p} pts</em></li>`).join("")}</ol>
       ${salieronHtml()}
       ${on.host?`<button type="button" class="mg-principal" id="tfRevancha">🔄 Revancha</button>`:`<p class="imp-ayuda">Esperando que el anfitrión arranque la revancha…</p>`}</div>`);
     if(window.CompartirResultado){const yoRow=orden.find(o=>o[0].pid===on.pid),pos=orden.indexOf(yoRow)+1,gane=ganan.includes((yoRow&&yoRow[0].nombre)||"");raiz.querySelector(".imp-fin")?.appendChild(CompartirResultado.boton(()=>({juego:"Tutti Frutti",logo:ARTE("logo"),archivo:"tutti-frutti",
@@ -1593,6 +1594,6 @@ const TuttiFrutti=(()=>{
     setTimeout(()=>{if(!raiz)return;crearSala();if(cb&&on)cb(on.sala);},300);
   }
   return{abrir,salir,jugarPrueba:()=>{if(!raiz)return false;const bv=q("tfBienvenida"),ir=()=>{if(bv)bv.hidden=true;PantallaFija.entrar({completa:false});jugarBots("mayor",null,true);};
-    if(bv&&!bv.hidden){const li=bv.querySelector("li:last-child em");if(li)li.innerHTML="Probá <b>1 ronda gratis</b> contra la máquina, sin registrarte.";const ok=q("tfBienvOk");if(ok){ok.textContent="¡Jugar una ronda!";ok.onclick=ir;}const x=q("tfBienvX");if(x)x.hidden=true;bv.onclick=null;}else ir();return true;},jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
+    if(bv&&!bv.hidden){const li=bv.querySelector("li:last-child em");if(li)li.innerHTML=gyaT("Probá <b>1 ronda gratis</b> contra la máquina, sin registrarte.","Try <b>1 free round</b> against the computer, no sign-up needed.");const ok=q("tfBienvOk");if(ok){ok.textContent=gyaT("¡Jugar una ronda!","Play a round!");ok.onclick=ir;}const x=q("tfBienvX");if(x)x.hidden=true;bv.onclick=null;}else ir();return true;},jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.TuttiFrutti=TuttiFrutti;

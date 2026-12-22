@@ -42,8 +42,12 @@ body{background:#160B24;color:#F6EFE2;font-family:Outfit,system-ui,sans-serif;mi
 #tfYendo img{width:min(60vw,260px)}#tfYendo b{font-size:1.4rem}#tfYendo span{opacity:.8}
 </style>
 <script>
-window.GYA_IDIOMA="es";
-window.gyaT=function(es){return es;};window.gyaTexto=function(es){return es;};
+/* 22/12/2026 (Gonzalo): también en inglés (?lang=en o el anuncio utm_source=ig_en), igual que la española. */
+var EN=/[?&]lang=en(&|$)/.test(location.search)||/[?&]utm_source=ig_en(&|$)/i.test(location.search);window.GYA_TUTTI_EN=EN;
+var TX=function(es,en){return EN?en:es;},DESTINO="./?ext=tutti-frutti"+(EN?"&lang=en":"");
+window.GYA_IDIOMA=EN?"en":"es";if(EN)document.documentElement.lang="en";
+if(!EN){window.gyaT=function(es){return es;};window.gyaTexto=function(es){return es;};}
+else{window.gyaT=function(es,en){return en!=null?en:es;};document.write('<script src="i18n.js?v=reloj1505"><\/script>');}
 window.Fichas={usar:function(){return true;},enJuego:function(){}};
 /* 19/12/2026 (Gonzalo): el registro se hace ACÁ, sin cargar el juego (nombre, país y personaje). El juego
    completo lo toma de gya_alta_tutti al abrir (tutChequearBienvenida → guardarPerfil) y abre el Tutti. */
@@ -52,11 +56,11 @@ window.GyaPruebaTutti={registrar:function(){
   try{GyaPrecargarJuego();}catch(e){}
   var AV=[];for(var i=1;i<=21;i++)AV.push("avatar-"+(i<10?"0":"")+i);[33,42,43,44,45,46,47,48,49,50,51,52,53,54].forEach(function(n){AV.push("avatar-"+n);});
   var pais="",av="",c=document.createElement("div");c.id="tfAlta";
-  c.innerHTML='<div class="ta-caja"><img class="ta-logo" src="assets/tutti/logo.webp" alt=""><h2>Creá tu jugador</h2><p class="ta-sub">Gratis, en 10 segundos</p>'+
-   '<label>Tu nombre<input id="taNombre" maxlength="12" autocomplete="nickname" placeholder="Escribí tu nombre"></label>'+
-   '<div class="ta-tit">¿De dónde sos?</div><div class="ta-paises"><button type="button" data-p="AR">🇦🇷 Argentina</button><button type="button" data-p="UY">🇺🇾 Uruguay</button><button type="button" data-p="OT">🌎 Otro país</button></div>'+
-   '<div class="ta-tit">Elegí tu personaje</div><div class="ta-av">'+AV.map(function(x){return '<button type="button" data-a="'+x+'"><img loading="lazy" src="assets/avatars/'+x+'.webp" alt=""></button>';}).join("")+'</div>'+
-   '<p class="ta-err" id="taErr"></p><button type="button" id="taListo" disabled>¡Listo, a jugar!</button></div>';
+  c.innerHTML='<div class="ta-caja"><img class="ta-logo" src="assets/tutti/logo.webp" alt=""><h2>'+TX("Creá tu jugador","Create your player")+'</h2><p class="ta-sub">'+TX("Gratis, en 10 segundos","Free, in 10 seconds")+'</p>'+
+   '<label>'+TX("Tu nombre","Your name")+'<input id="taNombre" maxlength="12" autocomplete="nickname" placeholder="'+TX("Escribí tu nombre","Type your name")+'"></label>'+
+   '<div class="ta-tit">'+TX("¿De dónde sos?","Where are you from?")+'</div><div class="ta-paises">'+(EN?'<button type="button" data-p="US">🇺🇸 USA</button><button type="button" data-p="CA">🇨🇦 Canada</button><button type="button" data-p="GB">🇬🇧 UK</button><button type="button" data-p="AU">🇦🇺 Australia</button><button type="button" data-p="IE">🇮🇪 Ireland</button><button type="button" data-p="OT">🌎 Other</button>':'<button type="button" data-p="AR">🇦🇷 Argentina</button><button type="button" data-p="UY">🇺🇾 Uruguay</button><button type="button" data-p="OT">🌎 Otro país</button>')+'</div>'+
+   '<div class="ta-tit">'+TX("Elegí tu personaje","Choose your character")+'</div><div class="ta-av">'+AV.map(function(x){return '<button type="button" data-a="'+x+'"><img loading="lazy" src="assets/avatars/'+x+'.webp" alt=""></button>';}).join("")+'</div>'+
+   '<p class="ta-err" id="taErr"></p><button type="button" id="taListo" disabled>'+TX("¡Listo, a jugar!","Done, let's play!")+'</button></div>';
   document.body.appendChild(c);
   var $=function(s){return c.querySelector(s);},inp=$("#taNombre"),ok=$("#taListo"),err=$("#taErr");
   var revisar=function(){ok.disabled=!(inp.value.trim().length>=2&&pais&&av);};
@@ -67,30 +71,30 @@ window.GyaPruebaTutti={registrar:function(){
   setTimeout(function(){try{inp.focus();}catch(e){}},300);
   ok.onclick=function(){
     var n=inp.value.trim().slice(0,12);
-    if(/^(?:(?:new|nuevo)\s+)?(?:explorer|player|jugador)(?:\s*[-#]?\s*\d+)?$/i.test(n)||n.toLowerCase()==="gonzalo"){err.textContent="Elegí un nombre propio.";return;}
-    ok.disabled=true;ok.textContent="Revisando el nombre…";
+    if(/^(?:(?:new|nuevo)\s+)?(?:explorer|player|jugador)(?:\s*[-#]?\s*\d+)?$/i.test(n)||n.toLowerCase()==="gonzalo"){err.textContent=TX("Elegí un nombre propio.","Pick a real name.");return;}
+    ok.disabled=true;ok.textContent=TX("Revisando el nombre…","Checking the name…");
     var SB="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7",pat=n.replace(/[\\%_]/g,"\\$&");
-    var ir=function(){try{GyaPromoTuttiPaso("n_");localStorage.setItem("gya_alta_tutti",JSON.stringify({n:n,avatar:av,pais:pais,t:Date.now()}));}catch(e){}
-      var a=document.createElement("div");a.id="tfYendo";a.innerHTML='<img src="assets/tutti/logo.webp" alt=""><b>¡Listo, '+n.replace(/[<>&"]/g,"")+'!</b><span>Abriendo el Tutti completo…</span>';document.body.appendChild(a);
-      setTimeout(function(){location.href="./?ext=tutti-frutti";},60);};
+    var ir=function(){try{GyaPromoTuttiPaso("n_");localStorage.setItem("gya_alta_tutti",JSON.stringify({n:n,avatar:av,pais:pais,en:EN?1:0,t:Date.now()}));}catch(e){}
+      var a=document.createElement("div");a.id="tfYendo";a.innerHTML='<img src="assets/tutti/logo.webp" alt=""><b>'+TX("¡Listo, ","You\'re in, ")+n.replace(/[<>&"]/g,"")+'!</b><span>'+TX("Abriendo el Tutti completo…","Opening the full game…")+'</span>';document.body.appendChild(a);
+      setTimeout(function(){location.href=DESTINO;},60);};
     var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},5000);
     fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?select=apodo&grupo=in.(usuarios,global)&apodo=ilike."+encodeURIComponent(pat)+"&limit=1",{headers:{apikey:SB,Authorization:"Bearer "+SB},signal:ctl?ctl.signal:undefined})
      .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
-     .then(function(d){clearTimeout(tm);if(d&&d.length){ok.disabled=false;ok.textContent="¡Listo, a jugar!";err.textContent="Ese nombre ya lo usa otro jugador. Probá otro, por ej. "+n+"2.";return;}ir();});
+     .then(function(d){clearTimeout(tm);if(d&&d.length){ok.disabled=false;ok.textContent=TX("¡Listo, a jugar!","Done, let's play!");err.textContent=TX("Ese nombre ya lo usa otro jugador. Probá otro, por ej. ","That name is taken. Try another one, e.g. ")+n+"2.";return;}ir();});
   };
 }};
 /* Mientras juega la ronda, el juego completo se va bajando de fondo: al tocar «Crear mi jugador» abre mucho más rápido. */
 window.GyaPrecargarJuego=function(){
   if(window.__gyaPre)return;window.__gyaPre=1;
   var add=function(u,as){try{var l=document.createElement("link");l.rel="prefetch";l.href=u;if(as)l.as=as;document.head.appendChild(l);}catch(e){}};
-  try{fetch("./?ext=tutti-frutti",{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){
+  try{fetch(DESTINO,{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){
     var re=/<(?:script[^>]+src|link[^>]+rel="stylesheet"[^>]+href)="([^"]+)"/g,m,n=0,vistos={};
     while((m=re.exec(t))&&n<60){var u=m[1];if(/^(https?:)?\/\//.test(u)||vistos[u])continue;vistos[u]=1;n++;add(u,/\.css/.test(u)?"style":"script");}
   }).catch(function(){});}catch(e){}
 };
-window.Extensiones={abrirJuego:function(){location.href="./?ext=tutti-frutti";},cerrar:function(){location.href="./";},abrirLobby:function(){location.href="./";}};
+window.Extensiones={abrirJuego:function(){location.href=DESTINO;},cerrar:function(){location.href="./";},abrirLobby:function(){location.href="./";}};
 /* Si ya tiene jugador, al juego completo directo. */
-try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=tutti-frutti");}catch(e){}
+try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace(DESTINO);}catch(e){}
 </script>
 <script>/* 18/12/2026: estadísticas de la publicidad del Tutti (grupo «promo_tutti_20261218» en gya_ranking; Social → Usuarios, solo Gonzalo).
    v_ llegó · j_ tocó «Jugar una ronda» · f_ terminó la ronda · c_ tocó «Crear mi jugador» · r_ se registró (lo manda index.html). */
@@ -107,6 +111,7 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=
   /* 19/12/2026 (Gonzalo): saber de qué red viene cada visita (TikTok / Instagram / Facebook / WhatsApp / otra). */
   var red=(function(){var q=new URLSearchParams(location.search),u=(q.get("utm_source")||"").toLowerCase(),ua=navigator.userAgent||"",rf=document.referrer||"";
     /* 22/12/2026: el anuncio del Reel de varios juegos (utm_source=ig_juegos) se cuenta aparte */
+    if(u==="ig_en")return"ig_en";/* 22/12/2026: anuncio en inglés */
     if(/juegos/.test(u))return"ig_juegos";
     if(/tiktok/.test(u)||q.has("ttclid")||/musical_ly|Bytedance|TikTok/i.test(ua)||/tiktok\.com/i.test(rf))return"tiktok";
     if(/^(ig|instagram)$/.test(u)||/Instagram/i.test(ua)||/instagram\.com/i.test(rf))return"instagram";
@@ -127,12 +132,12 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace("./?ext=
 <script src="duelo-extensiones.js?v=lt1467" defer></script>
 <script src="compartir-resultado.js?v=7" defer></script>
 <script src="tutti-frutti-datos.js?v=usa1489" defer></script>
-<script src="tutti-frutti.js?v=prueba20261218b" defer></script>
+<script src="tutti-frutti.js?v=en1506" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
-  var c=document.getElementById("extContenido"),fuera=function(){if(confirm("¿Salir del Tutti Frutti?"))location.href="./";};
+  var c=document.getElementById("extContenido"),fuera=function(){if(confirm(TX("¿Salir del Tutti Frutti?","Leave the game?")))location.href="./"+(EN?"?lang=en":"");};
   document.getElementById("extAtras").onclick=fuera;document.getElementById("extCerrar").onclick=fuera;
-  try{TuttiFrutti.abrir(c);}catch(e){location.replace("./?ext=tutti-frutti&probar=0");return;}
+  try{TuttiFrutti.abrir(c);}catch(e){location.replace(DESTINO+"&probar=0");return;}
   var n=0,t=setInterval(function(){var b=document.getElementById("tfBienvenida");
     if((b&&!b.hidden)||++n>50){clearInterval(t);try{TuttiFrutti.jugarPrueba();}catch(e){}
       var tp=document.getElementById("tapa");tp.classList.add("ido");setTimeout(function(){tp.remove();},300);}},60);
