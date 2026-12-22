@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1500 Reloj Mental: anuncio después de cada partida
+- Gonzalo: «son 5 rondas, entonces después de una partida nomás». `gya-ads-live.js` (v=reloj1500): `reloj-mental` cuenta como dos partidas (como Tutti, Puzzle, Rosco y Pool). `reloj-mental.js` v=4 avisa también en el duelo. Siguen los 3 min mínimos entre anuncios y solo en la app de Android.
+
 ### 22/12/2026 — v1499 Reloj Mental: anuncio cada 2 partidas
 - Gonzalo: «después de dos partidas un anuncio». Reloj Mental ya avisaba `GYAAds.complete("reloj-mental")` al terminar (anuncio después de la 2.ª partida, solo en la app de Android, con los 3 min mínimos entre anuncios de siempre). `reloj-mental.js` v=3: en el duelo no se avisa dos veces (ya lo hace `Duelo.mostrarResultado`), así también es cada 2 partidas.
 

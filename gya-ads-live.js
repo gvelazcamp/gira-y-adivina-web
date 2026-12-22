@@ -191,8 +191,8 @@ function complete(game,key,opt){
   if(key&&typeof key==="object"){if(seen.has(key))return false;seen.add(key);}
   else if(lastGame.get(game)&&now-lastGame.get(game)<1500)return false;
   lastGame.set(game,now);
-  /* 21/12/2026: el Pool Bar también cuenta como dos (partida larga, anuncio al terminar cada una). 20/12/2026 (Gonzalo): el Tutti (mejor de 3 rondas) cuenta como dos partidas: anuncio al terminar la 3.ª ronda. 20/12: el Puzzle (y el 3D) también, anuncio al terminar cada puzzle. 20/12: el Rosco también, anuncio después de cada partida. El resto, cada 2 partidas. */
-  state.count=Math.min(2,state.count+(["tutti-frutti","puzzle","puzzle-3d","rosco-rioplatense","pool-uruguayo"].includes(game)?2:1));save();
+  /* 22/12/2026 (Gonzalo): Reloj Mental (5 rondas) también cuenta como dos: anuncio después de cada partida. 21/12/2026: el Pool Bar también cuenta como dos (partida larga, anuncio al terminar cada una). 20/12/2026 (Gonzalo): el Tutti (mejor de 3 rondas) cuenta como dos partidas: anuncio al terminar la 3.ª ronda. 20/12: el Puzzle (y el 3D) también, anuncio al terminar cada puzzle. 20/12: el Rosco también, anuncio después de cada partida. El resto, cada 2 partidas. */
+  state.count=Math.min(2,state.count+(["tutti-frutti","puzzle","puzzle-3d","rosco-rioplatense","pool-uruguayo","reloj-mental"].includes(game)?2:1));save();
   /* 15/12/2026 (Gonzalo): anuncio después de la 2.ª partida (antes 3.ª); la recomendación «Probá otro» pasa a la 3.ª. */
   if(state.count<2||queued||now-state.last<180000||now-state.attempt<30000)return false;
   queued=true;
