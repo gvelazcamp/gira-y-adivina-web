@@ -41,7 +41,7 @@ const AhorcadoRioplatense=(()=>{
   const ARTE=n=>"assets/ahorcado/"+n+".webp",ico=n=>'<img class="ah-ico" src="'+ARTE(n)+'" alt="" draggable="false">';
   /* Con dibujo propio (assets/cien/c_<id>.webp) las categorías de siempre; las nuevas usan su emoji. */
   const CON_ARTE=new Set(["comida","carnaval","futbol","costumbres","lunfardo","ciudades","animales","casa","escuela","musica","playa","viajes"]);
-  const icoTema=c=>CON_ARTE.has(c.id)?'<img class="ah-ico-tema" src="assets/cien/c_'+c.id+'.webp" alt="" draggable="false">':'<span class="ah-ico-tema ah-ico-emoji">'+(c.emoji||"❓")+'</span>';
+  const icoTema=c=>CON_ARTE.has(c.id)&&!(c.id==="futbol"&&c.emoji==="🏈")?'<img class="ah-ico-tema" src="assets/cien/c_'+c.id+'.webp" alt="" draggable="false">':'<span class="ah-ico-tema ah-ico-emoji">'+(c.emoji||"❓")+'</span>';
   /* La ruleta muestra 8 categorías por vez (son muchas): la de la palabra y 7 al azar. */
   /* Inglés (07/12/2026, Gonzalo): con el idioma en English el juego usa ahorcado-rioplatense-datos-en.js (se baja al abrirlo)
      y el teclado A-Z completo. Todo se lee en cada uso, así sigue el idioma activo. */
@@ -51,7 +51,7 @@ const AhorcadoRioplatense=(()=>{
   const modoEn=()=>idiomaJuego()!=="es"&&typeof AHORCADO_DATOS_EN!=="undefined";
   let datosEnPromesa=null;
   function cargarEn(){if(typeof AHORCADO_DATOS_EN!=="undefined")return Promise.resolve(true);
-    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src=window.GYA_RU?"ahorcado-rioplatense-datos-ru.js?v=dict1161":"ahorcado-rioplatense-datos-en.js?v=3";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
+    if(!datosEnPromesa)datosEnPromesa=new Promise(r=>{const sc=document.createElement("script");sc.src=window.GYA_RU?"ahorcado-rioplatense-datos-ru.js?v=dict1161":"ahorcado-rioplatense-datos-en.js?v=4";sc.onload=()=>r(typeof AHORCADO_DATOS_EN!=="undefined");sc.onerror=()=>{datosEnPromesa=null;r(false);};document.head.appendChild(sc);});
     return datosEnPromesa;}
   const CATS=()=>modoEn()?AHORCADO_CATEGORIAS_EN:AHORCADO_CATEGORIAS;
   const DATOS=()=>modoEn()?AHORCADO_DATOS_EN:AHORCADO_DATOS;

@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1485 Hangman: 222 palabras de Estados Unidos
+- Gonzalo: «cientos de palabras y cosas americanas» en el Ahorcado en inglés. 7 categorías nuevas al principio de `AHORCADO_CATEGORIAS_EN` (ids usa_*, ícono emoji): American Food 🍔, US States 🗺️, Landmarks 🗽, US Holidays 🦃, American Life 🇺🇸, Pop Culture 🎤, American History 🦅 — 222 palabras sin repetir con las que ya había (692 en total). Game Day (futbol) muestra 🏈 en vez del arte de pelota de fútbol. datos-en v=4, ahorcado-rioplatense.js v=usa1485.
+
 ### 22/12/2026 — v1484 Inglés: contenido de Estados Unidos
 - Gonzalo (promo en EE.UU.): nada rioplatense en inglés. 100 Rioplatenses EN: categoría Soccer → Sports 🏈 con 5 preguntas nuevas (Super Bowl, comida en el béisbol, básquet, posiciones de fútbol americano, deportes que miran), Habits con ☕ en vez de 🧉, Tango → Line dance, Mate → Homie. Ahorcado EN: Soccer → Game Day 🏈 con 28 palabras de deportes de EE.UU. (TOUCHDOWN, HOMERUN, SLAMDUNK, SUPERBOWL…); ciudades Rotterdam/Bratislava/Glasgow/Hamburg/Belfast → Miami/Boston/Dallas/Houston/Nashville. Juegos de previa EN: Empanadas, Dance tango, Maradona, Suárez, Cavani, Tango → Mac and cheese, Line dance, LeBron James, Tom Brady, Kobe/Taylor, Jazz. Rosco EN ya era 100% en inglés. Los logos en inglés NO se tocan (Gonzalo).
 
