@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1502 Reloj Mental (celular): la aguja frena en tu tiempo
+- Gonzalo: «pasa a 11 y vuelve a 9,70; que vaya al tiempo que hizo uno». `reloj-mental.js` v=5: la repetición lleva la aguja hasta el tiempo del jugador y se queda ahí; el visor muestra ese tiempo con el color del resultado (antes seguía de largo y saltaba a 10,00). El visor se dibuja arriba de la aguja para que se lea siempre.
+
 ### 22/12/2026 — v1501 Reloj Mental de la tele para todos
 - Gonzalo: «el juego para todos». `tele.js` (v=todos1501): `reloj` sale de `soloVale` (siguen en prueba Atrapá el Barril y Agarrame un huevo). El de celular ya era para todos desde v1497.
 

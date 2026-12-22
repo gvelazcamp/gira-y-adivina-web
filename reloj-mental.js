@@ -83,9 +83,10 @@ const RelojMental=(()=>{
     for(let i=0;i<100;i++){const a=-Math.PI/2+i/100*2*Math.PI,m=i%25===0?3:i%5===0?2:1,l=m===3?RR*.17:m===2?RR*.11:RR*.05;
       x.beginPath();x.moveTo(CX+Math.cos(a)*(RR-3),CY+Math.sin(a)*(RR-3));x.lineTo(CX+Math.cos(a)*(RR-3-l),CY+Math.sin(a)*(RR-3-l));x.lineWidth=m===3?4:m===2?3:1.5;x.strokeStyle=m>1?"#fff":"#ffffff80";x.stroke();}
     [0,5,10,15].forEach(s=>{const a=ang(s*1000);tx(String(s),CX+Math.cos(a)*RR*.66,CY+Math.sin(a)*RR*.66,RR*.16,"#ffffffd0");});
+    if(o.tapa<1){x.save();x.globalAlpha=1-o.tapa;x.translate(CX,CY);x.rotate(ang(o.tH)+Math.PI/2);x.lineCap="round";x.beginPath();x.moveTo(0,RR*.2);x.lineTo(0,-RR*.84);x.lineWidth=RR*.05;x.strokeStyle="#ff3b30";x.stroke();x.restore();}
+    /* El visor va arriba de la aguja, para que el número se lea siempre. */
     rr(CX-RR*.46,CY+RR*.2,RR*.92,RR*.3,10,"#020617","#3fa0ff88",2);
     x.save();x.font="800 "+Math.round(RR*.22)+"px ui-monospace,Consolas,monospace";x.textAlign="center";x.textBaseline="middle";x.shadowColor=o.digC;x.shadowBlur=10;x.fillStyle=o.digC;x.fillText(o.dig,CX,CY+RR*.35);x.restore();
-    if(o.tapa<1){x.save();x.globalAlpha=1-o.tapa;x.translate(CX,CY);x.rotate(ang(o.tH)+Math.PI/2);x.lineCap="round";x.beginPath();x.moveTo(0,RR*.2);x.lineTo(0,-RR*.84);x.lineWidth=RR*.05;x.strokeStyle="#ff3b30";x.stroke();x.restore();}
     if(o.tapa>0){x.save();x.globalAlpha=o.tapa;x.beginPath();x.arc(CX,CY,RR-band-4,0,7);const gc=x.createRadialGradient(CX,CY,8,CX,CY,RR);gc.addColorStop(0,"#43228a");gc.addColorStop(1,"#140b3a");x.fillStyle=gc;x.fill();
       tx("?",CX,CY+RR*.08,RR*.95*(1+Math.sin(performance.now()/240)*.07),"#ffd23f");x.restore();}
     tx("🎯 10 s",CX,CY-RR*.33,RR*.16,"#ffd23f");
@@ -159,7 +160,8 @@ const RelojMental=(()=>{
     const cerrar=()=>{el.remove();cf.remove();};el.querySelector('[data-rm="ok"]').onclick=cerrar;el.onclick=e=>{if(e.target===el)cerrar();};
     try{navigator.vibrate?.([80,60,160]);}catch(e){}bip_(784,.12,"triangle",.08);setTimeout(()=>bip_(988,.12,"triangle",.08),130);setTimeout(()=>bip_(1319,.35,"sine",.08),260);}
   function siguiente(){if(!g)return;g.ronda++;if(g.ronda>=RONDAS)return final();nuevaRonda();}
-  const repMax=()=>Math.min(SC,Math.max(META,g.ms||0,g.cpu||0)+600);
+  /* 22/12/2026 (Gonzalo): la repetición va hasta tu tiempo y se queda ahí (antes seguía de largo y volvía a 10,00). */
+  const repMax=()=>g.ms!=null?Math.min(SC,g.ms):META;
   function frame(now){if(!g||!raiz||!raiz.isConnected){parar();return;}
     const cv=raiz.querySelector(".rm-cv");if(!cv){raf=requestAnimationFrame(frame);return;}
     let o={tH:0,tapa:0,dig:"00.00",digC:"#ffd23f",big:"",flags:[]},msg="";
@@ -173,7 +175,7 @@ const RelojMental=(()=>{
     else if(g.fase==="repe"){const p=Math.min(1,(now-g.tRep)/1800),rt=repMax()*p;o.tH=rt;o.dig=fmt(rt);msg=L("A ver dónde frenaste…","Let's see where you stopped…","Смотрим, где ты остановил…");
       const s=Math.floor(rt/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1250,.025,"square",.02);}
       o.flags=banderas(rt);if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.ms);if(t<=1){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0){setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);festejo();}}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
-    else if(g.fase==="res"){o.tH=META;o.dig=fmt(META);o.digC="#3dff8a";o.flags=banderas(SC);msg="";}
+    else if(g.fase==="res"){const t=g.ms!=null?g.ms:META;o.tH=t;o.dig=fmt(t);o.digC=TC[tierDe(g.ms)];o.flags=banderas(SC);msg="";}
     cronometro(cv,o);const m=raiz.querySelector("[data-rm-m]");if(m&&m.textContent!==msg)m.textContent=msg;
     raf=requestAnimationFrame(frame);}
   function banderas(rt){const f=[];if(g.ms!=null&&g.ms<=rt)f.push({ms:g.ms,c:"#e5197c",l:(miNombre()||"?").charAt(0).toUpperCase()});if(g.cpu!=null&&g.cpu<=rt)f.push({ms:g.cpu,c:"#2e86de",l:"🤖"});return f.sort((a,b)=>a.ms-b.ms);}
