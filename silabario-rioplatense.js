@@ -113,7 +113,10 @@ const SilabarioRioplatense=(()=>{
     return null;
   }
   function armarRonda(){
-    const prefiere=d=>nivel<3?d.nivel<=2:d.nivel>=2,disponibles=SILABARIO_DATOS.filter(d=>!usadasSesion.has(d.respuesta));
+    const gen=d=>typeof SILABARIO_GENERICAS==="undefined"||SILABARIO_GENERICAS.has(d.respuesta);
+    /* 22/12/2026: fuera de Uruguay/Argentina, palabras genéricas + como mucho 2 rioplatenses (window.GyaRio). */
+    const banco=window.GyaRio?GyaRio.filtrar(SILABARIO_DATOS,gen,2):SILABARIO_DATOS;
+    const prefiere=d=>nivel<3?d.nivel<=2:d.nivel>=2,disponibles=banco.filter(d=>!usadasSesion.has(d.respuesta));
     let vistas=Vistas.cargar("silabario"),nuevas=disponibles.filter(d=>!vistas.has(d.respuesta));
     if(!nuevas.length){Vistas.guardar("silabario",new Set());vistas=new Set();nuevas=disponibles;}
     const viejas=disponibles.filter(d=>vistas.has(d.respuesta));
@@ -228,7 +231,7 @@ const SilabarioRioplatense=(()=>{
     actual=opciones[Math.floor(Math.random()*opciones.length)];
     elegidas.forEach(f=>{f.el.disabled=false;f.el.classList.remove("elegida");});
     fase="jugando";elegidas=[];tiempoPregunta=0;bloqueado=true;mensaje("");
-    $("#sbPista").textContent=items[actual].pista;
+    $("#sbPista").textContent=window.GyaRio?GyaRio.marca(items[actual].pista,typeof SILABARIO_GENERICAS==="undefined"||SILABARIO_GENERICAS.has(items[actual].respuesta)):items[actual].pista;
     $("#sbSilabasCant").textContent="("+items[actual].silabas.length+(items[actual].silabas.length===1?T(" sílaba)"," syllable)"):T(" sílabas)"," syllables)"));
     if(typeof hablar==="function")hablar(items[actual].pista,audioMusica);
     renderRespuesta(items[actual]);hud();

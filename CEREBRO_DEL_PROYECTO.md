@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1508 Palabras genéricas para otros países (empieza por el Silabario)
+- Gonzalo: el juego se hizo para Uruguay/Argentina pero ya entra gente de toda Latinoamérica (≈8%); eligió el «camino A»: a quien no es de UY/AR le salen palabras genéricas y como mucho unas pocas rioplatenses marcadas con 🧉. Nuevo `window.GyaRio` en index.html (`extranjero()` por `gya_pais_origen`, en español; `filtrar(lista,esGenerica,max)`; `marca(texto,esGenerica)`). Silabario (datos y juego v=rio1508): `SILABARIO_GENERICAS` (82 de 203) y máx. 2 rioplatenses por tablero. 4 pistas genéricas reescritas sin murga/ómnibus/corsos/bandoneón. Uruguay, Argentina, inglés y ruso: sin cambios. Pendiente: hacer lo mismo en el resto de los juegos de palabras («hagamos todo»).
+
 ### 22/12/2026 — v1507 Bots en inglés
 - Gonzalo: «a ellos ponele bots en inglés para que jueguen». `NOMBRES_ONLINE` (index.html) ahora elige según el idioma del momento: `NOMBRES_ONLINE_ES` (los rioplatenses de siempre) o `NOMBRES_ONLINE_EN` (20 nombres de EE. UU.: Jake_TX, Emily22, Tyler.NYC…). Lo usan la rueda «Jugar online», los duelos de extensiones, el Tutti, la tele y el Pool (vía `rivalOnlineFalso`). Tutti «Persona mayor» y Reloj Mental (v=8) también con rivales de EE. UU. en inglés. El ruso sigue con los de siempre.
 
