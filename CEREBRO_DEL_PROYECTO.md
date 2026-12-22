@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1487 Rosco en inglés: palabras de Estados Unidos (+ arreglo del cartel amarillo)
+- Gonzalo: «el rosco cientos de palabras en inglés». `rosco-english-datos.js` (v=usa1487) pasa de 676 a 848 palabras: 172 nuevas de Estados Unidos con pistas originales (categoria "usa": estados, ciudades, presidentes, comida, deportes, feriados, parques, Wild West…; X y Z con contiene:true, ej. BRONX, GRIZZLY) y 25 que ya estaban con pista nueva americana (PUMPKIN, TURKEY, QUARTER, TAXI…; se les sacó la fuente OEWN). 197 en total con categoria "usa".
+- ⚠️ Arreglo: en v1486 el meta `gya-web-change` quedó roto (re.sub con «\\1» + texto que empieza con «100» = referencia \\11). Rompía el aviso de versión nueva (error en index.html al leer `.content`). Lección: en re.sub usar `\\g<1>` cuando el reemplazo empieza con un número.
+
 ### 22/12/2026 — v1486 100 Americans Say: preguntas de Estados Unidos
 - Gonzalo: «lo mismo con 100 norteamericanos dicen». `CIEN_TEXTO_EN` pasa de 62 a 121 paneles: 59 nuevos de Estados Unidos (Thanksgiving, drive-thru, Cuatro de Julio, prom, tailgate, NFL, béisbol, hockey, propinas, slang del sur, NYC/Las Vegas/LA, boardwalk, spring break, música country, karaoke, parques nacionales, garage/porche/sótano, animales de allá, autobús escolar amarillo, cafetería, college…), ~5 por tema. Nombre en inglés «100 Locals Say»/«100 Survey Answers» → «100 Americans Say» (i18n.js, index.html logros, cien-rioplatenses.js; en i18n-ru-tele.js se duplicaron las claves en inglés para que el ruso siga traducido). En inglés los temas Sports/Habits/Parties/Cities muestran emoji (🏈 ☕ 🎉 🗽) en vez del arte rioplatense (pelota de fútbol, mate, tambor, Palacio Salvo). Versiones usa1486.
 
