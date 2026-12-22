@@ -62,6 +62,13 @@ const RelojMental=(()=>{
 .rm-res .rm-t{font-size:1.35rem;font-weight:900}.rm-res .rm-d{font:800 2rem ui-monospace,Consolas,monospace}
 .rm-rk{list-style:none;padding:0;margin:8px 0;text-align:left}.rm-rk li{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:5px 0;border-radius:12px;background:#ffffff0e;border:1px solid #ffffff1c}
 .rm-rk li.yo{background:#ffd23f22;border-color:#ffd23f}.rm-rk .p{width:2.1em;text-align:center;font-weight:900}.rm-rk .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm-rk .a{font-weight:900;color:#ffd23f}
+.rm-pop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#0a0418d9;padding:16px;animation:rmIn .25s ease}
+.rm-pop-c{position:relative;max-width:360px;width:100%;background:linear-gradient(180deg,#2b1250,#160b2e);border:3px solid #ffd23f;border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 0 50px #ffd23f66;animation:rmPop .5s cubic-bezier(.2,1.6,.4,1)}
+.rm-pop-c .big{font:900 3.2rem ui-monospace,Consolas,monospace;color:#ffd23f;text-shadow:0 0 18px #ffd23f}
+.rm-pop-c h3{margin:6px 0;font-size:1.6rem;color:#fff}.rm-pop-c p{margin:6px 0;font-size:1rem}
+.rm-pop-c .pos{display:inline-block;margin:8px 0;padding:8px 14px;border-radius:14px;background:#ffd23f22;border:1px solid #ffd23f;font-weight:900;color:#ffd23f}
+.rm-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:100001}.rm-conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:rmCae linear forwards}
+@keyframes rmCae{to{transform:translateY(110vh) rotate(720deg)}}@keyframes rmIn{from{opacity:0}}@keyframes rmPop{from{transform:scale(.4);opacity:0}}
 .rm-flash{animation:rmFlash .9s ease 2}@keyframes rmFlash{50%{transform:scale(1.08);filter:brightness(1.5)}}`;document.head.appendChild(s);}
   /* ---------- Cronómetro ---------- */
   function cronometro(cv,o){const x=cv.getContext("2d"),W=cv.width,CX=W/2,CY=W/2+18,RR=W*.36,ang=t=>-Math.PI/2+2*Math.PI*Math.min(Math.max(t,0),SC)/SC;
@@ -140,6 +147,17 @@ const RelojMental=(()=>{
     if(t===0){g.hits++;st.aciertos++;guardar();void subirRanking();}
     if(g.ms!=null&&(st.mejorMs==null||Math.abs(g.ms-META)<Math.abs(st.mejorMs-META))){st.mejorMs=g.ms;guardar();}
     if(g.modo==="duelo"&&typeof Duelo!=="undefined")try{Duelo.enviarProgreso({puntos:g.pts,ronda:g.ronda+1,hits:g.hits});}catch(e){}}
+  /* Popup al clavar 10,00 (22/12/2026, Gonzalo: «que aparezca un popup de felicitaciones y se sume al ranking mundial»). */
+  function festejo(){document.querySelector(".rm-pop")?.remove();const f=filasRanking(),i=f.findIndex(x=>x.yo),el=document.createElement("div");el.className="rm-pop";el.setAttribute("role","dialog");
+    el.innerHTML='<div class="rm-pop-c"><div style="font-size:3rem">🎯</div><div class="big">10.00</div><h3>'+L("¡FELICITACIONES!","CONGRATULATIONS!","ПОЗДРАВЛЯЕМ!")+'</h3>'+
+      '<p>'+L("Frenaste el reloj justo en 10,00. ¡Sumaste un acierto al ranking mundial!","You stopped the clock right at 10.00. You added a hit to the world ranking!","Ты остановил часы ровно на 10,00. Это засчитано в мировой рейтинг!")+'</p>'+
+      '<div class="pos">🏆 '+(i>=0?L("Puesto ","Rank ","Место ")+"#"+(i+1)+" · ":"")+"🎯 "+st.aciertos+" "+L(st.aciertos===1?"vez":"veces",st.aciertos===1?"time":"times","раз")+'</div>'+
+      '<button type="button" class="rm-btn oro" data-rm="ok">'+L("¡Genial, seguir!","Awesome, continue!","Отлично, дальше!")+'</button></div>';
+    const cf=document.createElement("div");cf.className="rm-conf";const col=["#FFC928","#FF4FA3","#3DDC84","#4FC3F7","#B388FF","#FF8A3D"];
+    for(let k=0;k<70;k++){const c=document.createElement("i");c.style.left=Math.random()*100+"%";c.style.background=col[k%col.length];c.style.animationDelay=(Math.random()*1.2)+"s";c.style.animationDuration=(2.2+Math.random()*2)+"s";cf.appendChild(c);}
+    document.body.append(el,cf);setTimeout(()=>cf.remove(),5500);
+    const cerrar=()=>{el.remove();cf.remove();};el.querySelector('[data-rm="ok"]').onclick=cerrar;el.onclick=e=>{if(e.target===el)cerrar();};
+    try{navigator.vibrate?.([80,60,160]);}catch(e){}bip_(784,.12,"triangle",.08);setTimeout(()=>bip_(988,.12,"triangle",.08),130);setTimeout(()=>bip_(1319,.35,"sine",.08),260);}
   function siguiente(){if(!g)return;g.ronda++;if(g.ronda>=RONDAS)return final();nuevaRonda();}
   const repMax=()=>Math.min(SC,Math.max(META,g.ms||0,g.cpu||0)+600);
   function frame(now){if(!g||!raiz||!raiz.isConnected){parar();return;}
@@ -154,7 +172,7 @@ const RelojMental=(()=>{
       if(e>TOPE){g.ms=null;terminarRonda();}}
     else if(g.fase==="repe"){const p=Math.min(1,(now-g.tRep)/1800),rt=repMax()*p;o.tH=rt;o.dig=fmt(rt);msg=L("A ver dónde frenaste…","Let's see where you stopped…","Смотрим, где ты остановил…");
       const s=Math.floor(rt/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1250,.025,"square",.02);}
-      o.flags=banderas(rt);if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.ms);if(t<=1){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0)setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
+      o.flags=banderas(rt);if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.ms);if(t<=1){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0){setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);festejo();}}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
     else if(g.fase==="res"){o.tH=META;o.dig=fmt(META);o.digC="#3dff8a";o.flags=banderas(SC);msg="";}
     cronometro(cv,o);const m=raiz.querySelector("[data-rm-m]");if(m&&m.textContent!==msg)m.textContent=msg;
     raf=requestAnimationFrame(frame);}
@@ -179,7 +197,7 @@ const RelojMental=(()=>{
       onListo:soyHost=>{const arrancar=()=>{Duelo.mostrarBadge();Duelo.actualizarBadge("0 ⭐");empezar("duelo");};
         Duelo.onProgresoRival(p=>Duelo.actualizarBadge((Number(p.puntos)||0)+" ⭐ · "+L("ronda ","round ","раунд ")+(Number(p.ronda)||0)+"/5"));
         if(soyHost){Duelo.enviarRonda({meta:META});arrancar();}else Duelo.onRondaRecibida(()=>arrancar());}});}
-  function salir(){parar();g=null;raiz=null;}
-  return{abrir,salir,aciertos:()=>st.aciertos,mejor:()=>st.mejor,_filas:filasRanking};
+  function salir(){parar();g=null;raiz=null;document.querySelectorAll(".rm-pop,.rm-conf").forEach(x=>x.remove());}
+  return{abrir,salir,aciertos:()=>st.aciertos,mejor:()=>st.mejor,_filas:filasRanking,_festejo:festejo};
 })();
 window.RelojMental=RelojMental;

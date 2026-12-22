@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1498 Reloj Mental: popup al clavar 10,00
+- `reloj-mental.js` (v=2): al frenar justo en 10,00 sale un popup «¡FELICITACIONES!» con papelitos, aplausos, vibración, el puesto en el ranking mundial y cuántas veces lo clavó (el acierto ya se suma al ranking en ese momento).
+
 ### 22/12/2026 — v1497 Reloj Mental en el celular, para todos
 - Gonzalo: «que se pueda jugar en el cel, un ranking de los que frenaron en 10 y que puedan jugar contra alguien». Archivo nuevo `reloj-mental.js` (`RelojMental`, extensión `reloj-mental`, carga diferida en index.html y `MODULOS_CARGA`, en «⚔️ Desafiá a un amigo»). Meta siempre 10,00 s, 5 rondas (a la vista 3 → 1 s), la última x2. Puntos: 10,00 clavado 5 ⭐, ±0,10 3, ±0,40 2, ±1 1. Modos: contra La Compu y 1 vs 1 con `Duelo` (clave `reloj` en `DUELO_EXT`). Ranking mundial «Frenaron justo en 10,00»: filas reales en Supabase `gya_ranking` grupo `reloj10` (`logros` = veces en 10,00, `estado_juego.pais`) mezcladas con 28 jugadores bot (máximo 8, pedido de Gonzalo; si un real usa el mismo nombre, pisa al bot). Local en `gya_reloj_mental`. ES/EN/RU. Sin probar desde el sandbox: la escritura/lectura real en Supabase (red bloqueada) — si el ranking no muestra a otros reales, revisar permisos de la tabla para el grupo nuevo.
 
