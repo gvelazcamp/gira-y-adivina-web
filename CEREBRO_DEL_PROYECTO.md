@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1515: «100 Latinoamericanos Dicen» para los que no son de Uruguay ni Argentina
+- Pedido de Gonzalo: según la bandera del jugador (`gya_pais_origen`), 🇺🇾/🇦🇷 ven «100 Rioplatenses Dicen» y el resto «100 Latinoamericanos Dicen». Inglés y ruso quedan igual (100 Americans Say / 100 ответов).
+- Cómo: en index.html, junto a `GyaRio`, `GyaRio.cienNombre(texto)` y un MutationObserver que, si `GyaRio.extranjero()`, cambia en pantalla «100 Rioplatenses» → «100 Latinoamericanos» (y «cien rioplatenses») y el logo `assets/cien/logo.webp` / `logo-cien-rioplatenses.svg` → `assets/cien/logo-lat.webp`. Cubre menú, logros, bienvenida y título sin tocar cada lugar. La imagen para compartir usa `cienNombre` y el logo nuevo (`cien-rioplatenses.js`).
+- Logo nuevo `assets/cien/logo-lat.webp` (640×580) dibujado de cero con PIL y la fuente Luckiest Guy (OFL), mismo estilo: marco con lucecitas, «100» amarillo, «LATINOAMERICANOS» crema, «DICEN» rosa. Gonzalo pidió que no fuera el logo viejo tapado. Si se quiere uno hecho con ChatGPT, se reemplaza el archivo (subir `CACHE_NAME`).
+
 ### 22/12/2026 — v1514: Tutti en inglés, final que empuja a registrarse y textos traducidos
 - Por qué: el anuncio en inglés daba 6 llegaron · 2 empezaron · 1 terminó · 0 tocaron «Crear mi jugador» (después se registró uno de Reino Unido). Se caían en la pantalla final.
 - Qué: en la prueba en inglés (`tutti.html?lang=en`), el final (`mostrarFinal`, `on.prueba` con `GYA_TUTTI_EN`) muestra el puntaje grande, el botón «Create my free player & play more» arriba, grande y latiendo (sin animación si el celular pide menos movimiento) y «Free · No email · No password · Just your name». La tabla va abajo. En el alta en inglés el personaje viene ya elegido al azar (se puede cambiar). El español queda igual.

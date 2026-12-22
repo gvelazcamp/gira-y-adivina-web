@@ -331,14 +331,14 @@ const CienRioplatenses=(()=>{
   function compartir(b){
     if(!window.CompartirResultado)return;
     const aciertos=resumen.reduce((a,r)=>a+(r.aciertos||0),0);
-    CompartirResultado.abrir({juego:"100 Rioplatenses Dicen",logo:ARTE("logo"),archivo:"100-rioplatenses",
+    CompartirResultado.abrir({juego:window.GyaRio?GyaRio.cienNombre("100 Rioplatenses Dicen"):"100 Rioplatenses Dicen",logo:window.GyaRio?.extranjero()?ARTE("logo-lat"):ARTE("logo"),archivo:"100-rioplatenses",
       titulo:puntos+tCien(" PUNTOS"," POINTS"),sub:resumen.length+tCien(" rondas · "," rounds · ")+aciertos+tCien(" respuestas encontradas"," answers found"),
       cifras:[["⭐",puntos,tCien("puntos","points")],["✅",aciertos+"/"+(resumen.length*6),tCien("respuestas","answers")],["🎯",resumen.length?Math.max(...resumen.map(r=>r.puntos||0)):0,tCien("mejor ronda","best round")]],
       /* Foto: el panel del juego (categoría, pregunta y tablero de 6 respuestas) de la mejor ronda, tal como quedó. */
       ...(()=>{const mejor=resumen.reduce((m,r)=>r.panel&&(!m||r.puntos>m.puntos)?r:m,null);if(!mejor)return{};const el=$("#crEscenaPanel");let previo=null,oculto=false;
         return{captura:{el,ignorar:".voz-btn"},antes:()=>{previo=el.innerHTML;oculto=el.hidden;el.innerHTML=mejor.panel;el.hidden=false;},despues:()=>{if(previo!==null){el.innerHTML=previo;el.hidden=oculto;}}};})(),anchoTablero:640,ladoTitulo:tCien("Mis rondas","My rounds"),lado:resumen.map((r,i)=>({texto:tCien("Ronda ","Round ")+(i+1)+" · "+r.aciertos+"/6",valor:r.puntos,estado:r.aciertos>=3?"ok":""})),
       filas:resumen.map((r,i)=>({emoji:r.aciertos>=4?"🔥":r.aciertos>=2?"👍":"😅",texto:tCien("Ronda ","Round ")+(i+1)+" · "+r.aciertos+tCien("/6 respuestas","/6 answers"),valor:r.puntos+" pts",estado:r.aciertos>=3?"ok":""})).concat(finalRes?[{emoji:finalRes.gano?"🏆":"⏱",texto:tCien("Ronda final con Giro · ","Final round with Giro · ")+finalRes.total+"/"+FINAL.meta,valor:"+"+(finalRes.vos+finalRes.premio)+" pts",estado:finalRes.gano?"ok":""}]:[]),
-      texto:"🎡 "+tCien("100 Rioplatenses Dicen · ","100 Americans Say · ")+puntos+tCien(" puntos"," points")+"."});
+      texto:"🎡 "+(window.GyaRio?GyaRio.cienNombre(tCien("100 Rioplatenses Dicen · ","100 Americans Say · ")):tCien("100 Rioplatenses Dicen · ","100 Americans Say · "))+puntos+tCien(" puntos"," points")+"."});
   }
   function tic(){
     const ahora=performance.now(),dt=ahora-ultimo;ultimo=ahora;
