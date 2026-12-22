@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1513: Palabras Cruzadas con 90 crucigramas más
+- Qué: 90 crucigramas generales nuevos (`pc-gen-13` a `pc-gen-102`, 7 a 10 palabras, 732 respuestas nuevas con pistas propias: acciones, cocina, emociones, contrarios, movimiento, escuela, clima, casa, cuerpo, mente, deporte, viajes, trabajo, valores, naturaleza, música, tecnología, calendario). Otros países (`gen`): 102 crucigramas. Uruguay/Argentina: los 12 rioplatenses y después los 102 generales (`bancoEs()` en `palabras-cruzadas.js`, nivel 13 en adelante), 114 en total, con el mismo guardado de siempre.
+- Ninguna respuesta ni pista se repite con otro juego (`auditar-palabras` 0). Se armaron con la clase `Grilla` del script y `validar`, no con `scripts/generar-palabras-cruzadas.py`. ⚠️ Ese script reescribe todo `palabras-cruzadas-datos.js`: antes de correrlo, guardar los bloques `_EN`, `_RU` y `_GEN`.
+
 ### 22/12/2026 — v1512: Silabario con 242 palabras nuevas ("cientos más")
 - Qué: 242 palabras generales nuevas en `SILABARIO_DATOS` (categoría "general", también en `SILABARIO_GENERICAS`): casa, cocina, animales, plantas, cuerpo, oficios, deportes, viajes, ciencia, comidas del mundo… El banco español pasa de 203 a 445; para jugadores de otros países (`GyaRio`) de 85 a 326 (+2 rioplatenses). Ninguna respuesta ni pista se repite con otro juego (`auditar-palabras` sale 0).
 - Por qué: Gonzalo preguntó si alguien se puede quedar sin palabras. Respuesta: no, todos los juegos reinician la lista cuando ya viste todas (`Vistas.filtrar` / propio en Rosco y Silabario); Palabras Cruzadas vuelve al nivel 1. Pero el Silabario para otros países tenía solo 85 y se repetía rápido.
