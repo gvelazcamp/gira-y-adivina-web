@@ -37,7 +37,7 @@ window.sonidoErrorExt=sonidoErrorExt;
    la versión vieja, que usa uno solo). Los mensajes repetidos (mismo texto
    por dos servidores en menos de 1,5 s) se descartan.
    Misma firma que conectar(): conectar(alConectar, alFallar, asignar). */
-window.GYA_VERSION_SALAS="v4 (multi+supabase)";
+window.GYA_VERSION_SALAS="v5 (multi+supabase a demanda)";
 const MultiBroker=(()=>{
   const LISTA=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
   function cargarLib(cb){
@@ -54,14 +54,16 @@ const MultiBroker=(()=>{
   function clienteSupabase(alListo){
     let supa=null;try{supa=typeof obtenerSupa==="function"?obtenerSupa():null;}catch(e){}
     if(!supa||typeof supa.channel!=="function")return null;
-    const canales=new Map(),oyentes=[];let conectado=false;
+    const canales=new Map(),oyentes=[],ctrlOy=[];let conectado=false;
     const avisarListo=()=>{if(!conectado){conectado=true;if(alListo)alListo();}};
     const canal=t=>{
       if(canales.has(t))return canales.get(t);
       const ch=supa.channel("gya-"+t.replace(/[^A-Za-z0-9_-]/g,"-"),{config:{broadcast:{self:false}}});
       const st={ch,listo:false,oir:false,cola:[]};
       ch.on("broadcast",{event:"m"},msg=>{const m=msg&&msg.payload&&msg.payload.m;if(st.oir&&typeof m==="string")oyentes.forEach(f=>f(t,m));});
-      ch.subscribe(estado=>{if(estado==="SUBSCRIBED"){st.listo=true;avisarListo();st.cola.splice(0).forEach(m=>{try{ch.send({type:"broadcast",event:"m",payload:{m}});}catch(e){}});}});
+      /* Control (no llega al juego): qué servidores MQTT tiene conectados cada celular. */
+      ch.on("broadcast",{event:"p"},msg=>{const m=msg&&msg.payload&&msg.payload.m;if(st.oir&&typeof m==="number")ctrlOy.forEach(f=>f(t,m));});
+      ch.subscribe(estado=>{if(estado==="SUBSCRIBED"){st.listo=true;avisarListo();st.cola.splice(0).forEach(([ev,m])=>{try{ch.send({type:"broadcast",event:ev,payload:{m}});}catch(e){}});}});
       canales.set(t,st);return st;
     };
     /* Canal de prueba para saber si Supabase responde desde esta red. */
@@ -70,8 +72,8 @@ const MultiBroker=(()=>{
       get connected(){return conectado;},
       subscribe(t){canal(t).oir=true;},
       unsubscribe(t){const st=canales.get(t);if(st)st.oir=false;},
-      publish(t,m){const st=canal(t);m=String(m);if(st.listo){try{st.ch.send({type:"broadcast",event:"m",payload:{m}});}catch(e){}}else st.cola.push(m);},
-      on(ev,f){if(ev==="message")oyentes.push(f);},
+      publish(t,m,ev="m"){const st=canal(t);if(ev==="m")m=String(m);if(st.listo){try{st.ch.send({type:"broadcast",event:ev,payload:{m}});}catch(e){}}else st.cola.push([ev,m]);},
+      on(ev,f){if(ev==="message")oyentes.push(f);if(ev==="ctrl")ctrlOy.push(f);},
       end(){canales.forEach(st=>{try{supa.removeChannel(st.ch);}catch(e){}});canales.clear();}
     };
   }
@@ -81,18 +83,30 @@ const MultiBroker=(()=>{
     const NOMBRES=["emqx","hivemq","mosquitto","eclipse"],est={emqx:"…",hivemq:"…",mosquitto:"…",eclipse:"…",supabase:"…"};
     const detalle=()=>Object.entries(est).map(([k,v])=>k+" "+v).join(" · ")+" · "+window.GYA_VERSION_SALAS;
     let listo=false,fallo=false,cerrado=false,caidos=0,timer=0;
+    /* 22/12/2026 (aviso de Supabase: 2,3 millones de mensajes en el mes, el gratis es 2,2): Supabase ya no lleva TODOS los mensajes, solo cuando hace falta:
+       (1) los primeros 25 s de la conexión (para encontrarse igual que antes); (2) si este celular no tiene ningún servidor MQTT; (3) si otro celular de la sala
+       no comparte ningún servidor MQTT con este (cada uno avisa por Supabase cuáles tiene, cada 20 s, con un mensaje chiquito); (4) si llega por Supabase un
+       mensaje que no llegó por MQTT. Cada aviso de (3) o (4) lo prende 45 s; un celular que de verdad necesita Supabase lo renueva con su aviso cada 20 s. */
+    const t0=Date.now(),ARRANQUE=25000,mqVisto=new Map(),ultPres=new Map();let sbHasta=0,presTimer=0;const necesitaSB=()=>{sbHasta=Date.now()+45000;};
+    const mascara=()=>clis.reduce((a,c)=>a|(c.connected?1<<c._ix:0),0);
+    const usarSB=()=>Date.now()<sbHasta||Date.now()-t0<ARRANQUE||!clis.some(c=>c.connected);
+    const presencia=(t,forzar)=>{if(!sb)return;const ah=Date.now();if(!forzar&&ah-(ultPres.get(t)||0)<3000)return;ultPres.set(t,ah);sb.publish(t,mascara(),"p");};
     const w={
       get connected(){return clis.some(c=>c.connected)||!!(sb&&sb.connected);},
-      subscribe(t){subs.add(t);clis.forEach(c=>{if(c.connected)try{c.subscribe(t);}catch(e){}});if(sb)sb.subscribe(t);},
+      subscribe(t){subs.add(t);clis.forEach(c=>{if(c.connected)try{c.subscribe(t);}catch(e){}});if(sb){sb.subscribe(t);presencia(t,true);}},
       unsubscribe(t){subs.delete(t);clis.forEach(c=>{try{c.unsubscribe(t);}catch(e){}});if(sb)sb.unsubscribe(t);},
-      publish(t,m){clis.forEach(c=>{if(c.connected)try{c.publish(t,m);}catch(e){}});if(sb)sb.publish(t,m);},
+      publish(t,m){clis.forEach(c=>{if(c.connected)try{c.publish(t,m);}catch(e){}});if(sb&&usarSB())sb.publish(t,m);},
+      get sbActivo(){return !!sb&&usarSB();},
       on(ev,f){if(ev==="message")oyentes.push(f);return w;},
-      end(){cerrado=true;clearTimeout(timer);clis.forEach(c=>{try{c.end(true);}catch(e){}});if(sb)try{sb.end();}catch(e){}}
+      end(){cerrado=true;clearTimeout(timer);clearInterval(presTimer);clis.forEach(c=>{try{c.end(true);}catch(e){}});if(sb)try{sb.end();}catch(e){}}
     };
     const fallar=motivo=>{if(listo||fallo)return;fallo=true;window.gyaFalloConexion=motivo+" — "+detalle();w.end();if(alFallar)alFallar();};
-    const recibir=(t,pl)=>{
+    const recibir=(t,pl,src)=>{
       const txt=String(pl),clave=t+"|"+txt,ahora=Date.now();
-      const antes=vistos.get(clave);if(antes&&ahora-antes<1500)return;
+      if(src==="mq"){mqVisto.set(clave,ahora);if(mqVisto.size>400){for(const [k,v] of mqVisto)if(ahora-v>10000)mqVisto.delete(k);}}
+      const antes=vistos.get(clave);
+      if(src==="sb"&&!(antes&&ahora-antes<1500))setTimeout(()=>{const v=mqVisto.get(clave);if(!cerrado&&!(v&&v>=ahora-2000))necesitaSB();},3000);
+      if(antes&&ahora-antes<1500)return;
       vistos.set(clave,ahora);if(vistos.size>300){for(const [k,v] of vistos)if(ahora-v>5000)vistos.delete(k);}
       oyentes.forEach(f=>{try{f(t,pl);}catch(e){}});
     };
@@ -100,20 +114,22 @@ const MultiBroker=(()=>{
     if(asignar)asignar(w);
     sb=clienteSupabase(()=>{est.supabase="✓";yaConectado();});
     if(!sb)est.supabase=typeof window.supabase==="undefined"?"sin librería":"✗";
-    if(sb)sb.on("message",recibir);
+    if(sb){sb.on("message",(t,m)=>recibir(t,m,"sb"));
+      sb.on("ctrl",(t,m)=>{if(!subs.has(t))return;if((m&mascara())===0)necesitaSB();presencia(t,false);});
+      presTimer=setInterval(()=>subs.forEach(t=>presencia(t,true)),20000);}
     cargarLib(ok=>{
       if(cerrado)return;
       if(!ok){NOMBRES.forEach(n=>est[n]="sin librería");if(!sb)fallar("sin librería");return;}
       LISTA.forEach((url,ix)=>{
         let c,primera=true;const nom=NOMBRES[ix];
         try{c=mqtt.connect(url,{clientId:"gyx"+Math.random().toString(16).slice(2),connectTimeout:8000,reconnectPeriod:3000,clean:true});}catch(e){est[nom]="error: "+String(e&&e.message||e).slice(0,40);caidos++;return;}
-        clis.push(c);
+        c._ix=ix;clis.push(c);
         c.on("connect",()=>{
           if(cerrado){try{c.end(true);}catch(e){}return;}
-          est[nom]="✓";subs.forEach(t=>{try{c.subscribe(t);}catch(e){}});
+          est[nom]="✓";subs.forEach(t=>{try{c.subscribe(t);}catch(e){}presencia(t,true);});
           yaConectado();
         });
-        c.on("message",recibir);
+        c.on("message",(t,pl)=>recibir(t,pl,"mq"));
         c.on("error",e=>{if(est[nom]!=="✓")est[nom]="✗ "+String(e&&e.message||"").slice(0,30);});
         c.on("close",()=>{if(est[nom]==="…")est[nom]="✗";if(primera&&!listo){primera=false;caidos++;if(caidos>=LISTA.length&&!sb)fallar("los servidores no responden");}});
       });

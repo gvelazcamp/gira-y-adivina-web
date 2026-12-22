@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1518: salas online, Supabase solo cuando hace falta (aviso de cupo)
+- Por qué: Supabase avisó que la organización pasó el cupo gratis de mensajes Realtime del mes (2.300.216, el tope es 2.200.000). Este mes lo regalan; desde el 22/01/2027 rige el uso justo y pueden restringir. La causa: `MultiBroker` mandaba TODOS los mensajes de las salas (Tutti online, Defendé tu país, duelos) por los 4 MQTT y además por Supabase. El puente no usa Supabase Realtime.
+- Qué (duelo-extensiones.js, `GYA_VERSION_SALAS="v5 (multi+supabase a demanda)"`): se sigue escuchando en los 5 caminos, pero por Supabase se manda solo (1) los primeros 25 s de cada conexión, (2) si el celular no tiene ningún MQTT, (3) si otro celular de la sala no comparte ningún MQTT con este (cada uno manda por Supabase, cada 20 s y al conectar cada MQTT, un aviso chiquito `event:"p"` con qué servidores tiene; no llega al juego), (4) si llega por Supabase un mensaje que no llegó por MQTT. (3) y (4) lo prenden 45 s y se renuevan mientras sigan pasando.
+- Prueba: simulación de dos celulares con MQTT y Supabase falsos (los servidores reales no se alcanzan desde el sandbox), en estos casos: los 4 en común, alguno en común, uno sin MQTT (cada lado), sin servidor en común, sin Supabase. Todos los mensajes llegan en los dos sentidos. Partida de 5 minutos a 1 mensaje por segundo cada uno: 68 mensajes por Supabase (antes 614 o más).
+- Si alguna sala falla, pedir la captura del error: muestra el estado de cada servidor y `GYA_VERSION_SALAS`.
+
 ### 22/12/2026 — v1517: 100 Latinoamericanos Dicen con 203 preguntas nuevas
 - Pedido de Gonzalo: «hacele tipo 200 preguntas con cosas latinoamericanas». `CIEN_LATAM` (ids `lat_1`…`lat_203`, en cien-rioplatenses-datos.js) solo para jugadores de otros países. Respuestas que sirven en toda Latinoamérica (tacos, arepas, ceviche, quinceañera, Día de Muertos, uvas de Año Nuevo, mariachi, salsa, Machu Picchu, llama, cóndor…), con alias de cada país (palomitas/canchita/pochoclo/crispetas/cotufas, autobús/camión/micro/guagua…). Puntos 30/24/18/12/9/7.
 - Ellos tienen ahora 238 preguntas (35 generales + 203). UY/AR siguen con las 86. Están también en `GyaCienTodas` (duelos mixtos).
