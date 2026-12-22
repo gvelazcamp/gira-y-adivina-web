@@ -1,10 +1,10 @@
 /* Crucigramas clásicos: cada cruce es una única casilla compartida. */
 window.PalabrasCruzadas=(()=>{
   const AYUDAS=3;
-  const idiomaUI=()=>window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":"es";let idiomaPC=idiomaUI();
-  const claveDatos=()=>idiomaPC==="ru"?"gya_palabras_cruzadas_ru":idiomaPC==="en"?"gya_palabras_cruzadas_en":"gya_palabras_cruzadas";
-  const banco=()=>((idiomaPC==="ru"&&window.PALABRAS_CRUZADAS_DATOS_RU)||(idiomaPC==="en"&&window.PALABRAS_CRUZADAS_DATOS_EN)||window.PALABRAS_CRUZADAS_DATOS)||[];
-  const bancoTodos=()=>[...(window.PALABRAS_CRUZADAS_DATOS||[]),...(window.PALABRAS_CRUZADAS_DATOS_EN||[]),...(window.PALABRAS_CRUZADAS_DATOS_RU||[])];
+  const idiomaUI=()=>window.GyaRuMenuActive?.()?"ru":window.GYA_IDIOMA==="en"?"en":window.GyaRio?.extranjero()&&window.PALABRAS_CRUZADAS_DATOS_GEN?"gen":"es";/* "gen" (22/12/2026): crucigramas generales para otros países, con su propio guardado. */let idiomaPC=idiomaUI();
+  const claveDatos=()=>idiomaPC==="ru"?"gya_palabras_cruzadas_ru":idiomaPC==="en"?"gya_palabras_cruzadas_en":idiomaPC==="gen"?"gya_palabras_cruzadas_gen":"gya_palabras_cruzadas";
+  const banco=()=>((idiomaPC==="ru"&&window.PALABRAS_CRUZADAS_DATOS_RU)||(idiomaPC==="en"&&window.PALABRAS_CRUZADAS_DATOS_EN)||(idiomaPC==="gen"&&window.PALABRAS_CRUZADAS_DATOS_GEN)||window.PALABRAS_CRUZADAS_DATOS)||[];
+  const bancoTodos=()=>[...(window.PALABRAS_CRUZADAS_DATOS||[]),...(window.PALABRAS_CRUZADAS_DATOS_EN||[]),...(window.PALABRAS_CRUZADAS_DATOS_RU||[]),...(window.PALABRAS_CRUZADAS_DATOS_GEN||[])];
   const normalizar=s=>idiomaPC==="ru"?String(s||"").toUpperCase().normalize("NFC").replace(/[^А-ЯЁ]/g,""):String(s||"").toUpperCase().replace(/Ñ/g,"\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u0001/g,"Ñ").replace(/[^A-ZÑ]/g,"");
   const clave=(f,c)=>f+","+c;
   let raiz=null,crucigrama=null,palabras=[],celdas=new Map(),seleccion=0,cursor=null,errores=new Set(),mensajeActual="";
@@ -72,7 +72,7 @@ window.PalabrasCruzadas=(()=>{
   function recibirInicio(d){
     if(!equipo||!raiz||!d||d.tipo!=="pc-inicio"||!bancoTodos().some(c=>c.id===d.id))return;
     raiz.querySelector("#pcFinal")?.close();
-    if(!equipo.host)idiomaPC=d.id.startsWith("pc-ru-")?"ru":d.id.startsWith("pc-en-")?"en":"es";datos.actual=d.id;datos.letras=d.letras||{};datos.ayudas=d.ayudas||[];datos.revisadas=d.revisadas||[];datos.seleccion=0;equipo.ts={};
+    if(!equipo.host)idiomaPC=d.id.startsWith("pc-ru-")?"ru":d.id.startsWith("pc-en-")?"en":d.id.startsWith("pc-gen-")?"gen":"es";datos.actual=d.id;datos.letras=d.letras||{};datos.ayudas=d.ayudas||[];datos.revisadas=d.revisadas||[];datos.seleccion=0;equipo.ts={};
     try{Duelo.guardarPartida({id:d.id,invitado:1});}catch(e){}
     equipo.aplicando=true;preparar();equipo.visto=foto();equipo.aplicando=false;pintar();pintarEquipo();
   }

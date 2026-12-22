@@ -28,7 +28,7 @@ const junto=s=>norm(s).replace(/ /g,"");
 const unicas={},avisos={},pistas={};
 const add=(obj,juego,item)=>{(obj[juego]=obj[juego]||[]).push(item);};
 
-ctx.PALABRAS_CRUZADAS_DATOS.forEach(d=>d.palabras.forEach(p=>{add(unicas,"Palabras Cruzadas",{r:p.respuesta,nivel:1,donde:d.id});add(pistas,"Palabras Cruzadas",{p:p.pista,donde:d.id+" "+p.respuesta});}));
+ctx.PALABRAS_CRUZADAS_DATOS.concat(ctx.PALABRAS_CRUZADAS_DATOS_GEN||[]).forEach(d=>d.palabras.forEach(p=>{add(unicas,"Palabras Cruzadas",{r:p.respuesta,nivel:1,donde:d.id});add(pistas,"Palabras Cruzadas",{p:p.pista,donde:d.id+" "+p.respuesta});}));
 ctx.AHORCADO_DATOS.forEach(d=>add(unicas,"Ahorcado",{r:d.palabra,nivel:1,donde:d.categoria}));
 ctx.CONTRA_RELOJ_TARJETAS.forEach((t,i)=>t.forEach(w=>add(unicas,"Contra Reloj",{r:w,nivel:1,donde:"tarjeta "+(i+1)})));
 ctx.MIMICA_FRASES.concat(ctx.MIMICA_MEDIA||[],ctx.MIMICA_DIFICIL||[]).forEach(w=>add(unicas,"Mímica",{r:w,nivel:1,donde:"frase"}));

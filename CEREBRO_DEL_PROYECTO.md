@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1510: Palabras Cruzadas generales para otros países
+- Qué: 12 crucigramas nuevos (`window.PALABRAS_CRUZADAS_DATOS_GEN`, ids `pc-gen-1..12`, temas En casa, Animales, Frutas y verduras, La cocina, El cuerpo, La escuela, La ciudad, Naturaleza, Deportes, Oficios, Viajes, Ciencia y espacio; 8 a 14 palabras). Los ve quien eligió un país que no es Uruguay/Argentina (`GyaRio.extranjero()`): en `palabras-cruzadas.js` es el "idioma" `gen`, con guardado propio `gya_palabras_cruzadas_gen` (no pisa el progreso de los crucigramas rioplatenses). Las respuestas no se repiten con ningún otro juego; `tests/auditar-palabras.cjs` ahora también revisa estos.
+- Se armaron con la clase `Grilla` de `scripts/generar-palabras-cruzadas.py` (validados con `validar`).
+
 ### 22/12/2026 — v1509: palabras generales para jugadores de otros países (resto de juegos)
 - Qué: siguiendo lo de Silabario (v1508), a quien eligió un país que no es Uruguay ni Argentina (`gya_pais_origen`, vía `window.GyaRio`) le salen palabras generales en: Rosco (`ROSCO_RIO`, 167 rioplatenses; solo 2 letras por rosco pueden traer una, con 🧉), Ahorcado (`ahorcadoGenerica`), Sopa Fugaz (`SOPA_TEMAS_RIO`, temas como Barrios de Montevideo/Lunfardo/Mate), 100 Rioplatenses (sin Carnaval, Lunfardo ni Ciudades), Impostor, Mímica, ¿Quién soy?, Canta la Canción, ¿Qué número soy? (sin historia uruguaya), Frases en Giro (`FRASES_RIO_RX`) y Línea del tiempo (sin hechos uruguayos/argentinos). `GyaRio.banco` deja que de vez en cuando (12 %) salga el banco completo.
 - Uruguay, Argentina, sin país, inglés y ruso: igual que antes.
