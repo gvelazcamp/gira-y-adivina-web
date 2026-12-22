@@ -3,8 +3,8 @@
 const CIEN_CATEGORIAS_EN=[
   {id:"comida",nombre:"Food",corto:"Food",icono:"🍖",color:"#BE2865"},
   {id:"carnaval",nombre:"Parties",corto:"Parties",icono:"🥁",color:"#7044BD"},
-  {id:"futbol",nombre:"Soccer",corto:"Soccer",icono:"⚽",color:"#087F70"},
-  {id:"costumbres",nombre:"Habits",corto:"Habits",icono:"🧉",color:"#AF5B20"},
+  {id:"futbol",nombre:"Sports",corto:"Sports",icono:"🏈",color:"#087F70"},
+  {id:"costumbres",nombre:"Habits",corto:"Habits",icono:"☕",color:"#AF5B20"},
   {id:"lunfardo",nombre:"Slang",corto:"Slang",icono:"💬",color:"#2859AC"},
   {id:"ciudades",nombre:"Cities",corto:"Cities",icono:"🏙️",color:"#997218"},
   {id:"playa",nombre:"Beach",corto:"Beach",icono:"🏖️",color:"#087F96"},
@@ -41,18 +41,18 @@ en_newyear|carnaval|Something people do on New Year's Eve|Countdown:30:count dow
 en_costume|carnaval|A popular Halloween costume|Witch:30:witches;Ghost:24:ghosts;Vampire:18:dracula;Zombie:12:zombies;Pirate:9:pirates;Skeleton:7:skeleton
 en_wedding|carnaval|Something you see at a wedding|Cake:30:wedding cake;Flowers:24:flower,bouquet;Dress:18:wedding dress,gown;Rings:12:ring;Dancing:9:dance,first dance;Kiss:7:kissing
 en_christmas|carnaval|Something people put on a Christmas tree|Lights:30:light,fairy lights;Ornaments:24:ornament,baubles;Star:18:stars;Tinsel:12:garland;Candy canes:9:candy cane;Angel:7:angels
-en_soccer_pos|futbol|A position in soccer|Goalkeeper:30:goalie,keeper;Striker:24:forward,center forward;Defender:18:fullback,center back;Midfielder:12:midfield;Winger:9:wing;Sweeper:7:libero
-en_soccer_gear|futbol|Something a soccer player wears|Cleats:30:boots,studs,football boots;Jersey:24:shirt,kit;Shin guards:18:shin pads;Shorts:12:short;Socks:9:sock;Gloves:7:goalkeeper gloves
-en_soccer_fans|futbol|Something fans do at a match|Cheer:30:cheering,shout,yell;Sing:24:chants,chant,singing;Wave flags:18:flags,wave a flag;Boo:12:booing;Wear jerseys:9:wear shirts;Eat snacks:7:eat
-en_soccer_rule|futbol|A reason the referee blows the whistle|Foul:30:fouls;Offside:24:off side;Goal:18:goals;Handball:12:hand ball;Out of bounds:9:ball out;Halftime:7:half time
-en_soccer_name|futbol|Something you call a soccer match|Game:30:match,football;Derby:24:rivalry;Final:18:finals;Friendly:12:friendly match;Cup:9:world cup;Playoff:7:play-off
+en_superbowl|futbol|Something people do during the Super Bowl|Eat snacks:30:snacks,eat,food,wings,chicken wings;Watch the commercials:24:commercials,ads;Cheer:18:yell,scream,shout;Bet:12:betting,gamble;Party:9:watch party,host a party;Watch the halftime show:7:halftime,halftime show
+en_ballgame|futbol|Something you eat at a baseball game|Hot dogs:30:hot dog,hotdog,hotdogs;Peanuts:24:peanut;Nachos:18:nacho;Popcorn:12:pop corn;Pretzels:9:pretzel;Cracker Jack:7:cracker jacks,caramel corn
+en_nba|futbol|Something that happens in a basketball game|Dunk:30:slam dunk,dunks;Three-pointer:24:three pointer,3 pointer,three;Foul:18:fouls,free throw;Timeout:12:time out;Rebound:9:rebounds;Buzzer beater:7:buzzer
+en_football_pos|futbol|A position in American football|Quarterback:30:qb;Running back:24:rb,halfback;Wide receiver:18:receiver,wr;Linebacker:12:lb;Kicker:9:punter;Tight end:7:te
+en_us_sport|futbol|A sport Americans love to watch|Football:30:american football,nfl;Basketball:24:nba;Baseball:18:mlb;Hockey:12:ice hockey,nhl;Soccer:9:mls;Golf:7:pga
 en_morning|costumbres|Something people do every morning|Brush teeth:30:brushing teeth,brush their teeth;Drink coffee:24:coffee,have coffee;Shower:18:take a shower,showers;Get dressed:12:dress;Check phone:9:phone;Eat breakfast:7:breakfast
 en_night|costumbres|Something people do before bed|Brush teeth:30:brush their teeth;Watch TV:24:tv,television;Read:18:read a book,reading;Check phone:12:phone,scroll;Shower:9:bath;Set alarm:7:alarm
 en_weekend|costumbres|A weekend activity|Sleep in:30:sleep,rest,sleeping;Go out:24:party,go out with friends;Shop:18:shopping;Watch movies:12:movies,watch tv;Clean:9:cleaning,chores;Barbecue:7:bbq
 en_chore|costumbres|A household chore|Dishes:30:wash dishes,washing dishes;Laundry:24:wash clothes;Vacuum:18:vacuuming;Cook:12:cooking;Take out trash:9:trash,garbage;Sweep:7:mop
 en_coffee|costumbres|Something people add to their coffee|Sugar:30:sweetener;Milk:24:cream,creamer;Cream:18:whipped cream;Cinnamon:12:cinnamon;Vanilla:9:syrup,flavor;Ice:7:ice cubes
 en_wait|costumbres|Something you do while waiting in line|Check phone:30:phone,use phone,scroll;Sigh:24:sighing,complain;Talk:18:chat,talk to someone;Look around:12:stare;Listen to music:9:music,headphones;Tap foot:7:foot tapping
-en_friend|lunfardo|Something you call a good friend|Buddy:30:bud;Pal:24:friend;Dude:18:man;Mate:12:buddy;Bro:9:brother;Bestie:7:best friend,bff
+en_friend|lunfardo|Something you call a good friend|Buddy:30:bud;Pal:24:friend;Dude:18:man;Homie:12:homeboy;Bro:9:brother;Bestie:7:best friend,bff
 en_money|lunfardo|A slang word for money|Cash:30:dough;Bucks:24:buck;Dough:18:bread;Cheddar:12:cheese;Moolah:9:dollars;Benjamins:7:bills
 en_cool|lunfardo|A word that means "great"|Awesome:30:amazing;Cool:24:neat;Fantastic:18:wonderful;Epic:12:excellent;Sweet:9:nice;Rad:7:radical
 en_tired|lunfardo|A phrase for being very tired|Exhausted:30:wiped out;Beat:24:dead tired;Sleepy:18:drowsy;Burnt out:12:burned out;Drained:9:worn out;Zonked:7:wrecked
@@ -71,7 +71,7 @@ en_instrument|musica|A popular musical instrument|Guitar:30:guitars;Piano:24:key
 en_concert|musica|Something you see at a concert|Stage:30:the stage;Lights:24:light show;Band:18:singer,musicians;Crowd:12:fans,people;Speakers:9:amps;Phones:7:cell phones
 en_genre|musica|A type of music|Rock:30:rock music;Pop:24:pop music;Jazz:18:blues;Hip hop:12:rap;Country:9:country music;Classical:7:orchestra
 en_singwhere|musica|A place where people sing even if they're not good|Shower:30:bath,in the shower;Car:24:in the car;Karaoke:18:karaoke bar;Church:12:choir;Party:9:parties;Stadium:7:concert
-en_dance|musica|A type of dance|Salsa:30:latin;Ballet:24:ballerina;Waltz:18:ballroom;Tango:12:argentine tango;Hip hop:9:breakdance;Disco:7:disco dancing
+en_dance|musica|A type of dance|Salsa:30:latin;Ballet:24:ballerina;Waltz:18:ballroom;Line dance:12:line dancing,country;Hip hop:9:breakdance;Disco:7:disco dancing
 en_packing|viajes|Something you pack for a trip|Clothes:30:clothing,outfits;Toothbrush:24:toiletries;Passport:18:id,documents;Phone charger:12:charger,phone;Camera:9:cameras;Shoes:7:sandals
 en_flight|viajes|Something that happens on a flight|Turbulence:30:bumps;Food is served:24:meal,snacks,food;Sleep:18:nap,sleeping;Movies:12:watch movie,film;Baby crying:9:baby;Announcements:7:announcement
 en_hotel|viajes|Something you find in a hotel room|Bed:30:beds;TV:24:television;Towels:18:towel;Minibar:12:mini bar,fridge;Safe:9:safe box;Remote:7:remote control

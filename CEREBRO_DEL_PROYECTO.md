@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 22/12/2026 — v1484 Inglés: contenido de Estados Unidos
+- Gonzalo (promo en EE.UU.): nada rioplatense en inglés. 100 Rioplatenses EN: categoría Soccer → Sports 🏈 con 5 preguntas nuevas (Super Bowl, comida en el béisbol, básquet, posiciones de fútbol americano, deportes que miran), Habits con ☕ en vez de 🧉, Tango → Line dance, Mate → Homie. Ahorcado EN: Soccer → Game Day 🏈 con 28 palabras de deportes de EE.UU. (TOUCHDOWN, HOMERUN, SLAMDUNK, SUPERBOWL…); ciudades Rotterdam/Bratislava/Glasgow/Hamburg/Belfast → Miami/Boston/Dallas/Houston/Nashville. Juegos de previa EN: Empanadas, Dance tango, Maradona, Suárez, Cavani, Tango → Mac and cheese, Line dance, LeBron James, Tom Brady, Kobe/Taylor, Jazz. Rosco EN ya era 100% en inglés. Los logos en inglés NO se tocan (Gonzalo).
+
 ### 22/12/2026 — v1483 Invitaciones con el código de sala
 - `invitacion-ios.js` v2: si el link de la invitación trae código (pool, sala, tutti, canta, quien, rosco, itroom, cod), la línea agregada pasa a ser «📱 ¿Tenés la app en iPhone? Abrila y entrá con el código ABCD, o copiá este mensaje y tocá «📋 Pegar invitación»». Así todas las invitaciones traen el código (antes «Defendé tu país» del Pool no lo traía). Sin código (ej. invitación de amigos) queda la línea anterior. ES/EN/RU.
 
