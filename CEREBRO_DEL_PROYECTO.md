@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1549 Impostor Trivia: fútbol más difícil y con niveles
+- **Qué pidió Gonzalo:** «Impostor Trivia cosas de fútbol, que no sea fácil, que sea medio difícil… que en una ronda haya de las dos cosas, que vaya subiendo niveles mientras emboca».
+- **Qué se hizo:** 19 grupos nuevos de fútbol (76 preguntas) de nivel 2 y 3 (Bayern, Liverpool, Chelsea, Premier, Inter, Napoli, clubes alemanes, Champions, DT del Barça, Copa de Europa, DT de Argentina y de Uruguay, arqueros campeones, Mundial 78, campeones de local, Balón de Oro del Mundial, uruguayos en el Atlético, Independiente, Intercontinental). Nada que dependa del Mundial 2026 (lo ganó España a Argentina 1-0) ni de Champions recientes. Cada pregunta de fútbol tiene nivel (`NIVEL_FUT`, 1 fácil / 2 media / 3 difícil). En la partida solo arranca en nivel 1 y sube con los aciertos: 3 aciertos → nivel 2, 7 → nivel 3 (`ordenarNivelTrivia`). Arriba dice «Ronda N · ⚽ Nivel X» y al subir «⬆️ ¡Subís de nivel!» (ES/EN/RU; las preguntas nuevas con ruso en impostor-idiomas.js). Las otras categorías no cambian. La sala con amigos y la tele no se tocaron.
+- **Probado:** partida con las 4 categorías de fútbol: nivel 1 → sube en el 3.er acierto → nivel 2 → sube en el 7.º → nivel 3, sin errores.
+- **Archivos:** impostor.js, impostor-idiomas.js, index.html, sw.js.
+
 ### 23/12/2026 — Video de publicidad del Pool Bar (sin publicar)
 - Pedido: «El pool bar… el tradicional, el que colocás con el triángulo, el que das tiza, la negra en la tronera final y si los dos van a la misma va en la contraria, las dos oportunidades, en pareja dos vs dos y seguí vos… con la música del pool bar, siguiendo el video del Tutti».
 - Hecho con el juego DE VERDAD (pool.html) manejado cuadro a cuadro con tiempo virtual: `tools/reel-pool-vt.js` (reloj virtual + azar fijo), `tools/reel-pool-guion.js` (escenas y títulos), `tools/reel-pool.js` (exporta 1080×1920, 30 cps). 32,4 s: gancho con el saque «¿Un pool como en el bar?» → triángulo → tiza → «¿Embocaste? ¡Seguí vos!» → falta del rival «¡Tenés 2 tiros!» → la negra a la tronera de tu última / «¿Las dos últimas en la misma? ¡A la contraria!» → mete la negra y gana → 2 vs 2 en pareja → cierre (logo Pool Bar, Girá y Adiviná, ¡GRATIS!, Google Play, girayadivina.com).
