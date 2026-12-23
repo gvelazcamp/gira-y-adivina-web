@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1540: Buscar usuario también por país
+- Gonzalo: «en buscar usuario quiero escribir el país y que aparezcan las personas de ese país; dejá todo igual». El buscador del panel Usuarios (`#usrBuscar`, script del 11/12 al final de index.html) ahora muestra a quien coincide por nombre o por el país de su renglón «🌍 Es de …» (sin tildes ni mayúsculas: «argentina», «URUGUAY», «congo»). Quien todavía no tiene el país confirmado solo aparece por nombre. Placeholder «🔍 Buscar usuario o país…» (EN «Search player or country…»). Nada más cambió. Probado con renglones de ejemplo.
+
 ### 23/12/2026 — v1539: Duelo de Conocimiento en la tele lee las preguntas
 - Gonzalo: «no tiene audio, necesito que diga la pregunta como en el cel». En la tele el Duelo corre en un iframe y la voz (speechSynthesis) se pedía desde adentro del iframe; Android TV no la deja sonar ahí (el iframe no recibe el «toque» del usuario). Ahora `speak()` en la tele usa la voz de la página de la tele (`VOZ_W = parent`, misma web), con voz de hombre si hay (`obtenerVozMasculina`) y `resume()` antes de hablar (duelo-conocimiento-modos.js ?v=26). Al salir del juego se corta la voz (`fin` en tele.js).
 - Mientras la tele lee, la música del Pool baja a 0,05 y vuelve a 0,2 al terminar (solo en el Duelo, tele.js ?v=dv1539).

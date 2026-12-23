@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1539">
-<meta name="gya-web-change" content="Tele: Duelo de Conocimiento lee las preguntas en voz alta">
+<meta name="gya-web-release" content="v1540">
+<meta name="gya-web-change" content="Usuarios: el buscador también busca por país">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -227,7 +227,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 </script>
 <link rel="manifest" href="manifest.json">
 <!-- Idioma de los menús (Español / English): va primero para traducir mientras se dibuja. -->
-<script src="i18n.js?v=qs1536"></script>
+<script src="i18n.js?v=pais1540"></script>
 <script src="pinterest-attribution.js?v=1"></script>
 <script src="international-campaign.js?v=5"></script>
 <script src="i18n-ru-egg.js?v=6"></script>
@@ -2052,7 +2052,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
   <p class="sub usr-embudo" id="usrEmbudo" hidden></p>
   <p class="sub usr-embudo" id="usrPromoInstagram" hidden></p>
   <p class="sub usr-embudo" id="usrDelAnuncio" hidden></p>
-  <input type="search" id="usrBuscar" placeholder="🔍 Buscar usuario…" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:1rem">
+  <input type="search" id="usrBuscar" placeholder="🔍 Buscar usuario o país…" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:1rem">
   <div class="rk-lista" id="usrLista"></div>
   <p class="estado" id="usrEstado" style="margin-top:8px"></p>
   <button class="no" id="usrAgregar" style="display:none;width:100%;border-radius:14px;padding:12px;font-weight:700;margin-top:10px">➕ Agregar jugador a Social</button>
@@ -13937,7 +13937,8 @@ el("mensajesCerrar").onclick=()=>{el("capaMensajesContacto").classList.remove("v
 <script>/* 11/12/2026 (Gonzalo): buscador de usuarios en la lista. */
 (function(){const q=()=>document.getElementById("usrBuscar"),sin=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function filtrar(){const i=q(),l=document.getElementById("usrLista");if(!i||!l)return;const t=sin(i.value);
-  for(const d of l.querySelectorAll(".rk-fila")){const n=sin(d.dataset.n||d.querySelector("b")?.textContent);d.style.display=!t||n.includes(t)?"":"none";}}
+  /* 23/12/2026 (Gonzalo): también se puede buscar por país («Argentina», «uruguay»…): mira el renglón «🌍 Es de …». */
+  for(const d of l.querySelectorAll(".rk-fila")){const n=sin(d.dataset.n||d.querySelector("b")?.textContent);const c=d.querySelector(".rk-ciudad")?.textContent||"";const p=c.includes("🌍")?sin(c.replace(/^.*?(Es de|From|Из)\s*/i,"")):"";d.style.display=!t||n.includes(t)||(p&&p.includes(t))?"":"none";}}
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="usrBuscar")filtrar();});
 const ob=new MutationObserver(filtrar);const go=()=>{const l=document.getElementById("usrLista");if(l)ob.observe(l,{childList:true});};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>
