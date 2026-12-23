@@ -462,4 +462,6 @@ lat_203|casa|Algo que se encuentra en el garaje|Carro:30:auto,coche;Herramientas
 });
 /* En duelo/equipo manda el anfitrión: si es de UY/AR puede tocar una pregunta que este jugador no tiene en su lista; se busca en todas. */
 window.GyaCienTodas={preguntas:CIEN_PREGUNTAS.concat(CIEN_LATAM),categorias:CIEN_CATEGORIAS};
-window.GyaCienBase=cienExtranjero?{preguntas:CIEN_PREGUNTAS.filter(p=>!CIEN_RIO_CATS.has(p.categoria)&&!CIEN_RIO_IDS.has(p.id)).concat(CIEN_LATAM),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};
+/* 23/12/2026 (Gonzalo: «son todas de ellos»): los de otros países juegan SOLO con CIEN_LATAM. Las 35 generales que quedaban
+   estaban escritas con voseo y palabras de acá (valija, malla, campera, living, plata, aguavivas…). */
+window.GyaCienBase=cienExtranjero?{preguntas:CIEN_LATAM.slice(),categorias:CIEN_CATEGORIAS.filter(c=>!CIEN_RIO_CATS.has(c.id))}:{preguntas:CIEN_PREGUNTAS,categorias:CIEN_CATEGORIAS};

@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1523: 100 Latinoamericanos Dicen, solo preguntas latinoamericanas
+- Gonzalo: «son todas de ellos». A los de otros países les quedaban 35 preguntas generales (casa, playa, escuela…) escritas con voseo y palabras de acá (valija, malla, campera, living, plata, aguavivas). Gonzalo dijo «Dale» a sacarlas.
+- `GyaCienBase` (cien-rioplatenses-datos.js ?v=lat1523): para `cienExtranjero` las preguntas son solo `CIEN_LATAM` (203, sin voseo). UY/AR siguen igual. En los duelos mixtos sigue el respaldo `GyaCienTodas`.
+- Probado: PE abre el juego con 203 preguntas, sin errores.
+
 ### 23/12/2026 — v1522: Ahorcado, 449 palabras latinoamericanas nuevas
 - Pedido de Gonzalo: «cientos de palabras para el Ahorcado Latinoamericano; las que se puedan reutilizar se reutilizan». Se agregaron 449 palabras al final de `AHORCADO_DATOS` (ahorcado-rioplatense-datos.js, ?v=lat1522), repartidas en las 19 categorías que ya existían (no hacen falta nombres nuevos ni traducciones): comida latina (AREPA, CEVICHE, POZOLE…), ciudades de Latinoamérica (GUADALAJARA, MEDELLIN, CUSCO…), animales, música (BACHATA, VALLENATO…), historia (AZTECAS, TIKAL…) y el resto.
 - Reutilización: según la regla de no repetir, solo se pueden reutilizar palabras de juegos que solo dan aviso (100 Rioplatenses, Canta la Canción, Palabra Secreta, Rueda de Letras). 43 de las nuevas vienen de esos juegos; ninguna de un juego de respuesta única. Auditoría: exit 0.
