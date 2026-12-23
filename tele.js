@@ -1517,7 +1517,7 @@
         if(c.sub==="pick"&&rol&&!ya){
           h='<h2>'+(rol==="pat"?"🦶 ¿Dónde pateás?":"🧤 ¿Dónde te tirás?")+'</h2><p>⏱ '+c.resta+' s · que no vea el otro 🤫</p><div style="border:8px solid #f4f4f4;border-bottom:none;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#ffffff14 0 2px,transparent 2px 22px),repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 22px),#1d6b2e;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:2.2;gap:4px;padding:4px">'+[0,1,2,3,4,5,6,7].map(z=>'<button type="button" data-pen-z="'+z+'" style="border:2px dashed #ffe14d99;border-radius:10px;background:#ffffff10;color:#fff;font:900 22px system-ui">'+(z+1)+'</button>').join("")+'</div>'+marca;
         }else h='<h2>'+(c.res==="gol"?"⚽ ¡GOOOL!":c.res==="atajo"?"🧤 ¡ATAJÓ!":c.res==="palo"?"¡AL PALO!":c.res==="afuera"?"¡AFUERA!":rol?"✓ Elegido":"📺 Mirá la tele")+'</h2><p>'+(c.sub==="pick"?(rol?"Esperando al otro… ⏱ "+c.resta+" s":"Están eligiendo…"):"Mirá la tele 📺")+'</p>'+marca;
-        h+=menuB;
+        /* 23/12/2026 (Gonzalo): durante la tanda no va el «⟵ Menú» (apurado lo tocaban después de patear y salían del juego). Sigue al elegir equipo y al terminar. */
       }
       if(key===view&&raiz.querySelector("[data-pen-cel]"))return;view=key;
       raiz.innerHTML=cab+'<div class="tl-cel-caja" data-pen-cel>'+h+'</div>';

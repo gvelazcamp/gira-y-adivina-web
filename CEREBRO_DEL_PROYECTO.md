@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1551 Penales (tele): sin «⟵ Menú» durante la tanda
+- **Qué pidió Gonzalo:** «después de tirar el penal queda un botón menú que si lo apretás ansioso te saca del juego; que ese botón no esté, sigan jugando».
+- **Qué se hizo:** en el celular (tele.js `crearPenalesCel`), durante la tanda (elegir dónde patear/atajar, resultado de cada penal) ya no se muestra «⟵ Menú». Sigue al elegir equipo, en la portada y en el cartel final. El «🚪 Salir» chico de la cabecera de la sala no se tocó.
+- **Archivos:** tele.js, index.html, sw.js.
+
 ### 23/12/2026 — v1550 Pool Bar: la blanca solo pierde si queda la negra sola
 - **Qué pidió Gonzalo:** «Cuando la negra queda la última en juego para los dos y metemos la blanca, ahí se pierde. Pero si hay más bolas en el pool, no se pierde» (la regla del 21/12 estaba mal: hacía perder apenas el que tiraba estaba en la negra).
 - **Qué se hizo:** en `tirar()` el disparo guarda `soloNegra` (en la mesa solo quedaban la blanca y la negra) y `evaluar()` hace perder por blanca solo si `negraAntes && soloNegra`. Si quedan bolas del rival, es falta común: dos tiros para el rival. Reglas actualizadas (ES/EN/RU).
