@@ -878,6 +878,8 @@ Who am I?!|Кто я?!
 ¡Bienvenidos a Quién soy! Uno se pone de espaldas a la tele y los demás le dan pistas sin decir la palabra. ¡A adivinar antes de que se termine el tiempo!|Добро пожаловать в «Кто я?»! Один встаёт спиной к ТВ, остальные дают подсказки, не называя слово. Угадай, пока не вышло время!
 Welcome to Who Am I! One player turns their back to the TV and the others give clues without saying the word. Guess before time runs out!|Добро пожаловать в «Кто я?»! Один встаёт спиной к ТВ, остальные дают подсказки, не называя слово. Угадай, пока не вышло время!
 ¡¿Qué número soy?!|Какое я число?!
+De espaldas a la tele: escuchá la pregunta y respondé el número.|Спиной к телевизору: слушай вопрос и называй число.
+Back to the TV: listen to the question and say the number.|Спиной к телевизору: слушай вопрос и называй число.
 What number am I?!|Какое я число?!
 El que juega, de espaldas: los demás le dan pistas del número.|Игрок стоит спиной: остальные подсказывают число.
 The player turns their back: the others give clues about the number.|Игрок стоит спиной: остальные подсказывают число.

@@ -49,11 +49,12 @@ window.NumeroVoz=(()=>{
       cancelRead();phase='reading';if(started&&!deadline)deadline=performance.now()+remaining;if(espera&&deadline)deadline+=espera;notice='Escuchá la pregunta';changed();const gen=generation;
       timer=setTimeout(()=>{
         if(dead||gen!==generation||phase!=='reading')return;
-        if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||(typeof window.sonidoPermitido==='function'&&!sonidoPermitido())){notice='Leé la pregunta en voz alta';listen();return;}
+        /* 23/12/2026 (Gonzalo: «la tele no dice las preguntas»): en la tele lee siempre, como el Rosco (antes se callaba si la música del juego estaba apagada en la tele). */
+        if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||(local&&typeof window.sonidoPermitido==='function'&&!sonidoPermitido())){notice='Leé la pregunta en voz alta';listen();return;}
         const u=new SpeechSynthesisUtterance(current.pregunta);reading=u;u.lang=ruso?'ru-RU':ingles?'en-US':'es-UY';u.rate=1.08;
         try{const voice=window.obtenerVozMasculina?.(u.lang);if(voice)u.voice=voice;}catch(e){}
         const done=()=>{if(!dead&&reading===u&&gen===generation)listen();};u.onend=done;u.onerror=done;
-        try{speechSynthesis.speak(u);timer=setTimeout(()=>{if(reading===u){cancelRead();listen();}},14000);}catch(e){done();}
+        try{try{speechSynthesis.resume();}catch(_){}speechSynthesis.speak(u);timer=setTimeout(()=>{if(reading===u){cancelRead();listen();}},14000);}catch(e){done();}
       },350+espera);/* espera: deja terminar el sonido de acierto antes de leer (06/12) */
     }
     function next(espera=0){
@@ -106,6 +107,9 @@ window.NumeroVoz=(()=>{
       const rows=players.map((p,i)=>`<span class="${i===turn?'nv-active':''}">${escape(p.n)} <b>${p.pts}</b></span>`).join('');
       root.innerHTML=`<section class="nv-tv"><header><span>¿QUÉ NÚMERO SOY? · RONDA ${round}</span><b class="nv-clock">${Math.ceil(remaining/1000)} s</b></header><div class="nv-score">${rows}</div><div class="nv-center"><img src="assets/que-numero-soy/logo.webp" alt="¿Qué número soy?"><h1>${phase==='config'?'Preguntas por voz':phase==='ready'?'Le toca a '+escape(name()):phase==='final'?'¡Ronda terminada!':'¡Tiempo!'}</h1><p>${phase==='config'?'Cada jugador tiene 30 segundos para sumar aciertos. Configurá los nombres desde el celular.':phase==='ready'?'Ponete de espaldas a la tele. La pregunta solo se escucha.':phase==='final'?'Más aciertos: '+escape(notice):escape(name())+' consiguió '+(players[turn]?.pts||0)+' aciertos.'}</p></div></section>`;
     }
+    /* 23/12/2026 (Gonzalo: «que la entrada sea como las otras»): en la tele no se escriben nombres; juegan los celulares
+       conectados, por turnos, y arranca directo en «Le toca a…». */
+    if(!local){const c=connected();if(c.length){players=c.slice(0,8).map(j=>({n:j.n,pts:0,mic:j.pid}));turn=0;phase='ready';notice='De espaldas a la tele';}}
     const onHide=()=>{if(document.hidden)pause(local?'El celular quedó en pausa':'La tele quedó en pausa');};document.addEventListener('visibilitychange',onHide);
     return{accion,tic,cel,pintar,fin(){dead=true;cancelRead();document.removeEventListener('visibilitychange',onHide);}};
   }

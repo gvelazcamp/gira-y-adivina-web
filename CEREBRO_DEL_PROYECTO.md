@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1533: ¿Qué número soy? en la tele como los demás juegos
+- Pedido de Gonzalo: «que la entrada sea como la de Quién soy, igual a las otras; después la tele no habla, no dice las preguntas».
+- Entrada: ahora tiene la presentación de Giro como los demás (antes se salteaba). El texto se actualizó a las reglas actuales (la tele lee una pregunta, se responde el número hablando, 30 s) en ES/EN/RU. Giro lo dice con la voz de la tele, porque el mp3 grabado `giro-intro-numero.mp3` todavía explica las reglas viejas («más alto o más bajo»). Pendiente: volver a grabarlo si Gonzalo quiere.
+- No se escriben más nombres en la tele: juegan los celulares conectados, por turnos, y arranca directo en «Le toca a…» (`numero-voz.js` ?v=nv1533, solo con `!local`; el juego de un solo celular sigue con su editor).
+- Voz: la pregunta no se leía cuando la música del juego estaba apagada en ese aparato (`sonidoPermitido()` = `gya_musica`). Ahora en la tele lee siempre, igual que el Rosco (más `speechSynthesis.resume()` antes de hablar).
+- Probado con tele + 2 celulares simulados y la música apagada: Giro presenta, aparece «Le toca a Gonzalo» y la tele lee la pregunta. Sin errores.
+
 ### 23/12/2026 — v1532: Rueda de Letras en la tele sigue enseguida
 - Pedido de Gonzalo: «terminé una rueda y estuvo un rato para seguir; que siga como en el cel». En `juegoRueda` (tele.js ?v=rl1532) la pantalla de fin de rueda duraba siempre 5,5 s sin poder saltarla. Ahora: rueda completa → sigue sola en 1,6 s; si se acabó el tiempo quedan los 5,5 s para ver las palabras que faltaban. En el celular del que tiene el control aparece «▶ Siguiente rueda» (ES/EN/RU) que pasa ya (`rl_saltar` en fase revela). Probado con tele + celular simulados: la rueda nueva aparece en menos de 0,1 s.
 
