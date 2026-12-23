@@ -546,7 +546,9 @@
       memoria:"memoria-en-giro",palabra:"palabra-secreta",puzzle:"puzzle",rueda:"rueda-de-letras",sopa:"sopa-fugaz",tutti:"tutti-frutti",
       quien:"musica-bonus",mimica:"musica-bonus",numero:"musica-bonus",
       /* 23/12/2026 (Gonzalo): la música del Pool también en Impostor Trivia y Penales. */
-      "impostor-trivia":"assets/pool/musica.mp3",penales:"assets/pool/musica.mp3"};
+      "impostor-trivia":"assets/pool/musica.mp3",penales:"assets/pool/musica.mp3",
+      /* 23/12/2026 (Gonzalo): también en Duelo de Conocimiento (baja sola mientras se habla al micrófono). */
+      duelo:"assets/pool/musica.mp3"};
     let musTele=null,musTeleId="",musPausada=false;const micTele={};
     const fundir=(a,hasta,fin)=>{if(a._t)clearInterval(a._t);a._t=setInterval(()=>{let v=a.volume;v=hasta>v?Math.min(hasta,v+.02):Math.max(hasta,v-.04);try{a.volume=v;}catch(e){}if(v===hasta){clearInterval(a._t);a._t=null;fin&&fin();}},60);};
     setInterval(()=>{
@@ -2311,7 +2313,7 @@
     }
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){
-        raiz.innerHTML=`<div class="tl-duelo"><iframe id="tlDcFrame" src="duelo-conocimiento.html?tv=1&amp;v=34" title="Duelo de Conocimiento" allow="autoplay"></iframe><div id="tlDcConfig" class="tl-dc-config"></div></div>`;
+        raiz.innerHTML=`<div class="tl-duelo"><iframe id="tlDcFrame" src="duelo-conocimiento.html?tv=1&amp;v=35" title="Duelo de Conocimiento" allow="autoplay"></iframe><div id="tlDcConfig" class="tl-dc-config"></div></div>`;
         iframe=raiz.querySelector("#tlDcFrame");
       }
       const conf=raiz.querySelector("#tlDcConfig");conf.hidden=fase!=="config";

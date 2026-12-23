@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1538: Duelo de Conocimiento en la tele, música y sonidos de acierto/error
+- Gonzalo: «la tele no tiene música, poné la del pool; dije paso y no hizo sonido de error; primero dio acierto y después error». La lógica del «paso» estaba bien (probado: cuenta como pasapalabra y suma 1 error). El problema era el sonido: en la tele el error era un tono suave (playTone 250 Hz, volumen .07) que se oía como un «ding» de acierto, y después aparecía el cartel de error.
+- Ahora, solo en la tele (`MIC_EXTERNO`, duelo-conocimiento-modos.js ?v=25): pasar o errar suena con `assets/audio/error-extensiones.mp3`, y el acierto del jugador (no el del bot) con `festejo-frase.mp3` cortado a 1,3 s, como en Impostor Trivia. Respeta el sonido apagado.
+- Música del Pool en la tele para `duelo` (`MUSICA_TELE`, tele.js ?v=dc1538); baja sola mientras se habla al micrófono. Probado con tele + celular simulados: suena la música, el error al decir «paso» y el festejo al acertar.
+
 ### 23/12/2026 — v1537: Impostor Trivia en la tele, tarjetas de categorías enteras
 - Gonzalo: «hay tarjetas cortadas en la tele». En la pantalla de elegir categorías de la tele, las de dos renglones («Dibujos animados», «Cracks del fútbol», «Fútbol rioplatense») y sus dibujos se cortaban arriba y abajo. Ahora en la tele (`.tl-tv .ic .ic-cats button` en impostor-concurso.js ?v=tv1537) el dibujo va a la izquierda del nombre, la letra es un poco más chica y el título apenas más chico. Probado a 960×540 (Android TV), 1280×720 y 1920×1080: todas enteras. El celular no cambia.
 

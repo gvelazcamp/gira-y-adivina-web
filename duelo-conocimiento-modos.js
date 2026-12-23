@@ -671,4 +671,14 @@ if(MIC_EXTERNO)window.dueloTV={
    pregunta:question&&(phase==="playing"||phase==="waiting-mic"||phase==="announcing")?question.label:"",
    resultado:phase==="finished"?($dc("result-title")?.textContent||""):""};}
 };
+/* 23/12/2026 (Gonzalo, en la tele: «dije paso y no hizo sonido de error; primero dio acierto y después error»): en la tele
+   el pitido de error era un tono suave que sonaba como un «ding» de acierto. Ahora, en la tele, pasar o errar suena con el
+   sonido de error de verdad y el acierto del jugador con el festejo (el mismo de Impostor Trivia). */
+if(MIC_EXTERNO){
+ const sfx=(src,vol,corte)=>{try{if(typeof soundOn!=="undefined"&&!soundOn)return;const a=new Audio(src);a.volume=vol;a.play().catch(()=>{});if(corte)setTimeout(()=>{try{a.pause();}catch(e){}},corte);}catch(e){}};
+ const pasarOrig=passTurn;
+ passTurn=function(w){const antes=phase==="playing"&&question&&!question.answered;pasarOrig.apply(this,arguments);if(antes&&question&&question.answered)sfx("assets/audio/error-extensiones.mp3",.85);};
+ const bienOrig=rightAnswer;
+ rightAnswer=function(t){const antes=phase==="playing"&&question&&!question.answered,humano=canAnswer();bienOrig.apply(this,arguments);if(antes&&humano&&question&&question.answered)sfx("assets/audio/festejo-frase.mp3",.8,1300);};
+}
 })();
