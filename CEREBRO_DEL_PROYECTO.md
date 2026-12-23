@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1542: Anuncio en inglés, auditoría (2)
+- Recorrido completo simulado (iPhone, Instagram, EE. UU.): llegada → ronda → STOP → resultados → «Create my free player» → registro (nombre + USA + personaje) → juego completo con el Stop abierto. Sin errores; esto se arregló:
+- En la revisión decía «Linda1958 is winning… y tu «X» salió en amarillo»: ahora «and your “X” came out yellow» (tutti-frutti.js ?v=en1542).
+- La llegada decía «1 free round against the computer» pero la ronda es contra jugadores online (Frank65, Linda1958…; regla de Gonzalo: nunca «la compu»): ahora «against online players» / «contra jugadores online».
+- Al pasar al juego completo, la pantalla de carga mostraba «Cargando…» y la ilustración rioplatense (carteles de Uruguay/Argentina, «Un juego bien rioplatense», «Descubrí · Aprendé · Jugá · Viajá»). En inglés (`?lang=en` o `gya_idioma=en`) ahora dice «Loading…» y muestra solo el logo (clase `gya-splash-en` en index.html). En español no cambia nada.
+- Lo que muestran los números (26 llegaron · 11 empezaron · 7 terminaron · 4 crearon · 4 se registraron): todos los que tocaron «Crear» se registraron, así que el registro anda; se pierden antes: en la llegada (15 de 26 no tocan «Play a round!») y al terminar (3 de 7 no crean jugador). Con 26 visitas todavía es muy poco para sacar conclusiones; el anuncio en español necesitó miles.
+
 ### 23/12/2026 — v1541: Anuncio en inglés, auditoría (1): el campo de la ronda en inglés
 - Gonzalo: «no logro que se registre nadie de EE. UU., auditá el anuncio». En la ronda de tutti.html en inglés el campo decía «Empieza con P…» en español: ahora «Starts with P…» (RU «Начинается на …»), tutti-frutti.js ?v=en1541. tutti.html cargaba un i18n.js viejo (reloj1505): ahora el mismo que el juego (pais1540).
 - Gonzalo preguntó si el campo queda abajo y el teclado lo tapa: la ronda de tutti.html usa el mismo código que el juego (`ajustarVV` con visualViewport); probado con el alto del teclado: el campo y «Next» suben arriba del teclado igual que en el juego.

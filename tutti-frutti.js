@@ -1298,7 +1298,7 @@ const TuttiFrutti=(()=>{
     const fr=raiz.querySelector("#tfFrase");
     if(fr){const emp=orden.length>1&&orden[0][2]===orden[1][2];let txt=emp?gyaT("Vienen empatados…","It's a tie so far…"):(orden[0][0].pid===on.pid?gyaT("Vas ganando…","You're winning…"):esc(orden[0][0].nombre)+gyaT(" va ganando…"," is winning…"));
       const mias=on.resps[on.pid]||[],dud=on.cats.map((c,i)=>i).find(i=>mias[i]&&!marca(on.pid,i)&&!vale(on.pid,i)&&!(extraDe(on.pid,i)>0));
-      if(dud!=null)txt+=` y tu «${esc(mias[dud])}» salió en <span class="tf-amar">amarillo</span>.`;
+      if(dud!=null)txt+=enUI()&&!RU()?` and your “${esc(mias[dud])}” came out <span class="tf-amar">yellow</span>.`:` y tu «${esc(mias[dud])}» salió en <span class="tf-amar">amarillo</span>.`;
       fr.innerHTML=txt;}
     const tabla=raiz.querySelector("#tfTabla");
     if(tabla)tabla.innerHTML=orden.map(([j,r,tot])=>`<li><span>${esc(j.nombre)}</span><b>${tot} <small>(+${r})</small></b></li>`).join("");
@@ -1604,6 +1604,6 @@ const TuttiFrutti=(()=>{
     setTimeout(()=>{if(!raiz)return;crearSala();if(cb&&on)cb(on.sala);},300);
   }
   return{abrir,salir,jugarPrueba:()=>{if(!raiz)return false;const bv=q("tfBienvenida"),ir=()=>{if(bv)bv.hidden=true;PantallaFija.entrar({completa:false});jugarBots("mayor",null,true);};
-    if(bv&&!bv.hidden){const li=bv.querySelector("li:last-child em");if(li)li.innerHTML=gyaT("Probá <b>1 ronda gratis</b> contra la máquina, sin registrarte.","Try <b>1 free round</b> against the computer, no sign-up needed.");const ok=q("tfBienvOk");if(ok){ok.textContent=gyaT("¡Jugar una ronda!","Play a round!");ok.onclick=ir;}const x=q("tfBienvX");if(x)x.hidden=true;bv.onclick=null;}else ir();return true;},jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
+    if(bv&&!bv.hidden){const li=bv.querySelector("li:last-child em");if(li)li.innerHTML=gyaT("Probá <b>1 ronda gratis</b> contra jugadores online, sin registrarte.","Try <b>1 free round</b> against online players, no sign-up needed.");const ok=q("tfBienvOk");if(ok){ok.textContent=gyaT("¡Jugar una ronda!","Play a round!");ok.onclick=ir;}const x=q("tfBienvX");if(x)x.hidden=true;bv.onclick=null;}else ir();return true;},jugarLigaReal:liga=>{if(!raiz)return false;if(liga.host)crearSala(liga);else unirse(liga.code,liga.alias,liga);return true;},jugarLiga:liga=>jugarBots("liga",liga),abrirInvitacion,crearParaInvitar,verDudas,_revisar:(c,v)=>revisar(c,v),_respuestaBot:(c,l,h)=>respuestaBot(c,l,h),_aprobarPalabra:(c,v)=>aprobarPalabra(c,v),_explicar:(c,v)=>explicar(c,v),_sugerir:(c,v)=>sugerir(c,v),enter:()=>{try{confirmarCampo();}catch(e){}},partidasJugadas:()=>{cargar();return partidas;}};
 })();
 window.TuttiFrutti=TuttiFrutti;
