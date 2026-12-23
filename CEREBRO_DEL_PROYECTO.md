@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1543: Tutti Frutti en inglés con diccionario grande
+- Gonzalo: «que acepte la mayor cantidad posible de palabras en inglés, como en español». Nuevo diccionario propio por letra `assets/diccionario/en-tf-<l>.txt` (~472.000 palabras, 5,5 MB en total; se baja solo la letra de la ronda, y queda guardada en el celular). Cada línea: `palabra|códigos` (n nombre, a apellido, l lugar, x animal, c color, o comida, f fruta/verdura, p profesión, t cosa, m famoso).
+- Fuentes libres (detalle en `assets/diccionario/LICENSE-tf-en.txt`): WordNet (sustantivos, animales, comidas, frutas, colores, profesiones, lugares, famosos), nombres de la SSA y del censo de EE. UU., apellidos (zxcvbn + humannames, sin palabras comunes como «dog»), ciudades de GeoNames (+1000 habitantes), nombres de colores, y una lista a mano de profesiones y comidas modernas (YouTuber, barista, tacos, quesadilla…).
+- `revisarEn` busca primero ahí y después, como antes, en Wikipedia o en el diccionario online. Anda sin internet. Probado: Jennifer, Kowalski, Kalamazoo, New York, Platypus, Mice, Navy blue, Chartreuse, Tacos, Zucchini, YouTuber, Veterinarians, Xylophone, Einstein ✓; «Dog» apellido y «Pizza» fruta ✗. Lo que no reconozca igual se puede apelar («🙋 Appeal»), como en español.
+- Para regenerarlo: script `tools/tf_en.py` (paquetes npm wordnet-db, us-ssa-babynames, zxcvbn, humannames, all-the-cities, color-name-list, @stdlib/datasets-*-first-names-en).
+
 ### 23/12/2026 — v1542: Anuncio en inglés, auditoría (2)
 - Recorrido completo simulado (iPhone, Instagram, EE. UU.): llegada → ronda → STOP → resultados → «Create my free player» → registro (nombre + USA + personaje) → juego completo con el Stop abierto. Sin errores; esto se arregló:
 - En la revisión decía «Linda1958 is winning… y tu «X» salió en amarillo»: ahora «and your “X” came out yellow» (tutti-frutti.js ?v=en1542).

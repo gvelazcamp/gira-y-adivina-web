@@ -389,9 +389,25 @@ const TuttiFrutti=(()=>{
     const forms=enForms(value),list=cat==="Comida"?enWords(cat).concat(enWords("Fruta o verdura")):enWords(cat);
     return list.some(w=>enForms(w).some(v=>forms.includes(v)));
   }
+  /* 23/12/2026 (Gonzalo: «que acepte la mayor cantidad posible de palabras en inglés»): diccionario propio por letra
+     (assets/diccionario/en-tf-<l>.txt, ~470.000 palabras: WordNet, nombres del censo y de la SSA de EE. UU., ciudades
+     de GeoNames, colores…). Cada línea: palabra|códigos de categoría. Se busca antes que Wikipedia/diccionario online. */
+  const COD_EN={"Nombre":"n","Apellido":"a","País o ciudad":"l","Animal":"x","Color":"c","Comida":"of","Fruta o verdura":"f","Profesión":"p","Cosa":"t","Famoso":"m"};
+  const dicEn={};
+  function cargarDicEn(l){
+    l=NORM(l)[0];if(!l||!/[a-z]/.test(l))return Promise.resolve(null);
+    if(!dicEn[l])dicEn[l]=fetch("assets/diccionario/en-tf-"+l+".txt?v=1").then(r=>r.ok?r.text():"").then(t=>{const m=new Map();for(const x of t.split("\n")){const i=x.lastIndexOf("|");if(i>0)m.set(x.slice(0,i),x.slice(i+1));}return m;}).catch(()=>{delete dicEn[l];return null;});
+    return dicEn[l];
+  }
+  async function enDicLocal(cat,valor){
+    const cod=COD_EN[cat];if(!cod)return false;
+    for(const f of enForms(valor)){const d=await cargarDicEn(f);const c=d&&d.get(f);if(c&&[...cod].some(x=>c.includes(x)))return true;}
+    return false;
+  }
   const englishCache=new Map();
   async function revisarEn(cat,valor){
     const v=NORM(valor);if(!v)return false;if(aprobada(cat,valor,"en")||enLocal(cat,valor))return true;
+    if(await enDicLocal(cat,valor))return true;
     const key=cat+"|"+v;if(englishCache.has(key))return englishCache.get(key);
     const check=(async()=>{
       try{
@@ -973,7 +989,7 @@ const TuttiFrutti=(()=>{
     if(!raiz||!on||!on.pend)return;if(!on.pend.length){revision();return;}const i=on.pend[0];
     {const ed=q("tfEdit"),rv=q("tfRev");if(ed)ed.hidden=false;if(rv)rv.hidden=true;}
     q("tfCat").textContent=etiq(on.cats[i]);
-    const inp=q("tfInput");inp.value=on.mias[i]||"";/* 23/12/2026: el texto de ayuda del campo salía en español en el anuncio en inglés. */inp.placeholder=(RU()?"Начинается на ":enUI()?"Starts with ":"Empieza con ")+on.letra+"…";
+    const inp=q("tfInput");inp.value=on.mias[i]||"";/* 23/12/2026: el texto de ayuda del campo salía en español en el anuncio en inglés. */inp.placeholder=(RU()?"Начинается на ":enUI()?"Starts with ":"Empieza con ")+on.letra+"…";if(langPartida()==="en")cargarDicEn(on.letra);
     sincronizarTeclado();if(!inp.readOnly)try{inp.focus();}catch(e){}
     q("tfProg").innerHTML=on.cats.map((c,j)=>`<i class="${on.mias[j]?"ok":""}${j===i?" act":""}" data-i="${j}"></i>`).join("");
     q("tfMsg").textContent="";

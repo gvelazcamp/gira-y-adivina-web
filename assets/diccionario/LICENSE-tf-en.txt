@@ -1,0 +1,9 @@
+Diccionario en inglés del Tutti Frutti (en-tf-<letra>.txt), armado el 23/12/2026 con fuentes libres:
+- WordNet 3.1 (Princeton University, licencia WordNet, vía paquete npm wordnet-db, MIT): sustantivos (Cosa), animales, comidas, frutas/verduras, colores, profesiones, lugares y personas famosas.
+- Nombres de bebés de la Social Security Administration de EE. UU. (dominio público / CC0, paquete us-ssa-babynames).
+- @stdlib/datasets-female-first-names-en y male-first-names-en (Apache-2.0).
+- zxcvbn (MIT, Dropbox): nombres y apellidos del censo de EE. UU.
+- humannames (MIT): apellidos.
+- all-the-cities (MIT; datos de GeoNames, CC BY 4.0, https://www.geonames.org): ciudades del mundo con más de 1000 habitantes.
+- color-name-list (MIT, David Aerne): nombres de colores.
+Formato: palabra|códigos (n nombre, a apellido, l lugar, x animal, c color, o comida, f fruta/verdura, p profesión, t cosa, m famoso).
