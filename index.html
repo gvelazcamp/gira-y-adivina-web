@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1519">
-<meta name="gya-web-change" content="Contadores de la promo Doña Rosa apagados">
+<meta name="gya-web-release" content="v1520">
+<meta name="gya-web-change" content="Respaldo de la partida: como máximo 1 vez por minuto">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -6157,13 +6157,17 @@ let estadoJuegoUltimaFirma=null,estadoJuegoSyncTimer=null;
 function firmaEstadoJuego(){
   try{return JSON.stringify(capturarEstadoJuego().localStorage);}catch(e){return"";}
 }
-function programarSyncEstadoJuego(){
+/* 23/12/2026 (Gonzalo, checklist de Supabase): el respaldo se manda como máximo 1 vez por minuto (antes a los ~2 s de cada cambio).
+   Al salir de la app (visibilitychange hidden) y al cambiar de país se manda en el momento. Se guarda lo mismo. */
+let estadoJuegoUltimoEnvio=0;
+function programarSyncEstadoJuego(ya){
   clearTimeout(estadoJuegoSyncTimer);
+  const espera=ya?300:Math.max(1800,estadoJuegoUltimoEnvio+60000-Date.now());
   estadoJuegoSyncTimer=setTimeout(()=>{
-    estadoJuegoSyncTimer=null;
+    estadoJuegoSyncTimer=null;estadoJuegoUltimoEnvio=Date.now();
     empujarRanking();
     empujarUsuario();
-  },1800);
+  },espera);
 }
 function chequearCambioEstadoJuego(){
   const firma=firmaEstadoJuego();
@@ -6174,7 +6178,7 @@ function chequearCambioEstadoJuego(){
 }
 estadoJuegoUltimaFirma=firmaEstadoJuego();
 setInterval(chequearCambioEstadoJuego,2500);
-setTimeout(()=>{empujarRanking();empujarUsuario();},4000);
+setTimeout(()=>{estadoJuegoUltimoEnvio=Date.now();empujarRanking();empujarUsuario();},4000);
 /* Regalos de monedas (Gonzalo, 09/11): al que resuelve un juego de Doña Rosa y le manda su usuario, Gonzalo le regala
    monedas desde 👥 Usuarios (🎁). Queda una fila en gya_ranking (grupo "regalos", apodo r_<hora>) con {para, monedas};
    el juego de esa persona la busca al abrir, suma las monedas UNA sola vez (marca en el celular y reclamado:true en el
@@ -9495,7 +9499,7 @@ function abrirPaisOrigen(){
  const actual=paisOrigenActual(),lang=pilotoIdioma();
  const elegir=c=>{if(c!==actual){try{localStorage.setItem("gya_pais_origen",c);}catch(e){}
    pintarBanderaOrigen();mostrarToast("✅",tPais("Listo, tu país ahora es ","Done, your country is now ","Готово, теперь твоя страна: ")+pilotoBandera(c)+" "+pilotoNombrePais(c));
-   try{chequearCambioEstadoJuego();}catch(e){}try{programarSyncEstadoJuego();}catch(e){}}
+   try{chequearCambioEstadoJuego();}catch(e){}try{programarSyncEstadoJuego(true);}catch(e){}}
   cerrar();};
  const grid=codes=>{const g=document.createElement("div");g.className="paises-grid";codes.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="perfil-pais-btn"+(c===actual?" elegido":"");const f=document.createElement("span");f.textContent=pilotoBandera(c);const n=document.createElement("b");n.textContent=pilotoNombrePais(c);b.append(f,n);b.onclick=()=>elegir(c);g.append(b);});return g;};
  const caja=document.createElement("div");caja.className="po-caja";

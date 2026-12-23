@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1520: respaldo de la partida, como máximo 1 vez por minuto (checklist Supabase, tema 1)
+- Checklist acordada con Gonzalo (tema 1, qué guardar de cada jugador en Supabase): usuario, bandera/país, victorias y puntos (Ranking, Liga, Defendé tu país), fecha de registro, de dónde vino y respaldo completo de la partida. Todo eso ya se guardaba. Los contadores de Doña Rosa se apagaron en la v1519 y sus filas las borró Gonzalo desde el SQL Editor.
+- Cambio: `programarSyncEstadoJuego(ya)` en index.html manda el respaldo (`empujarRanking` + `empujarUsuario`) como máximo 1 vez por minuto (`estadoJuegoUltimoEnvio`); antes salía a los ~2 s de cada cambio. Siguen igual: el envío al salir de la app (visibilitychange hidden), la presencia del mapa cada 90 s y el envío al registrarse. Al cambiar de país se manda en el momento (`programarSyncEstadoJuego(true)`).
+- Prueba: 25 cambios en 75 s → 1 envío a los 60 s y 1 al salir (antes ~25).
+
 ### 22/12/2026 — v1519: contadores de la promo Doña Rosa apagados
 - Pedido de Gonzalo: apagar los contadores de campañas terminadas, SOLO la promo Doña Rosa, sin romper ni sacar nada más. El registro de jugadores (usuario, bandera, país), los respaldos y los contadores de las campañas actuales (Tutti, varios juegos, inglés, consola) siguen igual.
 - Apagados: index.html (fila `embudo_rosa_raw` por cada visitante de Instagram/Facebook, `if(false&&anuncio)`), rosa.html (`anotar` → return: `embudo_rosa_raw`/`embudo_rosa_err`) y rosa.js v26 (`subir` → return: grupo `embudo_rosa`). El flujo de Doña Rosa con ?rosa=1 / ?cap=N sigue andando, solo no anota.
