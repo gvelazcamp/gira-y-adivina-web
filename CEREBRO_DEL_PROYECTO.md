@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1529: Pool en la tele, carteles sincronizados con el celular
+- Pedido de Gonzalo: «los popup en Android TV demoran en aparecer, no fluyen como el cel». Causa: la tele repite cada tiro con la física y el paso de tiempo estaba topado en 0,05 s por cuadro; con pocos cuadros por segundo el tiro iba en cámara lenta y el cartel (que sale al terminar el tiro) llegaba tarde. En pool.html con `?tvver=1`: tope de 0,25 s por cuadro y hasta 150 pasos de física por cuadro (la física sigue el reloj real), y si el celular ya mandó el resultado (`estado`) y la tele sigue moviendo bolas más de 0,7 s, salta directo al resultado (`estadoPendT`). El celular no cambia.
+- Probado con tele + celular simulados contra un bot, con la tele 20× más lenta: antes el cartel salía en la tele 4 a 5,5 s después que en el celular; ahora 0,3 s.
+
 ### 23/12/2026 — v1528: arreglos de la tele (Android TV)
 - **Pool fluido en la tele:** en pool.html con `?tvver=1` la parte quieta de la mesa (madera con `shadowBlur` 24, cromados, paño con degradé, diamantes) se dibuja una vez en un lienzo aparte (`mesaCache`, se rehace si cambia el tamaño) y se copia en cada cuadro; `mesaDib()` quedó partida en `mesaBase()` + `mesaResto()` (lo animado: triángulo, troneras marcadas). La tele dibuja a 1,5× como máximo. El celular queda igual que antes. Prueba con CPU 8× más lenta y sin GPU: 5 → 18,7 cuadros por segundo; la imagen no cambia.
 - **Agarrame un huevo en la tele no cargaba:** el juego bajaba three.js de cdn.jsdelivr.net; ahora usa la copia del repo `lib/three/three.module.min.js` (la misma r160). Probado con tele + celular simulados: menú, Nueva partida y la granja 3D andan.

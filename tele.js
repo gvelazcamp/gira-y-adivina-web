@@ -3611,7 +3611,7 @@
     function accion(m){if(m.a!=="pool_tv"||m.pid!==dueno||!m.m||typeof m.m!=="object")return;if(m.m.k==="salir"){T.volverMenu();return;}enviar(m.m);}
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1528" title="Pool Bar"></iframe></div>`;
+        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1529" title="Pool Bar"></iframe></div>`;
         iframe=raiz.querySelector("iframe");}
     }
     function cel(){return{pantalla:"pool_tv",dueno,nombre:nombreDe(T,dueno)};}

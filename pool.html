@@ -1257,7 +1257,7 @@ function recibir(pl){
   if(m.k==="apunta"){if(!miTurno()&&!moviendo)apObj={a:m.a,bx:m.bx,by:m.by};return}
   if(m.k==="tronera"){if(!miTurno()&&st.eligiendo)elegirTronera(m.n);return}
   if(m.k==="tiro"){if(m.s<=ultTiro||miTurno())return;ultTiro=m.s;apObj=null;const b=blanca();b.dentro=true;b.x=m.bx;b.y=m.by;angulo=m.a;tiroMio=false;estadoPend=null;tirar(m.a,m.f);return}
-  if(m.k==="estado"){if(m.s<=ultEst)return;ultEst=m.s;if(moviendo)estadoPend=m;else aplicarEstado(m);return}
+  if(m.k==="estado"){if(m.s<=ultEst)return;ultEst=m.s;if(moviendo){estadoPend=m;estadoPendT=performance.now();}else aplicarEstado(m);return}
   if(m.k==="revancha"){revOtro=true;tono(660,.12,.15);setTimeout(()=>tono(880,.15,.15),140);try{navigator.vibrate?.(150)}catch(_){}pedirRevancha();return}
   if(m.k==="revNo"){revYo=false;const t=$("revTxt");if(t)t.textContent=T(`${nomOtro()} no quiere la revancha`,`${nomOtro()} declined the rematch`,`${nomOtro()} отказался от реванша`);return}
   if(m.k==="chau"){
@@ -1339,13 +1339,18 @@ $("chatI").placeholder=T("Escribí un mensaje…","Type a message…","Напи�
 [["volver",T("Volver","Back","Назад")],["ojo",T("Mostrar u ocultar la línea de tiro","Show or hide the aiming line","Показать или скрыть линию удара")],["finoA",T("Girar a la izquierda","Turn left","Повернуть влево")],["finoB",T("Girar a la derecha","Turn right","Повернуть вправо")],["tiza",T("Dar tiza al taco","Chalk the cue","Натереть кий мелом")],["chatX",T("Cerrar chat","Close chat","Закрыть чат")]].forEach(([id,t])=>$(id).setAttribute("aria-label",t));
 
 /* ---------- bucle ---------- */
-let antes=performance.now(),acum=0;const PASO=1/480;
+let antes=performance.now(),acum=0,estadoPendT=0;const PASO=1/480;
+/* 23/12/2026 (Gonzalo: «en Android TV los carteles demoran, no fluyen como en el cel»): la tele repite cada tiro con la
+   física, y si dibujaba pocos cuadros por segundo el tiro iba en cámara lenta y los carteles salían tarde. En la tele la
+   física sigue el reloj real aunque haya pocos cuadros, y si el celular ya mandó el resultado y la tele sigue moviendo
+   bolas más de 0,7 s, salta directo al resultado. */
 function bucle(t){
-  const dt=Math.min(0.05,(t-antes)/1000);antes=t;dtF=dt;if(dedo){dedo.t+=dt;if(dedo.t>DEDO_T)dedo=null;}
+  const dt=Math.min(TVVER?0.25:0.05,(t-antes)/1000);antes=t;dtF=dt;if(dedo){dedo.t+=dt;if(dedo.t>DEDO_T)dedo=null;}
   cayendo.forEach(c=>{c.t+=dt;const k=Math.min(1,c.t/c.dur),e=1-Math.pow(1-k,3);c.x=c.sx+(c.px-c.sx)*e;c.y=c.sy+(c.py-c.sy)*e;});
   cayendo=cayendo.filter(c=>c.t<c.dur+0.06);
   /* paso fijo (igual en los dos celulares del online) */
-  if(moviendo){acum+=dt;let n=0;while(acum>=PASO&&n<40){paso(PASO);acum-=PASO;n++;}
+  if(TVVER&&moviendo&&estadoPend&&performance.now()-estadoPendT>700){bolas.forEach(b=>{b.vx=b.vy=0});moviendo=false;acum=0;disparo=null;const m=estadoPend;estadoPend=null;aplicarEstado(m);}
+  if(moviendo){acum+=dt;let n=0;const tope=TVVER?150:40;while(acum>=PASO&&n<tope){paso(PASO);acum-=PASO;n++;}
     if(quietas()){bolas.forEach(b=>{b.vx=b.vy=0});moviendo=false;acum=0;const r=disparo;disparo=null;
       if(modo==="online"&&!tiroMio){if(estadoPend){const m=estadoPend;estadoPend=null;aplicarEstado(m);}}
       else evaluar(r);}}
