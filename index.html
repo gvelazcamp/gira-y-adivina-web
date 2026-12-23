@@ -109,8 +109,8 @@ if(L==="en")document.documentElement.classList.add("gya-splash-en");}catch(e){}}
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1544">
-<meta name="gya-web-change" content="Los que juegan en inglés ven siempre el logo al abrir">
+<meta name="gya-web-release" content="v1545">
+<meta name="gya-web-change" content="Pantalla de carga nueva para los que juegan en inglés">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -433,7 +433,7 @@ body:JSON.stringify({grupo:"promo_tutti_20261218",apodo:"v_"+p.id,monedas_totale
 </head>
 <body>
 <noscript><p><strong>Disponible en Google Play · Apto para todo público</strong> · Juegos de palabras y de previa para toda la familia: <a href="https://play.google.com/store/apps/details?id=io.github.gvelazcamp.twa">descargá la app de Android</a>.</p><p><a href="/juegos/">Todos los juegos de Girá y Adiviná Rioplatense</a> · <a href="/notas/">Notas</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/en/" lang="en">English game guide</a> · <a href="/juegos/rosco.html">Rosco</a> · <a href="/juegos/palabra-secreta.html">Palabra Secreta</a> · <a href="/juegos/tutti-frutti.html">Tutti Frutti</a> · <a href="/juegos/truco-uruguayo.html">Truco Uruguayo</a> · <a href="/juegos/juegos-en-la-tele.html">Juegos en la tele</a></p></noscript>
-<style>html.gya-splash-en #splash::before{background-image:url('assets/logo.webp')!important;background-size:min(66vw,360px) auto}</style>
+<style>html.gya-splash-en #splash::before{background-image:url('assets/splash-en.webp?v=1')!important}</style>
 <div id="splash">
   <!-- El logo va dentro del HTML: con internet lento se ve al instante (antes
        quedaba un cuadrado vacío hasta que bajaba la imagen). Si a los 9 s
@@ -13498,7 +13498,7 @@ $("fBoton").onclick=()=>{
   let volvio=false;try{volvio=Date.now()-(+localStorage.getItem("ga_ultima_apertura")||0)<20*60000;localStorage.setItem("ga_ultima_apertura",String(Date.now()));}catch(e){}
   const MIN_ESPERA=volvio?3000:4000,MIN_SPLASH_GRANDE=volvio?2200:2800; /* 15/12/2026 (Gonzalo): un poco más largos, se veían muy rápido */   /* la ilustración se ve siempre (Gonzalo: "el splash que más quiero es este") */
   const cap=$("splash"),barra=$("splashBarra").firstElementChild;
-  const splashPrincipal=document.documentElement.classList.contains("gya-splash-en")?"assets/logo.webp":matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
+  const splashPrincipal=document.documentElement.classList.contains("gya-splash-en")?"assets/splash-en.webp?v=1":matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
   let yaCerrado=false,tSplashGrande=0,imagenLista=false,iconosListos=false;
   const t0=performance.now();
   /* La barra ya venía avanzando sola (animación CSS) mientras bajaba el juego: sigue desde ahí. */

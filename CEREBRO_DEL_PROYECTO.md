@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1545: pantalla de carga propia para los que juegan en inglés
+- Gonzalo pidió un fondo lindo «con cosas inglesas» y eligió esta: `assets/splash-en.webp` (941×1672, como splash.webp): noche con luna, London Eye, Big Ben, Tower Bridge, Empire State y Estatua de la Libertad, fichas «WORDS», el logo al medio (sin cambiar), «A word game for everyone ♥» y «SPIN · GUESS · PLAY · WIN». Dibujada con SVG (sin IA ni herramientas pagas); generador en `tools/splash_en_gen.py`.
+- Se muestra con la clase `gya-splash-en` (misma regla de idioma que i18n.js). En español sigue la ilustración de siempre. Probado en celular y PC (1366).
+
 ### 23/12/2026 — v1544: pantalla de carga en inglés también al volver a entrar
 - Gonzalo preguntó si los de afuera ven la ilustración rioplatense o el logo. En v1542 se miraba solo `?lang=en` o `gya_idioma`, pero al registrarse desde el anuncio no se guarda `gya_idioma`: al reabrir el juego volvían a ver la ilustración. Ahora la pantalla de carga usa la misma regla que i18n.js (idioma guardado → país de origen → idioma del celular). Probado: registrado de USA → logo; registrado de Uruguay con celular en inglés → ilustración; celular en español → ilustración; celular en inglés → logo.
 
