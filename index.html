@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1520">
-<meta name="gya-web-change" content="Respaldo de la partida: como máximo 1 vez por minuto">
+<meta name="gya-web-release" content="v1521">
+<meta name="gya-web-change" content="Ahorcado Latinoamericano para otros países (nombre y logo)">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -9385,12 +9385,12 @@ window.GyaRio={
   /* Para juegos que eligen de a una: casi siempre solo genéricas; a veces (prob) se habilita todo. */
   banco(lista,esGen,prob=.12){if(!this.extranjero()||Math.random()<prob)return lista;const g=lista.filter(esGen);return g.length?g:lista;}
 };
-/* 22/12/2026 (Gonzalo): para los que no son de Uruguay ni Argentina, «100 Rioplatenses Dicen» se llama «100 Latinoamericanos Dicen» (nombre y logo). Se cambia en pantalla, así cubre menú, logros, juego y tele sin tocar cada lugar. */
-GyaRio.cienNombre=t=>GyaRio.extranjero()?String(t).replace(/100(\s|\u00a0)Rioplatenses/g,"100$1Latinoamericanos").replace(/100(\s|\u00a0)RIOPLATENSES/g,"100$1LATINOAMERICANOS").replace(/cien rioplatenses/g,"cien latinoamericanos"):t;
+/* 22/12/2026 (Gonzalo): para los que no son de Uruguay ni Argentina, «100 Rioplatenses Dicen» se llama «100 Latinoamericanos Dicen» (nombre y logo). 23/12: lo mismo con «Ahorcado Rioplatense» → «Ahorcado Latinoamericano». Se cambia en pantalla, así cubre menú, logros, juego y tele sin tocar cada lugar. */
+GyaRio.cienNombre=t=>GyaRio.extranjero()?String(t).replace(/100(\s|\u00a0)Rioplatenses/g,"100$1Latinoamericanos").replace(/100(\s|\u00a0)RIOPLATENSES/g,"100$1LATINOAMERICANOS").replace(/cien rioplatenses/g,"cien latinoamericanos").replace(/Ahorcado(\s|\u00a0)Rioplatense/g,"Ahorcado$1Latinoamericano").replace(/AHORCADO(\s|\u00a0)RIOPLATENSE/g,"AHORCADO$1LATINOAMERICANO"):t;
 (function(){
-  const RX=/100(\s|\u00a0)(Rioplatenses|RIOPLATENSES)|cien rioplatenses/,LOGO=/(assets\/cien\/logo\.webp|logo-cien-rioplatenses\.svg)(\?[^"']*)?$/;
+  const RX=/100(\s|\u00a0)(Rioplatenses|RIOPLATENSES)|cien rioplatenses|Ahorcado(\s|\u00a0)Rioplatense|AHORCADO(\s|\u00a0)RIOPLATENSE/,LOGO=/(assets\/cien\/logo\.webp|logo-cien-rioplatenses\.svg)(\?[^"']*)?$/,LOGO_AH=/assets\/ahorcado\/logo\.webp(\?[^"']*)?$/;
   function txt(n){if(RX.test(n.nodeValue)){const v=GyaRio.cienNombre(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}
-  function img(e){const s=e.getAttribute("src")||"";if(LOGO.test(s))e.setAttribute("src","assets/cien/logo-lat.webp");const al=e.getAttribute("alt");if(al&&RX.test(al))e.setAttribute("alt",GyaRio.cienNombre(al));}
+  function img(e){const s=e.getAttribute("src")||"";if(LOGO.test(s))e.setAttribute("src","assets/cien/logo-lat.webp");else if(LOGO_AH.test(s))e.setAttribute("src","assets/ahorcado/logo-lat.webp?v=1521");const al=e.getAttribute("alt");if(al&&RX.test(al))e.setAttribute("alt",GyaRio.cienNombre(al));}
   function recorrer(r){if(!GyaRio.extranjero())return;if(r.nodeType===3){txt(r);return;}if(r.nodeType!==1)return;if(r.tagName==="IMG")img(r);
     const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))txt(n);r.querySelectorAll&&r.querySelectorAll("img").forEach(img);}
   function iniciar(){recorrer(document.body);new MutationObserver(ms=>{if(!GyaRio.extranjero())return;for(const m of ms){if(m.type==="characterData")txt(m.target);else if(m.type==="attributes")img(m.target);else m.addedNodes.forEach(recorrer);}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["src"]});}

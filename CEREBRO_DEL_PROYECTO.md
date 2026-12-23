@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1521: «Ahorcado Latinoamericano» para los que no son de UY/AR (nombre y logo)
+- Pedido de Gonzalo: logo hecho por Claude de «Ahorcado Latinoamericano». Nuevo `assets/ahorcado/logo-lat.webp` (660×468), dibujado de cero con PIL y Luckiest Guy: horca de madera, fichas A y Ñ, hojas, «AHORCADO» amarillo sobre panel violeta y «LATINOAMERICANO» rosa en un cartel de madera grande para que se lea chico en la tarjeta del lobby. El script quedó en el scratchpad (logo-ahorcado-lat.py).
+- Mismo mecanismo que 100 Latinoamericanos (index.html, después de `GyaRio`): `GyaRio.cienNombre` también cambia «Ahorcado Rioplatense» → «Ahorcado Latinoamericano», y el MutationObserver cambia `assets/ahorcado/logo.webp` → `logo-lat.webp?v=1521`. Solo para `GyaRio.extranjero()`; UY/AR, EN y RU siguen igual. Las palabras ya eran genéricas para ellos (`ahorcadoGenerica`).
+- Probado: PE ve el nombre y el logo nuevos en el lobby y en el juego; UY ve el rioplatense; sin errores.
+- Queda rioplatense para los de afuera: el muñequito gaucho con mate de la pantalla de inicio del Ahorcado.
+
 ### 23/12/2026 — v1520: respaldo de la partida, como máximo 1 vez por minuto (checklist Supabase, tema 1)
 - Checklist acordada con Gonzalo (tema 1, qué guardar de cada jugador en Supabase): usuario, bandera/país, victorias y puntos (Ranking, Liga, Defendé tu país), fecha de registro, de dónde vino y respaldo completo de la partida. Todo eso ya se guardaba. Los contadores de Doña Rosa se apagaron en la v1519 y sus filas las borró Gonzalo desde el SQL Editor.
 - Cambio: `programarSyncEstadoJuego(ya)` en index.html manda el respaldo (`empujarRanking` + `empujarUsuario`) como máximo 1 vez por minuto (`estadoJuegoUltimoEnvio`); antes salía a los ~2 s de cada cambio. Siguen igual: el envío al salir de la app (visibilitychange hidden), la presencia del mapa cada 90 s y el envío al registrarse. Al cambiar de país se manda en el momento (`programarSyncEstadoJuego(true)`).
