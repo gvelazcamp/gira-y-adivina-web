@@ -324,6 +324,8 @@ Letras fijas:|Буквы на месте:
 Lo que dice el grupo|Что говорит компания
 Puesto|Место
 ⏭ Otra rueda|⏭ Другое колесо
+▶ Siguiente rueda|▶ Следующее колесо
+▶ Next wheel|▶ Следующее колесо
 ⏭ Saltar nivel|⏭ Пропустить уровень
 ⏭ Saltar palabra|⏭ Пропустить слово
 🎙️ Decila|🎙️ Скажи

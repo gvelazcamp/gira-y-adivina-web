@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1532: Rueda de Letras en la tele sigue enseguida
+- Pedido de Gonzalo: «terminé una rueda y estuvo un rato para seguir; que siga como en el cel». En `juegoRueda` (tele.js ?v=rl1532) la pantalla de fin de rueda duraba siempre 5,5 s sin poder saltarla. Ahora: rueda completa → sigue sola en 1,6 s; si se acabó el tiempo quedan los 5,5 s para ver las palabras que faltaban. En el celular del que tiene el control aparece «▶ Siguiente rueda» (ES/EN/RU) que pasa ya (`rl_saltar` en fase revela). Probado con tele + celular simulados: la rueda nueva aparece en menos de 0,1 s.
+
 ### 23/12/2026 — v1531: La Ruleta en la tele entra como cualquier juego (sin recargar)
 - Pedido de Gonzalo: «La Ruleta es como cualquier juego, entro y ya entra a jugar; no entiendo por qué hace otra carga». Antes, al elegirla, la tele se recargaba en `index.html?tvhost=1&avisar=…` (Sala TV vieja), se conectaba otra vez a los servidores MQTT, avisaba el código y cada celular también se recargaba (`?tv=…`). Muchos pasos, lento y a veces «La tele no responde».
 - Ahora (tele.js ?v=rul1531): `juegoRuletaTV` abre la misma Sala TV en un iframe dentro de la tele (`index.html?tvhost=1&avisar=<cod>&jug=N&puente=1`) y cada celular la abre en un iframe a pantalla completa (`index.html?tv=RULETA&tvname=…&telesala=…&puente=1`, `pintarRuletaCel`). Con `?puente=1`, `conectar()` de index.html no va a ningún servidor: usa `puenteMq()`, un cliente de mentira que pasa los mensajes `tvestado`/`tvaccion` a la página de afuera por postMessage, y la tele los manda por la conexión de la sala de la tele (mensaje `t:"rul"` tele→celulares, acción `a:"rul"` celular→tele, la puede mandar cualquier celular). El juego de la Ruleta no cambió: es la misma Sala TV.

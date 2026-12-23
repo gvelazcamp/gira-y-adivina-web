@@ -3547,7 +3547,10 @@
       try{SEG=RuedaDeLetras.tiempoRonda(r.palabras,nivel)||90000;}catch(e){SEG=90000;}
       letras=mezclar([...r.base]);halladas={};extras={};ult={};restante=SEG;fase="jugando";if(ronda>1)SND.turno();actualizar();}
     function cerrar(completa){if(fase!=="jugando")return;gano=!!completa;if(completa)nivel++;else if(completa===false)nivel=1;guardarNivel();
-      fase="revela";actualizar();clearTimeout(timer);timer=setTimeout(()=>{if(!muerto)nueva();},5500);}
+      fase="revela";actualizar();clearTimeout(timer);
+      /* 23/12/2026 (Gonzalo: «terminé una rueda y estuvo un rato para seguir; que siga como en el cel»): completa → sigue
+         en 1,6 s; si se acabó el tiempo quedan 5,5 s para ver las que faltaban, y «Otra rueda» pasa ya. */
+      timer=setTimeout(()=>{if(!muerto)nueva();},completa?1600:5500);}
     function terminar(){fase="fin";clearTimeout(timer);
       const f=jugadores.map(j=>({n:nombreDe(T,j.pid),av:avDe(T,j.pid),v:puntos[j.pid]||0})).sort((a,b)=>b.v-a.v);const emp=f.length>1&&f[0].v===f[1].v;
       podioTele({juego:"RUEDA DE LETRAS",titulo:f.length<2?"¡"+String(f[0]?f[0].n:"").toUpperCase()+" SUMÓ "+(f[0]?f[0].v:0)+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0].n).toUpperCase()+"!",
@@ -3569,6 +3572,7 @@
       if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
       if(m.a==="rl_palabra"){palabra(m);return;}
       if(m.a==="rl_saltar"&&m.pid===T.mando&&fase==="jugando"){cerrar();return;}
+      if(m.a==="rl_saltar"&&m.pid===T.mando&&fase==="revela"){clearTimeout(timer);nueva();return;}
       if(m.a==="rl_terminar"&&m.pid===T.mando&&fase!=="fin"){terminar();return;}
     }
     function tic(dt){if(fase!=="jugando")return;const a=restante;restante=Math.max(0,restante-dt);ticFinal(a,restante);if(restante<=0){SND.tiempo();cerrar(false);return;}
@@ -4416,7 +4420,7 @@
       const L=[...c.letras],mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"rl"),n=L.length;
       const nc=(c.g[0]||"").length||1,nf=c.g.length||1;
       const cruz=`<div class="tl-rlc-cruz" style="grid-template-columns:repeat(${nc},1fr);--c:${nc};--f:${nf}">${c.g.map((f,i)=>[...f].map((x,j)=>x==="#"?"<i></i>":`<span class="${x!=="_"?"tl-rl-ok":""}" style="${c.k[i][j]?"--k:"+c.k[i][j]:""}">${x==="_"?"":x}</span>`).join("")).join("")}</div>`;
-      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏱ ¡Terminó la rueda!</h2>${cruz}<p>Tus puntos: <b>${mios}</b></p>${menuX(soyMando,false)}</div>`;enlazarX();return;}
+      if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏱ ¡Terminó la rueda!</h2>${cruz}<p>Tus puntos: <b>${mios}</b></p>${soyMando?`<button type="button" class="tl-boton tl-oro" id="tlRlSigue">▶ Siguiente rueda</button>`:""}${menuX(soyMando,false)}</div>`;enlazarX();const sg=raiz.querySelector("#tlRlSigue");if(sg)sg.onclick=()=>{sg.disabled=true;accion("rl_saltar");};return;}
       const rueda=`<div class="tl-rlc-rueda" id="tlRlRueda"><svg class="tl-rlc-lin" id="tlRlLin"></svg>${rlOrden.map((idx,p)=>{const a=-Math.PI/2+p*2*Math.PI/n;return`<button type="button" data-l="${idx}" class="${c.centro&&L[idx]===c.centro?"tl-rl-centro":""}" style="left:${50+36*Math.cos(a)}%;top:${50+36*Math.sin(a)}%">${L[idx]}</button>`;}).join("")}<span class="tl-rlc-armada" id="tlRlArm">Deslizá</span><button type="button" class="tl-rlc-mez" id="tlRlMezclar" aria-label="Mezclar">🔀</button></div>`;
       raiz.innerHTML=cab+`<div class="tl-cel-caja tl-rlc"><div class="tl-sp-cel-cab"><b>🔠 Nivel ${c.nivel||1} · ${c.hechas}/${c.total}</b><span>⭐ ${mios}</span></div>${c.centro?`<p class="tl-psc-reto">Todas tienen que llevar la <b>${esc(c.centro)}</b></p>`:""}<div class="tl-rlc-medio">${cruz}${rueda}</div>
         ${aviso}${soyMando?`<div class="tl-x-menu"><button type="button" class="tl-boton tl-chico" id="tlXSaltar">⏭ Otra rueda</button><button type="button" class="tl-boton tl-chico" id="tlRlFin">🏁 Terminar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú</button></div>`:""}</div>`;
