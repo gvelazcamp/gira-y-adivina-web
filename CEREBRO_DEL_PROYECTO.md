@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1547: cartel de Google Play solo con «Descargar» y la cruz
+- Gonzalo: «que no diga Keep playing in your browser, que sea solo el download y la cruz». Se oculta #pwSeguir («Continuar jugando en el navegador» / «Keep playing in your browser») en todos los idiomas; quedan el botón amarillo y la ✕ (que cierra igual que antes). Probado en inglés y español.
+
 ### 23/12/2026 — v1546: los de Android que ya se registraron ven el cartel de Google Play al volver
 - REGLA DE GONZALO: «el registro rápido era para que se registraran y después descargaran en Android, no que jueguen siempre en el navegador». Caso: Camilia (Canadá, anuncio en inglés, Samsung S9 en el navegador de Instagram) nunca iba a ver el cartel, porque desde el 05/12 los que llegan de Instagram/Facebook no lo veían y además entraba siempre por el link del Tutti.
 - Ahora: el que juega en el navegador de un Android y YA estaba registrado al abrir (no en la misma visita del alta) ve «¡Llevá el juego en tu celular!» (en su idioma) cada vez que vuelve, como máximo una vez por día (`gya_aviso_play_dia`), hasta que toca «Descargar» (`gya_aviso_play_web`="descargar"). Vale también desde Instagram/Facebook y aunque entre por el link de un juego: sale cuando queda en el inicio libre, nunca encima de otro cartel. Los recién llegados del anuncio siguen sin verlo. iPhone y la app no cambian.
