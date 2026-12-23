@@ -4584,6 +4584,21 @@
       raiz.querySelectorAll("[data-mmq]").forEach(b=>b.onclick=()=>accion("mm_quita",{k:Number(b.dataset.mmq)}));
     }
     /* ---------- ¿Qué número soy? / ¿Quién soy? ---------- */
+    /* 23/12/2026 (Gonzalo): «un primer popup en el cel que explique: el que adivina de espaldas, otra persona con el
+       cel aprieta Acertó o Pasó, eligen la categoría». Sale una vez cada vez que se entra al juego. */
+    let qsAyudaVista=false;
+    function ayudaQuien(){
+      if(qsAyudaVista||raiz.querySelector(".tl-qs-ayuda"))return;
+      const d=document.createElement("div");d.className="tl-qs-ayuda";
+      d.innerHTML=`<div class="tl-qs-ayuda-caja"><img src="assets/quien-soy/como.webp" alt=""><h2>¿Cómo se juega?</h2>
+        <p><b>🙈</b><span>El que adivina se pone de espaldas a la tele.</span></p>
+        <p><b>📺</b><span>En la tele aparece quién es. Los demás le dan pistas sin decirlo.</span></p>
+        <p><b>📱</b><span>Otra persona, con su celular, aprieta Acertó o Pasó.</span></p>
+        <p><b>🃏</b><span>Antes, elegí la categoría y el tiempo.</span></p>
+        <button type="button" class="tl-boton tl-oro">¡Entendido!</button></div>`;
+      d.querySelector("button").onclick=()=>{qsAyudaVista=true;d.remove();};
+      raiz.appendChild(d);
+    }
     function pintarQuien(c,cab,soyMando){
       if(c.fase==="jugando"||c.fase==="cuenta"){
         raiz.innerHTML=cab+`<div class="tl-cel-caja tl-qs-cel"><p>✔ ${c.ok} · ⏭ ${c.pasos}</p>
@@ -4605,7 +4620,7 @@
       raiz.querySelectorAll("[data-quien]").forEach(b=>b.onclick=()=>accion("qs_quien",{quien:b.dataset.quien}));
       raiz.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>accion("qs_cat",{cat:b.dataset.cat}));
       raiz.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>accion("qs_tiempo",{seg:Number(b.dataset.t)}));
-      raiz.querySelector("#tlQsEmpezar").onclick=()=>accion("qs_empezar");raiz.querySelector("#tlMenu").onclick=()=>accion("menu");
+      raiz.querySelector("#tlQsEmpezar").onclick=()=>accion("qs_empezar");raiz.querySelector("#tlMenu").onclick=()=>accion("menu");ayudaQuien();
     }
 
 
@@ -4662,6 +4677,7 @@
       if(c.pantalla==="impostor-trivia"){pintarImpostorTrivia(c,cab,soyMando);return;}
       if(c.pantalla==="impostor-trivia-error"){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá la tele para jugar.")||"Actualizá la tele para jugar.")+'</div>';return;}
       if(c.pantalla==="duelo"){pintarDuelo(c,cab,soyMando);return;}
+      if(c.pantalla!=="quien")qsAyudaVista=false;
       if(c.pantalla==="quien"){pintarQuien(c,cab,soyMando);return;}
       if(c.pantalla==="mimica"){pintarMimica(c,cab,soyMando);return;}
       if(c.pantalla==="ordenar"){pintarOrdenar(c,cab,soyMando);return;}

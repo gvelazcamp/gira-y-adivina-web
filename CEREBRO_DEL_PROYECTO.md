@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1536: Quién soy en la tele explica cómo se juega
+- Gonzalo: «un primer popup en el cel que explique esto; después, que otra persona con el cel aprieta Acertó o Pasó; que eligen sus categorías». Al entrar a ¿Quién soy? desde la tele, el celular del control muestra «¿Cómo se juega?» con 4 pasos: el que adivina de espaldas, la tele muestra quién es y los demás dan pistas, otra persona con su celular aprieta Acertó o Pasó, y antes se elige categoría y tiempo. Botón «¡Entendido!». Sale una vez cada vez que se entra al juego (`ayudaQuien`, `qsAyudaVista` en tele.js; `.tl-qs-ayuda` en tele.css). ES/EN/RU.
+
 ### 23/12/2026 — v1535: Quién soy en la tele, categorías con tarjetas como Tutti
 - Gonzalo: «las categorías como el Tutti, que se vean más lindas». En el celular de la tele (`pintarQuien`, config) las categorías ya no son botones de texto: son tarjetas con el dibujo de cada una (`assets/quien-soy/cat_<id>.webp`, las mismas del Quién soy de un celular), 3 por fila. Las no elegidas se ven apagadas y la elegida brilla con ✓ verde, igual que en Tutti Frutti (`.tl-qs-cat` en tele.css ?v=qs1535). Probado en celular de 412 px.
 

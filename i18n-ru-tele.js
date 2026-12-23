@@ -878,6 +878,18 @@ Who am I?!|Кто я?!
 ¡Bienvenidos a Quién soy! Uno se pone de espaldas a la tele y los demás le dan pistas sin decir la palabra. ¡A adivinar antes de que se termine el tiempo!|Добро пожаловать в «Кто я?»! Один встаёт спиной к ТВ, остальные дают подсказки, не называя слово. Угадай, пока не вышло время!
 Welcome to Who Am I! One player turns their back to the TV and the others give clues without saying the word. Guess before time runs out!|Добро пожаловать в «Кто я?»! Один встаёт спиной к ТВ, остальные дают подсказки, не называя слово. Угадай, пока не вышло время!
 ¡¿Qué número soy?!|Какое я число?!
+¿Cómo se juega?|Как играть?
+How to play|Как играть?
+El que adivina se pone de espaldas a la tele.|Угадывающий встаёт спиной к телевизору.
+The guesser turns their back to the TV.|Угадывающий встаёт спиной к телевизору.
+En la tele aparece quién es. Los demás le dan pistas sin decirlo.|На телевизоре показано, кто он. Остальные подсказывают, не называя.
+The TV shows who they are. The others give clues without saying it.|На телевизоре показано, кто он. Остальные подсказывают, не называя.
+Otra persona, con su celular, aprieta Acertó o Pasó.|Другой игрок на своём телефоне жмёт «Угадал» или «Пропуск».
+Someone else taps Got it or Pass on their phone.|Другой игрок на своём телефоне жмёт «Угадал» или «Пропуск».
+Antes, elegí la categoría y el tiempo.|Сначала выбери категорию и время.
+First, choose the category and the time.|Сначала выбери категорию и время.
+¡Entendido!|Понятно!
+Got it!|Понятно!
 De espaldas a la tele: escuchá la pregunta y respondé el número.|Спиной к телевизору: слушай вопрос и называй число.
 Back to the TV: listen to the question and say the number.|Спиной к телевизору: слушай вопрос и называй число.
 What number am I?!|Какое я число?!
