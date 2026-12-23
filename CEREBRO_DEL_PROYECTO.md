@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1539: Duelo de Conocimiento en la tele lee las preguntas
+- Gonzalo: «no tiene audio, necesito que diga la pregunta como en el cel». En la tele el Duelo corre en un iframe y la voz (speechSynthesis) se pedía desde adentro del iframe; Android TV no la deja sonar ahí (el iframe no recibe el «toque» del usuario). Ahora `speak()` en la tele usa la voz de la página de la tele (`VOZ_W = parent`, misma web), con voz de hombre si hay (`obtenerVozMasculina`) y `resume()` antes de hablar (duelo-conocimiento-modos.js ?v=26). Al salir del juego se corta la voz (`fin` en tele.js).
+- Mientras la tele lee, la música del Pool baja a 0,05 y vuelve a 0,2 al terminar (solo en el Duelo, tele.js ?v=dv1539).
+- Probado con tele + celular simulados: la página de la tele dice «Turno de Gonzalo. ¿Cuánto da 4 más 4?», las respuestas de Sofía, etc. Ojo: el mismo problema podría afectar a otros juegos de la tele que hablan desde un iframe.
+
 ### 23/12/2026 — v1538: Duelo de Conocimiento en la tele, música y sonidos de acierto/error
 - Gonzalo: «la tele no tiene música, poné la del pool; dije paso y no hizo sonido de error; primero dio acierto y después error». La lógica del «paso» estaba bien (probado: cuenta como pasapalabra y suma 1 error). El problema era el sonido: en la tele el error era un tono suave (playTone 250 Hz, volumen .07) que se oía como un «ding» de acierto, y después aparecía el cartel de error.
 - Ahora, solo en la tele (`MIC_EXTERNO`, duelo-conocimiento-modos.js ?v=25): pasar o errar suena con `assets/audio/error-extensiones.mp3`, y el acierto del jugador (no el del bot) con `festejo-frase.mp3` cortado a 1,3 s, como en Impostor Trivia. Respeta el sonido apagado.

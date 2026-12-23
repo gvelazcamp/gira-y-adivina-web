@@ -203,13 +203,17 @@ function turnCue(bot){
 const baseNext=nextQuestion;
 window.dueloPreparaTurno=()=>mode==="bot"||(mode==="online"&&!!online?.host);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function cancelNarration(){try{window.speechSynthesis?.cancel()}catch(e){}}
+/* 23/12/2026 (Gonzalo: «en la tele no dice la pregunta, como en el cel»): en la tele el Duelo corre en un iframe y Android TV
+   no deja hablar a la voz desde adentro del iframe (no tiene "toque" propio). En la tele se habla con la voz de la página
+   de la tele (misma web), la que ya usan el Rosco y ¿Qué número soy?, con voz de hombre si hay. */
+const VOZ_W=(()=>{try{if(MIC_EXTERNO&&window.parent!==window&&window.parent.speechSynthesis)return window.parent;}catch(e){}return window;})();
+function cancelNarration(){try{VOZ_W.speechSynthesis?.cancel()}catch(e){}}
 function speak(text,maxMs=5500){
- if(!soundOn||!window.speechSynthesis||!window.SpeechSynthesisUtterance||phase==='finished')return Promise.resolve();
+ if(!soundOn||!VOZ_W.speechSynthesis||!VOZ_W.SpeechSynthesisUtterance||phase==='finished')return Promise.resolve();
  return new Promise(resolve=>{
    let done=false;const complete=()=>{if(done)return;done=true;clearTimeout(timeout);resolve()};
    const timeout=setTimeout(()=>{cancelNarration();complete()},maxMs);
-   try{const utterance=new SpeechSynthesisUtterance(text);utterance.lang="es-UY";utterance.rate=.9;utterance.onend=complete;utterance.onerror=complete;window.speechSynthesis.speak(utterance)}catch(e){complete()}
+   try{const utterance=new VOZ_W.SpeechSynthesisUtterance(text);utterance.lang="es-UY";utterance.rate=.9;if(VOZ_W!==window){try{const v=VOZ_W.obtenerVozMasculina?.("es-UY");if(v)utterance.voice=v;}catch(e){}try{VOZ_W.speechSynthesis.resume();}catch(e){}}utterance.onend=complete;utterance.onerror=complete;VOZ_W.speechSynthesis.speak(utterance)}catch(e){complete()}
  });
 }
 function questionForVoice(q){

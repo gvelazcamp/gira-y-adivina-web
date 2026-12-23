@@ -567,6 +567,8 @@
       /* Alguien está hablando al celular: la música baja y se pausa; vuelve donde estaba al terminar. */
       if(hablan&&!musPausada){musPausada=true;const a=musTele;fundir(a,0,()=>{if(musPausada)try{a.pause();}catch(e){}});}
       else if(!hablan&&musPausada){musPausada=false;const a=musTele;a.play().then(()=>{if(musTele===a&&!musPausada)fundir(a,.2);}).catch(()=>{});}
+      /* 23/12/2026: en el Duelo, mientras la tele lee la pregunta la música queda bajita para que se entienda. */
+      else if(!musPausada&&!musTele.paused&&!musTele._t&&T.juego==="duelo"){let v=false;try{v=speechSynthesis.speaking;}catch(e){}const obj=v?.05:.2;if(Math.abs(musTele.volume-obj)>.01)fundir(musTele,obj);}
     },400);
     let pausaPubTimer=0;
     function pausaPublicidad(){
@@ -2313,7 +2315,7 @@
     }
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){
-        raiz.innerHTML=`<div class="tl-duelo"><iframe id="tlDcFrame" src="duelo-conocimiento.html?tv=1&amp;v=35" title="Duelo de Conocimiento" allow="autoplay"></iframe><div id="tlDcConfig" class="tl-dc-config"></div></div>`;
+        raiz.innerHTML=`<div class="tl-duelo"><iframe id="tlDcFrame" src="duelo-conocimiento.html?tv=1&amp;v=36" title="Duelo de Conocimiento" allow="autoplay"></iframe><div id="tlDcConfig" class="tl-dc-config"></div></div>`;
         iframe=raiz.querySelector("#tlDcFrame");
       }
       const conf=raiz.querySelector("#tlDcConfig");conf.hidden=fase!=="config";
@@ -2325,7 +2327,7 @@
     }
     function cel(){return{pantalla:"duelo",fase,modo,rival,cats,seg,catsTodas:CATS,jug:T.jug.map(j=>({pid:j.pid,n:j.n})),pids,escucha:escucha(),
       st:{phase:est.phase||"",active:est.active,nombres:est.nombres||[],aciertos:est.aciertos||[],errores:est.errores||[],pregunta:est.pregunta||"",resultado:est.resultado||""}};}
-    function fin(){muerto=true;clearInterval(poll);try{iframe&&iframe.contentWindow&&iframe.contentWindow.speechSynthesis&&iframe.contentWindow.speechSynthesis.cancel();}catch(e){}}
+    function fin(){muerto=true;clearInterval(poll);try{iframe&&iframe.contentWindow&&iframe.contentWindow.speechSynthesis&&iframe.contentWindow.speechSynthesis.cancel();}catch(e){}try{speechSynthesis.cancel();}catch(e){}}
     return{accion,pintar,cel,fin};
   }
 
