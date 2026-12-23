@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1537: Impostor Trivia en la tele, tarjetas de categorías enteras
+- Gonzalo: «hay tarjetas cortadas en la tele». En la pantalla de elegir categorías de la tele, las de dos renglones («Dibujos animados», «Cracks del fútbol», «Fútbol rioplatense») y sus dibujos se cortaban arriba y abajo. Ahora en la tele (`.tl-tv .ic .ic-cats button` en impostor-concurso.js ?v=tv1537) el dibujo va a la izquierda del nombre, la letra es un poco más chica y el título apenas más chico. Probado a 960×540 (Android TV), 1280×720 y 1920×1080: todas enteras. El celular no cambia.
+
 ### 23/12/2026 — v1536: Quién soy en la tele explica cómo se juega
 - Gonzalo: «un primer popup en el cel que explique esto; después, que otra persona con el cel aprieta Acertó o Pasó; que eligen sus categorías». Al entrar a ¿Quién soy? desde la tele, el celular del control muestra «¿Cómo se juega?» con 4 pasos: el que adivina de espaldas, la tele muestra quién es y los demás dan pistas, otra persona con su celular aprieta Acertó o Pasó, y antes se elige categoría y tiempo. Botón «¡Entendido!». Sale una vez cada vez que se entra al juego (`ayudaQuien`, `qsAyudaVista` en tele.js; `.tl-qs-ayuda` en tele.css). ES/EN/RU.
 
