@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1524: registro, texto más claro sobre el botón de Google
+- Pedido de Gonzalo: que se entienda mejor, sin romper nada en la PC, y que el botón quede igual («la G de Google déjalo»). En `.perfil-google-info` (index.html, pantalla de alta) el texto pasó de «¿Querés continuar tu partida o mantenerla sincronizada entre dispositivos?» a «¿Ya jugabas en otro dispositivo? Continuá tus partidas» (EN: «Already played on another device? Continue your games»; RU: «Уже играл на другом устройстве? Продолжи свои игры»). El botón «Continuar con Google», con la G en la PC, no se tocó.
+- Probado en 412, 360 y 1366 con capturas de antes y después: misma posición. El texto ahora entra en una sola línea.
+
 ### 23/12/2026 — v1523: 100 Latinoamericanos Dicen, solo preguntas latinoamericanas
 - Gonzalo: «son todas de ellos». A los de otros países les quedaban 35 preguntas generales (casa, playa, escuela…) escritas con voseo y palabras de acá (valija, malla, campera, living, plata, aguavivas). Gonzalo dijo «Dale» a sacarlas.
 - `GyaCienBase` (cien-rioplatenses-datos.js ?v=lat1523): para `cienExtranjero` las preguntas son solo `CIEN_LATAM` (203, sin voseo). UY/AR siguen igual. En los duelos mixtos sigue el respaldo `GyaCienTodas`.
