@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1522: Ahorcado, 449 palabras latinoamericanas nuevas
+- Pedido de Gonzalo: «cientos de palabras para el Ahorcado Latinoamericano; las que se puedan reutilizar se reutilizan». Se agregaron 449 palabras al final de `AHORCADO_DATOS` (ahorcado-rioplatense-datos.js, ?v=lat1522), repartidas en las 19 categorías que ya existían (no hacen falta nombres nuevos ni traducciones): comida latina (AREPA, CEVICHE, POZOLE…), ciudades de Latinoamérica (GUADALAJARA, MEDELLIN, CUSCO…), animales, música (BACHATA, VALLENATO…), historia (AZTECAS, TIKAL…) y el resto.
+- Reutilización: según la regla de no repetir, solo se pueden reutilizar palabras de juegos que solo dan aviso (100 Rioplatenses, Canta la Canción, Palabra Secreta, Rueda de Letras). 43 de las nuevas vienen de esos juegos; ninguna de un juego de respuesta única. Auditoría: exit 0.
+- `gen:1` en cada entrada nueva de comida y ciudades: `ahorcadoGenerica` ahora es `d=>!!d.gen||…`, así esas les salen a los de otros países aunque la categoría sea rioplatense.
+- Para otros países el banco pasó de 244 a 693 palabras (total 914). UY/AR también reciben las nuevas.
+- Probado: una partida como PE y otra como UY, sin errores.
+
 ### 23/12/2026 — v1521: «Ahorcado Latinoamericano» para los que no son de UY/AR (nombre y logo)
 - Pedido de Gonzalo: logo hecho por Claude de «Ahorcado Latinoamericano». Nuevo `assets/ahorcado/logo-lat.webp` (660×468), dibujado de cero con PIL y Luckiest Guy: horca de madera, fichas A y Ñ, hojas, «AHORCADO» amarillo sobre panel violeta y «LATINOAMERICANO» rosa en un cartel de madera grande para que se lea chico en la tarjeta del lobby. El script quedó en el scratchpad (logo-ahorcado-lat.py).
 - Mismo mecanismo que 100 Latinoamericanos (index.html, después de `GyaRio`): `GyaRio.cienNombre` también cambia «Ahorcado Rioplatense» → «Ahorcado Latinoamericano», y el MutationObserver cambia `assets/ahorcado/logo.webp` → `logo-lat.webp?v=1521`. Solo para `GyaRio.extranjero()`; UY/AR, EN y RU siguen igual. Las palabras ya eran genéricas para ellos (`ahorcadoGenerica`).
