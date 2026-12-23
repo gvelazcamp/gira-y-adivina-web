@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1527: tele (Android TV), música del Pool en Impostor Trivia y Penales + sonido de correcto
+- Pedido de Gonzalo: en la tele, la música del Pool (`assets/pool/musica.mp3`) en Impostor Trivia y en Penales, y en Impostor Trivia un sonido de correcto. En tele.js (?v=mus1527): `MUSICA_TELE["impostor-trivia"]` y `MUSICA_TELE.penales` apuntan a esa música; si el id trae "/", se usa como ruta directa. Volumen bajo (0,2) y se calla con el podio, Giro y el micrófono, como los demás juegos. Al revelar una respuesta con al menos un acierto, la tele toca `festejo-frase.mp3` (el mismo correcto del celular, cortado a 1,3 s) además del bip.
+- Probado con tele + celular simulados (telered=local): en los dos juegos arranca `assets/pool/musica.mp3`, sin errores. El sonido de correcto no se probó en vivo (hace falta acertar una pregunta).
+
 ### 23/12/2026 — v1526: novedad para todos, «¡Ya somos más de 1.000 jugadores!»
 - Pedido de Gonzalo: mensaje a todos los jugadores con el agradecimiento por los 1.000 jugadores a un mes de la aprobación en Google Play, la recomendación de bajar la app de Play Store si tienen Android y que pueden sincronizar con Google sin crear otro usuario, con un botón a Play Store. Va como novedad local en novedades.js (?v=mil1526), `id:"2026-12-23-mil-jugadores"`, `siempre:true`, `target:"playstore"` (botón «📲 Descargar en Google Play»). Tiene versión en inglés. Le sale a todos, también a los de la app (Gonzalo dijo «a todos»).
 - Para retirarla: borrar esa entrada de `localNews` y subir el `?v=`.

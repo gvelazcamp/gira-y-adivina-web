@@ -544,7 +544,9 @@
        (se juegan hablando) no llevan. */
     const MUSICA_TELE={ahorcado:"ahorcado-rioplatense",cien:"cien-rioplatenses",frases:"frases-en-giro",silabario:"silabario-rioplatense",
       memoria:"memoria-en-giro",palabra:"palabra-secreta",puzzle:"puzzle",rueda:"rueda-de-letras",sopa:"sopa-fugaz",tutti:"tutti-frutti",
-      quien:"musica-bonus",mimica:"musica-bonus",numero:"musica-bonus"};
+      quien:"musica-bonus",mimica:"musica-bonus",numero:"musica-bonus",
+      /* 23/12/2026 (Gonzalo): la música del Pool también en Impostor Trivia y Penales. */
+      "impostor-trivia":"assets/pool/musica.mp3",penales:"assets/pool/musica.mp3"};
     let musTele=null,musTeleId="",musPausada=false;const micTele={};
     const fundir=(a,hasta,fin)=>{if(a._t)clearInterval(a._t);a._t=setInterval(()=>{let v=a.volume;v=hasta>v?Math.min(hasta,v+.02):Math.max(hasta,v-.04);try{a.volume=v;}catch(e){}if(v===hasta){clearInterval(a._t);a._t=null;fin&&fin();}},60);};
     setInterval(()=>{
@@ -556,7 +558,7 @@
         const viejo=musTele;musTele=null;musTeleId=id;musPausada=false;
         if(viejo)fundir(viejo,0,()=>{try{viejo.pause();}catch(e){}});
         if(!id)return;
-        try{const a=new Audio("assets/audio/"+(id.startsWith("musica-")?id:id+"-musica")+".mp3");a.loop=true;a.volume=0;musTele=a;
+        try{const a=new Audio(id.includes("/")?id:"assets/audio/"+(id.startsWith("musica-")?id:id+"-musica")+".mp3");a.loop=true;a.volume=0;musTele=a;
           if(!hablan)a.play().then(()=>{if(musTele===a&&!musPausada)fundir(a,.2);}).catch(()=>{});else musPausada=true;}catch(e){}
         return;}
       if(!musTele)return;
@@ -2199,7 +2201,7 @@
       if(L==="es"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}speechSynthesis.speak(u);}catch(e){}};
     const alCambiar=()=>{const e=engine.estado();
       if(e.fase==="pregunta"&&e.token!==tokVisto){tokVisto=e.token;podioVisto=false;decirPreg(window.ImpostorIdioma?.q(e.preg)??e.preg);}
-      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok)SND.ok();else SND.mal();}
+      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok){SND.ok();/* 23/12/2026 (Gonzalo): el mismo sonido de correcto que en el celular. */try{if(typeof sonidoPermitido!=="function"||sonidoPermitido()){const a=new Audio("assets/audio/festejo-frase.mp3");a.volume=.8;a.play().catch(()=>{});setTimeout(()=>{try{a.pause();}catch(_){}},1300);}}catch(_){}}else SND.mal();}
       if(e.fase==="fin"&&!podioVisto){podioVisto=true;const f=e.ranking||[],emp=f.length>1&&f[0].aciertos===f[1].aciertos&&f[0].ms===f[1].ms;
         podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
           filas:f.map(x=>({n:x.n,av:avDe(T,x.pid),pts:x.aciertos+"/"+e.total}))});}
