@@ -519,7 +519,7 @@
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
     /* 22/12/2026 (Gonzalo): Reloj Mental para todos. */const soloVale=id=>id==="barril"||id==="huevo";
     /* 15/12/2026 (Gonzalo): Truco, Tiro al blanco, El Sapo y Duelo de Conocimiento en la tele solo para Gonzalo. */
-    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
+    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=()=>esGonzJ(T.jug.find(j=>j.pid===T.mando)),bloqueado=id=>id==="huevo"/* 23/12/2026 (Gonzalo): Agarrame un huevo oculto en la tele para todos hasta arreglarlo (en la tele queda trabado). */||(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz());
     const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());
     const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!(j.id==="truco"&&noEs())).map(j=>j.id==="impostor-trivia"?{...j,nombre:window.ImpostorIdioma?.t(j.nombre)??j.nombre,desc:window.ImpostorIdioma?.t(j.desc)??j.desc,icono:["en","ru"].includes(window.ImpostorIdioma?.idioma())?"assets/logos-"+window.ImpostorIdioma.idioma()+"/impostor.webp":j.icono}:j); /* Impostor Trivia para todos en ES/EN/RU */ /* 11/12/2026: Truco solo en español */
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el

@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1534: Agarrame un huevo oculto en la tele
+- Gonzalo: «Agarrame un huevo sigue todo trancado, no se puede jugar; ocultalo hasta arreglar». En su Android TV queda en «Nueva partida» sin imágenes de los mapas y no responde. En tele.js (`bloqueado`), `huevo` queda oculto para todos, también para Vale y Gonzalo. El juego en el celular no cambió.
+- Pendiente: arreglar el Huevo en Android TV (probablemente la tele no aguanta el 3D o no carga las imágenes) y volver a mostrarlo.
+
 ### 23/12/2026 — v1533: ¿Qué número soy? en la tele como los demás juegos
 - Pedido de Gonzalo: «que la entrada sea como la de Quién soy, igual a las otras; después la tele no habla, no dice las preguntas».
 - Entrada: ahora tiene la presentación de Giro como los demás (antes se salteaba). El texto se actualizó a las reglas actuales (la tele lee una pregunta, se responde el número hablando, 30 s) en ES/EN/RU. Giro lo dice con la voz de la tele, porque el mp3 grabado `giro-intro-numero.mp3` todavía explica las reglas viejas («más alto o más bajo»). Pendiente: volver a grabarlo si Gonzalo quiere.
