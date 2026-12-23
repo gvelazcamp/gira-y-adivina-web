@@ -54,6 +54,8 @@ Entrar a Sala TV|Войти в комнату ТВ
 Crear sala|Создать комнату
 Entrar con código|Войти по коду
 Continuar con Google|Продолжить через Google
+Continuar tus partidas|Продолжить свои игры
+Continue your games|Продолжить свои игры
 monedas|монет
 Racha de días jugados|Дни игры подряд
 Monedas: se ganan jugando y sirven para comprar en la Tienda|Монеты: зарабатываются в игре и тратятся в магазине

@@ -32,7 +32,7 @@ const Cuenta=(()=>{
   function pintar(){
     const pc=document.getElementById("bGooglePC"),alta=document.getElementById("bTraerPartida");
     if(pc){pc.hidden=!esPC()||!!usuario;pc.textContent=textoGoogle();}
-    if(alta&&esPC())alta.textContent=textoGoogle();
+    if(alta&&esPC())alta.textContent=window.GYA_IDIOMA==="en"?"Continue your games":"Continuar tus partidas";
     if(btnAjustes){
       const etiqueta=btnAjustes.querySelector(".btn-txt");
       if(etiqueta)etiqueta.textContent=usuario?(window.GYA_IDIOMA==="en"?"✓ Google account connected":"✓ Cuenta de Google conectada"):(window.GYA_IDIOMA==="en"?"Connect my Google account":"Conectar mi cuenta de Google");

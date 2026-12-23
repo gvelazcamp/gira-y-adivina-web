@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1525: registro, «¿Ya jugabas en otro dispositivo?» + botón G «Continuar tus partidas»
+- Lo eligió Gonzalo después de la v1524: arriba «¿Ya jugabas en otro dispositivo?» (EN «Already played on another device?», RU «Уже играл на другом устройстве?») y el botón `#bTraerPartida` con la G que dice «Continuar tus partidas» (EN «Continue your games», RU «Продолжить свои игры»). La G (`::before`) ahora también sale en el celular, no solo en la PC. cuenta.js (?v=g1525) ya no pisa ese botón con «Continuar con Google» en la PC. Las traducciones están en i18n.js e i18n-ru-menu.js (?v=g1525). Los otros «Continuar con Google» (ajustes, recuperar) no se tocaron.
+- Probado en 412, 360 y 1366 (es/en): un solo botón, misma posición.
+
 ### 23/12/2026 — v1524: registro, texto más claro sobre el botón de Google
 - Pedido de Gonzalo: que se entienda mejor, sin romper nada en la PC, y que el botón quede igual («la G de Google déjalo»). En `.perfil-google-info` (index.html, pantalla de alta) el texto pasó de «¿Querés continuar tu partida o mantenerla sincronizada entre dispositivos?» a «¿Ya jugabas en otro dispositivo? Continuá tus partidas» (EN: «Already played on another device? Continue your games»; RU: «Уже играл на другом устройстве? Продолжи свои игры»). El botón «Continuar con Google», con la G en la PC, no se tocó.
 - Probado en 412, 360 y 1366 con capturas de antes y después: misma posición. El texto ahora entra en una sola línea.

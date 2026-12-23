@@ -589,6 +589,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Competí y ascendé": "Compete and rank up",
   "Entrá con Google para competir y guardar tu ranking. Tu partida actual se conserva.": "Sign in with Google to compete and save your ranking. Your current game is preserved.",
   "Continuar con Google": "Continue with Google",
+  "Continuar tus partidas": "Continue your games",
   "Reintentar conexión": "Retry connection",
   "Desafíos de juegos": "Game challenges",
   "Entrar al juego": "Enter game",
