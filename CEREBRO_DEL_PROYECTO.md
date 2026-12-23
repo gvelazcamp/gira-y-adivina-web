@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — Video de publicidad del Pool Bar (sin publicar)
+- Pedido: «El pool bar… el tradicional, el que colocás con el triángulo, el que das tiza, la negra en la tronera final y si los dos van a la misma va en la contraria, las dos oportunidades, en pareja dos vs dos y seguí vos… con la música del pool bar, siguiendo el video del Tutti».
+- Hecho con el juego DE VERDAD (pool.html) manejado cuadro a cuadro con tiempo virtual: `tools/reel-pool-vt.js` (reloj virtual + azar fijo), `tools/reel-pool-guion.js` (escenas y títulos), `tools/reel-pool.js` (exporta 1080×1920, 30 cps). 32,4 s: gancho con el saque «¿Un pool como en el bar?» → triángulo → tiza → «¿Embocaste? ¡Seguí vos!» → falta del rival «¡Tenés 2 tiros!» → la negra a la tronera de tu última / «¿Las dos últimas en la misma? ¡A la contraria!» → mete la negra y gana → 2 vs 2 en pareja → cierre (logo Pool Bar, Girá y Adiviná, ¡GRATIS!, Google Play, girayadivina.com).
+- Audio: assets/pool/musica.mp3 (desde 0:02) + sonidos del juego (choque, ruptura, tronera, tubo) en cada tiro; -14 LUFS, H.264 High 4.1 + AAC 48 kHz (el formato que acepta Buffer/Instagram). En español (Gonzalo no dijo idioma). El MP4 no se guarda en el repo.
+
 ### 23/12/2026 — v1548: Android sin la app → al entrar SOLO el cartel de Google Play, siempre
 - REGLA DE GONZALO: «a todos los Android que no tienen la app, el popup que van a tener al entrar es solo este, ninguno más, hasta que bajen la app».
 - `window.gyaSoloPlay()` (index.html): navegador de Android (esAndroidNavegador: no app, no iPhone, no PC/tele), no Gonzalo, no campaña rusa, y entrada al inicio sin link de juego. Entonces al entrar sale «¡Llevá el juego en tu celular!» CADA VEZ (sin límite por día; reemplaza el «una vez por día» de v1546) y `tutChequearBienvenida` corta ahí: ni bienvenidas ni campañas. El cartel de la tele (`popupInicioHabitual` en tele.js ?v=solo1548) no sale, y un MutationObserver lo saca si igual aparece.
