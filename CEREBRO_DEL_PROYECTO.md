@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1541: Anuncio en inglés, auditoría (1): el campo de la ronda en inglés
+- Gonzalo: «no logro que se registre nadie de EE. UU., auditá el anuncio». En la ronda de tutti.html en inglés el campo decía «Empieza con P…» en español: ahora «Starts with P…» (RU «Начинается на …»), tutti-frutti.js ?v=en1541. tutti.html cargaba un i18n.js viejo (reloj1505): ahora el mismo que el juego (pais1540).
+- Gonzalo preguntó si el campo queda abajo y el teclado lo tapa: la ronda de tutti.html usa el mismo código que el juego (`ajustarVV` con visualViewport); probado con el alto del teclado: el campo y «Next» suben arriba del teclado igual que en el juego.
+
 ### 23/12/2026 — v1540: Buscar usuario también por país
 - Gonzalo: «en buscar usuario quiero escribir el país y que aparezcan las personas de ese país; dejá todo igual». El buscador del panel Usuarios (`#usrBuscar`, script del 11/12 al final de index.html) ahora muestra a quien coincide por nombre o por el país de su renglón «🌍 Es de …» (sin tildes ni mayúsculas: «argentina», «URUGUAY», «congo»). Quien todavía no tiene el país confirmado solo aparece por nombre. Placeholder «🔍 Buscar usuario o país…» (EN «Search player or country…»). Nada más cambió. Probado con renglones de ejemplo.
 

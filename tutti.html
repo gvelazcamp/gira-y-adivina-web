@@ -47,7 +47,7 @@ var EN=/[?&]lang=en(&|$)/.test(location.search)||/[?&]utm_source=ig_en(&|$)/i.te
 var TX=function(es,en){return EN?en:es;},DESTINO="./?ext=tutti-frutti"+(EN?"&lang=en":"");
 window.GYA_IDIOMA=EN?"en":"es";if(EN)document.documentElement.lang="en";
 if(!EN){window.gyaT=function(es){return es;};window.gyaTexto=function(es){return es;};}
-else{window.gyaT=function(es,en){return en!=null?en:es;};document.write('<script src="i18n.js?v=reloj1505"><\/script>');}
+else{window.gyaT=function(es,en){return en!=null?en:es;};document.write('<script src="i18n.js?v=pais1540"><\/script>');}
 window.Fichas={usar:function(){return true;},enJuego:function(){}};
 /* 19/12/2026 (Gonzalo): el registro se hace ACÁ, sin cargar el juego (nombre, país y personaje). El juego
    completo lo toma de gya_alta_tutti al abrir (tutChequearBienvenida → guardarPerfil) y abre el Tutti. */
@@ -133,7 +133,7 @@ try{if((localStorage.getItem("gya_nombre")||"").trim())location.replace(DESTINO)
 <script src="duelo-extensiones.js?v=sb1518" defer></script>
 <script src="compartir-resultado.js?v=7" defer></script>
 <script src="tutti-frutti-datos.js?v=usa1489" defer></script>
-<script src="tutti-frutti.js?v=fin1514" defer></script>
+<script src="tutti-frutti.js?v=en1541" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
   var c=document.getElementById("extContenido"),fuera=function(){if(confirm(TX("¿Salir del Tutti Frutti?","Leave the game?")))location.href="./"+(EN?"?lang=en":"");};

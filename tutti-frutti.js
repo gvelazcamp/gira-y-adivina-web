@@ -973,7 +973,7 @@ const TuttiFrutti=(()=>{
     if(!raiz||!on||!on.pend)return;if(!on.pend.length){revision();return;}const i=on.pend[0];
     {const ed=q("tfEdit"),rv=q("tfRev");if(ed)ed.hidden=false;if(rv)rv.hidden=true;}
     q("tfCat").textContent=etiq(on.cats[i]);
-    const inp=q("tfInput");inp.value=on.mias[i]||"";inp.placeholder="Empieza con "+on.letra+"…";
+    const inp=q("tfInput");inp.value=on.mias[i]||"";/* 23/12/2026: el texto de ayuda del campo salía en español en el anuncio en inglés. */inp.placeholder=(RU()?"Начинается на ":enUI()?"Starts with ":"Empieza con ")+on.letra+"…";
     sincronizarTeclado();if(!inp.readOnly)try{inp.focus();}catch(e){}
     q("tfProg").innerHTML=on.cats.map((c,j)=>`<i class="${on.mias[j]?"ok":""}${j===i?" act":""}" data-i="${j}"></i>`).join("");
     q("tfMsg").textContent="";
