@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1531: La Ruleta en la tele entra como cualquier juego (sin recargar)
+- Pedido de Gonzalo: «La Ruleta es como cualquier juego, entro y ya entra a jugar; no entiendo por qué hace otra carga». Antes, al elegirla, la tele se recargaba en `index.html?tvhost=1&avisar=…` (Sala TV vieja), se conectaba otra vez a los servidores MQTT, avisaba el código y cada celular también se recargaba (`?tv=…`). Muchos pasos, lento y a veces «La tele no responde».
+- Ahora (tele.js ?v=rul1531): `juegoRuletaTV` abre la misma Sala TV en un iframe dentro de la tele (`index.html?tvhost=1&avisar=<cod>&jug=N&puente=1`) y cada celular la abre en un iframe a pantalla completa (`index.html?tv=RULETA&tvname=…&telesala=…&puente=1`, `pintarRuletaCel`). Con `?puente=1`, `conectar()` de index.html no va a ningún servidor: usa `puenteMq()`, un cliente de mentira que pasa los mensajes `tvestado`/`tvaccion` a la página de afuera por postMessage, y la tele los manda por la conexión de la sala de la tele (mensaje `t:"rul"` tele→celulares, acción `a:"rul"` celular→tele, la puede mandar cualquier celular). El juego de la Ruleta no cambió: es la misma Sala TV.
+- Volver: el del control tiene «⟵ Juegos de la tele» en el celular, y en la tele el «Menú de juegos» de siempre; se cierran los iframes de todos. En `?puente=1`, sala-tv.js no pone sus botones propios (menú, salir, nueva sala) ni avisa el código (`avisarRuleta`).
+- La Sala TV directa (`?tvhost=1` sin puente, la app de TV y `sala-rueda.html`) sigue igual.
+- Probado con tele + 2 celulares simulados (`telered=local`): ninguna página se recarga, los dos entran a la misma partida, girar desde el celular funciona y «Juegos de la tele» devuelve a todos al menú. Sin errores.
+
 ### 23/12/2026 — v1530: «Me gusta» en las novedades
 - Pedido de Gonzalo: un me gusta en la novedad de los 1.000 jugadores. Va en todas las novedades (novedades.js ?v=mg1530): botón «🤍 Me gusta · N» / «❤️ Te gusta · N» (ES/EN/RU), se da una sola vez. Tabla nueva `gya_novedades_megusta` (novedad, jugador, creado; clave novedad+jugador), SQL en `supabase/novedades-megusta.sql` (Gonzalo lo ejecutó en Supabase el 23/12/2026). `jugador` es un id al azar por celular (`gya_megusta_id`); los que dio cada uno quedan en `gya_megusta_mios`. El número se pide con count (head) al abrir Novedades, una vez por minuto como mucho. Si la tabla no existe, el botón igual se marca pero no se guarda.
 

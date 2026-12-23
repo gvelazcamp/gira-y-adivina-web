@@ -100,8 +100,8 @@ if(viejo){document.addEventListener("DOMContentLoaded",function(){cartel("v");})
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1530">
-<meta name="gya-web-change" content="Novedades: botón Me gusta">
+<meta name="gya-web-release" content="v1531">
+<meta name="gya-web-change" content="Tele: La Ruleta entra como cualquier juego, sin recargar">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -3665,8 +3665,20 @@ const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mq
 /* asignar: a qué variable global queda el cliente conectado (por defecto
    "mq", la de la sala de juego activa). El listener de invitaciones usa
    su propia conexión aparte ("mqInv") para no pisar la de una partida. */
+/* 23/12/2026 (Gonzalo: «la Ruleta en la tele hace otra carga más, que entre como cualquier juego»): desde «Juegos en
+   la tele» la Ruleta se abre adentro de la tele y de cada celular (iframe con ?puente=1), sin recargar. No se conecta a
+   ningún servidor: este cliente de mentira pasa los mensajes de la Sala TV a la página de la tele, que los manda por la
+   conexión que ya tiene con los celulares. */
+const PUENTE_TELE=new URLSearchParams(location.search).get("puente")==="1"&&window.parent!==window;
+function puenteMq(){const subs=new Set(),oyentes=[];
+  addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-ruleta-puente"||e.data.a!=="msg")return;
+    const top="larueda2p/"+sala+"/"+String(e.data.canal||"");if(!subs.has(top))return;const pl=String(e.data.pl||"");oyentes.forEach(f=>{try{f(top,pl);}catch(_){}});});
+  try{parent.postMessage({t:"gya-ruleta-puente",a:"listo"},location.origin);}catch(_){}
+  return{connected:true,subscribe(t,o,cb){subs.add(t);const f=typeof o==="function"?o:cb;if(f)setTimeout(f,0);},unsubscribe(t){subs.delete(t);},on(ev,f){if(ev==="message")oyentes.push(f);},
+    publish(t,pl){try{parent.postMessage({t:"gya-ruleta-puente",a:"msg",canal:String(t).split("/").pop(),pl:String(pl)},location.origin);}catch(_){}},end(){}};}
 function conectar(alConectar,alFallar,asignar,i){
   const esTV=(modo==="tvhost"||modo==="tvguest")&&!asignar;
+  if(PUENTE_TELE&&esTV){if(!(mq&&mq.connected))mq=puenteMq();window.gyaTVBroker=0;setTimeout(alConectar,0);return;}
   const asignarCliente=asignar||(c=>{mq=c;});
   const fijo=esTV&&modo==="tvguest"&&/^[0-3][A-Z2-9]{5}$/.test(sala)?Number(sala[0]):null;
   i=i===undefined?(fijo===null?0:fijo):i;
@@ -13646,14 +13658,14 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="previa-datos-en.js?v=usa1495"></script>
 <link rel="stylesheet" href="linea-tiempo.css?v=5">
 <link rel="stylesheet" href="gira-encaja.css?v=7">
-<script src="sala-tv.js?v=3"></script>
+<script src="sala-tv.js?v=rul1531"></script>
 <link rel="stylesheet" href="tele.css?v=pen1389">
 <link rel="stylesheet" href="numero-voz.css?v=4">
 <script src="numero-voz-datos.js?v=rio1509"></script>
 <script src="numero-voz.js?v=rio1509"></script>
 <script src="impostor-idiomas.js?v=flu1374"></script>
 <script src="impostor-trivia-en.js?v=1"></script><script src="impostor-concurso.js?v=usa1490"></script>
-<script src="tele.js?v=tv1529"></script>
+<script src="tele.js?v=rul1531"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */

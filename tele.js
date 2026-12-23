@@ -462,7 +462,7 @@
       a.querySelector("img").style.cssText="width:44px;height:44px;object-fit:contain";a.querySelector("i").style.cssText="font-style:normal;opacity:.7;margin-left:6px;padding:4px";
       a.onclick=e=>{a.remove();if(e.target.tagName==="I")return;probarJuegoTele(pr.id,false);};document.body.appendChild(a);setTimeout(()=>a.remove(),20000);},1000);}
   window.Tele={abrir,salir,compartirPantalla,_podio:podioTele,mostrarInicio:popupNovedadTele};
-  if(!esTele&&!esCel&&P.get("tvhost")==="1"&&P.get("avisar"))avisarRuleta(String(P.get("avisar")).toUpperCase());
+  if(!esTele&&!esCel&&P.get("tvhost")==="1"&&P.get("avisar")&&P.get("puente")!=="1")avisarRuleta(String(P.get("avisar")).toUpperCase());
   if(P.get("trucoSolo")!=="1"&&!esTele&&!esCel){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",prepararBotonCast);else prepararBotonCast();return;}
   silenciarApp();
   if(P.get("trucoSolo")!=="1")document.documentElement.classList.add("tele-modo");
@@ -615,7 +615,7 @@
       /* Micrófono de un celular prendido/apagado: la música de la tele se pausa mientras alguien habla. */
       if(m.a==="mic"){if(m.on)micTele[m.pid]=Date.now()+20000;else delete micTele[m.pid];return;}
       const numeroVozAccion=T.fase==="juego"&&T.juego==="numero"&&T.g?.cel?.().pantalla==="numero-voz"&&/^nv_/.test(m.a||"");
-      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="impostor-trivia"&&m.a==="itc"&&m.cmd==="resp")||(T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="sapo"&&/^sapo_(ready|aim|fire)$/.test(m.a))||(T.juego==="penales"&&/^pen_(pj|listo|zona)$/.test(m.a))||((T.juego==="reloj"||T.juego==="barril")&&m.a==="bt_ya")||(T.juego==="truco"&&/^tr_(carta|canto|resp|mazo|pj)$/.test(m.a))||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
+      if(m.pid!==T.mando&&!numeroVozAccion&&!(T.fase==="juego"&&((T.juego==="ruleta"&&m.a==="rul")||(T.juego==="impostor-trivia"&&m.a==="itc"&&m.cmd==="resp")||(T.juego==="tutti"&&m.a!=="menu"&&m.a!=="otra"&&m.a!=="siguiente")||(T.juego==="sapo"&&/^sapo_(ready|aim|fire)$/.test(m.a))||(T.juego==="penales"&&/^pen_(pj|listo|zona)$/.test(m.a))||((T.juego==="reloj"||T.juego==="barril")&&m.a==="bt_ya")||(T.juego==="truco"&&/^tr_(carta|canto|resp|mazo|pj)$/.test(m.a))||(T.juego==="duelo"&&/^dc_(voz|listo|pasar|texto)$/.test(m.a))||(T.juego==="quien"&&(m.a==="qs_ok"||m.a==="qs_paso"))||(T.juego==="mimica"&&(m.a==="mm_ok"||m.a==="mm_paso"))||(T.juego==="sopa"&&m.a==="sp_marca")||(T.juego==="cien"&&m.a==="responder")||(T.juego==="palabra"&&m.a==="ps_intento")||(T.juego==="memoria"&&(m.a==="mg_carta"||m.a==="gd_carta"))||(T.juego==="rueda"&&m.a==="rl_palabra")||((T.juego==="silabario"||T.juego==="frases")&&(m.a==="or_resp"||m.a==="or_arma"))||(T.juego==="rosco"&&["responder","pasar","dc_voz","rs_apelar","rs_ver","rs_voto","rs_pausa","rs_reanudar","rs_rev"].includes(m.a))||(T.juego==="puzzle"&&["pz_bajar","pz_mover","pz_soltar","pz_girar","pz_acercar","pz_alejar","pz_encuadrar","pz_guia","pz_imagen"].includes(m.a)))))return;
       if(m.a==="elegir"&&T.fase==="menu"){elegir(String(m.juego||""));return;}
       if(m.a==="rosco_modo"&&T.fase==="rosco_modo"){
         /* De a 2 a 6 (01/11/2026; antes hasta 4): el del control elige con quiénes juega (hasta 5 más). */
@@ -680,8 +680,9 @@
     function arrancar(id){
       /* La Ruleta es el juego principal (Sala TV): la tele la abre y, cuando tiene el código, se lo pasa a los
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
-      if(id==="ruleta"){T.fase="ruleta";T.juego="ruleta";pintar();difundir();setTimeout(()=>{location.href="index.html?tvhost=1&jug="+T.jug.length+"&avisar="+cod+(P.get("telered")==="local"?"&telered=local":"");},400);return;}
-      T.fase="juego";T.juego=id;T.g=(id==="pool"?juegoPoolTV:id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="impostor-trivia"?juegoImpostorTriviaTV:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      /* 23/12/2026 (Gonzalo: «la Ruleta tiene que entrar como cualquier juego»): ya no recarga la tele ni los
+         celulares; se abre adentro (juegoRuletaTV) y usa la conexión de esta sala. */
+      T.fase="juego";T.juego=id;T.g=(id==="ruleta"?juegoRuletaTV:id==="pool"?juegoPoolTV:id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="impostor-trivia"?juegoImpostorTriviaTV:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -689,7 +690,7 @@
     function volverMenu(){cerrarPodio();T.roscoModo=null;T.roscoListo=false;T.tuttiListo=false;T.tuttiCompu=null;clearInterval(timerJuego);if(T.g&&T.g.fin)T.g.fin();T.fase="menu";T.juego=null;T.g=null;
       try{if(window.GiroRoscoPiloto&&document.querySelector(".grp-apertura,.grp-overlay"))window.GiroRoscoPiloto.cerrar();}catch(e){}pintar();difundir();}
     function actualizar(){pintar();difundir();}
-    T.volverMenu=volverMenu;T.otra=()=>elegir(T.juego,true);
+    T.volverMenu=volverMenu;T.otra=()=>elegir(T.juego,true);T.mandar=mandar;
     function nombreMando(){const j=T.jug.find(x=>x.pid===T.mando);return j?j.n:"";}
     function pintar(){
       volverTV.hidden=T.fase==="menu"||T.fase==="ruleta";if(volverTV.hidden)volverTexto();
@@ -3602,6 +3603,25 @@
   /* ---------- Pool Bar en la tele (21/12/2026, Gonzalo: «ves el pool en la tele y tirás y ves lo que tirás en la tv») ----------
      El del control juega el Pool de siempre en su celular (pool.html?tvcel=1: contra la compu, online o con un amigo)
      y cada cosa que pasa en la mesa llega acá; la tele la muestra acostada y repite cada tiro (pool.html?tvver=1). */
+  /* La Ruleta en la tele (23/12/2026): la Sala TV de siempre (index.html?tvhost=1) en un iframe con ?puente=1.
+     Lo que la Sala TV publica (tvestado) va a los celulares por esta sala; lo que mandan los celulares (tvaccion)
+     llega como acción «rul» y se le pasa al iframe. */
+  function juegoRuletaTV(T,actualizar){
+    let iframe=null,muerto=false;
+    const aIframe=d=>{try{if(iframe&&iframe.contentWindow)iframe.contentWindow.postMessage(d,location.origin);}catch(_){}};
+    function mensaje(e){if(muerto||!iframe||e.source!==iframe.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-ruleta-puente")return;
+      if(e.data.a==="listo"){iframe.style.opacity="1";return;}
+      if(e.data.a==="msg"&&e.data.canal==="tvestado"){const pl=String(e.data.pl||"");if(pl.length<250000&&T.mandar)T.mandar({t:"rul",cod:T.cod,canal:"tvestado",pl});return;}
+      if(e.data.a==="menu")T.volverMenu();}
+    addEventListener("message",mensaje);
+    function accion(m){if(m.a!=="rul"||typeof m.pl!=="string"||m.pl.length>4000)return;aIframe({t:"gya-ruleta-puente",a:"msg",canal:"tvaccion",pl:m.pl});}
+    function pintar(raiz){
+      if(iframe&&raiz.contains(iframe))return;
+      const n=Math.max(1,Math.min(6,T.jug.length||1));
+      raiz.innerHTML=`<div class="tl-pze"><div class="tl-centro" style="position:absolute;inset:0"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>🎡 Abriendo la Ruleta…</h1></div><iframe src="index.html?tvhost=1&amp;avisar=${encodeURIComponent(T.cod)}&amp;jug=${n}&amp;puente=1" title="La Ruleta" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s;background:#160B24"></iframe></div>`;
+      iframe=raiz.querySelector("iframe");}
+    return{accion,pintar,cel:()=>({pantalla:"ruleta_tv"}),fin(){muerto=true;removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
+  }
   function juegoPoolTV(T,actualizar){
     let iframe=null,listo=false,cola=[],muerto=false;const dueno=T.mando;
     const enviar=m=>{if(listo&&iframe&&iframe.contentWindow)iframe.contentWindow.postMessage({t:"gya-tv-pool",m},location.origin);else{cola.push(m);if(cola.length>80)cola.shift();}};
@@ -3959,6 +3979,7 @@
           if(m.t==="nivel"&&m.para===yo&&Number(m.n)>=1){const K={rosco:["gya_rosco_rioplatense","nivelMax"],sopa:["gya_sopa_fugaz","nivelMax"],palabra:["gya_palabra_secreta","nivel"]}[m.juego];
             if(K){try{const d=JSON.parse(localStorage.getItem(K[0])||"{}")||{};if(!(Number(d[K[1]])>=Number(m.n))){d[K[1]]=Number(m.n);localStorage.setItem(K[0],JSON.stringify(d));}}catch(e){}}return;}
           if(m.t==="cerrada"&&m.cod===codCel){if(ultimo&&(ultimo.cel||{}).pantalla==="ruleta")return;teleCaida("cerrada");return;}
+          if(m.t==="rul"&&m.cod===codCel){if(rulMarco&&rulMarco.contentWindow&&typeof m.pl==="string")try{rulMarco.contentWindow.postMessage({t:"gya-ruleta-puente",a:"msg",canal:"tvestado",pl:m.pl},location.origin);}catch(_){}return;}
           if(m.t==="estado"&&m.cod===codCel&&fueraDeSala)return;
           if(m.t==="estado"&&m.cod===codCel){finPartidaCel(m);ultimo=m;visto=Date.now();try{localStorage.setItem("gya_tele_vinculada",codCel);}catch(e){}pintar();}});
       window.addEventListener("pagehide",()=>{try{mandar({t:"chau"});}catch(e){}});
@@ -4239,6 +4260,26 @@
     let orClave="",orSel=[],orMalVisto=0,orAviso="";
     /* Tutti Frutti con un solo celular (20/12/2026): el juego del celular (index.html?ext=tutti-frutti) a pantalla
        completa, con «⟵ Juegos de la tele» para volver al menú. */
+    /* La Ruleta en el celular (23/12/2026): la Sala TV de siempre como celular (index.html?tv=…) en un iframe con
+       ?puente=1; lo que manda va a la tele como acción «rul». Sin recargar ni otro código. */
+    let rulMarco=null,rulVolver=null;
+    function rulMensaje(e){if(!rulMarco||e.source!==rulMarco.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-ruleta-puente")return;
+      if(e.data.a==="listo"){rulMarco.style.opacity="1";return;}
+      if(e.data.a==="msg"&&e.data.canal==="tvaccion"){const pl=String(e.data.pl||"");if(pl.length<=4000)mandar({t:"accion",a:"rul",pl});}}
+    addEventListener("message",rulMensaje);
+    function cerrarRuletaCel(){try{if(rulMarco)rulMarco.src="about:blank";}catch(_){}rulMarco?.remove();rulMarco=null;rulVolver?.remove();rulVolver=null;}
+    function pintarRuletaCel(cab,soyMando){
+      if(!(rulMarco&&document.body.contains(rulMarco))){
+        raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎡 Abriendo la Ruleta…</h2></div>`;
+        rulMarco=document.createElement("iframe");rulMarco.className="tl-pze-cel";rulMarco.title="La Ruleta";rulMarco.allow="autoplay";
+        rulMarco.src="index.html?tv=RULETA&tvname="+encodeURIComponent(String(nombre||"").slice(0,14))+"&telesala="+encodeURIComponent(codCel)+"&puente=1";
+        rulMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#160B24;opacity:0;transition:opacity .4s";
+        document.body.appendChild(rulMarco);}
+      if(soyMando&&!rulVolver){rulVolver=document.createElement("button");rulVolver.type="button";rulVolver.className="tl-volver-tv";rulVolver.textContent="⟵ Juegos de la tele";
+        rulVolver.style.cssText="position:fixed;right:8px;bottom:8px;top:auto;left:auto;z-index:2147483001;padding:6px 12px;font:800 12px Outfit,system-ui,sans-serif;border-radius:10px;border:1px solid #F5B301;background:#241239E6;color:#F6EFE2";
+        rulVolver.onclick=()=>{if(confirm("¿Volver a los juegos de la tele? Termina la Ruleta para todos."))accion("menu");};document.body.appendChild(rulVolver);}
+      else if(!soyMando&&rulVolver){rulVolver.remove();rulVolver=null;}
+    }
     let tfcMarco=null;
     function pintarTuttiCel(cab){
       if(tfcMarco&&document.body.contains(tfcMarco))return;
@@ -4603,6 +4644,8 @@
       if(c.pantalla==="ruleta"){if(!ruletaDesde)ruletaDesde=Date.now();
         raiz.innerHTML=cab+`<div class="tl-cel-caja tl-ruleta-espera"><div class="tl-ruleta-gira"></div><h2>🎡 Abriendo la Ruleta…</h2><p>Tu celular entra solo en unos segundos. No tenés que hacer nada.</p><a class="tl-boton" id="tlRuletaMano" href="sala-rueda.html" hidden>¿No entra? Tocá acá</a></div>`;
         clearTimeout(ruletaT);ruletaT=setTimeout(()=>{const b=document.getElementById("tlRuletaMano");if(b)b.hidden=false;},Math.max(0,40000-(Date.now()-ruletaDesde)));return;}
+      if(c.pantalla!=="ruleta_tv"&&rulMarco)cerrarRuletaCel();
+      if(c.pantalla==="ruleta_tv"){pintarRuletaCel(cab,soyMando);return;}
       if(c.pantalla!=="tutti_cel"&&tfcMarco){tfcMarco.remove();tfcMarco=null;document.getElementById("tlTfcVolver")?.remove();}
       if(c.pantalla==="tutti_cel"){pintarTuttiCel(cab);return;}
       if(c.pantalla==="tutti"){pintarTutti(c,cab,soyMando);return;}

@@ -4,6 +4,7 @@
   const params = new URLSearchParams(location.search);
   const host = params.get('tvhost') === '1';
   const guest = !!params.get('tv');
+  const puente = params.get('puente') === '1' && window.parent !== window;
   if (!host && !guest) return;
   document.body.classList.add(host ? 'tv-screen' : 'tv-phone');
   $('codigoInput').maxLength=6;
@@ -55,7 +56,7 @@
     for (let k = 0; k < 4; k++) setTimeout(() => { try { enviar({tipo:'tv_volver_tele', tele:teleCod}); } catch (e) {} }, k * 250);
     setTimeout(() => { location.href = urlTele({tele:'1', cod:teleCod}); }, 1100);
   }
-  if (host && desdeTele) window.gyaTVBack = () => { volverMenuTele(); return true; };
+  if (host && desdeTele) window.gyaTVBack = () => { if (puente) { try { parent.postMessage({t:'gya-ruleta-puente', a:'menu'}, location.origin); } catch (e) {} return true; } volverMenuTele(); return true; };
   const oldGuest = recibirTVGuest;
   recibirTVGuest = function (d) {
     if (!d || typeof d !== 'object') return;
@@ -147,7 +148,7 @@
       else location.replace(new URL('sala-rueda.html?codigo='+encodeURIComponent(params.get('tv')),location.href).href);
     }
     // Leave query parameters intact on phone reload for recovery with the same session ID.
-    if (host && desdeTele) {
+    if (host && desdeTele && !puente) {
       const menu=document.createElement('button'); menu.id='tvVolverTele'; menu.type='button';
       menu.textContent='⟵ Menú de juegos';
       menu.onclick=()=>{ if (menu.dataset.armado && Date.now()-Number(menu.dataset.armado) < 4000) { menu.textContent='Volviendo al menú…'; volverMenuTele(); return; }
@@ -155,16 +156,18 @@
         setTimeout(()=>{ if (!volviendo && Date.now()-Number(menu.dataset.armado) >= 3900) { delete menu.dataset.armado; menu.textContent='⟵ Menú de juegos'; } }, 4000); };
       document.body.appendChild(menu);
     }
-    if (guest && desdeTele) {
+    if (guest && desdeTele && !puente) {
       const back=document.createElement('button'); back.id='tvVolverTele'; back.type='button';
       back.textContent='⟵ Juegos de la tele';
       back.onclick=()=>{ if(confirm('¿Volver a los juegos de la tele? Salís de la Ruleta.')) location.href=urlTele({telecel:teleCod, n:cleanText(params.get('tvname') || $('miNombre').value, 14)}); };
       document.body.appendChild(back);
     }
+    if (!puente) {
     const exit=document.createElement('button'); exit.id='tvTestExit';
     exit.textContent=host?'Nueva sala':'Salir de Sala TV';
     exit.onclick=()=>{if(confirm(host?'¿Cerrar la partida y crear una sala nueva?':'¿Salir de esta sala?'))location.href=host?'?tvhost=1':'sala-rueda.html';};
     document.body.appendChild(exit);
+    }
     setInterval(()=>{
       if(rejected)return;
       if (!mq || !mq.connected) status.textContent='Sin conexión. Intentando reconectar…';
