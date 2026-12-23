@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1548: Android sin la app → al entrar SOLO el cartel de Google Play, siempre
+- REGLA DE GONZALO: «a todos los Android que no tienen la app, el popup que van a tener al entrar es solo este, ninguno más, hasta que bajen la app».
+- `window.gyaSoloPlay()` (index.html): navegador de Android (esAndroidNavegador: no app, no iPhone, no PC/tele), no Gonzalo, no campaña rusa, y entrada al inicio sin link de juego. Entonces al entrar sale «¡Llevá el juego en tu celular!» CADA VEZ (sin límite por día; reemplaza el «una vez por día» de v1546) y `tutChequearBienvenida` corta ahí: ni bienvenidas ni campañas. El cartel de la tele (`popupInicioHabitual` en tele.js ?v=solo1548) no sale, y un MutationObserver lo saca si igual aparece.
+- Los ya registrados que entran por un link de juego (anuncio) lo ven al quedar en el inicio; si el cartel se cerró solo porque se abrió un juego, vuelve a intentar (`gyaPlayReintentar`). El alta recién hecha desde el anuncio no lo ve en esa visita.
+- No se puede saber si bajaron la app desde el navegador: el que la tiene juega en la app y ahí no sale nunca.
+- Probado: Android registrado (2 entradas) → solo Google Play; Android sin registrar → solo Google Play; Gonzalo e iPhone → como antes; Android+Instagram con alta por el anuncio → no en la visita del alta, sí al volver (cada vez).
+
 ### 23/12/2026 — v1547: cartel de Google Play solo con «Descargar» y la cruz
 - Gonzalo: «que no diga Keep playing in your browser, que sea solo el download y la cruz». Se oculta #pwSeguir («Continuar jugando en el navegador» / «Keep playing in your browser») en todos los idiomas; quedan el botón amarillo y la ✕ (que cierra igual que antes). Probado en inglés y español.
 

@@ -109,8 +109,8 @@ if(L==="en")document.documentElement.classList.add("gya-splash-en");}catch(e){}}
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1547">
-<meta name="gya-web-change" content="Cartel de Google Play: solo Descargar y la cruz">
+<meta name="gya-web-release" content="v1548">
+<meta name="gya-web-change" content="Android en el navegador: al entrar solo el cartel de Google Play">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -243,7 +243,7 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
 <script src="i18n-ru-menu.js?v=g1525"></script>
 <script src="i18n-ru-games.js?v=reloj1505"></script>
 <script src="i18n-ru-juegos.js?v=pool1422"></script>
-<script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=amigo1264"></script><script src="i18n-ru-tele.js?v=dv1539"></script>
+<script src="ru-diccionario-publico.js?v=1"></script><script src="i18n-ru-extra.js?v=amigo1264"></script><script src="i18n-ru-tele.js?v=solo1548"></script>
 <meta name="theme-color" content="#160B24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4351,22 +4351,27 @@ function avisoPlayWeb(siguiente,metaReg){
 (function(){
   const sacar=()=>{const c=$("capaPlayWeb");if(!c||!c.classList.contains("ver"))return;
     if(document.body.classList.contains("ext-abierta")||document.querySelector(".pf-bienv")){
-      c.classList.remove("ver");try{localStorage.removeItem("gya_aviso_play_web");sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}}};
+      c.classList.remove("ver");try{localStorage.removeItem("gya_aviso_play_web");sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}
+      /* 23/12/2026: para los de Android sin la app, vuelve a salir cuando quedan en el inicio libre. */
+      try{avisoPlayWebHecho=false;window.gyaPlayReintentar?.();}catch(e){}}};
   const iniciar=()=>{try{new MutationObserver(sacar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}catch(e){}};
   if(document.body)iniciar();else document.addEventListener("DOMContentLoaded",iniciar);
 })();
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
-/* 23/12/2026 (Gonzalo: «el registro rápido era para que se registraran y después descargaran en Android»):
-   el que juega en el navegador de un Android y YA estaba registrado al abrir (no en la misma visita del alta)
-   ve el cartel de Google Play cada vez que vuelve, como máximo una vez por día, hasta que toca «Descargar».
-   Incluye a los que vienen del navegador de Instagram/Facebook y a los que entran por el link de un juego
-   (sale cuando quedan en el inicio libre). Nunca encima de otro cartel. */
-(function(){let n=0;const hoy=new Date().toISOString().slice(0,10);function mirar(){try{
-  if(avisoPlayWebHecho||!pwRegistradoAntes||typeof perfilExiste!=="function"||!perfilExiste()||!esAndroidNavegador())return;
-  if(localStorage.getItem("gya_aviso_play_web")==="descargar"||localStorage.getItem("gya_aviso_play_dia")===hoy)return;
-  if(avisoPlayWeb(null,true)){try{localStorage.setItem("gya_aviso_play_dia",hoy);}catch(e){}return;}
-  if(++n<400)setTimeout(mirar,3000);
-}catch(e){}}setTimeout(mirar,9000);})();
+/* 23/12/2026 (Gonzalo): «a todos los Android que no tienen la app, el popup que van a tener al entrar es solo este,
+   ninguno más, hasta que bajen la app». En el navegador de un Android (no app, no iPhone, no PC/tele; no Gonzalo ni la
+   campaña rusa), al entrar al inicio sale SIEMPRE «¡Llevá el juego en tu celular!» (cada entrada, sin límite por día)
+   y ningún otro cartel de entrada (ni el de la tele, ni bienvenidas/campañas). Los que ya estaban registrados y entran
+   por el link de un juego lo ven al quedar en el inicio. El alta recién hecha desde el anuncio no lo ve en esa visita. */
+window.gyaSoloPlay=function(){try{return esAndroidNavegador()&&!(typeof esGonzalo==="function"&&esGonzalo())&&!window.GyaRuMenuActive?.()&&gyaInicioParaInstalacion();}catch(e){return false;}};
+(function(){let n=0;function mirar(){try{
+  if(avisoPlayWebHecho||!esAndroidNavegador()||(typeof esGonzalo==="function"&&esGonzalo())||window.GyaRuMenuActive?.())return;
+  if(!window.gyaSoloPlay()&&!(pwRegistradoAntes&&typeof perfilExiste==="function"&&perfilExiste()))return;
+  if(avisoPlayWeb(null,true))return;
+  if(++n<400)setTimeout(mirar,2000);
+}catch(e){}}window.gyaPlayReintentar=()=>{n=0;setTimeout(mirar,2000);};setTimeout(mirar,1500);})();
+/* Por si otro cartel de entrada se adelanta: mientras dura la entrada, el del video de la tele no se muestra. */
+(function(){try{const fin=Date.now()+180000,mo=new MutationObserver(()=>{if(Date.now()>fin){mo.disconnect();return;}if(!window.gyaSoloPlay())return;document.querySelectorAll("#popTeleNov").forEach(x=>x.remove());});mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();
 function gyaInicioParaInstalacion(){
   const q=new URLSearchParams(location.search);
   const plain=k=>/^(utm_|fbclid$|gclid$|ttclid$)/.test(k);
@@ -4386,6 +4391,8 @@ function tutChequearBienvenida(){
     }}}catch(e){}
   // Finish IP-based language selection before either installation message.
   if(window.GyaCampaignGeo){const geo=window.GyaCampaignGeo;window.GyaCampaignGeo=null;void geo().then(redirected=>{if(!redirected)tutChequearBienvenida();}).catch(()=>tutChequearBienvenida());return;}
+  /* 23/12/2026: Android en el navegador → solo el cartel de Google Play al entrar, nada más (lo muestra el vigilante de arriba). */
+  if(window.gyaSoloPlay&&window.gyaSoloPlay()){avisoPlayWeb(null,true);return;}
   if(gyaInicioParaInstalacion()||new URLSearchParams(location.search).get("probarplay")==="1"){
     if(avisoPlayWeb(tutChequearBienvenida))return;
     if(gyaInicioParaInstalacion()&&mostrarPromptIOS(tutChequearBienvenida))return;
@@ -13688,7 +13695,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 <script src="numero-voz.js?v=nv1533"></script>
 <script src="impostor-idiomas.js?v=flu1374"></script>
 <script src="impostor-trivia-en.js?v=1"></script><script src="impostor-concurso.js?v=tv1537"></script>
-<script src="tele.js?v=dv1539"></script>
+<script src="tele.js?v=solo1548"></script>
 <style id="menu-escritorio-20261203">
 /* Menú de PC: solamente ratón/trackpad, pantalla ancha y fuera del modo TV.
    Los mismos botones, IDs y eventos; no se modifica la lógica del juego. */

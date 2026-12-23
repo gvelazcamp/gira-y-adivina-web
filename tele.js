@@ -250,6 +250,8 @@
   function campanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
   function popupInicioHabitual(){
     if(campanaHuevoActiva())return;
+    /* 23/12/2026: Android en el navegador → al entrar solo sale el cartel de Google Play. */
+    try{if(window.gyaSoloPlay&&window.gyaSoloPlay())return;}catch(e){}
     const dia=()=>String(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000));
     const sinVideo=()=> (typeof esGonzalo==="function"&&esGonzalo()) ||
       (typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()) ||
