@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1526: novedad para todos, «¡Ya somos más de 1.000 jugadores!»
+- Pedido de Gonzalo: mensaje a todos los jugadores con el agradecimiento por los 1.000 jugadores a un mes de la aprobación en Google Play, la recomendación de bajar la app de Play Store si tienen Android y que pueden sincronizar con Google sin crear otro usuario, con un botón a Play Store. Va como novedad local en novedades.js (?v=mil1526), `id:"2026-12-23-mil-jugadores"`, `siempre:true`, `target:"playstore"` (botón «📲 Descargar en Google Play»). Tiene versión en inglés. Le sale a todos, también a los de la app (Gonzalo dijo «a todos»).
+- Para retirarla: borrar esa entrada de `localNews` y subir el `?v=`.
+
 ### 23/12/2026 — v1525: registro, «¿Ya jugabas en otro dispositivo?» + botón G «Continuar tus partidas»
 - Lo eligió Gonzalo después de la v1524: arriba «¿Ya jugabas en otro dispositivo?» (EN «Already played on another device?», RU «Уже играл на другом устройстве?») y el botón `#bTraerPartida` con la G que dice «Continuar tus partidas» (EN «Continue your games», RU «Продолжить свои игры»). La G (`::before`) ahora también sale en el celular, no solo en la PC. cuenta.js (?v=g1525) ya no pisa ese botón con «Continuar con Google» en la PC. Las traducciones están en i18n.js e i18n-ru-menu.js (?v=g1525). Los otros «Continuar con Google» (ajustes, recuperar) no se tocaron.
 - Probado en 412, 360 y 1366 (es/en): un solo botón, misma posición.
