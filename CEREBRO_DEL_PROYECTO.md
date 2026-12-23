@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1544: pantalla de carga en inglés también al volver a entrar
+- Gonzalo preguntó si los de afuera ven la ilustración rioplatense o el logo. En v1542 se miraba solo `?lang=en` o `gya_idioma`, pero al registrarse desde el anuncio no se guarda `gya_idioma`: al reabrir el juego volvían a ver la ilustración. Ahora la pantalla de carga usa la misma regla que i18n.js (idioma guardado → país de origen → idioma del celular). Probado: registrado de USA → logo; registrado de Uruguay con celular en inglés → ilustración; celular en español → ilustración; celular en inglés → logo.
+
 ### 23/12/2026 — v1543: Tutti Frutti en inglés con diccionario grande
 - Gonzalo: «que acepte la mayor cantidad posible de palabras en inglés, como en español». Nuevo diccionario propio por letra `assets/diccionario/en-tf-<l>.txt` (~472.000 palabras, 5,5 MB en total; se baja solo la letra de la ronda, y queda guardada en el celular). Cada línea: `palabra|códigos` (n nombre, a apellido, l lugar, x animal, c color, o comida, f fruta/verdura, p profesión, t cosa, m famoso).
 - Fuentes libres (detalle en `assets/diccionario/LICENSE-tf-en.txt`): WordNet (sustantivos, animales, comidas, frutas, colores, profesiones, lugares, famosos), nombres de la SSA y del censo de EE. UU., apellidos (zxcvbn + humannames, sin palabras comunes como «dog»), ciudades de GeoNames (+1000 habitantes), nombres de colores, y una lista a mano de profesiones y comidas modernas (YouTuber, barista, tacos, quesadilla…).
