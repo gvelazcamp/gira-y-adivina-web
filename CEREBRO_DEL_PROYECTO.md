@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1550 Pool Bar: la blanca solo pierde si queda la negra sola
+- **Qué pidió Gonzalo:** «Cuando la negra queda la última en juego para los dos y metemos la blanca, ahí se pierde. Pero si hay más bolas en el pool, no se pierde» (la regla del 21/12 estaba mal: hacía perder apenas el que tiraba estaba en la negra).
+- **Qué se hizo:** en `tirar()` el disparo guarda `soloNegra` (en la mesa solo quedaban la blanca y la negra) y `evaluar()` hace perder por blanca solo si `negraAntes && soloNegra`. Si quedan bolas del rival, es falta común: dos tiros para el rival. Reglas actualizadas (ES/EN/RU).
+- **Probado:** en la negra con bolas del rival en la mesa + blanca adentro → sigue la partida, dos tiros para el rival; con solo la negra + blanca adentro → pierde.
+- **Archivos:** pool.html, pool.js, tele.js, index.html, sw.js.
+
 ### 23/12/2026 — v1549 Impostor Trivia: fútbol más difícil y con niveles
 - **Qué pidió Gonzalo:** «Impostor Trivia cosas de fútbol, que no sea fácil, que sea medio difícil… que en una ronda haya de las dos cosas, que vaya subiendo niveles mientras emboca».
 - **Qué se hizo:** 19 grupos nuevos de fútbol (76 preguntas) de nivel 2 y 3 (Bayern, Liverpool, Chelsea, Premier, Inter, Napoli, clubes alemanes, Champions, DT del Barça, Copa de Europa, DT de Argentina y de Uruguay, arqueros campeones, Mundial 78, campeones de local, Balón de Oro del Mundial, uruguayos en el Atlético, Independiente, Intercontinental). Nada que dependa del Mundial 2026 (lo ganó España a Argentina 1-0) ni de Champions recientes. Cada pregunta de fútbol tiene nivel (`NIVEL_FUT`, 1 fácil / 2 media / 3 difícil). En la partida solo arranca en nivel 1 y sube con los aciertos: 3 aciertos → nivel 2, 7 → nivel 3 (`ordenarNivelTrivia`). Arriba dice «Ronda N · ⚽ Nivel X» y al subir «⬆️ ¡Subís de nivel!» (ES/EN/RU; las preguntas nuevas con ruso en impostor-idiomas.js). Las otras categorías no cambian. La sala con amigos y la tele no se tocaron.

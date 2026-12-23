@@ -298,8 +298,10 @@ function evaluar(r){
     if(!falta&&miG&&r.metidas.some(m=>grupoDe(m.n)&&grupoDe(m.n)!==miG))falta="ajena";
   }
   const negra=r.metidas.find(m=>m.n===8);
-  /* Gonzalo (21/12/2026): si ya estás en la negra (solo te queda la negra) y embocás la blanca, perdés */
-  if(negraAntes&&r.blancaAdentro&&!eraSaque)return terminar(o,["blancaNegra",nombres[p]]);
+  /* Gonzalo (21/12/2026): si ya estás en la negra y embocás la blanca, perdés.
+     Corregido 23/12/2026 (Gonzalo): solo si en la mesa quedaba únicamente la negra (los dos terminaron sus bolas).
+     Si quedan más bolas, es falta común: dos tiros para el rival. */
+  if(negraAntes&&r.soloNegra&&r.blancaAdentro&&!eraSaque)return terminar(o,["blancaNegra",nombres[p]]);
   if(negra){
     if(eraSaque){mensajeK("negraSaque");tono(300,.3,.2);setTimeout(()=>{armar();st.saque=true;st.colocar=false;pintarBarra();siguienteTurno()},1400);return}
     if(!negraAntes)return terminar(o,["negraAntes",nombres[p]]);
@@ -579,7 +581,7 @@ function trianguloDib(){
 function tirar(ang,fuerza){
   if(moviendo||fin||st.eligiendo)return;
   const v=180+fuerza*2300;const b=blanca();b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v;
-  st.colocar=false;moviendo=true;$("aviso").classList.remove("ver");disparo={primera:null,metidas:[],blancaAdentro:false,grupo:grupoJug(st.turno),negraAntes:enNegra(st.turno),saque:!!st.saque,ang,f:fuerza,rompio:false};sfx("choque",.3+fuerza*.5,0.72+Math.random()*.1,()=>tono(500,.06,.12));
+  st.colocar=false;moviendo=true;$("aviso").classList.remove("ver");disparo={primera:null,metidas:[],blancaAdentro:false,grupo:grupoJug(st.turno),negraAntes:enNegra(st.turno),soloNegra:bolas.every(b=>!b.dentro||b.n===0||b.n===8),saque:!!st.saque,ang,f:fuerza,rompio:false};sfx("choque",.3+fuerza*.5,0.72+Math.random()*.1,()=>tono(500,.06,.12));
 }
 /* Saque: en la mesa de verdad el triángulo nunca está perfecto y la bola reparte el golpe; con choques
    "perfectos" se queda todo junto (péndulo de Newton). Al primer choque del saque el golpe se reparte
@@ -1052,7 +1054,7 @@ function reglas(){
   <li><b>Lisas (1 al 7) o rayadas (9 al 15):</b> te tocan las de la primera bola que entra, también en el saque. Si en el saque entra primero una lisa, sos lisas; si además metiste una rayada, el rival tiene dos tiros.</li>
   <li>Siempre tenés que tocar primero una bola tuya. Si metés una tuya, seguís tirando.</li>
   <li><b>La negra:</b> cuando metiste todas las tuyas, la negra tiene que entrar en la <b>misma tronera</b> donde entró tu última bola (se ilumina en amarillo).</li>
-  <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta, o si metés la blanca cuando ya estás tirando a la negra.</li>
+  <li>Perdés si la negra entra en otra tronera, antes de tiempo o con falta, o si metés la blanca cuando en la mesa ya solo queda la negra (si quedan más bolas, es falta: dos tiros para el rival).</li>
   <li><b>Misma tronera:</b> si a los dos les quedó la misma, el primero que tira a la negra elige la tronera y el otro va a la contraria.</li>
   <li><b>Faltas:</b> meter la blanca, no tocar ninguna bola, tocar primero una del otro (o la negra antes de tiempo) o meter una bola del otro (aunque también metas una tuya; la del otro queda adentro).</li>
   <li><b>Bola mamando:</b> si la blanca queda pegada a una del otro (o a la negra antes de tiempo), aparece un dedo y la separa el ancho de un dedo. Si queda pegada a una tuya, se juega así.</li>
@@ -1068,7 +1070,7 @@ function reglas(){
   <li><b>Solids (1–7) or stripes (9–15):</b> you get the group of the first ball that drops, the break included. If a solid drops first on the break you are solids; if a stripe also drops, your rival gets two shots.</li>
   <li>You always have to hit one of your balls first. If you pot one of yours, you keep shooting.</li>
   <li><b>The 8-ball:</b> once all your balls are in, the 8-ball must go into the <b>same pocket</b> as your last ball (it lights up in yellow).</li>
-  <li>You lose if the 8-ball goes into another pocket, too early or with a foul, or if you pot the cue ball while shooting at the 8-ball.</li>
+  <li>You lose if the 8-ball goes into another pocket, too early or with a foul, or if you pot the cue ball when only the 8-ball is left on the table (if other balls are left, it is a foul: two shots for your opponent).</li>
   <li><b>Same pocket:</b> if both players end up with the same pocket, the first to shoot at the 8-ball chooses it and the other gets the opposite one.</li>
   <li><b>Fouls:</b> potting the cue ball, hitting no ball, hitting an opponent's ball first (or the 8-ball too early) or potting an opponent's ball (even if you also pot one of yours; theirs stays in).</li>
   <li><b>Touching ball:</b> if the cue ball ends up touching an opponent's ball (or the 8-ball too early), a finger appears and moves it one finger apart. If it touches one of yours, you play it as it lies.</li>
@@ -1084,7 +1086,7 @@ function reglas(){
   <li><b>Сплошные (1–7) или полосатые (9–15):</b> твоя группа — та, чей шар упал первым, включая разбой. Если на разбое первой упала сплошная — ты играешь сплошными; если упала и полосатая, у соперника два удара.</li>
   <li>Первым всегда нужно задеть свой шар. Если забил свой — бьёшь дальше.</li>
   <li><b>Чёрный шар:</b> когда все твои забиты, чёрный должен войти в <b>ту же лузу</b>, что и твой последний шар (она подсвечена жёлтым).</li>
-  <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом, или если ты забил биток, играя на чёрный.</li>
+  <li>Проигрываешь, если чёрный вошёл в другую лузу, раньше времени или с фолом, или если ты забил биток, когда на столе остался только чёрный (если есть другие шары, это фол: два удара сопернику).</li>
   <li><b>Одна луза:</b> если у обоих одна и та же луза, первый, кто бьёт по чёрному, выбирает её, а сопернику — противоположная.</li>
   <li><b>Фолы:</b> забить биток, не задеть ни один шар, первым задеть шар соперника (или чёрный раньше времени) или забить шар соперника (даже если забил и свой; шар соперника остаётся в лузе).</li>
   <li><b>Касание:</b> если биток прижался к шару соперника (или к чёрному раньше времени), появляется палец и отодвигает его на ширину пальца. Если прижался к твоему — играешь как есть.</li>
