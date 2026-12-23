@@ -109,8 +109,8 @@ if(L==="en")document.documentElement.classList.add("gya-splash-en");}catch(e){}}
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8">
-<meta name="gya-web-release" content="v1545">
-<meta name="gya-web-change" content="Pantalla de carga nueva para los que juegan en inglés">
+<meta name="gya-web-release" content="v1546">
+<meta name="gya-web-change" content="Android registrados: cartel de Google Play al volver">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -4313,7 +4313,9 @@ function esAndroidNavegador(){
   }catch(e){return false;}
 }
 let avisoPlayWebHecho=false;
-function avisoPlayWeb(siguiente){
+/* 23/12/2026: ¿ya estaba registrado al abrir esta vez? (no cuenta el alta recién hecha desde el anuncio) */
+const pwRegistradoAntes=(()=>{try{return !!(localStorage.getItem("gya_nombre")||"").trim();}catch(e){return false;}})();
+function avisoPlayWeb(siguiente,metaReg){
   if(avisoPlayWebHecho)return false;
   let forzar=false,ya=true;
   try{forzar=new URLSearchParams(location.search).get("probarplay")==="1";
@@ -4324,7 +4326,7 @@ function avisoPlayWeb(siguiente){
   const libre=$("setup")&&$("setup").style.display!=="none"&&!document.body.classList.contains("ext-abierta")&&!document.querySelector(".capa.ver")&&!document.querySelector(".pf-bienv");
   /* 05/12/2026: el que llega desde Instagram/Facebook (video de la tele) no ve este cartel: va directo a probar un juego. */
   let deMeta=false;try{deMeta=/Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent||"")||new URLSearchParams(location.search).has("fbclid");}catch(e){}
-  if(!forzar&&(ya||(deMeta&&!window.GyaRuMenuActive?.())||conParametros||!libre||!esAndroidNavegador()))return false;
+  if(!forzar&&((!metaReg&&ya)||(!metaReg&&deMeta&&!window.GyaRuMenuActive?.())||(!metaReg&&conParametros)||!libre||!esAndroidNavegador()))return false;
   gyaPintarInstalacion();
   avisoPlayWebHecho=true;try{sessionStorage.setItem("gya_aviso_play_web","1");}catch(e){}
   const c=$("capaPlayWeb"),antes=document.activeElement;
@@ -4335,7 +4337,7 @@ function avisoPlayWeb(siguiente){
     if(typeof siguiente==="function")siguiente();
   };
   const tecla=e=>{if(e.key==="Escape"){e.preventDefault();cerrar("cerrado");}};
-  $("pwDescargar").onclick=()=>cerrar("descargar");
+  $("pwDescargar").onclick=e=>{cerrar("descargar");/* 23/12/2026: dentro de Instagram/Facebook el link web queda en su navegador: se abre directo la app de Play Store. */if(deMeta){try{e.preventDefault();location.href="intent://details?id=io.github.gvelazcamp.twa#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url="+encodeURIComponent(URL_PLAY_STORE)+";end";}catch(x){}}};
   $("pwSeguir").onclick=()=>cerrar("navegador");
   $("pwCerrar").onclick=()=>cerrar("cerrado");
   c.onclick=e=>{if(e.target===c)cerrar("cerrado");};
@@ -4354,6 +4356,17 @@ function avisoPlayWeb(siguiente){
   if(document.body)iniciar();else document.addEventListener("DOMContentLoaded",iniciar);
 })();
 function gyaCampanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
+/* 23/12/2026 (Gonzalo: «el registro rápido era para que se registraran y después descargaran en Android»):
+   el que juega en el navegador de un Android y YA estaba registrado al abrir (no en la misma visita del alta)
+   ve el cartel de Google Play cada vez que vuelve, como máximo una vez por día, hasta que toca «Descargar».
+   Incluye a los que vienen del navegador de Instagram/Facebook y a los que entran por el link de un juego
+   (sale cuando quedan en el inicio libre). Nunca encima de otro cartel. */
+(function(){let n=0;const hoy=new Date().toISOString().slice(0,10);function mirar(){try{
+  if(avisoPlayWebHecho||!pwRegistradoAntes||typeof perfilExiste!=="function"||!perfilExiste()||!esAndroidNavegador())return;
+  if(localStorage.getItem("gya_aviso_play_web")==="descargar"||localStorage.getItem("gya_aviso_play_dia")===hoy)return;
+  if(avisoPlayWeb(null,true)){try{localStorage.setItem("gya_aviso_play_dia",hoy);}catch(e){}return;}
+  if(++n<400)setTimeout(mirar,3000);
+}catch(e){}}setTimeout(mirar,9000);})();
 function gyaInicioParaInstalacion(){
   const q=new URLSearchParams(location.search);
   const plain=k=>/^(utm_|fbclid$|gclid$|ttclid$)/.test(k);

@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1546: los de Android que ya se registraron ven el cartel de Google Play al volver
+- REGLA DE GONZALO: «el registro rápido era para que se registraran y después descargaran en Android, no que jueguen siempre en el navegador». Caso: Camilia (Canadá, anuncio en inglés, Samsung S9 en el navegador de Instagram) nunca iba a ver el cartel, porque desde el 05/12 los que llegan de Instagram/Facebook no lo veían y además entraba siempre por el link del Tutti.
+- Ahora: el que juega en el navegador de un Android y YA estaba registrado al abrir (no en la misma visita del alta) ve «¡Llevá el juego en tu celular!» (en su idioma) cada vez que vuelve, como máximo una vez por día (`gya_aviso_play_dia`), hasta que toca «Descargar» (`gya_aviso_play_web`="descargar"). Vale también desde Instagram/Facebook y aunque entre por el link de un juego: sale cuando queda en el inicio libre, nunca encima de otro cartel. Los recién llegados del anuncio siguen sin verlo. iPhone y la app no cambian.
+- Dentro de Instagram/Facebook, «Descargar» abre directo la app de Play Store (intent://, con la página web de respaldo).
+- Probado (Android + Instagram, alta por el anuncio en inglés): misma visita del alta → no sale; vuelve → dentro del Tutti no, al quedar en el inicio sí («Take the game with you!»); otra vez el mismo día → no.
+
 ### 23/12/2026 — v1545: pantalla de carga propia para los que juegan en inglés
 - Gonzalo pidió un fondo lindo «con cosas inglesas» y eligió esta: `assets/splash-en.webp` (941×1672, como splash.webp): noche con luna, London Eye, Big Ben, Tower Bridge, Empire State y Estatua de la Libertad, fichas «WORDS», el logo al medio (sin cambiar), «A word game for everyone ♥» y «SPIN · GUESS · PLAY · WIN». Dibujada con SVG (sin IA ni herramientas pagas); generador en `tools/splash_en_gen.py`.
 - Se muestra con la clase `gya-splash-en` (misma regla de idioma que i18n.js). En español sigue la ilustración de siempre. Probado en celular y PC (1366).
