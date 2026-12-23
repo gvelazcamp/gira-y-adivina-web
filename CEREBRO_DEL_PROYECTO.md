@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1528: arreglos de la tele (Android TV)
+- **Pool fluido en la tele:** en pool.html con `?tvver=1` la parte quieta de la mesa (madera con `shadowBlur` 24, cromados, paño con degradé, diamantes) se dibuja una vez en un lienzo aparte (`mesaCache`, se rehace si cambia el tamaño) y se copia en cada cuadro; `mesaDib()` quedó partida en `mesaBase()` + `mesaResto()` (lo animado: triángulo, troneras marcadas). La tele dibuja a 1,5× como máximo. El celular queda igual que antes. Prueba con CPU 8× más lenta y sin GPU: 5 → 18,7 cuadros por segundo; la imagen no cambia.
+- **Agarrame un huevo en la tele no cargaba:** el juego bajaba three.js de cdn.jsdelivr.net; ahora usa la copia del repo `lib/three/three.module.min.js` (la misma r160). Probado con tele + celular simulados: menú, Nueva partida y la granja 3D andan.
+- **Bots online, nunca «La Compu»** (regla de Gonzalo): en la tele, Reloj Mental, Atrapá el Barril y Penales, si se juega solo, el rival es un nombre de jugador online (`botOnlineTV(T)`, de `NOMBRES_ONLINE`). Textos «Si estás solo, juega un rival online» en ES/EN/RU.
+- **Impostor Trivia arranca sin categorías marcadas** en la tele (`todas:false`); en el celular ya arrancaba así. Cada uno elige.
+
 ### 23/12/2026 — v1527: tele (Android TV), música del Pool en Impostor Trivia y Penales + sonido de correcto
 - Pedido de Gonzalo: en la tele, la música del Pool (`assets/pool/musica.mp3`) en Impostor Trivia y en Penales, y en Impostor Trivia un sonido de correcto. En tele.js (?v=mus1527): `MUSICA_TELE["impostor-trivia"]` y `MUSICA_TELE.penales` apuntan a esa música; si el id trae "/", se usa como ruta directa. Volumen bajo (0,2) y se calla con el podio, Giro y el micrófono, como los demás juegos. Al revelar una respuesta con al menos un acierto, la tele toca `festejo-frase.mp3` (el mismo correcto del celular, cortado a 1,3 s) además del bip.
 - Probado con tele + celular simulados (telered=local): en los dos juegos arranca `assets/pool/musica.mp3`, sin errores. El sonido de correcto no se probó en vivo (hace falta acertar una pregunta).

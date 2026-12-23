@@ -618,6 +618,10 @@ Cannon|Пушка
 Zurdo de Oro|Золотой левша
 Golden Lefty|Золотой левша
 La Compu|Компьютер
+Juegan los 2 primeros de la sala. Si estás solo, juega un rival online.|Играют первые 2 в комнате. Если ты один, играет онлайн-соперник.
+Juegan hasta 4 de la sala. Si estás solo, juega un rival online.|Играют до 4 человек из комнаты. Если ты один, играет онлайн-соперник.
+The first 2 in the room play. If you're alone, an online rival plays.|Играют первые 2 в комнате. Если ты один, играет онлайн-соперник.
+Up to 4 in the room play. If you're alone, an online rival plays.|Играют до 4 человек из комнаты. Если ты один, играет онлайн-соперник.
 The Computer|Компьютер
 La compu|Компьютер
 The computer|Компьютер

@@ -210,7 +210,7 @@ const BANDAS=[
 const RAYA=H*0.75;
 const COLORES={1:"#f6c22e",2:"#2c5fd4",3:"#e2382c",4:"#7a3fb6",5:"#f27b1c",6:"#1e9a4b",7:"#8c2626",8:"#151515",9:"#f6c22e",10:"#2c5fd4",11:"#e2382c",12:"#7a3fb6",13:"#f27b1c",14:"#1e9a4b",15:"#8c2626"};
 const $=id=>document.getElementById(id);
-const cv=$("mesa"),ctx=cv.getContext("2d"),ctxMesa=ctx;
+const cv=$("mesa");let ctx=cv.getContext("2d");const ctxMesa=ctx;
 let esc=1,ox=0,oy=0,dpr=1;
 let SIM=false,bolas=[],modo="bot",nombres=["Vos","Rival"];
 /* online: yo = mi lugar (0 anfitrión, 1 invitado). En «bot» yo=0 y el rival online simulado es 1. */
@@ -762,7 +762,7 @@ function jugarBot(){
 let MARGEN=48,tablaIzq=0;
 let tuboL=0,tuboR=0,ROT=false,scrW=0;
 function medir(){
-  const r=cv.getBoundingClientRect();dpr=Math.min(2.5,window.devicePixelRatio||1);
+  const r=cv.getBoundingClientRect();dpr=Math.min(TVVER?1.5:2.5,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;
   /* tele: mesa acostada (la blanca a la izquierda, el triángulo a la derecha); la barra de nombres queda arriba */
   ROT=TVVER&&r.width>r.height;scrW=r.width;
@@ -805,7 +805,7 @@ function cromado(x,y,w,h,r){
   const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#f4f6f8");g.addColorStop(0.45,"#9aa3ad");g.addColorStop(0.55,"#d9dee3");g.addColorStop(1,"#6d7680");
   ctx.fillStyle=g;roundRect(x,y,w,h,r);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1;ctx.stroke();
 }
-function mesaDib(){
+function mesaBase(){
   /* sombra y madera */
   ctx.save();ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=24;ctx.shadowOffsetY=10;
   ctx.fillStyle="#6e2c12";roundRect(X(-F),Y(-F),S(W+2*F),S(H+2*F),S(22));ctx.fill();ctx.restore();
@@ -833,6 +833,20 @@ function mesaDib(){
   /* puntos de la negra y de la blanca */
   ctx.fillStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.arc(X(SPOT.x),Y(SPOT.y),S(3),0,7);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.arc(X(W/2),Y(H*0.82),S(2.5),0,7);ctx.fill();
+}
+/* 23/12/2026 (Gonzalo: «el pool anda trancado en Android TV»): en la tele la parte quieta de la mesa (madera con sombra
+   difuminada, cromados, paño con degradé, diamantes) se dibuja una sola vez en un lienzo aparte y después se copia en
+   cada cuadro. Además la tele dibuja a 1,5× como máximo. En el celular queda igual que siempre. */
+let mesaCache=null,mesaClave="";
+function mesaDib(){
+  if(TVVER){const clave=[cv.width,cv.height,ROT,esc,ox,oy,dpr,scrW].join(":");
+    if(!mesaCache||clave!==mesaClave){mesaClave=clave;mesaCache=mesaCache||document.createElement("canvas");mesaCache.width=cv.width;mesaCache.height=cv.height;
+      const c0=ctx,m=mesaCache.getContext("2d");m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,mesaCache.width,mesaCache.height);m.setTransform(c0.getTransform());ctx=m;try{mesaBase();}finally{ctx=c0;}}
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(mesaCache,0,0);ctx.restore();}
+  else mesaBase();
+  mesaResto();
+}
+function mesaResto(){
   if(rack&&!rack.listo){const t=performance.now()/350;ctx.strokeStyle=`rgba(255,215,60,${0.55+0.35*Math.sin(t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(SPOT.x),Y(SPOT.y),S(R+4+3*Math.sin(t)),0,7);ctx.stroke();}
   /* boca de cada tronera con la forma real de las puntas (lo mismo que usa la física) */
   ctx.save();ctx.beginPath();ctx.rect(X(-F),Y(-F),S(W+2*F),S(H+2*F));ctx.rect(X(0),Y(0),S(W),S(H));ctx.clip("evenodd");

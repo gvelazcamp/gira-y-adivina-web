@@ -1354,7 +1354,7 @@
     const suddenNow=()=>{const a=jug[0],b=jug[1];return!!(a&&b&&(a.tiros.length>5||b.tiros.length>5||(a.tiros.length===5&&b.tiros.length===5&&a.tiros.filter(Boolean).length===b.tiros.filter(Boolean).length)));};
     function start(){const lista=T.jug.slice(0,2);if(!lista.length)return;token++;
       jug=lista.map(j=>({pid:j.pid,n:String(j.n||"Jugador").slice(0,12),pj:-1,listo:false,tiros:[]}));
-      if(jug.length===1)jug.push({pid:"cpu",n:"La Compu",pj:Math.floor(Math.random()*PEN_N),listo:true,tiros:[]});
+      if(jug.length===1)jug.push({pid:"cpu",n:botOnlineTV(T),pj:Math.floor(Math.random()*PEN_N),listo:true,tiros:[]});
       ["estadio","pelota"].concat(...[1,2,3,4].map(n=>[1,2,3,4,5].map(q=>"gol"+n+"-"+q).concat([1,2,3,4].map(q=>"pat"+n+"-"+q)))).forEach(im);
       k=0;elegidos={};anim=null;res=null;fase="elegir";actualizar();}
     function arrancarTanda(){jug.forEach(x=>{if(x.pj<0){const o=jug.find(y=>y!==x);x.pj=otroEq(o?o.pj:-1);}});fase="tanda";k=0;nuevoPenal();SND.arranca();}
@@ -1493,7 +1493,7 @@
           h='<div class="tl-sb-pop"><div class="tl-sb-pop-caja"><h2>'+(gano?'🏆 <span>¡Ganaste!</span>':'😢 <span>Ganó</span> '+esc(gan?gan.n:""))+'</h2>'
             +'<div class="tl-pen-pop-marc">'+J.map(j=>'<span>'+esc(j.n)+'</span><b>'+j.goles+'</b>').join('<i>–</i>')+'</div>'
             +(mando?'<button type="button" class="tl-boton tl-oro" data-pen-start>⚽ <span>Jugar otra vez</span></button>'+menuB:'<p>📺 <span>Mirá la tele</span></p>')+'</div></div>';}
-        else if(c.fase==="config"||c.fase==="fin")h=mando?'<h2>⚽ '+(c.fase==="fin"?"¡Terminó!":"Penales")+'</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, contra la compu.</p><button type="button" class="tl-boton tl-oro" data-pen-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
+        else if(c.fase==="config"||c.fase==="fin")h=mando?'<h2>⚽ '+(c.fase==="fin"?"¡Terminó!":"Penales")+'</h2>'+resu+'<p>Juegan los 2 primeros de la sala. Si estás solo, juega un rival online.</p><button type="button" class="tl-boton tl-oro" data-pen-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
           :'<h2>⚽ Penales</h2>'+resu+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-pen-tomar>Tomar el control</button>';
         else h='<h2>⚽ Penales</h2><p>Esta tanda es de '+(c.jug||[]).map(j=>esc(j.n)).join(" y ")+'. Mirá la tele 📺</p>'+menuB;
       }else if(c.fase==="elegir"){
@@ -1839,6 +1839,8 @@
   const rmFmt=ms=>(Math.max(0,ms||0)/1000).toFixed(2).padStart(5,"0"),rmSeg=ms=>LRM((ms/1000)+" segundos",(ms/1000)+" seconds",(ms/1000)+" сек.");
   const rmTier=t=>[LRM("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"),LRM("¡Muy cerca!","So close!","Очень близко!"),LRM("Cerca","Close","Близко"),LRM("Lejos","Too far","Далеко"),LRM("No apretó","Didn't press","Не нажал")][t]||"";
   const RM_TC=["#ffd23f","#3dff8a","#7fd0ff","#ff9a9a","#ff9a9a"];
+  /* 23/12/2026 (Gonzalo: «nunca contra la compu, siempre bots online»): rival con nombre de jugador online. */
+  function botOnlineTV(T){const L=(typeof NOMBRES_ONLINE!=="undefined"&&NOMBRES_ONLINE.length?Array.from(NOMBRES_ONLINE).map(x=>String(x&&x.n||x)):["Fede_UY","Male98","Tomi_ARG","CamiMdeo","Vale_Punta","Nacho_10"]).filter(n=>n&&!T.jug.some(j=>String(j.n||"").toLowerCase()===n.toLowerCase()));return L[Math.floor(Math.random()*L.length)]||"Fede_UY";}
   function juegoRelojTV(T,actualizar){return juegoBotonTV(T,actualizar,"reloj");}
   function juegoBarrilTV(T,actualizar){return juegoBotonTV(T,actualizar,"barril");}
   function juegoBotonTV(T,actualizar,tipo){
@@ -1848,7 +1850,7 @@
     const mk=(pid,n,i)=>({pid,n:String(n||"Jugador").slice(0,12),pts:0,suma:0,ms:null,ok:false,antes:false,gano:false,plan:null,gan:0,tier:4,pop:false});
     const caida=()=>CAIDA[Math.min(ronda,CAIDA.length-1)];
     function start(){const l=humanosTele(T).slice(0,4);if(!l.length)return;token++;
-      jug=l.map((j,i)=>mk(j.pid,j.n,i));if(jug.length===1)jug.push(mk("cpu","La Compu",1));
+      jug=l.map((j,i)=>mk(j.pid,j.n,i));if(jug.length===1)jug.push(mk("cpu",botOnlineTV(T),1));
       ronda=0;gana=null;fase="juego";const r2=()=>Math.random()<.5?0:1;metas=[5+r2(),7+r2(),10,12+r2(),15].map(x=>x*1000);precargar();nuevaRonda();}
     function nuevaRonda(){sub="listo";cayo=false;ultSeg=-1;hasta=performance.now()+(R?3000:1800);
       tapSon=false;jug.forEach(j=>{j.ms=null;j.ok=false;j.antes=false;j.gano=false;j.plan=null;j.gan=0;j.tier=4;j.pop=false;});SND.turno();actualizar();}
@@ -2008,7 +2010,7 @@
       const o=el.querySelector("[data-bt-overlay]");
       if(fase==="juego"){o.innerHTML="";o.style.background="none";}
       else{let h;
-        if(fase==="config")h=R?'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⏱️ '+LRM('Reloj Mental','Mental Clock','Часы в голове')+'</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">'+LRM('El cronómetro arranca a la vista y después se tapa. Seguí contando en tu cabeza y apretá en tu celular justo en la meta 🎯.','The stopwatch starts in plain sight and then gets covered. Keep counting in your head and press on your phone right at the target 🎯.','Секундомер идёт на виду, а потом закрывается. Считай про себя и нажми на телефоне ровно на цели 🎯.')+'</p><p style="font-size:clamp(16px,2.2vw,32px)">'+LRM('5 rondas, cada una con otra meta y menos tiempo a la vista. Perfecto (±0,10 s) = 3 ⭐ · muy cerca = 2 · cerca = 1 · el más cerca +1. ¡La última vale doble! Hasta 4 jugadores; solo, contra la compu.','5 rounds, each with a new target and less time in sight. Perfect (±0.10 s) = 3 ⭐ · so close = 2 · close = 1 · closest +1. The last one counts double! Up to 4 players; alone, against the computer.','5 раундов, у каждого своя цель и всё меньше времени на виду. Идеально (±0,10 с) = 3 ⭐ · очень близко = 2 · близко = 1 · ближе всех +1. Последний раунд — очки x2! До 4 игроков; один — против компьютера.')+'</p>'
+        if(fase==="config")h=R?'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⏱️ '+LRM('Reloj Mental','Mental Clock','Часы в голове')+'</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">'+LRM('El cronómetro arranca a la vista y después se tapa. Seguí contando en tu cabeza y apretá en tu celular justo en la meta 🎯.','The stopwatch starts in plain sight and then gets covered. Keep counting in your head and press on your phone right at the target 🎯.','Секундомер идёт на виду, а потом закрывается. Считай про себя и нажми на телефоне ровно на цели 🎯.')+'</p><p style="font-size:clamp(16px,2.2vw,32px)">'+LRM('5 rondas, cada una con otra meta y menos tiempo a la vista. Perfecto (±0,10 s) = 3 ⭐ · muy cerca = 2 · cerca = 1 · el más cerca +1. ¡La última vale doble! Hasta 4 jugadores; si estás solo, juega un rival online.','5 rounds, each with a new target and less time in sight. Perfect (±0.10 s) = 3 ⭐ · so close = 2 · close = 1 · closest +1. The last one counts double! Up to 4 players; if you are alone, an online rival plays.','5 раундов, у каждого своя цель и всё меньше времени на виду. Идеально (±0,10 с) = 3 ⭐ · очень близко = 2 · близко = 1 · ближе всех +1. Последний раунд — очки x2! До 4 игроков; если ты один, играет онлайн-соперник.')+'</p>'
           :'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">🛢️ Atrapá el Barril</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">Los barriles cuelgan arriba y caen de golpe. Apretá en tu celular antes de que toquen el piso… ¡pero no antes de que caigan!</p><p style="font-size:clamp(16px,2.2vw,32px)">5 rondas, cada vez más rápido. Agarrarlo da ⭐ y el más rápido gana otra ⭐. Solo, jugás contra la compu.</p>';
         else{const l=jug.slice().sort((a,b)=>b.pts-a.pts||a.suma-b.suma);h='<h1 style="font-size:clamp(40px,8vw,130px);color:#ffda42;margin:0">🏆 ¡Ganó '+esc(gana?gana.n:"")+'!</h1><p style="font-size:clamp(22px,3.4vw,56px);margin:.2em 0">'+l.map(j=>esc(j.n)+" ⭐"+j.pts).join(" · ")+'</p><p style="font-size:clamp(16px,2.2vw,32px)">Jugá otra vez desde el celular.</p>';}
         o.style.background="#06102ecc";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:3vw">'+h+'</div>';}
@@ -2037,7 +2039,7 @@
       const boton=(on,t)=>'<button type="button" data-bt-ya '+(on?"":"disabled")+' style="display:block;width:min(100%,300px);aspect-ratio:1;margin:14px auto;border-radius:50%;border:8px solid '+(on?"#fff":"#ffffff40")+';background:'+(on?"radial-gradient(circle at 35% 30%,#ff8a7a,#d62d20)":"#3b2a55")+';color:#fff;font:900 clamp(26px,9vw,40px) system-ui;touch-action:manipulation;box-shadow:0 10px 0 #7a1810">'+t+'</button>';
       let key=JSON.stringify([c.fase,c.sub,c.token,c.ronda,mando,c.jug,mio===kR]),h;
       if(c.fase!=="juego"||!yoJ){
-        if(c.fase!=="juego")h=mando?'<h2>'+tit+'</h2>'+(c.fase==="fin"?'<p>'+(c.gana===yo?"¡Ganaste! 🏆":"¡Terminó!")+'</p>'+marca:'<p>Juegan hasta 4 de la sala. Si estás solo, contra la compu.</p>')+'<button type="button" class="tl-boton tl-oro" data-bt-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
+        if(c.fase!=="juego")h=mando?'<h2>'+tit+'</h2>'+(c.fase==="fin"?'<p>'+(c.gana===yo?"¡Ganaste! 🏆":"¡Terminó!")+'</p>'+marca:'<p>Juegan hasta 4 de la sala. Si estás solo, juega un rival online.</p>')+'<button type="button" class="tl-boton tl-oro" data-bt-start>'+(c.fase==="fin"?"Jugar otra vez":"Empezar")+'</button>'+menuB
           :'<h2>'+tit+'</h2>'+(c.fase==="fin"?marca:"")+'<p>Mirá la tele. Quien tiene el mando empieza.</p><button type="button" class="tl-boton" data-bt-tomar>Tomar el control</button>';
         else h='<h2>'+tit+'</h2><p>Esta partida es de '+(c.jug||[]).map(j=>esc(j.n)).join(", ")+'. Mirá la tele 📺</p>'+menuB;
       }else{
@@ -2206,7 +2208,7 @@
         podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
           filas:f.map(x=>({n:x.n,av:avDe(T,x.pid),pts:x.aciertos+"/"+e.total}))});}
       if(e.fase==="config")podioVisto=false;};
-    const engine=api.motor({minJug:1,todas:true,auto:2300,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
+    const engine=api.motor({minJug:1,todas:false,auto:2300,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
     return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;try{speechSynthesis.cancel();}catch(_){}}};
   }
@@ -2404,7 +2406,7 @@
     const send=(a,extra={})=>{if(frame?.contentWindow)frame.contentWindow.postMessage({t:"gya-egg-tv",a,...extra},location.origin)};
     function message(ev){if(dead||!frame||ev.source!==frame.contentWindow||ev.origin!==location.origin||ev.data?.t!=="gya-egg-tv")return;const m=ev.data;if(m.a==="exit"){T.volverMenu();return}if(m.a==="state"&&["menu","intro","play","shop","map"].includes(m.phase)&&phase!==m.phase){phase=m.phase;actualizar()}}
     window.addEventListener("message",message);
-    function pintar(root){if(frame&&root.contains(frame))return;owner=T.mando;const name=nombreDe(T,owner);root.innerHTML='<iframe title="Agarrame un huevo en TV" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#152b1c"></iframe>';frame=root.querySelector("iframe");frame.src="agarrame-un-huevo.html?eggTV=1&v=1.24&perfil="+encodeURIComponent(name)}
+    function pintar(root){if(frame&&root.contains(frame))return;owner=T.mando;const name=nombreDe(T,owner);root.innerHTML='<iframe title="Agarrame un huevo en TV" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#152b1c"></iframe>';frame=root.querySelector("iframe");frame.src="agarrame-un-huevo.html?eggTV=1&v=1528&perfil="+encodeURIComponent(name)}
     function accion(m){if(dead||m.pid!==T.mando)return;const s=Number(m.s)||0;if(s&&s<=(seqs[m.pid]||0))return;if(s)seqs[m.pid]=s;if(m.a==="egg_hold"){last=Date.now();send("hold",{keys:Array.isArray(m.keys)?m.keys.slice(0,8):[]})}else if(m.a==="egg_cmd"){send("cmd",{cmd:String(m.cmd||"")})}}
     function tic(){if(last&&Date.now()-last>650){last=0;send("hold",{keys:[]})}}
     function cel(){return{pantalla:"huevo",phase}}
@@ -3609,7 +3611,7 @@
     function accion(m){if(m.a!=="pool_tv"||m.pid!==dueno||!m.m||typeof m.m!=="object")return;if(m.m.k==="salir"){T.volverMenu();return;}enviar(m.m);}
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=36" title="Pool Bar"></iframe></div>`;
+        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1528" title="Pool Bar"></iframe></div>`;
         iframe=raiz.querySelector("iframe");}
     }
     function cel(){return{pantalla:"pool_tv",dueno,nombre:nombreDe(T,dueno)};}
