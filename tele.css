@@ -1012,3 +1012,12 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 /* Penales: popup del resultado al terminar la tanda (20/12/2026). */
 .tl-pen-pop-marc{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font:900 1.1rem Outfit,system-ui}.tl-pen-pop-marc b{font-size:2.6rem;color:#2ED18A;line-height:1}.tl-pen-pop-marc i{font-style:normal;opacity:.7;font-size:1.6rem}
 .tl-sb-pop-caja .tl-boton{width:100%;margin-top:8px}
+
+/* 23/12/2026 (Gonzalo: «las categorías de Quién soy como las de Tutti, más lindas»): tarjetas con dibujo; la elegida brilla con ✓. */
+.tl-qs-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,330px);margin:6px auto 12px}
+.tl-qs-cats .tl-qs-cat{position:relative;width:100%;min-height:0;aspect-ratio:3/4;margin:0;padding:0;border:0;border-radius:14px;background:transparent center/100% 100% no-repeat;box-shadow:none;filter:grayscale(.85) brightness(.6);opacity:.7;transition:transform .15s,filter .2s,opacity .2s;cursor:pointer}
+.tl-qs-cats .tl-qs-cat.tl-on{filter:drop-shadow(0 0 9px #F5B301CC) drop-shadow(0 5px 6px #0008);opacity:1}
+.tl-qs-cats .tl-qs-cat:active{transform:scale(.95)}
+.tl-qs-cat span{position:absolute;left:10%;right:10%;top:80%;bottom:3.5%;display:grid;place-items:center;font:800 clamp(.6rem,2.9vw,.8rem)/1 'Outfit',sans-serif;color:#FFF3D6;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+.tl-qs-cat i{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#1FA866;border:2px solid #fff;color:#fff;font-style:normal;font-weight:900;font-size:.8rem;display:none;place-items:center;box-shadow:0 2px 4px #0008}
+.tl-qs-cat.tl-on i{display:grid}

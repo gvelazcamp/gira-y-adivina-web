@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 23/12/2026 — v1535: Quién soy en la tele, categorías con tarjetas como Tutti
+- Gonzalo: «las categorías como el Tutti, que se vean más lindas». En el celular de la tele (`pintarQuien`, config) las categorías ya no son botones de texto: son tarjetas con el dibujo de cada una (`assets/quien-soy/cat_<id>.webp`, las mismas del Quién soy de un celular), 3 por fila. Las no elegidas se ven apagadas y la elegida brilla con ✓ verde, igual que en Tutti Frutti (`.tl-qs-cat` en tele.css ?v=qs1535). Probado en celular de 412 px.
+
 ### 23/12/2026 — v1534: Agarrame un huevo oculto en la tele
 - Gonzalo: «Agarrame un huevo sigue todo trancado, no se puede jugar; ocultalo hasta arreglar». En su Android TV queda en «Nueva partida» sin imágenes de los mapas y no responde. En tele.js (`bloqueado`), `huevo` queda oculto para todos, también para Vale y Gonzalo. El juego en el celular no cambió.
 - Pendiente: arreglar el Huevo en Android TV (probablemente la tele no aguanta el 3D o no carga las imágenes) y volver a mostrarlo.

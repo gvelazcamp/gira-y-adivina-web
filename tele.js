@@ -4599,7 +4599,7 @@
         raiz.querySelector("#tlQsOtra").onclick=()=>accion("qs_config");raiz.querySelector("#tlMenu").onclick=()=>accion("menu");return;}
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🌟 ¿Quién soy?</h2>
         <p>¿Quién adivina? (se pone de espaldas a la tele)</p><div class="tl-dc-opciones">${c.jug.map(j=>`<button type="button" data-quien="${esc(j.pid)}" class="${c.quien===j.pid?"tl-pz-activo":""}">${esc(j.n)}</button>`).join("")}</div>
-        <p>Categoría</p><div class="tl-dc-opciones">${c.cats.map(x=>`<button type="button" data-cat="${esc(x.id)}" class="${c.cat===x.id?"tl-pz-activo":""}">${esc(x.n)}</button>`).join("")}</div>
+        <p>Categoría</p><div class="tl-qs-cats">${c.cats.map(x=>`<button type="button" data-cat="${esc(x.id)}" class="tl-qs-cat${c.cat===x.id?" tl-on":""}" style="background-image:url(assets/quien-soy/cat_${esc(x.id)}.webp)" aria-label="${esc(x.n)}"><i>✓</i><span>${esc(/Cosas de la casa/.test(x.n)?"Casa":String(x.n).replace(/^\S+\s/,""))}</span></button>`).join("")}</div>
         <p>Tiempo</p><div class="tl-dc-opciones">${c.tiempos.map(t=>`<button type="button" data-t="${t}" class="${c.tiempo===t?"tl-pz-activo":""}">${t} s</button>`).join("")}</div>
         <button type="button" class="tl-boton tl-oro" id="tlQsEmpezar">▶ Empezar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button></div>`;
       raiz.querySelectorAll("[data-quien]").forEach(b=>b.onclick=()=>accion("qs_quien",{quien:b.dataset.quien}));
