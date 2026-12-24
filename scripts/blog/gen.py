@@ -57,7 +57,7 @@ def pagina(titulo,desc,url,cuerpo,activo=''):
 LOGOS={'/blog/'+a['slug']+'.html':a['logo'] for a in JUEGOS};JNOM={'/blog/'+a['slug']+'.html':a['juego'][0] for a in JUEGOS}
 def card(s,u,t,r,f):
     n=dict((x[0],x[1]) for x in SEC)[s]
-    if u in LOGOS:return f'<a class="card jn" href="{u}"><img src="{LOGOS[u]}" alt="" loading="lazy"><span class="tag">{n}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
+    if u in LOGOS:return f'<a class="card jn" href="{u}"><img src="{LOGOS[u]}" alt="" loading="lazy"><span class="tag">{JNOM[u]}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
     return f'<a class="card" href="{u}"><span class="tag">{n}{"<i class=nuevo>Nuevo</i>" if f else ""}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
 def escribir(rel,txt):
     p=os.path.join(R,rel);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w').write(txt)
