@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1612: Ruleta en la tele → siempre contra un rival online (bot)
+- Gonzalo: «siempre tengo que jugar contra un bot online». juegoRuletaTV abre la Sala TV con jug=2&bot=<nombre online> (botOnlineTV). sala-tv.js (solo con ?puente=1&bot=): se suma el jugador "pbot" con avatar al azar y juega solo por el mismo camino que un celular (recibirTVHost): gira, elige consonantes/vocales con letraHumana, compra vocal y resuelve con la misma lógica que jugarBot (candidatos, consRestantes), intenta la Prueba de Velocidad (plan por frase, a veces no la sabe), responde la Ronda Bonus (45 %), limpia el lodo y rompe el hielo. En la tele, cuando juega el rival el panel dice «⏳ Juega <nombre>» (ES/EN/RU).
+- Probado 90 s sin celular: Tele perdió el turno, el rival giró, eligió letras, compró vocal y resolvió ($2550). ?v sala-tv.js / tele.js bot1612.
+
 ### 24/12/2026 — v1611: Ruleta en la tele → SIEMPRE con el control (aunque haya celulares)
 - Gonzalo (foto): «la Ruleta se desconfiguró, hoy la jugamos con el control impecable». No se rompió por los cambios de voz: desde v1576 la Ruleta usaba el panel con el control SOLO si no había celulares; como él tenía el celular conectado (probando el Rosco), el celular pasó a ser el control y la tele quedó sin panel ni teclado. Ahora juegoRuletaTV: sinCel=true siempre (la tele es el jugador «ptele», 1 jugador, panel con flechas + OK y teclado) y los celulares muestran «Mirá la tele» (cel pantalla "ruleta_control").
 - Probado con un celular conectado: la tele muestra el panel, Girar con OK y teclado de consonantes; el celular «Mirá la tele».

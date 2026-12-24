@@ -3929,6 +3929,7 @@
     /* 24/12/2026 (Gonzalo: «arreglá la Ruleta como la teníamos hoy, con el control impecable»): SIEMPRE se juega con el control
        de la tele, aunque haya celulares en la sala (antes, con un celular conectado, el celular pasaba a ser el control y la tele
        quedaba sin panel/teclado). Los celulares muestran «Mirá la tele». */
+    const botRul=botOnlineTV(T);
     const sinCel=true,PID="ptele",nombreTV=()=>{const c=cuentaTV();return(c&&c.n)||LRM("Tele","TV","ТВ");};
     const VOC="AEIOU",LET="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split(""),FILAS=["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"];
     const aIframe=d=>{try{if(iframe&&iframe.contentWindow)iframe.contentWindow.postMessage(d,location.origin);}catch(_){}};
@@ -3953,6 +3954,7 @@
       if(f==="vocal"&&turno)return{txt:LRM("🅰️ Elegí una vocal","🅰️ Pick a vowel","🅰️ Выбери гласную"),bot:[],let:l=>VOC.includes(l)&&!usadas.has(l)};
       if(f==="girar"&&turno){const b=[];if(V.cons!==0)b.push(["girar","🎡 "+LRM("Girar","Spin","Крутить")]);if(V.hayVoc&&j.ronda>=250)b.push(["vocal","🅰️ "+LRM("Comprar vocal","Buy a vowel","Купить гласную")]);b.push(["resolver","💡 "+LRM("Resolver","Solve","Решить")]);
         return{txt:LRM("🎯 Tu turno · $","🎯 Your turn · $","🎯 Твой ход · $")+(j.ronda||0),bot:b,let:false};}
+      const q=V.jug[V.turno];if(q&&!turno&&["girar","consonante","vocal","lodo"].includes(f))return{txt:"⏳ "+LRM("Juega ","Playing: ","Ходит ")+q.n,bot:[],let:false};
       return{txt:"⏳ …",bot:[],let:false};}
     function pintarPanel(){if(!sinCel||!panel)return;
       if(modo==="escribir"){panel.innerHTML=`<div class="tl-rt-txt">💡 ${LRM("Escribí la frase","Type the phrase","Напиши фразу")}</div><div class="tl-rt-escrito">${esc(escrito)}<i>▏</i></div>
@@ -3977,8 +3979,8 @@
       if(foco<0){foco=0;marcarCtl(panel,"[data-rk]",foco);return true;}const k=els[foco]?.dataset.rk;if(k){try{SND.tic();}catch(_){}apretar(k);}return true;}
     function pintar(raiz){
       if(iframe&&raiz.contains(iframe))return;
-      const n=1;/* siempre 1 jugador: la tele con el control */
-      raiz.innerHTML=`<div class="tl-pze${sinCel?" tl-rt-con":""}"><div class="tl-centro" style="position:absolute;inset:0"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>🎡 ${LRM("Abriendo la Ruleta…","Opening the Wheel…","Открываем колесо…")}</h1></div><iframe src="index.html?tvhost=1&amp;avisar=${encodeURIComponent(T.cod)}&amp;jug=${n}&amp;puente=1" title="La Ruleta" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s;background:#160B24"></iframe>${sinCel?`<div class="tl-rt-panel"></div>`:""}</div>`;
+      const n=2;/* la tele con el control + un rival online (bot, sala-tv.js) */
+      raiz.innerHTML=`<div class="tl-pze${sinCel?" tl-rt-con":""}"><div class="tl-centro" style="position:absolute;inset:0"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>🎡 ${LRM("Abriendo la Ruleta…","Opening the Wheel…","Открываем колесо…")}</h1></div><iframe src="index.html?tvhost=1&amp;avisar=${encodeURIComponent(T.cod)}&amp;jug=${n}&amp;bot=${encodeURIComponent(botRul)}&amp;puente=1" title="La Ruleta" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s;background:#160B24"></iframe>${sinCel?`<div class="tl-rt-panel"></div>`:""}</div>`;
       iframe=raiz.querySelector("iframe");panel=raiz.querySelector(".tl-rt-panel");pintarPanel();}
     return{accion,pintar,tecla,cel:()=>({pantalla:"ruleta_control"}),fin(){muerto=true;clearInterval(holaT);removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
   }

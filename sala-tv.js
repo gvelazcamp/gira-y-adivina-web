@@ -176,4 +176,59 @@
       if(host && !buttons().includes(document.activeElement)) { const first=buttons()[0]; if(first)first.focus(); }
     },1000);
   });
+  /* 24/12/2026 (Gonzalo: «siempre tengo que jugar contra un bot online»): en la Ruleta de «Juegos en la tele»
+     (?puente=1&bot=<nombre>) se suma un rival online (pid "pbot") que juega solo: gira, elige letras, compra vocales,
+     resuelve cuando ya casi se ve la frase, intenta la Prueba de Velocidad y la Ronda Bonus, limpia el lodo y rompe el hielo.
+     Usa el mismo camino que un celular (recibirTVHost) y las mismas ideas que el bot del juego (letraHumana, candidatos). */
+  const botNombre = host && puente ? cleanText(params.get('bot'), 12) : '';
+  if (botNombre) {
+    const BID = 'pbot';
+    const mandarBot = o => { try { recibirTVHost({ ...o, pid: BID }); } catch (e) {} };
+    const AVS = ['avatar-02','avatar-05','avatar-07','avatar-09','avatar-12','avatar-14','avatar-17','avatar-19'];
+    const av = AVS[Math.floor(Math.random() * AVS.length)];
+    let unido = false, proximo = 0, tossClave = '', tossPlan = null, bonusClave = '', esperaResolver = null;
+    const unir = () => { if (unido || tvPartidaIniciada) return; unido = true; mandarBot({ a: 'tv_hola', n: botNombre, av }); };
+    setTimeout(() => { const esp = setInterval(() => { if (unido || tvPartidaIniciada) { clearInterval(esp); return; } if (familiaJugadores.length || Date.now() - t0 > 6000) { unir(); clearInterval(esp); } }, 300); }, 400);
+    const t0 = Date.now();
+    const erronea = () => { try { const c = candidatos().map(x => x.t).filter(x => norm(x) !== norm(S.frase)); if (c.length) return c[Math.floor(Math.random() * c.length)]; } catch (e) {}
+      const p = S.frase.split(''); const i = p.findIndex((c, k) => c !== ' ' && k > 1); if (i >= 0) p[i] = p[i] === 'A' ? 'E' : 'A'; return p.join(''); };
+    const ratio = () => { const l = [...S.frase].filter(c => c !== ' '); return l.length ? l.filter(c => S.abiertas.has(c)).length / l.length : 0; };
+    setInterval(() => {
+      if (!S || !unido || typeof S.frase !== 'string') return;
+      const idx = S.jug.findIndex(j => j.id === BID); if (idx < 0) return;
+      const ahora = Date.now(), f = S.fase, j = S.jug[idx];
+      /* Prueba de Velocidad: un plan por frase (a veces no la sabe), reacciona una sola vez */
+      if (f === 'tossup') {
+        if (tossClave !== S.frase) { tossClave = S.frase; const r = Math.random();
+          tossPlan = r < .3 ? null : { umbral: .55 + Math.random() * .35, prec: .5 + Math.random() * .35, hecho: false }; }
+        if (!tossPlan || tossPlan.hecho || S.tossPausado || animando) return;
+        const tot = [...S.frase].filter(c => c !== ' ').length, rev = S.tossPos ? S.tossPos.size : 0;
+        if (tot && rev / tot >= tossPlan.umbral) { tossPlan.hecho = true; mandarBot({ a: 'toss_pausa' });
+          const ok = Math.random() < tossPlan.prec; setTimeout(() => { if (S && S.fase === 'tossup' && S.tossPausado) mandarBot({ a: 'resolver', txt: ok ? S.frase : erronea() }); }, 1400 + Math.random() * 1400); }
+        return;
+      }
+      /* Ronda Bonus en Sala TV: todos responden a la vez */
+      if (f === 'bonus_resolver') {
+        if (bonusClave !== S.frase) { bonusClave = S.frase; const ok = Math.random() < .45;
+          setTimeout(() => { if (S && S.fase === 'bonus_resolver' && !(S.bonusListos || [])[idx]) mandarBot({ a: 'resolver', txt: ok ? S.frase : erronea() }); }, 5000 + Math.random() * 9000); }
+        return;
+      }
+      if (S.turno !== idx || animando || ahora < proximo) return;
+      const pausa = () => { proximo = ahora + 1300 + Math.random() * 1500; };
+      if (f === 'lodo') { pausa(); setTimeout(() => mandarBot({ a: 'lodo_limpio' }), 900); return; }
+      const hielo = Object.keys(j.hielo || {}); if (hielo.length) { proximo = ahora + 350; mandarBot({ a: 'hielo_tap', l: hielo[0] }); return; }
+      if (f === 'consonante') { const c = letraHumana('cons'); pausa(); if (c) mandarBot({ a: 'letra', l: c }); return; }
+      if (f === 'vocal') { const v = letraHumana('voc'); pausa(); if (v) mandarBot({ a: 'letra', l: v }); return; }
+      if (f !== 'girar') return;
+      if (!esperaResolver) { esperaResolver = ahora + 900 + Math.random() * 1300; return; }
+      if (ahora < esperaResolver) return; esperaResolver = null; pausa();
+      const r = ratio(), plata = j.ronda || 0;
+      let chance = Math.pow(Math.max(0, (r - .5) / .5), 1.7) * .8; if (plata >= 800) chance *= 1.35; if (plata === 0) chance *= .45;
+      if (r > .5 && Math.random() < chance) { const c = candidatos(); mandarBot({ a: 'resolver', txt: c.length ? c[Math.floor(Math.random() * c.length)].t : S.frase }); return; }
+      const vocLibres = [...VOCALES].filter(x => !S.usadas.has(x));
+      if (vocLibres.length && plata >= 250 && (consRestantes() === 0 || (plata >= 700 && r < .6 && Math.random() < .3))) { mandarBot({ a: 'vocal' }); return; }
+      if (consRestantes() === 0) { const c = candidatos(); mandarBot({ a: 'resolver', txt: c.length ? c[0].t : S.frase }); return; }
+      mandarBot({ a: 'girar' });
+    }, 400);
+  }
 })();
