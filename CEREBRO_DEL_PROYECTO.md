@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1570: splash y logo «Крути и угадывай» para los que juegan en ruso
+- Gonzalo mandó el logo ruso («КРУТИ И УГАДЫВАЙ · ИГРЫ И ВИКТОРИНЫ»): «hagamos un splash para los que juegan en ruso y ponemos este logo». Logos assets/logo-ru.webp (1254), logo-ru-inicio (840), logo-ru-inicio-chico (420), logo-ru-chico (160), cambiados por el mapa IMG de i18n.js (clave "ru", igual que el inglés). Splash assets/splash-ru.webp ?v=1 hecho con tools/splash_ru_gen.py (copia del de inglés): Moscú de noche con San Basilio (cúpulas de colores), muralla y torre Spásskaya con estrella roja, edificio estalinista y torre Ostankino; fichas С Л О В А; textos «Игра в слова / для всех» y «КРУТИ · УГАДЫВАЙ · ИГРАЙ». Clase gya-splash-ru en el script del head con la misma regla que i18n-ru-menu.js (lang=ru, gya_menu_ru=1, o celular en ruso sin idioma guardado); tiene prioridad sobre inglés y latino. i18n.js ?v=logoru1570.
+- Probado: ruso a 412 y 1366 (splash ruso y logo-ru en todas las imágenes), EN sigue con Spin & Guess, UY con el original, PE con el latino; sin errores ni 404.
+
 ### 24/12/2026 — v1569: logo «Spin & Guess · Trivia Games» para los que juegan en inglés
 - Gonzalo mandó el logo «SPIN & GUESS · TRIVIA GAMES»: «Logo para todo lo que juegan en inglés». Archivos assets/logo-en.webp (1254), logo-en-inicio.webp (840), logo-en-inicio-chico.webp (420), logo-en-chico.webp (160). Se cambia con el mapa IMG de i18n.js (assets/logo*.webp y logo-lat*.webp → logo-en* cuando el idioma es inglés; vuelve solo al pasar a español), así vale en todo el sitio, la tele incluida. Fondo .setup-fondo-logo en inglés y splash en inglés (assets/splash-en.webp ?v=2, rehecho con tools/splash_en_gen.py usando logo-en.webp). i18n.js ?v=logoen1569 (index, sw, tutti.html). Ruso y español sin cambios; latinoamericanos siguen con su logo.
 - Probado: US en inglés a 412 y 1366 ve logo-en en todas las imágenes; cambiar a español vuelve al logo de siempre y de nuevo a inglés pone el nuevo; UY sigue con el original y PE con el latino; sin errores ni 404.
