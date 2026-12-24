@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1610: celular que entra a la sala desde la tele → «🔊 Tocá para entrar a la sala»
+- Gonzalo encontró la causa: «si llegás desde el cel, Impostor Trivia y demás tienen audio en el cel; si llegás desde la tele, no». Entrando por el QR de la tele (?telecel=COD&n=…) el celular abría la sala directo, sin ningún toque, y Android no deja hablar a una página que nunca se tocó. Ahora iniciarCel → entrarConToque(): si navigator.userActivation.hasBeenActive es false, primero muestra «📺 Sala de la tele · Código · 🔊 Tocá para entrar a la sala · Así el celular puede leer las preguntas en voz alta» (ES/EN/RU); con ese toque se habilita la voz para todos los juegos (Rosco, 100 Rioplatenses, Duelo, Trivia, ¿Qué número soy?). Si se entra desde el celular (ya hubo toques) entra directo como antes.
+- Probado en la compu simulando un celular sin toques: aparece el botón; al tocarlo entra y 100 Rioplatenses y Duelo se leen en el celular.
+
 ### 24/12/2026 — v1609: Rosco en la tele → si el celular no habla, botón «🔊 Tocá para escuchar la pregunta»
 - Gonzalo: «sigue sin hablar el cel; Impostor Trivia lo hace impecable». Diferencia: en la Trivia se toca el celular (categorías, respuestas) y en el Rosco se juega con el control de la tele y hablando, así que la página del celular nunca recibió un toque y Android no deja hablar a la voz. Ahora (decirRosco): si navigator.userActivation.hasBeenActive es false, si da error not-allowed o si a los 1,8 s no arrancó, aparece abajo el botón amarillo «🔊 Tocá para escuchar la pregunta» (ES/EN/RU, pegado a <html> porque en el celular de la sala el body oculta lo que no es la sala). Con ese toque habla y las siguientes salen solas. Si el micrófono estaba prendido, espera 450 ms antes de hablar.
 - Probado en la compu simulando un celular sin toques: aparece el botón, al tocarlo lee la pista y la siguiente la lee sola.

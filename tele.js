@@ -5356,8 +5356,19 @@
     setInterval(()=>{const el=raiz.querySelector("#tlTfReloj");if(el){const ms=Math.max(0,tfSegundos-(Date.now()-tfInicioReloj));el.textContent=Math.ceil(ms/1000)+" s";el.classList.toggle("tl-urgente",ms<=10000);}},250);
     window.gyaTeleSalir=()=>salirSala(true);
     setInterval(()=>{if(conectado&&ultimo&&Date.now()-visto>20000)teleCaida("noresponde");},4000);
-    if(nombreDirecto){nombre=limpio(nombreDirecto,14);try{localStorage.setItem("gya_tele_nombre",nombre);}catch(e){}entrar();}
-    else if(nombre&&P.get("n"))entrar();else pedirNombre();
+    /* 24/12/2026 (Gonzalo): si el celular entra desde la tele (código QR) abre la sala directo, sin ningún toque, y Android no deja
+       que la página hable: no se escuchaban las preguntas (Rosco, 100 Rioplatenses, Duelo, Trivia…). Entonces, si todavía no se tocó
+       nada, primero un botón «🔊 Tocá para entrar a la sala»; con ese toque la voz queda habilitada para todos los juegos. */
+    const entrarConToque=()=>{
+      if(!(navigator.userActivation&&!navigator.userActivation.hasBeenActive)){entrar();return;}
+      const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
+      raiz.innerHTML=`<div class="tl-cel-caja"><h2>📺 ${L("Sala de la tele","TV room","ТВ-комната")}</h2><p>${L("Código","Code","Код")} <b>${codCel}</b></p>
+        <button type="button" class="tl-boton tl-oro" id="tlEntrarToque">🔊 ${L("Tocá para entrar a la sala","Tap to join the room","Нажми, чтобы войти")}</button>
+        <p class="tl-ayuda">${L("Así el celular puede leer las preguntas en voz alta.","So your phone can read the questions out loud.","Так телефон сможет читать вопросы вслух.")}</p></div>`;
+      raiz.querySelector("#tlEntrarToque").onclick=()=>{try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);}}catch(e){}entrar();};
+    };
+    if(nombreDirecto){nombre=limpio(nombreDirecto,14);try{localStorage.setItem("gya_tele_nombre",nombre);}catch(e){}entrarConToque();}
+    else if(nombre&&P.get("n"))entrarConToque();else pedirNombre();
   }
 
   /* Versión a la vista (03/12/2026, Gonzalo: «algo que sepa cuando actualizo la versión»): cartelito «v###» abajo a
