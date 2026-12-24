@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1587: tele — Reloj Mental con el control remoto
+- Gonzalo: «Reloj Mental poder entrar con el control y que tenga el botón para parar; entrás, aparece el botón marcado y vos solo ponés OK».
+- `juegoBotonTV` (solo Reloj, `R`): botón en la tele `[data-bt-ctl]` ya marcado (`tl-op-b tl-op-foco`): «▶ Empezar» en la portada, «⏳ Preparate…» en la cuenta, «✋ ¡PARAR!» mientras corre, «✅ ¡Listo!» al apretar, «🔁 Jugar otra vez» al final. `tecla("select")` → `ctlOk()`. Sin celulares juega la tele (pid "ptele", nombre de la cuenta vinculada o «Tele») contra el rival online; con celulares, el OK aprieta por el del mando (el celular sigue andando igual). El botón se muestra con hasta 2 jugadores (con 3-4 los atriles ocupan el centro; el OK igual funciona). Portada: línea «🎮 También sin celular…». Atrapá el Barril sin cambios. Probado sin celular: Empezar → Preparate → ¡PARAR! → OK registra (sumó ⭐). ?v tele.js/tele.css reloj1587.
+- Imagen de Giro con el hilo (para ¿Qué número soy?, globo) que mandó Gonzalo: vino con fondo negro y brillo azul/rojo; no se puede recortar bien (el brillo se confunde con el traje). Falta pedirla a ChatGPT con fondo transparente, sin brillo.
+
 ### 24/12/2026 — v1586: tele — Pool Bar con el control remoto (o con el celular, lo que cada uno quiera)
 - Gonzalo: «entrar a Pool Bar con el control: con las flechitas movemos el taco y con el OK dejando apretado cargamos la potencia y soltamos… se puede jugar con las dos cosas, cel o control».
 - pool.html: bloque «🎮 Control remoto» (antes de `medir();armar();`): ◀ ▶ giran el taco (dejando apretado, cada vez más rápido), ▲ ▼ apunte fino, OK apretado carga la fuerza (1,3 s hasta el máximo) y al soltar tira; para elegir tronera ◀ ▶ + OK; en los menús las flechas eligen botón (`.ctlFoco`) y OK lo toca. Con el control, si el taco se queda sin tiza se le da sola. Las teclas vienen del propio documento o por postMessage `{t:"gya-pool-key",k,v}`. La fuerza que se carga ahora viaja en «apunta» (`p`) para que la tele la vea. `window.gyaPoolCtl.estado()` para pruebas.

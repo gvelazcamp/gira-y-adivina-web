@@ -1902,7 +1902,11 @@
     let fase="config",sub="",token=0,ronda=0,jug=[],t0=0,hasta=0,dropIn=0,cayo=false,canvas=null,ctx=null,raf=0,dead=false,ultSeg=-1,gana=null;
     const mk=(pid,n,i)=>({pid,n:String(n||"Jugador").slice(0,12),pts:0,suma:0,ms:null,ok:false,antes:false,gano:false,plan:null,gan:0,tier:4,pop:false});
     const caida=()=>CAIDA[Math.min(ronda,CAIDA.length-1)];
-    function start(){const l=humanosTele(T).slice(0,4);if(!l.length)return;token++;
+    /* 24/12/2026 (Gonzalo): Reloj Mental con el control de la tele. Sin celulares juega la tele (pid "ptele") contra un
+       rival online; con celulares, el OK del control aprieta por el del mando (también puede tocar el celular). En la
+       tele aparece el botón ya marcado («▶ Empezar», «✋ ¡PARAR!», «🔁 Jugar otra vez») y solo hay que apretar OK. */
+    const sinCelR=()=>!T.jug.some(j=>!j.espejo),ctlPid=()=>sinCelR()?"ptele":T.mando;let ctlKey="";
+    function start(){let l=humanosTele(T).slice(0,4);if(!l.length){if(!R)return;l=[{pid:"ptele",n:((typeof cuentaTV==="function"&&cuentaTV())||{}).n||LRM("Tele","TV","ТВ")}];}token++;
       jug=l.map((j,i)=>mk(j.pid,j.n,i));if(jug.length===1)jug.push(mk("cpu",botOnlineTV(T),1));
       ronda=0;gana=null;fase="juego";const r2=()=>Math.random()<.5?0:1;metas=[5+r2(),7+r2(),10,12+r2(),15].map(x=>x*1000);precargar();nuevaRonda();}
     function nuevaRonda(){sub="listo";cayo=false;ultSeg=-1;hasta=performance.now()+(R?3000:1800);
@@ -2065,10 +2069,11 @@
       const o=el.querySelector("[data-bt-overlay]");
       if(fase==="juego"){o.innerHTML="";o.style.background="none";}
       else{let h;
-        if(fase==="config")h=R?'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⏱️ '+LRM('Reloj Mental','Mental Clock','Часы в голове')+'</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">'+LRM('El cronómetro arranca a la vista y después se tapa. Seguí contando en tu cabeza y apretá en tu celular justo en la meta 🎯.','The stopwatch starts in plain sight and then gets covered. Keep counting in your head and press on your phone right at the target 🎯.','Секундомер идёт на виду, а потом закрывается. Считай про себя и нажми на телефоне ровно на цели 🎯.')+'</p><p style="font-size:clamp(16px,2.2vw,32px)">'+LRM('5 rondas, cada una con otra meta y menos tiempo a la vista. Perfecto (±0,10 s) = 3 ⭐ · muy cerca = 2 · cerca = 1 · el más cerca +1. ¡La última vale doble! Hasta 4 jugadores; si estás solo, juega un rival online.','5 rounds, each with a new target and less time in sight. Perfect (±0.10 s) = 3 ⭐ · so close = 2 · close = 1 · closest +1. The last one counts double! Up to 4 players; if you are alone, an online rival plays.','5 раундов, у каждого своя цель и всё меньше времени на виду. Идеально (±0,10 с) = 3 ⭐ · очень близко = 2 · близко = 1 · ближе всех +1. Последний раунд — очки x2! До 4 игроков; если ты один, играет онлайн-соперник.')+'</p>'
+        if(fase==="config")h=R?'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">⏱️ '+LRM('Reloj Mental','Mental Clock','Часы в голове')+'</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">'+LRM('El cronómetro arranca a la vista y después se tapa. Seguí contando en tu cabeza y apretá en tu celular justo en la meta 🎯.','The stopwatch starts in plain sight and then gets covered. Keep counting in your head and press on your phone right at the target 🎯.','Секундомер идёт на виду, а потом закрывается. Считай про себя и нажми на телефоне ровно на цели 🎯.')+'</p><p style="font-size:clamp(16px,2.2vw,32px)">'+LRM('5 rondas, cada una con otra meta y menos tiempo a la vista. Perfecto (±0,10 s) = 3 ⭐ · muy cerca = 2 · cerca = 1 · el más cerca +1. ¡La última vale doble! Hasta 4 jugadores; si estás solo, juega un rival online.','5 rounds, each with a new target and less time in sight. Perfect (±0.10 s) = 3 ⭐ · so close = 2 · close = 1 · closest +1. The last one counts double! Up to 4 players; if you are alone, an online rival plays.','5 раундов, у каждого своя цель и всё меньше времени на виду. Идеально (±0,10 с) = 3 ⭐ · очень близко = 2 · близко = 1 · ближе всех +1. Последний раунд — очки x2! До 4 игроков; если ты один, играет онлайн-соперник.')+'</p><p style="font-size:clamp(16px,2.2vw,32px);color:#ffe14d">🎮 '+LRM('También sin celular: jugá con el control de la tele y apretá OK para parar.','No phone? Play with the TV remote and press OK to stop.','Без телефона: играй пультом от телевизора и жми OK, чтобы остановить.')+'</p>'
           :'<h1 style="font-size:clamp(36px,7vw,110px);color:#ffda42;margin:0">🛢️ Atrapá el Barril</h1><p style="font-size:clamp(20px,3vw,44px);margin:.3em 0">Los barriles cuelgan arriba y caen de golpe. Apretá en tu celular antes de que toquen el piso… ¡pero no antes de que caigan!</p><p style="font-size:clamp(16px,2.2vw,32px)">5 rondas, cada vez más rápido. Agarrarlo da ⭐ y el más rápido gana otra ⭐. Solo, jugás contra la compu.</p>';
         else{const l=jug.slice().sort((a,b)=>b.pts-a.pts||a.suma-b.suma);h='<h1 style="font-size:clamp(40px,8vw,130px);color:#ffda42;margin:0">🏆 ¡Ganó '+esc(gana?gana.n:"")+'!</h1><p style="font-size:clamp(22px,3.4vw,56px);margin:.2em 0">'+l.map(j=>esc(j.n)+" ⭐"+j.pts).join(" · ")+'</p><p style="font-size:clamp(16px,2.2vw,32px)">Jugá otra vez desde el celular.</p>';}
         o.style.background="#06102ecc";o.innerHTML='<div style="text-align:center;color:white;text-shadow:0 4px 12px #000;padding:3vw">'+h+'</div>';}
+      ctlPintar(el);
       if(!raf)raf=requestAnimationFrame(frame);
     }
     function accion(m){
@@ -2078,10 +2083,22 @@
       const rec=performance.now()-t0-dropIn,e=Number(m.e);
       registrar(j,Number.isFinite(e)&&Math.abs(e-rec)<1500?(e+rec)/2:rec);
     }
+    function ctlOk(){if(!R)return false;if(fase!=="juego"){start();return true;}
+      if(sub==="corre"){const j=jug.find(x=>x.pid===ctlPid());if(j&&j.ms==null){registrar(j,performance.now()-t0-dropIn);const b=document.querySelector("[data-bt-ctl]");if(b){b.classList.remove("tl-op-apretado");void b.offsetWidth;b.classList.add("tl-op-apretado");}}}
+      return true;}
+    function ctlPintar(el){if(!R)return;let b=el.querySelector("[data-bt-ctl]");
+      if(!b){const w=document.createElement("div");w.style.cssText="position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:6";
+        w.innerHTML='<button type="button" data-bt-ctl class="tl-op-b"></button>';el.firstElementChild.appendChild(w);b=w.firstElementChild;b.onclick=()=>ctlOk();ctlKey="-";}
+      const yoJ=jug.find(x=>x.pid===ctlPid());let k="",tx="",cls="";
+      if(fase==="config"){k="cfg";tx="▶ "+LRM("Empezar","Start","Начать");cls="tl-op-ok tl-op-foco";}
+      else if(fase==="fin"){k="fin";tx="🔁 "+LRM("Jugar otra vez","Play again","Сыграть ещё");cls="tl-op-ok tl-op-foco";}
+      else if(yoJ&&jug.length<=2&&(sub==="listo"||sub==="corre")){if(sub==="listo"){k="listo";tx="⏳ "+LRM("Preparate…","Get ready…","Приготовься…");cls="tl-op-paso";}
+        else if(yoJ.ms==null){k="parar";tx="✋ "+LRM("¡PARAR!","STOP!","СТОП!");cls="tl-op-paso tl-op-foco";}else{k="ya";tx="✅ "+LRM("¡Listo!","Done!","Готово!");cls="tl-op-ok";}}
+      if(k===ctlKey)return;ctlKey=k;b.parentNode.style.display=k?"":"none";if(!k)return;b.textContent=tx;b.className="tl-op-b "+cls;}
     function cel(){const ver=sub==="res"||fase==="fin";return{pantalla:tipo,fase,sub,token,ronda,rondas:RONDAS,meta:R&&fase==="juego"?metaR():0,dropIn:sub==="corre"?Math.round(dropIn):0,gana:gana?gana.pid:"",
       jug:jug.map(j=>({pid:j.pid,n:j.n,pts:j.pts,ya:j.ms!=null,ms:ver?j.ms:null,ok:ver?j.ok:false,antes:j.antes,gano:ver&&j.gano,gan:ver?j.gan:0,tier:ver?j.tier:4}))};}
     function fin(){dead=true;cancelAnimationFrame(raf);raf=0;canvas=ctx=null;}
-    return{pintar,accion,cel,fin};
+    return{pintar,accion,cel,fin,tecla:R?(d=>{if(d==="select")ctlOk();return true;}):undefined};
   }
   function crearBotonCel(raiz,enviar,yo){
     let view="",visto="",desde=0,mio="";
