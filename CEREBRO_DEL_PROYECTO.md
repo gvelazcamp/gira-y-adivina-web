@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1555 ¿Qué número soy? en la tele con la pregunta escrita · Reloj Mental: ganar la ronda da +2 ⭐
+- **¿Qué número soy? (Gonzalo: «en Android TV por ahora poné el número y la pregunta escrita, después con tiempo subimos todo»):** en la tele (no en el modo de un solo celular) se ve el número grande y debajo la pregunta escrita, para que los demás se la lean en voz alta al que está de espaldas. Textos de «Le toca a…» en tele y celular: «Los demás te leen la pregunta en voz alta» (ES/EN/RU). numero-voz.js ?v=nv1555, numero-voz.css ?v=5. Las voces grabadas (pendiente de la v1554) siguen sin publicar.
+- **Reloj Mental (Gonzalo: «para que no haya problemas, ganar da dos extras»):** el que gana la ronda suma +2 ⭐ (x2 en la final; si empatan, los dos). Celular: antes no daba nada extra; tele: antes daba +1. reloj-mental.js ?v=10, tele.js ?v=rm1555.
+- **Probado:** tele + celulares simulados (Andrés +0,22 gana: +4 ⭐, Gonzalo −0,35: +2 ⭐), celular contra bot (igual), y la tele de ¿Qué número soy? muestra «1939» y la pregunta. Sin errores.
+
 ### 24/12/2026 — v1554 Reloj Mental: «¡Ganó la ronda Andrés!» y festeja solo el que gana
 - **Qué pidió Gonzalo:** en la tele su número se ponía verde y festejaba aunque perdía la ronda (quedó a −0,15 y el hermano a −0,03). «Tiene que festejar el que gana; que diga “ganó la ronda Andrés”, los puntos que va sumando cada uno; en Android TV y algo parecido en el cel».
 - **Causa:** no era un error al elegir ganador. El verde y el festejo salían para todo el que quedaba «¡Muy cerca!» (menos de 0,40), aunque perdiera.

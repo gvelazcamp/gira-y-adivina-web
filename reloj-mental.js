@@ -160,7 +160,7 @@ const RelojMental=(()=>{
     r.textContent=(g.ronda===RONDAS-1?"🔥 "+L("FINAL x2","FINAL x2","ФИНАЛ x2"):L("Ronda ","Round ","Раунд ")+(g.ronda+1)+"/"+RONDAS);
     p.innerHTML='<span style="color:#ff7ab8">⭐ '+g.yo.pts+'</span> · <span style="color:#7fc3ff">⭐ '+g.riv.pts+'</span>';}
   /* 22/12/2026 (Gonzalo: «que esté bien alineado y se vea lindo»): una tarjeta debajo de cada reloj, con la misma grilla. */
-  function lineaRes(j,gana,pierde){const t=tierDe(j.ms),d=j.ms==null?0:(j.ms-META)/1000,gan=PTS[t]*(g.ronda===RONDAS-1?2:1);
+  function lineaRes(j,gana,pierde){const t=tierDe(j.ms),d=j.ms==null?0:(j.ms-META)/1000,gan=(PTS[t]+(!pierde&&j.ms!=null?2:0))*(g.ronda===RONDAS-1?2:1);
     return'<div class="rm-col'+(gana?" gana":"")+'" style="--tc:'+(pierde?"#c9d3ea":TC[t])+';--jc:'+j.c+'">'+(gana?'<span class="rm-corona">👑</span>':"")+
       '<div class="rm-tiempo">'+(j.ms!=null?fmt(j.ms):"--.--")+'</div>'+
       '<div class="rm-dif">'+(j.ms!=null?(d>=0?"+":"−")+Math.abs(d).toFixed(2)+" s":L("No frenó","Didn't stop","Не остановил"))+'</div>'+
@@ -178,8 +178,9 @@ const RelojMental=(()=>{
       z.querySelector('[data-rm="sig"]').onclick=siguiente;}
     else z.innerHTML="";}
   function apretar(ms){g.yo.ms=Math.round(ms);bip_(520,.06,"sine",.05);try{navigator.vibrate?.(40);}catch(e){}mandarD({k:"ya",r:g.ronda,ms:g.yo.ms});zona();}
+  function bonoRonda(){const dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);return{yo:g.yo.ms!=null&&dY<=dR?2:0,riv:g.riv.ms!=null&&dR<=dY?2:0};}
   function terminarRonda(){g.fase="repe";g.tRep=performance.now();g.ultSeg=-1;zona();
-    const mul=g.ronda===RONDAS-1?2:1,t=tierDe(g.yo.ms);g.yo.pts+=PTS[t]*mul;g.riv.pts+=PTS[tierDe(g.riv.ms)]*mul;
+    const mul=g.ronda===RONDAS-1?2:1,t=tierDe(g.yo.ms),bo=bonoRonda();/* 24/12/2026 (Gonzalo): ganar la ronda da +2 ⭐ */g.yo.pts+=(PTS[t]+bo.yo)*mul;g.riv.pts+=(PTS[tierDe(g.riv.ms)]+bo.riv)*mul;
     if(t===0){g.hits++;st.aciertos++;guardar();void subirRanking();}
     if(g.yo.ms!=null&&(st.mejorMs==null||Math.abs(g.yo.ms-META)<Math.abs(st.mejorMs-META))){st.mejorMs=g.yo.ms;guardar();}
     mandarD({k:"pts"});}

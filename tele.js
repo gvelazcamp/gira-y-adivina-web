@@ -1870,7 +1870,7 @@
     function resultado(now){
       if(R){const mul=ronda===RONDAS-1?2:1,d=j=>j.ms==null?TOPE:Math.abs(j.ms-metaR()),m=Math.min(...jug.filter(j=>j.ms!=null).map(d));
         jug.forEach(j=>{const dd=d(j),dr=Math.round(dd/10)*10;j.suma+=dd;j.tier=j.ms==null?4:dr<=100?0:dr<=400?1:dr<=1000?2:3;let g=[3,2,1,0,0][j.tier];
-          if(jug.length>1&&j.ms!=null&&dd===m){j.gano=true;g++;}j.gan=g*mul;j.pop=false;});
+          if(jug.length>1&&j.ms!=null&&dd===m){j.gano=true;g+=2;/* 24/12/2026 (Gonzalo): ganar la ronda da +2 ⭐ */}j.gan=g*mul;j.pop=false;});
         sub="repe";tRep=now;popM=false;actualizar();return;}
       sub="res";hasta=now+3800;
       {const ok=jug.filter(j=>j.ok).sort((a,b)=>a.ms-b.ms);
