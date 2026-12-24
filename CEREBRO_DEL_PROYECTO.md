@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio: «📖 Leer» primero y «▶ Jugar» segundo; imagen del Reloj Mental
+- Gonzalo: «leer primero que jugar, así van más a leer; jugar queda segundo». En Juegos nuevos y en «El juego líder» el botón rosa es «📖 Leer» / «📖 Leer la historia» y «▶ Jugar» va segundo (borde dorado).
+- «Después hacé imagen de Reloj Mental»: `assets/blog/reloj-mental.webp` (captura real de una partida, dos cronómetros y ¡YA!, con la banda «¿PODÉS CONTAR / 10 SEGUNDOS A CIEGAS?») arriba de /blog/reloj-mental-percepcion-del-tiempo.html.
+
 ### 24/12/2026 — Truco en el sitio: imagen del juego arriba (como la del Pool)
 - Gonzalo: «lo mismo truco uruguayo, una imagen tipo así cuando entrás al blog». `assets/blog/truco.webp` (captura real del juego `promo/reel-juegos/truco.webp` con la banda «¿UN TRUCO / COMO EN EL BOLICHE?» al estilo del reel del Pool, letra Inter Black) arriba del texto en /blog/truco-en-la-tele.html, /blog/vocabulario-del-truco.html y /notas/truco-uruguayo-historia-y-reglas.html.
 

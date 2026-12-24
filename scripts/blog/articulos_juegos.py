@@ -74,6 +74,7 @@ titulo="Reloj Mental: ¿podés contar diez segundos sin mirar el reloj?",
 resumen="Por qué el tiempo se nos estira o se nos acorta, qué técnicas usan los que cuentan segundos casi exactos y cómo se juega Reloj Mental.",
 juego=("Reloj Mental","/?ext=reloj-mental"),
 html="""
+<div class="vid-art"><img src="/assets/blog/reloj-mental.webp" alt="Reloj Mental en Girá y Adiviná: dos cronómetros, el botón ¡YA! y el desafío de contar 10 segundos a ciegas" width="720" height="1280"></div>
 <p>Parece fácil: cerrar los ojos, contar diez segundos y tocar un botón. Sin embargo, casi nadie lo clava. Algunos se adelantan dos segundos, otros se pasan, y casi siempre la persona está convencida de que lo hizo bien. Reloj Mental es un juego sencillo que pone a prueba algo que usamos todo el día sin pensarlo: nuestra percepción del tiempo.</p>
 <h2>El reloj que llevamos adentro</h2>
 <p>Nuestro cerebro no tiene un reloj exacto como el del celular. Lo que tiene es una manera de estimar cuánto tiempo pasó, basada en lo que estamos haciendo, en cuánta atención prestamos y en cómo nos sentimos. Por eso una espera en la parada del ómnibus parece eterna y una tarde con amigos se pasa volando, aunque el reloj marque lo mismo.</p>

@@ -63,7 +63,7 @@ def pagina(titulo,desc,url,cuerpo,activo=''):
 LOGOS={'/blog/'+a['slug']+'.html':a['logo'] for a in JUEGOS};JNOM={'/blog/'+a['slug']+'.html':a['juego'][0] for a in JUEGOS};JURL={'/blog/'+a['slug']+'.html':a['juego'][1] for a in JUEGOS}
 def card(s,u,t,r,f):
     n=dict((x[0],x[1]) for x in SEC)[s]
-    if u in LOGOS:return f'<div class="card jn"><a class="jn-art" href="{u}"><img src="{LOGOS[u]}" alt="" loading="lazy"><span class="tag">{JNOM[u]}</span><b>{E(t)}</b><span class="res">{E(r)}</span></a><div class="jn-bot"><a class="bj" href="{JURL[u]}">▶ Jugar</a><a class="bl" href="{u}">Leer</a></div></div>'
+    if u in LOGOS:return f'<div class="card jn"><a class="jn-art" href="{u}"><img src="{LOGOS[u]}" alt="" loading="lazy"><span class="tag">{JNOM[u]}</span><b>{E(t)}</b><span class="res">{E(r)}</span></a><div class="jn-bot"><a class="bj" href="{u}">📖 Leer</a><a class="bl" href="{JURL[u]}">▶ Jugar</a></div></div>'
     return f'<a class="card" href="{u}"><span class="tag">{n}{"<i class=nuevo>Nuevo</i>" if f else ""}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
 def escribir(rel,txt):
     p=os.path.join(R,rel);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w').write(txt)
@@ -78,7 +78,7 @@ for s,n,d,img,j in SEC[1:]:
     if s=='truco':continue  # 24/12 Gonzalo: «mucho de truco» — en el inicio ya está en Juegos nuevos (sigue su página /blog/truco/)
     l=[i for i in IT if i[0]==s]
     c+=f'<div class="sec"><img src="{img}" alt=""><div><h2><a href="/blog/{s}/" style="color:inherit;text-decoration:none">{n}</a></h2><p>{d}</p></div></div><div class="grid" style="margin-top:12px">'+''.join(card(*i) for i in l[:3])+'</div><div class="sec-bot"><a class="mas" href="/blog/'+s+'/">Ver todo sobre '+n.lower()+' →</a><a class="bj" href="'+j+'">▶ Jugar</a></div>'
-    if s=='previa':c+='<section class="lider"><h2>🏆 El juego líder</h2><img src="/assets/tutti/logo.webp" alt="Tutti Frutti"><h3>Tutti Frutti, Basta o Stop</h3><p>El juego de lápiz y papel que todos saben jugar: una letra al azar, una columna por categoría y el primero que termina grita «¡Basta!». Conocé su historia, cómo se llama en cada país, el puntaje y los mejores trucos para ganar.</p><div class="jn-bot"><a class="bj" href="/?ext=tutti-frutti">▶ Jugar</a><a class="bl" href="/blog/historia-del-tutti-frutti.html">Leer la historia</a></div></section>'
+    if s=='previa':c+='<section class="lider"><h2>🏆 El juego líder</h2><img src="/assets/tutti/logo.webp" alt="Tutti Frutti"><h3>Tutti Frutti, Basta o Stop</h3><p>El juego de lápiz y papel que todos saben jugar: una letra al azar, una columna por categoría y el primero que termina grita «¡Basta!». Conocé su historia, cómo se llama en cada país, el puntaje y los mejores trucos para ganar.</p><div class="jn-bot"><a class="bj" href="/blog/historia-del-tutti-frutti.html">📖 Leer la historia</a><a class="bl" href="/?ext=tutti-frutti">▶ Jugar</a></div></section>'
 escribir('blog/index.html',pagina('Girá y Adiviná: juegos de palabras y cultura rioplatense','Artículos sobre truco, palabras cruzadas, rosco, ahorcado, juegos de previa, juegos en familia y cultura del Río de la Plata.','/blog/',c))
 # secciones
 for s,n,d,img,j in SEC:
