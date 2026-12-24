@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Penales en el sitio: imagen del juego arriba
+- Gonzalo: «falta penales». `assets/blog/penales.webp` (1200×604, captura real de la tele: el pateador remata y el golero se tira, rival online NatyPaysandu; sin los botones de abajo) con la banda «¿UN PENAL EN LA TELE?» arriba de /blog/penales-historia-y-trucos.html (ancho completo, clase `.vid-art.ancho`).
+
 ### 24/12/2026 — Sitio: «📖 Leer» primero y «▶ Jugar» segundo; imagen del Reloj Mental
 - Gonzalo: «leer primero que jugar, así van más a leer; jugar queda segundo». En Juegos nuevos y en «El juego líder» el botón rosa es «📖 Leer» / «📖 Leer la historia» y «▶ Jugar» va segundo (borde dorado).
 - «Después hacé imagen de Reloj Mental»: `assets/blog/reloj-mental.webp` (captura real de una partida, dos cronómetros y ¡YA!, con la banda «¿PODÉS CONTAR / 10 SEGUNDOS A CIEGAS?») arriba de /blog/reloj-mental-percepcion-del-tiempo.html.

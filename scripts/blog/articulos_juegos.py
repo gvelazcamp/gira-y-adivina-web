@@ -108,6 +108,7 @@ titulo="Penales: la historia del tiro más nervioso del fútbol",
 resumen="Quién inventó el penal, cuándo nacieron las tandas, la picada del Loco Abreu y consejos para patear y atajar en el juego de Penales.",
 juego=("Penales en la tele","/tv"),
 html="""
+<div class="vid-art ancho"><img src="/assets/blog/penales.webp" alt="Penales en la tele de Girá y Adiviná: el pateador remata y el golero se tira, con la tribuna llena" width="1200" height="604"></div>
 <p>No hay momento más tenso en el fútbol que un penal. Un jugador, una pelota, un arquero y once metros de distancia. Todo el estadio en silencio y millones de personas mirando. En el Río de la Plata, donde el fútbol se vive como en pocos lugares del mundo, los penales tienen una historia especial: hemos ganado y perdido copas enteras desde el punto blanco.</p>
 <h2>Quién inventó el penal</h2>
 <p>En los primeros años del fútbol no existía el penal. Si un defensor frenaba a un delantero con la mano o lo derribaba cerca del arco, el castigo era un tiro libre común, y muchas veces eso no compensaba la falta. La idea de un tiro directo desde cerca del arco fue propuesta por un arquero irlandés, William McCrum, y fue aprobada por los organismos que regulaban el fútbol en 1891. Al principio hubo resistencia, porque algunos lo consideraban una ofensa: se suponía que un caballero no cometía faltas a propósito. Con el tiempo, el penal se convirtió en una de las jugadas más importantes del deporte.</p>
