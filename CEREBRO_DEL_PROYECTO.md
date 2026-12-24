@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1607: Rosco en la tele → la pregunta hablada en el celular, más firme
+- Gonzalo probó: «el Rosco no me sale la pregunta de la tele en el cel hablada». Arreglos en tele.js (celular, vozDeTele/decirVoz): se espera 180 ms después de cancel() antes de hablar (en Android hablar justo después de cancel a veces no suena) y resume() por si la voz quedó en pausa; en el Rosco se apaga el micrófono del celular antes de leer (con el micrófono prendido Android no deja sonar la voz) y la tele lo reabre con «vozfin». La pregunta va al celular del que responde (J().pid), no siempre al del control. Si el celular no deja hablar sin un toque (error not-allowed) aparece «🔊 Tocá para escuchar la pregunta» (ES/EN/RU) y el primer toque en la pantalla «despierta» la voz. El número de orden ahora va con una sesión de la tele (antes, si la tele se recargaba, el celular podía descartar las nuevas por número viejo).
+- Probado en la compu: 1.ª y 2.ª pista del Rosco (después de «Pasar») y el Duelo se leen en el celular. Falta confirmarlo en el celular real.
+
 ### 24/12/2026 — v1606: todos los juegos de la tele que leen preguntas → voz en el celular
 - Gonzalo: «Duelo de Conocimiento lo mismo… los juegos que tengan preguntas, que tengan que hablar, salen por el celu; en la tele todavía no logramos que salga. Más adelante cualquier cosa las hacemos con Gemini».
 - tele.js: el desvío de speechSynthesis de v1604 (antes solo 100 Rioplatenses) ahora vale para cualquier juego de la tele en curso (incluye el Duelo: su iframe habla con la voz de la página de la tele). Excepto Rosco (va por T.vozCel, v1605) e Impostor Trivia (la pregunta ya la lee el celular). Celular: el micrófono del Duelo/Rosco espera a que termine de leer (dcVoz reintenta cada 300 ms mientras speechSynthesis.speaking). Giro, música y sonidos grabados siguen en la tele.

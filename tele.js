@@ -610,13 +610,13 @@
        celular del que tiene el control, como el Rosco y la Trivia. La tele la sigue leyendo en silencio (volume 0) para no cambiar los tiempos.
        SOLO 100 Rioplatenses: la voz de Giro, la música y los sonidos (grabados) salen bien en la tele y no se tocan. Sin celular, suena en la tele. */
     const vozCienPara=()=>{if(T.fase!=="juego"||T.juego==="impostor-trivia"||T.juego==="rosco")return null;const h=T.jug.filter(j=>!j.espejo);return h.length?(h.find(j=>j.pid===T.mando)||h[0]).pid:null;};
-    let vozCienN=0;
+    let vozCienN=0;const vozSes=Math.random().toString(36).slice(2,8);
     if(window.speechSynthesis){const ss=window.speechSynthesis,speak0=ss.speak.bind(ss),cancel0=ss.cancel.bind(ss);
-      ss.speak=u=>{try{const para=vozCienPara();if(para){mandar({t:"vozcien",cod,para,n:++vozCienN,txt:String(u.text||"").slice(0,400),lang:u.lang||"es-UY",rate:u.rate||1,pitch:u.pitch||1});u.volume=0;}}catch(e){}return speak0(u);};
-      ss.cancel=()=>{try{const para=vozCienPara();if(para)mandar({t:"vozcien",cod,para,n:++vozCienN,cx:1});}catch(e){}return cancel0();};}
+      ss.speak=u=>{try{const para=vozCienPara();if(para){mandar({t:"vozcien",cod,para,s:vozSes,n:++vozCienN,txt:String(u.text||"").slice(0,400),lang:u.lang||"es-UY",rate:u.rate||1,pitch:u.pitch||1});u.volume=0;}}catch(e){}return speak0(u);};
+      ss.cancel=()=>{try{const para=vozCienPara();if(para)mandar({t:"vozcien",cod,para,s:vozSes,n:++vozCienN,cx:1});}catch(e){}return cancel0();};}
     /* 24/12/2026 (Gonzalo: «no sale audio, que salga en el celu el Rosco»): el Rosco manda la pista al celular y abre el micrófono
        cuando el celular avisa que terminó de leerla («vozfin»), así no se escucha a sí mismo. */
-    T.vozCel=o=>{try{const h=T.jug.filter(j=>!j.espejo);if(!h.length)return false;const para=(h.find(j=>j.pid===T.mando)||h[0]).pid;mandar({t:"vozcien",cod,para,n:++vozCienN,...o});return true;}catch(e){return false;}};
+    T.vozCel=(o,pid)=>{try{const h=T.jug.filter(j=>!j.espejo);if(!h.length)return false;const para=(h.find(j=>j.pid===pid)||h.find(j=>j.pid===T.mando)||h[0]).pid;T.vozCelPara=para;mandar({t:"vozcien",cod,para,s:vozSes,n:++vozCienN,...o});return true;}catch(e){return false;}};
     /* Música de juego en la tele (01/11/2026, Gonzalo: "que los demás tengan su música de juego, sin ser el Rosco").
        Cada juego usa su música de siempre (assets/audio/*-musica.mp3), bajita para no tapar el micrófono de los
        celulares. Se calla mientras habla Giro (presentación), en el podio y en el menú. El Rosco y el Duelo
@@ -3021,7 +3021,7 @@
     /* Como en el celular (01/11/2026, Gonzalo): antes de abrir el micrófono, la tele lee la pista en voz alta
        ("Empieza con la A. …"); el micrófono se prende recién cuando termina. Mientras lee, el reloj no corre. */
     let leyendo=false,leerT=null;
-    function callarPista(){const lee=leyendo;leyendo=false;clearTimeout(leerT);try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}if(lee)try{T.vozCel&&T.vozCel({cx:1});}catch(e){}}
+    function callarPista(){const lee=leyendo;leyendo=false;clearTimeout(leerT);try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}if(lee)try{T.vozCel&&T.vozCel({cx:1},T.vozCelPara);}catch(e){}}
     function abrirMic(id){if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;leyendo=false;clearTimeout(leerT);vozBloqueada=false;vozDesde=Date.now();actualizar();}
     function reanudarVoz(id){
       if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;
@@ -3029,7 +3029,7 @@
       const d=items[actual];
       if(!d||!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){abrirMic(id);return;}
       const texto=regla(d)+". "+d.definicion;
-      if(T.vozCel&&T.vozCel({txt:texto.slice(0,400),lang:roscoEn?"en-US":"es-UY",rate:.97,pitch:.9,rid:id})){
+      if(T.vozCel&&T.vozCel({txt:texto.slice(0,400),lang:roscoEn?"en-US":"es-UY",rate:.97,pitch:.9,rid:id},J()&&J().pid)){
         leyendo=true;actualizar();clearTimeout(leerT);leerT=setTimeout(()=>abrirMic(id),Math.min(15000,2500+texto.length*85));return;}
       try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang=roscoEn?"en-US":"es-UY";u.rate=.97;
         const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm){u.voice=vm;u.pitch=.9;}else u.pitch=.8;
@@ -4375,7 +4375,36 @@
     /* 15/12/2026 (Gonzalo): anuncio en el celular cada 2 partidas terminadas en la tele, nunca en medio de una.
        Cuenta una partida al llegar a la pantalla final («fin») o al volver al menú tras jugar más de 90 s.
        El anuncio sale recién ahí (pantalla final o menú) y solo dentro de la app de Android (gya-ads-live.js). */
-    let pubJugando=0,pubFin="";let vozCienUlt=0;
+    let pubJugando=0,pubFin="";
+    /* 24/12/2026: la voz que lee las preguntas de los juegos de la tele suena en este celular (Rosco, 100 Rioplatenses, Duelo…).
+       Detalles de Android: hablar justo después de cancel() a veces no suena (se espera un poco), la voz puede quedar "en pausa"
+       (resume) y, si el celular no deja hablar sin un toque, aparece «🔊 Tocá para escuchar». En el Rosco el micrófono se apaga
+       antes de leer y la tele lo vuelve a abrir cuando este celular avisa que terminó («vozfin»). */
+    let vozSesU="",vozNU=0,vozTexto=null,vozDesbloq=false;
+    const vozAviso=on=>{let b=document.getElementById("tlVozToque");if(!on){b?.remove();return;}
+      if(!b){b=document.createElement("button");b.type="button";b.id="tlVozToque";{const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en";b.textContent=ru?"🔊 Нажми, чтобы услышать вопрос":en?"🔊 Tap to hear the question":"🔊 Tocá para escuchar la pregunta";}
+        b.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;padding:14px 20px;border:0;border-radius:999px;background:#ffd23f;color:#3b1d00;font:900 17px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+        b.onclick=()=>{vozAviso(false);if(vozTexto)decirVoz(vozTexto,true);};document.body.appendChild(b);}};
+    function decirVoz(m,toque){
+      try{const ss=window.speechSynthesis;if(!ss)return;const u=new SpeechSynthesisUtterance(String(m.txt||"").slice(0,400));u.lang=String(m.lang||"es-UY");u.rate=Number(m.rate)||1;u.pitch=Number(m.pitch)||1;
+        const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm)u.voice=vm;
+        let ya=false;const fin=()=>{if(ya)return;ya=true;if(m.rid!=null)mandar({t:"accion",a:"vozfin",rid:m.rid});};
+        u.onend=()=>{vozAviso(false);fin();};
+        u.onerror=e=>{if(e&&e.error==="not-allowed"&&!toque){vozAviso(true);return;}if(e&&(e.error==="interrupted"||e.error==="canceled"))return;fin();};
+        try{ss.resume();}catch(e){}
+        if(toque){ss.cancel();ss.speak(u);}else setTimeout(()=>{if(vozTexto===m){try{ss.resume();}catch(e){}ss.speak(u);}},180);
+      }catch(e){}
+    }
+    function vozDeTele(m){
+      const s=String(m.s||""),n=Number(m.n)||0;if(s===vozSesU&&n&&n<=vozNU)return;vozSesU=s;if(n)vozNU=n;
+      try{speechSynthesis.cancel();}catch(e){}
+      if(m.cx){vozTexto=null;vozAviso(false);return;}
+      if(m.rid!=null)try{dcVoz(false);}catch(e){}
+      vozTexto=m;decirVoz(m,false);
+    }
+    /* primer toque en la pantalla: se "despierta" la voz de Android para que después pueda hablar sola */
+    addEventListener("pointerdown",()=>{if(vozDesbloq||!window.speechSynthesis)return;vozDesbloq=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);}catch(e){}},{capture:true,passive:true});
+
     function finPartidaCel(m){
       try{
         const c=m.cel||{},clave=(m.juego||"")+"|"+(m.fase||"");
@@ -4400,11 +4429,7 @@
         ()=>{raiz.innerHTML=`<div class="tl-cel-caja"><h2>Sin conexión</h2><p>No se pudo conectar (${esc(window.gyaFalloConexion||"sin respuesta")}). Probá con datos del celular.</p><button type="button" class="tl-boton" onclick="location.reload()">Reintentar</button></div>`;},
         m=>{if(m.t==="ruleta_sala"&&m.cod===codCel&&/^[0-9A-Z]{4,6}$/.test(String(m.sala||""))){irRuleta(String(m.sala),nombre);return;}
           if(m.t==="vistas"&&m.cod===codCel&&m.para===yo&&m.j==="rosco"&&Array.isArray(m.l)){try{Vistas.marcar("rosco",m.l.slice(0,40).map(String));}catch(e){}return;}
-          if(m.t==="vozcien"&&m.cod===codCel&&m.para===yo){const n=Number(m.n)||0;if(n&&n<=vozCienUlt&&vozCienUlt-n<300)return;if(n)vozCienUlt=n;
-            try{if(m.cx){speechSynthesis.cancel();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(m.txt||"").slice(0,400));u.lang=String(m.lang||"es-UY");u.rate=Number(m.rate)||1;u.pitch=Number(m.pitch)||1;
-              const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm)u.voice=vm;
-              if(m.rid!=null){const rid=m.rid;let ya=false;u.onend=u.onerror=()=>{if(ya)return;ya=true;mandar({t:"accion",a:"vozfin",rid});};}
-              speechSynthesis.speak(u);}catch(e){}return;}
+          if(m.t==="vozcien"&&m.cod===codCel&&m.para===yo){vozDeTele(m);return;}
           if(m.t==="echado"&&m.cod===codCel&&m.para===yo){echado();return;}
           /* Pool: las flechas y el OK del control de la tele llegan al pool de este celular (24/12/2026). */
           if(m.t==="poolk"&&m.cod===codCel&&m.para===yo){if(poolMarco&&poolMarco.contentWindow)try{poolMarco.contentWindow.postMessage({t:"gya-pool-key",k:String(m.k),v:m.v==="p"?"p":!!m.v},location.origin);}catch(_){}return;}
