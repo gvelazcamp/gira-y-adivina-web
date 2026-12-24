@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1581: tele — ¿Quién soy? con grupos + explosión de Papa caliente sin lavado rosado
+- Gonzalo (foto): «en Quién soy poné tipo grupos, un título chico abajo, después seleccionás cantidad de grupos 1 2 3 4, así hay podio y competencia como Mímica… la visual rosada esa en Qué número soy cambiala, no se ve nada».
+- `juegoQuien`: en la pantalla inicial de la tele, título chico «GRUPOS» y opciones Sin grupos / 2 / 3 / 4 grupos (◀ ▶ con el control, o desde el celular `qs_grupos`). Con grupos: cada grupo juega su turno de N segundos (mazo compartido), entre turnos pantalla «¡Tiempo! Grupo X: n» con las palabras y la tabla de grupos («OK: siguiente grupo» / celular «▶ Siguiente grupo», `qs_siguiente`), al final podio de grupos. Sin grupos queda como antes.
+- Papa caliente: el destello de la explosión cubría todo de naranja/rosado. Ahora es un resplandor radial corto (.5 s) detrás del texto. ?v tele.js/tele.css grp1581.
+
 ### 24/12/2026 — v1580: tele — «Papa caliente» (prueba, solo Gonzalo)
 - Gonzalo: «Qué número soy en Android TV como la papa caliente: el cel dice la pregunta, la tele dice el número y la papa agrandándose; 30 segundos, acertás, pasan el celular al otro; pierde el que no adivina en 30 segundos, explota la papa. Para el usuario Gonzalo en Android TV probarlo».
 - Nueva tarjeta en la tele `papa` («Papa caliente», `juegoPapaTV` en tele.js, `pintarPapaCel` en el celular). Solo se ve si hay un celular «Gonzalo» en la sala, la tele está vinculada a Gonzalo o el perfil local es Gonzalo (`soloGonz` + `puedeGonz(id)`).

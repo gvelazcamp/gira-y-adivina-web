@@ -2351,6 +2351,9 @@
     const TIEMPOS=[30,40,50,60];
     const cats=()=>window.QUIEN_SOY_CATEGORIAS||[];
     let cat="famosos",tiempo=40,quien=T.mando,fase="config",palabras=[],idx=0,resultados=[],restante=0,cuenta=0,focoOP=0,ultOP=null,opT=0;
+    /* 24/12/2026 (Gonzalo): grupos como en Mímica: 1 a 4 grupos, cada uno juega su turno y al final hay podio. */
+    let grupos=1,gTurno=0,marcador=[];
+    const nomG=i=>LRM("Grupo ","Group ","Группа ")+(i+1),quienTxt=()=>grupos>1?nomG(gTurno):nombreDe(quien);
     try{const d=JSON.parse(localStorage.getItem("gya_quien_soy"))||{};if(TIEMPOS.includes(d.tiempo))tiempo=d.tiempo;}catch(e){}
     const nombreCat=id=>id==="mezcla"?"🎲 Mezcla":((c=>c?c.emoji+" "+c.nombre:id)(cats().find(c=>c.id===id)));
     const nombreDe=(a,b)=>{const pid=b===undefined?a:b;return(T.jug.find(j=>j.pid===pid)||{}).n||"Alguien";};
@@ -2360,12 +2363,17 @@
       const libres=Vistas.filtrar("quien_soy",lista,x=>x);
       return mezclar(libres).concat(mezclar(lista.filter(x=>!libres.includes(x))));
     }
-    function empezar(){palabras=armar();if(!palabras.length)return;idx=0;resultados=[];restante=tiempo*1000;cuenta=3000;fase="cuenta";actualizar();}
+    function empezar(){palabras=armar();if(!palabras.length)return;idx=0;resultados=[];gTurno=0;marcador=Array(grupos).fill(0);restante=tiempo*1000;cuenta=3000;fase="cuenta";actualizar();}
+    function siguienteGrupo(){gTurno++;restante=tiempo*1000;cuenta=3000;fase="cuenta";SND.turno();actualizar();}
     function marcar(ok){if(fase!=="jugando"||idx>=palabras.length)return;
-      resultados.push({w:palabras[idx],ok});try{Vistas.marcar("quien_soy",palabras[idx]);}catch(e){}idx++;
+      resultados.push({w:palabras[idx],ok,g:gTurno});if(ok&&grupos>1)marcador[gTurno]++;try{Vistas.marcar("quien_soy",palabras[idx]);}catch(e){}idx++;
       if(ok)aciertoCorto();else SND.mal();ultOP={ok,t:Date.now()};clearTimeout(opT);opT=setTimeout(()=>{if(fase==="jugando")actualizar();},950);
       if(idx>=palabras.length){terminar();return;}actualizar();}
-    function terminar(){fase="fin";const ok=resultados.filter(r=>r.ok).length;
+    function terminar(){
+      if(grupos>1&&gTurno<grupos-1&&idx<palabras.length){fase="resumen";sfx("aplausos");actualizar();return;}
+      if(grupos>1){fase="fin";const f=marcador.map((v,i)=>({n:nomG(i),v})).sort((a,b)=>b.v-a.v),emp=f[0].v===f[1].v;
+        podioTele({juego:"¿QUIÉN SOY?",titulo:emp?LRM("¡EMPATE!","IT'S A TIE!","НИЧЬЯ!"):"¡"+LRM("GANÓ ","WINNER: ","ПОБЕДИЛА ")+f[0].n.toUpperCase()+"!",sub:LRM("El grupo que más adivinó","The group that guessed the most","Группа, которая угадала больше всех"),filas:f.map(x=>({n:x.n,av:"",pts:x.v+(x.v===1?" acierto":" aciertos")}))});actualizar();return;}
+      fase="fin";const ok=resultados.filter(r=>r.ok).length;
       try{const r=JSON.parse(localStorage.getItem("gya_tele_records")||"{}");if(ok>(r.quien||0)){r.quien=ok;localStorage.setItem("gya_tele_records",JSON.stringify(r));}}catch(e){}
       const nq=nombreDe(T,quien);
       if(ok>0)podioTele({juego:"¿QUIÉN SOY?",titulo:"¡"+String(nq).toUpperCase()+" ADIVINÓ "+ok+"!",sub:ok>=5?"¡Una máquina!":"Buen intento",equipo:true,filas:[{n:nq,av:avDe(T,quien),pts:ok+(ok===1?" acierto":" aciertos")}]});
@@ -2377,6 +2385,8 @@
       if(m.a==="qs_tiempo"&&fase==="config"&&TIEMPOS.includes(Number(m.seg))){tiempo=Number(m.seg);actualizar();return;}
       if(m.a==="qs_quien"&&fase==="config"&&T.jug.some(j=>j.pid===m.quien)){quien=m.quien;actualizar();return;}
       if(m.a==="qs_empezar"&&fase==="config"){empezar();return;}
+      if(m.a==="qs_grupos"&&fase==="config"){const n=Number(m.n);if(n>=1&&n<=4){grupos=n;actualizar();}return;}
+      if(m.a==="qs_siguiente"&&fase==="resumen"){siguienteGrupo();return;}
       if(m.a==="qs_terminar"&&fase==="jugando"){terminar();return;}
       if(m.a==="qs_config"&&fase==="fin"){fase="config";actualizar();}
     }
@@ -2390,22 +2400,31 @@
     function pintar(raiz){
       const ok=resultados.filter(r=>r.ok).length,pasos=resultados.length-ok;
       if(fase==="config"){raiz.innerHTML=`<div class="tl-centro tl-qs"><img class="tl-qs-logo" src="assets/quien-soy/logo.webp" alt="¿Quién soy?">
-        <p><b>${esc(nombreDe(quien))}</b> se pone <b>de espaldas a la tele</b>. Los demás le dan pistas sin decir la palabra.</p>
-        <p>${esc(nombreCat(cat))} · ${tiempo} segundos</p><p class="tl-ayuda">🎮 Se elige y se empieza desde el celular. En el celular: ✔ Acertó · ⏭ Pasó.</p></div>${ayudaCtl(LRM("OK: empezar","OK: start","OK: начать"))}`;return;}
-      if(fase==="cuenta"){raiz.innerHTML=`<div class="tl-centro tl-qs"><h1>${esc(nombreDe(quien))}, ¡de espaldas! 🙈</h1><div class="tl-qn-cuenta" id="tlQsCuenta">${Math.max(1,Math.ceil(cuenta/1000))}</div></div>`;return;}
-      if(fase==="jugando"){raiz.innerHTML=`<div class="tl-qs-juego"><header><span>${esc(nombreCat(cat))}</span><span>Adivina <b>${esc(nombreDe(quien))}</b></span><span class="tl-qs-reloj" id="tlQsReloj">${Math.ceil(restante/1000)}</span></header>
+        <p>${grupos>1?`Por turnos, <b>uno de cada grupo</b> se pone <b>de espaldas a la tele</b> y su grupo le da pistas. Gana el grupo que más adivina.`:`<b>${esc(nombreDe(quien))}</b> se pone <b>de espaldas a la tele</b>. Los demás le dan pistas sin decir la palabra.`}</p>
+        <p>${esc(nombreCat(cat))} · ${tiempo} segundos</p>
+        <div class="tl-qs-grupos"><small>${LRM("Grupos","Groups","Группы")}</small><div>${[1,2,3,4].map(n=>`<button class="tl-qs-g${grupos===n?" tl-on":""}" data-g="${n}">${n===1?LRM("Sin grupos","No groups","Без групп"):n+" "+LRM("grupos","groups","группы")}</button>`).join("")}</div></div>
+        <p class="tl-ayuda">🎮 ${LRM("◀ ▶ elegí los grupos · OK empieza (también desde el celular)","◀ ▶ choose groups · OK starts (or from the phone)","◀ ▶ выбери группы · OK — начать (или с телефона)")}</p></div>${ayudaCtl(LRM("OK: empezar","OK: start","OK: начать"))}`;
+        raiz.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{grupos=+b.dataset.g;actualizar();}));return;}
+      if(fase==="cuenta"){raiz.innerHTML=`<div class="tl-centro tl-qs"><h1>${grupos>1?esc(nomG(gTurno))+": "+LRM("uno se pone de espaldas","one turns their back","один встаёт спиной")+" 🙈":esc(nombreDe(quien))+", ¡de espaldas! 🙈"}</h1><div class="tl-qn-cuenta" id="tlQsCuenta">${Math.max(1,Math.ceil(cuenta/1000))}</div></div>`;return;}
+      if(fase==="jugando"){raiz.innerHTML=`<div class="tl-qs-juego"><header><span>${esc(nombreCat(cat))}</span><span>Adivina <b>${esc(quienTxt())}</b></span><span class="tl-qs-reloj" id="tlQsReloj">${Math.ceil(restante/1000)}</span></header>
         <div class="tl-qs-palabra">${esc(palabras[idx]||"")}</div>${botonesOkPaso(focoOP,ultOP)}<footer><span class="tl-ok">✔ ${ok}</span><span class="tl-paso">⏭ ${pasos}</span></footer></div>`;
         raiz.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>marcar(b.dataset.op==="ok")));return;}
+      const tablaG=()=>grupos>1?`<div class="tl-qs-tabla">${marcador.map((v,i)=>`<div class="${i===gTurno&&fase!=="fin"?"tl-on":""}"><span>${esc(nomG(i))}</span><b>${i<=gTurno?v:"–"}</b></div>`).join("")}</div>`:"";
+      if(fase==="resumen"){const mias=resultados.filter(r=>r.g===gTurno);raiz.innerHTML=`<div class="tl-centro tl-fin"><h1>¡${LRM("Tiempo","Time","Время")}! ${esc(nomG(gTurno))}: ${marcador[gTurno]}</h1>
+        <div class="tl-palabras">${mias.map(r=>`<span class="tl-${r.ok?"ok":"mal"}">${r.ok?"✔":"⏭"} ${esc(r.w)}</span>`).join("")||"<span>—</span>"}</div>${tablaG()}
+        <p class="tl-ayuda">${LRM("Ahora juega","Next up:","Теперь играет")} <b>${esc(nomG(gTurno+1))}</b></p></div>${ayudaCtl(LRM("OK: siguiente grupo","OK: next group","OK: следующая группа"))}`;return;}
+      if(grupos>1){raiz.innerHTML=`<div class="tl-centro tl-fin"><img class="tl-qs-trofeo" src="assets/quien-soy/trofeo.webp" alt="">${tablaG()}</div>${ayudaCtl(LRM("OK: otra partida","OK: play again","OK: ещё раз"))}`;return;}
       raiz.innerHTML=`<div class="tl-centro tl-fin"><img class="tl-qs-trofeo" src="assets/quien-soy/trofeo.webp" alt=""><h1>${esc(nombreDe(quien))}: ${ok} acierto${ok===1?"":"s"}</h1>
         <div class="tl-palabras">${resultados.map(r=>`<span class="tl-${r.ok?"ok":"mal"}">${r.ok?"✔":"⏭"} ${esc(r.w)}</span>`).join("")||"<span>Ninguna palabra</span>"}</div>
         <p class="tl-ayuda">Desde el celular: otra ronda o volver al menú.</p></div>`;
     }
     function tecla(d){
-      if(fase==="config"){if(d==="select")empezar();return true;}
+      if(fase==="config"){if(d==="left"||d==="right"){grupos=Math.max(1,Math.min(4,grupos+(d==="right"?1:-1)));actualizar();}else if(d==="select")empezar();return true;}
       if(fase==="jugando"){if(d==="left"||d==="right"){focoOP=d==="left"?0:1;actualizar();}else if(d==="select")marcar(focoOP===0);return true;}
+      if(fase==="resumen"){if(d==="select")siguienteGrupo();return true;}
       if(fase==="fin"){if(d==="select"){fase="config";actualizar();}return true;}
       return true;}
-    function cel(){return{pantalla:"quien",fase,cat,tiempo,quien,cats:cats().map(c=>({id:c.id,n:c.emoji+" "+c.nombre})).concat([{id:"mezcla",n:"🎲 Mezcla"}]),tiempos:TIEMPOS,
+    function cel(){return{pantalla:"quien",fase,grupos,grupoTxt:grupos>1?nomG(gTurno):"",siguienteTxt:grupos>1&&gTurno+1<grupos?nomG(gTurno+1):"",cat,tiempo,quien,cats:cats().map(c=>({id:c.id,n:c.emoji+" "+c.nombre})).concat([{id:"mezcla",n:"🎲 Mezcla"}]),tiempos:TIEMPOS,
       jug:T.jug.map(j=>({pid:j.pid,n:j.n})),i:idx,ok:resultados.filter(r=>r.ok).length,pasos:resultados.filter(r=>!r.ok).length};}
     return{accion,tic,pintar,cel,tecla,fin(){}};
   }
@@ -4892,14 +4911,18 @@
       }
       if(!soyMando){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🌟 ¿Quién soy?</h2><p>${c.fase==="fin"?"¡Terminó la ronda! Mirá la tele 📺":"Esperando que arranque la ronda. Cuando empiece, desde acá marcan ✔ Acertó o ⏭ Pasó."}</p><button type="button" class="tl-boton" id="tlTomar">Tomar el control</button></div>`;
         raiz.querySelector("#tlTomar").onclick=()=>mandar({t:"tomar"});return;}
-      if(c.fase==="fin"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🏁 ${c.ok} acierto${c.ok===1?"":"s"}</h2><button type="button" class="tl-boton tl-oro" id="tlQsOtra">🔄 Otra ronda</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button></div>`;
+      if(c.fase==="resumen"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏱ ¡Tiempo! ${esc(c.grupoTxt||"")}</h2><p>Ahora juega <b>${esc(c.siguienteTxt||"")}</b></p><button type="button" class="tl-boton tl-oro" id="tlQsSig">▶ Siguiente grupo</button></div>`;
+        raiz.querySelector("#tlQsSig").onclick=()=>accion("qs_siguiente");return;}
+      if(c.fase==="fin"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🏁 ${c.grupos>1?"¡Mirá el podio en la tele!":c.ok+" acierto"+(c.ok===1?"":"s")}</h2><button type="button" class="tl-boton tl-oro" id="tlQsOtra">🔄 Otra ronda</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button></div>`;
         raiz.querySelector("#tlQsOtra").onclick=()=>accion("qs_config");raiz.querySelector("#tlMenu").onclick=()=>accion("menu");return;}
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🌟 ¿Quién soy?</h2>
-        <p>¿Quién adivina? (se pone de espaldas a la tele)</p><div class="tl-dc-opciones">${c.jug.map(j=>`<button type="button" data-quien="${esc(j.pid)}" class="${c.quien===j.pid?"tl-pz-activo":""}">${esc(j.n)}</button>`).join("")}</div>
+        <p>Grupos</p><div class="tl-dc-opciones">${[1,2,3,4].map(n=>`<button type="button" data-grupos="${n}" class="${(c.grupos||1)===n?"tl-pz-activo":""}">${n===1?"Sin grupos":n+" grupos"}</button>`).join("")}</div>
+        ${(c.grupos||1)>1?"":`<p>¿Quién adivina? (se pone de espaldas a la tele)</p>`}<div class="tl-dc-opciones"${(c.grupos||1)>1?" hidden":""}>${c.jug.map(j=>`<button type="button" data-quien="${esc(j.pid)}" class="${c.quien===j.pid?"tl-pz-activo":""}">${esc(j.n)}</button>`).join("")}</div>
         <p>Categoría</p><div class="tl-qs-cats">${c.cats.map(x=>`<button type="button" data-cat="${esc(x.id)}" class="tl-qs-cat${c.cat===x.id?" tl-on":""}" style="background-image:url(assets/quien-soy/cat_${esc(x.id)}.webp)" aria-label="${esc(x.n)}"><i>✓</i><span>${esc(/Cosas de la casa/.test(x.n)?"Casa":String(x.n).replace(/^\S+\s/,""))}</span></button>`).join("")}</div>
         <p>Tiempo</p><div class="tl-dc-opciones">${c.tiempos.map(t=>`<button type="button" data-t="${t}" class="${c.tiempo===t?"tl-pz-activo":""}">${t} s</button>`).join("")}</div>
         <button type="button" class="tl-boton tl-oro" id="tlQsEmpezar">▶ Empezar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button></div>`;
       raiz.querySelectorAll("[data-quien]").forEach(b=>b.onclick=()=>accion("qs_quien",{quien:b.dataset.quien}));
+      raiz.querySelectorAll("[data-grupos]").forEach(b=>b.onclick=()=>accion("qs_grupos",{n:Number(b.dataset.grupos)}));
       raiz.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>accion("qs_cat",{cat:b.dataset.cat}));
       raiz.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>accion("qs_tiempo",{seg:Number(b.dataset.t)}));
       raiz.querySelector("#tlQsEmpezar").onclick=()=>accion("qs_empezar");raiz.querySelector("#tlMenu").onclick=()=>accion("menu");ayudaQuien();
