@@ -652,6 +652,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1574: tele — «Continuá tus partidas» (la tele sigue los niveles del celular)
+- Gonzalo: «que tenga abajo del código un continuá tus partidas con Google… si ya lo bajé de mi cuenta que siga lo del cel; que esté el botón pero que si puede continuar, continúe sin eso». La página no puede leer la cuenta de Google del Android TV; Gonzalo eligió «Con el celular».
+- Menú de la tele, abajo del código: botón «🔗 Continuá tus partidas» → pantalla con un QR (`tele/?codigo=X&vincular=1`) para escanear con el celular donde juega. Ya vinculada muestra «🔗 Partidas de <nombre>» + «Desvincular» (pide OK dos veces). ES/EN/RU.
+- Vínculo automático: si la tele no tiene dueño, el primer celular que se une (solo) la vincula; el QR de «Continuá» la vincula a la fuerza. Se guarda en `gya_tele_cuenta` = {n, niv} (tele.js `cuentaTV`/`guardarCuentaTV`/`vincularCuentaTV`). Cada vez que se une el dueño se juntan los niveles (el mayor de cada juego) y lo que se ganó solo en la tele se le manda al celular (`t:"nivel"`).
+- Niveles: el celular ahora manda también silabario, frases, memoria y rueda (además de rosco, sopa, palabra). Jugando solo, o sin ningún celular con la tele vinculada, Silabario/Frases/Memoria/Rueda/Rosco/Sopa/Palabra usan el nivel del celular (`nivelSoloTele`) y lo que se sube vuelve al celular (`subirNivelCel`). Con varios jugadores siguen el nivel propio de la tele.
+- El respaldo público (grupo usuarios) ya no trae los niveles (solo_social), por eso no se puede «escribir el nombre» para recuperar: el vínculo es solo por el celular.
+- Probado: celular con Silabario nivel 4 escanea → tele «Partidas de Gonzalo»; se recarga la tele sin celulares → Silabario arranca en NIVEL 4 (8×8). ?v tele.js/tele.css cta1574.
+
 ### 24/12/2026 — v1573: tele — Silabario con sonido de acierto y sin parpadeo; Frases en Giro sin tintineo
 - Gonzalo: «Silabario no tiene sonido de acierto y hace un efecto raro cuando acertás (hace varias veces el verde con el puntaje)… Frases en giro hace tintineos en las palabras».
 - Causa: la tele repinta todo cada segundo (por el reloj) y eso reiniciaba las animaciones CSS (el cartel verde de acierto, las palabras puestas/reveladas y la mezcla). Ahora cada animación corre una sola vez y después se pinta quieta (clase `.tl-quieto{animation:none}` en tele.css; `flashPint`/`mezPint` en juegoSilabario, `frPint` en juegoFrases).

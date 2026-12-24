@@ -79,7 +79,7 @@ if(q.get("telered")==="local"){
   url.searchParams.set("telered","local");
   link.href=url.href;
 }
-function entrar(c,n){const destino=new URL("../index.html",location.href);destino.searchParams.set("telecel",c);destino.searchParams.set("n",n);if(["ru","en"].includes(document.documentElement.lang))destino.searchParams.set("lang",document.documentElement.lang);if(q.get("telered")==="local")destino.searchParams.set("telered","local");location.href=destino.href;}
+function entrar(c,n){const destino=new URL("../index.html",location.href);destino.searchParams.set("telecel",c);destino.searchParams.set("n",n);if(["ru","en"].includes(document.documentElement.lang))destino.searchParams.set("lang",document.documentElement.lang);if(q.get("telered")==="local")destino.searchParams.set("telered","local");if(q.get("vincular")==="1")destino.searchParams.set("vincular","1");location.href=destino.href;}
 if(guardado&&!indicado&&!q.has("cambiar")&&nombre.value.trim()){
   linked.hidden=false;form.hidden=true;codigo.value=guardado;
   document.getElementById("linkedInfo").textContent="Código "+guardado+(perfilN?"":" · "+nombre.value.trim());

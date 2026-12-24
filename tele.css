@@ -1034,3 +1034,11 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-ctl-sel{background:#F5B301!important;color:#160B24!important}
 .tl-ctl-ayuda{position:fixed;left:50%;bottom:.6vh;transform:translateX(-50%);z-index:6;padding:.25vh .9vw;border-radius:999px;background:#160B24B3;color:#F6EFE2;font:700 clamp(10px,1vw,20px) Outfit,system-ui,sans-serif;opacity:.8;white-space:nowrap;pointer-events:none}
 .tl-quieto{animation:none!important}
+/* 24/12/2026: «Continuá tus partidas» (tele vinculada al celular). */
+.tl-cuenta-btn{font-family:Outfit,system-ui,sans-serif!important;margin:.6vh auto 0;font-size:calc(var(--u,1vh)*1.9)!important;padding:.6vh 1.2vw!important}
+.tl-cuenta{margin:.6vh 0 0;font:700 calc(var(--u,1vh)*1.9) Outfit,system-ui,sans-serif;color:#F6EFE2;display:flex;align-items:center;justify-content:center;gap:.6vw;flex-wrap:wrap}
+.tl-cuenta b{color:#2ED18A}
+.tl-cuenta-x{font:700 calc(var(--u,1vh)*1.5) Outfit,system-ui,sans-serif;background:#ffffff14;color:#F6EFE2;border:1px solid #ffffff33;border-radius:999px;padding:.3vh .8vw;cursor:pointer}
+.tl-cuenta-x:focus,.tl-cuenta-btn:focus{outline:.3vw solid #F5B301;outline-offset:.15vw}
+.tl-cuenta-panel{gap:2vh}.tl-cuenta-panel .tl-ayuda{max-width:60vw;font-size:2.6vh}
+.tl-cuenta-qr{width:min(38vh,30vw);height:min(38vh,30vw);background:#fff;border-radius:2vh;padding:1vh}.tl-cuenta-qr svg{width:100%;height:100%}
