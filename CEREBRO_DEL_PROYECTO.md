@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: botones «▶ Jugar» que abren el juego y menos repetición
+- Gonzalo: «enlaces a juegos que lleven al juego, que vean que son los publicados; truco no se entiende, ¿dos secciones? mucho de truco». Cada tarjeta de Juegos nuevos tiene «▶ Jugar» (abre el juego) y «Leer» (el artículo): Pool `/?ext=pool-uruguayo`, Truco `/?ext=truco-uruguayo`, Reloj Mental `/?ext=reloj-mental`, Penales `/tv`. Cada sección tiene «▶ Jugar» (palabras cruzadas, rosco, mímica, familia → /tv). Se sacó «Últimos artículos» (repetía) y el bloque Truco del inicio (sigue en /blog/truco/ y en el botón de arriba). Los «Jugar ahora» de los artículos también abren el juego directo. Probado: los 6 `?ext=` abren su juego sin errores.
+
 ### 24/12/2026 — «Girá y Adiviná en números» y «¿Sabías que…?» (para AdSense)
 - Gonzalo: «algo de sabías que, que le cuente a AdSense qué es Girá y Adiviná: países que juegan, banco de preguntas traducido a inglés y ruso». En sobre-nosotros.html (entre `<!--datos-gya-->`): 6 cifras (+1.600 jugadores registrados, 14 países, +30 juegos, 3 idiomas, +1.000 preguntas de trivia, +850 definiciones del Rosco), países por nombre y 9 «¿Sabías que…?». En el Inicio (/blog/) una franja de 4 cifras con enlace. Fuente: Supabase `grupo=usuarios` el 24/12/2026 = 1.690 perfiles; países por `gya_pais_origen`: AR 709, UY 56, PE 51, PY 48, BO 42, VE 39, CO 34, EC 25, CL 25, MX 14, CA 6, GB 2, ES 2, CD 1. Actualizar las cifras cuando crezcan (sobre-nosotros.html y scripts/blog/gen.py).
 

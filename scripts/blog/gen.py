@@ -6,12 +6,12 @@ NUEVOS=JUEGOS+NUEVOS
 R=os.path.join(os.path.dirname(__file__),'..','..')
 SEC=[
 ("novedades","Juegos nuevos","Los últimos juegos que sumamos a Girá y Adiviná: su historia, sus reglas y cómo se juegan.","/logo-pool.svg","/juegos/juegos-en-la-tele.html"),
-("truco","Truco","Reglas, cantos, vocabulario y secretos del truco uruguayo y argentino.","/assets/truco-tv/boliche.webp","/juegos/truco-uruguayo.html"),
-("palabras-cruzadas","Palabras cruzadas","Trucos para resolver crucigramas y grillas sin trancarse.","/assets/palabras-cruzadas/logo-v2.webp","/juegos/palabras-cruzadas.html"),
-("rosco-y-ahorcado","Rosco y Ahorcado","Estrategias, letras clave y cómo practicar vocabulario jugando.","/logo-rosco-rioplatense.svg","/juegos/rosco.html"),
-("previa","Juegos de previa","Mímica, Quién soy, Impostor, Tutti Frutti: reglas e ideas para jugar en grupo.","/assets/mimica/icono.webp","/juegos/mimica.html"),
+("truco","Truco","Reglas, cantos, vocabulario y secretos del truco uruguayo y argentino.","/assets/truco-tv/boliche.webp","/?ext=truco-uruguayo"),
+("palabras-cruzadas","Palabras cruzadas","Trucos para resolver crucigramas y grillas sin trancarse.","/assets/palabras-cruzadas/logo-v2.webp","/?ext=palabras-cruzadas"),
+("rosco-y-ahorcado","Rosco y Ahorcado","Estrategias, letras clave y cómo practicar vocabulario jugando.","/logo-rosco-rioplatense.svg","/?ext=rosco-rioplatense"),
+("previa","Juegos de previa","Mímica, Quién soy, Impostor, Tutti Frutti: reglas e ideas para jugar en grupo.","/assets/mimica/icono.webp","/?ext=mimica"),
 ("cultura","Cultura rioplatense","Lunfardo, mate, candombe y las costumbres de las dos orillas.","/assets/logo.webp","/juegos/"),
-("familia","Juegos en familia","Juegos para chicos, fiestas y sobremesas con grandes y chicos.","/assets/quien-soy/icono.webp","/juegos/juegos-en-la-tele.html"),
+("familia","Juegos en familia","Juegos para chicos, fiestas y sobremesas con grandes y chicos.","/assets/quien-soy/icono.webp","/tv"),
 ]
 VIEJAS=[ # notas ya publicadas: quedan en /notas/ (sus URLs ya están en Google)
 ("truco","/notas/truco-uruguayo-historia-y-reglas.html","Truco uruguayo: historia, reglas y diferencias con el argentino","Cómo se juega el truco uruguayo, qué son la muestra y las piezas, cómo funciona la flor."),
@@ -41,8 +41,9 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 
 .card b{font-size:18px;line-height:1.3}.card span{color:#cbbfd8;font-size:15px}.nuevo{background:#E5197C;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
 .sec{display:flex;align-items:center;gap:14px;margin-top:34px}.sec img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#2a1a3c;padding:6px}.sec h2{margin:0}.sec p{margin:2px 0 0;color:#cbbfd8;font-size:15px}
 .card.jn img{width:100%;height:120px;object-fit:contain;background:#160B24;border-radius:12px;padding:8px;box-sizing:border-box}
-.jng{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}@media(max-width:700px){.jng{grid-template-columns:1fr 1fr;gap:10px}.jng .card{padding:10px;text-align:center}.jng .card img{height:90px}.jng .card span:not(.tag){display:none}.jng .card b{font-size:15px}.jng .tag{font-size:12px}h2{text-align:center}.sec{justify-content:center;text-align:left}}
+.jng{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}@media(max-width:700px){.jng{grid-template-columns:1fr 1fr;gap:10px}.jng .card{padding:10px;text-align:center}.jng .card img{height:90px}.jng .card span:not(.tag){display:none}.jng .card b{font-size:15px}.jng .tag{font-size:12px}h2{text-align:center}.sec{text-align:left}.sec h2{text-align:left}}
 .datos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}.datos a{background:#22132f;border:1px solid #F5B30155;border-radius:14px;padding:12px 6px;text-align:center;text-decoration:none}.datos b{display:block;font-size:26px;color:#F5B301;line-height:1.1}.datos span{font-size:13px;color:#cbbfd8}.datos-mas{text-align:center;margin:6px 0 0;font-weight:700}@media(max-width:700px){.datos{grid-template-columns:repeat(2,1fr)}}
+.jn-art{text-decoration:none;color:#F6EFE2;display:flex;flex-direction:column;gap:6px}.jn-art .res{color:#cbbfd8;font-size:15px}.jn-bot{display:flex;gap:8px;margin-top:auto;padding-top:8px}.jn-bot a{flex:1;text-align:center;padding:9px 6px;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px}.bj{background:#E5197C;color:#fff!important}.bl{border:1px solid #F5B30188;color:#F5B301}.sec-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.sec-bot .bj{white-space:nowrap;flex:none;padding:9px 16px;border-radius:10px;font-weight:800;text-decoration:none}@media(max-width:700px){.jng .jn-art .res{display:none}.jn-bot{flex-direction:column;gap:6px}}
 .mas{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
 article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{font-weight:800;color:#ffd86b;margin-top:14px}dl dd{margin:2px 0 0}
 .meta{color:#a998bd;font-size:14px}.migas{font-size:14px;color:#cbbfd8}.jugar{margin:30px 0;padding:18px;border-radius:16px;background:linear-gradient(135deg,#3a1452,#22132f);border:1px solid #F5B30155;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -56,10 +57,10 @@ def pagina(titulo,desc,url,cuerpo,activo=''):
 <link rel="icon" href="/icono-192.png"><meta name="theme-color" content="#160B24"><style>{CSS}</style></head><body>
 <main>{cuerpo}</main>
 <footer>© Girá y Adiviná Rioplatense · <a href="/">Jugar</a> · <a href="/blog/">Inicio</a> · <a href="/juegos/">Juegos</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a> · <a href="/politicas.html">Políticas</a></footer></body></html>'''
-LOGOS={'/blog/'+a['slug']+'.html':a['logo'] for a in JUEGOS};JNOM={'/blog/'+a['slug']+'.html':a['juego'][0] for a in JUEGOS}
+LOGOS={'/blog/'+a['slug']+'.html':a['logo'] for a in JUEGOS};JNOM={'/blog/'+a['slug']+'.html':a['juego'][0] for a in JUEGOS};JURL={'/blog/'+a['slug']+'.html':a['juego'][1] for a in JUEGOS}
 def card(s,u,t,r,f):
     n=dict((x[0],x[1]) for x in SEC)[s]
-    if u in LOGOS:return f'<a class="card jn" href="{u}"><img src="{LOGOS[u]}" alt="" loading="lazy"><span class="tag">{JNOM[u]}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
+    if u in LOGOS:return f'<div class="card jn"><a class="jn-art" href="{u}"><img src="{LOGOS[u]}" alt="" loading="lazy"><span class="tag">{JNOM[u]}</span><b>{E(t)}</b><span class="res">{E(r)}</span></a><div class="jn-bot"><a class="bj" href="{JURL[u]}">▶ Jugar</a><a class="bl" href="{u}">Leer</a></div></div>'
     return f'<a class="card" href="{u}"><span class="tag">{n}{"<i class=nuevo>Nuevo</i>" if f else ""}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
 def escribir(rel,txt):
     p=os.path.join(R,rel);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w').write(txt)
@@ -69,10 +70,10 @@ c='<section class="hero"><h1>Girá y Adiviná</h1><p class="sub">Juegos de palab
 c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/">{n}</a>' for s,n,*_ in SEC[1:])+'</div></section>'
 c+='<div class="datos"><a href="/sobre-nosotros.html#en-numeros"><b>+1.600</b><span>jugadores</span></a><a href="/sobre-nosotros.html#en-numeros"><b>14</b><span>países</span></a><a href="/sobre-nosotros.html#en-numeros"><b>+30</b><span>juegos</span></a><a href="/sobre-nosotros.html#sabias-que"><b>3</b><span>idiomas</span></a></div><p class="datos-mas"><a href="/sobre-nosotros.html#sabias-que">¿Sabías que…? Conocé más sobre Girá y Adiviná →</a></p>'
 c+='<h2>Juegos nuevos</h2><div class="grid jng">'+''.join(card(*i) for i in IT if i[0]=='novedades')+'</div>'
-c+='<h2>Últimos artículos</h2><div class="grid">'+''.join(card(*i) for i in IT if i[4] and i[0]!='novedades')+'</div>'
 for s,n,d,img,j in SEC[1:]:
+    if s=='truco':continue  # 24/12 Gonzalo: «mucho de truco» — en el inicio ya está en Juegos nuevos (sigue su página /blog/truco/)
     l=[i for i in IT if i[0]==s]
-    c+=f'<div class="sec"><img src="{img}" alt=""><div><h2><a href="/blog/{s}/" style="color:inherit;text-decoration:none">{n}</a></h2><p>{d}</p></div></div><div class="grid" style="margin-top:12px">'+''.join(card(*i) for i in l[:3])+'</div><a class="mas" href="/blog/'+s+'/">Ver todo sobre '+n.lower()+' →</a>'
+    c+=f'<div class="sec"><img src="{img}" alt=""><div><h2><a href="/blog/{s}/" style="color:inherit;text-decoration:none">{n}</a></h2><p>{d}</p></div></div><div class="grid" style="margin-top:12px">'+''.join(card(*i) for i in l[:3])+'</div><div class="sec-bot"><a class="mas" href="/blog/'+s+'/">Ver todo sobre '+n.lower()+' →</a><a class="bj" href="'+j+'">▶ Jugar</a></div>'
 escribir('blog/index.html',pagina('Girá y Adiviná: juegos de palabras y cultura rioplatense','Artículos sobre truco, palabras cruzadas, rosco, ahorcado, juegos de previa, juegos en familia y cultura del Río de la Plata.','/blog/',c))
 # secciones
 for s,n,d,img,j in SEC:

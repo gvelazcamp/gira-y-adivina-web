@@ -4,7 +4,7 @@ JUEGOS=[
 dict(slug="pool-historia-y-reglas",seccion="novedades",fecha="2026-12-24",logo="/logo-pool.svg",
 titulo="Pool: la historia del juego de bar más famoso y cómo se juega",
 resumen="De los jardines de Francia a los boliches del Río de la Plata: historia del billar y del pool, reglas de la bola 8 y consejos para embocar más.",
-juego=("Pool Bar","/juegos/juegos-en-la-tele.html"),
+juego=("Pool Bar","/?ext=pool-uruguayo"),
 html="""
 <p>Pocos juegos tienen tanto ambiente como el pool. Una mesa verde, la luz baja, el ruido seco de las bolas al chocar y alguien que se agacha despacio, cierra un ojo y apunta. En cualquier boliche del Río de la Plata hubo alguna vez una mesa de pool, y casi todos tenemos un recuerdo de una partida que se definió con la negra. En esta nota repasamos de dónde viene el juego, cómo se juega la versión más conocida y algunos consejos para mejorar.</p>
 <h2>De los jardines a la mesa</h2>
@@ -37,7 +37,7 @@ html="""
 dict(slug="truco-en-la-tele",seccion="novedades",fecha="2026-12-24",logo="/assets/truco-tv/cartas/espada1.webp",
 titulo="Truco en la tele: el juego de cartas de siempre, en la pantalla grande",
 resumen="La historia del truco en el Río de la Plata y cómo se juega en la tele con cada uno usando su celular como mano de cartas.",
-juego=("Truco","/juegos/truco-uruguayo.html"),
+juego=("Truco","/?ext=truco-uruguayo"),
 html="""
 <p>El truco es mucho más que un juego de cartas en Uruguay y en Argentina. Es una excusa para juntarse, una forma de conversar y, sobre todo, un juego de picardía donde vale tanto la carta que tenés como la cara que ponés. Se juega en el boliche, en el club, en la playa y en la mesa de la cocina, y se enseña de abuelos a nietos. En esta nota contamos un poco de su historia y cómo se puede jugar hoy en la tele, con cada jugador usando su celular.</p>
 <h2>Un juego que vino de lejos</h2>
@@ -70,7 +70,7 @@ html="""
 dict(slug="reloj-mental-percepcion-del-tiempo",seccion="novedades",fecha="2026-12-24",logo="/assets/reloj-tv/logo.svg",
 titulo="Reloj Mental: ¿podés contar diez segundos sin mirar el reloj?",
 resumen="Por qué el tiempo se nos estira o se nos acorta, qué técnicas usan los que cuentan segundos casi exactos y cómo se juega Reloj Mental.",
-juego=("Reloj Mental","/juegos/reloj-mental.html"),
+juego=("Reloj Mental","/?ext=reloj-mental"),
 html="""
 <p>Parece fácil: cerrar los ojos, contar diez segundos y tocar un botón. Sin embargo, casi nadie lo clava. Algunos se adelantan dos segundos, otros se pasan, y casi siempre la persona está convencida de que lo hizo bien. Reloj Mental es un juego sencillo que pone a prueba algo que usamos todo el día sin pensarlo: nuestra percepción del tiempo.</p>
 <h2>El reloj que llevamos adentro</h2>
@@ -103,7 +103,7 @@ html="""
 dict(slug="penales-historia-y-trucos",seccion="novedades",fecha="2026-12-24",logo="/assets/penales-tv/logo.svg",
 titulo="Penales: la historia del tiro más nervioso del fútbol",
 resumen="Quién inventó el penal, cuándo nacieron las tandas, la picada del Loco Abreu y consejos para patear y atajar en el juego de Penales.",
-juego=("Penales","/juegos/penales.html"),
+juego=("Penales en la tele","/tv"),
 html="""
 <p>No hay momento más tenso en el fútbol que un penal. Un jugador, una pelota, un arquero y once metros de distancia. Todo el estadio en silencio y millones de personas mirando. En el Río de la Plata, donde el fútbol se vive como en pocos lugares del mundo, los penales tienen una historia especial: hemos ganado y perdido copas enteras desde el punto blanco.</p>
 <h2>Quién inventó el penal</h2>

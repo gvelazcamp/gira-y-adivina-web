@@ -3,7 +3,7 @@ NUEVOS=[
 dict(slug="vocabulario-del-truco",seccion="truco",fecha="2026-12-24",
 titulo="Vocabulario del truco: 30 palabras que se escuchan en la mesa",
 resumen="Quiero, retruco, vale cuatro, parda, mano, pie, irse al mazo: qué significa cada palabra del truco y cuándo se usa.",
-juego=("Truco uruguayo","/juegos/truco-uruguayo.html"),
+juego=("Truco uruguayo","/?ext=truco-uruguayo"),
 html="""
 <p>Quien se sienta por primera vez en una mesa de truco suele sentir que los demás hablan otro idioma. Se cantan cosas, se contesta con una sola palabra, alguien grita «¡quiero!» y otro tira las cartas al medio sin decir nada. Detrás de esa costumbre hay un vocabulario bastante chico que, una vez aprendido, hace que el juego se entienda solo. En esta nota juntamos las palabras que más se escuchan en una partida de truco en Uruguay y en Argentina, con una explicación sencilla de cada una.</p>
 <h2>Las palabras de la mano</h2>
@@ -48,7 +48,7 @@ html="""
 dict(slug="como-resolver-palabras-cruzadas",seccion="palabras-cruzadas",fecha="2026-12-24",
 titulo="Cómo resolver palabras cruzadas: 12 trucos que usan los que nunca se trancan",
 resumen="Por dónde empezar, cómo leer las definiciones, qué palabras cortas se repiten siempre y qué hacer cuando te quedás trabado.",
-juego=("Palabras Cruzadas","/juegos/palabras-cruzadas.html"),
+juego=("Palabras Cruzadas","/?ext=palabras-cruzadas"),
 html="""
 <p>Las palabras cruzadas tienen algo de magia: al principio la grilla parece imposible y, de a poco, cada palabra que entra destraba la siguiente. Los que las resuelven rápido no saben más palabras que el resto; tienen un método. Estos son doce trucos que sirven tanto para el crucigrama del diario como para las grillas que se juegan en el celular.</p>
 <h2>1. Empezá por lo seguro, no por la primera definición</h2>
@@ -81,7 +81,7 @@ html="""
 dict(slug="juegos-para-navidad-y-ano-nuevo",seccion="familia",fecha="2026-12-24",
 titulo="12 juegos para Navidad y Año Nuevo en familia (sin preparar nada)",
 resumen="Ideas para la sobremesa del 24 y del 31: juegos para grandes y chicos que solo necesitan ganas, un celular o la tele.",
-juego=("Juegos en la tele","/juegos/juegos-en-la-tele.html"),
+juego=("Juegos en la tele","/tv"),
 html="""
 <p>Después de la cena del 24 o del 31 siempre llega ese momento: los grandes quedan en la mesa, los chicos corren, alguien mira el reloj esperando las doce. Un buen juego junta a todos y hace que la espera se pase volando. Acá van doce ideas que no necesitan preparar nada y funcionan con familias de todas las edades.</p>
 <h2>Juegos sin nada</h2>
