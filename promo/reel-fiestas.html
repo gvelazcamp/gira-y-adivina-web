@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Girá y Adiviná · ¡Gracias y felices fiestas!</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL DE FIESTAS (24/12/2026, Gonzalo): banderas con usuarios por país, +500 descargas en Google Play, juegos (Tutti, Defendé tu país,
+   Rosco, Palabra Secreta, Ahorcado, 100 Rioplatenses, Puzzle), la tele con el control remoto y el agradecimiento: «Muchas gracias a todos por
+   este recorrido en apenas dos meses… ¡Felices fiestas desde Girá y Adiviná!». Mismo motor que reel-varios-juegos.html (todo sale de T).
+   Audio: reel-fiestas.mp3 = voz Charon (Gemini, por frases) + reel-tutti-musica.mp3 bajita. */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--verde:#2ED18A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4b1f72 0%,#241239 45%,#100818 85%)}
+.marco{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+.capa{position:absolute;will-change:transform,opacity}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.06;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);z-index:30}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+body.limpio #ctrl{display:none}
+.rayos{background:repeating-conic-gradient(#F5B30140 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.chip{position:absolute;left:50%;white-space:nowrap;background:#2b1a45;border:.5cqw solid var(--c,#ffffff44);border-radius:99cqw;padding:2cqw 5cqw;font:900 6cqw 'Archivo Black';color:#fff;box-shadow:0 1.2cqw 0 #0008,0 0 5cqw color-mix(in srgb,var(--c,#fff) 40%,transparent);z-index:22}
+/* ranking de países */
+.pais{position:absolute;left:7cqw;right:7cqw;height:15cqw;border-radius:4cqw;background:#2b1a45;display:flex;align-items:center;gap:3cqw;padding:0 4cqw;border:.5cqw solid #ffffff22;box-shadow:0 1.2cqw 0 #0008}
+.pais .pos{font:900 6.4cqw 'Archivo Black';width:9cqw;text-align:center}
+.pais .fl{font-size:9.5cqw;line-height:1}
+.pais span{flex:1;font:800 5.8cqw Outfit}
+.pais em{font:900 6cqw 'Archivo Black';font-style:normal;color:var(--oro)}
+.pais.yo{border-color:var(--oro);background:#4A3A1E;box-shadow:0 0 6cqw #F5B30188,0 1.2cqw 0 #0008}
+/* capturas en celular */
+.cel{position:absolute;left:50%;width:74cqw;aspect-ratio:390/844;margin-left:-37cqw;border-radius:7cqw;border:1.6cqw solid #111;outline:.5cqw solid #ffffff2a;overflow:hidden;box-shadow:0 4cqw 10cqw #000c,0 0 8cqw #a88cff44;background:#000}
+.cel img,.cel video{width:100%;height:100%;object-fit:cover}
+.logoJ{position:absolute;left:50%;width:50cqw;margin-left:-25cqw;filter:drop-shadow(0 2cqw 2cqw #000a);z-index:21}
+.banda{position:absolute;left:0;right:0;bottom:0;height:34cqw;background:linear-gradient(transparent,#100818 40%);z-index:19}
+.grilla{position:absolute;left:6cqw;right:6cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:2.4cqw}
+.grilla div{aspect-ratio:1;border-radius:4cqw;background:#2b1a45;border:.4cqw solid #ffffff22;display:grid;place-items:center;box-shadow:0 1cqw 0 #0008}
+.grilla img{width:84%;height:84%;object-fit:contain}
+
+.conf{position:absolute;width:2.2cqw;height:3.4cqw;border-radius:.5cqw;z-index:5}
+.copo{position:absolute;color:#fff;z-index:25;text-shadow:0 0 2cqw #fff8;pointer-events:none}
+.band{position:absolute;display:flex;align-items:center;gap:2cqw;width:41cqw;height:12.4cqw;border-radius:3.4cqw;background:#2b1a45;border:.45cqw solid #ffffff22;padding:0 2.4cqw;box-shadow:0 1cqw 0 #0008}
+.band .fl{font-size:8cqw;line-height:1}
+.band div{display:flex;flex-direction:column;line-height:1.02;min-width:0}
+.band b{font:900 5.6cqw 'Archivo Black';color:var(--oro)}
+.band small{font:800 3.2cqw Outfit;color:#e8dcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band.top{border-color:var(--oro);background:#4A3A1E;box-shadow:0 0 5cqw #F5B30166,0 1cqw 0 #0008}
+.play{position:absolute;left:6cqw;right:6cqw;top:44cqw;background:#131313;border-radius:6cqw;padding:7cqw 6cqw 8cqw;box-shadow:0 3cqw 8cqw #000c,0 0 0 .5cqw #ffffff22;font-family:'Google Sans',Roboto,Outfit,sans-serif}
+.play .dev{color:#a8c7fa;font:600 4.6cqw Outfit}
+.play h3{font:500 8.4cqw Outfit;color:#fff;line-height:1.1;margin:1cqw 0 5cqw}
+.play .fila{display:flex;align-items:center;gap:5cqw}
+.play .ico{width:20cqw;height:20cqw;border-radius:4.6cqw;overflow:hidden;box-shadow:0 1cqw 3cqw #0008}
+.play .ico img{width:100%;height:100%}
+.play .dato{display:flex;flex-direction:column;color:#fff}
+.play .dato b{font:800 9cqw Outfit;line-height:1}
+.play .dato span{font:500 4.4cqw Outfit;color:#ddd}
+.play .bt{margin-top:6cqw;display:flex;gap:3cqw}
+.play .bt i{flex:1;text-align:center;font:600 4.6cqw Outfit;font-style:normal;padding:3.4cqw 0;border-radius:99cqw;border:.3cqw solid #8e918f;color:#a8c7fa}
+.play .bt i+i{background:#a8c7fa;color:#062e6f;border-color:#a8c7fa}
+.tv{position:absolute;left:4cqw;right:4cqw;top:36cqw;aspect-ratio:16/9;background:#050505;border:1.6cqw solid #1b1b1f;border-radius:2.4cqw;box-shadow:0 0 0 .4cqw #ffffff22,0 4cqw 10cqw #000d,0 0 10cqw #6a5cff55;overflow:hidden}
+.tv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pie{position:absolute;left:50%;top:calc(36cqw + 92cqw*9/16 - .4cqw);width:26cqw;height:4cqw;margin-left:-13cqw;background:linear-gradient(#26262c,#111);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.ctrl{position:absolute;left:50%;top:104cqw;width:30cqw;height:66cqw;margin-left:-15cqw;border-radius:15cqw 15cqw 9cqw 9cqw;background:linear-gradient(160deg,#3a3a42,#16161b);box-shadow:0 3cqw 6cqw #000c,inset 0 .5cqw 0 #ffffff22;z-index:22}
+.ctrl .pad{position:absolute;left:50%;top:9cqw;width:22cqw;height:22cqw;margin-left:-11cqw;border-radius:50%;background:#0c0c10;box-shadow:inset 0 0 0 .4cqw #ffffff1a}
+.ctrl .pad i{position:absolute;width:0;height:0;border:2cqw solid transparent;opacity:.75}
+.ctrl .ok{position:absolute;left:50%;top:50%;width:10cqw;height:10cqw;margin:-5cqw;border-radius:50%;background:#2c2c34;display:grid;place-items:center;font:900 3.2cqw Outfit;color:#fff}
+.ctrl .ok.on,.ctrl .pad i.on{background-color:var(--oro);box-shadow:0 0 4cqw var(--oro);color:#2a1700}
+.ctrl .bot{position:absolute;left:50%;width:7cqw;height:7cqw;margin-left:-3.5cqw;border-radius:50%;background:#26262e}
+.ctrl .rojo{position:absolute;left:50%;top:3cqw;width:5cqw;height:5cqw;margin-left:-2.5cqw;border-radius:50%;background:#d22}
+</style>
+</head>
+<body>
+<div id="escenario">
+  <iframe class="marco" id="fTutti" data-src="reel-tutti.html"></iframe>
+  <iframe class="marco" id="fRosco" data-src="reel-rosco.html"></iframe>
+  <iframe class="marco" id="fPalabra" data-src="reel-palabra.html"></iframe>
+  <iframe class="marco" id="fCien" data-src="reel-cien.html"></iframe>
+  <iframe class="marco" id="fPuzzle" data-src="reel-puzzle.html"></iframe>
+  <iframe class="marco" id="fAhorcado" data-src="reel-ahorcado.html"></iframe>
+
+  <!-- ¡Mirá hasta dónde llegamos! -->
+  <section class="esc" id="sIni">
+    <div class="capa rayos" id="iRayos" style="left:50%;top:70cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div id="iConf"></div>
+    <img class="capa" id="iLogo" src="../assets/logo.webp" alt="" style="left:50%;top:22cqw;width:66cqw;margin-left:-33cqw;filter:drop-shadow(0 2cqw 3cqw #000a)">
+    <div class="titulo" id="iT1" style="top:96cqw;font-size:10cqw">¡MIRÁ HASTA<br>DÓNDE <span class="oro">LLEGAMOS!</span></div>
+    <div class="chip" id="iC" style="top:132cqw;--c:#F5B301;font-size:6.4cqw">🚀 EN SOLO 2 MESES</div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- jugadores por país -->
+  <section class="esc" id="sBand">
+    <div class="titulo" id="bNum" style="top:7cqw;font-size:15cqw"><span class="oro">+0</span></div>
+    <div class="titulo" id="bT" style="top:25cqw;font-size:6.6cqw">JUGADORES EN <span class="tur">15 PAÍSES</span> 🌎</div>
+    <div id="bGrilla"></div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- Google Play -->
+  <section class="esc" id="sPlay">
+    <div class="capa rayos" id="gRayos" style="left:50%;top:80cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="titulo" id="gT" style="top:12cqw;font-size:9.6cqw">¡MÁS DE <span class="oro">500</span><br>DESCARGAS!</div>
+    <div class="play" id="gCard">
+      <div class="dev">Girá y Adiviná</div>
+      <h3>Gira y Adivina</h3>
+      <div class="fila"><div class="ico"><img src="../icono-512.png" alt=""></div><div class="dato"><b id="gNum">0</b><span>Descargas</span></div></div>
+      <div class="bt"><i>Desinstalar</i><i>Jugar</i></div>
+    </div>
+    <div class="chip" id="gC" style="top:150cqw;--c:#2ED18A;font-size:5.4cqw">▶ Google Play</div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- Defendé tu país -->
+  <section class="esc" id="sPais">
+    <div class="capa rayos" id="pRayos" style="left:50%;top:40cqw;width:150cqw;height:150cqw;margin:-75cqw"></div>
+    <div class="titulo" id="pT1" style="top:14cqw;font-size:9.4cqw">¡DEFENDÉ A<br><span class="oro">TU PAÍS!</span></div>
+    <div class="titulo" id="pT2" style="top:39cqw;font-size:5.4cqw;font-family:Outfit;font-weight:900;text-shadow:0 .5cqw 0 #000">🏆 RANKING DE PAÍSES</div>
+    <div id="pFilas"></div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- la tele con el control remoto -->
+  <section class="esc" id="sTV">
+    <div class="titulo" id="tT" style="top:9cqw;font-size:8.4cqw">📺 ¡EN LA <span class="oro">TELE!</span></div>
+    <div class="titulo" id="tT2" style="top:22cqw;font-size:5.6cqw;font-family:Outfit;font-weight:900">SOLO CON EL CONTROL REMOTO</div>
+    <div class="tv" id="tTv"></div>
+    <div class="pie"></div>
+    <div class="ctrl" id="tCtrl"><b class="rojo"></b><div class="pad"><i id="kU" style="left:9cqw;top:1cqw;border-bottom-color:#fff"></i><i id="kD" style="left:9cqw;bottom:1cqw;border-top-color:#fff"></i><i id="kL" style="left:1cqw;top:9cqw;border-right-color:#fff"></i><i id="kR" style="right:1cqw;top:9cqw;border-left-color:#fff"></i><b class="ok" id="kOk">OK</b></div><b class="bot" style="top:37cqw"></b><b class="bot" style="top:47cqw"></b><b class="bot" style="top:57cqw;width:5cqw;height:5cqw;margin-left:-2.5cqw"></b></div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- ¡Gracias! -->
+  <section class="esc" id="sGra">
+    <div class="capa rayos" id="aRayos" style="left:50%;top:60cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="titulo" id="aT" style="top:36cqw;font-size:15.5cqw"><span class="oro">¡GRACIAS!</span></div>
+    <div class="titulo" id="aT2" style="top:61cqw;font-size:6.6cqw">POR ESTE RECORRIDO ❤️</div>
+    <div class="chip" id="aC" style="top:80cqw;--c:#37D6C0;font-size:6.4cqw">🚀 EN APENAS 2 MESES</div>
+    <div class="titulo" id="aS1" style="top:106cqw;font-size:6.2cqw;font-family:Outfit;font-weight:900">👥 1.728 jugadores</div>
+    <div class="titulo" id="aS2" style="top:117cqw;font-size:6.2cqw;font-family:Outfit;font-weight:900">🌎 15 países</div>
+    <div class="titulo" id="aS3" style="top:128cqw;font-size:6.2cqw;font-family:Outfit;font-weight:900">📲 +500 descargas</div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- ¡Felices fiestas! -->
+  <section class="esc" id="sFin" style="background:radial-gradient(ellipse at 50% 35%,#0f5a3a 0%,#0b2c25 45%,#07120f 88%)">
+    <div class="capa rayos" id="fRayos" style="left:50%;top:60cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div id="fNieve"></div>
+    <div class="titulo" id="fArb" style="top:8cqw;font-size:16cqw">🎄</div>
+    <div class="titulo" id="fT" style="top:28cqw;font-size:12.4cqw">¡FELICES<br><span class="oro">FIESTAS!</span></div>
+    <div class="titulo" id="fDesde" style="top:60cqw;font-size:5.4cqw;font-family:Outfit;font-weight:900">desde</div>
+    <img class="capa" id="fLogo" src="../assets/logo.webp" alt="" style="left:50%;top:66cqw;width:58cqw;margin-left:-29cqw;filter:drop-shadow(0 2cqw 3cqw #000a)">
+    <div class="titulo" id="fJ" style="top:124cqw;font-size:7cqw">¡SIGAMOS <span class="oro">JUGANDO JUNTOS!</span> ❤️</div>
+    <div class="chip" id="fPlay" style="top:146cqw;--c:#2ED18A;font-size:5cqw">▶ Google Play · girayadivina.com</div>
+  </section>
+
+  <div id="flash"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl">
+  <button id="bPlay">▶</button><button id="bStop">⏹</button>
+  <input type="range" id="barra" min="0" max="1000" value="0"><span id="tiempo">0:00</span>
+  <button id="bLimpio" title="Pantalla limpia">⛶</button>
+</div>
+<audio id="musica" src="reel-fiestas.mp3" preload="auto"></audio>
+<script>
+window.VOZ=[0,2.1,10.1,12.5,15.0,17.7,20.85,23.95,27.6,30.3];window.TOTAL_REEL=35.35;
+
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,pr=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const eOut=x=>1-Math.pow(1-x,3),eBack=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function set(el,o){el=typeof el==="string"?$(el):el;if(!el)return;if(o.o!=null)el.style.opacity=o.o;el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) rotate(${o.r||0}deg) scale(${o.s==null?1:o.s})`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x,s:lerp(.3,1,eBack(x))});};
+
+/* ---------- datos ---------- */
+/* Social → Usuarios, 24/12/2026 17:45 */
+const BANDERAS=[["🇦🇷","Argentina",1303],["🇺🇾","Uruguay",168],["🇵🇾","Paraguay",47],["🇵🇪","Perú",36],["🇻🇪","Venezuela",34],["🇧🇴","Bolivia",32],["🇨🇴","Colombia",32],["🇨🇱","Chile",29],["🇪🇨","Ecuador",22],["🇲🇽","México",11],["🇨🇦","Canadá",4],["🇪🇸","España",3],["🇬🇧","Reino Unido",2],["🇵🇦","Panamá",1],["🇨🇩","R. D. del Congo",1]];
+const TOTAL_USR=1728;
+(function(){const c=$("bGrilla");BANDERAS.forEach(([f,n],i)=>{const d=document.createElement("div");d.className="band"+(i<2?" top":"");
+  d.style.left=(i%2?53:6)+"cqw";d.style.top=(38+Math.floor(i/2)*14.6)+"cqw";if(i===14){d.style.left="29.5cqw";}
+  d.innerHTML=`<b class="fl">${f}</b><div><b>0</b><small>${n}</small></div>`;c.appendChild(d);});})();
+const PAISES=[["🇦🇷","Argentina",[960,1250]],["🇺🇾","Uruguay",[1010,1190]],["🇵🇾","Paraguay",[900,980]],["🇵🇪","Perú",[860,930]],["🇻🇪","Venezuela",[760,840]]];
+(function(){const c=$("pFilas");PAISES.forEach(([f,n],i)=>{const d=document.createElement("div");d.className="pais"+(i===0?" yo":"");d.innerHTML=`<b class="pos"></b><b class="fl">${f}</b><span>${n}</span><em></em>`;c.appendChild(d);});})();
+const TVS=["tv-rosco","tv-penales","tv-reloj","tv-pool","tv-numero"];
+(function(){const c=$("tTv");TVS.forEach(s=>{const im=document.createElement("img");im.src="reel-juegos/"+s+".webp";c.appendChild(im);});})();
+/* confeti y nieve (posiciones fijas, se mueven con T) */
+const rnd=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647;})(7);
+const CONF=Array.from({length:46},()=>({x:rnd()*100,v:28+rnd()*40,r:rnd()*360,w:rnd()*6-3,c:["#F5B301","#E5197C","#37D6C0","#2ED18A","#8a6cff","#fff"][Math.floor(rnd()*6)],d:rnd()*1.2}));
+(function(){const c=$("iConf");CONF.forEach(k=>{const d=document.createElement("i");d.className="conf";d.style.background=k.c;c.appendChild(d);});})();
+const COPOS=Array.from({length:42},()=>({x:rnd()*100,v:8+rnd()*14,s:2.4+rnd()*4,w:rnd()*4,d:rnd()*12}));
+(function(){const c=$("fNieve");COPOS.forEach(k=>{const d=document.createElement("b");d.className="copo";d.textContent="❄";d.style.fontSize=k.s+"cqw";c.appendChild(d);});})();
+const fmt=n=>n.toLocaleString("es-UY");
+
+/* ---------- escenas (tiempos = voz) ---------- */
+const ESC=[];
+function escena(a,b,nombre,secc,render){ESC.push({a,b,nombre,secc,render});}
+let marcoActivo=null,marcoT=0;
+const reel=(id,t)=>{marcoActivo=id;marcoT=t;};
+const V=window.VOZ;/* comienzo de cada frase */
+
+/* 1 «¡Mirá hasta dónde llegamos!» */
+escena(0,V[1],"Inicio","sIni",lt=>{
+  set("iRayos",{o:.9,r:lt*30});const x=pr(lt,0,.45);set("iLogo",{o:x,s:lerp(.4,1,eBack(x))*(1+.02*Math.sin(lt*4))});
+  golpe("iT1",lt,.35);pop("iC",lt,1.0);$("iC").style.translate="-50% 0";
+  document.querySelectorAll("#iConf i").forEach((d,i)=>{const k=CONF[i],tt=Math.max(0,lt-k.d*.5);d.style.left=(k.x+Math.sin(tt*2+i)*k.w)+"cqw";d.style.top=(-8+tt*k.v)+"cqw";d.style.transform=`rotate(${k.r+tt*300}deg)`;d.style.opacity=lt<k.d*.5?0:1;});
+  $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
+});
+/* 2 jugadores y países */
+escena(V[1],V[2],"Banderas","sBand",lt=>{
+  const D=V[2]-V[1];golpe("bT",lt,.2);
+  const k=eOut(pr(lt,0,Math.min(D-.8,4.6)));set("bNum",{o:pr(lt,0,.2),s:lerp(1.4,1,eOut(pr(lt,0,.4)))});$("bNum").firstElementChild.textContent="+"+fmt(Math.round(TOTAL_USR*k));
+  const paso=Math.min(.32,(D-1.4)/BANDERAS.length);
+  document.querySelectorAll("#bGrilla .band").forEach((d,i)=>{const a=.4+i*paso,x=pr(lt,a,a+.3);d.style.opacity=x;d.style.transform=`scale(${lerp(.3,1,eBack(x))})`;
+    d.querySelector(":scope>div>b").textContent=fmt(Math.round(BANDERAS[i][2]*eOut(pr(lt,a,a+.9))));});
+});
+/* 3 Google Play */
+escena(V[2],V[3],"Google Play","sPlay",lt=>{
+  set("gRayos",{o:.8,r:lt*25});golpe("gT",lt,0);
+  const x=pr(lt,.2,.6);set("gCard",{o:x,y:lerp(30,0,eOut(x)),s:lerp(.9,1,eOut(x))});
+  const n=Math.round(500*eOut(pr(lt,.5,1.9)));$("gNum").textContent=n>=500?"+500":String(n);
+  if(lt>1.9){$("gNum").style.color="#F5B301";$("gNum").style.transform=`scale(${1+.15*Math.sin((lt-1.9)*12)*(1-pr(lt,1.9,2.5))})`;}else{$("gNum").style.color="";$("gNum").style.transform="";}
+  pop("gC",lt,1.2);$("gC").style.translate="-50% 0";
+  $("flash").style.opacity=lt>=1.9&&lt<2.05?.3*(1-pr(lt,1.9,2.05)):0;
+});
+/* 4 «El Tutti Frutti, defendiendo a tu país…» */
+escena(V[3],V[3]+(V[4]-V[3])*.45,"Tutti",null,lt=>reel("fTutti",9.6+lt));
+escena(V[3]+(V[4]-V[3])*.45,V[4],"Defendé tu país","sPais",lt=>{
+  set("pRayos",{o:.8,r:lt*25});golpe("pT1",lt,0);golpe("pT2",lt,.25);
+  const k=eOut(pr(lt,.35,1.5));const pts=PAISES.map(p=>Math.round(lerp(p[2][0],p[2][1],k)));
+  const orden=PAISES.map((p,i)=>i).sort((x,y)=>pts[y]-pts[x]);
+  document.querySelectorAll("#pFilas .pais").forEach((el,i)=>{const pos=orden.indexOf(i),e=pr(lt,.2+i*.07,.5+i*.07);
+    el.style.top=(56+lerp(i,pos,eOut(pr(lt,.9,1.4)))*18)+"cqw";el.style.opacity=e;el.style.translate=`${lerp(-30,0,eOut(e))}cqw 0`;
+    el.querySelector(".pos").textContent=(pos+1)+"º";el.querySelector("em").textContent=pts[i];});
+});
+/* 5 «El Rosco, Palabra Secreta, el Ahorcado…» */
+{const a=V[4],b=V[5],d=(b-a)/3;
+escena(a,a+d,"Rosco",null,lt=>reel("fRosco",lt<.8?4.4+lt:10.0+(lt-.8)));
+escena(a+d,a+2*d,"Palabra Secreta",null,lt=>reel("fPalabra",lt<.6?4.5+lt:11.3+(lt-.6)));
+escena(a+2*d,b,"Ahorcado",null,lt=>reel("fAhorcado",lt<.55?4.5+lt:11.2+(lt-.55)));}
+/* 6 «¡Cien Rioplatenses dicen! ¡Y el Púzle!» */
+{const a=V[5],b=V[6],m=a+(b-a)*.58;
+escena(a,m,"100 Rioplatenses",null,lt=>reel("fCien",lt<.75?4.4+lt:10.4+(lt-.75)));
+escena(m,b,"Puzzle",null,lt=>reel("fPuzzle",10.2+lt));}
+/* 7 «¡Y en la tele, jugando solo con el control remoto!» */
+escena(V[6],V[7],"Tele","sTV",lt=>{
+  golpe("tT",lt,0);golpe("tT2",lt,.3);
+  const D=V[7]-V[6],per=Math.max(.7,(D-.3)/TVS.length);
+  const tv=pr(lt,0,.3);set("tTv",{o:tv,s:lerp(.85,1,eOut(tv))});
+  document.querySelectorAll("#tTv img").forEach((im,i)=>{const a=.15+i*per;im.style.opacity=i===0?1:pr(lt,a,a+.15);im.style.transform=`scale(${1+.04*pr(lt,a,a+per)})`;});
+  const c=pr(lt,.2,.6);set("tCtrl",{o:c,y:lerp(40,0,eOut(c)),r:Math.sin(lt*3)*2});
+  const SEQ=["kR","kOk","kD","kOk","kL","kOk","kU","kOk","kR","kOk","kOk"],q=Math.floor((lt-.5)/.42);
+  ["kU","kD","kL","kR","kOk"].forEach(id=>$(id).classList.toggle("on",lt>.5&&SEQ[q%SEQ.length]===id&&((lt-.5)%.42)<.24));
+});
+/* 8 «Muchas gracias a todos por este recorrido, en apenas dos meses.» */
+escena(V[7],V[8],"Gracias","sGra",lt=>{
+  set("aRayos",{o:.9,r:lt*20});golpe("aT",lt,0);golpe("aT2",lt,.6);pop("aC",lt,1.6);$("aC").style.translate="-50% 0";
+  pop("aS1",lt,2.3);pop("aS2",lt,2.6);pop("aS3",lt,2.9);
+  $("flash").style.opacity=lt<.15?.45*(1-lt/.15):0;
+});
+/* 9-10 «¡Felices fiestas, desde Girá y Adiviná!» «Esperamos seguir haciéndolo juntos.» */
+escena(V[8],window.TOTAL_REEL,"Felices fiestas","sFin",lt=>{
+  set("fRayos",{o:.6,r:lt*18});pop("fArb",lt,0);golpe("fT",lt,.15);set("fArb",{o:pr(lt,0,.3),s:lerp(.3,1,eBack(pr(lt,0,.3)))*(1+.04*Math.sin(lt*5))});
+  set("fDesde",{o:pr(lt,.9,1.2)});const x=pr(lt,1.0,1.45);set("fLogo",{o:x,s:lerp(.4,1,eBack(x))*(1+.015*Math.sin(lt*4))});
+  golpe("fJ",lt,V[9]-V[8]);pop("fPlay",lt,V[9]-V[8]+.8);$("fPlay").style.translate="-50% 0";
+  document.querySelectorAll("#fNieve b").forEach((d,i)=>{const k=COPOS[i];d.style.left=(k.x+Math.sin(lt*1.4+i)*k.w)+"cqw";d.style.top=(((k.d+lt)*k.v)%190-10)+"cqw";d.style.opacity=.85;});
+  $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
+});
+
+/* ---------- video y reels ---------- */
+let esperar=[];
+function verVideo(id,lt){const v=$(id);const d=Math.min(lt,(v.duration||3.5)-.05);if(Math.abs(v.currentTime-d)>.04){v.currentTime=d;if(EXPORT)esperar.push(new Promise(ok=>v.addEventListener("seeked",ok,{once:true})));}}
+function pintarMarco(){document.querySelectorAll(".marco").forEach(f=>{f.style.display=f.id===marcoActivo?"block":"none";});
+  if(!marcoActivo)return;const w=$(marcoActivo).contentWindow;try{w.eval(`T=${marcoT};pintar();`);if(T<.5)w.document.getElementById("negro").style.opacity=0;}catch(e){}}/* sin fundido negro al arrancar: Instagram usa el primer cuadro de portada */
+
+/* ---------- motor ---------- */
+const TOTAL=window.TOTAL_REEL||40,EXPORT=new URLSearchParams(location.search).get("export")==="1";
+let T=0,tocando=false,ult=null;
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=ESC[i].a)return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-e.a;marcoActivo=null;
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});
+  $("flash").style.opacity=0;
+  const secc=e.secc;
+  if(secc)$(secc).style.display="block";
+  e.render(lt);pintarMarco();
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");$("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+}
+/* export cuadro por cuadro: await window.cuadro(t) */
+window.cuadro=async t=>{T=t;esperar=[];pintar();await Promise.all(esperar);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));};
+window.listo=async()=>{await Promise.all([...document.querySelectorAll(".marco")].map(f=>new Promise(ok=>{f.onload=()=>{try{f.contentWindow.document.body.classList.add("limpio");}catch(e){}setTimeout(ok,300);};f.src=f.dataset.src+"?t=0";})));await document.fonts.ready;return true;};
+function syncMusica(){const m=$("musica");if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;if(!EXPORT)pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("barra").oninput=e=>{T=e.target.value/1000*TOTAL;try{$("musica").currentTime=T;}catch(_){};syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}});
+const q=new URLSearchParams(location.search);if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+if(!EXPORT)listo();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

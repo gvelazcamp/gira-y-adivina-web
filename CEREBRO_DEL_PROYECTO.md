@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Video «¡Gracias y felices fiestas!» (sin publicar)
+- Pedido de Gonzalo: banderas con la cantidad de usuarios por país, «más de 500 descargas» de Google Play, juegos (Tutti, Defendé tu país, Rosco, Palabra Secreta, Ahorcado, 100 Rioplatenses, Puzzle), la tele jugando solo con el control remoto y cierre «muchas gracias a todos por este recorrido en apenas dos meses, felices fiestas desde Girá y Adiviná, esperamos seguir haciéndolo juntos».
+- `promo/reel-fiestas.html` (motor de reel-varios-juegos.html; datos de Social → Usuarios del 24/12 17:45: 1.728 jugadores, 15 países) + capturas reales de la tele en `promo/reel-juegos/tv-*.webp` + `promo/reel-fiestas.mp3`. 35,4 s, 1080×1920, H.264 High 4.1 + AAC 48 kHz.
+- Voz: Gemini (Charon) se quedó sin cuota gratis ese día (la tanda giro-en la gastó), así que se usó edge-tts es-UY-MateoNeural (puente `resultados/voz-fiestas-20261224/`, workflow voz-fiestas-20261224.yml; también hay es-AR-Tomas). El pedido de Charon quedó en `bandeja/para-gemini-voz/reel-fiestas-20261224.json` y se genera solo cuando vuelva la cuota.
+
 ### 24/12/2026 — v1601: «Jugar online» → Pool Bar con «🌐 Rival online»
 - Gonzalo: en la lista de Jugar online a Pool Bar le faltaba el jugar online (solo abría el menú). Ahora tiene la etiqueta «Rival online» y entra directo a buscar rival (index.html: window.gyaPoolOnline=true; pool.html al arrancar lo lee y llama buscarRival()). pool.js/pool.html v39.
 
