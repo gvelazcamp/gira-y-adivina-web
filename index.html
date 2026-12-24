@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1599">
-<meta name="gya-web-change" content="Social: imagen en ruso">
+<meta name="gya-web-release" content="v1600">
+<meta name="gya-web-change" content="Splash al cambiar a inglés; imagen de Social sin espera">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -328,6 +328,8 @@ document.documentElement.classList.add("cargando");setTimeout(()=>document.docum
  background-size:contain;background-repeat:no-repeat;background-position:center;opacity:0;transform:scale(1.018);
  transition:opacity .4s ease,transform .8s ease}
 #splash.img-lista::before{opacity:1;transform:scale(1)}
+#splashIdioma{position:fixed;inset:0;z-index:2147483000;background:#160B24;opacity:0;transition:opacity .3s ease}#splashIdioma.ver{opacity:1}#splashIdioma.ido{opacity:0;pointer-events:none;transition:opacity .4s ease}
+#splashIdioma img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.018);transition:opacity .35s ease,transform .8s ease}#splashIdioma.lista img{opacity:1;transform:scale(1)}
 #splash.img-saliendo::before,#splash.img-saliendo #splashBarra{opacity:0;transition:opacity .3s ease}
 #splashPre img,#splashPre b{display:none}
 #splashBarra{opacity:0;transition:opacity .4s}#splash.img-lista #splashBarra{opacity:1}
@@ -1938,7 +1940,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
     <!-- Sin deslizar (08/11/2026, Gonzalo): la imagen se achica para que entren el texto y los dos botones. -->
     <!-- Imagen nueva (09/11/2026); tocar el logo de Instagram abre @girayadivina. -->
     <div id="socialPromoRegional" style="position:relative;width:fit-content;max-width:100%;margin:0 auto 12px">
-    <img src="assets/social/promo-redes-v3.webp" alt="Girá y Adiviná · Trivia y más en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 410px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" loading="lazy">
+    <img src="assets/social/promo-redes-v3.webp" alt="Girá y Adiviná · Trivia y más en redes" style="display:block;max-width:100%;max-height:calc(86dvh - 410px);width:auto;height:auto;object-fit:contain;border-radius:14px;margin:0" decoding="async">
       <a id="socialIg" href="https://www.instagram.com/gira_y_adivina/" target="_blank" rel="noopener" aria-label="Instagram de Girá y Adiviná" style="position:absolute;left:42.5%;top:80%;width:16%;height:9.5%;border-radius:22%"></a>
     </div>
     <div id="socialRuIntro" style="display:none;text-align:center;margin:0 auto 12px"><img src="assets/logo-inicio.webp" alt="Girá y Adiviná" style="width:min(65%,180px);max-height:100px;object-fit:contain"><h2>Сообщество Girá y Adiviná</h2><p class="sub">Найди друзей и играй вместе!</p></div>
@@ -3474,7 +3476,7 @@ function precargarPantallas(){
   const urls=new Set();
   try{document.querySelectorAll("#capaTienda *").forEach(el=>{const m=(el.getAttribute("style")||"").match(/url\(['"]?([^'")]+)/);if(m)urls.add(m[1]);if(el.tagName==="IMG"&&el.getAttribute("src"))urls.add(el.getAttribute("src"));});}catch(e){}
   try{if(typeof EXTENSIONES!=="undefined")EXTENSIONES.forEach(x=>{if(x.icono)urls.add(x.icono);});}catch(e){}
-  urls.add("assets/social/promo-redes-v3.webp");urls.add("assets/social/promo-redes-v3-en.webp");urls.add("assets/social/promo-redes-v3-ru.webp");
+  try{urls.add(document.querySelector("#socialPromoRegional img").getAttribute("src"));}catch(e){}
   const cola=[...urls].filter(u=>u&&!/^data:/.test(u));
   const uno=()=>{const u=cola.shift();if(!u)return;const im=new Image();im.decoding="async";im.onload=im.onerror=()=>setTimeout(uno,30);im.src=u;};
   for(let k=0;k<2;k++)uno();
@@ -7832,7 +7834,23 @@ const MENUS_CON_X={capaRuleta:"rwCerrar",capaTienda:"tnCerrar",capaLogros:"lgCer
 /* Idioma de los menús: cambia y recarga (ver i18n.js). */
 function pintarIdioma(){document.querySelectorAll("#idiomasChip [data-idioma]").forEach(b=>b.classList.toggle("activo",(window.GYA_IDIOMA||"es")===b.dataset.idioma));
   try{$("bIdiomaTxt").textContent="Idioma / Language: "+(window.GYA_IDIOMA==="en"?"English":"Español");}catch(e){}}
-document.querySelectorAll("#idiomasChip [data-idioma]").forEach(b=>{b.onclick=()=>{if((window.GYA_IDIOMA||"es")===b.dataset.idioma)return;if(typeof window.gyaCambiarIdioma==="function")window.gyaCambiarIdioma(b.dataset.idioma);};});
+/* 24/12/2026 (Gonzalo): al tocar la bandera se ve el splash de ese idioma, así se nota que cambió (el ruso ya recarga y muestra el suyo). */
+function splashIdioma(id,cambiar){
+  const h=document.documentElement.classList;
+  const src=id==="en"?"assets/splash-en.webp?v=2":h.contains("gya-splash-lat")?"assets/splash-lat.webp?v=2":matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
+  document.getElementById("splashIdioma")?.remove();
+  const d=document.createElement("div");d.id="splashIdioma";const im=new Image();im.alt="";d.appendChild(im);document.body.appendChild(d);
+  let hecho=false,fin=false;
+  const aplicar=()=>{if(hecho)return;hecho=true;try{cambiar();}catch(e){}};
+  const cerrar=()=>{if(fin)return;fin=true;aplicar();d.classList.add("ido");setTimeout(()=>d.remove(),450);};
+  requestAnimationFrame(()=>{d.classList.add("ver");setTimeout(aplicar,320);});
+  const lista=()=>{d.classList.add("lista");setTimeout(cerrar,1700);};
+  im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(lista);};im.onerror=()=>setTimeout(cerrar,400);
+  im.src=src;d.onclick=()=>{if(d.classList.contains("lista"))cerrar();};setTimeout(cerrar,4000);
+}
+document.querySelectorAll("#idiomasChip [data-idioma]").forEach(b=>{b.onclick=()=>{if((window.GYA_IDIOMA||"es")===b.dataset.idioma)return;if(typeof window.gyaCambiarIdioma==="function"){const id=b.dataset.idioma;splashIdioma(id,()=>window.gyaCambiarIdioma(id));}};});
+/* Las otras pantallas de splash quedan bajadas para que aparezcan al instante. */
+window.addEventListener("load",()=>setTimeout(()=>{try{const h=document.documentElement.classList;if(h.contains("gya-splash-ru"))return;const s=window.GYA_IDIOMA==="en"?(h.contains("gya-splash-lat")?"assets/splash-lat.webp?v=2":matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4"):"assets/splash-en.webp?v=2";new Image().src=s;}catch(e){}},6000));
 document.addEventListener("gya-idioma",pintarIdioma);pintarIdioma();
 $("bIdioma").onclick=()=>{if(typeof gyaCambiarIdioma==="function")gyaCambiarIdioma(window.GYA_IDIOMA==="en"?"es":"en");};
 /* Panel privado: la función de Supabase vuelve a validar la identidad del dueño. */
