@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1578: tele — «Continuá tus partidas» explica también entrar desde la app
+- Gonzalo (captura): «en el celular pone lo de tele, ta; o si tenés Android / el cel con la app descargada, pone: en Sala TV».
+- Debajo de «girayadivina.com/tele» se agregó «o, si tenés la app descargada, entrá a 📺 Sala TV / Familia» (EN «TV Room / Family», RU «Комната ТВ / Семья», los mismos nombres del botón de la app) y después «y poné este código». ?v tele.js/tele.css app1578.
+
 ### 24/12/2026 — v1577: tele — Memoria del Guardián con el control + código en «Continuá tus partidas»
 - Gonzalo: «Memoria del guardián poder seleccionar las cartas con el control… En continuar tus partidas un código para poner también, para los que no pueden escanear».
 - Guardián (`juegoGuardian`): sin celulares juega la tele (pid «tv», solo/niveles). Jugando solo, flechas mueven por las cartas y OK elige (`tecla`/`ctlPintar`, foco grueso `.tl-gd-carta.tl-ctl-foco`); al final OK = otra. Con 2 equipos sigue por celular.
