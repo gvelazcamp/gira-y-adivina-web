@@ -1764,6 +1764,9 @@
     const ASIENTO={2:[{k:1,cx:960,by:1335,h:700,z:3,cx0:820,cy:680,dx:104,dy:0},{k:2,cx:960,by:885,h:470,z:1,cx0:840,cy:585,dx:104,dy:0}],
       4:[{k:1,cx:960,by:1335,h:700,z:3,cx0:830,cy:690,dx:55,dy:0},{k:4,cx:1325,by:1010,h:520,z:3,cx0:1020,cy:590,dx:0,dy:36},{k:2,cx:960,by:885,h:470,z:1,cx0:830,cy:565,dx:55,dy:0},{k:3,cx:595,by:1010,h:520,z:3,cx0:740,cy:590,dx:0,dy:36}]};
     const CAJA={2:[[2,80],[62,38]],4:[[2,80],[80,46],[62,30],[2,46]]};
+    /* 24/12/2026 (Gonzalo: «en Android TV el truco se agranda y achica»): la mesa se repinta entera; las animaciones
+       ahora corren solo la primera vez (cartas nuevas, resumen nuevo) y el cartel grande sigue desde donde iba. */
+    const trVistas=new Set();let trResVisto=null;
     function pintar(el){
       const now=performance.now();
       if(fase==="juego"&&cargandoTr){el.innerHTML='<div style="position:absolute;inset:0;background:#1a0f08;display:grid;place-items:center;color:#ffda42;font:900 4vw system-ui,sans-serif;text-shadow:0 .3vw 1vw #000">🃏 Barajando las cartas…</div>';return;}
@@ -1777,7 +1780,7 @@
         const W=solo?125:(N>2?76:88),cm=(c,x,y,rot,extra)=>'<img src="'+trImg(c)+'" style="position:absolute;left:'+v(x)+';top:'+v(y)+';width:'+v(W)+';transform:rotate('+(rot||0)+'deg);border-radius:'+v(8)+';box-shadow:0 '+v(8)+' '+v(18)+' #000a;z-index:4;'+(extra||"")+'">';
         const MW=solo?80:50;
         h+=cm(muestra,1124,712,90,"width:"+v(MW)+";border:"+v(3)+" solid #ffda42")+cm(null,1192,698,-6,"width:"+v(MW)+";box-shadow:"+v(2)+" "+v(2)+" 0 #e8dcc0,"+v(4)+" "+v(4)+" 0 #c9b98f,"+v(6)+" "+v(6)+" 0 #e8dcc0,0 "+v(8)+" "+v(14)+" #000a")+'<div style="position:absolute;left:'+v(1095)+';top:'+v(780)+';width:'+v(110)+';text-align:center;font:900 '+v(19)+' system-ui;color:#ffda42;text-shadow:0 '+v(2)+' '+v(6)+' #000;z-index:5">MUESTRA</div>';
-        jug.forEach((j,i)=>mesa[i].forEach((c,b)=>{const a=A[i],w=bazas[b],gris=w!==undefined&&w!==-1&&w!==eq(i);h+=cm(c,a.cx0+b*a.dx,a.cy+b*a.dy,((i*3+b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===eq(i)?"outline:"+v(5)+" solid #2ecc71;":"")+"animation:trIn .35s ease-out");}));
+        jug.forEach((j,i)=>mesa[i].forEach((c,b)=>{const a=A[i],w=bazas[b],gris=w!==undefined&&w!==-1&&w!==eq(i);h+=cm(c,a.cx0+b*a.dx,a.cy+b*a.dy,((i*3+b*7)%9-4),(gris?"filter:brightness(.55);":"")+(w===eq(i)?"outline:"+v(5)+" solid #2ecc71;":"")+(()=>{const k=numMano+"|"+i+"|"+b+"|"+c;if(trVistas.has(k))return"";trVistas.add(k);if(trVistas.size>400)trVistas.clear(),trVistas.add(k);return"animation:trIn .35s ease-out";})());}));
         h+='</div>';}
       const caja=(x,y,w,inner,borde)=>'<div style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;background:#120a05dd;border:.25vw solid '+(borde||"#c9a25a")+';border-radius:1.2vw;padding:.8vw 1vw;text-align:center;box-shadow:0 .5vw 1.5vw #000a">'+inner+'</div>';
       if(fase==="config"){
@@ -1796,8 +1799,8 @@
         if(pend){const t=pend.tipo==="truco"?TR_TXT[TR_SUBE[pend.nivel-1]]:trCad(pend);
           h+='<div style="position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#000c;border-radius:1.4vw;padding:.8vw 2vw;font-size:2vw;font-weight:900;color:#ffe14d;white-space:nowrap;z-index:6">'+esc(jug[pend.por].n)+' cantó '+t+' · ¿'+esc(eqN(1-eq(pend.por)))+(N>2?' quieren?':' quiere?')+'</div>';}
         else if(truco.nivel>1)h+='<div style="position:absolute;left:2%;top:4%;background:#a51c1ccc;border-radius:1vw;padding:.5vw 1.2vw;font-size:1.6vw;font-weight:900">🔥 '+TR_TXT[TR_SUBE[truco.nivel-1]]+' (vale '+truco.nivel+')</div>';
-        if(anuncio&&now-anuncio.t<2600)h+='<div style="position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;animation:trPop 2.6s ease-out forwards;pointer-events:none;z-index:7"><div style="font:900 7vw system-ui;color:'+anuncio.color+';-webkit-text-stroke:.35vw #1a0f08;paint-order:stroke;white-space:nowrap">'+esc(anuncio.txt)+'</div><div style="font:800 2.2vw system-ui;background:#000b;border-radius:1vw;padding:.4vw 1.4vw;display:inline-block">'+esc(anuncio.sub)+'</div></div>';
-        if(resumen&&fase==="juego"&&!(anuncio&&now-anuncio.t<2600))h+='<div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#120a05ee;border:.3vw solid #ffda42;border-radius:1.6vw;padding:1.5vw 3vw;text-align:center;animation:trIn .3s;z-index:7"><div style="font:900 3.6vw system-ui;color:#ffda42">'+esc(eqN(resumen.g))+(N>2?' ganan la mano':' gana la mano')+'</div><div style="font-size:2vw;margin-top:.4vw">+'+resumen.p+(resumen.motivo==="mazo"?" (se fueron al mazo)":resumen.motivo==="noquiero"?" (no quisieron)":truco.nivel>1?" ("+TR_TXT[TR_SUBE[truco.nivel-1]].toLowerCase()+")":"")+'</div></div>';
+        if(anuncio&&now-anuncio.t<2600)h+='<div style="position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;animation:trPop 2.6s ease-out forwards;animation-delay:-'+Math.round(now-anuncio.t)+'ms;pointer-events:none;z-index:7"><div style="font:900 7vw system-ui;color:'+anuncio.color+';-webkit-text-stroke:.35vw #1a0f08;paint-order:stroke;white-space:nowrap">'+esc(anuncio.txt)+'</div><div style="font:800 2.2vw system-ui;background:#000b;border-radius:1vw;padding:.4vw 1.4vw;display:inline-block">'+esc(anuncio.sub)+'</div></div>';
+        if(resumen&&fase==="juego"&&!(anuncio&&now-anuncio.t<2600))h+='<div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#120a05ee;border:.3vw solid #ffda42;border-radius:1.6vw;padding:1.5vw 3vw;text-align:center;'+(trResVisto===resumen?'':(trResVisto=resumen,'animation:trIn .3s;'))+'z-index:7"><div style="font:900 3.6vw system-ui;color:#ffda42">'+esc(eqN(resumen.g))+(N>2?' ganan la mano':' gana la mano')+'</div><div style="font-size:2vw;margin-top:.4vw">+'+resumen.p+(resumen.motivo==="mazo"?" (se fueron al mazo)":resumen.motivo==="noquiero"?" (no quisieron)":truco.nivel>1?" ("+TR_TXT[TR_SUBE[truco.nivel-1]].toLowerCase()+")":"")+'</div></div>';
         if(fase==="fin")h+='<div style="position:absolute;inset:0;display:grid;place-items:center;background:#000a;z-index:8"><div style="text-align:center;text-shadow:0 .3vw 1vw #000"><h1 style="font-size:'+(N>2?5.5:7)+'vw;color:#ffda42;margin:0">🏆 ¡Gan'+(N>2?'aron ':'ó ')+esc(eqN(ganador))+'!</h1><p style="font-size:3.4vw;margin:.3em 0">'+esc(eqN(0))+' '+pts[0]+' – '+pts[1]+' '+esc(eqN(1))+'</p><p style="font-size:2vw">Jugá otra vez desde el celular.</p></div></div>';
       }
       h+='</div>';el.innerHTML=h;}
@@ -1854,7 +1857,7 @@
           +'<p>'+est+'</p>'+resp
           +'<p style="font-size:13px;opacity:.8">'+((c.flor||{})[yo]?"🌸 Tenés flor ("+c.flor[yo]+")":"Tu envido: "+((c.env||{})[yo]||0))+(c.truco>1?" · 🔥 vale "+c.truco:"")+(c.mano===yo?" · sos mano":"")+(compa?" · compañero: "+esc(compa.n):"")+'</p>'
           +(cantos.length?'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'+cantos.join("")+'</div>':"")+tantos
-          +(op.includes("mazo")?B("data-tr-mazo","🏳️ Me voy al mazo","tl-chico"):"")+'<p style="font-size:13px;opacity:.75;margin-top:6px">Tus cartas (solo las ves vos)</p>'+cartas+menuB;
+          +(op.includes("mazo")?B("data-tr-mazo","🏳️ Me voy al mazo","tl-chico"):'<button type="button" class="tl-boton tl-chico" disabled style="padding:10px;font-size:15px;opacity:.35">🏳️ Me voy al mazo</button>')+'<p style="font-size:13px;opacity:.75;margin-top:6px">Tus cartas (solo las ves vos)</p>'+cartas+menuB;
       }
       raiz.innerHTML=cab+'<div class="tl-cel-caja" data-tr-cel data-fase="'+c.fase+'">'+h+'</div>';
       const q=s=>raiz.querySelector(s),qa=s=>raiz.querySelectorAll(s);
@@ -4231,7 +4234,7 @@
     document.addEventListener("selectstart",e=>{if(raiz.contains(e.target)&&!e.target.closest?.("input,textarea"))e.preventDefault();});
     let nombre=limpio(P.get("n")||"",14);try{if(!nombre)nombre=limpio(localStorage.getItem("gya_tele_nombre")||localStorage.getItem("gya_nombre")||"",14);}catch(e){}
     versionTele.mostrar=()=>sinTilde(String(nombre||"").trim())==="GONZALO";
-    let ultimo=null,conectado=false,visto=0,hola=null,pantallaPintada="",holaN=0;
+    let ultimo=null,conectado=false,visto=0,estPid="",estSeq=0,hola=null,pantallaPintada="",holaN=0;
     let tfRonda=0,tfCategoria=0,tfRespuestas=[],tfInicioReloj=0,tfSegundos=0,tfEnvio=0,tfCompleto=null;
     let pzUltimo={x:.5,y:.5},numeroVozCel=null,tiroCel=null,sapoCel=null,penCel=null,btCel=null,trCel=null,huevoCel=null;
     const mandar=m=>{if(red)red.mandar(m);};
@@ -4270,6 +4273,9 @@
           if(m.t==="cerrada"&&m.cod===codCel){if(ultimo&&(ultimo.cel||{}).pantalla==="ruleta")return;teleCaida("cerrada");return;}
           if(m.t==="rul"&&m.cod===codCel){if(rulMarco&&rulMarco.contentWindow&&typeof m.pl==="string")try{rulMarco.contentWindow.postMessage({t:"gya-ruleta-puente",a:"msg",canal:"tvestado",pl:m.pl},location.origin);}catch(_){}return;}
           if(m.t==="estado"&&m.cod===codCel&&fueraDeSala)return;
+          /* 24/12/2026: llegan por varios servidores a la vez; un estado viejo que llega tarde se descarta
+             (en el Truco hacía saltar el puntaje 10 → 8 → 10 y la pantalla). Si la tele se reinició (número chico o 5 s sin nada), se acepta. */
+          if(m.t==="estado"&&m.cod===codCel){const sq=Number(m.s)||0;if(estPid===m.pid&&sq<=estSeq&&estSeq-sq<400&&Date.now()-visto<5000)return;estPid=m.pid;estSeq=sq;}
           if(m.t==="estado"&&m.cod===codCel){finPartidaCel(m);ultimo=m;visto=Date.now();try{localStorage.setItem("gya_tele_vinculada",codCel);}catch(e){}pintar();}});
       window.addEventListener("pagehide",()=>{try{mandar({t:"chau"});}catch(e){}});
     }

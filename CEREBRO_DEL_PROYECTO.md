@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1583: tele — Truco fluido (tele y celular)
+- Gonzalo (video del celular en la Sala TV): «en Android TV el truco hace efectos raros, se agranda y achica; que sea todo fluido y coordinado».
+- Tele (`juegoTrucoTV.pintar`): la mesa se repinta entera y TODAS las cartas tiradas tenían `animation:trIn` (entran desde 1,2× más grande) → en cada repintado se agrandaban y achicaban todas. Ahora la animación va solo en la carta nueva (`trVistas`, clave mano|jugador|baza|carta), el resumen de la mano anima una sola vez (`trResVisto`) y el cartel grande (TRUCO/ENVIDO…) sigue con `animation-delay` negativo en vez de volver a saltar.
+- Celular (para todos los juegos de la tele): los estados llegan por varios servidores a la vez y uno viejo podía llegar tarde (el video muestra «Gonzalo 10 → 8 → 10»). Ahora se descarta un estado con número de secuencia `s` menor o igual al último de la misma tele (`estPid`/`estSeq`; se acepta si la tele se reinició o pasaron 5 s).
+- Celular Truco: «🏳️ Me voy al mazo» queda siempre en su lugar (apagado cuando no se puede) para que las cartas no suban y bajen. ?v tele.js/tele.css truco1583.
+
 ### 24/12/2026 — v1582: tele — «Patata caliente»: globo que se infla, sin «otra pregunta»
 - Gonzalo: «no es una papa, se llama patata caliente en España; es un globo que sostiene una persona y se va inflando y en una explota… no hay otra pregunta, tiene que adivinar esa pregunta; si pierde, pierde».
 - La tarjeta `papa` ahora se llama «Patata caliente». En vez de la 🥔: Giro (Giro_suspenso) sostiene del hilo un globo rojo hecho con CSS que se infla de 0,45× a 2× en los 30 s y tiembla los últimos 10 s; al explotar, 💥 + pedazos rojos y Giro_sorprendido.
