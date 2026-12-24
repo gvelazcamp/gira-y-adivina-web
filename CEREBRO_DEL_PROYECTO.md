@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Blog de Girá y Adiviná (/blog/) para AdSense
+- AdSense volvió a rechazar girayadivina.com por «contenido de poco valor» (estado NEEDS_ATTENTION por la API del puente). Diagnóstico: páginas /en/ muy cortas (~160 palabras), páginas de /juegos/ cortas (~430) y con frases repetidas en 23 páginas, solo 9 notas, sin código de AdSense en las páginas (solo ads.txt).
+- Gonzalo pidió «una página web tipo blog: blog de truco, de palabras cruzadas…». Se creó /blog/ con 6 secciones (truco, palabras-cruzadas, rosco-y-ahorcado, previa, cultura, familia), generado por `scripts/blog/gen.py` (artículos nuevos en `scripts/blog/articulos.py`; las 8 notas viejas quedan en /notas/ y se listan en sus secciones). 3 artículos nuevos: vocabulario del truco, cómo resolver palabras cruzadas, juegos para Navidad y Año Nuevo. Enlace «Blog» en el pie de notas/juegos, sitemap actualizado.
+- PENDIENTE (Gonzalo lo aprobó como plan, falta hacerlo): llegar a ~30 artículos de 800–1200 palabras; noindex de las páginas /en/ cortas; reescribir /juegos/ sin frases repetidas; meta `google-adsense-account`. Recién 2–3 semanas después pedir la revisión en AdSense (no antes).
+
 ### 24/12/2026 — v1560 Tele: el CELULAR lee las preguntas (¿Qué número soy? e Impostor Trivia)
 - **Idea de Gonzalo:** «en la tele se ven las preguntas y la persona que juega escucha desde el cel las preguntas, así no las hacemos con Charon». Su Android TV no habla (speechSynthesis), pero los celulares sí.
 - **¿Qué número soy? (numero-voz.js ?v=nv1560):** en la tele (no en el modo de un solo celular) la tele ya no habla: muestra número + pregunta escrita y el celular del que juega (`activo`) lee la pregunta en voz alta (voz de hombre, es-UY/en-US/ru-RU). Al terminar manda `nv_leido` y recién ahí se abre el micrófono (así no se oye a sí mismo). Si el celular no avisa, la tele sigue sola a los 2,2 s + 75 ms por letra (máx. 13 s). Si se juega «marcando desde el control» el celular no lee.

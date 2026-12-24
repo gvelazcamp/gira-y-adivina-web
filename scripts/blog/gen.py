@@ -1,0 +1,85 @@
+# Genera /blog/ (24/12/2026). Correr: python3 scripts/blog/gen.py
+import os,re,html,sys
+sys.path.insert(0,os.path.dirname(__file__));from articulos import NUEVOS
+R=os.path.join(os.path.dirname(__file__),'..','..')
+SEC=[
+("truco","Truco","Reglas, cantos, vocabulario y secretos del truco uruguayo y argentino.","/assets/truco-tv/boliche.webp","/juegos/truco-uruguayo.html"),
+("palabras-cruzadas","Palabras cruzadas","Trucos para resolver crucigramas y grillas sin trancarse.","/assets/palabras-cruzadas/logo-v2.webp","/juegos/palabras-cruzadas.html"),
+("rosco-y-ahorcado","Rosco y Ahorcado","Estrategias, letras clave y cómo practicar vocabulario jugando.","/logo-rosco-rioplatense.svg","/juegos/rosco.html"),
+("previa","Juegos de previa","Mímica, Quién soy, Impostor, Tutti Frutti: reglas e ideas para jugar en grupo.","/assets/mimica/icono.webp","/juegos/mimica.html"),
+("cultura","Cultura rioplatense","Lunfardo, mate, candombe y las costumbres de las dos orillas.","/assets/logo.webp","/juegos/"),
+("familia","Juegos en familia","Juegos para chicos, fiestas y sobremesas con grandes y chicos.","/assets/quien-soy/icono.webp","/juegos/juegos-en-la-tele.html"),
+]
+VIEJAS=[ # notas ya publicadas: quedan en /notas/ (sus URLs ya están en Google)
+("truco","/notas/truco-uruguayo-historia-y-reglas.html","Truco uruguayo: historia, reglas y diferencias con el argentino","Cómo se juega el truco uruguayo, qué son la muestra y las piezas, cómo funciona la flor."),
+("rosco-y-ahorcado","/notas/como-ganar-al-ahorcado.html","Cómo ganar al ahorcado: las letras más frecuentes del español","Qué letras probar primero, cómo leer la palabra y errores comunes."),
+("previa","/notas/juegos-para-la-previa-con-un-celular.html","10 juegos para la previa que se juegan con un solo celular","Impostor, mímica, quién soy y más ideas para una reunión de amigos."),
+("previa","/notas/tutti-frutti-basta-stop-como-se-juega.html","Tutti Frutti, Basta o Stop: cómo se juega y consejos para ganar","Categorías, puntaje y trucos para no quedarte en blanco."),
+("cultura","/notas/palabras-del-lunfardo-rioplatense.html","25 palabras del lunfardo rioplatense y de dónde vienen","Laburo, guita, bondi, fiaca, gurí, quilombo: su origen."),
+("cultura","/notas/el-mate-y-sus-codigos.html","El mate: costumbres y códigos de la ronda rioplatense","Quién ceba, cuándo se dice gracias y otras reglas no escritas."),
+("cultura","/notas/candombe-y-carnaval-uruguayo.html","Candombe y carnaval uruguayo: tambores, llamadas y murgas","Qué es el candombe, sus tambores, las Llamadas y las murgas."),
+("familia","/notas/juegos-de-palabras-para-chicos.html","Juegos de palabras para chicos: por qué ayudan a aprender","Beneficios de los juegos de palabras para niños y adolescentes."),
+]
+E=html.escape
+def items():
+    out=[]
+    for a in NUEVOS:out.append((a['seccion'],'/blog/'+a['slug']+'.html',a['titulo'],a['resumen'],a['fecha']))
+    for s,u,t,r in VIEJAS:out.append((s,u,t,r,''))
+    return out
+CSS="""body{margin:0;background:#160B24;color:#F6EFE2;font:17px/1.6 system-ui,sans-serif}a{color:#F5B301}
+header.bar{background:#1f1032;border-bottom:1px solid #F5B30133}header.bar div{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.bar img{height:44px}header.bar nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}header.bar nav a{text-decoration:none;font-weight:700;font-size:15px;color:#F6EFE2}header.bar nav a.on{color:#F5B301}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 8px}h1{color:#F5B301;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:6px 0 8px}
+.sub{color:#d7c8e5;font-size:19px;margin:0 0 10px}h2{color:#ffd86b;font-size:23px;margin:30px 0 10px}h3{font-size:19px;margin:18px 0 4px}
+.secs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.secs a{background:#2a1a3c;border:1px solid #F5B30155;border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:#22132f;border:1px solid #ffffff14;border-radius:16px;padding:16px;text-decoration:none;color:#F6EFE2;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.card:hover{transform:translateY(-2px);border-color:#F5B30188}.card .tag{font-size:13px;color:#F5B301;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.card b{font-size:18px;line-height:1.3}.card span{color:#cbbfd8;font-size:15px}.nuevo{background:#E5197C;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
+.sec{display:flex;align-items:center;gap:14px;margin-top:34px}.sec img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#2a1a3c;padding:6px}.sec h2{margin:0}.sec p{margin:2px 0 0;color:#cbbfd8;font-size:15px}
+.mas{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
+article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{font-weight:800;color:#ffd86b;margin-top:14px}dl dd{margin:2px 0 0}
+.meta{color:#a998bd;font-size:14px}.migas{font-size:14px;color:#cbbfd8}.jugar{margin:30px 0;padding:18px;border-radius:16px;background:linear-gradient(135deg,#3a1452,#22132f);border:1px solid #F5B30155;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.jugar a{display:inline-block;padding:12px 22px;border-radius:12px;background:#E5197C;color:#fff;font-weight:800;text-decoration:none}
+@media(max-width:700px){header.bar nav{display:none}}
+footer{max-width:1040px;margin:30px auto 0;padding:18px 16px 40px;font-size:14px;color:#a998bd;border-top:1px solid #ffffff14}"""
+def pagina(titulo,desc,url,cuerpo,activo=''):
+    nav=''.join(f'<a href="/blog/{s}/" class="{"on" if s==activo else ""}">{n}</a>' for s,n,*_ in SEC)
+    return f'''<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(titulo)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="https://girayadivina.com{url}">
+<meta property="og:type" content="website"><meta property="og:url" content="https://girayadivina.com{url}"><meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="https://girayadivina.com/assets/compartir/og-girayadivina.jpg">
+<link rel="icon" href="/icono-192.png"><meta name="theme-color" content="#160B24"><style>{CSS}</style></head><body>
+<header class="bar"><div><a href="/blog/"><img src="/assets/logo-chico.webp" alt="Girá y Adiviná"></a><a href="/blog/" style="text-decoration:none;font-weight:900;font-size:20px">Blog</a><nav>{nav}</nav></div></header>
+<main>{cuerpo}</main>
+<footer>© Girá y Adiviná Rioplatense · <a href="/">Jugar</a> · <a href="/blog/">Blog</a> · <a href="/juegos/">Juegos</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer></body></html>'''
+def card(s,u,t,r,f):
+    n=dict((x[0],x[1]) for x in SEC)[s]
+    return f'<a class="card" href="{u}"><span class="tag">{n}{"<i class=nuevo>Nuevo</i>" if f else ""}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
+def escribir(rel,txt):
+    p=os.path.join(R,rel);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w').write(txt)
+IT=items()
+# portada
+c='<section class="hero"><h1>Blog de Girá y Adiviná</h1><p class="sub">Reglas, trucos y curiosidades de los juegos y la cultura del Río de la Plata.</p>'
+c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/">{n}</a>' for s,n,*_ in SEC)+'</div></section>'
+c+='<h2>Lo último</h2><div class="grid">'+''.join(card(*i) for i in IT if i[4])+'</div>'
+for s,n,d,img,j in SEC:
+    l=[i for i in IT if i[0]==s]
+    c+=f'<div class="sec"><img src="{img}" alt=""><div><h2><a href="/blog/{s}/" style="color:inherit;text-decoration:none">{n}</a></h2><p>{d}</p></div></div><div class="grid" style="margin-top:12px">'+''.join(card(*i) for i in l[:3])+'</div><a class="mas" href="/blog/'+s+'/">Ver todo sobre '+n.lower()+' →</a>'
+escribir('blog/index.html',pagina('Blog de Girá y Adiviná: juegos y cultura rioplatense','Artículos sobre truco, palabras cruzadas, rosco, ahorcado, juegos de previa, juegos en familia y cultura del Río de la Plata.','/blog/',c))
+# secciones
+for s,n,d,img,j in SEC:
+    l=[i for i in IT if i[0]==s]
+    c=f'<nav class="migas"><a href="/blog/">Blog</a> › {n}</nav><div class="sec"><img src="{img}" alt=""><div><h1 style="margin:0">{n}</h1><p>{d}</p></div></div><div class="grid" style="margin-top:18px">'+''.join(card(*i) for i in l)+'</div>'
+    c+=f'<div class="jugar"><b>¿Querés practicar?</b><a href="{j}">Jugar ahora</a></div>'
+    escribir(f'blog/{s}/index.html',pagina(f'{n} | Blog de Girá y Adiviná',d,f'/blog/{s}/',c,s))
+# artículos
+for a in NUEVOS:
+    n=dict((x[0],x[1]) for x in SEC)[a['seccion']];pal=len(re.sub('<[^>]+>',' ',a['html']).split());mins=max(3,round(pal/200))
+    rel=[i for i in IT if i[0]==a['seccion'] and i[1]!='/blog/'+a['slug']+'.html'][:3] or [i for i in IT if i[1]!='/blog/'+a['slug']+'.html'][:3]
+    jn,ju=a['juego']
+    c=f'''<article><nav class="migas"><a href="/blog/">Blog</a> › <a href="/blog/{a["seccion"]}/">{n}</a></nav><h1>{E(a["titulo"])}</h1>
+<p class="meta">Equipo de Girá y Adiviná · {a["fecha"][8:10]}/{a["fecha"][5:7]}/{a["fecha"][:4]} · {mins} min de lectura</p>{a["html"]}
+<div class="jugar"><b>Jugá {E(jn)} gratis</b><a href="{ju}">Jugar ahora</a></div></article>
+<h2>Seguí leyendo</h2><div class="grid">'''+''.join(card(*i) for i in rel)+'</div>'
+    escribir(f'blog/{a["slug"]}.html',pagina(a['titulo']+' | Girá y Adiviná',a['resumen'],f'/blog/{a["slug"]}.html',c,a['seccion']))
+    print(a['slug'],pal,'palabras')
