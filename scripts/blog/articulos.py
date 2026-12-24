@@ -1,5 +1,45 @@
 # Artículos nuevos del blog (24/12/2026). Cada uno: slug, seccion, titulo, resumen, fecha, juego (link), html
 NUEVOS=[
+dict(slug="historia-del-tutti-frutti",seccion="previa",fecha="2026-12-24",
+titulo="Tutti Frutti, Basta o Stop: la historia del juego de lápiz y papel más jugado",
+resumen="Cómo se llama en cada país, de dónde viene, cómo se puntúa y por qué sigue siendo el juego que todos saben jugar.",
+juego=("Tutti Frutti","/?ext=tutti-frutti"),
+html="""
+<p>Alguien dice una letra, todos agachan la cabeza sobre una hoja y empieza la carrera: un nombre con M, un animal con M, una fruta con M… hasta que alguien grita «¡Basta!» y se terminan los lápices. Pocos juegos son tan conocidos como este. Se juega en la escuela, en los viajes largos, en la sobremesa y en las previas, y casi no hace falta explicarlo: alcanza con decir el nombre para que todos sepan de qué se trata. El problema es que el nombre cambia según dónde estés.</p>
+<h2>Un juego, muchos nombres</h2>
+<p>En Uruguay y en Argentina se lo conoce sobre todo como <strong>Tutti Frutti</strong>, una expresión italiana que significa «todas las frutas» y que llegó al Río de la Plata con la inmigración. En otros países de América Latina se lo llama <strong>Basta</strong>, por la palabra que se grita para cortar la ronda, o <strong>Stop</strong>, que cumple la misma función. En algunos lugares también se lo conoce como <strong>Mercadito</strong>, <strong>Bachillerato</strong> o simplemente «el juego de las categorías». En Alemania, por ejemplo, se lo llama por sus tres primeras columnas: ciudad, país y río.</p>
+<p>Que tenga tantos nombres dice mucho del juego: nadie es su dueño. Se pasó de boca en boca, de generación en generación, y cada familia le fue agregando sus propias reglas. Por eso es tan común que, en la primera ronda con gente nueva, haya que ponerse de acuerdo en cosas como si «Kiwi» vale como fruta o si se puede repetir una marca.</p>
+<h2>¿De dónde viene?</h2>
+<p>No hay una fecha ni un inventor conocido. Los juegos de palabras con lápiz y papel existen desde que el papel se volvió barato y la escuela se hizo para todos, y este en particular se parece mucho a los ejercicios de vocabulario que se hacían en las aulas: buscar palabras que empiecen con una letra dentro de un tema. Con el tiempo pasó de la clase a la casa y se convirtió en un juego de grupo.</p>
+<p>A fines del siglo XX hubo versiones comerciales en caja, con tarjetas de categorías y un dado de letras, pero la forma más popular siguió siendo la más simple: una hoja, columnas dibujadas a mano y un lápiz por jugador.</p>
+<h2>Cómo se juega</h2>
+<p>Cada jugador dibuja una tabla con una columna por categoría. Las clásicas son <strong>Nombre, Apellido, Animal, Color, Comida, Fruta, Cosa, País, Marca, Famoso, Película y Profesión</strong>, aunque cada grupo elige las suyas. Para elegir la letra, alguien recita el abecedario en voz baja y otro dice «¡basta!»; la letra en la que se frenó es la de la ronda.</p>
+<p>Todos escriben al mismo tiempo. El primero que completa todas las columnas grita «¡Basta!» (o «¡Stop!») y los demás tienen que dejar de escribir en ese momento. Después se leen las respuestas en voz alta, categoría por categoría.</p>
+<h2>El puntaje</h2>
+<p>El sistema más usado en el Río de la Plata es este:</p>
+<ul>
+<li><strong>10 puntos</strong> si tu respuesta es válida y nadie más la puso.</li>
+<li><strong>5 puntos</strong> si otro jugador escribió la misma palabra.</li>
+<li><strong>20 puntos</strong> si fuiste el único que completó esa categoría.</li>
+<li><strong>0 puntos</strong> si la dejaste vacía o la respuesta no vale.</li>
+</ul>
+<p>La parte más divertida, y la que genera más discusiones, es decidir qué vale. ¿«Celeste» y «Azul» son colores distintos? ¿«Mono» sirve como animal y como cosa? Lo mejor es votar: si la mayoría acepta la respuesta, vale.</p>
+<h2>Consejos para ganar</h2>
+<ul>
+<li><strong>Empezá por las categorías difíciles.</strong> Nombre y Color salen rápido; Marca, Famoso o Película son las que más tiempo llevan. Si las resolvés primero, el resto lo completás en segundos.</li>
+<li><strong>Buscá respuestas raras.</strong> Si con la letra P todos van a poner «Perro», poné «Pingüino» o «Puma». Te asegurás los 10 puntos en lugar de 5.</li>
+<li><strong>Tené una lista mental por letra.</strong> Las letras difíciles (K, Ñ, Q, X, Y, Z) son las que deciden partidas. Conviene tener guardados un par de comodines: Kiwi, Koala, Kenia, Quito, Yogur, Zapallo, Zorro.</li>
+<li><strong>No te quedes trabado.</strong> Si una columna no sale, seguí con la siguiente. Una casilla vacía vale cero, pero perder la ronda por quedarte pensando también.</li>
+<li><strong>Gritá «Basta» en el momento justo.</strong> Si vas adelante y completaste todo, cortá rápido: los demás se quedan con casillas vacías.</li>
+</ul>
+<h2>Las letras que nadie quiere</h2>
+<p>Cada grupo tiene su lista de letras prohibidas. Lo más común es sacar la Ñ, la K, la W, la X y la Y, porque casi no hay palabras en español que empiecen con ellas. Otros grupos las dejan como «letras bomba» que dan puntos dobles. Si querés un juego más justo, sacalas; si querés reírte, dejalas.</p>
+<h2>Tutti Frutti en el celular</h2>
+<p>En <strong>Girá y Adiviná</strong> el Tutti Frutti se juega cada uno con su celular, sin hojas ni lápices. La letra sale al azar, cada jugador escribe sus respuestas y el primero que termina toca «¡Basta!». Las respuestas se revisan solas con listas de palabras y diccionarios, y cuando hay duda, los jugadores votan si vale o no, como en la mesa de siempre.</p>
+<p>La partida es al mejor de tres rondas: gana quien gana más rondas y, si hay empate, quien sumó más puntos. Se puede jugar con amigos que estén en la misma casa o a distancia, mandando la invitación por WhatsApp. Y como el juego también está en inglés y en ruso, se puede jugar con amigos de otros países.</p>
+<h2>Por qué sigue vigente</h2>
+<p>El Tutti Frutti sobrevivió a todas las modas porque no necesita nada: ni tablero, ni cartas, ni conexión. Lo pueden jugar chicos y grandes juntos, cada ronda dura un par de minutos y siempre termina con alguna discusión graciosa sobre si una palabra vale. Es, probablemente, el juego de grupo más democrático que existe. Y ahora también entra en el bolsillo.</p>
+"""),
 dict(slug="vocabulario-del-truco",seccion="truco",fecha="2026-12-24",
 titulo="Vocabulario del truco: 30 palabras que se escuchan en la mesa",
 resumen="Quiero, retruco, vale cuatro, parda, mano, pie, irse al mazo: qué significa cada palabra del truco y cuándo se usa.",
