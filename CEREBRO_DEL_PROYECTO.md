@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1577: tele — Memoria del Guardián con el control + código en «Continuá tus partidas»
+- Gonzalo: «Memoria del guardián poder seleccionar las cartas con el control… En continuar tus partidas un código para poner también, para los que no pueden escanear».
+- Guardián (`juegoGuardian`): sin celulares juega la tele (pid «tv», solo/niveles). Jugando solo, flechas mueven por las cartas y OK elige (`tecla`/`ctlPintar`, foco grueso `.tl-gd-carta.tl-ctl-foco`); al final OK = otra. Con 2 equipos sigue por celular.
+- «Continuá tus partidas»: la pantalla ahora muestra QR **o** «En el celular entrá a girayadivina.com/tele y poné este código» con el código grande. Mientras esa pantalla está abierta, el celular que se una (por QR o por código) vincula la tele (`cuentaPanelT`, `j.t0`).
+- Probado: celular entrando por código con el panel abierto → tele vinculada; Guardián sin celular: OK abrió la carta (el bicho caminó) y marcó error/acierto. ?v tele.js/tele.css gd1577.
+
 ### 24/12/2026 — v1576: tele — La Ruleta entra directo y se juega con el control (sin celular)
 - Gonzalo (con video): «la ruleta en la tele hace semanas te vengo diciendo: entrás, hace un splash, no podés jugar; que sea como un juego más, como el ahorcado o el silabario: entrás y jugás». El video mostraba: Giro → «Abriendo la Ruleta…» → el splash grande del juego → «Entrando a La Ruleta… 0 jugadores conectados» para siempre (sin celulares nadie entraba).
 - Splash: index.html con `?puente=1` (la Ruleta adentro de la tele) ya no muestra el splash (`html.gya-puente #splash{display:none}`, script en el head).

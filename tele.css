@@ -1073,3 +1073,8 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-rt-tec span.tl-rt-ok{min-width:min(9vw,16vh);background:#2ED18A;color:#062A1A;font-size:min(1vw,1.8vh)}
 .tl-rt-escrito{min-width:min(26vw,46vh);min-height:min(2.8vw,4.8vh);display:flex;align-items:center;justify-content:center;border-radius:.9vh;background:#160B24;border:.25vh solid #F5B301;color:#fff;font:900 min(1.4vw,2.5vh) 'Archivo Black',sans-serif;padding:0 .6vw}
 .tl-rt-escrito i{font-style:normal;color:#F5B301;animation:tlCursor 1s steps(1) infinite}
+.tl-cuenta-dos{display:flex;align-items:center;justify-content:center;gap:4vw}
+.tl-cuenta-col{display:flex;flex-direction:column;align-items:center;gap:1vh}
+.tl-cuenta-col .tl-paso{margin:0;font-size:2.6vh}.tl-cuenta-col .tl-url{margin:0;font-size:4vh}.tl-cuenta-col .tl-codigo{font-size:9vh;margin:0}
+.tl-cuenta-o{font:900 4vh Outfit,system-ui,sans-serif;color:#F5B301}
+.tl-gd-carta.tl-ctl-foco{outline:10px solid #F5B301!important;outline-offset:8px;box-shadow:0 0 40px #F5B301!important}

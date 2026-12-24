@@ -614,8 +614,8 @@
         /* Repetido (29/11/2026): si entra otro con el mismo nombre y el anterior hace rato que no da señales
            (celular que se reconectó con otra sesión), el viejo se saca solo. */
         if(!j){const viejo=T.jug.find(x=>x.n===n&&Date.now()-(x.visto||0)>12000);if(viejo){T.jug=T.jug.filter(x=>x!==viejo);if(T.mando===viejo.pid)T.mando=null;cambio=true;}}
-        if(!j){if(T.jug.length>=8)return;j={pid:m.pid,n};T.jug.push(j);sonar(880,.12,"triangle",.06);cambio=true;}
-        if(m.niv&&typeof m.niv==="object"){j.niv=m.niv;if(vincularCuentaTV(j,m.vincular===true))cambio=true;}
+        if(!j){if(T.jug.length>=8)return;j={pid:m.pid,n,t0:Date.now()};T.jug.push(j);sonar(880,.12,"triangle",.06);cambio=true;}
+        if(m.niv&&typeof m.niv==="object"){j.niv=m.niv;if(vincularCuentaTV(j,m.vincular===true||(cuentaPanel&&(j.t0||0)>=cuentaPanelT)))cambio=true;}
         if(j.n!==n){j.n=n;cambio=true;}const pruebaTiro=m.pruebaTiro===true&&sinTilde(n)==="VALE";if(!!j.pruebaTiro!==pruebaTiro){j.pruebaTiro=pruebaTiro;cambio=true;}if(!!j.espejo!==(m.espejo===true)){j.espejo=m.espejo===true;cambio=true;}if(m.pj==="hombre"||m.pj==="mujer")j.pj=m.pj;if(/^avatar-\d{2}$/.test(m.av||""))j.av=m.av;if(Array.isArray(m.vr))j.vr=new Set(m.vr.slice(-3000).map(String));j.visto=Date.now();if(!T.mando||!T.jug.some(x=>x.pid===T.mando)){T.mando=m.pid;cambio=true;}
         if(bloqueado(T.juego)){volverMenu();return;}if(cambio){pintar();difundir();}return;
       }
@@ -718,8 +718,9 @@
       if(T.fase==="ruleta"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>Abriendo la Ruleta…</h1><p>Los celulares de esta sala entran solos en unos segundos 📱</p></div>`;return;}
       if(cuentaPanel){const qrV=qrSala(cod,true);if(!qrV)cargarQR(pintar);
         raiz.innerHTML=`<div class="tl-centro tl-cuenta-panel"><h1>🔗 ${LRM("Continuá tus partidas","Continue your games","Продолжи свои игры")}</h1>
-          ${qrV?`<div class="tl-qr tl-cuenta-qr" role="img">${qrV}</div>`:`<div class="tl-codigo">${cod}</div>`}
-          <p class="tl-ayuda">${LRM("Escaneá con el celular donde jugás. La tele se queda con tus niveles y la próxima vez sigue sola, aunque no conectes el celular.","Scan with the phone you play on. The TV keeps your levels and next time it continues on its own, even without the phone.","Отсканируй телефоном, на котором играешь. Телевизор запомнит твои уровни и в следующий раз продолжит сам, даже без телефона.")}</p>
+          <div class="tl-cuenta-dos">${qrV?`<div class="tl-cuenta-col"><div class="tl-qr tl-cuenta-qr" role="img">${qrV}</div><p class="tl-paso">📷 ${LRM("Escaneá con la cámara","Scan with the camera","Отсканируй камерой")}</p></div><div class="tl-cuenta-o">${LRM("o","or","или")}</div>`:""}
+            <div class="tl-cuenta-col"><p class="tl-paso">📱 ${LRM("En el celular entrá a","On your phone go to","На телефоне открой")}</p><p class="tl-url">girayadivina.com/tele</p><p class="tl-paso">${LRM("y poné este código","and enter this code","и введи этот код")}</p><div class="tl-codigo">${cod}</div></div></div>
+          <p class="tl-ayuda">${LRM("Entrá desde el celular donde jugás. La tele se queda con tus niveles y la próxima vez sigue sola, aunque no conectes el celular.","Join from the phone you play on. The TV keeps your levels and next time it continues on its own, even without the phone.","Войди с телефона, на котором играешь. Телевизор запомнит твои уровни и в следующий раз продолжит сам, даже без телефона.")}</p>
           <button type="button" class="tl-boton" data-cuenta-volver>⟵ ${LRM("Volver","Back","Назад")}</button></div>`;
         raiz.querySelector("[data-cuenta-volver]").onclick=()=>{cuentaPanel=false;pintar();};return;}
       const idiomaFoco=document.activeElement?.dataset?.tvIdioma;
@@ -737,7 +738,7 @@
       const marcarIdioma=()=>banderas.forEach(b=>{const activo=b.dataset.tvIdioma===(window.GYA_RU?"ru":(window.GYA_IDIOMA||"es"));b.setAttribute("aria-pressed",String(activo));b.style.borderColor=activo?"#F5B301":"#ffffff33";b.style.opacity=activo?"1":".65";});
       marcarIdioma();banderas.forEach(b=>{b.onclick=()=>{const l=b.dataset.tvIdioma;if((l==="ru"||window.GYA_RU)&&typeof window.GyaRuMenuSelect==="function"){window.GyaRuMenuSelect(l);return;}if(typeof window.gyaCambiarIdioma==="function")window.gyaCambiarIdioma(l);marcarIdioma();};});
       if(idiomaFoco)banderas.find(b=>b.dataset.tvIdioma===idiomaFoco)?.focus({preventScroll:true});
-      raiz.querySelector("[data-cuenta]")?.addEventListener("click",()=>{cuentaPanel=true;pintar();});
+      raiz.querySelector("[data-cuenta]")?.addEventListener("click",()=>{cuentaPanel=true;cuentaPanelT=Date.now();pintar();});
       raiz.querySelector("[data-cuenta-quitar]")?.addEventListener("click",e=>{const b=e.currentTarget;if(b.dataset.armado&&Date.now()-Number(b.dataset.armado)<4000){guardarCuentaTV(null);pintar();return;}
         b.dataset.armado=Date.now();b.textContent=LRM("¿Seguro? OK otra vez","Sure? OK again","Точно? Ещё раз OK");});
       raiz.querySelectorAll("[data-sacar]").forEach(b=>b.onclick=()=>{const pid=b.dataset.sacar;
@@ -745,7 +746,7 @@
         b.dataset.armado=String(Date.now());b.textContent="¿Sacar? OK";b.classList.add("tl-sacar-armado");
         setTimeout(()=>{if(b.isConnected&&Date.now()-Number(b.dataset.armado||0)>=3900){delete b.dataset.armado;b.textContent="✕";b.classList.remove("tl-sacar-armado");}},4000);});
       /* 24/12/2026 (Gonzalo: «sin el cel conectado quiero entrar a ver el juego con el control»): se puede abrir cualquier juego sin celulares, para verlo; para jugar se une un celular. Atrás vuelve al menú. */
-      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(["ahorcado","silabario","frases","impostor-trivia","quien","mimica","numero","cien"].includes(b.dataset.j)?LRM("🎮 Jugá con las flechas y OK del control · o uní un celular","🎮 Play with the arrows and OK · or join with a phone","🎮 Играй стрелками и OK · или подключи телефон"):LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
+      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(["ahorcado","silabario","frases","impostor-trivia","quien","mimica","numero","cien","memoria","ruleta"].includes(b.dataset.j)?LRM("🎮 Jugá con las flechas y OK del control · o uní un celular","🎮 Play with the arrows and OK · or join with a phone","🎮 Играй стрелками и OK · или подключи телефон"):LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
       const prim=raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim&&!raiz.contains(document.activeElement))prim.focus({preventScroll:true});
     }
     function avisoTele(t){let a=raiz.querySelector(".tl-aviso");if(!a){a=document.createElement("div");a.className="tl-aviso";raiz.appendChild(a);}a.textContent=t;a.classList.add("tl-ver");clearTimeout(avisoTele.t);avisoTele.t=setTimeout(()=>a.classList.remove("tl-ver"),2600);}
@@ -762,10 +763,10 @@
       const nuevo=!c||c.n!==j.n,niv={...(c&&c.n===j.n?c.niv:{})};
       Object.entries(j.niv||{}).forEach(([k,v])=>{if(Number(v)>=1)niv[k]=Math.max(Number(niv[k])||1,Math.floor(Number(v)));});
       Object.entries(niv).forEach(([k,v])=>{if(v>(Number((j.niv||{})[k])||1)){j.niv[k]=v;for(let i=0;i<3;i++)setTimeout(()=>{try{mandar({t:"nivel",para:j.pid,juego:k,n:v});}catch(e){}},i*400);}});
-      guardarCuentaTV({n:j.n,niv});if(nuevo){cuentaPanel=false;avisoTele(LRM("🔗 La tele sigue las partidas de "+j.n,"🔗 The TV now continues "+j.n+"'s games","🔗 Телевизор продолжает игры: "+j.n));}
-      return nuevo;
+      guardarCuentaTV({n:j.n,niv});if(forzar)cuentaPanel=false;if(nuevo||forzar){cuentaPanel=false;avisoTele(LRM("🔗 La tele sigue las partidas de "+j.n,"🔗 The TV now continues "+j.n+"'s games","🔗 Телевизор продолжает игры: "+j.n));}
+      return nuevo||!!forzar;
     }
-    let cuentaPanel=false;
+    let cuentaPanel=false,cuentaPanelT=0;
     function cuentaHTML(){const c=cuentaTV();
       if(c)return`<p class="tl-cuenta">🔗 ${LRM("Partidas de","Games of","Игры:")} <b>${esc(c.n)}</b><button type="button" class="tl-cuenta-x" data-cuenta-quitar>${LRM("Desvincular","Unlink","Отвязать")}</button></p>`;
       return`<button type="button" class="tl-boton tl-chico tl-cuenta-btn" data-cuenta>🔗 ${LRM("Continuá tus partidas","Continue your games","Продолжи свои игры")}</button>`;}
@@ -3490,7 +3491,8 @@
   const gdConf=n=>{n=Math.max(4,Math.min(12,Math.round(n)||8));return{n,c:n<=4?2:n<=6?3:n<=8?4:n<=10?5:4,m:Math.round(2+n*.33)};};
   function juegoGuardian(T,actualizar){
     const CLAVE="gya_tele_memoria_guardian";
-    const jug=T.jug.map(j=>j.pid),solo=jug.length<2;
+    /* 24/12/2026 (Gonzalo: «Memoria del Guardián: poder seleccionar las cartas con el control»): sin celulares juega la tele («tv»). */
+    const jug=T.jug.length?T.jug.map(j=>j.pid):["tv"],solo=jug.length<2;
     let nivel=1;try{nivel=Math.min(GD_NIV.length-1,Math.max(1,parseInt(JSON.parse(localStorage.getItem(CLAVE)||"{}").nivel,10)||1));}catch(e){}
     const eqs=(solo?[jug]:[jug.filter((p,i)=>i%2===0),jug.filter((p,i)=>i%2===1)]).map((miembros,i)=>({i,miembros,turno:0,puntos:0,errores:0}));
     const eqDe={};eqs.forEach(e=>e.miembros.forEach((p,k)=>eqDe[p]={e:e.i,k}));
@@ -3597,8 +3599,18 @@
           objetivo:fase==="juego"?e.orden&&e.orden[e.paso]||"":"",mal:e.mal,paso:e.paso||0,total:e.orden?e.orden.length:0,ocupado:!!e.anda||e.bloqMs>0,
           cartas:e.cartas?e.cartas.map((o,k)=>e.hechas.includes(k)||e.abierta===k?o:null):[]})),eqDe};
     }
+    /* Control remoto (jugando solo): flechas mueven por las cartas, OK la elige. */
+    let focoG=-1;const SEL_GD=".tl-gd-p0 .tl-gd-carta";
+    function ctlPintar(raiz){if(solo&&fase==="juego")marcarCtl(raiz,SEL_GD,focoG);else raiz.querySelectorAll(".tl-ctl-foco").forEach(x=>x.classList.remove("tl-ctl-foco"));}
+    function tecla(d,raiz){
+      if(fase==="fin"){if(d==="select")T.otra();return true;}
+      if(!solo)return false;if(fase!=="juego")return true;
+      const els=[...raiz.querySelectorAll(SEL_GD)];if(!els.length)return true;
+      if(d!=="select"){focoG=navCtl(els,focoG,d);marcarCtl(raiz,SEL_GD,focoG);return true;}
+      if(focoG<0){focoG=0;marcarCtl(raiz,SEL_GD,focoG);return true;}
+      const e=eqs[0];elegirCarta({pid:e.miembros[e.turno],i:Number(els[focoG].dataset.k)});return true;}
     if(solo)armarRonda();
-    return{accion,pintar,cel,tic,fin(){muerto=true;}};
+    return{accion,pintar,cel,tic,tecla,ctlPintar,fin(){muerto=true;}};
   }
 
   /* ---------- Rueda de Letras en la tele (31/10/2026) ----------
