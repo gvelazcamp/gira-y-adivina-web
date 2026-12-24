@@ -26,7 +26,9 @@ var L=new URLSearchParams(location.search).get("lang")||localStorage.getItem("gy
 if(L!=="es"&&L!=="en"){var p=String(localStorage.getItem("gya_pais_origen")||localStorage.getItem("gya_pais")||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/gi,"");
  if(p)L=(/^(AR|BO|CL|CO|CR|CU|DO|EC|ES|GT|HN|MX|NI|PA|PE|PR|PY|SV|UY|VE|GQ)$/.test(p.toUpperCase())||/^(argentina|bolivia|chile|colombia|costarica|cuba|republicadominicana|ecuador|espana|guatemala|honduras|mexico|nicaragua|panama|peru|puertorico|paraguay|elsalvador|uruguay|venezuela|guineaecuatorial)$/.test(p.toLowerCase()))?"es":"en";
  else L=/^es\b/i.test(navigator.language||"es")?"es":"en";}
-if(L==="en")document.documentElement.classList.add("gya-splash-en");}catch(e){}})();</script>
+if(L==="en")document.documentElement.classList.add("gya-splash-en");
+/* 24/12/2026 (Gonzalo): splash latinoamericano para los registrados de Latinoamérica que no son de Uruguay ni Argentina */
+else if(!new URLSearchParams(location.search).get("ru")&&/^(BO|CL|CO|CR|CU|DO|EC|GT|HN|MX|NI|PA|PE|PR|PY|SV|VE)$/.test(String(localStorage.getItem("gya_pais_origen")||"").trim().toUpperCase()))document.documentElement.classList.add("gya-splash-lat");}catch(e){}})();</script>
 <style>html.gya-splash-en{--gya-cargador:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 300'%3E%3Ccircle cx='130' cy='105' r='73' fill='%23241239' stroke='%23F5B301' stroke-width='4'/%3E%3Cg%3E%3Cpath d='M130 105L130.0 39.0A66 66 0 0 1 176.7 58.3Z' fill='%23F5B301'/%3E%3Cpath d='M130 105L176.7 58.3A66 66 0 0 1 196.0 105.0Z' fill='%23E5197C'/%3E%3Cpath d='M130 105L196.0 105.0A66 66 0 0 1 176.7 151.7Z' fill='%2337D6C0'/%3E%3Cpath d='M130 105L176.7 151.7A66 66 0 0 1 130.0 171.0Z' fill='%237B3FE4'/%3E%3Cpath d='M130 105L130.0 171.0A66 66 0 0 1 83.3 151.7Z' fill='%23F5B301'/%3E%3Cpath d='M130 105L83.3 151.7A66 66 0 0 1 64.0 105.0Z' fill='%23E5197C'/%3E%3Cpath d='M130 105L64.0 105.0A66 66 0 0 1 83.3 58.3Z' fill='%2337D6C0'/%3E%3Cpath d='M130 105L83.3 58.3A66 66 0 0 1 130.0 39.0Z' fill='%237B3FE4'/%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 130 105' to='360 130 105' dur='2.2s' repeatCount='indefinite'/%3E%3C/g%3E%3Ccircle cx='130' cy='105' r='15' fill='%23F6EFE2' stroke='%23F5B301' stroke-width='4'/%3E%3Cpath d='M119 22L141 22L130 44Z' fill='%23F6EFE2' stroke='%23160B24' stroke-width='2'/%3E%3Cg font-family='system-ui,sans-serif' text-anchor='middle' fill='%23F6EFE2'%3E%3Ctext x='130' y='210' font-size='22' font-weight='800'%3ELoading%E2%80%A6%3C/text%3E%3C/g%3E%3C/svg%3E")}</style>
 <script>
 /* Arranque por etapas: menú/registro primero; catálogo completo y juego elegido prioritario. */
@@ -109,8 +111,8 @@ if(L==="en")document.documentElement.classList.add("gya-splash-en");}catch(e){}}
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1562">
-<meta name="gya-web-change" content="Sitio: más contenido propio en secciones y fichas de juegos">
+<meta name="gya-web-release" content="v1563">
+<meta name="gya-web-change" content="Splash nuevo para Latinoamérica">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -433,7 +435,7 @@ body:JSON.stringify({grupo:"promo_tutti_20261218",apodo:"v_"+p.id,monedas_totale
 </head>
 <body>
 <noscript><p><strong>Disponible en Google Play · Apto para todo público</strong> · Juegos de palabras y de previa para toda la familia: <a href="https://play.google.com/store/apps/details?id=io.github.gvelazcamp.twa">descargá la app de Android</a>.</p><p><a href="/juegos/">Todos los juegos de Girá y Adiviná Rioplatense</a> · <a href="/notas/">Notas</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/en/" lang="en">English game guide</a> · <a href="/juegos/rosco.html">Rosco</a> · <a href="/juegos/palabra-secreta.html">Palabra Secreta</a> · <a href="/juegos/tutti-frutti.html">Tutti Frutti</a> · <a href="/juegos/truco-uruguayo.html">Truco Uruguayo</a> · <a href="/juegos/juegos-en-la-tele.html">Juegos en la tele</a></p></noscript>
-<style>html.gya-splash-en #splash::before{background-image:url('assets/splash-en.webp?v=1')!important}</style>
+<style>html.gya-splash-en #splash::before{background-image:url('assets/splash-en.webp?v=1')!important}</style><style>html.gya-splash-lat #splash::before{background-image:url('assets/splash-lat.webp?v=1')!important}</style>
 <div id="splash">
   <!-- El logo va dentro del HTML: con internet lento se ve al instante (antes
        quedaba un cuadrado vacío hasta que bajaba la imagen). Si a los 9 s
@@ -13518,7 +13520,7 @@ $("fBoton").onclick=()=>{
   let volvio=false;try{volvio=Date.now()-(+localStorage.getItem("ga_ultima_apertura")||0)<20*60000;localStorage.setItem("ga_ultima_apertura",String(Date.now()));}catch(e){}
   const MIN_ESPERA=volvio?3000:4000,MIN_SPLASH_GRANDE=volvio?2200:2800; /* 15/12/2026 (Gonzalo): un poco más largos, se veían muy rápido */   /* la ilustración se ve siempre (Gonzalo: "el splash que más quiero es este") */
   const cap=$("splash"),barra=$("splashBarra").firstElementChild;
-  const splashPrincipal=document.documentElement.classList.contains("gya-splash-en")?"assets/splash-en.webp?v=1":matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
+  const splashPrincipal=document.documentElement.classList.contains("gya-splash-en")?"assets/splash-en.webp?v=1":document.documentElement.classList.contains("gya-splash-lat")?"assets/splash-lat.webp?v=1":matchMedia("(min-width:900px)").matches?"assets/splash-tv.webp?v=1":"assets/splash.webp?v=4";
   let yaCerrado=false,tSplashGrande=0,imagenLista=false,iconosListos=false;
   const t0=performance.now();
   /* La barra ya venía avanzando sola (animación CSS) mientras bajaba el juego: sigue desde ahí. */

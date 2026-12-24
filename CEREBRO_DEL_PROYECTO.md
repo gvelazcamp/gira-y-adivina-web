@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1563: Splash para Latinoamérica
+- Gonzalo: «lo mismo (que el splash en inglés) para los latinoamericanos» + «en Chile poné la cabeza esa de la isla». Nuevo `assets/splash-lat.webp` (941×1672, dibujado con SVG, generador `tools/splash_lat_gen.py`): Cristo Redentor y Pan de Azúcar, moái de la Isla de Pascua, Chichén Itzá, Machu Picchu, palmeras, atardecer sobre el agua, luna; «Un juego para toda Latinoamérica ♥», fichas J U E G A y «GIRA · ADIVINA · JUEGA · GANA». Logo sin cambiar (dice RIOPLATENSE, igual que en el de inglés).
+- Quién lo ve: clase `gya-splash-lat` (script del <head> de index.html) si NO está en inglés y `gya_pais_origen` es BO, CL, CO, CR, CU, DO, EC, GT, HN, MX, NI, PA, PE, PR, PY, SV o VE. Uruguay, Argentina y sin país: splash rioplatense de siempre; inglés: splash-en. Probado con PE, CL, MX (lat), UY, AR (rioplatense) y US (en). sw gya-cache-v1563-splash-lat.
+
 ### 24/12/2026 — YouTube: Short «Leyendas del fútbol» publicado
 - Gonzalo: «publicá el 3, Palabra Secreta leyendas, como short». Publicado: https://www.youtube.com/watch?v=bjHYV_N-VzQ (público, miniatura puesta). Video: puente resultados/youtube/serie-20261219/ps3 (Zidane, Beckham, Neymar; el último —Haaland— sin revelar). Pedido youtube/pedidos/short-palabra-secreta-leyendas-20261224.json.
 - Siguen sin publicar (terminados): serie-20261219/imp2 (Impostor fútbol, San Siro), serie-20261219/ps2 (cracks argentinos) y short-simpsons-20261218/Short_Simpsons_60s_v2.mp4. Subir solo con OK explícito de Gonzalo.
