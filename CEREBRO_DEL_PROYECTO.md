@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: «Juegos de previa» con Impostor Trivia (sin repetir Tutti Frutti)
+- Gonzalo: «con el logo de Mímica no se entiende que separás juegos de previa y después repetís Tutti Frutti; poné sobre Impostor Trivia». La sección Juegos de previa del Inicio usa el logo `assets/impostor/logo-trivia.webp`, su «▶ Jugar» abre `/?ext=impostor-trivia` y no muestra los artículos de Tutti Frutti (están en «El juego líder»; siguen en /blog/previa/). Artículo nuevo `/blog/impostor-trivia-encontra-al-intruso.html` (~600 palabras: cómo se juega, 15 s, solo / con amigos 2 a 12 / en la tele, 650 preguntas en 16 categorías, trucos, versión en inglés). Sumado al sitemap.
+
 ### 24/12/2026 — Inicio del sitio: «Ver todo sobre…» → dos botones iguales
 - Gonzalo: «esto de ver todo no se ve lindo alineado, cambiale la palabra, queda raro». Debajo de cada sección del Inicio: dos botones del mismo tamaño lado a lado, «📖 Más artículos» (rosa, va a /blog/<sección>/) y «▶ Jugar» (borde dorado). Probado a 412, 360 y 1366: no se cortan ni se desalinean.
 

@@ -1,5 +1,36 @@
 # Artículos nuevos del blog (24/12/2026). Cada uno: slug, seccion, titulo, resumen, fecha, juego (link), html
 NUEVOS=[
+dict(slug="impostor-trivia-encontra-al-intruso",seccion="previa",fecha="2026-12-24",
+titulo="Impostor Trivia: encontrá al intruso entre cuatro respuestas",
+resumen="El juego de preguntas donde hay que descubrir cuál no pertenece al grupo: cómo se juega, las categorías y trucos para no caer.",
+juego=("Impostor Trivia","/?ext=impostor-trivia"),
+html="""
+<div class="vid-art chico"><img src="/assets/impostor/logo-trivia.webp" alt="Logo de Impostor Trivia" width="512" height="512"></div>
+<p>En las trivias de siempre hay que saber la respuesta correcta. En <strong>Impostor Trivia</strong> es al revés: te muestran cuatro opciones, tres pertenecen a un mismo grupo y una no. Esa es la impostora, y tenés que encontrarla antes de que se termine el tiempo. Parece fácil, pero las opciones están elegidas para confundir: muchas veces las cuatro suenan bien y la diferencia está en un detalle.</p>
+<h2>Cómo se juega</h2>
+<p>Cada ronda aparece una pregunta del tipo «¿Cuál no es un club uruguayo?» o «¿Quién no pertenece a Dragon Ball?», con cuatro respuestas. Tenés <strong>15 segundos</strong> para tocar la que no encaja. Si acertás, sumás puntos y pasás a la siguiente; si te equivocás, se muestra cuál era el intruso y por qué. Cada respuesta viene con una explicación corta, así que también se aprende algo en cada pregunta.</p>
+<p>Se puede jugar <strong>solo</strong>, para superar tu récord, o <strong>con amigos</strong>, de 2 a 12 jugadores. En el modo con amigos cada uno responde desde su celular y gana el que embocó más intrusos. También se puede jugar <strong>en la tele</strong>: la pantalla grande muestra la pregunta y las cuatro opciones, el celular del que tiene el control lee la pregunta en voz alta y cada jugador responde desde su teléfono.</p>
+<h2>Más de 600 preguntas en 16 categorías</h2>
+<p>El banco de preguntas tiene más de 650 preguntas repartidas en categorías para todos los gustos:</p>
+<ul>
+<li><strong>Fútbol, Mundiales, Cracks del fútbol y Fútbol rioplatense</strong>, para los que saben de memoria las formaciones.</li>
+<li><strong>Geografía, Historia, Ciencia y Cultura general</strong>, para los que siempre ganan en las trivias.</li>
+<li><strong>Cine, Música, Dibujos animados, Anime y Videojuegos</strong>, para los que viven mirando series y jugando.</li>
+<li><strong>Comidas, Animales y Deportes</strong>, para que los más chicos también puedan jugar.</li>
+</ul>
+<p>Antes de empezar se eligen las categorías, así cada grupo arma la partida a su medida. En las de fútbol las preguntas van subiendo de nivel a medida que acertás: empiezan fáciles y terminan siendo de las que solo saben los fanáticos.</p>
+<h2>Trucos para no caer</h2>
+<ul>
+<li><strong>Buscá lo que tienen en común tres de las cuatro.</strong> No pienses cuál es la rara; pensá qué une a las otras tres. Cuando encontrás el grupo, el intruso aparece solo.</li>
+<li><strong>Desconfiá de la opción más famosa.</strong> Muchas veces el intruso es el nombre más conocido, justamente porque parece que tiene que estar.</li>
+<li><strong>Fijate en el detalle de la pregunta.</strong> «Campeón del Mundial de 2022» no es lo mismo que «jugó el Mundial de 2022». Una palabra cambia la respuesta.</li>
+<li><strong>No gastes todo el tiempo.</strong> Si a los 10 segundos seguís dudando, descartá las que seguro pertenecen y elegí entre las que quedan.</li>
+<li><strong>Leé la explicación.</strong> Después de cada respuesta aparece por qué era el intruso. Es la mejor forma de no volver a caer en la misma.</li>
+</ul>
+<h2>Por qué engancha</h2>
+<p>Impostor Trivia mezcla dos cosas que funcionan muy bien en grupo: la trivia, que pone a prueba lo que sabés, y la idea del impostor, que obliga a desconfiar. Cada pregunta dura pocos segundos, así que el ritmo es rápido y siempre hay alguien que grita «¡no, era ese!» justo cuando se termina el tiempo. Es ideal para la previa, para una sobremesa o para jugar en la tele con toda la familia.</p>
+<p>Además, el juego también está en inglés, con preguntas pensadas para jugadores de habla inglesa: deportes, geografía, películas y música de Estados Unidos. Así se puede jugar con amigos de otros países.</p>
+"""),
 dict(slug="historia-del-tutti-frutti",seccion="previa",fecha="2026-12-24",
 titulo="Tutti Frutti, Basta o Stop: la historia del juego de lápiz y papel más jugado",
 resumen="Cómo se llama en cada país, de dónde viene, cómo se puntúa y por qué sigue siendo el juego que todos saben jugar.",

@@ -9,7 +9,7 @@ SEC=[
 ("truco","Truco","Reglas, cantos, vocabulario y secretos del truco uruguayo y argentino.","/assets/truco-tv/boliche.webp","/?ext=truco-uruguayo"),
 ("palabras-cruzadas","Palabras cruzadas","Trucos para resolver crucigramas y grillas sin trancarse.","/assets/palabras-cruzadas/logo-v2.webp","/?ext=palabras-cruzadas"),
 ("rosco-y-ahorcado","Rosco y Ahorcado","Estrategias, letras clave y cómo practicar vocabulario jugando.","/logo-rosco-rioplatense.svg","/?ext=rosco-rioplatense"),
-("previa","Juegos de previa","Mímica, Quién soy, Impostor, Tutti Frutti: reglas e ideas para jugar en grupo.","/assets/mimica/icono.webp","/?ext=mimica"),
+("previa","Juegos de previa","Impostor Trivia, Impostor, Mímica y Quién soy: reglas e ideas para jugar en grupo.","/assets/impostor/logo-trivia.webp","/?ext=impostor-trivia"),
 ("cultura","Cultura rioplatense","Lunfardo, mate, candombe y las costumbres de las dos orillas.","/assets/logo.webp","/juegos/"),
 ("familia","Juegos en familia","Juegos para chicos, fiestas y sobremesas con grandes y chicos.","/assets/quien-soy/icono.webp","/tv"),
 ]
@@ -47,6 +47,7 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 
 .lider{text-align:center;margin:40px auto 10px;max-width:620px;background:linear-gradient(180deg,#2a1640,#1c1029);border:2px solid #F5B301;border-radius:20px;padding:22px 18px}.lider h2{margin:0 0 10px;text-align:center}.lider img{width:150px;height:150px;object-fit:contain;display:block;margin:0 auto}.lider h3{color:#F6EFE2;margin:10px 0 6px;font-size:22px}.lider p{color:#cbbfd8;margin:0 0 6px}.lider .jn-bot{flex-direction:row}
 .vid-art{max-width:340px;margin:6px auto 22px}.vid-art img{width:100%;height:auto;border-radius:18px;display:block;border:2px solid #F5B30166}
 .vid-art.ancho{max-width:100%}
+.vid-art.chico{max-width:200px}.vid-art.chico img{border:0}
 .nj{text-align:center!important;margin-top:44px}.nj-sub{text-align:center;color:#cbbfd8;margin:-6px 0 8px}
 .mas{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
 article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{font-weight:800;color:#ffd86b;margin-top:14px}dl dd{margin:2px 0 0}
@@ -78,6 +79,7 @@ c+='<h2 class="nj">🎮 Nuestros juegos</h2><p class="nj-sub">Reglas, trucos e h
 for s,n,d,img,j in SEC[1:]:
     if s=='truco':continue  # 24/12 Gonzalo: «mucho de truco» — en el inicio ya está en Juegos nuevos (sigue su página /blog/truco/)
     l=[i for i in IT if i[0]==s]
+    if s=='previa':l=[i for i in l if 'tutti' not in i[1]]  # 24/12 Gonzalo: Tutti Frutti ya está en «El juego líder», no repetirlo
     c+=f'<div class="sec"><img src="{img}" alt=""><div><h2><a href="/blog/{s}/" style="color:inherit;text-decoration:none">{n}</a></h2><p>{d}</p></div></div><div class="grid" style="margin-top:12px">'+''.join(card(*i) for i in l[:3])+'</div><div class="jn-bot sec-bot"><a class="bj" href="/blog/'+s+'/">📖 Más artículos</a><a class="bl" href="'+j+'">▶ Jugar</a></div>'
     if s=='previa':c+='<section class="lider"><h2>🏆 El juego líder</h2><img src="/assets/tutti/logo.webp" alt="Tutti Frutti"><h3>Tutti Frutti, Basta o Stop</h3><p>El juego de lápiz y papel que todos saben jugar: una letra al azar, una columna por categoría y el primero que termina grita «¡Basta!». Conocé su historia, cómo se llama en cada país, el puntaje y los mejores trucos para ganar.</p><div class="jn-bot"><a class="bj" href="/blog/historia-del-tutti-frutti.html">📖 Leer la historia</a><a class="bl" href="/?ext=tutti-frutti">▶ Jugar</a></div></section>'
 escribir('blog/index.html',pagina('Girá y Adiviná: juegos de palabras y cultura rioplatense','Artículos sobre truco, palabras cruzadas, rosco, ahorcado, juegos de previa, juegos en familia y cultura del Río de la Plata.','/blog/',c))
