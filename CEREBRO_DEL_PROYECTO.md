@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: «Juegos nuevos» con logos y 6 artículos largos
+- Gonzalo: «Lo último: poner los juegos nuevos que cargamos con sus logos, tipo pool, bar, truco y reloj mental, con cientos de palabras: historia, información». Nueva sección «Juegos nuevos» (id `novedades`) arriba de todo en /blog/, con tarjetas con logo. Artículos en `scripts/blog/articulos_juegos.py`: Pool (historia del billar, bola 8, consejos), Truco en la tele, Reloj Mental (percepción del tiempo), Sapo (historia del juego), Penales (McCrum 1891, tandas 1970, Panenka, Loco Abreu, Qatar 2022), Tiro al blanco. 535–800 palabras cada uno.
+
 ### 24/12/2026 — Sitio web: cabecera «Girá y Adiviná» (Inicio · Juegos · Sobre nosotros · Contacto · Políticas · ▶ Jugar) y políticas corregidas
 - Gonzalo: «no Blog de Girá y Adiviná, arriba del todo Girá y Adiviná, que haya Inicio, Juegos, Políticas… controlar políticas». La portada /blog/ ahora se titula «Girá y Adiviná» (es el «Inicio» del sitio web; el juego sigue en /).
 - Cabecera común en 59 páginas estáticas (blog, juegos, notas, sobre-nosotros, contacto, privacidad, términos, políticas) con `scripts/blog/cabecera.py` (entre `<!--gw-cab-->` y `<!--/gw-cab-->`; correrlo después de `gen.py`). Nueva página /politicas.html (índice de privacidad, publicidad y cookies, términos, contacto, sobre nosotros).
