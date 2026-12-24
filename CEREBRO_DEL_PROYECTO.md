@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1598: Social — imagen en inglés
+- Gonzalo pasó la versión en inglés («SPIN & GUESS · TRIVIA GAMES», pregunta del planeta rojo, «Follow us for the latest updates», «Challenge your friends. Play together!»). assets/social/promo-redes-v3-en.webp; i18n.js IMG la pone en inglés y ruso. Antes los de inglés/ruso (html.gya-egg) no veían ninguna imagen en Social (veían el logo + «Comunidad»); ahora ven esta. «Seguir ›» → «Next ›» y «💬 Contactanos» → «💬 Contact us» en inglés. Probado 412 y 1366, sin scroll.
+
 ### 24/12/2026 — v1597: Social — imagen nueva «Girá y Adiviná · Trivia y más»
 - Gonzalo mandó la imagen nueva (chicos punk en la rambla, cartel «T_MAR MAT_ EN LA RAMB_A», «Enterate todas las novedades en» Facebook/Instagram/TikTok): «en Social cambiá la imagen para todos». assets/social/promo-redes-v3.webp (1024×1550), el link invisible de Instagram (#socialIg) reubicado sobre el logo nuevo (left 42.5 %, top 80.5 %). Por ahora la ven todos los idiomas; la versión en inglés la pasa Gonzalo (no hacerla nosotros).
 
