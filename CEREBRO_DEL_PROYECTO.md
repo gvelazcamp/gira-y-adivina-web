@@ -652,10 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
-### 24/12/2026 — v1603: juegos de la tele → el sonido sale en el celular
-- Gonzalo: «que salgan en el cel, como el Rosco y la Trivia, ya sabemos que en la tele el audio no sale» (sin tocar la pantalla, con el control no hay permiso de sonido). tele.js iniciarTele(): se interceptan play/pause/volumen de los audios (y el sonido de la apertura de Giro, que es video: va giro-apertura-tele-audio.mp3), speechSynthesis (voz que lee) y bip/SND.boom; se mandan como {t:"snd"} al celular del que tiene el control (T.mando, si no el primer jugador; nunca al espejo). La tele los sigue reproduciendo EN SILENCIO (muted / volume 0) para que los tiempos no cambien. Celular: sonidoDeTele() los reproduce (número de orden para descartar repetidos/viejos).
-- Sin celulares (solo control remoto) suena en la tele como antes; si se va el celular, lo que estaba muteado vuelve a sonar en la tele. Rosco y Duelo no cambian (se juegan con el micrófono); en Impostor Trivia la pregunta ya la leía el celular (la tele la calla). Los juegos que van en un iframe (Pool, Puzzle, Ruleta) siguen con su sonido en la tele.
-- Probado 100 Rioplatenses (tele + 1 celular, red local): apertura, intro de Giro, música y «Ronda 1…» suenan en el celular y en la tele quedan muteados.
+### 24/12/2026 — v1604: 100 Rioplatenses en la tele → la voz que lee sale en el celular (deshace v1603)
+- v1603 había pasado TODO el sonido de todos los juegos de la tele al celular: Gonzalo NO lo pidió («Giro y todo eso salía bien en la tele, la voz fue grabada con Charon; solo era el juego que te dije, porque sale con API y la API en la tele no tomaba»). LECCIÓN: hacer solo el juego que nombra.
+- Ahora: tele.js vuelve a como estaba antes de v1603 y SOLO en 100 Rioplatenses (T.juego==="cien", en juego) la voz del navegador (speechSynthesis) se manda al celular del que tiene el control ({t:"vozcien"}) y en la tele se lee en silencio (volume 0, mismos tiempos). Giro, música y sonidos grabados siguen en la tele. Sin celular, suena en la tele. Se borró giro-apertura-tele-audio.mp3.
 
 ### 24/12/2026 — v1602: popup con el video de fiestas (segundo cartel, una vez)
 - Gonzalo: «este popup cuando inicien, como segundo, que muestre a todos» (el video «¡Gracias y felices fiestas!»). Script al final de index.html: #popFiestas (clase capa ver, así tele.js espera), assets/videos/fiestas-2026.mp4 (540×960, 2,8 MB) + póster .webp. Arranca sin sonido y en bucle; «🔊 Tocá para escuchar» lo reinicia con sonido; «¡Felices fiestas! 🎉» o ✕ lo cierran.
