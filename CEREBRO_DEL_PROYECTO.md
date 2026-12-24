@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1569: logo «Spin & Guess · Trivia Games» para los que juegan en inglés
+- Gonzalo mandó el logo «SPIN & GUESS · TRIVIA GAMES»: «Logo para todo lo que juegan en inglés». Archivos assets/logo-en.webp (1254), logo-en-inicio.webp (840), logo-en-inicio-chico.webp (420), logo-en-chico.webp (160). Se cambia con el mapa IMG de i18n.js (assets/logo*.webp y logo-lat*.webp → logo-en* cuando el idioma es inglés; vuelve solo al pasar a español), así vale en todo el sitio, la tele incluida. Fondo .setup-fondo-logo en inglés y splash en inglés (assets/splash-en.webp ?v=2, rehecho con tools/splash_en_gen.py usando logo-en.webp). i18n.js ?v=logoen1569 (index, sw, tutti.html). Ruso y español sin cambios; latinoamericanos siguen con su logo.
+- Probado: US en inglés a 412 y 1366 ve logo-en en todas las imágenes; cambiar a español vuelve al logo de siempre y de nuevo a inglés pone el nuevo; UY sigue con el original y PE con el latino; sin errores ni 404.
+
 ### 24/12/2026 — v1568: en la tele se entra a los juegos con el control, sin celular
 - Gonzalo: «En Android TV quiero poder entrar al juego con el control de la tele; no tengo el cel conectado pero quiero entrar a ver el juego» (eligió «Entrar y ver el juego», no jugar con el control). Antes, sin celulares, tocar un juego daba «Primero uní un celular». Ahora abre cualquier juego (con la presentación de Giro) y avisa «Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú» (ES/EN/RU). «Atrás»/Escape también sale de la presentación y de las pantallas de elegir modo (tutti_modo, rosco_modo, intro); con celulares conectados, Atrás durante la presentación sigue avanzando como antes. tele.js ?v=vista1568.
 - Probado sin celulares: los 19 juegos de la tele abren sin errores y Atrás vuelve al menú en todos.
