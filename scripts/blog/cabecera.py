@@ -10,7 +10,7 @@ def cab(actual):
     '.gw-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#F5B301!important;font-weight:900;font-size:21px;line-height:1}.gw-logo img{height:42px;width:auto}'
     '.gw-nav{display:flex;gap:4px 16px;flex-wrap:wrap;margin-left:auto}.gw-nav a{color:#F6EFE2!important;text-decoration:none;font-weight:700;font-size:15px}.gw-nav a.on{color:#F5B301!important}'
     '.gw-jugar{background:#E5197C;color:#fff!important;text-decoration:none;font-weight:800;border-radius:10px;padding:8px 14px;font-size:15px}'
-    '@media(max-width:700px){.gw-nav{order:3;width:100%;margin:0;gap:4px 14px}.gw-jugar{margin-left:auto}.gw-nav a{font-size:14px}}</style>'
+    '@media(max-width:700px){.gw-nav{order:3;width:100%;margin:0;gap:4px 8px;justify-content:space-between}.gw-jugar{margin-left:auto}.gw-nav a{font-size:14px}}</style>'
     f'<header class="gw-cab"><div><a class="gw-logo" href="/blog/"><img src="/assets/logo-chico.webp" alt="">Girá y Adiviná</a><nav class="gw-nav">{nav}</nav><a class="gw-jugar" href="/">▶ Jugar</a></div></header><!--/gw-cab-->')
 fs=glob.glob('blog/**/*.html',recursive=True)+glob.glob('juegos/*.html')+glob.glob('notas/*.html')+['sobre-nosotros.html','contacto.html','privacidad.html','terminos.html','politicas.html']
 for f in fs:

@@ -110,8 +110,8 @@ html="""
 <h2>Juegos en la tele</h2>
 <h3>11. Rosco o palabras en pantalla grande</h3>
 <p>Si hay un televisor inteligente, se puede poner un juego de palabras en la tele y que cada uno conteste desde su celular. Así todos ven lo mismo y pueden alentar.</p>
-<h3>12. Penales o puntería</h3>
-<p>Para los que prefieren algo más movido: juegos de puntería en la tele donde el celular se usa como control. Arman un torneo rápido mientras se enfría el pan dulce.</p>
+<h3>12. Penales en la tele</h3>
+<p>Para los que prefieren algo más movido: una tanda de penales en la tele, donde cada uno usa el celular para patear y atajar. Arman un torneo rápido mientras se enfría el pan dulce.</p>
 <h2>Consejos para que salga bien</h2>
 <ul>
 <li><strong>Equipos mezclados:</strong> chicos con grandes, así nadie queda afuera.</li>

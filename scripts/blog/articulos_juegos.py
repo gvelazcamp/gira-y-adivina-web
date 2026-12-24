@@ -1,3 +1,4 @@
+# Sapo y Tiro al blanco sacados (24/12, Gonzalo: «todavía no están publicados»).
 # Artículos de los juegos nuevos (24/12/2026, Gonzalo: «poner los juegos nuevos con sus logos, tipo blog con cientos de palabras: historia, información»)
 JUEGOS=[
 dict(slug="pool-historia-y-reglas",seccion="novedades",fecha="2026-12-24",logo="/logo-pool.svg",
@@ -99,37 +100,6 @@ html="""
 <p>Una de las gracias de Reloj Mental es que no hace falta saber nada para jugar: no hay preguntas, no hay palabras, no hay reglas complicadas. Un nene de seis años puede ganarle a un adulto, y eso lo vuelve ideal para jugar en familia. Además, genera discusiones divertidas sobre quién tiene «el reloj más exacto» de la casa.</p>
 <p>La próxima vez que esperes que hierva el agua, probá contar sesenta segundos y fijate cuánto le errás. Probablemente te sorprendas.</p>
 """),
-dict(slug="juego-del-sapo-historia",seccion="novedades",fecha="2026-12-24",logo="/assets/sapo-tv/logo.svg",
-titulo="El juego del sapo: historia del tradicional juego de embocar fichas",
-resumen="El sapo de bronce, las fichas y los puntos: de dónde viene este juego de bar y de patio, y cómo se juega ahora en la tele.",
-juego=("Sapo","/juegos/sapo.html"),
-html="""
-<p>En muchos patios, clubes y quintas del Río de la Plata había un mueble de madera con agujeros y, arriba, un sapo de metal con la boca abierta. Los jugadores se paraban a unos metros y tiraban fichas tratando de embocarlas en la boca del sapo. El juego del sapo es uno de esos entretenimientos de antes que nunca pasan de moda, porque se entiende en un segundo y es difícil de dominar.</p>
-<h2>Un juego con muchos nombres</h2>
-<p>El juego del sapo se conoce en varios países con distintos nombres. En España se lo llama «juego de la rana», en Perú es muy popular como «juego del sapo», y en Argentina, Uruguay, Chile y Colombia también se juega desde hace generaciones en clubes, ferias y casas de campo. En todos lados la idea es la misma: embocar fichas metálicas en distintos agujeros, y sobre todo en la boca del sapo, que es la que más puntos da.</p>
-<p>Sobre su origen hay varias historias. Una leyenda muy contada en Perú habla de nobles que arrojaban objetos de oro a un lago, esperando que los sapos los atraparan, porque creían que eso traía suerte. Sea cierta o no, la leyenda muestra lo antiguo y querido que es el juego en la región.</p>
-<h2>Cómo es el mueble</h2>
-<p>El sapo tradicional es un cajón de madera con una tapa llena de obstáculos y agujeros. Arriba, en el centro, está el sapo de bronce o de hierro con la boca abierta. Alrededor hay otros elementos, como un molinillo, un puente o pequeñas aberturas, y cada uno lleva a un compartimento con un puntaje distinto. Las fichas que entran caen a cajones numerados en la parte de abajo, donde se cuentan al final de cada tirada.</p>
-<h2>Las reglas básicas</h2>
-<ul>
-<li>Cada jugador tira una cantidad fija de fichas por turno, generalmente seis o diez.</li>
-<li>Se tira desde una distancia marcada, que suele estar entre dos y tres metros.</li>
-<li>Cada agujero da un puntaje distinto, y la boca del sapo es el premio mayor.</li>
-<li>Gana quien llega primero a un puntaje acordado o quien suma más después de una cantidad de rondas.</li>
-</ul>
-<p>Como en todo juego tradicional, cada casa y cada club tiene sus propias reglas: algunos descuentan puntos si la ficha cae fuera del cajón, otros dan bonus por embocar varias seguidas en la boca del sapo.</p>
-<h2>El secreto está en el pulso</h2>
-<p>El sapo parece un juego de suerte, pero los buenos jugadores se notan enseguida. Estos son algunos consejos que se repiten entre los veteranos:</p>
-<ol>
-<li><strong>Siempre la misma postura.</strong> Pararse igual en cada tiro ayuda a repetir el movimiento.</li>
-<li><strong>Tirar en curva.</strong> La ficha que cae desde arriba entra mejor que la que va derecho y golpea el borde.</li>
-<li><strong>Calibrar con la primera ficha.</strong> El primer tiro sirve para medir la fuerza. Después, hay que corregir de a poco.</li>
-<li><strong>No obsesionarse con la boca.</strong> Los agujeros chicos también suman, y a veces conviene asegurar puntos.</li>
-</ol>
-<h2>El sapo en la tele</h2>
-<p>En Girá y Adiviná llevamos el sapo a la pantalla grande. La tele muestra el sapo y el tablero, y cada jugador usa su celular como mano: apunta, regula la fuerza y suelta la ficha. Es una forma de jugar al sapo sin tener el mueble en casa, ideal para una reunión o una tarde de lluvia, y conserva lo mejor del juego original: la tensión de ver si la ficha entra o rebota en el borde.</p>
-<p>Si alguna vez jugaste en un club o en la quinta de tus abuelos, vas a reconocer esa sensación. Y si nunca jugaste, es una buena forma de descubrir por qué este juego sobrevivió tantas generaciones.</p>
-"""),
 dict(slug="penales-historia-y-trucos",seccion="novedades",fecha="2026-12-24",logo="/assets/penales-tv/logo.svg",
 titulo="Penales: la historia del tiro más nervioso del fútbol",
 resumen="Quién inventó el penal, cuándo nacieron las tandas, la picada del Loco Abreu y consejos para patear y atajar en el juego de Penales.",
@@ -158,29 +128,5 @@ html="""
 <h2>Penales en la tele</h2>
 <p>En Girá y Adiviná podés jugar una tanda de penales en la tele con tus amigos o tu familia. Cada uno usa el celular: cuando te toca patear, elegís dónde va la pelota; cuando te toca atajar, elegís hacia dónde tirarte. La tele muestra el estadio, la pelota y el festejo. Como en la vida real, gana el que mantiene la cabeza fría y logra leer al rival.</p>
 <p>Y como en cualquier tanda de verdad, siempre está la tentación de picarla como el Loco. Eso sí: si el arquero se queda parado, después no vale quejarse.</p>
-"""),
-dict(slug="tiro-al-blanco-historia",seccion="novedades",fecha="2026-12-24",logo="/assets/tiro-tv/logo.svg",
-titulo="Tiro al blanco: de las kermeses a la pantalla grande",
-resumen="La historia del tiro al blanco en ferias y kermeses, cómo funcionan los anillos del blanco y consejos de puntería para el juego en la tele.",
-juego=("Tiro al blanco","/juegos/tiro-al-blanco.html"),
-html="""
-<p>¿Quién no se acuerda de un puesto de tiro al blanco en una kermés, en una feria de pueblo o en el parque de diversiones? Patitos que pasaban en fila, latas apiladas, globos pegados en una pared de corcho y un premio colgado arriba: un peluche gigante que casi nadie se llevaba. El tiro al blanco es uno de los juegos de puntería más antiguos y más populares, y sigue divirtiendo a grandes y chicos.</p>
-<h2>Un juego tan viejo como la puntería</h2>
-<p>Desde que existen el arco y la flecha, las personas practican la puntería apuntando a un blanco. Durante siglos fue una forma de entrenamiento, pero también se convirtió en competencia y en diversión. En muchas ciudades se organizaban concursos de puntería durante las fiestas, y los ganadores recibían premios y reconocimiento.</p>
-<p>Con el tiempo, el tiro al blanco llegó a las ferias populares en versiones inofensivas: rifles de aire comprimido con corchos, pelotas de trapo para voltear latas o dardos para reventar globos. Esos puestos se volvieron infaltables en las kermeses escolares, en las fiestas de los pueblos y en los parques de diversiones del Río de la Plata.</p>
-<h2>Cómo funciona el blanco</h2>
-<p>El blanco clásico está formado por círculos concéntricos, es decir, anillos uno dentro del otro. El centro, que suele ser de otro color, es el que más puntos da. A medida que el impacto se aleja del centro, el puntaje baja. Este diseño es tan simple como efectivo: cualquiera entiende enseguida qué hay que hacer y puede medir cuánto mejoró de un tiro al otro.</p>
-<p>En otros juegos de puntería, como los dardos de bar, el tablero se divide además en sectores con distintos números, y hay zonas que duplican o triplican el puntaje. Pero la idea sigue siendo la misma: acertar lo más cerca posible del punto elegido.</p>
-<h2>Consejos de puntería</h2>
-<ol>
-<li><strong>Quedate quieto.</strong> El movimiento del cuerpo es el principal enemigo de la puntería. Una postura firme y relajada ayuda a repetir el tiro.</li>
-<li><strong>Respirá y soltá el aire.</strong> Muchos tiradores disparan después de soltar el aire, cuando el cuerpo está más quieto.</li>
-<li><strong>No apures el disparo.</strong> Apuntar un instante más suele valer la pena.</li>
-<li><strong>Corregí de a poco.</strong> Si el tiro salió a la derecha, no cambies todo: ajustá un poquito y volvé a probar.</li>
-<li><strong>Concentrate en el centro.</strong> Mirar el blanco entero hace que el tiro se abra. Mirar un punto pequeño ayuda a acertar.</li>
-</ol>
-<h2>Tiro al blanco en la tele</h2>
-<p>En Girá y Adiviná, el tiro al blanco se juega en la tele usando el celular como si fuera el arma. Apuntás moviendo el teléfono hacia la pantalla, cargás y disparás. Los blancos aparecen y se mueven, y cada acierto suma puntos según lo cerca del centro que haya pegado. Se puede jugar de a varios, por turnos, para ver quién tiene mejor pulso en la familia.</p>
-<p>Es una forma de recuperar el espíritu de las kermeses sin salir de casa: la emoción de apuntar, la risa cuando alguien le erra a todo y el festejo cuando alguno la clava en el centro. Esta vez, eso sí, el premio no es un peluche gigante sino el derecho a burlarse de los demás hasta la próxima partida.</p>
 """),
 ]

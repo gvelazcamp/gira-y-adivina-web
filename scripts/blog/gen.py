@@ -32,15 +32,16 @@ def items():
 CSS="""body{margin:0;background:#160B24;color:#F6EFE2;font:17px/1.6 system-ui,sans-serif}a{color:#F5B301}
 header.bar{background:#1f1032;border-bottom:1px solid #F5B30133}header.bar div{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.bar img{height:44px}header.bar nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}header.bar nav a{text-decoration:none;font-weight:700;font-size:15px;color:#F6EFE2}header.bar nav a.on{color:#F5B301}
-main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 8px}h1{color:#F5B301;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:6px 0 8px}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 8px;text-align:center}.hero .sub{max-width:640px;margin:0 auto 10px}h1{color:#F5B301;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:6px 0 8px}
 .sub{color:#d7c8e5;font-size:19px;margin:0 0 10px}h2{color:#ffd86b;font-size:23px;margin:30px 0 10px}h3{font-size:19px;margin:18px 0 4px}
-.secs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.secs a{background:#2a1a3c;border:1px solid #F5B30155;border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:700;font-size:15px}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:16px 0}.secs a{text-align:center;background:#2a1a3c;border:1px solid #F5B30155;border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:700;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .card{background:#22132f;border:1px solid #ffffff14;border-radius:16px;padding:16px;text-decoration:none;color:#F6EFE2;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
 .card:hover{transform:translateY(-2px);border-color:#F5B30188}.card .tag{font-size:13px;color:#F5B301;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .card b{font-size:18px;line-height:1.3}.card span{color:#cbbfd8;font-size:15px}.nuevo{background:#E5197C;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
 .sec{display:flex;align-items:center;gap:14px;margin-top:34px}.sec img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#2a1a3c;padding:6px}.sec h2{margin:0}.sec p{margin:2px 0 0;color:#cbbfd8;font-size:15px}
 .card.jn img{width:100%;height:120px;object-fit:contain;background:#160B24;border-radius:12px;padding:8px;box-sizing:border-box}
+.jng{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}@media(max-width:700px){.jng{grid-template-columns:1fr 1fr;gap:10px}.jng .card{padding:10px;text-align:center}.jng .card img{height:90px}.jng .card span:not(.tag){display:none}.jng .card b{font-size:15px}.jng .tag{font-size:12px}h2{text-align:center}.sec{justify-content:center;text-align:left}}
 .mas{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
 article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{font-weight:800;color:#ffd86b;margin-top:14px}dl dd{margin:2px 0 0}
 .meta{color:#a998bd;font-size:14px}.migas{font-size:14px;color:#cbbfd8}.jugar{margin:30px 0;padding:18px;border-radius:16px;background:linear-gradient(135deg,#3a1452,#22132f);border:1px solid #F5B30155;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -64,8 +65,8 @@ def escribir(rel,txt):
 IT=items()
 # portada
 c='<section class="hero"><h1>Girá y Adiviná</h1><p class="sub">Juegos de palabras, de previa y en la tele, con reglas, trucos y curiosidades del Río de la Plata.</p>'
-c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/">{n}</a>' for s,n,*_ in SEC)+'</div></section>'
-c+='<h2>Juegos nuevos</h2><div class="grid">'+''.join(card(*i) for i in IT if i[0]=='novedades')+'</div>'
+c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/">{n}</a>' for s,n,*_ in SEC[1:])+'</div></section>'
+c+='<h2>Juegos nuevos</h2><div class="grid jng">'+''.join(card(*i) for i in IT if i[0]=='novedades')+'</div>'
 c+='<h2>Últimos artículos</h2><div class="grid">'+''.join(card(*i) for i in IT if i[4] and i[0]!='novedades')+'</div>'
 for s,n,d,img,j in SEC[1:]:
     l=[i for i in IT if i[0]==s]
