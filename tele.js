@@ -38,6 +38,13 @@
       const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(110,ac.currentTime);o.frequency.exponentialRampToValueAtTime(35,ac.currentTime+.6);og.gain.setValueAtTime(.45,ac.currentTime);og.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.7);o.connect(og);og.connect(ac.destination);o.start();o.stop(ac.currentTime+.75);}catch(e){}}
   };
   /* Últimos 5 segundos del reloj: un tic por segundo. */
+  /* 24/12/2026 (Gonzalo: «con las flechas y doy OK en la letra, simple»): jugar con el control de la tele sin celular.
+     navCtl mueve el recuadro al elemento más cercano en esa dirección; marcarCtl lo pinta; ayudaCtl es el texto chico de abajo. */
+  function navCtl(els,i,dir){if(!els.length)return -1;if(i<0||i>=els.length)return 0;const r=els[i].getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let best=-1,bs=1e9;
+    els.forEach((e,k)=>{if(k===i)return;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-x,dy=q.top+q.height/2-y,pri=dir==="down"?dy:dir==="up"?-dy:dir==="right"?dx:-dx,sec=dir==="down"||dir==="up"?Math.abs(dx):Math.abs(dy);if(pri>2&&pri+sec*2<bs){bs=pri+sec*2;best=k;}});return best<0?i:best;}
+  function marcarCtl(raiz,sel,i){const els=[...raiz.querySelectorAll(sel)];els.forEach((e,k)=>e.classList.toggle("tl-ctl-foco",k===i));return els;}
+  const ayudaCtl=t=>`<div class="tl-ctl-ayuda">🎮 ${t}</div>`;
+  const ayudaOkPaso=()=>ayudaCtl(LRM("OK ✔ Acertó · ▶ Pasó","OK ✔ Got it · ▶ Pass","OK ✔ Угадал · ▶ Пас"));
   const ticFinal=(antes,ahora)=>{const a=Math.ceil(antes/1000),b=Math.ceil(ahora/1000);if(b!==a&&b>0&&b<=5)SND.tic();};
   /* Cierre con podio para todos los juegos (30/10/2026), como el del Rosco: estudio, Giro festejando, ganador,
      podio (1.º al medio), papelitos, aplausos y la voz de Giro. Se cierra solo a los 10 s, tocando o con OK. */
@@ -700,7 +707,7 @@
     function nombreMando(){const j=T.jug.find(x=>x.pid===T.mando);return j?j.n:"";}
     function pintar(){
       volverTV.hidden=T.fase==="menu"||T.fase==="ruleta";if(volverTV.hidden)volverTexto();
-      if(T.fase==="juego"&&T.g){if(T.juego==="impostor-trivia"&&!volverArmado)volverTexto();raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());return;}
+      if(T.fase==="juego"&&T.g){if(T.juego==="impostor-trivia"&&!volverArmado)volverTexto();raiz.className="tl-tv tl-juego-"+T.juego;T.g.pintar(raiz,nombreMando());try{T.g.ctlPintar?.(raiz);}catch(e){}return;}
       raiz.className="tl-tv";
       if(T.fase==="tutti_cel"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="logo-tutti-frutti.svg" alt=""><h1>Tutti Frutti en el celular</h1><p class="tl-ayuda">Se juega igual que en el celular: categorías, letra y ¡BASTA!</p></div>`;return;}
       if(T.fase==="tutti_modo"){raiz.innerHTML=`<div class="tl-centro"><img class="tl-logo" src="logo-tutti-frutti.svg" alt=""><h1>¿Entre ustedes o contra la máquina?</h1><p class="tl-ayuda">🎮 ${esc(nombreMando())} elige desde su celular</p></div>`;return;}
@@ -727,7 +734,7 @@
         b.dataset.armado=String(Date.now());b.textContent="¿Sacar? OK";b.classList.add("tl-sacar-armado");
         setTimeout(()=>{if(b.isConnected&&Date.now()-Number(b.dataset.armado||0)>=3900){delete b.dataset.armado;b.textContent="✕";b.classList.remove("tl-sacar-armado");}},4000);});
       /* 24/12/2026 (Gonzalo: «sin el cel conectado quiero entrar a ver el juego con el control»): se puede abrir cualquier juego sin celulares, para verlo; para jugar se une un celular. Atrás vuelve al menú. */
-      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
+      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(["ahorcado","silabario","frases","impostor-trivia","quien","mimica","numero"].includes(b.dataset.j)?LRM("🎮 Jugá con las flechas y OK del control · o uní un celular","🎮 Play with the arrows and OK · or join with a phone","🎮 Играй стрелками и OK · или подключи телефон"):LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
       const prim=raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim&&!raiz.contains(document.activeElement))prim.focus({preventScroll:true});
     }
     function avisoTele(t){let a=raiz.querySelector(".tl-aviso");if(!a){a=document.createElement("div");a.className="tl-aviso";raiz.appendChild(a);}a.textContent=t;a.classList.add("tl-ver");clearTimeout(avisoTele.t);avisoTele.t=setTimeout(()=>a.classList.remove("tl-ver"),2600);}
@@ -743,6 +750,7 @@
     }
     window.gyaTVRemote=direction=>{
       if(podio){if(direction==="select")cerrarPodio();return;}
+      if(T.fase==="juego"&&T.g&&typeof T.g.tecla==="function"&&!showGiro()){try{if(T.g.tecla(direction,raiz))return;}catch(e){}}
       const{giro,bs}=botonesTV();
       if(!bs.length){if(giro&&direction==="select"){try{window.GiroRoscoPiloto.avanzar();}catch(e){}}return;}
       const act=document.activeElement;
@@ -763,6 +771,7 @@
     /* Control remoto: flechas mueven entre botones, Enter elige (lo hace el navegador). */
     document.addEventListener("keydown",e=>{
       if(e.key==="Backspace"||e.key==="Escape"){if(showGiro()&&T.jug.length)return;if(fueraMenu()){e.preventDefault();window.gyaTVBack();}return;}
+      if(e.key==="Enter"&&!podio&&T.fase==="juego"&&T.g&&typeof T.g.tecla==="function"&&!showGiro()){try{if(T.g.tecla("select",raiz)){e.preventDefault();return;}}catch(x){}}
       const direction={ArrowRight:"right",ArrowDown:"down",ArrowLeft:"left",ArrowUp:"up"}[e.key];
       if(direction){e.preventDefault();window.gyaTVRemote(direction);}
     });
@@ -2222,8 +2231,8 @@
         podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
           filas:f.map(x=>({n:x.n,av:avDe(T,x.pid),pts:x.aciertos+"/"+e.total}))});}
       if(e.fase==="config")podioVisto=false;};
-    const engine=api.motor({minJug:1,todas:false,auto:2300,primero:true,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
-    function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
+    const engine=api.motor({minJug:1,todas:false,auto:2300,primero:true,jugadores:()=>{const h=humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n}));return h.length?h:[{pid:"tv",n:LRM("Tele","TV","ТВ")}];},anfitrion:()=>T.mando||"tv",cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
+    function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando||"tv",host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando||"tv",a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
     return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;try{speechSynthesis.cancel();}catch(_){}}};
   }
 
@@ -2276,17 +2285,22 @@
       const ok=resultados.filter(r=>r.ok).length,pasos=resultados.length-ok;
       if(fase==="config"){raiz.innerHTML=`<div class="tl-centro tl-qs"><img class="tl-qs-logo" src="assets/quien-soy/logo.webp" alt="¿Quién soy?">
         <p><b>${esc(nombreDe(quien))}</b> se pone <b>de espaldas a la tele</b>. Los demás le dan pistas sin decir la palabra.</p>
-        <p>${esc(nombreCat(cat))} · ${tiempo} segundos</p><p class="tl-ayuda">🎮 Se elige y se empieza desde el celular. En el celular: ✔ Acertó · ⏭ Pasó.</p></div>`;return;}
+        <p>${esc(nombreCat(cat))} · ${tiempo} segundos</p><p class="tl-ayuda">🎮 Se elige y se empieza desde el celular. En el celular: ✔ Acertó · ⏭ Pasó.</p></div>${ayudaCtl(LRM("OK: empezar","OK: start","OK: начать"))}`;return;}
       if(fase==="cuenta"){raiz.innerHTML=`<div class="tl-centro tl-qs"><h1>${esc(nombreDe(quien))}, ¡de espaldas! 🙈</h1><div class="tl-qn-cuenta" id="tlQsCuenta">${Math.max(1,Math.ceil(cuenta/1000))}</div></div>`;return;}
       if(fase==="jugando"){raiz.innerHTML=`<div class="tl-qs-juego"><header><span>${esc(nombreCat(cat))}</span><span>Adivina <b>${esc(nombreDe(quien))}</b></span><span class="tl-qs-reloj" id="tlQsReloj">${Math.ceil(restante/1000)}</span></header>
-        <div class="tl-qs-palabra">${esc(palabras[idx]||"")}</div><footer><span class="tl-ok">✔ ${ok}</span><span class="tl-paso">⏭ ${pasos}</span></footer></div>`;return;}
+        <div class="tl-qs-palabra">${esc(palabras[idx]||"")}</div><footer><span class="tl-ok">✔ ${ok}</span><span class="tl-paso">⏭ ${pasos}</span></footer></div>${ayudaOkPaso()}`;return;}
       raiz.innerHTML=`<div class="tl-centro tl-fin"><img class="tl-qs-trofeo" src="assets/quien-soy/trofeo.webp" alt=""><h1>${esc(nombreDe(quien))}: ${ok} acierto${ok===1?"":"s"}</h1>
         <div class="tl-palabras">${resultados.map(r=>`<span class="tl-${r.ok?"ok":"mal"}">${r.ok?"✔":"⏭"} ${esc(r.w)}</span>`).join("")||"<span>Ninguna palabra</span>"}</div>
         <p class="tl-ayuda">Desde el celular: otra ronda o volver al menú.</p></div>`;
     }
+    function tecla(d){
+      if(fase==="config"){if(d==="select")empezar();return true;}
+      if(fase==="jugando"){if(d==="select")marcar(true);else if(d==="right")marcar(false);return true;}
+      if(fase==="fin"){if(d==="select"){fase="config";actualizar();}return true;}
+      return true;}
     function cel(){return{pantalla:"quien",fase,cat,tiempo,quien,cats:cats().map(c=>({id:c.id,n:c.emoji+" "+c.nombre})).concat([{id:"mezcla",n:"🎲 Mezcla"}]),tiempos:TIEMPOS,
       jug:T.jug.map(j=>({pid:j.pid,n:j.n})),i:idx,ok:resultados.filter(r=>r.ok).length,pasos:resultados.filter(r=>!r.ok).length};}
-    return{accion,tic,pintar,cel,fin(){}};
+    return{accion,tic,pintar,cel,tecla,fin(){}};
   }
 
   /* ---------- Duelo de Conocimiento: la tele muestra el duelo; se responde hablando al celular ---------- */
@@ -2392,7 +2406,7 @@
     function pintar(raiz){
       if(fase==="config"){raiz.innerHTML=`<div class="tl-mm tl-mm-telon"><div class="tl-mm-oscuro"></div><div class="tl-mm-card"><img class="tl-mm-logo" src="assets/mimica/logo.webp" alt="Mímica">
         <p>Uno se pone <b>de espaldas a la tele</b> y los demás le hacen <b>mímica</b> de la frase, sin hablar.<br>Gana el que <b>adivina más frases en ${tiempo} segundos</b>.</p>
-        <p class="tl-mm-chico">Frases cortas mezcladas · ${T.jug.length+extras.length} jugadores · 🎮 se empieza desde el celular</p></div>${giro("Giro_saludando")}</div>`;return;}
+        <p class="tl-mm-chico">Frases cortas mezcladas · ${T.jug.length+extras.length} jugadores · 🎮 se empieza desde el celular</p></div>${giro("Giro_saludando")}${ayudaCtl(LRM("OK: empezar","OK: start","OK: начать"))}</div>`;return;}
       if(fase==="cuenta"){raiz.innerHTML=`<div class="tl-mm tl-mm-telon"><div class="tl-mm-oscuro"></div><div class="tl-mm-haz"></div>
         <div class="tl-mm-card"><small>🙈 LE TOCA ADIVINAR A</small><div class="tl-mm-nombre">${esc(nombreDe(orden[turno]))}</div><span class="tl-mm-pill">¡DE ESPALDAS A LA TELE!</span>
         <p>Los demás: hagan la mímica de la frase, ¡sin hablar!</p></div><div class="tl-mm-cuenta" id="tlMmCuenta">${Math.min(3,Math.max(1,Math.ceil(cuenta/1000)))}</div>${giro("Giro_senalando_derecha")}${tabla()}</div>`;return;}
@@ -2400,7 +2414,7 @@
         <div class="tl-mm-top"><span>🙈 Adivina <b>${esc(nombreDe(orden[turno]))}</b></span><span class="tl-mm-ok">✔ ${ok}</span></div>
         <div class="tl-mm-frase" style="font-size:calc(var(--u)*${tamFrase(mazo[idx%mazo.length]||"")})">${esc(mazo[idx%mazo.length]||"")}</div>
         <div class="tl-mm-reloj${restante<=10000?" tl-urgente":""}" style="--p:${restante/(tiempo*1000)*100}%"><span id="tlMmReloj">${Math.ceil(restante/1000)}</span></div>
-        <p class="tl-mm-ayuda">🤫 ¡Sin hablar! · En el celular: ✔ Adivinó · ⏭ Pasar</p>${giro("Giro_suspenso")}${tabla()}</div>`;return;}
+        <p class="tl-mm-ayuda">🤫 ¡Sin hablar! · En el celular: ✔ Adivinó · ⏭ Pasar</p>${giro("Giro_suspenso")}${tabla()}${ayudaOkPaso()}</div>`;return;}
       if(fase==="resumen"){const ok=hechas.filter(h=>h.ok).length;raiz.innerHTML=`<div class="tl-mm tl-mm-fondo"><div class="tl-mm-res">
         <img src="assets/mimica/aplausos.webp" alt=""><h1>¡Tiempo! ${esc(nombreDe(orden[turno]))} adivinó ${ok}</h1>
         <div class="tl-mm-lista">${hechas.map(h=>`<span class="${h.ok?"tl-ok":"tl-paso"}">${h.ok?"✔":"⏭"} ${esc(h.t)}</span>`).join("")||"<span>Ninguna frase</span>"}</div>
@@ -2410,9 +2424,15 @@
         <h1>${ganan.length>1?"¡Empate! "+ganan.map(nombreDe).map(esc).join(" y "):"¡Ganó "+esc(nombreDe(ganan[0]))+"!"}</h1><p>${top} frase${top===1?"":"s"} en ${tiempo} segundos</p>
         <div class="tl-mm-podio">${rank.map((p,i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(nombreDe(p))}</span><b>${marcador[p]}</b></div>`).join("")}</div></div>${giro("Giro_festejando")}</div>`;
     }
+    function tecla(d){
+      if(fase==="config"){if(d==="select"){let k=1;while(T.jug.length+extras.length<2&&extras.length<8){const n=LRM("Equipo ","Team ","Команда ")+(k++);if(!extras.includes(n))extras.push(n);}empezar();}return true;}
+      if(fase==="jugando"){if(d==="select")marcar(true);else if(d==="right")marcar(false);return true;}
+      if(fase==="resumen"){if(d==="select")siguiente();return true;}
+      if(fase==="fin"){if(d==="select"){fase="config";actualizar();}return true;}
+      return true;}
     function cel(){return{pantalla:"mimica",fase,nivel,tiempo,niveles:NIV.map(n=>[n[0],n[1]]),tiempos:TIEMPOS,adivina:orden[turno]||null,nombreAdivina:orden[turno]?nombreDe(orden[turno]):"",
       i:idx,ok:hechas.filter(h=>h.ok).length,pasos:hechas.filter(h=>!h.ok).length,ultimo:turno+1>=orden.length,jugadores:T.jug.length+extras.length,nombres:T.jug.map(j=>j.n),extras:extras.slice(),unCel:T.jug.length<2};}
-    return{accion,tic,pintar,cel,fin(){muerto=true;}};
+    return{accion,tic,pintar,cel,tecla,fin(){muerto=true;}};
   }
 
   function juegoHuevoTV(T,actualizar){
@@ -2989,6 +3009,12 @@
       else{errores++;SND.mal();if(errores>=C.vidas){cerrarPalabra(false);return;}}
       actualizar();
     }
+    let foco=-1;const SEL_AH=".tl-teclas span";
+    function tecla(d,raiz){
+      if(fase==="fin"){if(d==="select")T.otra();return true;}
+      if(fase!=="jugando")return true;
+      if(d==="select"){if(foco<0){foco=0;marcarCtl(raiz,SEL_AH,foco);return true;}accion({a:"letra",l:LET[foco]});return true;}
+      foco=navCtl([...raiz.querySelectorAll(SEL_AH)],foco,d);marcarCtl(raiz,SEL_AH,foco);return true;}
     function munieco(){const partes=['<circle cx="245" cy="98" r="22"/>','<path d="M245 120V185"/>','<path d="M245 138L210 168"/>','<path d="M245 138L280 168"/>','<path d="M245 185L215 235"/>','<path d="M245 185L275 235"/>'];
       return'<div class="tl-horca"><img src="assets/ahorcado/horca.webp" alt="" draggable="false"><svg viewBox="0 0 315 309" aria-hidden="true"><path d="M245 50V76" stroke="#C99A5B" stroke-width="7" stroke-linecap="round"/><g stroke="#F5B301" stroke-width="9" stroke-linecap="round" fill="none">'+partes.slice(0,errores).join("")+'</g></svg></div>';}
     function pintar(raiz,quien){
@@ -3013,12 +3039,12 @@
       const teclas=[...LET].map(l=>`<span class="${usadas.has(l)?(pal.palabra.includes(l)?"tl-si":"tl-no"):""}">${l}</span>`).join("");
       raiz.innerHTML=`<div class="tl-ahorcado"><div class="tl-izq">${munieco()}<p class="tl-vidas">${"❤️".repeat(C.vidas-errores)}${"🖤".repeat(errores)}</p></div>
         <div class="tl-der"><div class="tl-cat" style="--c:${cat.color}">${cat.emoji} ${esc(cat.nombre)} · ${pal.palabra.length} letras</div>
-          <div class="tl-palabra">${casillas}</div><div class="tl-teclas">${teclas}</div>
+          <div class="tl-palabra">${casillas}</div><div class="tl-teclas">${teclas}</div>${fase==="jugando"?ayudaCtl(LRM("Flechas y OK: elegí la letra","Arrows and OK: pick a letter","Стрелки и OK: выбери букву")):""}
           <div class="tl-hud"><span>Palabra ${n}/${C.palabras}</span><span>⭐ ${puntos}</span><span>🎮 ${esc(quien||"…")}</span></div>
           ${revelar?`<div class="tl-flash ${completa()?"tl-ok":"tl-mal"}">${completa()?"¡La sacaron! ✓":"Era "+esc(pal.palabra)}</div>`:""}</div></div>`;
     }
     nueva();
-    return{accion,pintar,fin(){clearTimeout(timer);},cel(){return fase==="fin"?{pantalla:"fin",juego:"ahorcado",resumen:puntos+" puntos"}:{pantalla:"ahorcado",usadas:[...usadas],puede:fase==="jugando",letras:LET};}};
+    return{accion,pintar,tecla,ctlPintar(raiz){if(foco>=0&&fase==="jugando")marcarCtl(raiz,SEL_AH,foco);},fin(){clearTimeout(timer);},cel(){return fase==="fin"?{pantalla:"fin",juego:"ahorcado",resumen:puntos+" puntos"}:{pantalla:"ahorcado",usadas:[...usadas],puede:fase==="jugando",letras:LET};}};
   }
 
   /* ---------- 100 Rioplatenses: un celular, juega el grupo ---------- */
@@ -3754,8 +3780,24 @@
             <div class="tl-or-slots">${it.silabas.map(x=>resp?`<span class="tl-or-vista">${esc(x)}</span>`:"<span></span>").join("")}</div>
             ${resp?`<p class="tl-sb-res">${ganador?"✅ ¡La armó "+esc(nombreDe(T,ganador))+"!":"❌ Era "+esc(it.respuesta)}</p>`:ultimo&&Date.now()-ultimo.t<2600?`<p class="tl-sb-res tl-sb-flash${ultimo.ok?"":" tl-sb-flash-mal"}">${ultimo.ok?"✅ <b>"+esc(ultimo.quien)+"</b>":"❌ <span>Nadie la sacó</span>"} · ${esc(ultimo.resp)}</p>`:`<p class="tl-sb-res">(${it.silabas.length} sílaba${it.silabas.length===1?"":"s"})</p>`}`}
             <div class="tl-sp-rank">${ranking}</div></aside></div>
-        <p class="tl-or-ayuda">${rev?"⏳ Ya viene el próximo tablero…":Date.now()-mezclado<2500?"🌀 ¡El tablero se mezcló!":"📱 Tocá las sílabas en orden en tu celular · el primero que la arma suma 100"}</p></div>`;
+        <p class="tl-or-ayuda">${rev?"⏳ Ya viene el próximo tablero…":Date.now()-mezclado<2500?"🌀 ¡El tablero se mezcló!":"📱 Tocá las sílabas en orden en tu celular · el primero que la arma suma 100"}</p>${rev?"":ayudaCtl(LRM("Flechas y OK: elegí las sílabas en orden","Arrows and OK: pick the syllables in order","Стрелки и OK: выбирай слоги по порядку"))}</div>`;
     }
+    let foco=-1,sel=[],selK="";const SEL_SB=".tl-sb-tablero span";
+    function ctlPintar(raiz){const k=tableros+"-"+actual;if(selK!==k){sel=[];selK=k;}if(fase!=="jugando")return;
+      const els=marcarCtl(raiz,SEL_SB,foco);els.forEach((e,p)=>e.classList.toggle("tl-ctl-sel",sel.includes(orden[p])));
+      const slots=raiz.querySelectorAll(".tl-or-slots span");if(sel.length)slots.forEach((s,i)=>{s.textContent=sel[i]!=null?fichas[sel[i]].t:"";s.classList.toggle("tl-ctl-sel",sel[i]!=null);});}
+    function tecla(d,raiz){
+      if(fase==="fin"){if(d==="select")T.otra();return true;}
+      if(fase!=="jugando"||actual<0)return true;const k=tableros+"-"+actual;if(selK!==k){sel=[];selK=k;}
+      if(d!=="select"){foco=navCtl([...raiz.querySelectorAll(SEL_SB)],foco,d);ctlPintar(raiz);return true;}
+      if(foco<0){foco=0;ctlPintar(raiz);return true;}
+      const id=orden[foco],f=fichas[id];if(!f||f.u)return true;
+      if(sel.includes(id)){sel=sel.filter(x=>x!==id);ctlPintar(raiz);return true;}
+      sel.push(id);const n=items[actual].silabas.length;
+      if(sel.length<n){ctlPintar(raiz);return true;}
+      const ids=sel;sel=[];
+      if(ids.some(i=>fichas[i].r)||fallos.tv){SND.mal();actualizar();return true;}
+      responder({pid:"tv",k,orden:ids});return true;}
     function cel(){
       if(fase==="fin")return{pantalla:"fin",juego:"silabario",resumen:"Mirá el podio en la tele 🏆"};
       const it=items[actual]||{silabas:[],pista:"",respuesta:""};
@@ -3764,7 +3806,7 @@
         respuesta:fase==="respuesta"?it.respuesta:"",resultado:fase==="revela"?resultado:"",fin:fase==="revela"?finInfo:null,ultimo,aciertos:estados.filter(x=>x==="acierto").length,total:items.length,pts:puntos,ult};
     }
     setTimeout(()=>{if(!muerto)armar();},50);
-    return{accion,tic,pintar,cel,fin(){muerto=true;}};
+    return{accion,tic,pintar,cel,tecla,ctlPintar,fin(){muerto=true;}};
   }
   /* Frases en Giro en la tele = reglas del celular (29/11/2026, Vale): una frase por nivel, con el tiempo, los giros
      del banco de palabras (cada tantos segundos se mezclan) y las palabras trampa del nivel (frases-en-giro.js);
@@ -3826,15 +3868,28 @@
           <div class="tl-or-slots">${palabras.map((x,k)=>rev?`<span class="tl-or-vista">${esc(x)}</span>`:mio[k]!=null?`<span class="tl-or-puesta">${esc(fichas[mio[k]])}</span>`:`<span></span>`).join("")}</div>
           ${rev?`<p class="tl-sb-res">${gano?"🎉 ¡La armaron! Pasan al nivel "+nivel:"😮 Nadie la armó · otra frase del mismo nivel"}</p>`:`<div class="tl-or-fichas${Date.now()-girado<900?" tl-sb-mezcla":""}">${ord.map(i=>`<span class="${usadas.has(i)?"tl-or-usada":""}">${esc(fichas[i])}</span>`).join("")}</div>`}</div>
         <div class="tl-or-jug">${jug}</div>
-        <p class="tl-or-ayuda">${rev?"⏳ Ya viene la siguiente…":"📱 Armala en tu celular · 3 intentos · cada error resta 10 s"+(C.senuelos?" · ¡hay palabras de más!":"")}</p></div>`;
+        <p class="tl-or-ayuda">${rev?"⏳ Ya viene la siguiente…":"📱 Armala en tu celular · 3 intentos · cada error resta 10 s"+(C.senuelos?" · ¡hay palabras de más!":"")}</p>${rev?"":ayudaCtl(LRM("Flechas y OK: elegí las palabras en orden","Arrows and OK: pick the words in order","Стрелки и OK: выбирай слова по порядку"))}</div>`;
     }
+    let foco=-1,sel=[],selR=0;const SEL_FR=".tl-or-fichas span";
+    function ctlPintar(raiz){if(selR!==ronda){sel=[];selR=ronda;}if(fase!=="jugando")return;
+      const els=marcarCtl(raiz,SEL_FR,foco);els.forEach((e,p)=>e.classList.toggle("tl-ctl-sel",sel.includes(ord[p])));
+      if(sel.length&&jugadores.length!==1){const slots=raiz.querySelectorAll(".tl-or-slots span");slots.forEach((s,i)=>{s.textContent=sel[i]!=null?fichas[sel[i]]:"";s.classList.toggle("tl-ctl-sel",sel[i]!=null);});}}
+    function tecla(d,raiz){
+      if(fase==="fin"){if(d==="select")T.otra();return true;}
+      if(fase!=="jugando")return true;if(selR!==ronda){sel=[];selR=ronda;}
+      if(d!=="select"){foco=navCtl([...raiz.querySelectorAll(SEL_FR)],foco,d);ctlPintar(raiz);return true;}
+      if(foco<0){foco=0;ctlPintar(raiz);return true;}
+      const i=ord[foco];if(i==null||resueltos.tv||fuera("tv"))return true;
+      if(sel.includes(i))sel=sel.filter(x=>x!==i);else sel.push(i);
+      if(sel.length>=palabras.length){const o=sel.slice(0,palabras.length);sel=[];accion({pid:"tv",a:"or_resp",r:ronda,orden:o});return true;}
+      accion({pid:"tv",a:"or_arma",r:ronda,orden:sel.slice()});return true;}
     function cel(){
       if(fase==="fin")return{pantalla:"fin",juego:"frases",resumen:"Mirá el podio en la tele 🏆"};
       return{pantalla:"ordenar",juego:"frases",fase,ronda,pista:frase?frase.pista:"",fichas,ord,n:palabras.length,unir:" ",nivel:nivelFrase,seg:Math.ceil(tiempo/1000),
         resueltos:Object.keys(resueltos),mal:errores,fuera:jugadores.filter(j=>fuera(j.pid)).map(j=>j.pid),intentos:INTENTOS,pts:puntos,ult,respuesta:fase==="revela"&&frase?frase.texto:"",gan:ganR,gano,nivelSig:nivel};
     }
     setTimeout(()=>{if(!muerto)nueva();},50);
-    return{accion,tic,pintar,cel,fin(){muerto=true;}};
+    return{accion,tic,pintar,cel,tecla,ctlPintar,fin(){muerto=true;}};
   }
 
   function juegoCien(T,actualizar){

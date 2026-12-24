@@ -112,13 +112,23 @@ window.NumeroVoz=(()=>{
       if(dead)return;
       if(started&&['playing','reading','arming'].includes(phase)){const before=Math.ceil(remaining/1000);if(!checkClock())return;if(Math.ceil(remaining/1000)!==before)changed();}
       if(phase==='arming'&&(arming+=dt)>8000)pause('No llegó el audio. Activá el micrófono o continuá desde el control.');
-      if(['playing','arming','reading'].includes(phase)&&!T.jug.some(j=>j.pid===mic()))pause('Se desconectó el celular del jugador.');
+      if(['playing','arming','reading'].includes(phase)&&mic()&&!T.jug.some(j=>j.pid===mic()))pause('Se desconectó el celular del jugador.');
     }
+    /* 24/12/2026 (Gonzalo): en la tele también se juega con el control: OK = Acertó, ▶ = Pasó, OK empieza y sigue. */
+    function tecla(d){
+      if(dead||local)return false;checkClock();const yo=T.mando,tk=token();
+      if(phase==='config'){if(d==='select')accion({pid:yo,a:'nv_config',nombres:connected().length?connected().map(j=>j.n):[ruso?'Игрок':ingles?'Player':'Jugador']});return true;}
+      if(phase==='ready'){if(d==='select'){manual=true;next();}return true;}
+      if(phase==='playing'){if(d==='select')accion({pid:yo,a:'nv_ok',token:tk});else if(d==='right')accion({pid:yo,a:'nv_paso',token:tk});return true;}
+      if(phase==='turnEnd'){if(d==='select')accion({pid:yo,a:'nv_siguiente'});return true;}
+      if(phase==='final'){if(d==='select')accion({pid:yo,a:'nv_revancha'});return true;}
+      if(phase==='paused'){if(d==='select')accion({pid:yo,a:'nv_reanudar',manual:true});return true;}
+      return true;}
     function cel(){return{pantalla:'numero-voz',idioma:ruso?'ru':ingles?'en':'es',fase:phase,ronda:round,quien:name(),turno:turn,token:token(),resta:Math.ceil(remaining/1000),escucha:!manual&&['arming','playing'].includes(phase)?mic():null,activo:mic(),pregunta:current?.pregunta||'',jug:players.length?players.map(p=>({n:p.n,pts:p.pts})):(connected().length?connected():T.jug).map(j=>({n:j.n,pts:0})),aviso:notice,oi:last,manual};}
     function pintar(root){
       if(['reading','arming','playing','paused'].includes(phase)&&current){
         /* 24/12/2026 (Gonzalo: «en Android TV por ahora poné el número y la pregunta escrita»): la tele no habla en su Android TV; los demás leen la pregunta en voz alta. */
-        root.innerHTML=`<section class="nv-tv nv-number-only${local?'':' nv-con-preg'}">${local?'':`<div class="nv-tv-turno"><span>${ruso?'Угадывает':ingles?'Guessing:':'Adivina'} <b>${escape(name())}</b></span><span class="nv-tv-seg${remaining<=5000?' nv-urge':''}">⏱ ${Math.ceil(remaining/1000)}</span></div>`}<div class="nv-answer" style="--nv-digits:${String(current.respuesta).length}">${current.respuesta}</div>${local?'':`<p class="nv-preg-tv">${escape(current.pregunta)}</p>`}</section>`;return;
+        root.innerHTML=`<section class="nv-tv nv-number-only${local?'':' nv-con-preg'}">${local?'':`<div class="nv-tv-turno"><span>${ruso?'Угадывает':ingles?'Guessing:':'Adivina'} <b>${escape(name())}</b></span><span class="nv-tv-seg${remaining<=5000?' nv-urge':''}">⏱ ${Math.ceil(remaining/1000)}</span></div>`}<div class="nv-answer" style="--nv-digits:${String(current.respuesta).length}">${current.respuesta}</div>${local?'':`<p class="nv-preg-tv">${escape(current.pregunta)}</p><div class="tl-ctl-ayuda">🎮 ${ruso?'OK ✔ Угадал · ▶ Пас':ingles?'OK ✔ Got it · ▶ Pass':'OK ✔ Acertó · ▶ Pasó'}</div>`}</section>`;return;
       }
       const rows=players.map((p,i)=>`<span class="${i===turn?'nv-active':''}">${escape(p.n)} <b>${p.pts}</b></span>`).join('');
       root.innerHTML=`<section class="nv-tv"><header><span>¿QUÉ NÚMERO SOY? · RONDA ${round}</span><b class="nv-clock">${Math.ceil(remaining/1000)} s</b></header><div class="nv-score">${rows}</div><div class="nv-center"><img src="assets/que-numero-soy/logo.webp" alt="¿Qué número soy?"><h1>${phase==='config'?'Preguntas por voz':phase==='ready'?'Le toca a '+escape(name()):phase==='final'?'¡Ronda terminada!':'¡Tiempo!'}</h1><p>${phase==='config'?'Cada jugador tiene 30 segundos para sumar aciertos. Configurá los nombres desde el celular.':phase==='ready'?(ruso?'Встань спиной к ТВ. Остальные читают тебе вопрос вслух.':ingles?'Turn your back to the TV. The others read you the question out loud.':'Ponete de espaldas a la tele. Los demás te leen la pregunta en voz alta.'):phase==='final'?'Más aciertos: '+escape(notice):escape(name())+' consiguió '+(players[turn]?.pts||0)+' aciertos.'}</p></div></section>`;
@@ -127,7 +137,7 @@ window.NumeroVoz=(()=>{
        conectados, por turnos, y arranca directo en «Le toca a…». */
     if(!local){const c=connected();if(c.length){players=c.slice(0,8).map(j=>({n:j.n,pts:0,mic:j.pid}));turn=0;phase='ready';notice='De espaldas a la tele';}}
     const onHide=()=>{if(document.hidden)pause(local?'El celular quedó en pausa':'La tele quedó en pausa');};document.addEventListener('visibilitychange',onHide);
-    return{accion,tic,cel,pintar,fin(){dead=true;cancelRead();document.removeEventListener('visibilitychange',onHide);}};
+    return{accion,tic,cel,pintar,tecla,fin(){dead=true;cancelRead();document.removeEventListener('visibilitychange',onHide);}};
   }
   function crearCel(root,yo,send,{local=false}={}){
     let model=null,rec=null,retry=null,partial=null,partialTimer=null,micToken='',view='',heard='',permissionNotice='',wanted=false,permitted=false,listening=false,names=[];
