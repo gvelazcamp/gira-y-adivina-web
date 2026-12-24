@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1575: tele — 100 Rioplatenses con teclado para jugar con el control
+- Gonzalo (con foto de la tele): «100 rioplatenses como el ahorcado, abajo un teclado para apretar botones y teclas y poder jugar con el control».
+- En la tele, debajo del tablero: casilla con lo escrito + teclado QWERTY con Ñ, ⌫, Espacio y «✔ Responder» (en la ronda final también «⏭ Paso»). Flechas mueven, OK aprieta; ✔ manda la respuesta como si la escribiera el del turno (`responder`, pid del turno en modo de a dos). En la final, OK en la espera = «¡Empezar!». Al terminar, OK = otra partida. El celular sigue igual. Tablero y pregunta un poco más bajos cuando está el teclado (`.tl-cien-centro:has(.tl-cien-teclado)`).
+- Funciones: `tecladoTV`, `tecla`, `ctlPintar` en juegoCien (tele.js); CSS `.tl-cien-teclado`, `.tl-cien-escrito`. ES/EN/RU.
+- Probado sin celular: con el control se escribió «GURI», ✔ → se abrió «Gurí 30». ?v tele.js/tele.css cien1575.
+
 ### 24/12/2026 — v1574: tele — «Continuá tus partidas» (la tele sigue los niveles del celular)
 - Gonzalo: «que tenga abajo del código un continuá tus partidas con Google… si ya lo bajé de mi cuenta que siga lo del cel; que esté el botón pero que si puede continuar, continúe sin eso». La página no puede leer la cuenta de Google del Android TV; Gonzalo eligió «Con el celular».
 - Menú de la tele, abajo del código: botón «🔗 Continuá tus partidas» → pantalla con un QR (`tele/?codigo=X&vincular=1`) para escanear con el celular donde juega. Ya vinculada muestra «🔗 Partidas de <nombre>» + «Desvincular» (pide OK dos veces). ES/EN/RU.

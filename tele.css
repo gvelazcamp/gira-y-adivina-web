@@ -1042,3 +1042,18 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-cuenta-x:focus,.tl-cuenta-btn:focus{outline:.3vw solid #F5B301;outline-offset:.15vw}
 .tl-cuenta-panel{gap:2vh}.tl-cuenta-panel .tl-ayuda{max-width:60vw;font-size:2.6vh}
 .tl-cuenta-qr{width:min(38vh,30vw);height:min(38vh,30vw);background:#fff;border-radius:2vh;padding:1vh}.tl-cuenta-qr svg{width:100%;height:100%}
+/* 24/12/2026: 100 Rioplatenses — teclado en la tele para jugar con el control. */
+.tl-cien-estudio .tl-cien-centro:has(.tl-cien-teclado){gap:1.1vh}
+.tl-cien-centro:has(.tl-cien-teclado) .tl-pregunta{font-size:min(2.6vw,4.6vh);padding:1vh 2vw}
+.tl-cien-centro:has(.tl-cien-teclado) .tl-resp{height:min(6.4vh,4vw)}
+.tl-cien-centro:has(.tl-cien-teclado) .tl-equis span{font-size:min(2.6vw,4.6vh)}
+.tl-cien-centro:has(.tl-cien-teclado) .tl-ayuda{font-size:1.7vh;padding:.2vh 1.2vw;margin:0}
+.tl-cien-teclado{display:flex;flex-direction:column;align-items:center;gap:.6vh;background:#0C0616CC;border:.2vh solid #F5B30155;border-radius:1.6vh;padding:.9vh 1.2vw}
+.tl-cien-teclado>div{display:flex;gap:.45vw;justify-content:center}
+.tl-cien-teclado span{min-width:min(3.3vw,5.6vh);height:min(3.3vw,5.6vh);padding:0 .3vw;border-radius:.8vh;background:#F6EFE2;color:#241237;display:grid;place-items:center;font:900 min(1.5vw,2.7vh) 'Archivo Black',sans-serif;box-shadow:0 .4vh 0 #b9a98a}
+.tl-cien-teclado span.tl-ct-ancha{min-width:min(6vw,10vh)}
+.tl-cien-teclado span.tl-ct-esp{min-width:min(18vw,32vh);font-size:min(1.1vw,2vh)}
+.tl-cien-teclado span.tl-ct-ok{min-width:min(13vw,24vh);background:#2ED18A;color:#062A1A;font-size:min(1.2vw,2.2vh)}
+.tl-cien-escrito{min-width:min(40vw,70vh);min-height:min(3.4vw,5.6vh);display:flex;align-items:center;justify-content:center;border-radius:1vh;background:#160B24;border:.25vh solid #F5B301;color:#fff;font:900 min(1.8vw,3.2vh) 'Archivo Black',sans-serif;letter-spacing:.06em;margin-bottom:.3vh}
+.tl-cien-escrito i{font-style:normal;color:#F5B301;animation:tlCursor 1s steps(1) infinite}
+@keyframes tlCursor{50%{opacity:0}}
