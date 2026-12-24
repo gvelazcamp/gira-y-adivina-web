@@ -102,7 +102,7 @@
     {id:"quien",nombre:"¿Quién soy?",icono:"assets/quien-soy/icono.webp",desc:"La tele muestra quién sos: adiviná de espaldas",ok:true},
     {id:"mimica",nombre:"Mímica",icono:"assets/mimica/icono.webp",desc:"Uno de espaldas adivina, los demás actúan",ok:true},
     {id:"numero",nombre:"¿Qué número soy?",icono:"assets/que-numero-soy/icono.webp",desc:"La tele muestra el número: adiviná de espaldas",ok:true},
-    {id:"papa",nombre:"Papa caliente",icono:"assets/que-numero-soy/icono.webp",desc:"¿Qué número soy? con la papa: adiviná antes de que explote (prueba, solo Gonzalo)",ok:true},
+    {id:"papa",nombre:"Patata caliente",icono:"assets/que-numero-soy/icono.webp",desc:"¿Qué número soy? con un globo que se infla: adiviná antes de que explote (prueba, solo Gonzalo)",ok:true},
     {id:"tiro",nombre:"Tiro al blanco",icono:"assets/tiro-tv/logo.svg",desc:"Apuntá con tu celular, cargá y dispará",ok:true},
     {id:"sapo",nombre:"El Sapo",icono:"assets/sapo-tv/logo.svg",desc:"Embocá la ficha en la boca del sapo",ok:true},
     {id:"penales",nombre:"Penales",icono:"assets/penales-tv/logo.svg",desc:"Elegí dónde patear y dónde atajar",ok:true},
@@ -2275,9 +2275,9 @@
   }
 
   /* ---------- Papa caliente (24/12/2026, idea de Gonzalo; prueba solo para Gonzalo) ----------
-     ¿Qué número soy? por turnos con una papa que crece: el del turno tiene el celular y lee la pregunta (sin mirar la tele);
+     ¿Qué número soy? por turnos con un globo que se infla (antes papa): el del turno tiene el celular y lee la pregunta (sin mirar la tele);
      la tele muestra el número para los demás, que marcan ✔ Acertó (o ⏭ Otra pregunta, el reloj sigue). Si acierta, pasa el
-     celular al siguiente y la papa vuelve a 30 s. Si se acaba el tiempo, la papa explota y ese jugador queda afuera.
+     celular al siguiente y el globo vuelve a 30 s. Si se acaba el tiempo, el globo explota y ese jugador queda afuera.
      Gana el último que queda. Se juega con el control o con los botones del celular. */
   function juegoPapaTV(T,actualizar){
     const SEG=30,MS=SEG*1000;
@@ -2293,15 +2293,14 @@
     function siguienteVivo(desde){for(let k=1;k<=jug.length;k++){const i=(desde+k)%jug.length;if(jug[i].vivo)return i;}return desde;}
     function empezar(){armarJug();if(jug.length<2)return;turno=0;prepararTurno(true);}
     function prepararTurno(primero){fase="pasar";pausaMs=primero?3500:3000;resta=MS;ultSeg=SEG;nuevaPregunta();SND.turno();actualizar();}
-    function marcar(ok){if(fase!=="jugando")return;ultOP={ok,t:Date.now()};clearTimeout(opT);opT=setTimeout(()=>{if(fase==="jugando")actualizar();},950);
-      if(ok){aciertoCorto();jug[turno].ok++;turno=siguienteVivo(turno);prepararTurno(false);}
-      else{SND.mal();nuevaPregunta();actualizar();}}
+    /* 24/12/2026 (Gonzalo): no hay «otra pregunta»: tiene que adivinar esa; si no llega, explota el globo y pierde. */
+    function marcar(ok){if(fase!=="jugando"||!ok)return;aciertoCorto();jug[turno].ok++;turno=siguienteVivo(turno);prepararTurno(false);}
     function explotar(){fase="boom";boomPid=turno;jug[turno].vivo=false;pausaMs=4200;
       try{const a=new Audio("assets/audio/error-extensiones.mp3");a.volume=1;a.play().catch(()=>SND.mal());}catch(_){SND.mal();}
       setTimeout(()=>{if(!muerto)sfx("abucheo");},500);actualizar();}
     function despuesBoom(){const v=vivos();if(v.length<=1){terminar(v[0]);return;}turno=siguienteVivo(turno);prepararTurno(false);}
     function terminar(g){fase="fin";sfx("aplausos");const gan=jug[g]||jug[0];
-      podioTele({juego:"PAPA CALIENTE",titulo:"¡GANÓ "+String(gan.n).toUpperCase()+"!",sub:LRM("Fue el último sin que le explote la papa","Last one standing","Последний, у кого не взорвалась картошка"),
+      podioTele({juego:"PATATA CALIENTE",titulo:"¡GANÓ "+String(gan.n).toUpperCase()+"!",sub:LRM("Fue el último sin que le explote el globo","Last one standing","Последний, у кого не лопнул шарик"),
         filas:[...jug].sort((a,b)=>(b.vivo-a.vivo)||(b.ok-a.ok)).map(j=>({n:j.n,av:j.av,pts:j.ok+(j.ok===1?" acierto":" aciertos")}))});actualizar();}
     function tic(dt){if(muerto)return;
       if(fase==="pasar"){pausaMs-=dt;if(pausaMs<=0){fase="jugando";SND.arranca();actualizar();}return;}
@@ -2311,33 +2310,35 @@
       if(resta<=0)explotar();}
     function accion(m){
       if(m.a==="pc_ok"&&Number(m.k)===serie){marcar(true);return;}
-      if(m.a==="pc_paso"&&Number(m.k)===serie){marcar(false);return;}
       if(m.a==="pc_seguir"){if(fase==="pasar")pausaMs=0;else if(fase==="boom")pausaMs=0;return;}
       if(m.pid!==T.mando)return;
       if(m.a==="pc_empezar"&&fase==="config"){empezar();return;}
       if(m.a==="pc_otra"&&fase==="fin"){fase="config";actualizar();return;}
     }
-    /* La papa: crece de 0,55 a 1,7 en los 30 s, se pone roja y tiembla más al final. */
-    function papaHTML(){const p=1-resta/MS,esc2=(0.55+p*1.15).toFixed(3),rojo=Math.round(p*100),temb=resta<=10000?(resta<=5000?"tl-pc-temb2":"tl-pc-temb1"):"";
-      return `<div class="tl-pc-papa ${temb}" style="--e:${esc2};--r:${rojo}%"><span class="tl-pc-emoji">🥔</span><span class="tl-pc-humo">♨️</span></div>`;}
+    /* El globo (24/12/2026, Gonzalo: «es un globo que sostiene una persona y se va inflando hasta que explota»):
+       Giro lo sostiene del hilo; se infla de 0,45 a 1,6 en los 30 s y tiembla los últimos 10 s. */
+    const GIRO="presentacion-y-locucion-extensiones/Giro/";
+    function papaHTML(boom){const p=boom?1:1-resta/MS,esc2=(0.45+p*1.55).toFixed(3),temb=!boom&&resta<=10000?(resta<=5000?"tl-pc-temb2":"tl-pc-temb1"):"";
+      return `<div class="tl-pc-escena">${boom?`<div class="tl-pc-pum">💥</div>${Array.from({length:10},(_,i)=>`<i class="tl-pc-trozo" style="--a:${i*36}deg"></i>`).join("")}`:
+        `<div class="tl-pc-globo-w ${temb}" style="--e:${esc2}"><div class="tl-pc-globo"></div></div>`}${boom?"":`<svg class="tl-pc-hilo" viewBox="0 0 46 70" preserveAspectRatio="none"><path d="M13.7 55.4 C 18 50, 26 47, 30 40" fill="none" stroke="#f3e9d8" stroke-width=".35" stroke-linecap="round"/></svg>`}<img class="tl-pc-giro" src="${GIRO}${boom?"Giro_sorprendido":"Giro_suspenso"}.png" alt=""></div>`;}
     let raizP=null;
     function pintarPapa(){if(!raizP)return;const w=raizP.querySelector(".tl-pc-zona");if(w)w.innerHTML=papaHTML();const s=raizP.querySelector(".tl-pc-seg");if(s){s.textContent=Math.ceil(resta/1000);s.classList.toggle("tl-urgente",resta<=10000);}}
-    const lista=()=>`<div class="tl-pc-jug">${jug.map((j,i)=>`<span class="${!j.vivo?"tl-pc-afuera":i===turno&&fase!=="fin"?"tl-pc-ahora":""}">${j.vivo?"🥔":"💥"} ${esc(j.n)}</span>`).join("")}</div>`;
+    const lista=()=>`<div class="tl-pc-jug">${jug.map((j,i)=>`<span class="${!j.vivo?"tl-pc-afuera":i===turno&&fase!=="fin"?"tl-pc-ahora":""}">${j.vivo?"🎈":"💥"} ${esc(j.n)}</span>`).join("")}</div>`;
     function pintar(raiz){raizP=raiz;
       if(fase==="config"){const c=conectados();if(c.length<2&&cantSin<Math.max(2,c.length))cantSin=2;armarJug();
-        raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-titulo">🥔 Papa caliente</div>
-          <p class="tl-pc-expl">${LRM("El que tiene el celular lee la pregunta <b>sin mirar la tele</b> y dice el número. Los demás ven el número en la tele y marcan <b>✔ Acertó</b>. Si acierta, pasa el celular al siguiente. Si se acaban los 30 segundos… <b>¡explota la papa!</b> y queda afuera. Gana el último.","Whoever holds the phone reads the question without looking at the TV and says the number. The others see it on the TV and press ✔ Got it. Then pass the phone. If the 30 seconds run out… the potato explodes! Last one standing wins.","У кого телефон, читает вопрос, не глядя на ТВ, и называет число. Остальные видят число на ТВ и жмут ✔ Угадал. Потом телефон передают дальше. Если 30 секунд прошли — картошка взрывается! Побеждает последний.")}</p>
+        raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-titulo">🎈 Patata caliente</div>
+          <p class="tl-pc-expl">${LRM("El que tiene el celular lee la pregunta <b>sin mirar la tele</b> y dice el número. Los demás ven el número en la tele y marcan <b>✔ Acertó</b>. Si acierta, pasa el celular al siguiente. Mientras tanto el globo se infla… si se acaban los 30 segundos <b>¡explota!</b> y queda afuera. Gana el último.","Whoever holds the phone reads the question without looking at the TV and says the number. The others see it on the TV and press ✔ Got it. Then pass the phone. Meanwhile the balloon inflates… if the 30 seconds run out it pops! Last one standing wins.","У кого телефон, читает вопрос, не глядя на ТВ, и называет число. Остальные видят число на ТВ и жмут ✔ Угадал. Потом телефон передают дальше. Шарик надувается… если 30 секунд прошли — он лопается! Побеждает последний.")}</p>
           ${lista()}${c.length<2?`<p class="tl-ayuda">◀ ▶ ${LRM("cantidad de jugadores","number of players","количество игроков")}: <b>${jug.length}</b></p>`:""}</div>${ayudaCtl(LRM("OK: empezar","OK: start","OK: начать"))}`;return;}
       if(fase==="fin"){raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-titulo">🏆 ${esc((jug.find(j=>j.vivo)||jug[0]||{}).n||"")}</div>${lista()}</div>${ayudaCtl(LRM("OK: otra partida","OK: play again","OK: ещё раз"))}`;return;}
       if(fase==="pasar"){raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-zona">${papaHTML()}</div><div class="tl-pc-pasa">📱 ${LRM("Celular para","Phone to","Телефон —")} <b>${esc(jug[turno].n)}</b></div><p class="tl-ayuda">${LRM("¡No mires la tele!","Don't look at the TV!","Не смотри на ТВ!")}</p>${lista()}</div>`;return;}
-      if(fase==="boom"){raiz.innerHTML=`<div class="tl-pc tl-centro tl-pc-boomfondo"><div class="tl-pc-boom">💥</div><div class="tl-pc-pasa">${LRM("¡Le explotó a","It blew up on","Взорвалась у")} <b>${esc(jug[boomPid].n)}</b>!</div><p class="tl-ayuda">${LRM("Era","It was","Это было")} <b>${esc(String(q&&q.respuesta))}</b></p>${lista()}</div>`;return;}
+      if(fase==="boom"){raiz.innerHTML=`<div class="tl-pc tl-centro tl-pc-boomfondo"><div class="tl-pc-zona">${papaHTML(true)}</div><div class="tl-pc-pasa">${LRM("¡Le explotó a","It blew up on","Взорвалась у")} <b>${esc(jug[boomPid].n)}</b>!</div><p class="tl-ayuda">${LRM("Era","It was","Это было")} <b>${esc(String(q&&q.respuesta))}</b></p>${lista()}</div>`;return;}
       raiz.innerHTML=`<div class="tl-pc tl-pc-juego"><header><span>📱 ${LRM("Adivina","Guessing:","Угадывает")} <b>${esc(jug[turno].n)}</b></span><span class="tl-pc-seg${resta<=10000?" tl-urgente":""}">${Math.ceil(resta/1000)}</span></header>
-        <div class="tl-pc-medio"><div class="tl-pc-zona">${papaHTML()}</div><div class="tl-pc-num-caja"><div class="tl-pc-num">${esc(String(q.respuesta))}</div><p class="tl-pc-preg">${esc(q.pregunta)}</p>${botonesOkPaso(focoOP,ultOP).replace(/⏭ (Pasó|Skip|Пропуск)/,"⏭ "+LRM("Otra pregunta","Another","Другой вопрос"))}</div></div>${lista()}</div>`;
+        <div class="tl-pc-medio"><div class="tl-pc-zona">${papaHTML()}</div><div class="tl-pc-num-caja"><div class="tl-pc-num">${esc(String(q.respuesta))}</div><p class="tl-pc-preg">${esc(q.pregunta)}</p><div class="tl-op"><button class="tl-op-b tl-op-ok tl-op-foco" data-op="ok">✔ ${LRM("Acertó","Got it","Угадал")}</button></div></div></div>${lista()}</div>`;
       raiz.querySelectorAll("[data-op]").forEach(b=>b.addEventListener("click",()=>marcar(b.dataset.op==="ok")));
     }
     function tecla(d){
       if(fase==="config"){if(conectados().length<2&&(d==="left"||d==="right")){cantSin=Math.max(2,Math.min(8,cantSin+(d==="right"?1:-1)));actualizar();}else if(d==="select")empezar();return true;}
-      if(fase==="jugando"){if(d==="left"||d==="right"){focoOP=d==="left"?0:1;actualizar();}else if(d==="select")marcar(focoOP===0);return true;}
+      if(fase==="jugando"){if(d==="select")marcar(true);return true;}
       if((fase==="pasar"||fase==="boom")&&d==="select"){pausaMs=0;return true;}
       if(fase==="fin"&&d==="select"){fase="config";actualizar();return true;}
       return true;}
@@ -4886,17 +4887,17 @@
     /* Papa caliente: el celular se pasa de mano; muestra la pregunta grande y los botones. */
     function pintarPapaCel(c,cab,soyMando){
       if(c.fase==="jugando"||c.fase==="pasar"){
-        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-pc-cel"><p class="tl-pc-cel-quien">🥔 ${esc(c.turno)}</p>
+        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-pc-cel"><p class="tl-pc-cel-quien">🎈 ${esc(c.turno)}</p>
           ${c.fase==="pasar"?`<h2>📱 ${esc(c.turno)}, ¡agarrá el celular!</h2><p>No mires la tele.</p><button type="button" class="tl-boton tl-oro" id="tlPcSeg">▶ Listo</button>`:
           `<div class="tl-pc-cel-preg">${esc(c.pregunta)}</div>
-          <button type="button" class="tl-qs-btn tl-qs-ok" id="tlPcOk">✔ ¡ACERTÓ!</button><button type="button" class="tl-qs-btn tl-qs-paso" id="tlPcPaso">⏭ Otra pregunta</button>`}</div>`;
+          <button type="button" class="tl-qs-btn tl-qs-ok" id="tlPcOk">✔ ¡ACERTÓ!</button>`}</div>`;
         raiz.querySelector("#tlPcSeg")?.addEventListener("click",()=>accion("pc_seguir"));
-        raiz.querySelector("#tlPcOk")?.addEventListener("click",()=>accion("pc_ok",{k:c.k}));raiz.querySelector("#tlPcPaso")?.addEventListener("click",()=>accion("pc_paso",{k:c.k}));return;}
-      if(c.fase==="boom"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>💥 ¡Le explotó a ${esc(c.boom)}!</h2><button type="button" class="tl-boton tl-oro" id="tlPcSeg">▶ Seguir</button></div>`;
+        raiz.querySelector("#tlPcOk")?.addEventListener("click",()=>accion("pc_ok",{k:c.k}));return;}
+      if(c.fase==="boom"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>💥 ¡Le explotó el globo a ${esc(c.boom)}!</h2><button type="button" class="tl-boton tl-oro" id="tlPcSeg">▶ Seguir</button></div>`;
         raiz.querySelector("#tlPcSeg").onclick=()=>accion("pc_seguir");return;}
       if(c.fase==="fin"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🏆 ¡Ganó ${esc(c.ganador)}!</h2>${soyMando?`<button type="button" class="tl-boton tl-oro" id="tlPcOtra">🔄 Otra partida</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button>`:""}</div>`;
         raiz.querySelector("#tlPcOtra")?.addEventListener("click",()=>accion("pc_otra"));raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));return;}
-      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🥔 Papa caliente</h2><p>Juegan: ${c.jug.map(j=>esc(j.n)).join(", ")}</p><p>El que tiene el celular lee la pregunta sin mirar la tele y dice el número. Si acierta, pasa el celular. Si se acaban los 30 s, ¡explota la papa!</p>
+      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎈 Patata caliente</h2><p>Juegan: ${c.jug.map(j=>esc(j.n)).join(", ")}</p><p>El que tiene el celular lee la pregunta sin mirar la tele y dice el número. Si acierta, pasa el celular. Si se acaban los 30 s, ¡explota el globo y queda afuera!</p>
         ${soyMando?`<button type="button" class="tl-boton tl-oro" id="tlPcEmp">▶ Empezar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button>`:""}</div>`;
       raiz.querySelector("#tlPcEmp")?.addEventListener("click",()=>accion("pc_empezar"));raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));
     }

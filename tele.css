@@ -1129,3 +1129,22 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-qs-tabla{display:flex;gap:1.4vw;justify-content:center;margin:2vh 0}
 .tl-qs-tabla div{background:#0C0616C0;border:.3vh solid #ffffff33;border-radius:1.6vh;padding:1.2vh 2vw;display:flex;flex-direction:column;align-items:center;font:800 2.6vh Outfit,system-ui}
 .tl-qs-tabla div.tl-on{border-color:#F5B301}.tl-qs-tabla b{font:900 5vh 'Archivo Black';color:#F5B301}
+/* Patata caliente: globo que sostiene Giro (24/12/2026) */
+.tl-pc-zona{width:auto;height:auto}
+.tl-pc-escena{--k:.86vh;position:relative;width:calc(var(--k)*46);height:calc(var(--k)*70);flex:none}
+.tl-pc-giro{position:absolute;left:calc(var(--k)*4);bottom:0;height:calc(var(--k)*34);z-index:2}
+.tl-pc-hilo{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible}
+.tl-pc-hilo-suelto{opacity:.5}
+.tl-pc-globo-w{position:absolute;left:calc(var(--k)*30);top:calc(var(--k)*34);width:0;height:0;z-index:1}
+.tl-pc-globo{position:absolute;left:calc(var(--k)*-8);bottom:calc(var(--k)*.6);width:calc(var(--k)*16);height:calc(var(--k)*19);border-radius:50% 50% 48% 48%/58% 58% 42% 42%;
+  background:radial-gradient(circle at 33% 28%,#ffb3b3 0,#ff4757 22%,#d4132a 62%,#7d0614 100%);box-shadow:inset -1.2vh -1.6vh 3vh #0005,0 0 4vh #ff475755;
+  transform:scale(var(--e));transform-origin:50% 100%;transition:transform .95s linear}
+.tl-pc-globo::after{content:"";position:absolute;left:50%;bottom:calc(var(--k)*-1.2);transform:translateX(-50%);border:calc(var(--k)*.9) solid transparent;border-bottom:calc(var(--k)*1.4) solid #b10f22;border-top:0}
+.tl-pc-temb1 .tl-pc-globo{animation:tlPcGTemb .22s infinite}.tl-pc-temb2 .tl-pc-globo{animation:tlPcGTemb .1s infinite}
+@keyframes tlPcGTemb{0%,100%{rotate:0deg}25%{rotate:-3deg}75%{rotate:3deg}}
+.tl-pc-pum{position:absolute;left:calc(var(--k)*30);top:calc(var(--k)*20);transform:translate(-50%,-50%);font-size:calc(var(--k)*30);line-height:1;z-index:4;animation:tlPcBoom .6s ease-out}
+.tl-pc-trozo{position:absolute;left:calc(var(--k)*30);top:calc(var(--k)*20);width:calc(var(--k)*3);height:calc(var(--k)*1.6);background:#d4132a;border-radius:40%;z-index:3;animation:tlPcTrozo .9s ease-out forwards}
+@keyframes tlPcTrozo{0%{transform:rotate(var(--a)) translate(0) rotate(0)}100%{transform:rotate(var(--a)) translate(calc(var(--k)*22)) rotate(200deg);opacity:0}}
+.tl-pc-globo-w{top:calc(var(--k)*40)}
+.tl-pc-pum,.tl-pc-trozo{top:calc(var(--k)*22)}
+.tl-pc-trozo{margin:calc(var(--k)*-.8) 0 0 calc(var(--k)*-1.5)}

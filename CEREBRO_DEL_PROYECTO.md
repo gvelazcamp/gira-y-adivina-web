@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1582: tele — «Patata caliente»: globo que se infla, sin «otra pregunta»
+- Gonzalo: «no es una papa, se llama patata caliente en España; es un globo que sostiene una persona y se va inflando y en una explota… no hay otra pregunta, tiene que adivinar esa pregunta; si pierde, pierde».
+- La tarjeta `papa` ahora se llama «Patata caliente». En vez de la 🥔: Giro (Giro_suspenso) sostiene del hilo un globo rojo hecho con CSS que se infla de 0,45× a 2× en los 30 s y tiembla los últimos 10 s; al explotar, 💥 + pedazos rojos y Giro_sorprendido.
+- Se sacó «⏭ Otra pregunta» (tele y celular, acción `pc_paso`): un solo botón ✔ Acertó (OK del control). Si no adivina esa pregunta en 30 s, explota y queda afuera. ?v tele.js/tele.css globo1582.
+
 ### 24/12/2026 — v1581: tele — ¿Quién soy? con grupos + explosión de Papa caliente sin lavado rosado
 - Gonzalo (foto): «en Quién soy poné tipo grupos, un título chico abajo, después seleccionás cantidad de grupos 1 2 3 4, así hay podio y competencia como Mímica… la visual rosada esa en Qué número soy cambiala, no se ve nada».
 - `juegoQuien`: en la pantalla inicial de la tele, título chico «GRUPOS» y opciones Sin grupos / 2 / 3 / 4 grupos (◀ ▶ con el control, o desde el celular `qs_grupos`). Con grupos: cada grupo juega su turno de N segundos (mazo compartido), entre turnos pantalla «¡Tiempo! Grupo X: n» con las palabras y la tabla de grupos («OK: siguiente grupo» / celular «▶ Siguiente grupo», `qs_siguiente`), al final podio de grupos. Sin grupos queda como antes.
