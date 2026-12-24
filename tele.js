@@ -2226,14 +2226,16 @@
     const alCambiar=()=>{const e=engine.estado();
       /* 24/12/2026 (Gonzalo): la tele no habla en su Android TV; la pregunta la lee el celular del que tiene el control (pintarImpostorTrivia). */
       if(e.fase==="pregunta"&&e.token!==tokVisto){tokVisto=e.token;podioVisto=false;}
-      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok){/* 24/12/2026 (Gonzalo): el sonido corto de acierto de los videos de YouTube. */try{const a=new Audio("assets/audio/acierto-corto.mp3");a.volume=.9;a.play().catch(()=>SND.ok());}catch(_){SND.ok();}}else SND.mal();}
+      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length,mal=e.reveal.res.some(r=>!r.ok);if(ok){/* 24/12/2026 (Gonzalo): el sonido corto de acierto de los videos de YouTube. */try{const a=new Audio("assets/audio/acierto-corto.mp3");a.volume=.9;a.play().catch(()=>SND.ok());}catch(_){SND.ok();}}
+        /* 24/12/2026 (Gonzalo: «darle un sonido de error»): si alguien erró o nadie contestó, suena el error de las extensiones. */
+        if(mal)setTimeout(()=>{try{const a=new Audio("assets/audio/error-extensiones.mp3");a.volume=.9;a.play().catch(()=>SND.mal());}catch(_){SND.mal();}},ok?450:0);}
       if(e.fase==="fin"&&!podioVisto){podioVisto=true;const f=e.ranking||[],emp=f.length>1&&f[0].aciertos===f[1].aciertos&&f[0].ms===f[1].ms;
         podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
           filas:f.map(x=>({n:x.n,av:avDe(T,x.pid),pts:x.aciertos+"/"+e.total}))});}
       if(e.fase==="config")podioVisto=false;};
     const engine=api.motor({minJug:1,todas:false,auto:2300,primero:true,jugadores:()=>{const h=humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n}));return h.length?h:[{pid:"tv",n:LRM("Tele","TV","ТВ")}];},anfitrion:()=>T.mando||"tv",cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando||"tv",host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando||"tv",a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
-    return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;try{speechSynthesis.cancel();}catch(_){}}};
+    return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado(),ahora:Date.now()}),fin(){dead=true;root=null;try{speechSynthesis.cancel();}catch(_){}}};
   }
 
   function juegoNumero(T,actualizar){
@@ -4692,13 +4694,16 @@
     }
 
 
-    let itcHistoria=0,itcUltRev=-1,itcEstado=null,itcOffset=0;
+    let itcHistoria=0,itcUltRev=-1,itcEstado=null,itcOffset=0,itcMuestras=[];
     let itcLeido=null;
     function pintarImpostorTrivia(c,cab,soyMando){
       const api=window.ImpostorConcurso;
       if(!api){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá para jugar Trivia.")||"Actualizá para jugar Trivia.")+'</div>';return;}
       if(c.rev!==itcUltRev||c.fase!=="fin"){itcHistoria=0;itcUltRev=c.rev;}
       itcEstado=c;
+      /* 24/12/2026 (Gonzalo: «a veces se desfasa entre la tele y el cel»): el reloj del celular se alinea con el de la tele
+         (la hora de cada aparato puede diferir segundos). La demora de la red solo achica la estimación: se toma la mayor de las últimas. */
+      if(typeof c.ahora==="number"){itcMuestras.push(c.ahora-Date.now());if(itcMuestras.length>8)itcMuestras.shift();itcOffset=Math.max(...itcMuestras);}
       /* 24/12/2026: el celular del que tiene el control lee la pregunta en voz alta (uno solo, para que no se pisen). */
       try{if(soyMando&&c.fase==="pregunta"&&c.token!==itcLeido&&window.speechSynthesis){itcLeido=c.token;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(window.ImpostorIdioma?.q(c.preg)??c.preg);const L=window.GYA_IDIOMA||"es";u.lang=window.GyaRuMenuActive?.()||window.GYA_RU?"ru-RU":L==="en"?"en-US":"es-UY";
         if(u.lang==="es-UY"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}speechSynthesis.speak(u);}
