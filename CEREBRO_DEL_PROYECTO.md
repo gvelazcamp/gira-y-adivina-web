@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: «Juegos de previa» y «Juegos en familia» como «Nuestros juegos»
+- Gonzalo: «que se vea casi igual a Nuestros juegos». En el inicio esas dos secciones ya no tienen recuadro ni logo: título centrado igual que «🎮 Nuestros juegos» (clase `nj nj-sec`, mismo tamaño) «🎉 Juegos de previa» / «👨‍👩‍👧 Juegos en familia» + frase gris centrada (`nj-sub`). Las demás secciones (Palabras cruzadas, Rosco y Ahorcado, Cultura rioplatense, Cultura latinoamericana) quedan con su logo al costado: a Gonzalo le gustan así, NO tocarlas.
+
 ### 24/12/2026 — v1561: blog siempre de la red + secciones vuelven con logo (salvo Previa y Familia)
 - Gonzalo: «Palabras cruzadas, Rosco, Ahorcado como se veía estaba impecable, yo nunca dije que tocaras eso». Se deshizo el encabezado «SECCIÓN» centrado (`.sec2`): todas las secciones (inicio y /blog/<sección>/) vuelven al diseño de logo a la izquierda + título. SOLO «Juegos de previa» y «Juegos en familia» (que mostraban logos de Impostor Trivia y ¿Quién soy? y parecían un juego) llevan en ese recuadro un ícono 🎉 / 👨‍👩‍👧 en vez del logo (`.sec-ico`). Regla: no tocar las otras secciones si no lo pide.
 - sw.js: las páginas del sitio (/blog/, /juegos/, /notas/, /en/, sobre-nosotros, contacto, privacidad, términos, políticas) van siempre a la red como /tele/; antes, con red lenta (>3 s), el celular con el juego instalado mostraba la copia vieja del blog. CACHE_NAME v1561, metas gya-web-release v1561 / gya-web-change.
