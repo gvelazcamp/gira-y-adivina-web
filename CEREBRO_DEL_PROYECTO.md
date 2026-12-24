@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1594: novedad para todos «📺 ¡Ahora se juega en la tele con el control!»
+- Gonzalo: «ahora mandale a todos en novedades». Entrada local `2026-12-24-tele-control` en novedades.js (siempre:true, botón «Abrir Sala TV»): casi todos los juegos de la tele se juegan solo con el control, ejemplos, y cómo entrar (Play Store de la tele con Google TV/Android TV, o el buscador 🔍 → girayadivina.com). ES/EN en novedades.js, ruso en i18n-ru-menu.js. novedades.js e i18n-ru-menu.js ?v=tele1594.
+
 ### 24/12/2026 — v1593: iPhone — popup de inicio «¡Ahora se juega en la tele con el control!»
 - Gonzalo: a todos los iPhone, al entrar, un popup que cuente que casi todos los juegos de la tele se juegan solo con el control (capaz no juegan en el cel pero sí lo descargan en la tele): Play Store de la tele o el buscador 🔍 → girayadivina.com.
 - tele.js `popupInicioHabitual` → `mostrarIOSTele()` (#popTeleNov.gya-ios-tele) en iPhone/iPad (`esIOSTele`, prueba con `?iostele=1&probar=1`): reemplaza al popup diario (una vez por día), tele con la pantalla de Sala TV (en inglés/ruso el logo Spin & Guess / ruso), control, Giro, chips de juegos, las 2 formas y «No mostrar más» (`gya_pop_ios_tele_no`). ES/EN/RU. Todo medido con `--u` para que entre sin scroll (probado 320×480 a 768×950).
