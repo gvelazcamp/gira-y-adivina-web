@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1585: tele — ¿Qué número soy? (globo) y Truco Uruguayo para todos
+- Gonzalo: «ponelo para todos. El truco uruguayo publicalo para todos».
+- `arrancar`: «¿Qué número soy?» abre siempre la versión del globo (`juegoPapaTV`); `juegoNumero` queda en el código sin uso en la tele. `gonzaloEnTele` queda sin uso.
+- Truco Uruguayo en la tele ya no es solo Gonzalo (se sacó de `soloGonz`); sigue solo en español (`noEs`). En el celular (Extensiones) ya era para todos en español. Probado con celular «Pepe»: se ve el Truco y ¿Qué número soy? abre el globo. ?v tele.js/tele.css todos1585.
+
 ### 24/12/2026 — v1584: tele — el globo pasa a ser ¿Qué número soy? (no un juego aparte)
 - Gonzalo: «¿me hiciste otro juego? Era reemplazar ¿Qué número soy? por patata caliente; patata caliente era el ejemplo».
 - Se sacó la tarjeta «Patata caliente». La tarjeta «¿Qué número soy?» abre la versión del globo (`juegoPapaTV`, títulos «¿Qué número soy?») cuando está Gonzalo (`gonzaloEnTele`: celular Gonzalo en la sala, tele vinculada a Gonzalo o perfil Gonzalo). Para los demás sigue el ¿Qué número soy? de antes (`juegoNumero` / numero-voz.js) hasta que Gonzalo diga de pasarlo a todos. Probado: con Gonzalo abre el globo; con «Pepe» abre el de antes. ?v tele.js/tele.css num1584.
