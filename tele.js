@@ -2213,12 +2213,12 @@
       if(L==="es"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}speechSynthesis.speak(u);}catch(e){}};
     const alCambiar=()=>{const e=engine.estado();
       if(e.fase==="pregunta"&&e.token!==tokVisto){tokVisto=e.token;podioVisto=false;decirPreg(window.ImpostorIdioma?.q(e.preg)??e.preg);}
-      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok){SND.ok();/* 23/12/2026 (Gonzalo): el mismo sonido de correcto que en el celular. */try{if(typeof sonidoPermitido!=="function"||sonidoPermitido()){const a=new Audio("assets/audio/festejo-frase.mp3");a.volume=.8;a.play().catch(()=>{});setTimeout(()=>{try{a.pause();}catch(_){}},1300);}}catch(_){}}else SND.mal();}
+      if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok){/* 24/12/2026 (Gonzalo): el sonido corto de acierto de los videos de YouTube. */try{const a=new Audio("assets/audio/acierto-corto.mp3");a.volume=.9;a.play().catch(()=>SND.ok());}catch(_){SND.ok();}}else SND.mal();}
       if(e.fase==="fin"&&!podioVisto){podioVisto=true;const f=e.ranking||[],emp=f.length>1&&f[0].aciertos===f[1].aciertos&&f[0].ms===f[1].ms;
         podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
           filas:f.map(x=>({n:x.n,av:avDe(T,x.pid),pts:x.aciertos+"/"+e.total}))});}
       if(e.fase==="config")podioVisto=false;};
-    const engine=api.motor({minJug:1,todas:false,auto:2300,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
+    const engine=api.motor({minJug:1,todas:false,auto:2300,primero:true,jugadores:()=>humanosTele(T).slice(0,12).map(j=>({pid:j.pid,n:j.n})),anfitrion:()=>T.mando,cambio:()=>{if(!dead){history=0;alCambiar();actualizar();}}});
     function pintar(r){root=r;api.render(r,engine.estado(),{pid:T.mando,host:true,tv:true,history,onHistory:h=>{history=h;pintar(r);},send:(a,v)=>engine.accion(T.mando,a,v),leave:T.volverMenu});api.reloj(r,engine.estado());}
     return{accion(m){if(m.a==="itc"&&m.v&&typeof m.v==="object")engine.accion(m.pid,m.cmd,m.v);},tic(){engine.tick();if(root)api.reloj(root,engine.estado());},pintar,cel:()=>({pantalla:"impostor-trivia",...engine.estado()}),fin(){dead=true;root=null;try{speechSynthesis.cancel();}catch(_){}}};
   }

@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1556 Impostor Trivia en la tele: se corta apenas responde uno + sonido corto de acierto
+- **Qué pidió Gonzalo:** «si pongo Enzo Francescoli, que termine ahí con error y acierto, no hay que esperar hasta el final; el sonido de acierto, el de YouTube que es sencillo». Eligió «cortar la pregunta ya» (para todos) y que sea en la tele.
+- **Qué se hizo:** `ImpostorConcurso.motor` acepta `primero:true` (solo la tele lo usa): apenas responde uno, se revela: la correcta en verde, la elegida mal en rojo (también en la tele) y en la lista «✓/✕» el que respondió y «—» el que no llegó. Las salas online del celular siguen esperando a todos. Sonido de acierto en la tele: `assets/audio/acierto-corto.mp3` = el `correct.mp3` de los Shorts de YouTube (puente `resultados/youtube/palabra-secreta-short-4-20261217/correct.mp3`, 1,3 s); el error sigue igual.
+- **Archivos:** impostor-concurso.js ?v=ic1556, tele.js ?v=it1556, assets/audio/acierto-corto.mp3.
+- **Probado:** tele + 2 celulares simulados: Gonzalo responde y en 0,6 s la tele muestra la correcta en verde, «✓ Gonzalo · — Andrés», y suena acierto-corto.mp3. Sin errores.
+
 ### 24/12/2026 — v1555 ¿Qué número soy? en la tele con la pregunta escrita · Reloj Mental: ganar la ronda da +2 ⭐
 - **¿Qué número soy? (Gonzalo: «en Android TV por ahora poné el número y la pregunta escrita, después con tiempo subimos todo»):** en la tele (no en el modo de un solo celular) se ve el número grande y debajo la pregunta escrita, para que los demás se la lean en voz alta al que está de espaldas. Textos de «Le toca a…» en tele y celular: «Los demás te leen la pregunta en voz alta» (ES/EN/RU). numero-voz.js ?v=nv1555, numero-voz.css ?v=5. Las voces grabadas (pendiente de la v1554) siguen sin publicar.
 - **Reloj Mental (Gonzalo: «para que no haya problemas, ganar da dos extras»):** el que gana la ronda suma +2 ⭐ (x2 en la final; si empatan, los dos). Celular: antes no daba nada extra; tele: antes daba +1. reloj-mental.js ?v=10, tele.js ?v=rm1555.
