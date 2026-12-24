@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio en PC: sin huecos vacíos en las grillas
+- Gonzalo: «que en la PC no quede ese espacio grande vacío». Las grillas de artículos usan `auto-fit` (si una sección tiene 1 o 2 artículos, ocupan todo el ancho; con 3 van de a 3) y Juegos nuevos va 4 en fila en PC (≥1000 px). Probado a 1366, 1024, 800 y 412: ningún hueco a la derecha ni desbordes.
+
 ### 24/12/2026 — Inicio del sitio: botones de secciones con íconos (8, parejos)
 - Gonzalo: «no me gusta cómo quedó esto, se ve raro» (botones de secciones de distinto alto y uno suelto). Ahora son 8 botones iguales con ícono (🃏 Truco, ✏️ Palabras cruzadas, 🔤 Rosco y Ahorcado, 🎉 Juegos de previa, 🧉 Cultura rioplatense, 🌎 Cultura latina, 👨‍👩‍👧 Juegos en familia, 🆕 Juegos nuevos), esquinas redondeadas, todos del mismo alto: 2 columnas en celular y tablet (hasta 900 px), 4×2 en PC. Probado a 360, 412, 800, 1024 y 1366 sin desbordes.
 
