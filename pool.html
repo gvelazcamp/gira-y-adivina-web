@@ -131,6 +131,9 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 #chatF button{width:48px;border:0;border-radius:12px;background:var(--oro);color:#2a1700;font-size:18px;font-weight:900}
 html.tvver #fuerza,html.tvver #fzZona,html.tvver #finoA,html.tvver #finoB,html.tvver #finoTxt,html.tvver #ojo,html.tvver #tiza,html.tvver #chatB,html.tvver #volver,html.tvver #musB,html.tvver #taco{display:none!important}
 html.tvver #barra{grid-template-columns:1fr auto 1fr;gap:28px}html.tvver #j0{justify-self:end}html.tvver #j1{justify-self:start}
+html.tvctl #fuerza,html.tvctl #fzZona,html.tvctl #finoA,html.tvctl #finoB,html.tvctl #finoTxt,html.tvctl #ojo,html.tvctl #tiza,html.tvctl #chatB,html.tvctl #taco{display:none!important}
+html.tvctl #ctlAyuda{left:auto;right:18vw;transform:none;bottom:1.2vh;font-size:2.3vh;padding:.6vh 1.2vw;border-width:.3vh;display:flex;align-items:center;gap:1vw}
+#ctlFzBar{display:block;width:12vw;height:1.8vh;border-radius:1vh;background:#0008;border:.2vh solid #fff6;overflow:hidden}#ctlFzBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ff7a00 60%,#e0261b)}
 </style>
 </head>
 <body>
@@ -224,7 +227,7 @@ const miId=Math.random().toString(36).slice(2,10);
 /* 21/12/2026 (Gonzalo: «el pool se pueda jugar en Android TV: ves el pool en la tele, tirás y ves lo que tirás en la tv»).
    ?tvcel=1: el celular del control (Juegos en la tele) juega como siempre y le manda todo a la tele por tele.js.
    ?tvver=1: la tele solo mira: mesa acostada, repite cada tiro con la misma física y se corrige con el estado final. */
-const QS=new URLSearchParams(location.search),TVCEL=QS.get("tvcel")==="1",TVVER=QS.get("tvver")==="1",TVCTL=QS.get("tvctl")==="1";
+const QS=new URLSearchParams(location.search),TVCEL=QS.get("tvcel")==="1",TVVER=QS.get("tvver")==="1",TVCTL=QS.get("tvctl")==="1";if(TVCTL)document.documentElement.classList.add("tvctl");
 let seqTv=0;
 const enRed=()=>modo==="online"||TVCEL;
 function aTv(m){if(!TVCEL||!m||!["inicio","tiro","estado","apunta","tronera","tiza","snap","menu"].includes(m.k))return;const x=Object.assign({},m);if(x.k==="inicio"||x.k==="tiro"||x.k==="estado")x.s=++seqTv;
@@ -772,11 +775,12 @@ function medir(){
   const r=cv.getBoundingClientRect();dpr=Math.min(TVVER?1.5:2.5,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;
   /* tele: mesa acostada (la blanca a la izquierda, el triángulo a la derecha); la barra de nombres queda arriba */
-  ROT=TVVER&&r.width>r.height;scrW=r.width;
+  ROT=(TVVER||TVCTL)&&r.width>r.height;scrW=r.width;/* 24/12/2026: con el control de la tele también acostada */
   if(ROT){const barra=$("barra"),hb=barra.offsetHeight+6,Lw=r.height,Lh=r.width,tw=W+2*F,th=H+2*F,tub=Math.max(46,Lw*0.09);
     barra.style.top="0px";$("aviso").style.top=(hb+2)+"px";
-    esc=Math.min((Lw-hb-2*tub)/tw,(Lh-24)/th);
-    ox=hb+(Lw-hb-tw*esc)/2+F*esc;oy=(Lh-th*esc)/2+F*esc;tablaIzq=ox-F*esc;
+    /* con el control (tvctl): mesa un poco más chica y más arriba, para que abajo entren el tubo y el cartel de ayuda */
+    const ab=TVCTL?Lw*0.07:0;esc=Math.min((Lw-hb-2*tub-ab)/tw,(TVCTL?Lh*0.86:Lh-24)/th);
+    ox=hb+(Lw-hb-ab-tw*esc)/2+F*esc;oy=(Lh-th*esc)/2+F*esc;tablaIzq=ox-F*esc;
     tuboL=(hb+tablaIzq)/2;tuboR=(ox+(W+F)*esc+Lw)/2;return;}
   MARGEN=Math.max(40,Math.min(64,r.width*0.12));
   const barra=$("barra"),hb=barra.offsetHeight,aire=46;
@@ -1401,24 +1405,30 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
     foco=(foco+(k==="ArrowDown"||k==="ArrowRight"?1:-1)+bs.length)%bs.length;marcar(bs);return true;}
   function soltarCarga(){if(!carga)return;carga=0;const f=potencia;potencia=0;try{verFuerza()}catch(_){}if(f>0.03&&puedoJugar())disparar(f);else mandarApunta();}
   function tecla(k,v){if(!/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(k))return;
-    const ya=abajo[k];visto[k]=performance.now();if(!v){abajo[k]=false;if(k==="Enter")soltarCarga();return;}
+    const ya=abajo[k];visto[k]=performance.now();if(!v){abajo[k]=false;return;}
     abajo[k]=true;if(ya)return;ctlUsado=true;
     if(menuTecla(k))return;
     if(!st||fin)return;
     if(st.eligiendo&&miTurno()&&!moviendo){if(k==="Enter")elegirTronera(ctlTro);else ctlTro=(ctlTro+(k==="ArrowRight"||k==="ArrowDown"?1:5))%6;return;}
     if(!puedoJugar())return;
-    if(k==="Enter"){carga=performance.now();return;}
+    if(k==="Enter"){okToque();return;}
     angulo+={ArrowLeft:-0.012,ArrowRight:0.012,ArrowUp:-0.004,ArrowDown:0.004}[k];mandarApunta();}
   /* La app de Android TV no manda «soltar»: solo «apretó», repetido mientras la tecla está apretada (la primera repetición
      llega a los ~0,5 s). Cada aviso es un «pulso»: suelto = un paso chico; seguidos = sigue girando / cargando, y cuando
      dejan de llegar se toma como que soltó (OK: tira con la fuerza que tenía en el último pulso). */
+  /* 24/12/2026 (Gonzalo: «solo me deja darle máxima potencia; que apretás OK solito y sea suave o fuerte»): OK una vez →
+     la fuerza sube y baja sola; OK otra vez → tira con la fuerza que tenía. Sirve igual con la app (sin «soltar»). */
+  let osc=0,okUlt=0,okTim=0;
+  function okToque(){if(!puedoJugar()||st.eligiendo)return;if(!osc){osc=performance.now();return;}const f=Math.max(0.05,potencia);osc=0;potencia=0;try{verFuerza()}catch(_){}barra();disparar(f);}
+  function barra(){const b=document.getElementById("ctlFzBar");if(b)b.firstElementChild.style.width=Math.round(potencia*100)+"%";}
   function pulso(k){if(!/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(k))return;const n=performance.now(),p=pul[k],nuevo=!p||n-p.last>(p.rep?350:650);
     if(nuevo)pul[k]={t0:n,last:n,rep:false,menuT:0};else{p.rep=true;p.last=n;}const P=pul[k];ctlUsado=true;
     if(botones().length){if(k==="Enter"?nuevo:(nuevo||n-P.menuT>220)){P.menuT=n;menuTecla(k);}return;}
     if(!st||fin)return;
     if(st.eligiendo&&miTurno()&&!moviendo){if(nuevo){if(k==="Enter")elegirTronera(ctlTro);else ctlTro=(ctlTro+(k==="ArrowRight"||k==="ArrowDown"?1:5))%6;}return;}
     if(!puedoJugar())return;
-    if(k==="Enter"){if(nuevo){carga=n;cargaP=true;}if(carga&&cargaP)cargaUlt=n;return;}
+    /* OK: un toque cuenta; una tecla mantenida (repeticiones cada ~50 ms) no vuelve a contar */
+    if(k==="Enter"){const prev=okUlt;okUlt=n;clearTimeout(okTim);if(n-prev<180)return;okTim=setTimeout(()=>{if(performance.now()-okUlt>=170)okToque();},200);return;}
     const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[k];
     if(k==="ArrowUp"||k==="ArrowDown")angulo+=dir*0.004;else angulo+=dir*(nuevo?0.012:Math.min(0.06,0.008+(n-P.t0)/1000*0.02));
     mandarApunta();}
@@ -1427,6 +1437,7 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
       if(f>0.03&&puedoJugar())disparar(f);else{mandarApunta();try{mensaje(T("🎮 Dejá apretado OK para cargar la fuerza y soltá para tirar","🎮 Hold OK to charge the power, release to shoot","🎮 Держи OK, чтобы набрать силу, и отпусти для удара"))}catch(_){}}}}
     /* si se perdió el «soltar» que viene por la red, la tecla se suelta sola (el control repite mientras está apretada) */
     for(const k in abajo)if(abajo[k]&&n-(visto[k]||0)>(k==="Enter"?1500:700))tecla(k,false);
+    if(osc){if(puedoJugar()&&!st.eligiendo){const ph=((n-osc)/1100)%2;potencia=Math.max(0.03,ph<1?ph:2-ph);try{verFuerza()}catch(_){}mandarApunta();barra();}else{osc=0;potencia=0;barra();}}
     if(puedoJugar()&&!st.eligiendo){
       const dir=(abajo.ArrowRight?1:0)-(abajo.ArrowLeft?1:0),fino=(abajo.ArrowDown?1:0)-(abajo.ArrowUp?1:0);
       if(dir){const h=(n-(dir>0?ini.ArrowRight:ini.ArrowLeft))/1000;angulo+=dir*dt*(h<.25?0:Math.min(2.2,.35+h*1.1));mandarApunta();}
@@ -1443,7 +1454,7 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
     addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-key")return;if(e.data.v==="p")pulso(String(e.data.k));else entra(String(e.data.k),!!e.data.v);});
     requestAnimationFrame(paso);}
 })();
-if(TVCTL){const a=document.createElement("div");a.id="ctlAyuda";a.textContent=T("🎮 ◀ ▶ apuntar · ▲ ▼ apunte fino · OK apretado = fuerza, soltá para tirar","🎮 ◀ ▶ aim · ▲ ▼ fine aim · hold OK = power, release to shoot","🎮 ◀ ▶ прицел · ▲ ▼ точный прицел · держи OK = сила, отпусти — удар");document.body.appendChild(a);}
+if(TVCTL){const a=document.createElement("div");a.id="ctlAyuda";a.innerHTML='<span></span><i id="ctlFzBar"><b></b></i>';a.firstChild.textContent=T("🎮 ◀ ▶ apuntar · ▲ ▼ fino · OK: fuerza · OK otra vez: tirar","🎮 ◀ ▶ aim · ▲ ▼ fine · OK: power · OK again: shoot","🎮 ◀ ▶ прицел · ▲ ▼ точно · OK: сила · OK ещё раз: удар");document.body.appendChild(a);}
 medir();armar();if(TVVER){esperaTv();try{parent.postMessage({t:"gya-tv-pool",a:"listo"},location.origin)}catch(_){}}else menu();requestAnimationFrame(bucle);
 /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma lógica que en Tutti Frutti.
    Ranking mundial del Pool Bar, para siempre. Solo suma la partida GANADA (+100), jugada desde

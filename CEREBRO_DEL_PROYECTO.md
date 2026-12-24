@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1590: tele — Pool con el control: mesa horizontal y fuerza a elección
+- Gonzalo: «que se vea horizontal», «las personas arriba las dos», «más centrado, abajo tapa el tubo», «solo me deja darle máxima potencia; apretás OK solito y sea suave o fuerte».
+- `pool.html?tvctl=1` (la tele sin celular): usa la mesa acostada de la tele (`ROT` también con TVCTL), un poco más chica y más arriba para que abajo entren el tubo y el cartel; los dos jugadores arriba (`html.tvctl #barra`), sin botones táctiles.
+- Fuerza: OK una vez → la barra del cartel sube y baja sola; OK otra vez → tira con esa fuerza (`okToque`). Con la app (pulsos de `gyaTVRemote`), una tecla mantenida cuenta como un solo toque. Reemplaza el «dejá apretado OK» que con la app siempre daba fuerza máxima.
+
 ### 24/12/2026 — v1589: tele — Reloj Mental: resultados más tiempo en pantalla
 - Gonzalo: «que los segundos que hicieron los participantes queden algún segundo más, así analizamos bien y si hay algún error sacás una foto».
 - `juegoBotonTV.aRes` (solo Reloj): la pantalla de resultados de cada ronda dura 9,5 s (antes 5,2 s). Atrapá el Barril sin cambios.
