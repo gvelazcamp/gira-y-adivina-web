@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1561: blog siempre de la red + secciones vuelven con logo (salvo Previa y Familia)
+- Gonzalo: «Palabras cruzadas, Rosco, Ahorcado como se veía estaba impecable, yo nunca dije que tocaras eso». Se deshizo el encabezado «SECCIÓN» centrado (`.sec2`): todas las secciones (inicio y /blog/<sección>/) vuelven al diseño de logo a la izquierda + título. SOLO «Juegos de previa» y «Juegos en familia» (que mostraban logos de Impostor Trivia y ¿Quién soy? y parecían un juego) llevan en ese recuadro un ícono 🎉 / 👨‍👩‍👧 en vez del logo (`.sec-ico`). Regla: no tocar las otras secciones si no lo pide.
+- sw.js: las páginas del sitio (/blog/, /juegos/, /notas/, /en/, sobre-nosotros, contacto, privacidad, términos, políticas) van siempre a la red como /tele/; antes, con red lenta (>3 s), el celular con el juego instalado mostraba la copia vieja del blog. CACHE_NAME v1561, metas gya-web-release v1561 / gya-web-change.
+
 ### 24/12/2026 — Páginas de sección del blog: sin logo de juego
 - Gonzalo: «lo mismo juegos en familia». Las 8 páginas /blog/<sección>/ (Juegos en familia mostraba el logo de ¿Quién soy?) usan el mismo encabezado `.sec2`: etiqueta «SECCIÓN» + ícono + nombre en dorado centrado + descripción, sin logos. Probadas las 8 a 412 y 1366 sin errores ni desbordes.
 
