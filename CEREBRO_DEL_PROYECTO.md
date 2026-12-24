@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1558 Mímica y Quién soy con palabras simples (NUEVA REGLA: pueden repetir palabras de otros juegos)
+- **Qué pidió Gonzalo** (capturas de «HACER SURF», «MIRAR PARTIDO NERVIOSO», «BAILAR TANGO»): «HACER SURF sería la palabra SURF; MIRAR PARTIDO NERVIOSO, ¿quién va a saber eso?; hay palabras muy complejas o sin sentido para juegos sencillos como Mímica y Quién soy».
+- **REGLA NUEVA de Gonzalo (24/12/2026):** Mímica y Quién soy quedan **libres** de la regla «una respuesta no se repite entre juegos»: pueden usar SURF, TANGO, PIZZA, PIRATA aunque estén en Rosco, Sopa Fugaz, etc. (de 316 palabras simples, 278 ya estaban usadas). Dentro de cada uno no se repiten. `tests/auditar-palabras.cjs`: `LIBRES` = Mímica, Quién soy (sus coincidencias salen como aviso).
+- **Mímica (mimica-datos.js ?v=simple1558):** todo reescrito en palabras de una cosa: fácil 101 (SURF, TANGO, BOXEO, PIZZA, ESTORNUDAR, PARAGUAS, PERRO…), media 68 (películas y personajes: TITANIC, SHREK, EL REY LEÓN… y personajes/oficios: PIRATA, ZOMBI, BOMBERO, ÁRBITRO…), difícil 69 (CANGURO, PULPO, TORNADO, ASCENSOR, MONTAÑA RUSA, CUMPLEAÑOS…). `window.MIMICA_PELIS` = títulos que se muestran con su artículo (mimica.js ?v=simple1558; en EN/RU sigue como antes). Filtro de extranjeros: MATE, ASADO, TRUCO, CUMBIA, TANGO, POCHOCLO, CALESITA, RAYUELA. Las listas en inglés y ruso no se tocaron.
+- **Quién soy (quien-soy-datos.js ?v=simple1558):** fuera lo raro (Zitarrosa, China Zorrilla, Jaime Roos, El Genio, Burro de Shrek, Susanita, Gollum, Oso hormiguero, Portarretrato, Sacacorchos, Rallador, Colador, Secaplatos, Tabla de planchar, Mesa de luz, Peón de campo, Capitán de barco, Alcalde, Escultor, Diariero, Poeta, Director de cine…) y entran palabras simples (Shrek, Batman, Mafalda, Pikachu, Perro, Gato, León, Televisión, Celular, Cama, Silla, Taza, Astronauta, Pintor, Árbitro…).
+- **Probado:** auditoría 0 errores; el mazo de Mímica da 237 tarjetas, todas de 1–2 palabras (salvo «El Rey León»); Quién soy carga sus 5 categorías. Sin errores.
+
 ### 24/12/2026 — v1557 Pool: al mantener apretado no aparece «Traducir / Copiar / Seleccionar todo»
 - Gonzalo mandó captura: en una partida tocó el nombre del rival («Tomi_ARG») y se le seleccionó el texto con el menú de Android y la búsqueda de Google. «Que nunca salga».
 - pool.html (?v=38): `user-select:none` y `-webkit-touch-callout:none` en toda la página (menos campos de texto) y se bloquean `contextmenu` y `selectstart` fuera de los campos. Nada de scroll ni de toques cambió. pool.js ?v=38, tele.js ?v=pool1557 (refs de pool.html).

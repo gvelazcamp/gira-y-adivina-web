@@ -5,7 +5,8 @@
 
    Reglas (errores):
    1. Una respuesta no puede estar en dos juegos de respuesta única:
-      Ahora Caigo, Palabras Cruzadas, Ahorcado, Contra Reloj, Impostor, Mímica, Quién soy, Rosco, Silabario, Sopa Fugaz.
+      Ahora Caigo, Palabras Cruzadas, Ahorcado, Contra Reloj, Impostor, Rosco, Silabario, Sopa Fugaz.
+      (Mímica y Quién soy quedan libres desde el 24/12/2026: palabras simples aunque estén en otro juego.)
    2. Una pista/definición/pregunta/frase no puede repetirse entre juegos
       (incluye 100 Rioplatenses y Frases en Giro).
    3. Dentro de un juego de respuesta única no se repite una respuesta,
@@ -51,7 +52,10 @@ const titulo=t=>out.push("\n## "+t+"\n");
 titulo("1. Respuestas repetidas entre juegos");
 const mapa=new Map();
 for(const[j,lista]of Object.entries(unicas))for(const x of lista){const k=junto(x.r);if(!mapa.has(k))mapa.set(k,new Map());const m=mapa.get(k);if(!m.has(j))m.set(j,[]);m.get(j).push(x);}
-const cruzadas=[...mapa].filter(([,m])=>m.size>1).sort((a,b)=>a[0].localeCompare(b[0]));
+/* 24/12/2026 (Gonzalo): Mímica y Quién soy pueden repetir palabras de otros juegos (palabras simples: SURF, TANGO, PIZZA…);
+   dentro de cada uno no se repiten (regla 3). Lo que comparten sale en Avisos. */
+const LIBRES=new Set(["Mímica","Quién soy"]);
+const cruzadas=[...mapa].filter(([,m])=>[...m.keys()].filter(j=>!LIBRES.has(j)).length>1).sort((a,b)=>a[0].localeCompare(b[0]));
 if(!cruzadas.length)out.push("Sin repeticiones. ✅");
 for(const[k,m]of cruzadas){errores++;out.push("- **"+k+"** → "+[...m].map(([j,l])=>j+" ("+l.map(x=>x.donde).join(", ")+")").join(" · "));}
 
@@ -71,6 +75,7 @@ for(const[j,lista]of Object.entries(unicas)){
 if(!hubo)out.push("Sin repeticiones. ✅");
 
 titulo("Avisos (no bloquean)");
+for(const j of LIBRES){const s2=[...new Set((unicas[j]||[]).map(x=>junto(x.r)))].filter(k=>[...mapa.get(k).keys()].some(o=>o!==j)).sort();out.push("- "+j+" (libre) comparte "+s2.length+" con otros juegos");}
 for(const[j,lista]of Object.entries(avisos)){
   const s=[...new Set(lista.map(x=>junto(x.r)))].filter(k=>mapa.has(k)).sort();
   out.push("- "+j+" comparte "+s.length+" con juegos de respuesta única"+(s.length?": "+s.map(k=>k+" ["+[...mapa.get(k).keys()].join("/")+"]").join(", "):" ✅"));

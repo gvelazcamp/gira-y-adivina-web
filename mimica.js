@@ -5,7 +5,7 @@
 /* Frase de mímica acortada: sin "un, una, el, la, los, las, al" (ni "a" en el medio). Compartida con la tele (tele.js). */
 window.mimicaCortas=lista=>{const ART=new Set(window.GYA_IDIOMA==="en"?["A","AN","THE"]:["UN","UNA","UNOS","UNAS","EL","LA","LOS","LAS","AL"]);
   /* Las películas y series (el principio de MIMICA_MEDIA, hasta los deportes) quedan con su nombre completo: «El Padrino». */
-  const media=window.MIMICA_MEDIA||[],corte=media.indexOf("SALTO CON GARROCHA"),titulos=new Set(media.slice(0,corte>0?corte:32));
+  const media=window.MIMICA_MEDIA||[],corte=media.indexOf("SALTO CON GARROCHA"),titulos=new Set(window.GYA_IDIOMA!=="en"&&!(window.GyaRuMenuActive?.()||window.GYA_RU)&&window.MIMICA_PELIS?window.MIMICA_PELIS:media.slice(0,corte>0?corte:32));
   return [...new Set((lista||[]).map(t=>{t=String(t).trim();return titulos.has(t)?t:t.split(/\s+/).filter((w,i)=>!ART.has(w)&&!(i>0&&w==="A"&&window.GYA_IDIOMA!=="en")).join(" ");}))].filter(t=>t&&t.split(" ").length<=3);};
 /* Mazo mezclado e intercalado: una fácil, una media, una difícil… (sin elegir dificultad). Lo usa también la tele. */
 window.mimicaMazo=()=>{const mez=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
