@@ -652,6 +652,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1554 Reloj Mental: «¡Ganó la ronda Andrés!» y festeja solo el que gana
+- **Qué pidió Gonzalo:** en la tele su número se ponía verde y festejaba aunque perdía la ronda (quedó a −0,15 y el hermano a −0,03). «Tiene que festejar el que gana; que diga “ganó la ronda Andrés”, los puntos que va sumando cada uno; en Android TV y algo parecido en el cel».
+- **Causa:** no era un error al elegir ganador. El verde y el festejo salían para todo el que quedaba «¡Muy cerca!» (menos de 0,40), aunque perdiera.
+- **Tele (tele.js ?v=rm1554):** arriba «🏆 ¡Ganó la ronda X!» y una franja con los puntos de cada uno («Gonzalo ⭐ 2 · 🏆 Andrés ⭐ 3»). Solo el ganador tiene el número verde, el 🏆 y el festejo; el otro queda en gris. En el celular conectado: «🏆 ¡Ganaste la ronda!» o «Ganó la ronda: X», con el resultado en gris si perdió. ES/EN/RU.
+- **Celular (reloj-mental.js ?v=9, solo y contra un amigo):** «🏆 Ronda 1/5: ganó X» (o «ganaste vos») y debajo «Vos ⭐ 2 · X ⭐ 2». El reloj y la tarjeta del que pierde quedan en gris y el sonido de festejo suena solo si ganaste la ronda.
+- **Sin cambiar:** los puntos. En el celular ganar la ronda no da ⭐ extra (en la tele da +1). Se le preguntó a Gonzalo si quiere +2 ⭐ al ganador; no contestó.
+- **Probado:** tele + 2 celulares simulados (Gonzalo −0,35, Andrés +0,20 → gana Andrés, festeja solo él) y el celular contra un bot. Sin errores.
+- **Pendiente (Gonzalo: «después lo vemos»):** ¿Qué número soy? en la tele no habla en su Android TV. Quedó a medias: grabaciones Charon de 16 preguntas en el puente (`bandeja/respuestas-gemini-voz/numero-voz-*`, más pedidos `giro-en-20261207-6x/7x/8x-numero-voz-*` en cola) y el cambio para tocar mp3 guardado aparte, sin publicar.
+
 ### 24/12/2026 — v1553 ¿Qué número soy?: toma el número dentro de la frase
 - **Qué pidió Gonzalo:** «mi hermano dijo 90 y era y no lo tomó; hay respuestas correctas que no está tomando».
 - **Causa:** `numero()` solo aceptaba si TODO lo que oyó el micrófono era un número; con «noventa grados», «eh 90», «son 90 minutos» o palabras que el micrófono junta con lo anterior, daba «Probá otra vez».

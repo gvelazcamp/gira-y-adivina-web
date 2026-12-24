@@ -1963,18 +1963,20 @@
           else{tapa=cl((e-v)/450,0,1);dig="??.??";digC="#8fb8ff";msg=LRM("¡Se tapó! Seguí contando y apretá en ","It's covered! Keep counting and press at ","Закрыто! Считай дальше и нажми на ")+(meta/1000)+" s";}}
         else if(sub==="repe"){tH=repT(now);dig=rmFmt(tH);flags=true;msg=LRM("A ver dónde frenó cada uno…","Let's see where everyone stopped…","Смотрим, кто где остановил…");}
         else if(sub==="res"){tH=meta;dig=rmFmt(meta);digC="#3dff8a";flags=true;const g=jug.filter(j=>j.gano);
-          msg=g.length?"🏆 "+g.map(j=>j.n).join(LRM(" y "," & "," и "))+LRM(" quedó más cerca"," got closest"," ближе всех"):LRM("Nadie apretó","Nobody pressed","Никто не нажал");}}
+          /* 24/12/2026 (Gonzalo: «tiene que festejar el que gana; que diga ronda ganó Andrés y los puntos que va sumando»). */
+          msg=g.length?"🏆 "+LRM("¡Ganó la ronda ","","Раунд выиграл: ")+g.map(j=>j.n).join(LRM(" y "," & "," и "))+LRM("!"," wins the round!",""):LRM("Nadie apretó","Nobody pressed","Никто не нажал");}}
       caja(520,16,880,104,28,"#0a1a4fee","#ffc63a",5);
       txt("⏱ "+LRM("RELOJ MENTAL","MENTAL CLOCK","ЧАСЫ В ГОЛОВЕ")+(fase==="juego"?"  ·  "+(ult?LRM("FINAL x2","FINAL x2","ФИНАЛ x2"):LRM("RONDA ","ROUND ","РАУНД ")+(ronda+1)+"/"+RONDAS):""),960,50,38,"#ffd23f");
       txt(msg,960,93,28,"#e9f1ff");
       cronometro(CX,CY,RR,now,{tH,tapa,big,dig,digC,meta,flags});
+      if(fase==="juego"&&sub==="res"){caja(560,128,800,58,20,"#06102ef0","#ffc63a",4);txt(jug.map(j=>(j.gano?"🏆 ":"")+j.n+" ⭐ "+j.pts).join("   ·   "),960,158,30,"#ffe14d");}
       if(fase!=="juego")return;
       const xs=lanes(),hA=chico?320:0;jug.forEach((j,i)=>{let o={h:hA,led:"--.--",ledC:"#33406b"};
         if(sub==="corre"&&j.ms!=null)o={h:hA,texto:"✋ "+LRM("¡Listo!","Done!","Готово!"),ledC:"#fff"};
         else if(sub==="repe")o=j.ms==null?{h:hA,texto:rmTier(4),ledC:"#ff8a8a"}:j.pop?{h:hA,led:rmFmt(j.ms),ledC:"#fff",marco:BT_COL[i]}:{h:hA,led:"??.??",ledC:"#5aa9ff"};
-        else if(sub==="res"){if(j.ms==null)o={h:hA,texto:rmTier(4),ledC:"#ff8a8a"};else{const d=(j.ms-meta)/1000;o={h:hA,led:(d>=0?"+":"-")+Math.abs(d).toFixed(2),ledC:RM_TC[j.tier],marco:j.gano?"#ffd23f":"",fest:j.tier<=1||j.gano};}}
+        else if(sub==="res"){if(j.ms==null)o={h:hA,texto:rmTier(4),ledC:"#ff8a8a"};else{const d=(j.ms-meta)/1000;o={h:hA,led:(d>=0?"+":"-")+Math.abs(d).toFixed(2),ledC:j.gano?"#3dff8a":"#c9d3ea",marco:j.gano?"#ffd23f":"",fest:j.gano};}}
         podio(j,i,xs[i],now,o);
-        if(sub==="res"){const X=xs[i],t=rmTier(j.tier)+(j.gan?"  +"+j.gan+" ⭐":"");caja(X-165,ATY+212,330,54,16,"#06102ef0",RM_TC[j.tier],4);txt(t,X,ATY+240,28,RM_TC[j.tier]);}});
+        if(sub==="res"){const X=xs[i],t=(j.gano?"🏆 ":"")+rmTier(j.tier)+(j.gan?"  +"+j.gan+" ⭐":""),tc=j.gano?"#3dff8a":"#c9d3ea";caja(X-165,ATY+212,330,54,16,"#06102ef0",tc,4);txt(t,X,ATY+240,28,tc);}});
     }
     /* Atrapá el Barril como el video que mandó Gonzalo: arte de ChatGPT (assets/barril-tv/): escenario con 4
        carriles, gancho y plataforma; barril colgado de su cadena; 4 personajes inventados, cada uno con 3 poses
@@ -2054,9 +2056,10 @@
         if(c.sub==="listo")h='<h2>'+tit+'</h2>'+ronda+(R?'<p style="font-size:26px;font-weight:900;color:#ffd23f;margin:.3em 0">🎯 '+LRM("Meta: ","Target: ","Цель: ")+rmSeg(c.meta)+'</p><p style="font-size:18px;font-weight:800">'+LRM("¡Mirá la tele!","Look at the TV!","Смотри на ТВ!")+'</p>':'<p style="font-size:20px;font-weight:800">¡Atentos! Mirá la tele 👀</p>')+boton(false,"…");
         else if(c.sub==="repe")h='<h2>'+tit+'</h2>'+ronda+'<p style="font-size:20px;font-weight:800">👀 '+LRM("¡Mirá la tele! A ver dónde frenó cada uno","Look at the TV! Let's see where everyone stopped","Смотри на ТВ! Смотрим, кто где остановил")+'</p>'+marca;
         else if(c.sub==="corre"){const ya=yoJ.ya||mio===kR;h='<h2>'+tit+'</h2>'+ronda+'<p style="font-size:18px;font-weight:800">'+(ya?(R?"✋ "+LRM("¡Listo! Mirá la tele","Done! Look at the TV","Готово! Смотри на ТВ"):"✋ ¡Listo! Mirá la tele"):R?"🎯 "+LRM("Apretá cuando creas que van ","Press when you think it's at ","Нажми, когда решишь, что прошло ")+(c.meta/1000)+" s":"¡Apretá cuando caiga!")+'</p>'+boton(!ya,ya?"✋":R?LRM("¡YA!","NOW!","СТОП!"):"¡AGARRAR!");}
-        else{let t;if(R)t=yoJ.ms==null?LRM("No apretaste 😅","You didn't press 😅","Ты не нажал 😅"):LRM("Paraste en ","You stopped at ","Ты остановил на ")+(yoJ.ms/1000).toFixed(2)+" s ("+(yoJ.ms>=c.meta?"+":"")+((yoJ.ms-c.meta)/1000).toFixed(2)+')<br><span style="color:'+RM_TC[yoJ.tier]+'">'+rmTier(yoJ.tier)+(yoJ.gan?" +"+yoJ.gan+" ⭐":"")+'</span>';
+        else{let t;if(R)t=yoJ.ms==null?LRM("No apretaste 😅","You didn't press 😅","Ты не нажал 😅"):LRM("Paraste en ","You stopped at ","Ты остановил на ")+(yoJ.ms/1000).toFixed(2)+" s ("+(yoJ.ms>=c.meta?"+":"")+((yoJ.ms-c.meta)/1000).toFixed(2)+')<br><span style="color:'+(yoJ.gano?"#3dff8a":"#c9d3ea")+'">'+rmTier(yoJ.tier)+(yoJ.gan?" +"+yoJ.gan+" ⭐":"")+'</span>';
           else t=yoJ.antes?"¡Te apuraste! 💥":yoJ.ok?"¡Lo agarraste! "+(yoJ.ms/1000).toFixed(2)+" s":"Se te rompió 💥";
-          h='<h2>'+(yoJ.gano?(R?"🏆 "+LRM("¡Quedaste más cerca!","You got closest!","Ты ближе всех!"):"🏆 ¡Ganaste la ronda!"):tit)+'</h2>'+ronda+'<p style="font-size:20px;font-weight:800">'+t+'</p>'+marca;}
+          const gR=(c.jug||[]).filter(j=>j.gano).map(j=>esc(j.n));
+          h='<h2>'+(yoJ.gano?"🏆 "+LRM("¡Ganaste la ronda!","You won the round!","Раунд твой!"):R&&gR.length?LRM("Ganó la ronda: ","Round winner: ","Раунд выиграл: ")+gR.join(" y "):tit)+'</h2>'+ronda+'<p style="font-size:20px;font-weight:800">'+t+'</p>'+marca;}
         h+=menuB;
       }
       if(key===view&&raiz.querySelector("[data-bt-cel]"))return;view=key;

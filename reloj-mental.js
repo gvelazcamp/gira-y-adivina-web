@@ -160,8 +160,8 @@ const RelojMental=(()=>{
     r.textContent=(g.ronda===RONDAS-1?"🔥 "+L("FINAL x2","FINAL x2","ФИНАЛ x2"):L("Ronda ","Round ","Раунд ")+(g.ronda+1)+"/"+RONDAS);
     p.innerHTML='<span style="color:#ff7ab8">⭐ '+g.yo.pts+'</span> · <span style="color:#7fc3ff">⭐ '+g.riv.pts+'</span>';}
   /* 22/12/2026 (Gonzalo: «que esté bien alineado y se vea lindo»): una tarjeta debajo de cada reloj, con la misma grilla. */
-  function lineaRes(j,gana){const t=tierDe(j.ms),d=j.ms==null?0:(j.ms-META)/1000,gan=PTS[t]*(g.ronda===RONDAS-1?2:1);
-    return'<div class="rm-col'+(gana?" gana":"")+'" style="--tc:'+TC[t]+';--jc:'+j.c+'">'+(gana?'<span class="rm-corona">👑</span>':"")+
+  function lineaRes(j,gana,pierde){const t=tierDe(j.ms),d=j.ms==null?0:(j.ms-META)/1000,gan=PTS[t]*(g.ronda===RONDAS-1?2:1);
+    return'<div class="rm-col'+(gana?" gana":"")+'" style="--tc:'+(pierde?"#c9d3ea":TC[t])+';--jc:'+j.c+'">'+(gana?'<span class="rm-corona">👑</span>':"")+
       '<div class="rm-tiempo">'+(j.ms!=null?fmt(j.ms):"--.--")+'</div>'+
       '<div class="rm-dif">'+(j.ms!=null?(d>=0?"+":"−")+Math.abs(d).toFixed(2)+" s":L("No frenó","Didn't stop","Не остановил"))+'</div>'+
       '<div class="rm-chip">'+tierTxt(t)+'</div><div class="rm-gan">'+(gan?"+"+gan+" ⭐":"0 ⭐")+'</div></div>';}
@@ -169,8 +169,11 @@ const RelojMental=(()=>{
     if(g.fase==="listo"||g.fase==="corre"){const on=g.fase==="corre"&&g.yo.ms==null;z.innerHTML='<button type="button" class="rm-ya" '+(on?"":"disabled")+'>'+(on?L("¡YA!","NOW!","СТОП!"):g.fase==="corre"?"✋":"…")+'</button>';
       const b=z.querySelector(".rm-ya");b.onpointerdown=ev=>{ev.preventDefault();if(!g||g.fase!=="corre"||g.yo.ms!=null)return;const now=performance.now(),ts=ev.timeStamp,t=ts>g.t0-50&&ts<=now+50?ts:now;apretar(t-g.t0);};}
     else if(g.fase==="res"){const a=tierDe(g.yo.ms),b=tierDe(g.riv.ms),da=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),db=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);
-      const quien=da<db?"🏆 "+L("¡Ganaste la ronda!","You won the round!","Раунд твой!"):db<da?'<span data-no-ru>'+esc(g.riv.n)+'</span>'+L(" quedó más cerca"," got closer"," ближе"):"🤝 "+L("Empate","Tie","Ничья");
-      z.innerHTML='<div class="rm-res2'+(a===0?" rm-flash":"")+'"><div class="rm-quien">'+quien+'</div><div class="rm-dos rm-cols">'+lineaRes(g.yo,da<db)+lineaRes(g.riv,db<da)+'</div></div>'+
+      /* 24/12/2026 (Gonzalo): que diga quién ganó la ronda y los puntos que va sumando cada uno; festeja solo el que gana. */
+      const rn=(g.ronda===RONDAS-1?L("Final","Final","Финал"):L("Ronda ","Round ","Раунд ")+(g.ronda+1)+"/"+RONDAS)+": ",
+        quien="🏆 "+rn+(da<db?L("ganaste vos","you won","победа твоя"):db<da?L("ganó ","","победил ")+'<span data-no-ru>'+esc(g.riv.n)+'</span>'+L(""," won",""):L("empate","tie","ничья"))+
+        '<div style="font-size:.95rem;color:#ffe14d;margin-top:4px">'+L("Vos","You","Ты")+" ⭐ "+g.yo.pts+' · <span data-no-ru>'+esc(g.riv.n)+'</span> ⭐ '+g.riv.pts+'</div>';
+      z.innerHTML='<div class="rm-res2'+(a===0&&da<=db?" rm-flash":"")+'"><div class="rm-quien">'+quien+'</div><div class="rm-dos rm-cols">'+lineaRes(g.yo,da<db,db<da)+lineaRes(g.riv,db<da,da<db)+'</div></div>'+
         '<button type="button" class="rm-btn oro" data-rm="sig">'+(g.ronda>=RONDAS-1?L("Ver resultado","See result","Результат"):L("Siguiente ronda ▶","Next round ▶","Следующий раунд ▶"))+'</button>';
       z.querySelector('[data-rm="sig"]').onclick=siguiente;}
     else z.innerHTML="";}
@@ -218,8 +221,8 @@ const RelojMental=(()=>{
       if(yoListo&&(g.riv.ya||e>TOPE+5000)){if(!g.riv.ya)g.riv.ms=null;terminarRonda();}}
     else if(g.fase==="repe"){const p=Math.min(1,(now-g.tRep)/1800),ra=tRepDe(g.yo)*p,rb=tRepDe(g.riv)*p;A.tH=ra;A.dig=fmt(ra);B.tH=rb;B.dig=fmt(rb);msg=L("A ver dónde frenó cada uno…","Let's see where everyone stopped…","Смотрим, кто где остановил…");
       const s=Math.floor(Math.max(ra,rb)/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1250,.025,"square",.02);}
-      if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.yo.ms);if(t<=1){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0){setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);festejo();}}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
-    else if(g.fase==="res"){const a=tRepDe(g.yo),b=tRepDe(g.riv);A.tH=a;A.dig=g.yo.ms!=null?fmt(a):"--.--";A.digC=TC[tierDe(g.yo.ms)];B.tH=b;B.dig=g.riv.ms!=null?fmt(b):"--.--";B.digC=TC[tierDe(g.riv.ms)];}
+      if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.yo.ms),dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);if(dY<dR||(t===0&&dY<=dR)){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0){setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);festejo();}}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
+    else if(g.fase==="res"){const a=tRepDe(g.yo),b=tRepDe(g.riv);A.tH=a;A.dig=g.yo.ms!=null?fmt(a):"--.--";const dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);A.digC=dY>dR?"#c9d3ea":TC[tierDe(g.yo.ms)];B.tH=b;B.dig=g.riv.ms!=null?fmt(b):"--.--";B.digC=dR>dY?"#c9d3ea":TC[tierDe(g.riv.ms)];}
     cronometro(cvA,A);cronometro(cvB,B);const m=raiz.querySelector("[data-rm-m]");if(m&&m.textContent!==msg)m.textContent=msg;
     raf=requestAnimationFrame(frame);}
   function final(){parar();const pts=g.yo.pts;st.partidas++;if(pts>st.mejor)st.mejor=pts;guardar();void subirRanking();/* Anuncio después de cada partida (5 rondas: cuenta como dos en gya-ads-live.js; solo en la app de Android). */try{window.GYAAds?.complete?.("reloj-mental",{valor:pts});}catch(e){}
