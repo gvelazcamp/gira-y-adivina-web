@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1559 Quién soy: «Capitán»
+- Gonzalo: «Secaplatos sacalo, Peón de campo sacalo, Capitán de barco sacalo y dejá Capitán». Los tres ya no estaban desde la v1558 (no quedan en ningún juego). Se agregó «CAPITÁN» a Oficios (quien-soy-datos.js ?v=cap1559). Auditoría 0 errores.
+
 ### 24/12/2026 — v1558 Mímica y Quién soy con palabras simples (NUEVA REGLA: pueden repetir palabras de otros juegos)
 - **Qué pidió Gonzalo** (capturas de «HACER SURF», «MIRAR PARTIDO NERVIOSO», «BAILAR TANGO»): «HACER SURF sería la palabra SURF; MIRAR PARTIDO NERVIOSO, ¿quién va a saber eso?; hay palabras muy complejas o sin sentido para juegos sencillos como Mímica y Quién soy».
 - **REGLA NUEVA de Gonzalo (24/12/2026):** Mímica y Quién soy quedan **libres** de la regla «una respuesta no se repite entre juegos»: pueden usar SURF, TANGO, PIZZA, PIRATA aunque estén en Rosco, Sopa Fugaz, etc. (de 316 palabras simples, 278 ya estaban usadas). Dentro de cada uno no se repiten. `tests/auditar-palabras.cjs`: `LIBRES` = Mímica, Quién soy (sus coincidencias salen como aviso).
