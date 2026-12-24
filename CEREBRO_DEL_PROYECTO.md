@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1606: todos los juegos de la tele que leen preguntas → voz en el celular
+- Gonzalo: «Duelo de Conocimiento lo mismo… los juegos que tengan preguntas, que tengan que hablar, salen por el celu; en la tele todavía no logramos que salga. Más adelante cualquier cosa las hacemos con Gemini».
+- tele.js: el desvío de speechSynthesis de v1604 (antes solo 100 Rioplatenses) ahora vale para cualquier juego de la tele en curso (incluye el Duelo: su iframe habla con la voz de la página de la tele). Excepto Rosco (va por T.vozCel, v1605) e Impostor Trivia (la pregunta ya la lee el celular). Celular: el micrófono del Duelo/Rosco espera a que termine de leer (dcVoz reintenta cada 300 ms mientras speechSynthesis.speaking). Giro, música y sonidos grabados siguen en la tele.
+- Probado (tele + celular «Gonzalo», red local): Duelo «Turno de Gonzalo. ¿Cuánto da 2 más 4?», 100 Rioplatenses y Rosco se leen en el celular; en la tele volumen 0.
+- PENDIENTE (para después, no hacer ahora): pasar esas voces a audios grabados con Gemini para que suenen en la tele.
+
 ### 24/12/2026 — v1605: Rosco en la tele → la pista se lee en el celular
 - Gonzalo probó en la tele: «no sale audio, que salga en el celu el Rosco». Igual que 100 Rioplatenses (v1604): la pista («Empieza con la D. …», voz del navegador) la lee el celular del que tiene el control (T.vozCel → {t:"vozcien", rid}). El micrófono se abre cuando el celular avisa que terminó («vozfin», +350 ms) para que no se escuche a sí mismo; si no avisa, se abre igual a los 2,5 s + 85 ms por letra. Pausa/apelación callan también la voz del celular. Sin celular, lee la tele como antes. Giro, música y sonidos grabados siguen en la tele.
 - Quedan con voz en el celular: Impostor Trivia, 100 Rioplatenses y Rosco.

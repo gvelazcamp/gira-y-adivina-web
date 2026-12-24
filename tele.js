@@ -603,10 +603,13 @@
       volverArmado=Date.now();volverTV.textContent=itTvTxt("OK otra vez para volver al menú");volverTV.classList.add("tl-volver-armado");clearTimeout(volverT);volverT=setTimeout(volverTexto,4000);};
     let timerJuego=null,ultimoTic=0;
     const mandar=m=>{if(red)red.mandar(m);};
-    /* 24/12/2026 (Gonzalo): en 100 Rioplatenses la voz que lee (speechSynthesis, la del navegador) en la tele no sale; suena en el
+    /* 24/12/2026 (Gonzalo: «los juegos que tengan preguntas, que tengan que hablar, salen por el celu»): vale para TODOS los juegos de la tele
+       que leen con la voz del navegador (100 Rioplatenses, Duelo de Conocimiento —su iframe habla con la voz de esta página—, etc.). El Rosco lo hace
+       aparte (T.vozCel, abre el micrófono al terminar) y la Trivia ya la lee el celular. Antes:
+       en 100 Rioplatenses la voz que lee (speechSynthesis, la del navegador) en la tele no sale; suena en el
        celular del que tiene el control, como el Rosco y la Trivia. La tele la sigue leyendo en silencio (volume 0) para no cambiar los tiempos.
        SOLO 100 Rioplatenses: la voz de Giro, la música y los sonidos (grabados) salen bien en la tele y no se tocan. Sin celular, suena en la tele. */
-    const vozCienPara=()=>{if(T.juego!=="cien"||T.fase!=="juego")return null;const h=T.jug.filter(j=>!j.espejo);return h.length?(h.find(j=>j.pid===T.mando)||h[0]).pid:null;};
+    const vozCienPara=()=>{if(T.fase!=="juego"||T.juego==="impostor-trivia"||T.juego==="rosco")return null;const h=T.jug.filter(j=>!j.espejo);return h.length?(h.find(j=>j.pid===T.mando)||h[0]).pid:null;};
     let vozCienN=0;
     if(window.speechSynthesis){const ss=window.speechSynthesis,speak0=ss.speak.bind(ss),cancel0=ss.cancel.bind(ss);
       ss.speak=u=>{try{const para=vozCienPara();if(para){mandar({t:"vozcien",cod,para,n:++vozCienN,txt:String(u.text||"").slice(0,400),lang:u.lang||"es-UY",rate:u.rate||1,pitch:u.pitch||1});u.volume=0;}}catch(e){}return speak0(u);};
@@ -4617,9 +4620,11 @@
     }
 
     /* ---------- Duelo en la tele: este celular es el micrófono del jugador ---------- */
-    let dcRec=null,dcOyendo=false,dcDebe=false,dcLetra=-1,dcTurno=-1,dcParcial=null,dcParcialT=null,dcUltimo="",dcEnvio=0,dcPermiso=(()=>{try{return localStorage.getItem("gya_tele_mic")==="1";}catch(e){return false;}})();
+    let dcEsperaVoz=null,dcRec=null,dcOyendo=false,dcDebe=false,dcLetra=-1,dcTurno=-1,dcParcial=null,dcParcialT=null,dcUltimo="",dcEnvio=0,dcPermiso=(()=>{try{return localStorage.getItem("gya_tele_mic")==="1";}catch(e){return false;}})();
     function dcVoz(debe){
       dcDebe=debe;
+      /* si este celular está leyendo la pregunta (voz de la tele), el micrófono espera a que termine para no escucharse */
+      if(debe&&!dcRec&&window.speechSynthesis&&speechSynthesis.speaking){clearTimeout(dcEsperaVoz);dcEsperaVoz=setTimeout(()=>{if(dcDebe)dcVoz(true);},300);return;}
       if(!debe){if(dcRec)mandar({t:"accion",a:"mic",on:0});dcOyendo=false;clearTimeout(dcParcialT);dcParcial=null;dcUltimo="";if(dcRec){const r=dcRec;dcRec=null;try{r.abort();}catch(e){}}return;}
       if(dcRec||!dcPermiso)return;
       const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Ctor)return;
