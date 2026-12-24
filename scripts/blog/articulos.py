@@ -45,6 +45,7 @@ titulo="Vocabulario del truco: 30 palabras que se escuchan en la mesa",
 resumen="Quiero, retruco, vale cuatro, parda, mano, pie, irse al mazo: qué significa cada palabra del truco y cuándo se usa.",
 juego=("Truco uruguayo","/?ext=truco-uruguayo"),
 html="""
+<div class="vid-art"><img src="/assets/blog/truco.webp" alt="Truco Uruguayo en Girá y Adiviná: mesa del boliche, la muestra y tus tres cartas" width="720" height="1379"></div>
 <p>Quien se sienta por primera vez en una mesa de truco suele sentir que los demás hablan otro idioma. Se cantan cosas, se contesta con una sola palabra, alguien grita «¡quiero!» y otro tira las cartas al medio sin decir nada. Detrás de esa costumbre hay un vocabulario bastante chico que, una vez aprendido, hace que el juego se entienda solo. En esta nota juntamos las palabras que más se escuchan en una partida de truco en Uruguay y en Argentina, con una explicación sencilla de cada una.</p>
 <h2>Las palabras de la mano</h2>
 <dl>

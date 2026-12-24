@@ -40,6 +40,7 @@ titulo="Truco en la tele: el juego de cartas de siempre, en la pantalla grande",
 resumen="La historia del truco en el Río de la Plata y cómo se juega en la tele con cada uno usando su celular como mano de cartas.",
 juego=("Truco","/?ext=truco-uruguayo"),
 html="""
+<div class="vid-art"><img src="/assets/blog/truco.webp" alt="Truco Uruguayo en Girá y Adiviná: mesa del boliche, la muestra y tus tres cartas" width="720" height="1379"></div>
 <p>El truco es mucho más que un juego de cartas en Uruguay y en Argentina. Es una excusa para juntarse, una forma de conversar y, sobre todo, un juego de picardía donde vale tanto la carta que tenés como la cara que ponés. Se juega en el boliche, en el club, en la playa y en la mesa de la cocina, y se enseña de abuelos a nietos. En esta nota contamos un poco de su historia y cómo se puede jugar hoy en la tele, con cada jugador usando su celular.</p>
 <h2>Un juego que vino de lejos</h2>
 <p>El truco llegó al Río de la Plata desde España, donde existían juegos de naipes parecidos que usaban la baraja española de cuarenta cartas, con sus cuatro palos: espadas, bastos, oros y copas. En estas tierras el juego se transformó, sumó cantos propios y se volvió parte de la vida en el campo y en las ciudades. Los gauchos lo jugaban en las pulperías, y de ahí pasó a los cafés y a los clubes de barrio.</p>

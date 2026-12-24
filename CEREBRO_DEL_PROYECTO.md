@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Truco en el sitio: imagen del juego arriba (como la del Pool)
+- Gonzalo: «lo mismo truco uruguayo, una imagen tipo así cuando entrás al blog». `assets/blog/truco.webp` (captura real del juego `promo/reel-juegos/truco.webp` con la banda «¿UN TRUCO / COMO EN EL BOLICHE?» al estilo del reel del Pool, letra Inter Black) arriba del texto en /blog/truco-en-la-tele.html, /blog/vocabulario-del-truco.html y /notas/truco-uruguayo-historia-y-reglas.html.
+
 ### 24/12/2026 — Artículo del Pool en el sitio: imagen del juego arriba de todo
 - Gonzalo pidió el video del Pool con audio y después: «mejor, para no cargar tanto, no pongas el video, esta imagen solo». En /blog/pool-historia-y-reglas.html (articulos_juegos.py), antes del texto: `assets/blog/pool-bar.webp` (cuadro del reel: mesa en triángulo + «¿UN POOL COMO EN EL BAR?»). Sin video. Idea de Gonzalo para los artículos: imágenes que muestren el juego y unas palabras.
 
