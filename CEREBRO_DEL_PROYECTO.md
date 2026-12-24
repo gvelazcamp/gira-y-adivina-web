@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1553 ¿Qué número soy?: toma el número dentro de la frase
+- **Qué pidió Gonzalo:** «mi hermano dijo 90 y era y no lo tomó; hay respuestas correctas que no está tomando».
+- **Causa:** `numero()` solo aceptaba si TODO lo que oyó el micrófono era un número; con «noventa grados», «eh 90», «son 90 minutos» o palabras que el micrófono junta con lo anterior, daba «Probá otra vez».
+- **Qué se hizo:** numero-voz.js `numerosEn()` saca todos los números de lo que oyó (cifras y palabras, tomando el número más largo desde cada lugar) y vale si alguno es la respuesta. «Noventa y nueve» sigue siendo 99 (no vale para 90). ES/EN/RU. Sirve para la tele y para el modo de un solo celular.
+- **Probado (node):** 90, noventa, noventa grados, eh 90, son 90 minutos, 90°, el noventa, «mil novecientos treinta y nueve», 1.939, ninety degrees, девяносто градусов → valen; noventa y nueve (para 90), ochenta, nueve → no.
+- **Archivos:** numero-voz.js, index.html, sw.js.
+
 ### 24/12/2026 — v1552 Mímica: palabras simples, sin agregados
 - **Qué pidió Gonzalo:** «aparecen palabras tipo limpiavidrios colgado… que sean sencillas o genéricas tipo limpiavidrios» (la vio en la tele).
 - **Qué se hizo:** en mimica-datos.js las de personaje/animal con agregado pasan a la palabra sola: Un limpiavidrios, Un equilibrista, Un motoquero. Las que al quedar solas repetían respuestas de otros juegos (regla de no repetir: Mago, Bombero, Doctor, Peluquero, Mozo, Cirujano, DJ, Pingüino, Tortuga en ¿Quién soy?; Hámster, Astronauta, Superhéroe, Pirata en el Rosco; Topo en Sopa Fugaz; Dominó en Contra Reloj; Perro en Silabario) se cambiaron por otras simples que no están en ningún juego: Un ñandú, Un sonámbulo, Un bañista, Un escalador, Un paracaidista, Un skater, Un rapero, Un albañil, Un leñador, Un acróbata, Un alpinista, Un buceador, Un karateca, Un esquiador, Un golfista, Un trompetista. Vale para el celular y la tele. «Un DJ en un boliche» salía de la lista rioplatense para extranjeros (Un rapero no es rioplatense). Auditoría de palabras sin errores.

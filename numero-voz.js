@@ -34,6 +34,16 @@ window.NumeroVoz=(()=>{
    const ord={"первом":"один","первый":"один","втором":"два","второй":"два","третьем":"три","третий":"три","четвертом":"четыре","четвертый":"четыре","пятом":"пять","пятый":"пять","шестом":"шесть","шестой":"шесть","седьмом":"семь","седьмой":"семь","восьмом":"восемь","восьмой":"восемь","девятом":"девять","девятый":"девять","десятом":"десять","десятый":"десять","девяностом":"девяносто","шестидесятом":"шестьдесят","сороковом":"сорок","тридцатом":"тридцать","двадцатом":"двадцать","двухтысячном":"две тысячи","двухтысячный":"две тысячи"};
    s=s.split(" ").map(x=>ord[x]||x).join(" ");let total=0,part=0;
    for(const w of s.split(" ")){if(!w)return null;if(/^тысяч(?:а|и|у)?$/.test(w)){total+=(part||1)*1000;part=0;continue;}let n=ruSmall.indexOf(w);if(w==="одна"||w==="одно")n=1;if(w==="две")n=2;if(n>=0){part+=n;continue;}n=ruTens.indexOf(w);if(n>=2){part+=n*10;continue;}n=ruHundreds.indexOf(w);if(n>=1){part+=n*100;continue;}return null;}return total+part;}
+  /* 24/12/2026 (Gonzalo: «dijo 90 y era y no lo tomó»): el micrófono a veces junta palabras («noventa grados», «eh 90»,
+     «80 90» con lo anterior). Ahora vale si CUALQUIER número dicho en la frase es la respuesta: números escritos y grupos de palabras. */
+  function numerosEn(text,fn){
+    const out=new Set();const t=String(text||'');const n0=fn(t);if(Number.isInteger(n0))out.add(n0);
+    (t.match(/\d{1,3}(?:[.,]\d{3})+|\d+/g)||[]).forEach(d=>out.add(Number(d.replace(/[.,]/g,''))));
+    const w=t.replace(/[.,!?¿¡;:°%"«»()]+/g,' ').split(/\s+/).filter(Boolean);
+    /* el número más largo desde cada lugar («noventa y nueve» es 99, no 90) */
+    for(let i=0;i<w.length;){let best=null,fin=i+1;for(let j=i+1;j<=Math.min(w.length,i+7);j++){const v=fn(w.slice(i,j).join(' '));if(Number.isInteger(v)){best=v;fin=j;}}if(best!==null){out.add(best);i=fin;}else i++;}
+    return out;
+  }
   function crearTele(T,update,{SND,podioTele,local=false}){
     let phase='config',players=[],turn=0,round=1,remaining=30000,deadline=0,started=false,current=null,serial=0,reading=null,timer=null,generation=0,dead=false,manual=false,notice='',last='',arming=0;
     const ruso=!!window.GyaRuMenuActive?.(),ingles=!ruso&&window.GYA_IDIOMA==='en';
@@ -89,7 +99,7 @@ window.NumeroVoz=(()=>{
       if(m.a==='nv_resp'&&active){
         const alts=(Array.isArray(m.alts)?m.alts:[]).slice(0,5).map(x=>String(x).slice(0,120));last=alts[0]||'';
         if(alts.some(x=>(ruso?/^(пас|пропуск|дальше|не знаю)$/:ingles?/^(pass|skip|next|i don't know)$/:/^(paso|pasar|pasapalabra|siguiente|no se)$/).test(norm(x).replace(/[.,!?¿¡]+$/g,'')))){SND.turno?.();next();return;}
-        if(alts.some(x=>(ruso?numeroRu(x):ingles?numeroEn(x):numero(x))===current.respuesta)){score();return;}
+        if(alts.some(x=>numerosEn(x,ruso?numeroRu:ingles?numeroEn:numero).has(current.respuesta))){score();return;}
         notice='Probá otra vez';SND.mal?.();changed();
       }
     }
