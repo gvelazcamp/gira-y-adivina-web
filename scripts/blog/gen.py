@@ -94,7 +94,7 @@ escribir('blog/index.html',pagina('Girá y Adiviná: juegos de palabras y cultur
 # secciones
 for s,n,d,img,j in SEC:
     l=[i for i in IT if i[0]==s]
-    c=f'<nav class="migas"><a href="/blog/">Inicio</a> › {n}</nav><div class="sec"><img src="{img}" alt=""><div><h1 style="margin:0">{n}</h1><p>{d}</p></div></div><div class="grid" style="margin-top:18px">'+''.join(card(*i) for i in l)+'</div>'
+    c=f'<nav class="migas"><a href="/blog/">Inicio</a> › {n}</nav><div class="sec2" style="border-top:0;margin-top:14px;padding-top:6px"><span class="sec2-et">Sección</span><h1 style="margin:10px 0 6px;color:#F5B301">{dict(novedades="🆕",truco="🃏",**{"palabras-cruzadas":"✏️","rosco-y-ahorcado":"🔤"},previa="🎉",cultura="🧉",latam="🌎",familia="👨‍👩‍👧")[s]} {n}</h1><p>{d}</p></div><div class="grid" style="margin-top:18px">'+''.join(card(*i) for i in l)+'</div>'
     c+=f'<div class="jugar"><b>¿Querés practicar?</b><a href="{j}">Jugar ahora</a></div>'
     escribir(f'blog/{s}/index.html',pagina(f'{n} | Girá y Adiviná',d,f'/blog/{s}/',c,s))
 # artículos

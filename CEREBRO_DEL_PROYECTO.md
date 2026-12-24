@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Páginas de sección del blog: sin logo de juego
+- Gonzalo: «lo mismo juegos en familia». Las 8 páginas /blog/<sección>/ (Juegos en familia mostraba el logo de ¿Quién soy?) usan el mismo encabezado `.sec2`: etiqueta «SECCIÓN» + ícono + nombre en dorado centrado + descripción, sin logos. Probadas las 8 a 412 y 1366 sin errores ni desbordes.
+
 ### 24/12/2026 — Inicio del sitio: títulos de sección sin logo de juego
 - Gonzalo: «saque el logo y adaptá el título a sección» (con el logo del Impostor parecía un juego). En «Nuestros juegos» cada sección ahora va centrada, con línea divisoria arriba, etiqueta rosa «SECCIÓN», el ícono de la sección (el mismo de los botones de arriba) + nombre en dorado y la descripción debajo; sin logos de juegos (clase `.sec2` en scripts/blog/gen.py). Probado a 412, 360 y 1366.
 
