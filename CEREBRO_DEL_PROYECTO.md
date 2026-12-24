@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1586: tele — Pool Bar con el control remoto (o con el celular, lo que cada uno quiera)
+- Gonzalo: «entrar a Pool Bar con el control: con las flechitas movemos el taco y con el OK dejando apretado cargamos la potencia y soltamos… se puede jugar con las dos cosas, cel o control».
+- pool.html: bloque «🎮 Control remoto» (antes de `medir();armar();`): ◀ ▶ giran el taco (dejando apretado, cada vez más rápido), ▲ ▼ apunte fino, OK apretado carga la fuerza (1,3 s hasta el máximo) y al soltar tira; para elegir tronera ◀ ▶ + OK; en los menús las flechas eligen botón (`.ctlFoco`) y OK lo toca. Con el control, si el taco se queda sin tiza se le da sola. Las teclas vienen del propio documento o por postMessage `{t:"gya-pool-key",k,v}`. La fuerza que se carga ahora viaja en «apunta» (`p`) para que la tele la vea. `window.gyaPoolCtl.estado()` para pruebas.
+- tele.js `juegoPoolTV`: sin celulares la tele juega sola (`pool.html?tvctl=1`, menú normal contra la compu, sin rayitos, cartel de ayuda abajo). Con celular, la tele reenvía flechas/OK al celular del control (mensaje `poolk`, repeticiones cada 250 ms; si se pierde el «soltar», el pool la suelta solo a los 0,7 s / 1,5 s el OK), así se juega tocando el celular o con el control. Tarjeta: «Jugá con el celular o con el control de la tele». Probado en la compu: sin celular gira, carga y tira; con celular «Pepe» el control de la tele gira y tira en el pool del celular. ?v tele.js/tele.css pool1586, pool.html v=1586.
+
 ### 24/12/2026 — v1585: tele — ¿Qué número soy? (globo) y Truco Uruguayo para todos
 - Gonzalo: «ponelo para todos. El truco uruguayo publicalo para todos».
 - `arrancar`: «¿Qué número soy?» abre siempre la versión del globo (`juegoPapaTV`); `juegoNumero` queda en el código sin uso en la tele. `gonzaloEnTele` queda sin uso.

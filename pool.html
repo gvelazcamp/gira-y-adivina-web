@@ -45,6 +45,8 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 #capa p{margin:6px 0;opacity:.9;font-size:14px}
 #capa ul{text-align:left;font-size:13px;padding-left:18px;margin:10px 0;opacity:.9}
 #capa li{margin:3px 0}
+#ctlAyuda{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:#120c20d9;border:2px solid #f5b301;border-radius:14px;padding:6px 14px;color:#fff;font:800 15px Outfit,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.btn.ctlFoco{outline:4px solid #ffe14d;outline-offset:3px;box-shadow:0 0 18px #ffe14d99}
 .btn{display:block;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:14px;font:900 17px Outfit,system-ui,sans-serif;background:var(--oro);color:#2a1700}
 .btn.sec{background:#4a3a6a;color:#fff}
 .btn.wpp{background:#25d366;color:#05300f}
@@ -222,7 +224,7 @@ const miId=Math.random().toString(36).slice(2,10);
 /* 21/12/2026 (Gonzalo: «el pool se pueda jugar en Android TV: ves el pool en la tele, tirás y ves lo que tirás en la tv»).
    ?tvcel=1: el celular del control (Juegos en la tele) juega como siempre y le manda todo a la tele por tele.js.
    ?tvver=1: la tele solo mira: mesa acostada, repite cada tiro con la misma física y se corrige con el estado final. */
-const QS=new URLSearchParams(location.search),TVCEL=QS.get("tvcel")==="1",TVVER=QS.get("tvver")==="1";
+const QS=new URLSearchParams(location.search),TVCEL=QS.get("tvcel")==="1",TVVER=QS.get("tvver")==="1",TVCTL=QS.get("tvctl")==="1";
 let seqTv=0;
 const enRed=()=>modo==="online"||TVCEL;
 function aTv(m){if(!TVCEL||!m||!["inicio","tiro","estado","apunta","tronera","tiza","snap","menu"].includes(m.k))return;const x=Object.assign({},m);if(x.k==="inicio"||x.k==="tiro"||x.k==="estado")x.s=++seqTv;
@@ -865,7 +867,7 @@ function mesaResto(){
   POCKETS.forEach((P,k)=>{
     const g=ctx.createRadialGradient(X(P.x),Y(P.y),S(P.r*0.3),X(P.x),Y(P.y),S(P.r));g.addColorStop(0,"#000");g.addColorStop(0.8,"#050505");g.addColorStop(1,"#262626");
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(X(P.x),Y(P.y),S(P.r),0,7);ctx.fill();
-    if(objetivo===k||(st&&st.eligiendo&&!fin)){const t=performance.now()/300;ctx.strokeStyle=objetivo===k?"rgba(255,200,40,.95)":"rgba(255,255,255,.75)";ctx.lineWidth=2.5+1.5*Math.sin(t);ctx.beginPath();ctx.arc(X(P.x),Y(P.y),S(P.r+5),0,7);ctx.stroke();}
+    if(objetivo===k||(st&&st.eligiendo&&!fin)){const t=performance.now()/300;ctx.strokeStyle=(objetivo===k||(ctlUsado&&st&&st.eligiendo&&k===ctlTro))?"rgba(255,200,40,.95)":"rgba(255,255,255,.75)";ctx.lineWidth=2.5+1.5*Math.sin(t);ctx.beginPath();ctx.arc(X(P.x),Y(P.y),S(P.r+5),0,7);ctx.stroke();}
   });
 }
 function tacoDib(b,ang,atras,punta){
@@ -1116,7 +1118,7 @@ function rivalOnline(){
   return r;
 }
 /* 21/12/2026 (Gonzalo): rayitos ⚡ como los otros juegos: cada partida contra la compu (1 vs 1 o 2 vs 2) gasta uno; con amigos es gratis. */
-function conFicha(f){if(TVCEL)return true;try{const F=parent.Fichas;if(F&&!F.usar("pool-uruguayo",f))return false;}catch(_){}return true;}
+function conFicha(f){if(TVCEL||TVCTL)return true;try{const F=parent.Fichas;if(F&&!F.usar("pool-uruguayo",f))return false;}catch(_){}return true;}
 function buscarRival(){if(!conFicha(buscarRival))return;
   cortarRed();chatReset();modo="bot";yo=0;dob=null;fin=true;clearTimeout(botTimer);
   capa(`<h1>🌐 ${T("Jugar online","Play online","Играть онлайн")}</h1><p>Pool Bar · 1 vs 1</p><div class="spin"></div><p id="busca">${T("Buscando rival…","Looking for an opponent…","Ищем соперника…")}</p><button class="btn sec" id="bCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
@@ -1209,7 +1211,7 @@ function cortarRed(){clearInterval(tPing);clearInterval(tHola);if(red){try{manda
 function mandar(m){if(TVCEL)aTv(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m));if(red&&red.connected)try{red.publish("gyapool/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m)))}catch(_){}}
 /* 22/12/2026 (Gonzalo): el palo del otro se veía trancado → se manda más seguido (cada 60 ms, sin perder el último) y el que mira lo suaviza en bucle(). */
 let tApPend=0,apObj=null;
-function mandarApunta(){if(!enRed())return;const n=performance.now();if(n-tApunta<60){if(!tApPend)tApPend=setTimeout(()=>{tApPend=0;mandarApunta();},60-(n-tApunta));return}tApunta=n;const b=blanca();mandar({k:"apunta",a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y)});}
+function mandarApunta(){if(!enRed())return;const n=performance.now();if(n-tApunta<60){if(!tApPend)tApPend=setTimeout(()=>{tApPend=0;mandarApunta();},60-(n-tApunta));return}tApunta=n;const b=blanca();mandar({k:"apunta",a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y),p:+potencia.toFixed(2)});}
 function serBolas(){return bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0]);}
 function aplicarBolas(L){const B={};bolas.forEach(b=>B[b.n]=b);if(!Array.isArray(L))return;
   const nuevas=L.map(([n,x,y,d])=>{const b=B[n]||{n};b.x=x;b.y=y;b.vx=0;b.vy=0;b.dentro=!!d;return b;});nuevas.sort((a,b)=>a.n===0?-1:b.n===0?1:0);bolas=nuevas;}
@@ -1259,7 +1261,7 @@ function recibir(pl){
   if(m.k==="chat"){chatAgregar(st&&st.eq?yo:1-yo,m.t);return}
   if(m.k==="tiza"){if(st&&!fin&&!moviendo&&!miTurno())darTiza(st.turno);return}
   if(!st)return;
-  if(m.k==="apunta"){if(!miTurno()&&!moviendo)apObj={a:m.a,bx:m.bx,by:m.by};return}
+  if(m.k==="apunta"){if(!miTurno()&&!moviendo){apObj={a:m.a,bx:m.bx,by:m.by};potencia=Math.max(0,Math.min(1,+m.p||0));}return}
   if(m.k==="tronera"){if(!miTurno()&&st.eligiendo)elegirTronera(m.n);return}
   if(m.k==="tiro"){if(m.s<=ultTiro||miTurno())return;ultTiro=m.s;apObj=null;const b=blanca();b.dentro=true;b.x=m.bx;b.y=m.by;angulo=m.a;tiroMio=false;estadoPend=null;tirar(m.a,m.f);return}
   if(m.k==="estado"){if(m.s<=ultEst)return;ultEst=m.s;if(moviendo){estadoPend=m;estadoPendT=performance.now();}else aplicarEstado(m);return}
@@ -1374,7 +1376,7 @@ window.GyaAdAudioGate={begin(){musEnPausa=true;musAct();},end(){musEnPausa=false
 $("musB").onclick=()=>{musOn=!musOn;try{localStorage.setItem("gya_pool_musica",musOn?"1":"0")}catch(_){}musAct();};
 document.addEventListener("visibilitychange",musAct);document.addEventListener("pointerdown",()=>{sfxCargar();if(musOn&&mus.paused)musAct();},true);
 setInterval(musAct,1500);musAct();
-$("volver").onclick=()=>{if(TVCEL){cortarRed();musEnPausa=true;mus.pause();try{parent.postMessage({t:"gya-pool-tv",m:{k:"salir"}},location.origin)}catch(_){}return;}cortarRed();musEnPausa=true;mus.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
+$("volver").onclick=()=>{if(TVCEL||TVCTL){cortarRed();musEnPausa=true;mus.pause();try{parent.postMessage({t:"gya-pool-tv",m:{k:"salir"}},location.origin)}catch(_){}return;}cortarRed();musEnPausa=true;mus.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
 window.addEventListener("pagehide",cortarRed);
 window.addEventListener("resize",medir);
 if(TVCEL){const np0=nuevaPartida,mn0=menu;
@@ -1384,6 +1386,49 @@ if(TVCEL){const np0=nuevaPartida,mn0=menu;
   setInterval(()=>{if(st&&!moviendo&&!rack&&!cayendo.length)aTv({k:"snap",b:serBolas(),st,nombres,avatares,fin:fin?1:0});},3000);}
 if(TVVER){document.documentElement.classList.add("tvver");modo="online";soyHost=false;yo=0;
   addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-tv-pool")return;const m=e.data.m;if(m&&typeof m==="object")recibir(JSON.stringify(m));});}
+/* ===== 🎮 Control remoto de la tele / teclado (24/12/2026, Gonzalo: «con las flechitas movemos el taco y con el OK
+   dejando apretado cargamos la potencia y soltamos»). Se puede jugar con el control o tocando, lo que cada uno quiera.
+   ◀ ▶ giran el taco (dejando apretado, cada vez más rápido) · ▲ ▼ apunte fino · OK apretado carga la fuerza, al soltar tira.
+   Para elegir tronera: ◀ ▶ y OK. En los menús: flechas eligen el botón y OK lo toca. Las teclas llegan de este documento
+   o por postMessage {t:"gya-pool-key"} desde la tele (sin celular) o desde el celular del control (la tele las reenvía). */
+var ctlUsado=false,ctlTro=0;
+window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!fin,turno:st?st.turno:null})};
+(()=>{const abajo={},visto={};let carga=0,foco=-1,tizaPed=false,ult=performance.now();
+  const botones=()=>{const c=$("capa");if(!c||c.style.display==="none")return[];return[...c.querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent!==null);};
+  const marcar=bs=>{bs.forEach((b,i)=>b.classList.toggle("ctlFoco",i===foco));const b=bs[foco];if(b)try{b.scrollIntoView({block:"nearest"})}catch(_){}};
+  function menuTecla(k){const bs=botones();if(!bs.length)return false;if(foco<0||foco>=bs.length||!bs[foco].classList.contains("ctlFoco"))foco=0;
+    if(k==="Enter"){const b=bs[foco];foco=-1;b.click();setTimeout(()=>{const n=botones();if(n.length){foco=0;marcar(n);}},60);return true;}
+    foco=(foco+(k==="ArrowDown"||k==="ArrowRight"?1:-1)+bs.length)%bs.length;marcar(bs);return true;}
+  function soltarCarga(){if(!carga)return;carga=0;const f=potencia;potencia=0;try{verFuerza()}catch(_){}if(f>0.03&&puedoJugar())disparar(f);else mandarApunta();}
+  function tecla(k,v){if(!/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(k))return;
+    const ya=abajo[k];visto[k]=performance.now();if(!v){abajo[k]=false;if(k==="Enter")soltarCarga();return;}
+    abajo[k]=true;if(ya)return;ctlUsado=true;
+    if(menuTecla(k))return;
+    if(!st||fin)return;
+    if(st.eligiendo&&miTurno()&&!moviendo){if(k==="Enter")elegirTronera(ctlTro);else ctlTro=(ctlTro+(k==="ArrowRight"||k==="ArrowDown"?1:5))%6;return;}
+    if(!puedoJugar())return;
+    if(k==="Enter"){carga=performance.now();return;}
+    angulo+={ArrowLeft:-0.012,ArrowRight:0.012,ArrowUp:-0.004,ArrowDown:0.004}[k];mandarApunta();}
+  function paso(){const n=performance.now(),dt=Math.min(.05,(n-ult)/1000);ult=n;
+    /* si se perdió el «soltar» que viene por la red, la tecla se suelta sola (el control repite mientras está apretada) */
+    for(const k in abajo)if(abajo[k]&&n-(visto[k]||0)>(k==="Enter"?1500:700))tecla(k,false);
+    if(puedoJugar()&&!st.eligiendo){
+      const dir=(abajo.ArrowRight?1:0)-(abajo.ArrowLeft?1:0),fino=(abajo.ArrowDown?1:0)-(abajo.ArrowUp?1:0);
+      if(dir){const h=(n-(dir>0?ini.ArrowRight:ini.ArrowLeft))/1000;angulo+=dir*dt*(h<.25?0:Math.min(2.2,.35+h*1.1));mandarApunta();}
+      else if(fino){const h=(n-(abajo.ArrowDown?ini.ArrowDown:ini.ArrowUp))/1000;if(h>.3){angulo+=fino*dt*.08;mandarApunta();}}
+      if(carga){potencia=Math.min(1,(n-carga)/1300);try{verFuerza()}catch(_){}mandarApunta();}
+      if(ctlUsado&&tiza<=0.001&&!tizaPed){tizaPed=true;darTiza(yo);}if(tiza>0.5)tizaPed=false;}
+    else if(carga&&(!st||fin||moviendo)){carga=0;potencia=0;}
+    requestAnimationFrame(paso);}
+  const ini={};const t0=tecla;
+  const entra=(k,v)=>{if(v&&!abajo[k])ini[k]=performance.now();t0(k,v);};
+  if(!TVVER){
+    addEventListener("keydown",e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(/^(Arrow|Enter$)/.test(e.key)){e.preventDefault();entra(e.key,true);}});
+    addEventListener("keyup",e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(/^(Arrow|Enter$)/.test(e.key)){e.preventDefault();entra(e.key,false);}});
+    addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-key")return;entra(String(e.data.k),!!e.data.v);});
+    requestAnimationFrame(paso);}
+})();
+if(TVCTL){const a=document.createElement("div");a.id="ctlAyuda";a.textContent=T("🎮 ◀ ▶ apuntar · ▲ ▼ apunte fino · OK apretado = fuerza, soltá para tirar","🎮 ◀ ▶ aim · ▲ ▼ fine aim · hold OK = power, release to shoot","🎮 ◀ ▶ прицел · ▲ ▼ точный прицел · держи OK = сила, отпусти — удар");document.body.appendChild(a);}
 medir();armar();if(TVVER){esperaTv();try{parent.postMessage({t:"gya-tv-pool",a:"listo"},location.origin)}catch(_){}}else menu();requestAnimationFrame(bucle);
 /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma lógica que en Tutti Frutti.
    Ranking mundial del Pool Bar, para siempre. Solo suma la partida GANADA (+100), jugada desde

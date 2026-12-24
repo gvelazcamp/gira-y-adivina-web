@@ -108,7 +108,7 @@
     {id:"reloj",nombre:"Reloj Mental",icono:"assets/reloj-tv/logo.svg",desc:"Pará el cronómetro a ciegas justo en la meta",ok:true},
     {id:"barril",nombre:"Atrapá el Barril",icono:"assets/barril-tv/logo.svg",desc:"Agarralo antes de que toque el piso",ok:true},
     {id:"huevo",nombre:"¡Agarrame un huevo!",icono:"logo-agarrame-un-huevo-v2.png",desc:"Explorá la granja 3D con tu celular como mando",ok:true},
-    {id:"pool",nombre:"Pool Bar",icono:"logo-pool.svg",desc:"Tirá desde el celular y mirá la mesa en la tele",ok:true},
+    {id:"pool",nombre:"Pool Bar",icono:"logo-pool.svg",desc:"Jugá con el celular o con el control de la tele",ok:true},
     {id:"truco",nombre:"Truco Uruguayo",icono:"assets/truco-tv/cartas/espada1.webp",desc:"Muestra, flor, envido y truco: 1 contra 1 o parejas",ok:true}
   ];
 
@@ -3861,20 +3861,32 @@
       iframe=raiz.querySelector("iframe");panel=raiz.querySelector(".tl-rt-panel");pintarPanel();}
     return{accion,pintar,tecla,cel:()=>({pantalla:"ruleta_tv"}),fin(){muerto=true;clearInterval(holaT);removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
   }
+  /* 24/12/2026 (Gonzalo): Pool con el control de la tele. Sin celular, la tele juega sola (pool.html?tvctl=1, contra la
+     compu) con el control. Con celular, el del control juega en el celular tocando O con el control de la tele: la tele
+     le reenvía las flechas y el OK (mensaje "poolk") y pool.html las usa igual que si fueran suyas. */
   function juegoPoolTV(T,actualizar){
-    let iframe=null,listo=false,cola=[],muerto=false;const dueno=T.mando;
+    let iframe=null,listo=false,cola=[],muerto=false;const sinCel=!T.jug.some(j=>!j.espejo),dueno=sinCel?"ptele":T.mando;
+    const ultK={};
+    function teclaTV(e){if(muerto||!/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(e.key))return;if(document.querySelector(".grp-apertura,.grp-overlay"))return;
+      e.preventDefault();e.stopImmediatePropagation();const v=e.type==="keydown";
+      if(sinCel){if(iframe&&iframe.contentWindow)iframe.contentWindow.postMessage({t:"gya-pool-key",k:e.key,v},location.origin);return;}
+      /* por la red: las repeticiones del control (tecla apretada) van cada 250 ms para que el celular sepa que sigue apretada */
+      const n=performance.now();if(v&&e.repeat&&n-(ultK[e.key]||0)<250)return;ultK[e.key]=n;
+      T.mandar({t:"poolk",cod:T.cod,para:dueno,k:e.key,v});}
+    addEventListener("keydown",teclaTV,true);addEventListener("keyup",teclaTV,true);
     const enviar=m=>{if(listo&&iframe&&iframe.contentWindow)iframe.contentWindow.postMessage({t:"gya-tv-pool",m},location.origin);else{cola.push(m);if(cola.length>80)cola.shift();}};
     function mensaje(e){if(muerto||!iframe||e.source!==iframe.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-tv-pool")return;
       if(e.data.a==="listo"){listo=true;const c=cola;cola=[];c.forEach(enviar);}}
-    addEventListener("message",mensaje);
+    function mensajeCtl(e){if(muerto||!iframe||e.source!==iframe.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-tv")return;if(e.data.m&&e.data.m.k==="salir")T.volverMenu();}
+    addEventListener("message",mensaje);if(sinCel)addEventListener("message",mensajeCtl);
     function accion(m){if(m.a!=="pool_tv"||m.pid!==dueno||!m.m||typeof m.m!=="object")return;if(m.m.k==="salir"){T.volverMenu();return;}enviar(m.m);}
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1557" title="Pool Bar"></iframe></div>`;
+        raiz.innerHTML=sinCel?`<div class="tl-pze"><iframe src="pool.html?tvctl=1&amp;v=1586" title="Pool Bar"></iframe></div>`:`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1586" title="Pool Bar"></iframe></div>`;
         iframe=raiz.querySelector("iframe");}
     }
-    function cel(){return{pantalla:"pool_tv",dueno,nombre:nombreDe(T,dueno)};}
-    return{accion,pintar,cel,fin(){muerto=true;removeEventListener("message",mensaje);}};
+    function cel(){return{pantalla:"pool_tv",dueno,tv:sinCel?1:0,nombre:sinCel?"":nombreDe(T,dueno)};}
+    return{accion,pintar,cel,tecla:()=>true,fin(){muerto=true;removeEventListener("message",mensaje);removeEventListener("message",mensajeCtl);removeEventListener("keydown",teclaTV,true);removeEventListener("keyup",teclaTV,true);}};
   }
   /* ---------- Puzzle espejo (31/10/2026) ----------
      Gonzalo: "quiero que se vea igual en el cel como en la tele: juego desde el cel pero reproduzco en la tele".
@@ -4270,6 +4282,8 @@
         m=>{if(m.t==="ruleta_sala"&&m.cod===codCel&&/^[0-9A-Z]{4,6}$/.test(String(m.sala||""))){irRuleta(String(m.sala),nombre);return;}
           if(m.t==="vistas"&&m.cod===codCel&&m.para===yo&&m.j==="rosco"&&Array.isArray(m.l)){try{Vistas.marcar("rosco",m.l.slice(0,40).map(String));}catch(e){}return;}
           if(m.t==="echado"&&m.cod===codCel&&m.para===yo){echado();return;}
+          /* Pool: las flechas y el OK del control de la tele llegan al pool de este celular (24/12/2026). */
+          if(m.t==="poolk"&&m.cod===codCel&&m.para===yo){if(poolMarco&&poolMarco.contentWindow)try{poolMarco.contentWindow.postMessage({t:"gya-pool-key",k:String(m.k),v:!!m.v},location.origin);}catch(_){}return;}
           /* La tele avisa que subiste de nivel jugando solo: se guarda en el juego del celular (06/12/2026). */
           if(m.t==="nivel"&&m.para===yo&&Number(m.n)>=1){const K={rosco:["gya_rosco_rioplatense","nivelMax"],sopa:["gya_sopa_fugaz","nivelMax"],palabra:["gya_palabra_secreta","nivel"],silabario:["gya_silabario_rioplatense","nivelMax"],frases:["gya_frases_en_giro","nivelMax"],memoria:["gya_memoria_en_giro","nivelMax"],rueda:["gya_rueda_de_letras","nivelMax"]}[m.juego];
             if(K){try{const d=JSON.parse(localStorage.getItem(K[0])||"{}")||{};if(!(Number(d[K[1]])>=Number(m.n))){d[K[1]]=Number(m.n);localStorage.setItem(K[0],JSON.stringify(d));}}catch(e){}}return;}
@@ -4596,10 +4610,10 @@
     let pzeMarco=null,pzeOyendo=false,poolMarco=null,poolOyendo=false;
     /* Pool Bar en la tele: el del control juega a pantalla completa en su celular y todo se manda a la tele. */
     function pintarPoolTv(c,cab,soyMando){
-      if(c.dueno!==yo){if(poolMarco){poolMarco.remove();poolMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p><b>${esc(c.nombre||"")}</b> está jugando desde su celular. ¡Mirá la tele 📺!</p></div>`;return;}
+      if(c.dueno!==yo){if(poolMarco){poolMarco.remove();poolMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>${c.tv?LRM("Se está jugando con el control de la tele. ¡Mirá la tele 📺!","Someone is playing with the TV remote. Watch the TV 📺!","Играют пультом от телевизора. Смотри на экран 📺!"):`<b>${esc(c.nombre||"")}</b> ${LRM("está jugando desde su celular. ¡Mirá la tele 📺!","is playing from their phone. Watch the TV 📺!","играет со своего телефона. Смотри на экран 📺!")}`}</p></div>`;return;}
       if(poolMarco&&document.body.contains(poolMarco))return;
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>Se ve en la tele 📺</p></div>`;
-      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=38";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
+      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=1586";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
       poolMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#1d1430";
       document.body.appendChild(poolMarco);
       if(!poolOyendo){poolOyendo=true;addEventListener("message",e=>{if(!poolMarco||e.source!==poolMarco.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-tv"||!e.data.m)return;
