@@ -24,6 +24,8 @@
   const sfx=id=>{try{if(typeof sonarSFX==="function")sonarSFX(id);}catch(e){}};
   /* Sonidos iguales en todos los juegos de la tele (30/10/2026): acierto, error, cuenta regresiva,
      arranque, tiempo que se acaba y turno/palabra/ronda nueva. */
+  /* 24/12/2026 (Gonzalo: «Silabario no tiene sonido de acierto»): el sonido corto de acierto de los videos. */
+  function aciertoCorto(){try{const a=new Audio("assets/audio/acierto-corto.mp3");a.volume=.9;a.play().catch(()=>SND.ok());}catch(_){SND.ok();}}
   const SND={
     ok(){sonar(720,.12,"triangle",.08);setTimeout(()=>sonar(980,.2,"sine",.08),110);},
     mal(){sonar(170,.3,"sawtooth",.05);},
@@ -3742,7 +3744,7 @@
       if(ids.length!==it.silabas.length||new Set(ids).size!==ids.length||ids.some(i=>!fichas[i]||fichas[i].u||fichas[i].r))return;
       const texto=ids.map(i=>fichas[i].t).join("");
       if(texto===it.respuesta){estados[actual]="acierto";puntos[pid]+=100;ganador=pid;fichas.forEach(f=>{if(f.p===actual){f.u=true;f.rep=true;}});
-        ult[pid]={ok:true,t:Date.now(),txt:"¡Bien! +100 · "+it.respuesta};SND.ok();
+        ult[pid]={ok:true,t:Date.now(),txt:"¡Bien! +100 · "+it.respuesta};aciertoCorto();
         /* Fluido como en el celular (20/12/2026): al acertar pasa directo a la próxima, con un aviso corto. */
         ultimo={ok:true,quien:nombreDe(T,pid),resp:it.respuesta,t:Date.now()};siguiente(true);return;}
       fallos[pid]=true;ult[pid]={ok:false,t:Date.now(),txt:"No era «"+texto+"»"};SND.mal();
@@ -3773,18 +3775,21 @@
     }
     function pintar(raiz){
       const GB="presentacion-y-locucion-extensiones/Giro/",it=items[actual]||{silabas:[],pista:""},rev=fase==="revela",resp=fase==="respuesta";
+      /* 24/12/2026 (Gonzalo: «cuando acertás hace varias veces el verde con el puntaje»): la tele se repinta cada segundo y
+         eso reiniciaba las animaciones; ahora cada animación corre una sola vez (después se pinta quieta). */
+      const animFlash=!!ultimo&&ultimo.t!==flashPint;if(ultimo)flashPint=ultimo.t;const animMez=mezclado!==mezPint&&Date.now()-mezclado<900;mezPint=mezclado;
       const aciertos=estados.filter(x=>x==="acierto").length,errores=estados.filter(x=>x==="error").length;
       const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}" class="${ganador===j.pid&&resp?"tl-or-ok":""}${fallos[j.pid]&&!resp?" tl-sb-fallo":""}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
       raiz.innerHTML=`<div class="tl-or tl-or-sil tl-sb"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
         <div class="tl-or-top"><span>🔤 SILABARIO</span><span>NIVEL ${nivelTablero} · ✓ ${aciertos}/${items.length}${errores?" · ✘ "+errores:""}</span><span class="tl-or-reloj${tiempo<=10000?" tl-urgente":""}" id="tlOrReloj">${Math.ceil(tiempo/1000)}</span></div>
-        <div class="tl-sb-cuerpo"><div class="tl-sb-tablero${Date.now()-mezclado<900?" tl-sb-mezcla":""}" style="--cols:${C.columnas}">${orden.map(id=>{const f=fichas[id];return`<span class="${f.u?"tl-sb-usada":""}${f.r?" tl-sb-relleno":""}${resp&&f.p===actual?" tl-sb-marca":""}">${esc(f.t)}</span>`;}).join("")}</div>
+        <div class="tl-sb-cuerpo"><div class="tl-sb-tablero${animMez?" tl-sb-mezcla":""}" style="--cols:${C.columnas}">${orden.map(id=>{const f=fichas[id];return`<span class="${f.u?"tl-sb-usada":""}${f.r?" tl-sb-relleno":""}${resp&&f.p===actual?" tl-sb-marca":""}">${esc(f.t)}</span>`;}).join("")}</div>
           <aside class="tl-sb-panel">${rev?`<div class="tl-sp-fin">${esc(resultado)}</div>`:`<small>ARMÁ LA PALABRA</small><p class="tl-or-pista">${esc(it.pista)}</p>
             <div class="tl-or-slots">${it.silabas.map(x=>resp?`<span class="tl-or-vista">${esc(x)}</span>`:"<span></span>").join("")}</div>
-            ${resp?`<p class="tl-sb-res">${ganador?"✅ ¡La armó "+esc(nombreDe(T,ganador))+"!":"❌ Era "+esc(it.respuesta)}</p>`:ultimo&&Date.now()-ultimo.t<2600?`<p class="tl-sb-res tl-sb-flash${ultimo.ok?"":" tl-sb-flash-mal"}">${ultimo.ok?"✅ <b>"+esc(ultimo.quien)+"</b>":"❌ <span>Nadie la sacó</span>"} · ${esc(ultimo.resp)}</p>`:`<p class="tl-sb-res">(${it.silabas.length} sílaba${it.silabas.length===1?"":"s"})</p>`}`}
+            ${resp?`<p class="tl-sb-res">${ganador?"✅ ¡La armó "+esc(nombreDe(T,ganador))+"!":"❌ Era "+esc(it.respuesta)}</p>`:ultimo&&Date.now()-ultimo.t<2600?`<p class="tl-sb-res tl-sb-flash${ultimo.ok?"":" tl-sb-flash-mal"}${animFlash?"":" tl-quieto"}">${ultimo.ok?"✅ <b>"+esc(ultimo.quien)+"</b>":"❌ <span>Nadie la sacó</span>"} · ${esc(ultimo.resp)}</p>`:`<p class="tl-sb-res">(${it.silabas.length} sílaba${it.silabas.length===1?"":"s"})</p>`}`}
             <div class="tl-sp-rank">${ranking}</div></aside></div>
         <p class="tl-or-ayuda">${rev?"⏳ Ya viene el próximo tablero…":Date.now()-mezclado<2500?"🌀 ¡El tablero se mezcló!":"📱 Tocá las sílabas en orden en tu celular · el primero que la arma suma 100"}</p>${rev?"":ayudaCtl(LRM("Flechas y OK: elegí las sílabas en orden","Arrows and OK: pick the syllables in order","Стрелки и OK: выбирай слоги по порядку"))}</div>`;
     }
-    let foco=-1,sel=[],selK="";const SEL_SB=".tl-sb-tablero span";
+    let foco=-1,sel=[],selK="",flashPint=0,mezPint=0;const SEL_SB=".tl-sb-tablero span";
     function ctlPintar(raiz){const k=tableros+"-"+actual;if(selK!==k){sel=[];selK=k;}if(fase!=="jugando")return;
       const els=marcarCtl(raiz,SEL_SB,foco);els.forEach((e,p)=>e.classList.toggle("tl-ctl-sel",sel.includes(orden[p])));
       const slots=raiz.querySelectorAll(".tl-or-slots span");if(sel.length)slots.forEach((s,i)=>{s.textContent=sel[i]!=null?fichas[sel[i]].t:"";s.classList.toggle("tl-ctl-sel",sel[i]!=null);});}
@@ -3862,17 +3867,20 @@
       const GB="presentacion-y-locucion-extensiones/Giro/";
       if(!frase){raiz.innerHTML=`<div class="tl-centro"><h1>Preparando…</h1></div>`;return;}
       const rev=fase!=="jugando",solo=jugadores.length===1,mio=solo?(armado[jugadores[0].pid]||[]):[],usadas=new Set(mio);
+      /* 24/12/2026 (Gonzalo: «Frases en giro hace tintineos en las palabras»): la tele se repinta cada segundo y las palabras
+         puestas / reveladas / mezcladas volvían a animarse cada vez. Ahora solo se anima lo que recién aparece. */
+      const clave=ronda+"|"+fase,prevMio=clave===frPint.k?frPint.n:0,animRev=rev&&clave!==frPint.k,animGiro=girado!==frPint.g&&Date.now()-girado<900;frPint={k:clave,n:mio.length,g:girado};
       const jug=jugadores.map(j=>{const a=armado[j.pid]||[];
         return`<span class="${resueltos[j.pid]?"tl-or-ok":""}${fuera(j.pid)?" tl-sb-fallo":""}">${resueltos[j.pid]?resueltos[j.pid]+"º ✓ ":fuera(j.pid)?"✘ ":""}${esc(j.n)} · <b>${puntos[j.pid]}</b>${!solo&&!rev&&!resueltos[j.pid]&&a.length?`<em class="tl-or-mini">${a.map(i=>esc(fichas[i])).join(" ")}</em>`:""}</span>`;}).join("");
       raiz.innerHTML=`<div class="tl-or tl-or-fra"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
         <div class="tl-or-top"><span>💬 FRASES EN GIRO</span><span>NIVEL ${nivelFrase}${C.senuelos?" · "+C.senuelos+" trampa"+(C.senuelos>1?"s":""):""} · 🌀 gira en ${Math.max(0,Math.ceil(giroMs/1000))} s</span><span class="tl-or-reloj${tiempo<=10000?" tl-urgente":""}" id="tlOrReloj">${Math.ceil(tiempo/1000)}</span></div>
         <div class="tl-or-card"><small>ORDENÁ LA FRASE</small><p class="tl-or-pista">${esc(frase.pista||"")}</p>
-          <div class="tl-or-slots">${palabras.map((x,k)=>rev?`<span class="tl-or-vista">${esc(x)}</span>`:mio[k]!=null?`<span class="tl-or-puesta">${esc(fichas[mio[k]])}</span>`:`<span></span>`).join("")}</div>
-          ${rev?`<p class="tl-sb-res">${gano?"🎉 ¡La armaron! Pasan al nivel "+nivel:"😮 Nadie la armó · otra frase del mismo nivel"}</p>`:`<div class="tl-or-fichas${Date.now()-girado<900?" tl-sb-mezcla":""}">${ord.map(i=>`<span class="${usadas.has(i)?"tl-or-usada":""}">${esc(fichas[i])}</span>`).join("")}</div>`}</div>
+          <div class="tl-or-slots">${palabras.map((x,k)=>rev?`<span class="tl-or-vista${animRev?"":" tl-quieto"}">${esc(x)}</span>`:mio[k]!=null?`<span class="tl-or-puesta${k>=prevMio?"":" tl-quieto"}">${esc(fichas[mio[k]])}</span>`:`<span></span>`).join("")}</div>
+          ${rev?`<p class="tl-sb-res">${gano?"🎉 ¡La armaron! Pasan al nivel "+nivel:"😮 Nadie la armó · otra frase del mismo nivel"}</p>`:`<div class="tl-or-fichas${animGiro?" tl-sb-mezcla":""}">${ord.map(i=>`<span class="${usadas.has(i)?"tl-or-usada":""}">${esc(fichas[i])}</span>`).join("")}</div>`}</div>
         <div class="tl-or-jug">${jug}</div>
         <p class="tl-or-ayuda">${rev?"⏳ Ya viene la siguiente…":"📱 Armala en tu celular · 3 intentos · cada error resta 10 s"+(C.senuelos?" · ¡hay palabras de más!":"")}</p>${rev?"":ayudaCtl(LRM("Flechas y OK: elegí las palabras en orden","Arrows and OK: pick the words in order","Стрелки и OK: выбирай слова по порядку"))}</div>`;
     }
-    let foco=-1,sel=[],selR=0;const SEL_FR=".tl-or-fichas span";
+    let foco=-1,sel=[],selR=0,frPint={k:"",n:0,g:0};const SEL_FR=".tl-or-fichas span";
     function ctlPintar(raiz){if(selR!==ronda){sel=[];selR=ronda;}if(fase!=="jugando")return;
       const els=marcarCtl(raiz,SEL_FR,foco);els.forEach((e,p)=>e.classList.toggle("tl-ctl-sel",sel.includes(ord[p])));
       if(sel.length&&jugadores.length!==1){const slots=raiz.querySelectorAll(".tl-or-slots span");slots.forEach((s,i)=>{s.textContent=sel[i]!=null?fichas[sel[i]]:"";s.classList.toggle("tl-ctl-sel",sel[i]!=null);});}}

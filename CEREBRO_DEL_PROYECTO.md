@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1573: tele — Silabario con sonido de acierto y sin parpadeo; Frases en Giro sin tintineo
+- Gonzalo: «Silabario no tiene sonido de acierto y hace un efecto raro cuando acertás (hace varias veces el verde con el puntaje)… Frases en giro hace tintineos en las palabras».
+- Causa: la tele repinta todo cada segundo (por el reloj) y eso reiniciaba las animaciones CSS (el cartel verde de acierto, las palabras puestas/reveladas y la mezcla). Ahora cada animación corre una sola vez y después se pinta quieta (clase `.tl-quieto{animation:none}` en tele.css; `flashPint`/`mezPint` en juegoSilabario, `frPint` en juegoFrases).
+- Sonido: `aciertoCorto()` en tele.js (assets/audio/acierto-corto.mp3, el de los videos) al acertar en Silabario.
+- Pendiente de confirmar con Gonzalo: «que no tenga 30 segundos por palabra, que sea igual que el cel, mismos niveles». La tele ya usa la misma fórmula del celular (16 s × palabras × margen del nivel, tablero 5×5/6×6/7×7…), pero guarda su propio nivel aparte.
+- ?v: tele.js y tele.css sb1573.
+
 ### 24/12/2026 — v1572: Impostor Trivia con fútbol difícil, sonido de error y reloj igual en tele y celular
 - Gonzalo: «darle un sonido de error; sigo diciendo que las preguntas del fútbol son muy fáciles, que sea difícil; a veces se desfasa entre la tele y el cel, que vayan iguales siempre».
 - Preguntas: se rehicieron completas las categorías Fútbol (51), Mundiales (31) y Cracks del fútbol (31) en impostor-concurso.js, con intrusos creíbles (no más «Harry Kane campeón con Francia»): planteles campeones con el que quedó afuera (Benzema 2018, Reus 2014, Romário 2002, Lo Celso 2022…), Balón de Oro, goleadores de Mundiales, clubes que nunca ganaron la Champions/Libertadores, quién nunca jugó en tal club, finales, sedes, técnicos, Maracanazo, etc. Traducciones EN/RU de preguntas y nombres agregadas en impostor-idiomas.js. «Fútbol rioplatense» quedó como estaba. El banco en inglés (impostor-trivia-en.js) no se tocó.

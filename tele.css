@@ -1033,3 +1033,4 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-ctl-foco{outline:.35vw solid #F5B301!important;outline-offset:.15vw;box-shadow:0 0 1.4vw #F5B301CC!important;position:relative;z-index:3}
 .tl-ctl-sel{background:#F5B301!important;color:#160B24!important}
 .tl-ctl-ayuda{position:fixed;left:50%;bottom:.6vh;transform:translateX(-50%);z-index:6;padding:.25vh .9vw;border-radius:999px;background:#160B24B3;color:#F6EFE2;font:700 clamp(10px,1vw,20px) Outfit,system-ui,sans-serif;opacity:.8;white-space:nowrap;pointer-events:none}
+.tl-quieto{animation:none!important}
