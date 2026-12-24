@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1605: Rosco en la tele → la pista se lee en el celular
+- Gonzalo probó en la tele: «no sale audio, que salga en el celu el Rosco». Igual que 100 Rioplatenses (v1604): la pista («Empieza con la D. …», voz del navegador) la lee el celular del que tiene el control (T.vozCel → {t:"vozcien", rid}). El micrófono se abre cuando el celular avisa que terminó («vozfin», +350 ms) para que no se escuche a sí mismo; si no avisa, se abre igual a los 2,5 s + 85 ms por letra. Pausa/apelación callan también la voz del celular. Sin celular, lee la tele como antes. Giro, música y sonidos grabados siguen en la tele.
+- Quedan con voz en el celular: Impostor Trivia, 100 Rioplatenses y Rosco.
+
 ### 24/12/2026 — v1604: 100 Rioplatenses en la tele → la voz que lee sale en el celular (deshace v1603)
 - v1603 había pasado TODO el sonido de todos los juegos de la tele al celular: Gonzalo NO lo pidió («Giro y todo eso salía bien en la tele, la voz fue grabada con Charon; solo era el juego que te dije, porque sale con API y la API en la tele no tomaba»). LECCIÓN: hacer solo el juego que nombra.
 - Ahora: tele.js vuelve a como estaba antes de v1603 y SOLO en 100 Rioplatenses (T.juego==="cien", en juego) la voz del navegador (speechSynthesis) se manda al celular del que tiene el control ({t:"vozcien"}) y en la tele se lee en silencio (volume 0, mismos tiempos). Giro, música y sonidos grabados siguen en la tele. Sin celular, suena en la tele. Se borró giro-apertura-tele-audio.mp3.

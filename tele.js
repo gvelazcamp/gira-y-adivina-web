@@ -611,6 +611,9 @@
     if(window.speechSynthesis){const ss=window.speechSynthesis,speak0=ss.speak.bind(ss),cancel0=ss.cancel.bind(ss);
       ss.speak=u=>{try{const para=vozCienPara();if(para){mandar({t:"vozcien",cod,para,n:++vozCienN,txt:String(u.text||"").slice(0,400),lang:u.lang||"es-UY",rate:u.rate||1,pitch:u.pitch||1});u.volume=0;}}catch(e){}return speak0(u);};
       ss.cancel=()=>{try{const para=vozCienPara();if(para)mandar({t:"vozcien",cod,para,n:++vozCienN,cx:1});}catch(e){}return cancel0();};}
+    /* 24/12/2026 (Gonzalo: «no sale audio, que salga en el celu el Rosco»): el Rosco manda la pista al celular y abre el micrófono
+       cuando el celular avisa que terminó de leerla («vozfin»), así no se escucha a sí mismo. */
+    T.vozCel=o=>{try{const h=T.jug.filter(j=>!j.espejo);if(!h.length)return false;const para=(h.find(j=>j.pid===T.mando)||h[0]).pid;mandar({t:"vozcien",cod,para,n:++vozCienN,...o});return true;}catch(e){return false;}};
     /* Música de juego en la tele (01/11/2026, Gonzalo: "que los demás tengan su música de juego, sin ser el Rosco").
        Cada juego usa su música de siempre (assets/audio/*-musica.mp3), bajita para no tapar el micrófono de los
        celulares. Se calla mientras habla Giro (presentación), en el podio y en el menú. El Rosco y el Duelo
@@ -3015,7 +3018,7 @@
     /* Como en el celular (01/11/2026, Gonzalo): antes de abrir el micrófono, la tele lee la pista en voz alta
        ("Empieza con la A. …"); el micrófono se prende recién cuando termina. Mientras lee, el reloj no corre. */
     let leyendo=false,leerT=null;
-    function callarPista(){leyendo=false;clearTimeout(leerT);try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+    function callarPista(){const lee=leyendo;leyendo=false;clearTimeout(leerT);try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}if(lee)try{T.vozCel&&T.vozCel({cx:1});}catch(e){}}
     function abrirMic(id){if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;leyendo=false;clearTimeout(leerT);vozBloqueada=false;vozDesde=Date.now();actualizar();}
     function reanudarVoz(id){
       if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;
@@ -3023,6 +3026,8 @@
       const d=items[actual];
       if(!d||!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){abrirMic(id);return;}
       const texto=regla(d)+". "+d.definicion;
+      if(T.vozCel&&T.vozCel({txt:texto.slice(0,400),lang:roscoEn?"en-US":"es-UY",rate:.97,pitch:.9,rid:id})){
+        leyendo=true;actualizar();clearTimeout(leerT);leerT=setTimeout(()=>abrirMic(id),Math.min(15000,2500+texto.length*85));return;}
       try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang=roscoEn?"en-US":"es-UY";u.rate=.97;
         const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm){u.voice=vm;u.pitch=.9;}else u.pitch=.8;
         u.onend=u.onerror=()=>{if(id===vozBloqueoId)setTimeout(()=>abrirMic(id),250);};
@@ -3082,6 +3087,7 @@
       if(G()&&G().habilitado()&&G().mostrarFinal({aciertos:ok,errores:mal,total:items.length,puntos:ok*10,estudio:true},()=>{if(!muerto&&fase==="cierre"){fase="fin";actualizar();}})){fase="cierre";actualizar();return;}
       fase="fin";actualizar();}
     function accion(m){
+      if(m.a==="vozfin"){if(leyendo&&Number(m.rid)===vozBloqueoId){const id=vozBloqueoId;setTimeout(()=>abrirMic(id),350);}return;}
       if(m.a==="rs_seguir"){if(varios){varios.fin();return;}if(G()&&(fase==="show"||fase==="cierre"))G().avanzar();return;}
       if(fase==="show"||fase==="cierre")return;
       if(m.a==="rs_apelar"){const own=P.findIndex(j=>j.pid===m.pid),k=m.pid===T.mando&&m.k!=null?Number(m.k):own;pedirApelacion(k,Number(m.i));return;}
@@ -4393,7 +4399,9 @@
           if(m.t==="vistas"&&m.cod===codCel&&m.para===yo&&m.j==="rosco"&&Array.isArray(m.l)){try{Vistas.marcar("rosco",m.l.slice(0,40).map(String));}catch(e){}return;}
           if(m.t==="vozcien"&&m.cod===codCel&&m.para===yo){const n=Number(m.n)||0;if(n&&n<=vozCienUlt&&vozCienUlt-n<300)return;if(n)vozCienUlt=n;
             try{if(m.cx){speechSynthesis.cancel();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(m.txt||"").slice(0,400));u.lang=String(m.lang||"es-UY");u.rate=Number(m.rate)||1;u.pitch=Number(m.pitch)||1;
-              const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm)u.voice=vm;speechSynthesis.speak(u);}catch(e){}return;}
+              const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm)u.voice=vm;
+              if(m.rid!=null){const rid=m.rid;let ya=false;u.onend=u.onerror=()=>{if(ya)return;ya=true;mandar({t:"accion",a:"vozfin",rid});};}
+              speechSynthesis.speak(u);}catch(e){}return;}
           if(m.t==="echado"&&m.cod===codCel&&m.para===yo){echado();return;}
           /* Pool: las flechas y el OK del control de la tele llegan al pool de este celular (24/12/2026). */
           if(m.t==="poolk"&&m.cod===codCel&&m.para===yo){if(poolMarco&&poolMarco.contentWindow)try{poolMarco.contentWindow.postMessage({t:"gya-pool-key",k:String(m.k),v:m.v==="p"?"p":!!m.v},location.origin);}catch(_){}return;}
