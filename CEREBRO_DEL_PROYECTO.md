@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — YouTube: Short «Leyendas del fútbol» publicado
+- Gonzalo: «publicá el 3, Palabra Secreta leyendas, como short». Publicado: https://www.youtube.com/watch?v=bjHYV_N-VzQ (público, miniatura puesta). Video: puente resultados/youtube/serie-20261219/ps3 (Zidane, Beckham, Neymar; el último —Haaland— sin revelar). Pedido youtube/pedidos/short-palabra-secreta-leyendas-20261224.json.
+- Siguen sin publicar (terminados): serie-20261219/imp2 (Impostor fútbol, San Siro), serie-20261219/ps2 (cracks argentinos) y short-simpsons-20261218/Short_Simpsons_60s_v2.mp4. Subir solo con OK explícito de Gonzalo.
+- youtube-puente.yml: el upload del recibo tiene `continue-on-error` (la cuota de artefactos de GitHub está llena; el recibo queda en el log como RECEIPT).
+
 ### 24/12/2026 — Corrección de hechos: dinero real
 - Las compras con dinero real NO están en pausa (CLAUDE.md quedó viejo con «PAUSA DE DINERO REAL»: ese bloque ya no existe). Android/app: Google Play Billing (`tnInicializarBilling`); navegador (compu e iPhone): PayPal desde el 06/12. La regla CSS `html.sin-pago-real` (06/11, ocultar compras en iPhone) sigue en index.html pero ningún código agrega esa clase: en iPhone las compras se ven y se pagan con PayPal, como quiere Gonzalo.
 - AdMob solo corre dentro de la app Android (puente gya-ads-live.js); en el navegador del celular no hay anuncios. Para navegador: AdSense (sitio) y, una vez aprobado, «AdSense para juegos» (H5 Games Ads); alternativa si rechazan: GameDistribution / GameMonetize.
