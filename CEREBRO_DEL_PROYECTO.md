@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1601: «Jugar online» → Pool Bar con «🌐 Rival online»
+- Gonzalo: en la lista de Jugar online a Pool Bar le faltaba el jugar online (solo abría el menú). Ahora tiene la etiqueta «Rival online» y entra directo a buscar rival (index.html: window.gyaPoolOnline=true; pool.html al arrancar lo lee y llama buscarRival()). pool.js/pool.html v39.
+
 ### 24/12/2026 — v1600: splash al cambiar de idioma + imagen de Social al instante
 - Gonzalo: «cada bandera seleccionada su splash» y que las imágenes de Social abran de una. Español→inglés se cambiaba sin recargar y no se veía nada: ahora splashIdioma() (index.html, al lado del click de #idiomasChip) tapa con el splash en inglés ~1,7 s y cambia el idioma por debajo. Inglés→español ya recargaba (sale el splash español, o el latino si es de Latinoamérica); ruso recarga con splash-ru. 6 s después de cargar se baja el splash del otro idioma para que aparezca al toque. La imagen de Social ya no es loading="lazy" (baja al abrir el juego) y la precarga baja solo la del idioma actual.
 

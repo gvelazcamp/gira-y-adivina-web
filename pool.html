@@ -1458,7 +1458,7 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
     requestAnimationFrame(paso);}
 })();
 if(TVCTL){const a=document.createElement("div");a.id="ctlAyuda";a.innerHTML='<span></span><i id="ctlFzBar"><b></b></i>';a.firstChild.textContent=T("🎮 ◀ ▶ apuntar · ▲ ▼ fino · OK: fuerza · OK otra vez: tirar","🎮 ◀ ▶ aim · ▲ ▼ fine · OK: power · OK again: shoot","🎮 ◀ ▶ прицел · ▲ ▼ точно · OK: сила · OK ещё раз: удар");document.body.appendChild(a);}
-medir();armar();if(TVVER){esperaTv();try{parent.postMessage({t:"gya-tv-pool",a:"listo"},location.origin)}catch(_){}}else menu();requestAnimationFrame(bucle);
+medir();armar();if(TVVER){esperaTv();try{parent.postMessage({t:"gya-tv-pool",a:"listo"},location.origin)}catch(_){}}else{menu();/* 24/12/2026 (Gonzalo): desde «Jugar online» del inicio entra directo a buscar rival */let on=false;try{on=parent.gyaPoolOnline===true;parent.gyaPoolOnline=false;}catch(_){}if(on)buscarRival();}requestAnimationFrame(bucle);
 /* ===== 🌎 Defendé tu país (21/12/2026, Gonzalo): misma lógica que en Tutti Frutti.
    Ranking mundial del Pool Bar, para siempre. Solo suma la partida GANADA (+100), jugada desde
    «Defendé tu país» (contra rivales online o con un amigo por link ?pool=…&def=1).
