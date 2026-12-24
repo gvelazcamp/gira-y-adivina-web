@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1565: ¿Qué número soy?, control nuevo en el celular (tele)
+- Gonzalo (captura del control): «no me gusta la visual». Pantalla de turno del celular (numero-voz.js `crearCel`, ?v=nv1565; numero-voz.css ?v=6): reloj circular que se va vaciando (rojo y latiendo en los últimos 5 s), «Le toca a <nombre>» grande, estado del micrófono como pastilla, lo que escuchó entre comillas, casillero «O escribí el número» con botón ➤ al lado, «⏭ Paso» y «✓ Lo dijo bien» (verde) grandes uno al lado del otro, «⏸ Pausar» chico, puntajes en pastillas con el que juega marcado. Mismos botones y acciones de antes (data-nv-*). Probado a 412 y 360 sin desbordes.
+- Revisión pedida («fijate si pasa en otro»): todos los demás podios de la tele ya mandaban el avatar; solo faltaba en ¿Qué número soy? (arreglado en v1564). Los de grupo («Todo el grupo») van sin avatar a propósito.
+
 ### 24/12/2026 — v1564: ¿Qué número soy? en la tele festeja con los avatares
 - Gonzalo: «en Android TV no sale el festejo de los avatares que tenés elegidos después». Causa: el podio final (podioTele de tele.js) recibía las filas sin `av`, así que mostraba solo nombres y puntos. Ahora numero-voz.js (?v=nv1564) manda el avatar de cada jugador (el del celular conectado con ese nombre, `p.mic`); si el nombre lo escribió el moderador y no hay celular con ese nombre, queda sin foto como antes. sw gya-cache-v1564-numero-avatares.
 

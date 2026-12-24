@@ -14,3 +14,24 @@
 
 /* 24/12/2026: en la tele, número + pregunta escrita */
 .nv-number-only.nv-con-preg .nv-answer{font-size:min(calc(130cqw / var(--nv-digits)),56cqh)}.nv-preg-tv{margin:2cqh 4cqw 0;max-width:92cqw;text-align:center;font-weight:800;line-height:1.2;font-size:min(5.6cqw,7.5cqh);color:#fff}
+
+/* 24/12/2026 (Gonzalo: «no me gusta la visual»): control del celular en la tele, más claro */
+.nv-phone .nv-phone-tit{font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:#cbb8e6;margin:0 0 14px;font-weight:800}
+.nv-turno{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 12px}
+.nv-reloj{--p:100;width:96px;height:96px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,#2a1a45 80%,transparent 81%),conic-gradient(#F5B301 calc(var(--p)*1%),#ffffff1a 0);transition:background .3s}
+.nv-reloj b{font-size:38px;line-height:1;color:#ffdc7e}.nv-reloj small{font-size:12px;color:#cbb8e6;font-weight:700}
+.nv-reloj.nv-urge{background:radial-gradient(closest-side,#2a1a45 80%,transparent 81%),conic-gradient(#ff4d6d calc(var(--p)*1%),#ffffff1a 0);animation:nvLatido .9s ease-in-out infinite}.nv-reloj.nv-urge b{color:#ff8fa3}
+@keyframes nvLatido{50%{transform:scale(1.06)}}
+.nv-quien{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}.nv-quien small{font-size:13px;color:#cbb8e6;font-weight:700}.nv-quien strong{font-size:28px;line-height:1.1;color:#fff;overflow-wrap:anywhere}
+.nv-phone .nv-mic-state{display:inline-flex;align-items:center;gap:8px;margin:4px auto 10px;padding:8px 16px;border-radius:999px;background:#37D6C01f;color:#9ff3e6;font-weight:800;font-size:16px}
+.nv-phone .nv-heard{margin:0 auto 10px;padding:10px 14px;border-radius:14px;background:#ffffff12;font-size:22px;font-weight:800;color:#ffdc7e;max-width:90%}
+.nv-phone .nv-text{display:flex;gap:8px;margin:6px 0 14px}
+.nv-phone .nv-text input{font-family:inherit;flex:1;min-width:0;height:54px;box-sizing:border-box;border-radius:14px;border:2px solid #F5B30166;background:#1b1030;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:0 12px;text-transform:none;letter-spacing:normal}
+.nv-phone .nv-text input::placeholder{text-transform:none;color:#a493c0;font-size:17px;font-weight:600;letter-spacing:normal}
+.nv-phone .nv-text input:focus{outline:none;border-color:#F5B301}
+.nv-phone .nv-enviar{font-family:inherit;flex:none;width:58px;height:54px;border:0;border-radius:14px;background:#F5B301;color:#2a1600;font-size:24px;font-weight:900;cursor:pointer}
+.nv-acciones{display:flex;gap:10px;margin:4px 0 10px}.nv-acciones button{font-family:inherit;flex:1;min-height:64px;border:0;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 4px 0 #0005}
+.nv-acciones button:active{transform:translateY(2px);box-shadow:0 2px 0 #0005}
+.nv-bien{background:linear-gradient(180deg,#2ecc71,#1e9e55)}.nv-paso{background:linear-gradient(180deg,#5b4a7a,#463863)}
+.nv-pausa{font-family:inherit;display:block;margin:2px auto 0;background:none;border:0;color:#cbb8e6;font-weight:800;font-size:15px;padding:8px 14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.nv-phone .nv-phone-scores{gap:8px;margin:16px 0 12px}.nv-phone .nv-phone-scores span{padding:6px 12px;border-radius:999px;background:#ffffff12;font-size:15px}.nv-phone .nv-phone-scores b{color:#ffdc7e;margin-left:4px}.nv-phone .nv-phone-scores .nv-yo{outline:2px solid #F5B301}
