@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1603: juegos de la tele → el sonido sale en el celular
+- Gonzalo: «que salgan en el cel, como el Rosco y la Trivia, ya sabemos que en la tele el audio no sale» (sin tocar la pantalla, con el control no hay permiso de sonido). tele.js iniciarTele(): se interceptan play/pause/volumen de los audios (y el sonido de la apertura de Giro, que es video: va giro-apertura-tele-audio.mp3), speechSynthesis (voz que lee) y bip/SND.boom; se mandan como {t:"snd"} al celular del que tiene el control (T.mando, si no el primer jugador; nunca al espejo). La tele los sigue reproduciendo EN SILENCIO (muted / volume 0) para que los tiempos no cambien. Celular: sonidoDeTele() los reproduce (número de orden para descartar repetidos/viejos).
+- Sin celulares (solo control remoto) suena en la tele como antes; si se va el celular, lo que estaba muteado vuelve a sonar en la tele. Rosco y Duelo no cambian (se juegan con el micrófono); en Impostor Trivia la pregunta ya la leía el celular (la tele la calla). Los juegos que van en un iframe (Pool, Puzzle, Ruleta) siguen con su sonido en la tele.
+- Probado 100 Rioplatenses (tele + 1 celular, red local): apertura, intro de Giro, música y «Ronda 1…» suenan en el celular y en la tele quedan muteados.
+
 ### 24/12/2026 — v1602: popup con el video de fiestas (segundo cartel, una vez)
 - Gonzalo: «este popup cuando inicien, como segundo, que muestre a todos» (el video «¡Gracias y felices fiestas!»). Script al final de index.html: #popFiestas (clase capa ver, así tele.js espera), assets/videos/fiestas-2026.mp4 (540×960, 2,8 MB) + póster .webp. Arranca sin sonido y en bucle; «🔊 Tocá para escuchar» lo reinicia con sonido; «¡Felices fiestas! 🎉» o ✕ lo cierran.
 - Sale UNA vez por dispositivo (gya_pop_fiestas_2026), después del primer cartel del día (espera a que no haya ninguno abierto 2 s); si ese día no hay otro cartel, a los ~9 s. Solo en español; no sale en Android sin la app (regla: solo Google Play), el día del alta, links de juegos/salas, ni después del 07/01/2027. ?fiestas=1 lo fuerza. Probado 412/360/1366 sin scroll; en inglés no sale.
