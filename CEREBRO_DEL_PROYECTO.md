@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1557 Pool: al mantener apretado no aparece «Traducir / Copiar / Seleccionar todo»
+- Gonzalo mandó captura: en una partida tocó el nombre del rival («Tomi_ARG») y se le seleccionó el texto con el menú de Android y la búsqueda de Google. «Que nunca salga».
+- pool.html (?v=38): `user-select:none` y `-webkit-touch-callout:none` en toda la página (menos campos de texto) y se bloquean `contextmenu` y `selectstart` fuera de los campos. Nada de scroll ni de toques cambió. pool.js ?v=38, tele.js ?v=pool1557 (refs de pool.html).
+- Probado: el doble toque ya no selecciona nada; la mesa carga sin errores.
+
 ### 24/12/2026 — v1556 Impostor Trivia en la tele: se corta apenas responde uno + sonido corto de acierto
 - **Qué pidió Gonzalo:** «si pongo Enzo Francescoli, que termine ahí con error y acierto, no hay que esperar hasta el final; el sonido de acierto, el de YouTube que es sencillo». Eligió «cortar la pregunta ya» (para todos) y que sea en la tele.
 - **Qué se hizo:** `ImpostorConcurso.motor` acepta `primero:true` (solo la tele lo usa): apenas responde uno, se revela: la correcta en verde, la elegida mal en rojo (también en la tele) y en la lista «✓/✕» el que respondió y «—» el que no llegó. Las salas online del celular siguen esperando a todos. Sonido de acierto en la tele: `assets/audio/acierto-corto.mp3` = el `correct.mp3` de los Shorts de YouTube (puente `resultados/youtube/palabra-secreta-short-4-20261217/correct.mp3`, 1,3 s); el error sigue igual.
