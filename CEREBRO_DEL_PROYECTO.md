@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### Indexación diaria (Search Console por el puente, para pedir la revisión de AdSense)
+- 24/12/2026 — Gonzalo: «revisá todos los días con el puente si se indexaron, para pedir revisión». La tarea programada existente (trig_0123dCMDnxE52t9TCTT1J7BH, NO crear otra) pasó a ser DIARIA a las 10:17 de Montevideo: todos los días dispara google-search-console-audit.yml del puente (solo lectura), cuenta las URLs de /blog/ indexadas y le avisa a Gonzalo; los días 1, 5, 9, 13, 17, 21, 25 y 29 además publica una nota (como antes). Aviso de «ya podés pedir la revisión» cuando ≥70 % de /blog/ esté indexado y sea ≥07/01/2027 (Claude no puede pedirla: la API de AdSense es solo lectura).
+- Puente: el workflow fallaba desde el 17/12 solo por la cuota de artefactos de GitHub llena; ahora el upload tiene `continue-on-error` (los datos están en el log: SUMMARY / INSPECTION).
+- 24/12/2026 — línea base: blog 0 de 25 indexadas (todas «Google no reconoce esta URL», son nuevas); sitio 27 de 82 indexadas (16 descubiertas sin indexar, 5 rastreadas sin indexar, 34 desconocidas).
+
 ### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
 - Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
 - 3 artículos nuevos en scripts/blog/articulos_juegos3.py (`JUEGOS3`): Palabra Secreta (~1070 palabras: Jotto, Mastermind, Lingo; niveles 6→3 intentos +1 si es larga, raya violeta, retos contrarreloj, modo en equipo con chat y «💡 Proponer», duelo; ~1.300 palabras secretas), Puzzle (sección Familia, ~750: John Spilsbury 1760, jigsaw, años 30; 12 a 1000 piezas; «Armar con un amigo» en vivo y en la tele), Ahorcado Rioplatense (~715: Alice Gomme 1894; 5 palabras, 6 errores, 22 categorías y ~900 palabras sin pistas; ejemplos reales de los datos: MARACANAZO, MATAMBRE, MORFAR, ESCOBERO; 4 modos). Datos verificados en palabra-secreta.js / puzzle.html / ahorcado-rioplatense-datos.js.
