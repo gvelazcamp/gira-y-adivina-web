@@ -3021,16 +3021,20 @@
     /* Como en el celular (01/11/2026, Gonzalo): antes de abrir el micrófono, la tele lee la pista en voz alta
        ("Empieza con la A. …"); el micrófono se prende recién cuando termina. Mientras lee, el reloj no corre. */
     let leyendo=false,leerT=null;
-    function callarPista(){const lee=leyendo;leyendo=false;clearTimeout(leerT);try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}if(lee)try{T.vozCel&&T.vozCel({cx:1},T.vozCelPara);}catch(e){}}
-    function abrirMic(id){if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;leyendo=false;clearTimeout(leerT);vozBloqueada=false;vozDesde=Date.now();actualizar();}
+    let leeRosco=null;
+    function callarPista(){leyendo=false;leeRosco=null;clearTimeout(leerT);try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+    function abrirMic(id){if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;leyendo=false;leeRosco=null;clearTimeout(leerT);vozBloqueada=false;vozDesde=Date.now();actualizar();}
     function reanudarVoz(id){
       if(muerto||fase!=="jugando"||id!==vozBloqueoId)return;
       clearTimeout(vozRespaldo);clearTimeout(vozReanudar);vozRespaldo=vozReanudar=null;
       const d=items[actual];
       if(!d||!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){abrirMic(id);return;}
       const texto=regla(d)+". "+d.definicion;
-      if(T.vozCel&&T.vozCel({txt:texto.slice(0,400),lang:roscoEn?"en-US":"es-UY",rate:.97,pitch:.9,rid:id},J()&&J().pid)){
-        leyendo=true;actualizar();clearTimeout(leerT);leerT=setTimeout(()=>abrirMic(id),Math.min(15000,2500+texto.length*85));return;}
+      /* 24/12/2026 (Gonzalo: «que haga lo mismo que Impostor Trivia»): igual que la Trivia, la pregunta va en el estado que recibe el celular
+         (lee) y el celular la dice; en la tele no suena. El micrófono se abre cuando el celular avisa que terminó (o por tiempo). */
+      {const h=T.jug.filter(j=>!j.espejo);if(h.length){const p=(J()&&h.find(j=>j.pid===J().pid))||h.find(j=>j.pid===T.mando)||h[0];
+        leeRosco={k:Math.random().toString(36).slice(2,9),id,txt:texto.slice(0,400),lang:roscoEn?"en-US":"es-UY",para:p.pid};
+        leyendo=true;actualizar();clearTimeout(leerT);leerT=setTimeout(()=>abrirMic(id),Math.min(15000,2500+texto.length*85));return;}}
       try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang=roscoEn?"en-US":"es-UY";u.rate=.97;
         const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm){u.voice=vm;u.pitch=.9;}else u.pitch=.8;
         u.onend=u.onerror=()=>{if(id===vozBloqueoId)setTimeout(()=>abrirMic(id),250);};
@@ -3090,7 +3094,7 @@
       if(G()&&G().habilitado()&&G().mostrarFinal({aciertos:ok,errores:mal,total:items.length,puntos:ok*10,estudio:true},()=>{if(!muerto&&fase==="cierre"){fase="fin";actualizar();}})){fase="cierre";actualizar();return;}
       fase="fin";actualizar();}
     function accion(m){
-      if(m.a==="vozfin"){if(leyendo&&Number(m.rid)===vozBloqueoId){const id=vozBloqueoId;setTimeout(()=>abrirMic(id),350);}return;}
+      if(m.a==="vozfin"){if(leyendo&&leeRosco&&m.k===leeRosco.k){const id=vozBloqueoId;setTimeout(()=>abrirMic(id),350);}return;}
       if(m.a==="rs_seguir"){if(varios){varios.fin();return;}if(G()&&(fase==="show"||fase==="cierre"))G().avanzar();return;}
       if(fase==="show"||fase==="cierre")return;
       if(m.a==="rs_apelar"){const own=P.findIndex(j=>j.pid===m.pid),k=m.pid===T.mando&&m.k!=null?Number(m.k):own;pedirApelacion(k,Number(m.i));return;}
@@ -3233,7 +3237,7 @@
       if(fase==="show"||fase==="cierre")return{pantalla:"rosco_show",fase};
       if(fase==="fin")return{pantalla:"fin",juego:"rosco",resumen:DOS?P.map(j=>nombrePid(j.pid)+": "+j.est.filter(s=>s==="ok").length+" ✓").join(" · "):est.filter(s=>s==="ok").length+" aciertos",
         rosco:{dos:DOS,ver:verFin,jug:P.map((j,k)=>({pid:j.pid,n:nombrePid(j.pid),err:j.est.map((x,i)=>apelable(k,i)?{i,l:j.items[i].letra,p:j.items[i].palabra,d:j.resp[i]}:null).filter(Boolean)}))},apel:apelCel()};
-      return{pantalla:"rosco",idioma:roscoEn?"en":"es",letra:items[actual].letra,regla:regla(items[actual]),escucha:fase==="jugando"&&!vozBloqueada?J().pid:null,puede:!vozBloqueada,turno:vozRonda,i:actual+(DOS?turno*100:0),
+      return{pantalla:"rosco",lee:leyendo&&leeRosco?leeRosco:null,idioma:roscoEn?"en":"es",letra:items[actual].letra,regla:regla(items[actual]),escucha:fase==="jugando"&&!vozBloqueada?J().pid:null,puede:!vozBloqueada,turno:vozRonda,i:actual+(DOS?turno*100:0),
         festejo:festejo?{dueno:festejo.pid,n:festejo.n,ok:festejo.ok,mal:festejo.mal,perfecto:festejo.perfecto}:null,terminados:P.filter(j=>j.fin).map(j=>j.pid),apel:apelCel(),pausa,rev:revision?{dueno:P[revision.k].pid,n:nombrePid(P[revision.k].pid),l:P[revision.k].items[revision.i].letra,d:P[revision.k].resp[revision.i],sig:nombrePid(J().pid),t:revision.t,solo:!DOS,conf:!!revision.conf,pal:revision.conf?P[revision.k].items[revision.i].palabra:""}:null,pids:P.map(j=>j.pid),apelables:P.map((j,k)=>j.ultErr!=null&&apelable(k,j.ultErr)?{pid:j.pid,k,i:j.ultErr,l:j.items[j.ultErr].letra,d:j.resp[j.ultErr]}:null).filter(Boolean),
         dos:DOS,activo:J().pid,nombreActivo:nombrePid(J().pid),marcador:DOS?tablaDos().f.map(x=>({n:nombrePid(x.j.pid),ok:x.ok,mal:x.mal,juega:x.k===turno,fin:!!x.j.fin,pos:x.pos,empata:x.empata})):null};}};
   }
@@ -5105,7 +5109,7 @@
 
 
     let itcHistoria=0,itcUltRev=-1,itcEstado=null,itcOffset=0,itcMuestras=[];
-    let itcLeido=null;
+    let itcLeido=null;let roscoLeido=null;
     function pintarImpostorTrivia(c,cab,soyMando){
       const api=window.ImpostorConcurso;
       if(!api){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá para jugar Trivia.")||"Actualizá para jugar Trivia.")+'</div>';return;}
@@ -5160,6 +5164,11 @@
       if(c.pantalla==="numero-voz"&&window.NumeroVoz){dcVoz(false);numeroVozCel=numeroVozCel||NumeroVoz.crearCel(raiz,yo,accion);numeroVozCel.pintar(c,cab,soyMando);return;}
       if(c.pantalla!=="duelo"&&c.pantalla!=="rosco")dcVoz(false);
       if(c.pantalla==="rosco"){const debe=c.escucha===yo;
+        /* igual que Impostor Trivia: la pregunta que llega en el estado la dice este celular */
+        try{const L=c.lee;if(L&&L.para===yo&&L.k!==roscoLeido&&window.speechSynthesis){roscoLeido=L.k;dcVoz(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(L.txt||""));u.lang=L.lang==="en-US"?"en-US":"es-UY";
+            if(u.lang==="es-UY"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}
+            const k=L.k;let ya=false;u.onend=u.onerror=()=>{if(ya)return;ya=true;mandar({t:"accion",a:"vozfin",k});};speechSynthesis.speak(u);}
+          else if(!L&&roscoLeido&&speechSynthesis.speaking)speechSynthesis.cancel();}catch(e){}
         if(dcRec&&(dcLetra!==c.i||dcTurno!==c.turno))dcVoz(false);
         dcLetra=c.i;dcTurno=c.turno;dcVoz(debe);}
       if(c.pantalla==="impostor-trivia"){pintarImpostorTrivia(c,cab,soyMando);return;}

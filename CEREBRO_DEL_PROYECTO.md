@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1608: Rosco en la tele → la pregunta la dice el celular IGUAL que Impostor Trivia
+- Gonzalo: «tiene que hacer lo mismo que Impostor Trivia, que sale bien». Ahora el Rosco usa el mismo método: la pregunta va dentro del estado que la tele manda al celular (cel().lee = {k,txt,lang,para}, para = el que responde) y el celular la dice al pintar (roscoLeido, como itcLeido); al terminar avisa «vozfin» (k) y la tele abre el micrófono (si no avisa, por tiempo). Ya no usa el mensaje aparte {t:"vozcien"} (eso sigue solo para 100 Rioplatenses y Duelo).
+- Probado en la compu: 1.ª y 2.ª pista se dicen en el celular.
+
 ### 24/12/2026 — v1607: Rosco en la tele → la pregunta hablada en el celular, más firme
 - Gonzalo probó: «el Rosco no me sale la pregunta de la tele en el cel hablada». Arreglos en tele.js (celular, vozDeTele/decirVoz): se espera 180 ms después de cancel() antes de hablar (en Android hablar justo después de cancel a veces no suena) y resume() por si la voz quedó en pausa; en el Rosco se apaga el micrófono del celular antes de leer (con el micrófono prendido Android no deja sonar la voz) y la tele lo reabre con «vozfin». La pregunta va al celular del que responde (J().pid), no siempre al del control. Si el celular no deja hablar sin un toque (error not-allowed) aparece «🔊 Tocá para escuchar la pregunta» (ES/EN/RU) y el primer toque en la pantalla «despierta» la voz. El número de orden ahora va con una sesión de la tele (antes, si la tele se recargaba, el celular podía descartar las nuevas por número viejo).
 - Probado en la compu: 1.ª y 2.ª pista del Rosco (después de «Pasar») y el Duelo se leen en el celular. Falta confirmarlo en el celular real.
