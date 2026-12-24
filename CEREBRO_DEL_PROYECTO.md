@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1595: Ahorcado — HACIENDA fuera de Viajes
+- Gonzalo: «me salió en Ahorcado algo que decía Viajes y la respuesta era HACIENDA, ¿qué tiene que ver?». Se cambió por AEROMOZA (no está en ningún juego de respuesta única; auditoría sin errores). ahorcado-rioplatense-datos.js ?v=via1595.
+
 ### 24/12/2026 — v1594: novedad para todos «📺 ¡Ahora se juega en la tele con el control!»
 - Gonzalo: «ahora mandale a todos en novedades». Entrada local `2026-12-24-tele-control` en novedades.js (siempre:true, botón «Abrir Sala TV»): casi todos los juegos de la tele se juegan solo con el control, ejemplos, y cómo entrar (Play Store de la tele con Google TV/Android TV, o el buscador 🔍 → girayadivina.com). ES/EN en novedades.js, ruso en i18n-ru-menu.js. novedades.js e i18n-ru-menu.js ?v=tele1594.
 
