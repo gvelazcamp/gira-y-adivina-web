@@ -36,7 +36,7 @@ header.bar{background:#1f1032;border-bottom:1px solid #F5B30133}header.bar div{m
 header.bar img{height:44px}header.bar nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}header.bar nav a{text-decoration:none;font-weight:700;font-size:15px;color:#F6EFE2}header.bar nav a.on{color:#F5B301}
 main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 8px;text-align:center}.hero .sub{max-width:640px;margin:0 auto 10px}h1{color:#F5B301;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:6px 0 8px}
 .sub{color:#d7c8e5;font-size:19px;margin:0 0 10px}h2{color:#ffd86b;font-size:23px;margin:30px 0 10px}h3{font-size:19px;margin:18px 0 4px}
-.secs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}.secs a{white-space:nowrap;text-align:center;background:#2a1a3c;border:1px solid #F5B30155;border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:700;font-size:15px}
+.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px auto;max-width:920px}.secs a{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;background:#2a1a3c;border:1px solid #F5B30155;border-radius:14px;padding:9px 14px;text-decoration:none;font-weight:700;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .card{background:#22132f;border:1px solid #ffffff14;border-radius:16px;padding:16px;text-decoration:none;color:#F6EFE2;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
 .card:hover{transform:translateY(-2px);border-color:#F5B30188}.card .tag{font-size:13px;color:#F5B301;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
@@ -50,7 +50,8 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 
 .vid-art{max-width:340px;margin:6px auto 22px}.vid-art img{width:100%;height:auto;border-radius:18px;display:block;border:2px solid #F5B30166}
 .vid-art.ancho{max-width:100%}
 .vid-art.chico{max-width:200px}.vid-art.chico img{border:0}
-@media(max-width:700px){.secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secs a{font-size:14px;padding:8px 4px}.secs a:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:900px){.secs{grid-template-columns:1fr 1fr;gap:8px;max-width:560px}}@media(max-width:700px){.secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secs a{font-size:clamp(13px,3.7vw,15px);padding:10px 4px 10px 10px;gap:6px;justify-content:flex-start}.secs a:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}}
+.secs i{font-style:normal;font-size:18px;line-height:1}
 .nj{text-align:center!important;margin-top:44px}.nj-sub{text-align:center;color:#cbbfd8;margin:-6px 0 8px}
 .mas{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none}
 article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{font-weight:800;color:#ffd86b;margin-top:14px}dl dd{margin:2px 0 0}
@@ -78,7 +79,7 @@ def escribir(rel,txt):
 IT=items()
 # portada
 c='<section class="hero"><h1>Girá y Adiviná</h1><p class="sub">Juegos de palabras, de previa y en la tele, con reglas, trucos y curiosidades del Río de la Plata y de toda Latinoamérica.</p>'
-c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/">{dict(latam="Cultura latina").get(s,n)}</a>' for s,n,*_ in SEC[1:])+'</div></section>'
+c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/"><i>{dict(novedades="🆕",truco="🃏",**{"palabras-cruzadas":"✏️","rosco-y-ahorcado":"🔤"},previa="🎉",cultura="🧉",latam="🌎",familia="👨‍👩‍👧")[s]}</i>{dict(latam="Cultura latina",novedades="Juegos nuevos").get(s,n)}</a>' for s,n,*_ in SEC[1:]+SEC[:1])+'</div></section>'
 c+='<div class="datos"><a href="/sobre-nosotros.html#en-numeros"><b>+1.600</b><span>jugadores</span></a><a href="/sobre-nosotros.html#en-numeros"><b>14</b><span>países</span></a><a href="/sobre-nosotros.html#en-numeros"><b>+30</b><span>juegos</span></a><a href="/sobre-nosotros.html#sabias-que"><b>3</b><span>idiomas</span></a></div><p class="datos-mas"><a href="/sobre-nosotros.html#sabias-que">¿Sabías que…? Conocé más sobre Girá y Adiviná →</a></p>'
 c+='<h2>Juegos nuevos</h2><div class="grid jng">'+''.join(card(*i) for i in IT if i[0]=='novedades')+'</div>'
 c+='<h2 class="nj">🎮 Nuestros juegos</h2><p class="nj-sub">Reglas, trucos e historias de cada juego, con su botón para jugar.</p>'

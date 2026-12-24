@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: botones de secciones con íconos (8, parejos)
+- Gonzalo: «no me gusta cómo quedó esto, se ve raro» (botones de secciones de distinto alto y uno suelto). Ahora son 8 botones iguales con ícono (🃏 Truco, ✏️ Palabras cruzadas, 🔤 Rosco y Ahorcado, 🎉 Juegos de previa, 🧉 Cultura rioplatense, 🌎 Cultura latina, 👨‍👩‍👧 Juegos en familia, 🆕 Juegos nuevos), esquinas redondeadas, todos del mismo alto: 2 columnas en celular y tablet (hasta 900 px), 4×2 en PC. Probado a 360, 412, 800, 1024 y 1366 sin desbordes.
+
 ### 24/12/2026 — Sitio (blog): final de página nuevo
 - Gonzalo: «acá termina horrible la página, no se entiende la terminación». En todas las páginas de /blog/ (pagina() de scripts/blog/gen.py): recuadro dorado «¿Listo para jugar?» con el logo, «Más de 30 juegos gratis: en el celular, en la compu y en la tele.» y botones «▶ Jugar ahora» (/) y «📲 Bajar la app» (Google Play); abajo un pie con logo + «Girá y Adiviná», enlaces (Inicio, Juegos, Sobre nosotros, Contacto, Privacidad, Términos, Políticas, Instagram; en celular como botones de a dos) y «© 2026 Girá y Adiviná Rioplatense · Hecho en Uruguay 🇺🇾». Probado a 412, 360 y 1366.
 
