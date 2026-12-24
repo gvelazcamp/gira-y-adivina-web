@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio: sección nueva «Cultura latinoamericana»
+- Gonzalo: «así como tenemos cultura rioplatense, hacé otro abajo, cultura latinoamericana, porque el juego se adaptó a eso también». Sección `latam` en scripts/blog/gen.py (debajo de Cultura rioplatense; logo `assets/cien/logo-lat.webp`; «▶ Jugar» → `/?ext=cien-rioplatenses`, que para los de otros países es 100 Latinoamericanos Dicen) con página /blog/latam/ y 3 artículos nuevos en `scripts/blog/articulos_latam.py` (~600 palabras c/u): «100 Latinoamericanos Dicen» (cómo se adaptó el juego: 100 Latinoamericanos, Ahorcado Latinoamericano, Defendé tu país), «Una cosa, muchos nombres» (palta/aguacate, poroto/frijol/caraota, colectivo/camión/guagua…), «Fiestas y tradiciones de Latinoamérica» (Día de Muertos, Inti Raymi, Oruro, Barranquilla, Llamadas, quinceañera, fin de año). Sumados al sitemap.
+- Inicio: subtítulo «…del Río de la Plata y de toda Latinoamérica»; botones de secciones: chip «Cultura latina»; en celular 2 columnas y el último impar ocupa todo el ancho; en PC centrados.
+
 ### 24/12/2026 — Inicio del sitio: «Juegos de previa» con Impostor Trivia (sin repetir Tutti Frutti)
 - Gonzalo: «con el logo de Mímica no se entiende que separás juegos de previa y después repetís Tutti Frutti; poné sobre Impostor Trivia». La sección Juegos de previa del Inicio usa el logo `assets/impostor/logo-trivia.webp`, su «▶ Jugar» abre `/?ext=impostor-trivia` y no muestra los artículos de Tutti Frutti (están en «El juego líder»; siguen en /blog/previa/). Artículo nuevo `/blog/impostor-trivia-encontra-al-intruso.html` (~600 palabras: cómo se juega, 15 s, solo / con amigos 2 a 12 / en la tele, 650 preguntas en 16 categorías, trucos, versión en inglés). Sumado al sitemap.
 
