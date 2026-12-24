@@ -301,7 +301,7 @@ C["juegos-en-la-tele"] = (
  "Los juegos en la tele son para familias y grupos de amigos que quieren jugar todos juntos frente a una pantalla, sin consolas ni joysticks: el celular es el mando.",
  [("¿Necesito una consola?","No. Alcanza con una tele con navegador, Android TV o Chromecast y los celulares de los jugadores."),
   ("¿Cuántos pueden jugar?","Depende del juego; muchos permiten varios jugadores a la vez."),
-  ("¿Qué juegos hay en la tele?","Tutti Frutti, Truco, Rosco, Palabra Secreta, ¿Quién soy?, Mímica, Penales, El Sapo y más.")])
+  ("¿Qué juegos hay en la tele?","Tutti Frutti, Truco, Rosco, Palabra Secreta, ¿Quién soy?, Mímica, Penales, Pool y más.")])
 
 GEN = {
  "agarrame-un-huevo": ("¡Agarrame un huevo!", "un simulador 3D en el que explorás una granja, juntás huevos y cumplís objetivos", ["Explorá la granja con calma: los huevos aparecen en lugares distintos.","Cumplí los objetivos del cajón para avanzar.","Usá el modo mando del celular si jugás en la tele.","Volvé seguido: la granja crece a medida que juntás huevos."]),
@@ -310,6 +310,4 @@ GEN = {
  "penales": ("Penales de fútbol", "un juego de penales para la tele en el que elegís dónde patear y dónde atajar", ["Variá el lado donde pateás para que el arquero no te lea.","Como arquero, fijate en los patrones del rival.","Jugá series de cinco como en un partido real.","Ideal para jugar entre amigos frente a la tele."]),
  "reloj-mental": ("Reloj Mental", "un desafío en el que tenés que contar 10 segundos a ciegas y apretar en el momento justo", ["Contá con un ritmo fijo, como «mil uno, mil dos».","No mires el reloj: el desafío es a ciegas.","Respirá tranquilo antes de empezar.","Competí con amigos para ver quién se acerca más a 10."]),
  "ruleta": ("Girá y Adiviná", "el juego principal: girás la ruleta y adivinás frases rioplatenses letra por letra", ["Empezá por las consonantes más comunes.","Comprá vocales cuando ya tengas puntos.","Resolvé la frase apenas la sepas.","Jugá el mapa por ciudades de Uruguay y Argentina."]),
- "sapo": ("El Sapo", "el clásico juego del sapo, en el que tenés que embocar la ficha en la boca del sapo", ["Apuntá con calma y soltá suave.","La boca del sapo vale más puntos que los otros agujeros.","Practicá la fuerza del tiro.","Competí con amigos frente a la tele."]),
- "tiro-al-blanco": ("Tiro al blanco (Girá y Tirá)", "un juego de puntería en el que apuntás con el celular, cargás y disparás al blanco", ["Mové el celular despacio para apuntar.","Esperá a que el blanco se quede quieto.","El centro da más puntos.","Ideal para jugar en la tele con varios celulares."]),
 }

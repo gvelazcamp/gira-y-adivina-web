@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio web: fuera las páginas de Sapo y Tiro al blanco
+- Gonzalo: «Tiro al blanco y el Sapo todavía no están publicados, no los pongas, no son juego todavía» → «sacalo». Se borraron juegos/sapo.html, juegos/tiro-al-blanco.html, en/games/sapo.html y en/games/tiro-al-blanco.html; se quitaron sus tarjetas, enlaces y entradas del JSON-LD (posiciones renumeradas) en 14 páginas, del sitemap y del generador (`scripts/adsense/contenido.py`, para que no vuelvan a aparecer al regenerar). «Penales, El Sapo y más» → «Penales, Pool y más». **Cuando salgan esos juegos, volver a agregarlos** (y sus artículos del blog, que se sacaron de `scripts/blog/articulos_juegos.py`).
+
 ### 24/12/2026 — Inicio del sitio: «Juegos nuevos» con logos y 6 artículos largos
 - Gonzalo: «Lo último: poner los juegos nuevos que cargamos con sus logos, tipo pool, bar, truco y reloj mental, con cientos de palabras: historia, información». Nueva sección «Juegos nuevos» (id `novedades`) arriba de todo en /blog/, con tarjetas con logo. Artículos en `scripts/blog/articulos_juegos.py`: Pool (historia del billar, bola 8, consejos), Truco en la tele, Reloj Mental (percepción del tiempo), Penales (McCrum 1891, tandas 1970, Panenka, Loco Abreu, Qatar 2022). 590–800 palabras cada uno. Sapo y Tiro al blanco se sacaron: Gonzalo, «todavía no están publicados, no son juego todavía» (no ponerlos en el sitio hasta que salgan). Inicio ordenado: secciones en grilla de 2 columnas centrada, Juegos nuevos en 2×2 en el celular.
 
