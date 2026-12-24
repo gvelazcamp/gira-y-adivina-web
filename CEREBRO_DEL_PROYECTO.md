@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1579: tele — Mímica y Quién soy con botones «✔ Acertó / ⏭ Pasó» en pantalla
+- Gonzalo (foto de Mímica en la tele): «el botón bien visto de acertó y pasar, poder seleccionarlos con el control, un sonido de acierto el que usamos en Impostor Trivia, y diferenciar los botones para saber qué está poniendo en la tele la persona. Abajo de ÁGUILA dos botones».
+- `botonesOkPaso(foco,ult)` en tele.js: debajo de la palabra, ✔ Acertó (verde) y ⏭ Pasó (rojo). ←/→ cambia el botón marcado (borde amarillo + más grande), OK lo aprieta (antes OK=acertó, →=pasó). Al apretarse (desde la tele o desde el celular) el botón late y sale un cartel grande «✔ ¡ACERTÓ!» verde o «⏭ PASÓ» rojo ~0,9 s. Acierto suena `aciertoCorto()` (acierto-corto.mp3, el mismo de Impostor Trivia). ES/EN/RU.
+- Mímica: frase y botones en `.tl-mm-centro` (los botones siempre quedan pegados abajo de la frase); se sacó el texto «En el celular: ✔ Adivinó · ⏭ Pasar» y la ayuda de OK de abajo. ?v tele.js/tele.css op1579.
+
 ### 24/12/2026 — v1578: tele — «Continuá tus partidas» explica también entrar desde la app
 - Gonzalo (captura): «en el celular pone lo de tele, ta; o si tenés Android / el cel con la app descargada, pone: en Sala TV».
 - Debajo de «girayadivina.com/tele» se agregó «o, si tenés la app descargada, entrá a 📺 Sala TV / Familia» (EN «TV Room / Family», RU «Комната ТВ / Семья», los mismos nombres del botón de la app) y después «y poné este código». ?v tele.js/tele.css app1578.
