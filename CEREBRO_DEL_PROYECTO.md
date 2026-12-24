@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1560 Tele: el CELULAR lee las preguntas (¿Qué número soy? e Impostor Trivia)
+- **Idea de Gonzalo:** «en la tele se ven las preguntas y la persona que juega escucha desde el cel las preguntas, así no las hacemos con Charon». Su Android TV no habla (speechSynthesis), pero los celulares sí.
+- **¿Qué número soy? (numero-voz.js ?v=nv1560):** en la tele (no en el modo de un solo celular) la tele ya no habla: muestra número + pregunta escrita y el celular del que juega (`activo`) lee la pregunta en voz alta (voz de hombre, es-UY/en-US/ru-RU). Al terminar manda `nv_leido` y recién ahí se abre el micrófono (así no se oye a sí mismo). Si el celular no avisa, la tele sigue sola a los 2,2 s + 75 ms por letra (máx. 13 s). Si se juega «marcando desde el control» el celular no lee.
+- **Impostor Trivia (tele.js ?v=voz1560):** la tele ya no lee; lee solo el celular del que tiene el control (uno solo, para que no se pisen). Se calla al pasar a la respuesta.
+- **Probado** (tele + celulares simulados, voz y micrófono simulados): ¿Qué número soy?: el celular dijo la pregunta, después «🎙 Te escucho», la respuesta correcta sumó y el celular leyó la siguiente; la tele no habló. Impostor Trivia: habló solo el celular del mando. Sin errores. Falta probar en la tele real de Gonzalo.
+- Las grabaciones Charon a medio hacer (pendiente de la v1554) ya no hacen falta.
+
 ### 24/12/2026 — v1559 Quién soy: «Capitán»
 - Gonzalo: «Secaplatos sacalo, Peón de campo sacalo, Capitán de barco sacalo y dejá Capitán». Los tres ya no estaban desde la v1558 (no quedan en ningún juego). Se agregó «CAPITÁN» a Oficios (quien-soy-datos.js ?v=cap1559). Auditoría 0 errores.
 

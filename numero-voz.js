@@ -50,7 +50,7 @@ window.NumeroVoz=(()=>{
     const used=new Set(),epoch=Math.random().toString(36).slice(2),name=()=>players[turn]?.n||'',mic=()=>players[turn]?.mic||T.mando;
     const token=()=>epoch+':'+round+':'+turn+':'+serial;
     const connected=()=>T.jug.filter(j=>!j.espejo);
-    function cancelRead(){generation++;clearTimeout(timer);timer=null;if(reading){reading.onend=reading.onerror=null;reading=null;try{speechSynthesis.cancel();}catch(e){}}}
+    function cancelRead(){generation++;clearTimeout(timer);timer=null;if(reading){const cel=reading.cel;reading.onend=reading.onerror=null;reading=null;if(!cel)try{speechSynthesis.cancel();}catch(e){}}}
     function changed(){if(!dead)update();}
     function stopTurn(){if(dead)return;cancelRead();remaining=0;deadline=0;phase='turnEnd';notice='¡Tiempo!';SND.tiempo();changed();}
     function checkClock(){if(deadline&&['reading','playing','arming'].includes(phase)){remaining=Math.max(0,deadline-performance.now());if(!remaining){stopTurn();return false;}}return true;}
@@ -60,6 +60,9 @@ window.NumeroVoz=(()=>{
       timer=setTimeout(()=>{
         if(dead||gen!==generation||phase!=='reading')return;
         /* 23/12/2026 (Gonzalo: «la tele no dice las preguntas»): en la tele lee siempre, como el Rosco (antes se callaba si la música del juego estaba apagada en la tele). */
+        /* 24/12/2026 (Gonzalo): en la tele (Android TV no habla) la pregunta se ve escrita y la lee en voz alta el CELULAR del que juega;
+           cuando termina manda nv_leido y recién ahí se abre el micrófono. Si no avisa, sigue sola a los pocos segundos. */
+        if(!local){reading={cel:true};timer=setTimeout(()=>{if(!dead&&gen===generation&&phase==='reading')listen();},Math.min(13000,2200+String(current.pregunta||'').length*75));return;}
         if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||(local&&typeof window.sonidoPermitido==='function'&&!sonidoPermitido())){notice='Leé la pregunta en voz alta';listen();return;}
         const u=new SpeechSynthesisUtterance(current.pregunta);reading=u;u.lang=ruso?'ru-RU':ingles?'en-US':'es-UY';u.rate=1.08;
         try{const voice=window.obtenerVozMasculina?.(u.lang);if(voice)u.voice=voice;}catch(e){}
@@ -91,6 +94,7 @@ window.NumeroVoz=(()=>{
       if(m.a==='nv_pausa'&&moderator){pause('En pausa');return;}
       if(m.a==='nv_reanudar'&&moderator&&phase==='paused'){manual=!!m.manual;read();return;}
       if(m.token!==token())return;
+      if(m.a==='nv_leido'&&active&&phase==='reading'&&reading&&reading.cel){listen();return;}
       if(m.a==='nv_listo'&&active&&phase==='arming'){phase='playing';started=true;deadline=performance.now()+remaining;arming=0;notice='Respondé hablando';changed();return;}
       if(m.a==='nv_error'&&active){pause('No llegó el audio. Activá el micrófono o continuá marcando desde el control.');return;}
       if(phase!=='playing'||remaining<=0)return;
@@ -153,10 +157,20 @@ window.NumeroVoz=(()=>{
       r.onstart=()=>{if(rec!==r)return;permitted=true;permissionNotice='';try{localStorage.setItem('gya_tele_mic','1');}catch(e){}r.onerror=r.onend=null;rec=null;try{r.abort();}catch(e){}view='';paint(model,lastCab,lastMando);if(typeof done==='function')done();};
       r.onerror=()=>{if(rec!==r)return;r.onerror=r.onend=null;rec=null;try{r.abort();}catch(e){}permitted=false;try{localStorage.removeItem('gya_tele_mic');}catch(e){}permissionNotice=local?'No se pudo activar el micrófono. Podés jugar con toques.':'No se pudo activar el micrófono. Podés marcar desde el control.';view='';paint(model,lastCab,lastMando);};try{r.start();}catch(e){r.onerror?.();}
     }
-    let lastCab='',lastMando=false;
+    let lastCab='',lastMando=false,leidoTok='',hablando=null;
+    function callar(){if(hablando){hablando.onend=hablando.onerror=null;hablando=null;try{speechSynthesis.cancel();}catch(e){}}}
+    /* 24/12/2026: en la tele, el celular del que juega lee la pregunta (la tele la muestra escrita). */
+    function leerPregunta(c){
+      const tok=c.token,fin=()=>{if(hablando===u||!u){hablando=null;send('nv_leido',{token:tok});}};let u=null;
+      if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||!c.pregunta){fin();return;}
+      try{callar();u=new SpeechSynthesisUtterance(c.pregunta);u.lang=c.idioma==='ru'?'ru-RU':c.idioma==='en'?'en-US':'es-UY';u.rate=1.05;
+        try{const v=window.obtenerVozMasculina?.(u.lang);if(v)u.voice=v;}catch(e){}
+        hablando=u;u.onend=fin;u.onerror=fin;try{speechSynthesis.resume();}catch(_){}speechSynthesis.speak(u);}catch(e){hablando=null;send('nv_leido',{token:tok});}
+    }
     function paint(c,cab,mando){
       if(!c)return;model=c;if(cab){lastCab=cab;lastMando=mando;}else{cab=lastCab;mando=lastMando;}
       const active=c.activo===yo,listen=c.escucha===yo;
+      if(!local){if(c.fase==='reading'&&active&&!c.manual&&c.token!==leidoTok){leidoTok=c.token;leerPregunta(c);}else if(c.fase!=='reading'&&hablando)callar();}
       if(micToken!==c.token)heard='';if(!listen||micToken!==c.token){stop();}wanted=listen;
       const key=JSON.stringify([c.fase,c.token,c.aviso,c.oi,c.jug,mando,permitted,active,permissionNotice]);
       if(key!==view){view=key;

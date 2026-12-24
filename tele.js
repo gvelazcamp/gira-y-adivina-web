@@ -2212,7 +2212,8 @@
     const decirPreg=t=>{try{if(!window.speechSynthesis||dead)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const L=window.GYA_IDIOMA||"es";u.lang=L==="en"?"en-US":L==="ru"?"ru-RU":"es-UY";u.rate=1;
       if(L==="es"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}speechSynthesis.speak(u);}catch(e){}};
     const alCambiar=()=>{const e=engine.estado();
-      if(e.fase==="pregunta"&&e.token!==tokVisto){tokVisto=e.token;podioVisto=false;decirPreg(window.ImpostorIdioma?.q(e.preg)??e.preg);}
+      /* 24/12/2026 (Gonzalo): la tele no habla en su Android TV; la pregunta la lee el celular del que tiene el control (pintarImpostorTrivia). */
+      if(e.fase==="pregunta"&&e.token!==tokVisto){tokVisto=e.token;podioVisto=false;}
       if(e.fase==="respuesta"&&e.rev!==revVisto&&e.reveal){revVisto=e.rev;try{speechSynthesis.cancel();}catch(_){}const ok=e.reveal.res.filter(r=>r.ok).length;if(ok){/* 24/12/2026 (Gonzalo): el sonido corto de acierto de los videos de YouTube. */try{const a=new Audio("assets/audio/acierto-corto.mp3");a.volume=.9;a.play().catch(()=>SND.ok());}catch(_){SND.ok();}}else SND.mal();}
       if(e.fase==="fin"&&!podioVisto){podioVisto=true;const f=e.ranking||[],emp=f.length>1&&f[0].aciertos===f[1].aciertos&&f[0].ms===f[1].ms;
         podioTele({juego:"IMPOSTOR TRIVIA",titulo:f.length===1?"¡"+f[0].aciertos+" DE "+e.total+"!":emp?"¡EMPATE!":"¡GANÓ "+String(f[0]?.n||"").toUpperCase()+"!",sub:f.length===1?(f[0].aciertos>=e.total*.7?"¡Una máquina!":"Buen intento"):"El que más acertó",equipo:f.length===1,
@@ -4634,11 +4635,16 @@
 
 
     let itcHistoria=0,itcUltRev=-1,itcEstado=null,itcOffset=0;
+    let itcLeido=null;
     function pintarImpostorTrivia(c,cab,soyMando){
       const api=window.ImpostorConcurso;
       if(!api){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá para jugar Trivia.")||"Actualizá para jugar Trivia.")+'</div>';return;}
       if(c.rev!==itcUltRev||c.fase!=="fin"){itcHistoria=0;itcUltRev=c.rev;}
       itcEstado=c;
+      /* 24/12/2026: el celular del que tiene el control lee la pregunta en voz alta (uno solo, para que no se pisen). */
+      try{if(soyMando&&c.fase==="pregunta"&&c.token!==itcLeido&&window.speechSynthesis){itcLeido=c.token;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(window.ImpostorIdioma?.q(c.preg)??c.preg);const L=window.GYA_IDIOMA||"es";u.lang=window.GyaRuMenuActive?.()||window.GYA_RU?"ru-RU":L==="en"?"en-US":"es-UY";
+        if(u.lang==="es-UY"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}speechSynthesis.speak(u);}
+        else if(c.fase!=="pregunta"&&itcLeido&&c.token===itcLeido&&speechSynthesis.speaking)speechSynthesis.cancel();}catch(e){}
       const paint=()=>{api.render(raiz,c,{pid:yo,host:soyMando,header:cab,history:itcHistoria,onHistory:h=>{itcHistoria=h;paint();},send:(cmd,v)=>accion("itc",{cmd,v}),leave:()=>soyMando?accion("menu"):window.gyaTeleSalir?.()});api.reloj(raiz,c,itcOffset);};
       paint();
     }
