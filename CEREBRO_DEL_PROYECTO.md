@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1602: popup con el video de fiestas (segundo cartel, una vez)
+- Gonzalo: «este popup cuando inicien, como segundo, que muestre a todos» (el video «¡Gracias y felices fiestas!»). Script al final de index.html: #popFiestas (clase capa ver, así tele.js espera), assets/videos/fiestas-2026.mp4 (540×960, 2,8 MB) + póster .webp. Arranca sin sonido y en bucle; «🔊 Tocá para escuchar» lo reinicia con sonido; «¡Felices fiestas! 🎉» o ✕ lo cierran.
+- Sale UNA vez por dispositivo (gya_pop_fiestas_2026), después del primer cartel del día (espera a que no haya ninguno abierto 2 s); si ese día no hay otro cartel, a los ~9 s. Solo en español; no sale en Android sin la app (regla: solo Google Play), el día del alta, links de juegos/salas, ni después del 07/01/2027. ?fiestas=1 lo fuerza. Probado 412/360/1366 sin scroll; en inglés no sale.
+
 ### 24/12/2026 — Video «¡Gracias y felices fiestas!» (sin publicar)
 - Pedido de Gonzalo: banderas con la cantidad de usuarios por país, «más de 500 descargas» de Google Play, juegos (Tutti, Defendé tu país, Rosco, Palabra Secreta, Ahorcado, 100 Rioplatenses, Puzzle), la tele jugando solo con el control remoto y cierre «muchas gracias a todos por este recorrido en apenas dos meses, felices fiestas desde Girá y Adiviná, esperamos seguir haciéndolo juntos».
 - `promo/reel-fiestas.html` (motor de reel-varios-juegos.html; datos de Social → Usuarios del 24/12 17:45: 1.728 jugadores, 15 países) + capturas reales de la tele en `promo/reel-juegos/tv-*.webp` + `promo/reel-fiestas.mp3`. 35,4 s, 1080×1920, H.264 High 4.1 + AAC 48 kHz.
