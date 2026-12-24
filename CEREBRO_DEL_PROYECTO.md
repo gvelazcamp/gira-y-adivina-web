@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1599: Social — imagen en ruso
+- Gonzalo pasó la versión rusa («КРУТИ И УГАДЫВАЙ · ВИКТОРИНЫ И ИГРЫ», «Следи за новостями»). assets/social/promo-redes-v3-ru.webp; i18n.js IMG: ruso → esta, inglés → promo-redes-v3-en.webp, español → promo-redes-v3.webp.
+
 ### 24/12/2026 — v1598: Social — imagen en inglés
 - Gonzalo pasó la versión en inglés («SPIN & GUESS · TRIVIA GAMES», pregunta del planeta rojo, «Follow us for the latest updates», «Challenge your friends. Play together!»). assets/social/promo-redes-v3-en.webp; i18n.js IMG la pone en inglés y ruso. Antes los de inglés/ruso (html.gya-egg) no veían ninguna imagen en Social (veían el logo + «Comunidad»); ahora ven esta. «Seguir ›» → «Next ›» y «💬 Contactanos» → «💬 Contact us» en inglés. Probado 412 y 1366, sin scroll.
 
