@@ -1950,7 +1950,7 @@
         if(jug.some(j=>!j.ok))SND.boom();}
       if(jug.some(j=>j.gano))SND.ok();actualizar();}
     const repT=now=>{const mx=Math.min(SC,Math.max(metaR(),...jug.map(j=>j.ms==null?0:j.ms))+700);return mx*cl((now-tRep)/DREP,0,1);};
-    function aRes(now){sub="res";hasta=now+5200;jug.forEach(j=>{j.pts+=j.gan;j.pop=true;});
+    function aRes(now){sub="res";hasta=now+9500;/* 24/12/2026: más tiempo para ver los resultados */jug.forEach(j=>{j.pts+=j.gan;j.pop=true;});
       if(jug.some(j=>j.tier===0)){SND.ok();setTimeout(()=>SND.ok(),220);setTimeout(()=>sfx("aplausos"),300);}else if(jug.some(j=>j.gano))SND.ok();actualizar();}
     function finalizar(){fase="fin";sub="";const o=jug.slice().sort((a,b)=>b.pts-a.pts||a.suma-b.suma);gana=o[0];SND.ok();setTimeout(()=>SND.ok(),300);actualizar();
       if(R)try{const emp=o.length>1&&o[0].pts===o[1].pts&&o[0].suma===o[1].suma;podioTele({juego:LRM("RELOJ MENTAL","MENTAL CLOCK","ЧАСЫ В ГОЛОВЕ"),titulo:emp?LRM("¡EMPATE!","IT'S A TIE!","НИЧЬЯ!"):LRM("¡GANÓ ","","ПОБЕДИЛ ")+String(gana.n).toUpperCase()+LRM("!"," WINS!","!"),

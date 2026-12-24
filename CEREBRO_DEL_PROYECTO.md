@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1589: tele — Reloj Mental: resultados más tiempo en pantalla
+- Gonzalo: «que los segundos que hicieron los participantes queden algún segundo más, así analizamos bien y si hay algún error sacás una foto».
+- `juegoBotonTV.aRes` (solo Reloj): la pantalla de resultados de cada ronda dura 9,5 s (antes 5,2 s). Atrapá el Barril sin cambios.
+- Truco con el control: Gonzalo pidió NO hacerlo («mientras se siga jugando en el cel»); se descartó el panel que se estaba armando, el Truco de la tele queda igual (se juega con el celular).
+- Pool en la app de Android TV: Gonzalo mandó video (19:11 UTC) con el menú del Pool sin reaccionar al OK; la v1588 (pulsos por `gyaTVRemote`) terminó de publicarse 19:07 UTC y la tele probablemente tenía la página vieja abierta. Pendiente que lo pruebe cerrando y abriendo la app.
+
 ### 24/12/2026 — v1588: tele — Penales con el control, Pool arreglado en la app de Android TV, Giro nuevo en ¿Qué número soy?
 - Gonzalo: «Publicá ¿Qué número soy? para todos con estos cambios (imagen de Giro con el hilo) · Penales poder entrar con el control contra la máquina, con las flechas seleccionás el número y OK patea · Pool Bar: le doy OK a Jugar online o Defendé tu país y no pasa nada».
 - ¿Qué número soy? (ya era para todos desde v1585): Giro de cuerpo entero con el hilo (`presentacion-y-locucion-extensiones/Giro/Giro_globo_hilo.webp`, de la imagen de ChatGPT que SÍ traía fondo transparente; recortada a 565×900). `.tl-pc-giro2` (alto 46k) y el globo se ata a la punta del hilo (`.tl-pc-escena .tl-pc-globo-w` left 22.3k, top 33k). Se sacó el hilo SVG; al explotar sigue Giro_sorprendido.
