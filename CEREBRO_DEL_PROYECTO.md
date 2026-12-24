@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1552 Mímica: palabras simples, sin agregados
+- **Qué pidió Gonzalo:** «aparecen palabras tipo limpiavidrios colgado… que sean sencillas o genéricas tipo limpiavidrios» (la vio en la tele).
+- **Qué se hizo:** en mimica-datos.js las de personaje/animal con agregado pasan a la palabra sola: Un limpiavidrios, Un equilibrista, Un motoquero. Las que al quedar solas repetían respuestas de otros juegos (regla de no repetir: Mago, Bombero, Doctor, Peluquero, Mozo, Cirujano, DJ, Pingüino, Tortuga en ¿Quién soy?; Hámster, Astronauta, Superhéroe, Pirata en el Rosco; Topo en Sopa Fugaz; Dominó en Contra Reloj; Perro en Silabario) se cambiaron por otras simples que no están en ningún juego: Un ñandú, Un sonámbulo, Un bañista, Un escalador, Un paracaidista, Un skater, Un rapero, Un albañil, Un leñador, Un acróbata, Un alpinista, Un buceador, Un karateca, Un esquiador, Un golfista, Un trompetista. Vale para el celular y la tele. «Un DJ en un boliche» salía de la lista rioplatense para extranjeros (Un rapero no es rioplatense). Auditoría de palabras sin errores.
+- **Archivos:** mimica-datos.js, index.html, sw.js.
+
 ### 23/12/2026 — v1551 Penales (tele): sin «⟵ Menú» durante la tanda
 - **Qué pidió Gonzalo:** «después de tirar el penal queda un botón menú que si lo apretás ansioso te saca del juego; que ese botón no esté, sigan jugando».
 - **Qué se hizo:** en el celular (tele.js `crearPenalesCel`), durante la tanda (elegir dónde patear/atajar, resultado de cada penal) ya no se muestra «⟵ Menú». Sigue al elegir equipo, en la portada y en el cartel final. El «🚪 Salir» chico de la cabecera de la sala no se tocó.
