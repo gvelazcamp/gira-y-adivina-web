@@ -726,7 +726,8 @@
         if(b.dataset.armado&&Date.now()-Number(b.dataset.armado)<4000){sacarJugador(pid);return;}
         b.dataset.armado=String(Date.now());b.textContent="¿Sacar? OK";b.classList.add("tl-sacar-armado");
         setTimeout(()=>{if(b.isConnected&&Date.now()-Number(b.dataset.armado||0)>=3900){delete b.dataset.armado;b.textContent="✕";b.classList.remove("tl-sacar-armado");}},4000);});
-      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{if(!T.jug.length){avisoTele("Primero uní un celular con el código 📱");return;}elegir(b.dataset.j);});
+      /* 24/12/2026 (Gonzalo: «sin el cel conectado quiero entrar a ver el juego con el control»): se puede abrir cualquier juego sin celulares, para verlo; para jugar se une un celular. Atrás vuelve al menú. */
+      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
       const prim=raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim&&!raiz.contains(document.activeElement))prim.focus({preventScroll:true});
     }
     function avisoTele(t){let a=raiz.querySelector(".tl-aviso");if(!a){a=document.createElement("div");a.className="tl-aviso";raiz.appendChild(a);}a.textContent=t;a.classList.add("tl-ver");clearTimeout(avisoTele.t);avisoTele.t=setTimeout(()=>a.classList.remove("tl-ver"),2600);}
@@ -756,10 +757,12 @@
       const paso=direction==="right"||direction==="down"?1:-1,i=bs.indexOf(act);bs[(i+paso+bs.length)%bs.length].focus({preventScroll:true});
     };
     const showGiro=()=>!!document.querySelector(".grp-apertura,.grp-overlay");
-    window.gyaTVBack=()=>{if(showGiro()){try{window.GiroRoscoPiloto.avanzar();}catch(e){}return true;}if(T.fase!=="juego")return false;volverMenu();return true;};
+    /* 24/12/2026: «Atrás» también sale de las pantallas de elegir modo y de la presentación (modo vista sin celular). */
+    const fueraMenu=()=>["juego","tutti_modo","rosco_modo","tutti_cel","intro"].includes(T.fase);
+    window.gyaTVBack=()=>{if(showGiro()&&T.jug.length){try{window.GiroRoscoPiloto.avanzar();}catch(e){}return true;}if(!fueraMenu())return false;const g=showGiro();volverMenu();if(g)try{window.GiroRoscoPiloto.cerrar?.();}catch(e){}return true;};
     /* Control remoto: flechas mueven entre botones, Enter elige (lo hace el navegador). */
     document.addEventListener("keydown",e=>{
-      if(e.key==="Backspace"||e.key==="Escape"){if(showGiro())return;if(T.fase==="juego"){e.preventDefault();volverMenu();}return;}
+      if(e.key==="Backspace"||e.key==="Escape"){if(showGiro()&&T.jug.length)return;if(fueraMenu()){e.preventDefault();window.gyaTVBack();}return;}
       const direction={ArrowRight:"right",ArrowDown:"down",ArrowLeft:"left",ArrowUp:"up"}[e.key];
       if(direction){e.preventDefault();window.gyaTVRemote(direction);}
     });

@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1568: en la tele se entra a los juegos con el control, sin celular
+- Gonzalo: «En Android TV quiero poder entrar al juego con el control de la tele; no tengo el cel conectado pero quiero entrar a ver el juego» (eligió «Entrar y ver el juego», no jugar con el control). Antes, sin celulares, tocar un juego daba «Primero uní un celular». Ahora abre cualquier juego (con la presentación de Giro) y avisa «Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú» (ES/EN/RU). «Atrás»/Escape también sale de la presentación y de las pantallas de elegir modo (tutti_modo, rosco_modo, intro); con celulares conectados, Atrás durante la presentación sigue avanzando como antes. tele.js ?v=vista1568.
+- Probado sin celulares: los 19 juegos de la tele abren sin errores y Atrás vuelve al menú en todos.
+
 ### 24/12/2026 — v1567: ¿Qué número soy? en la tele, simple como ¿Quién soy?
 - Gonzalo: «el juego tiene que ser solo como Quién soy: los otros Paso y Acertó; en la tele mostrá al lado del número los segundos; simple, paso, acertó y ta». En la tele (no en el modo de un solo celular, `local`): sin micrófono ni casillero para escribir; siempre «marcando» (`manual` forzado en nv_empezar/nv_reanudar y sin esperar la lectura). Celular: «Le toca a X» + «▶ Empezar · 30 segundos»; jugando: «Adivina X · N s», botones grandes «✔ ¡ACERTÓ!» y «⏭ PASÓ» (los mismos tl-qs-btn de ¿Quién soy?), «⏸ Pausar» solo el del control; cualquiera de la sala puede marcar. Tele: arriba «Adivina X» y los segundos en una pastilla (roja y latiendo en los últimos 5), el número grande y la pregunta escrita. ES/EN/RU. numero-voz.js ?v=nv1567, numero-voz.css ?v=7. El control rediseñado de v1565 queda solo como respaldo (ya no se ve en la tele).
 - Probado con motor real (2 jugadores): empieza en playing sin micrófono, Acertó suma desde otro celular y desde el control, Pasó cambia la pregunta; sin errores.
