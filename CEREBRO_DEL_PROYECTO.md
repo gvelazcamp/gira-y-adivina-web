@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — «Girá y Adiviná en números» y «¿Sabías que…?» (para AdSense)
+- Gonzalo: «algo de sabías que, que le cuente a AdSense qué es Girá y Adiviná: países que juegan, banco de preguntas traducido a inglés y ruso». En sobre-nosotros.html (entre `<!--datos-gya-->`): 6 cifras (+1.600 jugadores registrados, 14 países, +30 juegos, 3 idiomas, +1.000 preguntas de trivia, +850 definiciones del Rosco), países por nombre y 9 «¿Sabías que…?». En el Inicio (/blog/) una franja de 4 cifras con enlace. Fuente: Supabase `grupo=usuarios` el 24/12/2026 = 1.690 perfiles; países por `gya_pais_origen`: AR 709, UY 56, PE 51, PY 48, BO 42, VE 39, CO 34, EC 25, CL 25, MX 14, CA 6, GB 2, ES 2, CD 1. Actualizar las cifras cuando crezcan (sobre-nosotros.html y scripts/blog/gen.py).
+
 ### 24/12/2026 — Sitio web: fuera las páginas de Sapo y Tiro al blanco
 - Gonzalo: «Tiro al blanco y el Sapo todavía no están publicados, no los pongas, no son juego todavía» → «sacalo». Se borraron juegos/sapo.html, juegos/tiro-al-blanco.html, en/games/sapo.html y en/games/tiro-al-blanco.html; se quitaron sus tarjetas, enlaces y entradas del JSON-LD (posiciones renumeradas) en 14 páginas, del sitemap y del generador (`scripts/adsense/contenido.py`, para que no vuelvan a aparecer al regenerar). «Penales, El Sapo y más» → «Penales, Pool y más». **Cuando salgan esos juegos, volver a agregarlos** (y sus artículos del blog, que se sacaron de `scripts/blog/articulos_juegos.py`).
 
