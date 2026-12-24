@@ -3926,7 +3926,10 @@
     let iframe=null,muerto=false,V=null,panel=null,modo="",escrito="",foco=-1,holaT=null;
     /* 24/12/2026 (Gonzalo: «la Ruleta en la tele: entrás y jugás, como el Ahorcado o el Silabario»): sin celulares, la
        tele misma es el jugador y se juega con el control (flechas + OK): girar, letras, comprar vocal y resolver. */
-    const sinCel=!humanosTele(T).length,PID="ptele",nombreTV=()=>{const c=cuentaTV();return(c&&c.n)||LRM("Tele","TV","ТВ");};
+    /* 24/12/2026 (Gonzalo: «arreglá la Ruleta como la teníamos hoy, con el control impecable»): SIEMPRE se juega con el control
+       de la tele, aunque haya celulares en la sala (antes, con un celular conectado, el celular pasaba a ser el control y la tele
+       quedaba sin panel/teclado). Los celulares muestran «Mirá la tele». */
+    const sinCel=true,PID="ptele",nombreTV=()=>{const c=cuentaTV();return(c&&c.n)||LRM("Tele","TV","ТВ");};
     const VOC="AEIOU",LET="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split(""),FILAS=["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"];
     const aIframe=d=>{try{if(iframe&&iframe.contentWindow)iframe.contentWindow.postMessage(d,location.origin);}catch(_){}};
     const mandarTV=o=>aIframe({t:"gya-ruleta-puente",a:"msg",canal:"tvaccion",pl:JSON.stringify({...o,pid:PID})});
@@ -3974,10 +3977,10 @@
       if(foco<0){foco=0;marcarCtl(panel,"[data-rk]",foco);return true;}const k=els[foco]?.dataset.rk;if(k){try{SND.tic();}catch(_){}apretar(k);}return true;}
     function pintar(raiz){
       if(iframe&&raiz.contains(iframe))return;
-      const n=Math.max(1,Math.min(6,humanosTele(T).length||1));
+      const n=1;/* siempre 1 jugador: la tele con el control */
       raiz.innerHTML=`<div class="tl-pze${sinCel?" tl-rt-con":""}"><div class="tl-centro" style="position:absolute;inset:0"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>🎡 ${LRM("Abriendo la Ruleta…","Opening the Wheel…","Открываем колесо…")}</h1></div><iframe src="index.html?tvhost=1&amp;avisar=${encodeURIComponent(T.cod)}&amp;jug=${n}&amp;puente=1" title="La Ruleta" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s;background:#160B24"></iframe>${sinCel?`<div class="tl-rt-panel"></div>`:""}</div>`;
       iframe=raiz.querySelector("iframe");panel=raiz.querySelector(".tl-rt-panel");pintarPanel();}
-    return{accion,pintar,tecla,cel:()=>({pantalla:"ruleta_tv"}),fin(){muerto=true;clearInterval(holaT);removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
+    return{accion,pintar,tecla,cel:()=>({pantalla:"ruleta_control"}),fin(){muerto=true;clearInterval(holaT);removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
   }
   /* 24/12/2026 (Gonzalo): Pool con el control de la tele. Sin celular, la tele juega sola (pool.html?tvctl=1, contra la
      compu) con el control. Con celular, el del control juega en el celular tocando O con el control de la tele: la tele

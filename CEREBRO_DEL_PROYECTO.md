@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1611: Ruleta en la tele → SIEMPRE con el control (aunque haya celulares)
+- Gonzalo (foto): «la Ruleta se desconfiguró, hoy la jugamos con el control impecable». No se rompió por los cambios de voz: desde v1576 la Ruleta usaba el panel con el control SOLO si no había celulares; como él tenía el celular conectado (probando el Rosco), el celular pasó a ser el control y la tele quedó sin panel ni teclado. Ahora juegoRuletaTV: sinCel=true siempre (la tele es el jugador «ptele», 1 jugador, panel con flechas + OK y teclado) y los celulares muestran «Mirá la tele» (cel pantalla "ruleta_control").
+- Probado con un celular conectado: la tele muestra el panel, Girar con OK y teclado de consonantes; el celular «Mirá la tele».
+
 ### 24/12/2026 — v1610: celular que entra a la sala desde la tele → «🔊 Tocá para entrar a la sala»
 - Gonzalo encontró la causa: «si llegás desde el cel, Impostor Trivia y demás tienen audio en el cel; si llegás desde la tele, no». Entrando por el QR de la tele (?telecel=COD&n=…) el celular abría la sala directo, sin ningún toque, y Android no deja hablar a una página que nunca se tocó. Ahora iniciarCel → entrarConToque(): si navigator.userActivation.hasBeenActive es false, primero muestra «📺 Sala de la tele · Código · 🔊 Tocá para entrar a la sala · Así el celular puede leer las preguntas en voz alta» (ES/EN/RU); con ese toque se habilita la voz para todos los juegos (Rosco, 100 Rioplatenses, Duelo, Trivia, ¿Qué número soy?). Si se entra desde el celular (ya hubo toques) entra directo como antes.
 - Probado en la compu simulando un celular sin toques: aparece el botón; al tocarlo entra y 100 Rioplatenses y Duelo se leen en el celular.
