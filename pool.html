@@ -1393,7 +1393,7 @@ if(TVVER){document.documentElement.classList.add("tvver");modo="online";soyHost=
    o por postMessage {t:"gya-pool-key"} desde la tele (sin celular) o desde el celular del control (la tele las reenvía). */
 var ctlUsado=false,ctlTro=0;
 window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!fin,turno:st?st.turno:null})};
-(()=>{const abajo={},visto={};let carga=0,foco=-1,tizaPed=false,ult=performance.now();
+(()=>{const abajo={},visto={},pul={};let carga=0,cargaP=false,cargaUlt=0,foco=-1,tizaPed=false,ult=performance.now();
   const botones=()=>{const c=$("capa");if(!c||c.style.display==="none")return[];return[...c.querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent!==null);};
   const marcar=bs=>{bs.forEach((b,i)=>b.classList.toggle("ctlFoco",i===foco));const b=bs[foco];if(b)try{b.scrollIntoView({block:"nearest"})}catch(_){}};
   function menuTecla(k){const bs=botones();if(!bs.length)return false;if(foco<0||foco>=bs.length||!bs[foco].classList.contains("ctlFoco"))foco=0;
@@ -1409,7 +1409,22 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
     if(!puedoJugar())return;
     if(k==="Enter"){carga=performance.now();return;}
     angulo+={ArrowLeft:-0.012,ArrowRight:0.012,ArrowUp:-0.004,ArrowDown:0.004}[k];mandarApunta();}
+  /* La app de Android TV no manda «soltar»: solo «apretó», repetido mientras la tecla está apretada (la primera repetición
+     llega a los ~0,5 s). Cada aviso es un «pulso»: suelto = un paso chico; seguidos = sigue girando / cargando, y cuando
+     dejan de llegar se toma como que soltó (OK: tira con la fuerza que tenía en el último pulso). */
+  function pulso(k){if(!/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(k))return;const n=performance.now(),p=pul[k],nuevo=!p||n-p.last>(p.rep?350:650);
+    if(nuevo)pul[k]={t0:n,last:n,rep:false,menuT:0};else{p.rep=true;p.last=n;}const P=pul[k];ctlUsado=true;
+    if(botones().length){if(k==="Enter"?nuevo:(nuevo||n-P.menuT>220)){P.menuT=n;menuTecla(k);}return;}
+    if(!st||fin)return;
+    if(st.eligiendo&&miTurno()&&!moviendo){if(nuevo){if(k==="Enter")elegirTronera(ctlTro);else ctlTro=(ctlTro+(k==="ArrowRight"||k==="ArrowDown"?1:5))%6;}return;}
+    if(!puedoJugar())return;
+    if(k==="Enter"){if(nuevo){carga=n;cargaP=true;}if(carga&&cargaP)cargaUlt=n;return;}
+    const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[k];
+    if(k==="ArrowUp"||k==="ArrowDown")angulo+=dir*0.004;else angulo+=dir*(nuevo?0.012:Math.min(0.06,0.008+(n-P.t0)/1000*0.02));
+    mandarApunta();}
   function paso(){const n=performance.now(),dt=Math.min(.05,(n-ult)/1000);ult=n;
+    if(carga&&cargaP){const P=pul.Enter;if(n-cargaUlt>(P&&P.rep?350:650)){const f=Math.min(1,(cargaUlt-carga)/1300);carga=0;cargaP=false;potencia=0;try{verFuerza()}catch(_){}
+      if(f>0.03&&puedoJugar())disparar(f);else{mandarApunta();try{mensaje(T("🎮 Dejá apretado OK para cargar la fuerza y soltá para tirar","🎮 Hold OK to charge the power, release to shoot","🎮 Держи OK, чтобы набрать силу, и отпусти для удара"))}catch(_){}}}}
     /* si se perdió el «soltar» que viene por la red, la tecla se suelta sola (el control repite mientras está apretada) */
     for(const k in abajo)if(abajo[k]&&n-(visto[k]||0)>(k==="Enter"?1500:700))tecla(k,false);
     if(puedoJugar()&&!st.eligiendo){
@@ -1418,14 +1433,14 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
       else if(fino){const h=(n-(abajo.ArrowDown?ini.ArrowDown:ini.ArrowUp))/1000;if(h>.3){angulo+=fino*dt*.08;mandarApunta();}}
       if(carga){potencia=Math.min(1,(n-carga)/1300);try{verFuerza()}catch(_){}mandarApunta();}
       if(ctlUsado&&tiza<=0.001&&!tizaPed){tizaPed=true;darTiza(yo);}if(tiza>0.5)tizaPed=false;}
-    else if(carga&&(!st||fin||moviendo)){carga=0;potencia=0;}
+    else if(carga&&(!st||fin||moviendo)){carga=0;cargaP=false;potencia=0;}
     requestAnimationFrame(paso);}
   const ini={};const t0=tecla;
   const entra=(k,v)=>{if(v&&!abajo[k])ini[k]=performance.now();t0(k,v);};
   if(!TVVER){
     addEventListener("keydown",e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(/^(Arrow|Enter$)/.test(e.key)){e.preventDefault();entra(e.key,true);}});
     addEventListener("keyup",e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(/^(Arrow|Enter$)/.test(e.key)){e.preventDefault();entra(e.key,false);}});
-    addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-key")return;entra(String(e.data.k),!!e.data.v);});
+    addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-pool-key")return;if(e.data.v==="p")pulso(String(e.data.k));else entra(String(e.data.k),!!e.data.v);});
     requestAnimationFrame(paso);}
 })();
 if(TVCTL){const a=document.createElement("div");a.id="ctlAyuda";a.textContent=T("🎮 ◀ ▶ apuntar · ▲ ▼ apunte fino · OK apretado = fuerza, soltá para tirar","🎮 ◀ ▶ aim · ▲ ▼ fine aim · hold OK = power, release to shoot","🎮 ◀ ▶ прицел · ▲ ▼ точный прицел · держи OK = сила, отпусти — удар");document.body.appendChild(a);}

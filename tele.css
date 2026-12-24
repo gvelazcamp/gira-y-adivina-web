@@ -1148,3 +1148,6 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-pc-globo-w{top:calc(var(--k)*40)}
 .tl-pc-pum,.tl-pc-trozo{top:calc(var(--k)*22)}
 .tl-pc-trozo{margin:calc(var(--k)*-.8) 0 0 calc(var(--k)*-1.5)}
+/* 24/12/2026: Giro de cuerpo entero con el hilo (imagen de ChatGPT); la punta del hilo queda en el nudo del globo */
+.tl-pc-giro2{position:absolute;left:calc(var(--k)*4);bottom:0;height:calc(var(--k)*46);z-index:2}
+.tl-pc-escena .tl-pc-globo-w{left:calc(var(--k)*22.3);top:calc(var(--k)*33)}
