@@ -4,7 +4,9 @@ sys.path.insert(0,os.path.dirname(__file__));from articulos import NUEVOS
 from articulos_juegos import JUEGOS
 from articulos_latam import LATAM
 from secciones_texto import INTRO
-NUEVOS=JUEGOS+NUEVOS+LATAM
+from articulos_juegos3 import JUEGOS3
+from galeria import G
+NUEVOS=JUEGOS3+JUEGOS+NUEVOS+LATAM
 R=os.path.join(os.path.dirname(__file__),'..','..')
 SEC=[
 ("novedades","Juegos nuevos","Los últimos juegos que sumamos a Girá y Adiviná: su historia, sus reglas y cómo se juegan.","/logo-pool.svg","/juegos/juegos-en-la-tele.html"),
@@ -43,6 +45,9 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 
 .card:hover{transform:translateY(-2px);border-color:#F5B30188}.card .tag{font-size:13px;color:#F5B301;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .card b{font-size:18px;line-height:1.3}.card span{color:#cbbfd8;font-size:15px}.nuevo{background:#E5197C;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
 .sec{display:flex;align-items:center;gap:14px;margin-top:34px}.sec img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#2a1a3c;padding:6px}.intro-sec{margin-top:26px;background:#1c1029;border:1px solid #ffffff14;border-radius:16px;padding:6px 18px 10px}.intro-sec h2{margin-top:14px}.intro-sec p{color:#e4dcef;line-height:1.65}
+.gal-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 6px}.gal-mini a{text-decoration:none;color:#F6EFE2;font-weight:700;font-size:14px;text-align:center}.gal-mini img{width:100%;height:auto;aspect-ratio:400/757;object-fit:cover;border-radius:14px;border:2px solid #F5B30155;display:block;margin-bottom:6px}.gal-mas{text-align:center;font-weight:800;margin:10px 0 0}.gal-mas a{color:#F5B301}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:18px}.gal-it{margin:0;background:#22132f;border:1px solid #ffffff14;border-radius:16px;padding:10px;display:flex;flex-direction:column}.gal-it img{width:100%;height:auto;aspect-ratio:400/757;object-fit:cover;border-radius:12px;display:block}.gal-it figcaption{display:flex;flex-direction:column;gap:4px;margin-top:10px;flex:1}.gal-it b{color:#F5B301;font-size:17px}.gal-it span{color:#cbbfd8;font-size:14px;line-height:1.45;flex:1}.gal-it .jn-bot{margin-top:8px}
+@media(max-width:700px){.gal-mini{grid-template-columns:1fr 1fr}.gal{grid-template-columns:1fr 1fr;gap:10px}.gal-it{padding:7px}.gal-it b{font-size:15px}.gal-it span{font-size:13px}.gal-it .jn-bot{flex-direction:column}}
 .nj-sec{margin-top:50px;padding-top:30px;position:relative}.nj-sec:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(320px,70%);height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#E5197C 20%,#E5197C 80%,transparent)}.sec-ico{flex:none;width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:40px;border-radius:12px;background:#2a1a3c;box-sizing:border-box}.sec h2{margin:0}.sec p{margin:2px 0 0;color:#cbbfd8;font-size:15px}
 .card.jn img{width:100%;height:120px;object-fit:contain;background:#160B24;border-radius:12px;padding:8px;box-sizing:border-box}
 .jng{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}@media(min-width:1000px){.jng{grid-template-columns:repeat(4,1fr)}}@media(max-width:700px){.jng{grid-template-columns:1fr 1fr;gap:10px}.jng .card{padding:10px;text-align:center}.jng .card img{height:90px}.jng .card span:not(.tag){display:none}.jng .card b{font-size:15px}.jng .tag{font-size:12px}h2{text-align:center}.sec{text-align:left}.sec h2{text-align:left}}
@@ -85,6 +90,7 @@ c='<section class="hero"><h1>Girá y Adiviná</h1><p class="sub">Juegos de palab
 c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/"><i>{dict(novedades="🆕",truco="🃏",**{"palabras-cruzadas":"✏️","rosco-y-ahorcado":"🔤"},previa="🎉",cultura="🧉",latam="🌎",familia="👨‍👩‍👧")[s]}</i>{dict(latam="Cultura latina",novedades="Juegos nuevos").get(s,n)}</a>' for s,n,*_ in SEC[1:]+SEC[:1])+'</div></section>'
 c+='<div class="datos"><a href="/sobre-nosotros.html#en-numeros"><b>+1.600</b><span>jugadores</span></a><a href="/sobre-nosotros.html#en-numeros"><b>14</b><span>países</span></a><a href="/sobre-nosotros.html#en-numeros"><b>+30</b><span>juegos</span></a><a href="/sobre-nosotros.html#sabias-que"><b>3</b><span>idiomas</span></a></div><p class="datos-mas"><a href="/sobre-nosotros.html#sabias-que">¿Sabías que…? Conocé más sobre Girá y Adiviná →</a></p>'
 c+='<h2>Juegos nuevos</h2><div class="grid jng">'+''.join(card(*i) for i in IT if i[0]=='novedades')+'</div>'
+c+='<section class="gal-home"><h2 class="nj">📸 Así se ven nuestros juegos</h2><p class="nj-sub">Capturas reales de la pantalla de cada juego.</p><div class="gal-mini">'+''.join(f'<a href="/blog/galeria/"><img src="{x[0]}" alt="{E(x[1])}: {E(x[2])}" loading="lazy" width="400" height="757"><span>{E(x[1])}</span></a>' for x in G[:4])+'</div><p class="gal-mas"><a href="/blog/galeria/">Ver los '+str(len(G))+' juegos en imágenes →</a></p></section>'
 c+='<h2 class="nj">🎮 Nuestros juegos</h2><p class="nj-sub">Reglas, trucos e historias de cada juego, con su botón para jugar.</p>'
 for s,n,d,img,j in SEC[1:]:
     if s=='truco':continue  # 24/12 Gonzalo: «mucho de truco» — en el inicio ya está en Juegos nuevos (sigue su página /blog/truco/)
@@ -100,6 +106,11 @@ for s,n,d,img,j in SEC:
     c+='<section class="intro-sec">'+INTRO[s]+'</section>'
     c+=f'<div class="jugar"><b>¿Querés practicar?</b><a href="{j}">Jugar ahora</a></div>'
     escribir(f'blog/{s}/index.html',pagina(f'{n} | Girá y Adiviná',d,f'/blog/{s}/',c,s))
+# galería (24/12/2026)
+c='<nav class="migas"><a href="/blog/">Inicio</a> › Juegos en imágenes</nav><h1 class="nj" style="margin-top:14px">📸 Nuestros juegos en imágenes</h1><p class="nj-sub">Así se ven los juegos de Girá y Adiviná: capturas reales de la pantalla de inicio de cada uno.</p>'
+c+='<section class="intro-sec"><p>Girá y Adiviná es una colección de más de 30 juegos gratis hechos en Uruguay: juegos de palabras como el Rosco, el Ahorcado o Palabra Secreta, juegos de previa para jugar en grupo con un solo celular, juegos de cartas y de mesa como el Truco y el Pool, y juegos para la tele en los que cada uno usa su celular como control. En esta página mostramos cómo se ve cada uno, con una explicación corta de cómo se juega.</p><p>Todos los juegos tienen su ficha con reglas, consejos y preguntas frecuentes, y muchos tienen un artículo en este blog con su historia. Se juegan en el navegador, en la app de Android o en la tele, y son aptos para todo público.</p></section>'
+c+='<div class="gal">'+''.join(f'<figure class="gal-it"><img src="{x[0]}" alt="{E(x[1])} en Girá y Adiviná: {E(x[2])}" loading="lazy" width="400" height="757"><figcaption><b>{E(x[1])}</b><span>{E(x[2])}</span><div class="jn-bot"><a class="bj" href="{x[3]}">📖 Leer</a><a class="bl" href="{x[4]}">▶ Jugar</a></div></figcaption></figure>' for x in G)+'</div>'
+escribir('blog/galeria/index.html',pagina('Nuestros juegos en imágenes | Girá y Adiviná','Capturas reales de los juegos de Girá y Adiviná: Ahorcado, Palabra Secreta, Rosco, Tutti Frutti, Puzzle, juegos de previa y juegos para la tele.','/blog/galeria/',c))
 # artículos
 for a in NUEVOS:
     n=dict((x[0],x[1]) for x in SEC)[a['seccion']];pal=len(re.sub('<[^>]+>',' ',a['html']).split());mins=max(3,round(pal/200))

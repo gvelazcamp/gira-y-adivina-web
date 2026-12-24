@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
+- Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
+- 3 artículos nuevos en scripts/blog/articulos_juegos3.py (`JUEGOS3`): Palabra Secreta (~1070 palabras: Jotto, Mastermind, Lingo; niveles 6→3 intentos +1 si es larga, raya violeta, retos contrarreloj, modo en equipo con chat y «💡 Proponer», duelo; ~1.300 palabras secretas), Puzzle (sección Familia, ~750: John Spilsbury 1760, jigsaw, años 30; 12 a 1000 piezas; «Armar con un amigo» en vivo y en la tele), Ahorcado Rioplatense (~715: Alice Gomme 1894; 5 palabras, 6 errores, 22 categorías y ~900 palabras sin pistas; ejemplos reales de los datos: MARACANAZO, MATAMBRE, MORFAR, ESCOBERO; 4 modos). Datos verificados en palabra-secreta.js / puzzle.html / ahorcado-rioplatense-datos.js.
+- Galería /blog/galeria/ (scripts/blog/galeria.py, `G`): 24 juegos con captura real de su pantalla de inicio (assets/galeria/*.webp, 400 px, sacadas con Playwright de /?ext=<id>; Pool, Truco, Reloj Mental y Penales usan las imágenes de assets/blog/), texto de intro, descripción y botones «📖 Leer» / «▶ Jugar». En el inicio, antes de «Nuestros juegos»: «📸 Así se ven nuestros juegos» con 4 capturas y «Ver los 24 juegos en imágenes →». Sitemap +4.
+
 ### 24/12/2026 — v1562: contenido propio para AdSense en secciones y fichas de juegos
 - Gonzalo: «que todas las secciones tengan el valor que piden». Investigado (guía oficial de AdSense «pantallas sin contenido del editor / contenido de poco valor» + guías de recuperación): quitar o noindexar páginas finas, texto original en cada página, que ninguna página sea solo enlaces.
 - Las 8 páginas de sección del blog (/blog/<sección>/) tienen un texto propio «Sobre…» de ~170 palabras (scripts/blog/secciones_texto.py, `INTRO`, se agrega en gen.py como `.intro-sec`). Antes tenían 40–80 palabras.
