@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: línea rosada arriba de «Juegos de previa» y «Juegos en familia»
+- Gonzalo: «una línea rosada tipo separación de sección arriba de Juegos de previa; lo mismo Juegos en familia». `.nj-sec:before`: línea rosa (#E5197C) centrada de 3 px, que se desvanece en las puntas, encima de esos dos títulos. Probado a 412 y 1366.
+
 ### 24/12/2026 — Inicio del sitio: «Juegos de previa» y «Juegos en familia» como «Nuestros juegos»
 - Gonzalo: «que se vea casi igual a Nuestros juegos». En el inicio esas dos secciones ya no tienen recuadro ni logo: título centrado igual que «🎮 Nuestros juegos» (clase `nj nj-sec`, mismo tamaño) «🎉 Juegos de previa» / «👨‍👩‍👧 Juegos en familia» + frase gris centrada (`nj-sub`). Las demás secciones (Palabras cruzadas, Rosco y Ahorcado, Cultura rioplatense, Cultura latinoamericana) quedan con su logo al costado: a Gonzalo le gustan así, NO tocarlas.
 
