@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1592: tele — Pool con el control: la ayuda solo al principio
+- Gonzalo: «sacar estos textos en el pool, que se vean al principio nomás».
+- `pool.html?tvctl=1`: el cartel «🎮 ◀ ▶ apuntar…» se ve hasta el primer tiro; después (`#ctlAyuda.chico`) queda oculto y solo aparece la barrita de fuerza mientras se está eligiendo (OK → barra, OK → tiro).
+
 ### 24/12/2026 — v1591: tele — Reloj Mental: el reloj de cada uno, de a uno
 - Gonzalo: «solo hace una animación después de parado el reloj; que siga el reloj de Ro_Colonia y después el de Gonzalo, que muestre los dos tiempos».
 - `juegoBotonTV` (Reloj), fase `repe`: el reloj del medio repite el tiempo de cada jugador por separado (`repOrd`: el más lejos de la meta primero, el mejor al final), con el cartel «⏱ EL RELOJ DE <NOMBRE>» en su color, la aguja y los números en su color y su atril marcando el tiempo mientras corre; al frenar queda su banderita y se ve «Nombre: 4.73 s (−1.27 s)» 2,2 s. Después, resultados (9,5 s): cada atril muestra el tiempo que hizo y abajo la diferencia + puntos.

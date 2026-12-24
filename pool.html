@@ -133,6 +133,7 @@ html.tvver #fuerza,html.tvver #fzZona,html.tvver #finoA,html.tvver #finoB,html.t
 html.tvver #barra{grid-template-columns:1fr auto 1fr;gap:28px}html.tvver #j0{justify-self:end}html.tvver #j1{justify-self:start}
 html.tvctl #fuerza,html.tvctl #fzZona,html.tvctl #finoA,html.tvctl #finoB,html.tvctl #finoTxt,html.tvctl #ojo,html.tvctl #tiza,html.tvctl #chatB,html.tvctl #taco{display:none!important}
 html.tvctl #ctlAyuda{left:auto;right:18vw;transform:none;bottom:1.2vh;font-size:2.3vh;padding:.6vh 1.2vw;border-width:.3vh;display:flex;align-items:center;gap:1vw}
+#ctlAyuda.chico span{display:none}#ctlAyuda.chico:not(.carga){display:none}
 #ctlFzBar{display:block;width:12vw;height:1.8vh;border-radius:1vh;background:#0008;border:.2vh solid #fff6;overflow:hidden}#ctlFzBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ff7a00 60%,#e0261b)}
 </style>
 </head>
@@ -1419,8 +1420,10 @@ window.gyaPoolCtl={estado:()=>({jug:puedoJugar(),angulo,potencia,moviendo,fin:!!
   /* 24/12/2026 (Gonzalo: «solo me deja darle máxima potencia; que apretás OK solito y sea suave o fuerte»): OK una vez →
      la fuerza sube y baja sola; OK otra vez → tira con la fuerza que tenía. Sirve igual con la app (sin «soltar»). */
   let osc=0,okUlt=0,okTim=0;
-  function okToque(){if(!puedoJugar()||st.eligiendo)return;if(!osc){osc=performance.now();return;}const f=Math.max(0.05,potencia);osc=0;potencia=0;try{verFuerza()}catch(_){}barra();disparar(f);}
-  function barra(){const b=document.getElementById("ctlFzBar");if(b)b.firstElementChild.style.width=Math.round(potencia*100)+"%";}
+  function okToque(){if(!puedoJugar()||st.eligiendo)return;if(!osc){osc=performance.now();return;}const f=Math.max(0.05,potencia);osc=0;potencia=0;
+    /* 24/12/2026 (Gonzalo): el texto de ayuda solo al principio; después del primer tiro queda solo la barra mientras se elige la fuerza */
+    const ay=document.getElementById("ctlAyuda");if(ay)ay.classList.add("chico");try{verFuerza()}catch(_){}barra();disparar(f);}
+  function barra(){const b=document.getElementById("ctlFzBar");if(b){b.firstElementChild.style.width=Math.round(potencia*100)+"%";b.parentNode.classList.toggle("carga",!!osc);}}
   function pulso(k){if(!/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(k))return;const n=performance.now(),p=pul[k],nuevo=!p||n-p.last>(p.rep?350:650);
     if(nuevo)pul[k]={t0:n,last:n,rep:false,menuT:0};else{p.rep=true;p.last=n;}const P=pul[k];ctlUsado=true;
     if(botones().length){if(k==="Enter"?nuevo:(nuevo||n-P.menuT>220)){P.menuT=n;menuTecla(k);}return;}
