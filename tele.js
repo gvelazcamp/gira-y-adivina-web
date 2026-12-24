@@ -286,6 +286,11 @@
         const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
         /* 21–27/12/2026 (Gonzalo): semana de Impostor Trivia, todos los días sale el popup de regreso con Impostor Trivia. */
         const semanaIT=Date.now()<new Date(2026,11,28).getTime();
+        /* 24/12/2026 (Gonzalo): a todos los iPhone/iPad, el popup de inicio es «jugá en la tele con el control» (capaz lo descargan en su tele). */
+        /* La primera vez del todo sale solo el «Instalá Girá y Adiviná» (index.html mostrarPromptIOS); este, desde la siguiente vez. */
+        if(esIOSTele()&&!probar){if(window.gyaIOSInstalarHoy){stop();return;}
+          if(!localStorage.getItem("gya_ios_prompt_visto")&&!navigator.standalone){const k="gya_ios_tele_primer_dia";if(!localStorage.getItem(k))localStorage.setItem(k,hoy);if(localStorage.getItem(k)===hoy){stop();return;}}}
+        if(esIOSTele()&&localStorage.getItem("gya_pop_ios_tele_no")!=="1"){stop();localStorage.setItem("gya_popup_tele_dia",hoy);mostrarIOSTele();return;}
         const tipo=semanaIT||sinVideo()||(!probar&&ultimo==="tele")?"regreso":"tele";
         if(alta&&tipo==="regreso"&&!probar){stop();return;}
         stop();
@@ -294,6 +299,51 @@
         if(tipo==="regreso")mostrarRegreso();else mostrar();
       }catch(e){stop();}
     },probar?300:1000);
+    function esIOSTele(){try{const u=navigator.userAgent;return P.get("iostele")==="1"||/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}catch(e){return false;}}
+    function mostrarIOSTele(){
+      const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
+      const pant=ru?"assets/logo-ru-inicio.webp":en?"assets/logo-en-inicio.webp":"assets/salatv-bienvenida.webp";
+      const chips=[["🔤",L("Ahorcado","Hangman","Виселица")],["🧩",L("Silabario","Syllables","Слоги")],["⚽",L("Penales","Penalties","Пенальти")],["🎱","Pool Bar"],["⏱️",L("Reloj Mental","Mental Clock","Часы в голове")],["🕵️","Impostor Trivia"],["🎡",L("La Ruleta","The Wheel","Рулетка")],["",L("+ muchos más","+ many more","+ и многое другое")]];
+      const c=document.createElement("div");c.id="popTeleNov";c.className="gya-ios-tele";
+      c.innerHTML=`<style>
+#popTeleNov.gya-ios-tele{position:fixed;inset:0;z-index:99999;background:#0b0618d9;display:grid;place-items:center;padding:8px;box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;color:#fff;--u:min(1vw,.56dvh,4.1px)}
+.gya-ios-tele .it-pop{position:relative;box-sizing:border-box;width:min(380px,100%);max-height:calc(100dvh - 16px);overflow:hidden;background:linear-gradient(180deg,#3a1f6b,#1d1036);border:3px solid #f5b301;border-radius:22px;padding:calc(var(--u)*3) calc(var(--u)*3.6) calc(var(--u)*2);text-align:center;box-shadow:0 12px 40px #000c}
+.gya-ios-tele .it-x{position:absolute;z-index:3;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:17px;cursor:pointer}
+.gya-ios-tele .it-esc{position:relative;height:calc(var(--u)*27);margin:0 0 calc(var(--u)*1.2)}
+.gya-ios-tele .it-tv{position:absolute;left:50%;top:5%;transform:translateX(-50%);width:56%;height:82%;background:#140a2a;border:5px solid #2b2b2b;border-radius:10px;box-shadow:0 0 20px #4fa3ff88;overflow:hidden}
+.gya-ios-tele .it-tv img{position:absolute;inset:0;width:100%;height:100%;object-fit:${ru||en?"contain":"cover"}}
+.gya-ios-tele .it-ctl{position:absolute;left:4%;bottom:0;width:10%;height:64%;background:#222;border:2px solid #444;border-radius:14px;transform:rotate(-14deg);box-shadow:0 4px 10px #000a}
+.gya-ios-tele .it-ctl:before{content:"";position:absolute;left:50%;top:12%;width:64%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#f5b301;box-shadow:0 0 0 4px #333,0 0 0 6px #555}
+.gya-ios-tele .it-giro{position:absolute;right:-4px;bottom:-4px;height:88%}
+.gya-ios-tele h2{margin:0 0 calc(var(--u)*1.2);font-size:calc(var(--u)*5.6);line-height:1.12;color:#ffd23f}
+.gya-ios-tele p{margin:0 0 calc(var(--u)*2);font-size:calc(var(--u)*3.75);line-height:1.3;color:#e9e1ff}
+.gya-ios-tele .it-chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.3);justify-content:center;margin:0 0 calc(var(--u)*2)}
+.gya-ios-tele .it-chips span{background:#ffffff18;border:1px solid #ffffff33;border-radius:999px;padding:calc(var(--u)*.7) calc(var(--u)*2);font-size:calc(var(--u)*3.1);font-weight:700}
+.gya-ios-tele .it-modo{display:flex;gap:calc(var(--u)*2.4);align-items:center;text-align:left;background:#0c0620aa;border:1px solid #ffffff2a;border-radius:12px;padding:calc(var(--u)*2);margin:0 0 calc(var(--u)*1.6)}
+.gya-ios-tele .it-ic{flex:0 0 calc(var(--u)*10);height:calc(var(--u)*10);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5.6);background:#fff}
+.gya-ios-tele .it-ic.lupa{background:#4fa3ff}
+.gya-ios-tele .it-t{display:block;font-size:calc(var(--u)*3.6);font-weight:800;color:#fff}
+.gya-ios-tele small{display:block;font-size:calc(var(--u)*3.25);color:#cfc4ee;line-height:1.28}.gya-ios-tele small b{color:#fff}
+.gya-ios-tele code{font-family:inherit;font-weight:800;color:#ffd23f}
+.gya-ios-tele .it-ok{display:block;width:100%;margin:calc(var(--u)*2.2) 0 calc(var(--u)*.6);border:0;border-radius:13px;padding:calc(var(--u)*3);font:900 calc(var(--u)*4.2) Outfit,system-ui,sans-serif;background:linear-gradient(180deg,#ffd23f,#f5a201);color:#2a1700;cursor:pointer}
+.gya-ios-tele .it-no{background:none;border:0;color:#bfb3e3;font:600 calc(var(--u)*3.2) Outfit,system-ui,sans-serif;text-decoration:underline;padding:calc(var(--u)*1) 12px;cursor:pointer}
+</style><div class="it-pop">
+<button type="button" class="it-x" data-cerrar aria-label="${L("Cerrar","Close","Закрыть")}">✕</button>
+<div class="it-esc"><div class="it-tv"><img src="${pant}" alt=""></div><div class="it-ctl"></div><img class="it-giro" src="presentacion-y-locucion-extensiones/Giro/Giro_presentando.webp" alt=""></div>
+<h2>📺 ${L("¡Ahora se juega en la tele con el control!","Now you can play on your TV with the remote!","Теперь можно играть на телевизоре с пультом!")}</h2>
+<p>${L("Adaptamos casi todos los juegos para jugarlos <b>en la tele solo con el control remoto</b>. Sin celular: flechitas para elegir y OK para jugar. 🎮","We adapted almost every game so you can play it <b>on your TV with just the remote</b>. No phone needed: arrows to choose and OK to play. 🎮","Мы адаптировали почти все игры, чтобы в них можно было играть <b>на телевизоре только с пультом</b>. Без телефона: стрелки — выбрать, OK — играть. 🎮")}</p>
+<div class="it-chips">${chips.map(([e,n])=>`<span>${e?e+" ":""}${n}</span>`).join("")}</div>
+<div class="it-modo"><div class="it-ic">▶️</div><div><span class="it-t">${L("Tele con Google TV o Android TV","TV with Google TV or Android TV","Телевизор с Google TV или Android TV")}</span><small>${L("Abrí la <b>Play Store</b> de la tele, buscá <code>Girá y Adiviná</code> y descargalo gratis.","Open the <b>Play Store</b> on your TV, search for <code>Gira y Adivina</code> and download it for free.","Открой <b>Play Store</b> на телевизоре, найди <code>Gira y Adivina</code> и скачай бесплатно.")}</small></div></div>
+<div class="it-modo"><div class="it-ic lupa">🔍</div><div><span class="it-t">${L("Cualquier Smart TV con navegador","Any Smart TV with a browser","Любой Smart TV с браузером")}</span><small>${L("Abrí el <b>buscador</b> 🔍 de la tele y entrá a <code>girayadivina.com</code>.","Open the <b>browser</b> 🔍 on your TV and go to <code>girayadivina.com</code>.","Открой <b>браузер</b> 🔍 на телевизоре и зайди на <code>girayadivina.com</code>.")}</small></div></div>
+<button type="button" class="it-ok" data-cerrar>${L("¡Dale, lo pruebo en la tele! 📺","Great, I'll try it on my TV! 📺","Отлично, попробую на телевизоре! 📺")}</button>
+<button type="button" class="it-no" data-no>${L("No mostrar más","Don't show again","Больше не показывать")}</button>
+</div>`;
+      document.body.appendChild(c);
+      const cerrar=()=>c.remove();
+      c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);
+      c.querySelector("[data-no]").onclick=()=>{try{localStorage.setItem("gya_pop_ios_tele_no","1");}catch(e){}cerrar();};
+      c.onclick=e=>{if(e.target===c)cerrar();};
+    }
     function mostrarRegreso(){
       const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
       let ultimo="";try{const raw=JSON.parse(localStorage.getItem("gya_ultimo_juego")||"null");ultimo=typeof raw==="string"?raw:raw?.n||"";}catch(e){}

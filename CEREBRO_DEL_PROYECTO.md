@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1593: iPhone — popup de inicio «¡Ahora se juega en la tele con el control!»
+- Gonzalo: a todos los iPhone, al entrar, un popup que cuente que casi todos los juegos de la tele se juegan solo con el control (capaz no juegan en el cel pero sí lo descargan en la tele): Play Store de la tele o el buscador 🔍 → girayadivina.com.
+- tele.js `popupInicioHabitual` → `mostrarIOSTele()` (#popTeleNov.gya-ios-tele) en iPhone/iPad (`esIOSTele`, prueba con `?iostele=1&probar=1`): reemplaza al popup diario (una vez por día), tele con la pantalla de Sala TV (en inglés/ruso el logo Spin & Guess / ruso), control, Giro, chips de juegos, las 2 formas y «No mostrar más» (`gya_pop_ios_tele_no`). ES/EN/RU. Todo medido con `--u` para que entre sin scroll (probado 320×480 a 768×950).
+- Gonzalo: «el de Instalá queda la primera vez que entrás, solo esa vez, y después el otro». Si el «Instalá Girá y Adiviná» todavía no se vio (`gya_ios_prompt_visto`), ese primer día no sale el de la tele (`gya_ios_tele_primer_dia`, `window.gyaIOSInstalarHoy`); nunca los dos juntos.
+
 ### 24/12/2026 — v1592: tele — Pool con el control: la ayuda solo al principio
 - Gonzalo: «sacar estos textos en el pool, que se vean al principio nomás».
 - `pool.html?tvctl=1`: el cartel «🎮 ◀ ▶ apuntar…» se ve hasta el primer tiro; después (`#ctlAyuda.chico`) queda oculto y solo aparece la barrita de fuerza mientras se está eligiendo (OK → barra, OK → tiro).
