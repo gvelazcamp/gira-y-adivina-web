@@ -35,3 +35,9 @@
 .nv-bien{background:linear-gradient(180deg,#2ecc71,#1e9e55)}.nv-paso{background:linear-gradient(180deg,#5b4a7a,#463863)}
 .nv-pausa{font-family:inherit;display:block;margin:2px auto 0;background:none;border:0;color:#cbb8e6;font-weight:800;font-size:15px;padding:8px 14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .nv-phone .nv-phone-scores{gap:8px;margin:16px 0 12px}.nv-phone .nv-phone-scores span{padding:6px 12px;border-radius:999px;background:#ffffff12;font-size:15px}.nv-phone .nv-phone-scores b{color:#ffdc7e;margin-left:4px}.nv-phone .nv-phone-scores .nv-yo{outline:2px solid #F5B301}
+
+/* 24/12/2026: ¿Qué número soy? en la tele, simple como ¿Quién soy? */
+.nv-tv-turno{position:absolute;top:3cqh;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:min(4cqw,6cqh);color:#fff6df}.nv-tv-turno b{color:#ffdc7e}
+.nv-tv-seg{padding:.15em .6em;border-radius:999px;background:#00000055;border:3px solid #F5B301;color:#ffdc7e;font-variant-numeric:tabular-nums}.nv-tv-seg.nv-urge{border-color:#ff4d6d;color:#ff8fa3;animation:nvLatido .9s ease-in-out infinite}
+.nv-number-only{position:relative}
+.nv-phone .nv-cel-linea{font-size:18px;margin:0 0 4px}.nv-phone .nv-cel-linea b,.nv-phone .nv-cel-linea .nv-phone-time{color:#ffdc7e}

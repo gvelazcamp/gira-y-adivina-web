@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1567: ¿Qué número soy? en la tele, simple como ¿Quién soy?
+- Gonzalo: «el juego tiene que ser solo como Quién soy: los otros Paso y Acertó; en la tele mostrá al lado del número los segundos; simple, paso, acertó y ta». En la tele (no en el modo de un solo celular, `local`): sin micrófono ni casillero para escribir; siempre «marcando» (`manual` forzado en nv_empezar/nv_reanudar y sin esperar la lectura). Celular: «Le toca a X» + «▶ Empezar · 30 segundos»; jugando: «Adivina X · N s», botones grandes «✔ ¡ACERTÓ!» y «⏭ PASÓ» (los mismos tl-qs-btn de ¿Quién soy?), «⏸ Pausar» solo el del control; cualquiera de la sala puede marcar. Tele: arriba «Adivina X» y los segundos en una pastilla (roja y latiendo en los últimos 5), el número grande y la pregunta escrita. ES/EN/RU. numero-voz.js ?v=nv1567, numero-voz.css ?v=7. El control rediseñado de v1565 queda solo como respaldo (ya no se ve en la tele).
+- Probado con motor real (2 jugadores): empieza en playing sin micrófono, Acertó suma desde otro celular y desde el control, Pasó cambia la pregunta; sin errores.
+
 ### 24/12/2026 — v1566: logo «Girá y Adiviná LATINOAMERICANOS»
 - Gonzalo mandó el logo (igual al de siempre pero con «LATINOAMERICANOS» en la cinta): «para latinoamericanos que el logo sea este». Archivos: assets/logo-lat.webp (1254), logo-lat-inicio (840), logo-lat-inicio-chico (420), logo-lat-chico (160). Con `html.gya-splash-lat` (mismos países que el splash latino, v1563) un script del <head> cambia en vivo (MutationObserver) toda imagen assets/logo(-inicio|-chico|-inicio-chico).webp por la versión -lat, y el fondo .setup-fondo-logo. splash-lat.webp regenerado con este logo (?v=2). Probado: PE y MX ven el logo nuevo, UY el de siempre; sin errores.
 
