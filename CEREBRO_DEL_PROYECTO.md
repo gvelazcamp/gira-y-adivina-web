@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1597: Social — imagen nueva «Girá y Adiviná · Trivia y más»
+- Gonzalo mandó la imagen nueva (chicos punk en la rambla, cartel «T_MAR MAT_ EN LA RAMB_A», «Enterate todas las novedades en» Facebook/Instagram/TikTok): «en Social cambiá la imagen para todos». assets/social/promo-redes-v3.webp (1024×1550), el link invisible de Instagram (#socialIg) reubicado sobre el logo nuevo (left 42.5 %, top 80.5 %). Por ahora la ven todos los idiomas; la versión en inglés la pasa Gonzalo (no hacerla nosotros).
+
 ### 24/12/2026 — Play Store: nombre de las fichas en español «Gira y Adivina: Trivia y más»
 - Gonzalo: cambiar SOLO el nombre en Play Store (nada más: logo, capturas, descripciones, inglés y ruso quedan igual). Puente, workflow google-play-api.yml paso nuevo `[solo-titulo]` (run 51661467525): es-ES y es-419 pasaron de «Gira y Adivina Rioplatense» a «Gira y Adivina: Trivia y más», copiando las descripciones tal cual. Enviado a revisión de Google (1–2 días). El nombre debajo del ícono del celular (viene del APK) y la web no cambian. Para volver atrás: mismo paso con el nombre viejo.
 
