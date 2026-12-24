@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1576: tele — La Ruleta entra directo y se juega con el control (sin celular)
+- Gonzalo (con video): «la ruleta en la tele hace semanas te vengo diciendo: entrás, hace un splash, no podés jugar; que sea como un juego más, como el ahorcado o el silabario: entrás y jugás». El video mostraba: Giro → «Abriendo la Ruleta…» → el splash grande del juego → «Entrando a La Ruleta… 0 jugadores conectados» para siempre (sin celulares nadie entraba).
+- Splash: index.html con `?puente=1` (la Ruleta adentro de la tele) ya no muestra el splash (`html.gya-puente #splash{display:none}`, script en el head).
+- Sin celulares: la tele misma es el jugador (pid `ptele`; sala-tv.js solo acepta pid /^p[a-z0-9]+$/), con el nombre de la cuenta vinculada o «Tele». Manda `tv_hola` por el puente y la partida arranca sola (~2 s después de la presentación). Panel abajo a la derecha manejado con flechas + OK (`juegoRuletaTV` en tele.js: `estadoPanel`, `pintarPanel`, `apretar`, `tecla`): 🎡 Girar, 🅰️ Comprar vocal (si hay $250), 💡 Resolver (abre teclado para escribir la frase), teclado de letras habilitado según la fase (consonante/vocal/bonus), tossup y bonus con Resolver, lodo con «Limpiar», al final «Menú de juegos». Lee el estado de la Sala TV (V) que ya viajaba por `tvestado`.
+- Con celulares conectados sigue igual que antes (los celulares son el control).
+- Probado sin celular: arrancó la partida, Girar salió $500, se eligió consonante con el control y siguió el turno. CSS `.tl-rt-*`. ?v tele.js/tele.css rul1576.
+
 ### 24/12/2026 — v1575: tele — 100 Rioplatenses con teclado para jugar con el control
 - Gonzalo (con foto de la tele): «100 rioplatenses como el ahorcado, abajo un teclado para apretar botones y teclas y poder jugar con el control».
 - En la tele, debajo del tablero: casilla con lo escrito + teclado QWERTY con Ñ, ⌫, Espacio y «✔ Responder» (en la ronda final también «⏭ Paso»). Flechas mueven, OK aprieta; ✔ manda la respuesta como si la escribiera el del turno (`responder`, pid del turno en modo de a dos). En la final, OK en la espera = «¡Empezar!». Al terminar, OK = otra partida. El celular sigue igual. Tablero y pregunta un poco más bajos cuando está el teclado (`.tl-cien-centro:has(.tl-cien-teclado)`).

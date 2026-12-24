@@ -3688,20 +3688,61 @@
      Lo que la Sala TV publica (tvestado) va a los celulares por esta sala; lo que mandan los celulares (tvaccion)
      llega como acción «rul» y se le pasa al iframe. */
   function juegoRuletaTV(T,actualizar){
-    let iframe=null,muerto=false;
+    let iframe=null,muerto=false,V=null,panel=null,modo="",escrito="",foco=-1,holaT=null;
+    /* 24/12/2026 (Gonzalo: «la Ruleta en la tele: entrás y jugás, como el Ahorcado o el Silabario»): sin celulares, la
+       tele misma es el jugador y se juega con el control (flechas + OK): girar, letras, comprar vocal y resolver. */
+    const sinCel=!humanosTele(T).length,PID="ptele",nombreTV=()=>{const c=cuentaTV();return(c&&c.n)||LRM("Tele","TV","ТВ");};
+    const VOC="AEIOU",LET="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split(""),FILAS=["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"];
     const aIframe=d=>{try{if(iframe&&iframe.contentWindow)iframe.contentWindow.postMessage(d,location.origin);}catch(_){}};
+    const mandarTV=o=>aIframe({t:"gya-ruleta-puente",a:"msg",canal:"tvaccion",pl:JSON.stringify({...o,pid:PID})});
     function mensaje(e){if(muerto||!iframe||e.source!==iframe.contentWindow||e.origin!==location.origin||!e.data||e.data.t!=="gya-ruleta-puente")return;
-      if(e.data.a==="listo"){iframe.style.opacity="1";return;}
-      if(e.data.a==="msg"&&e.data.canal==="tvestado"){const pl=String(e.data.pl||"");if(pl.length<250000&&T.mandar)T.mandar({t:"rul",cod:T.cod,canal:"tvestado",pl});return;}
+      if(e.data.a==="listo"){iframe.style.opacity="1";if(sinCel&&!holaT){const h=()=>mandarTV({a:"tv_hola",n:nombreTV()});h();holaT=setInterval(h,3000);}return;}
+      if(e.data.a==="msg"&&e.data.canal==="tvestado"){const pl=String(e.data.pl||"");if(pl.length<250000&&T.mandar)T.mandar({t:"rul",cod:T.cod,canal:"tvestado",pl});
+        if(sinCel){try{const d=JSON.parse(pl);if(d.tipo==="estado"&&d.v){V=d.v;pintarPanel();}else if(d.tipo==="fin"){V=Object.assign({},V||{},{fase:"fin"});pintarPanel();}}catch(_){}}return;}
       if(e.data.a==="menu")T.volverMenu();}
     addEventListener("message",mensaje);
     function accion(m){if(m.a!=="rul"||typeof m.pl!=="string"||m.pl.length>4000)return;aIframe({t:"gya-ruleta-puente",a:"msg",canal:"tvaccion",pl:m.pl});}
+    const yoIdx=()=>V&&V.jug?V.jug.findIndex(j=>j.id===PID):-1;
+    function estadoPanel(){
+      if(!V||!V.jug)return{txt:LRM("🎡 Preparando la Ruleta…","🎡 Getting the wheel ready…","🎡 Готовим колесо…"),bot:[],let:false};
+      const yo=yoIdx(),turno=V.turno===yo,f=V.fase,usadas=new Set(V.usadas||[]),j=V.jug[yo]||{ronda:0};
+      if(f==="fin"||f==="bonus_fin")return{txt:LRM("🏁 Partida terminada · OK para volver al menú","🏁 Game over · OK to go back","🏁 Игра окончена · OK — в меню"),bot:[["menu","⟵ "+LRM("Menú de juegos","Games menu","Меню игр")]],let:false};
+      if(f==="lodo")return{txt:LRM("🟤 ¡Lodo! Apretá OK para limpiar","🟤 Mud! Press OK to clean","🟤 Грязь! Нажми OK, чтобы очистить"),bot:[["lodo","🧽 "+LRM("Limpiar","Clean","Очистить")]],let:false};
+      if(f==="tossup")return{txt:LRM("⚡ ¿Sabés la frase? Apretá Resolver","⚡ Know the phrase? Press Solve","⚡ Знаешь фразу? Жми «Решить»"),bot:[["resolver","💡 "+LRM("Resolver","Solve","Решить")]],let:false};
+      if(f==="bonus_resolver")return{txt:LRM("⭐ Ronda bonus: escribí la frase","⭐ Bonus round: type the phrase","⭐ Бонус: напиши фразу"),bot:[["resolver","💡 "+LRM("Resolver","Solve","Решить")]],let:false};
+      if(f==="bonus_elegir"){const cons=(V.bonusCons||[]).length,voc=!!V.bonusVocal;return{txt:LRM("⭐ Elegí 3 consonantes y 1 vocal","⭐ Pick 3 consonants and 1 vowel","⭐ Выбери 3 согласные и 1 гласную"),bot:[],let:l=>!usadas.has(l)&&(VOC.includes(l)?!voc:cons<3)};}
+      if(f==="consonante"&&turno)return{txt:LRM("🔤 Elegí una consonante","🔤 Pick a consonant","🔤 Выбери согласную"),bot:[],let:l=>!VOC.includes(l)&&!usadas.has(l)};
+      if(f==="vocal"&&turno)return{txt:LRM("🅰️ Elegí una vocal","🅰️ Pick a vowel","🅰️ Выбери гласную"),bot:[],let:l=>VOC.includes(l)&&!usadas.has(l)};
+      if(f==="girar"&&turno){const b=[];if(V.cons!==0)b.push(["girar","🎡 "+LRM("Girar","Spin","Крутить")]);if(V.hayVoc&&j.ronda>=250)b.push(["vocal","🅰️ "+LRM("Comprar vocal","Buy a vowel","Купить гласную")]);b.push(["resolver","💡 "+LRM("Resolver","Solve","Решить")]);
+        return{txt:LRM("🎯 Tu turno · $","🎯 Your turn · $","🎯 Твой ход · $")+(j.ronda||0),bot:b,let:false};}
+      return{txt:"⏳ …",bot:[],let:false};}
+    function pintarPanel(){if(!sinCel||!panel)return;
+      if(modo==="escribir"){panel.innerHTML=`<div class="tl-rt-txt">💡 ${LRM("Escribí la frase","Type the phrase","Напиши фразу")}</div><div class="tl-rt-escrito">${esc(escrito)}<i>▏</i></div>
+        <div class="tl-rt-tec">${FILAS.map((r,i)=>`<div>${[...r].map(l=>`<span data-rk="k:${l}">${l}</span>`).join("")}${i===2?`<span data-rk="borrar" class="tl-rt-ancha">⌫</span>`:""}</div>`).join("")}
+        <div><span data-rk="cancelar" class="tl-rt-ancha">✕</span><span data-rk="espacio" class="tl-rt-esp">${LRM("Espacio","Space","Пробел")}</span><span data-rk="enviar" class="tl-rt-ok">✔ ${LRM("Responder","Answer","Ответить")}</span></div></div>`;}
+      else{const st=estadoPanel(),hielo=V&&V.hielo||{};
+        panel.innerHTML=`<div class="tl-rt-txt">${esc(st.txt)}</div>${st.bot.length?`<div class="tl-rt-bots">${st.bot.map(([k,tx])=>`<span data-rk="${k}" class="tl-rt-bot">${esc(tx)}</span>`).join("")}</div>`:""}
+          ${st.let?`<div class="tl-rt-tec">${FILAS.map(r=>`<div>${[...r].map(l=>{const ok=st.let(l)||hielo[l]!==undefined;return ok?`<span data-rk="l:${l}"${VOC.includes(l)?' class="tl-rt-voc"':""}>${l}</span>`:`<span class="tl-rt-off">${l}</span>`;}).join("")}</div>`).join("")}</div>`:""}`;}
+      const els=[...panel.querySelectorAll("[data-rk]")];if(foco>=els.length)foco=els.length-1;if(els.length&&foco<0)foco=0;marcarCtl(panel,"[data-rk]",foco);}
+    function apretar(k){
+      if(k==="menu"){T.volverMenu();return;}
+      if(k==="girar"){mandarTV({a:"girar"});return;}if(k==="vocal"){mandarTV({a:"vocal"});return;}if(k==="lodo"){mandarTV({a:"lodo_limpio"});return;}
+      if(k==="resolver"){if(V&&V.fase==="tossup")mandarTV({a:"toss_pausa"});else if(V&&V.fase==="girar")mandarTV({a:"abrir_resolver"});modo="escribir";escrito="";foco=0;pintarPanel();return;}
+      if(k.startsWith("l:")){const l=k.slice(2);if(V&&V.hielo&&V.hielo[l]!==undefined)mandarTV({a:"hielo_tap",l});else mandarTV({a:"letra",l});return;}
+      if(k.startsWith("k:")){if(escrito.length<60)escrito+=k.slice(2);}
+      else if(k==="borrar")escrito=escrito.slice(0,-1);else if(k==="espacio"){if(escrito&&!escrito.endsWith(" "))escrito+=" ";}
+      else if(k==="cancelar"){if(V&&V.fase==="tossup")mandarTV({a:"toss_cancelar"});modo="";foco=0;pintarPanel();return;}
+      else if(k==="enviar"){const v=escrito.trim();if(!v)return;mandarTV({a:"resolver",txt:v});modo="";escrito="";foco=0;pintarPanel();return;}
+      const e=panel.querySelector(".tl-rt-escrito");if(e)e.innerHTML=esc(escrito)+"<i>▏</i>";}
+    function tecla(d){if(!sinCel||!panel)return false;const els=[...panel.querySelectorAll("[data-rk]")];if(!els.length)return true;
+      if(d!=="select"){foco=navCtl(els,foco,d);marcarCtl(panel,"[data-rk]",foco);return true;}
+      if(foco<0){foco=0;marcarCtl(panel,"[data-rk]",foco);return true;}const k=els[foco]?.dataset.rk;if(k){try{SND.tic();}catch(_){}apretar(k);}return true;}
     function pintar(raiz){
       if(iframe&&raiz.contains(iframe))return;
-      const n=Math.max(1,Math.min(6,T.jug.length||1));
-      raiz.innerHTML=`<div class="tl-pze"><div class="tl-centro" style="position:absolute;inset:0"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>🎡 Abriendo la Ruleta…</h1></div><iframe src="index.html?tvhost=1&amp;avisar=${encodeURIComponent(T.cod)}&amp;jug=${n}&amp;puente=1" title="La Ruleta" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s;background:#160B24"></iframe></div>`;
-      iframe=raiz.querySelector("iframe");}
-    return{accion,pintar,cel:()=>({pantalla:"ruleta_tv"}),fin(){muerto=true;removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
+      const n=Math.max(1,Math.min(6,humanosTele(T).length||1));
+      raiz.innerHTML=`<div class="tl-pze${sinCel?" tl-rt-con":""}"><div class="tl-centro" style="position:absolute;inset:0"><img class="tl-logo" src="assets/logo.webp" alt=""><h1>🎡 ${LRM("Abriendo la Ruleta…","Opening the Wheel…","Открываем колесо…")}</h1></div><iframe src="index.html?tvhost=1&amp;avisar=${encodeURIComponent(T.cod)}&amp;jug=${n}&amp;puente=1" title="La Ruleta" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s;background:#160B24"></iframe>${sinCel?`<div class="tl-rt-panel"></div>`:""}</div>`;
+      iframe=raiz.querySelector("iframe");panel=raiz.querySelector(".tl-rt-panel");pintarPanel();}
+    return{accion,pintar,tecla,cel:()=>({pantalla:"ruleta_tv"}),fin(){muerto=true;clearInterval(holaT);removeEventListener("message",mensaje);try{if(iframe)iframe.src="about:blank";}catch(_){}iframe=null;}};
   }
   function juegoPoolTV(T,actualizar){
     let iframe=null,listo=false,cola=[],muerto=false;const dueno=T.mando;

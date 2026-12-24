@@ -1057,3 +1057,19 @@ body:has(.grp-overlay,.grp-apertura) .tl-volver-tv{top:1.6vh;bottom:auto;opacity
 .tl-cien-escrito{min-width:min(40vw,70vh);min-height:min(3.4vw,5.6vh);display:flex;align-items:center;justify-content:center;border-radius:1vh;background:#160B24;border:.25vh solid #F5B301;color:#fff;font:900 min(1.8vw,3.2vh) 'Archivo Black',sans-serif;letter-spacing:.06em;margin-bottom:.3vh}
 .tl-cien-escrito i{font-style:normal;color:#F5B301;animation:tlCursor 1s steps(1) infinite}
 @keyframes tlCursor{50%{opacity:0}}
+/* 24/12/2026: La Ruleta sin celular, con el control (panel abajo a la derecha). */
+.tl-rt-panel{position:absolute;right:1.2vw;bottom:9vh;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.8vh;background:#0C0616E6;border:.25vh solid #F5B301;border-radius:1.6vh;padding:1.2vh 1vw;max-width:34vw;box-shadow:0 0 3vh #0009}
+.tl-rt-panel:empty{display:none}
+.tl-rt-txt{font:800 min(1.5vw,2.6vh) Outfit,system-ui,sans-serif;color:#F6EFE2;text-align:center}
+.tl-rt-bots{display:flex;flex-wrap:wrap;gap:.6vw;justify-content:center}
+.tl-rt-bot{padding:1vh 1.2vw;border-radius:1.2vh;background:#F5B301;color:#160B24;font:900 min(1.5vw,2.7vh) 'Archivo Black',sans-serif;box-shadow:0 .4vh 0 #7a4b00}
+.tl-rt-tec{display:flex;flex-direction:column;align-items:center;gap:.5vh}
+.tl-rt-tec>div{display:flex;gap:.35vw;justify-content:center}
+.tl-rt-tec span{min-width:min(2.6vw,4.6vh);height:min(2.6vw,4.6vh);padding:0 .25vw;border-radius:.7vh;background:#F6EFE2;color:#241237;display:grid;place-items:center;font:900 min(1.25vw,2.2vh) 'Archivo Black',sans-serif;box-shadow:0 .35vh 0 #b9a98a}
+.tl-rt-tec span.tl-rt-voc{background:#9EE6FF}
+.tl-rt-tec span.tl-rt-off{opacity:.18;box-shadow:none}
+.tl-rt-tec span.tl-rt-ancha{min-width:min(4.6vw,8vh)}
+.tl-rt-tec span.tl-rt-esp{min-width:min(12vw,21vh);font-size:min(.95vw,1.7vh)}
+.tl-rt-tec span.tl-rt-ok{min-width:min(9vw,16vh);background:#2ED18A;color:#062A1A;font-size:min(1vw,1.8vh)}
+.tl-rt-escrito{min-width:min(26vw,46vh);min-height:min(2.8vw,4.8vh);display:flex;align-items:center;justify-content:center;border-radius:.9vh;background:#160B24;border:.25vh solid #F5B301;color:#fff;font:900 min(1.4vw,2.5vh) 'Archivo Black',sans-serif;padding:0 .6vw}
+.tl-rt-escrito i{font-style:normal;color:#F5B301;animation:tlCursor 1s steps(1) infinite}
