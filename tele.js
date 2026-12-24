@@ -4387,8 +4387,8 @@
     let vozSesU="",vozNU=0,vozTexto=null,vozDesbloq=false;
     const vozAviso=on=>{let b=document.getElementById("tlVozToque");if(!on){b?.remove();return;}
       if(!b){b=document.createElement("button");b.type="button";b.id="tlVozToque";{const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en";b.textContent=ru?"🔊 Нажми, чтобы услышать вопрос":en?"🔊 Tap to hear the question":"🔊 Tocá para escuchar la pregunta";}
-        b.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;padding:14px 20px;border:0;border-radius:999px;background:#ffd23f;color:#3b1d00;font:900 17px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35)";
-        b.onclick=()=>{vozAviso(false);if(vozTexto)decirVoz(vozTexto,true);};document.body.appendChild(b);}};
+        b.style.cssText="position:fixed;left:12px;right:12px;bottom:18px;z-index:2147483000;display:block;padding:14px 20px;border:0;border-radius:999px;background:#ffd23f;color:#3b1d00;font:900 17px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+        b.onclick=()=>{vozAviso(false);if(vozTexto&&vozTexto.rosco)decirRosco(vozTexto.rosco,true);else if(vozTexto)decirVoz(vozTexto,true);};document.documentElement.appendChild(b);}};
     function decirVoz(m,toque){
       try{const ss=window.speechSynthesis;if(!ss)return;const u=new SpeechSynthesisUtterance(String(m.txt||"").slice(0,400));u.lang=String(m.lang||"es-UY");u.rate=Number(m.rate)||1;u.pitch=Number(m.pitch)||1;
         const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina(u.lang):null;if(vm)u.voice=vm;
@@ -5110,6 +5110,20 @@
 
     let itcHistoria=0,itcUltRev=-1,itcEstado=null,itcOffset=0,itcMuestras=[];
     let itcLeido=null;let roscoLeido=null;
+    /* Rosco: el celular dice la pregunta. Si en esta página todavía no se tocó nada (la sala se maneja con el control de la tele),
+       Android no deja hablar: aparece «🔊 Tocá para escuchar la pregunta» y con ese toque ya habla (y las siguientes solas). */
+    function decirRosco(L,toque){
+      try{const u=new SpeechSynthesisUtterance(String(L.txt||""));u.lang=L.lang==="en-US"?"en-US":"es-UY";
+        if(u.lang==="es-UY"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}
+        const k=L.k;let ya=false,arranco=false;const fin=()=>{if(ya)return;ya=true;vozAviso(false);mandar({t:"accion",a:"vozfin",k});};
+        const pedirToque=()=>{if(ya||roscoLeido!==k)return;vozTexto={rosco:L};vozAviso(true);};
+        u.onstart=()=>{arranco=true;vozAviso(false);};u.onend=fin;
+        u.onerror=e=>{if(e&&e.error==="not-allowed"&&!toque){pedirToque();return;}if(e&&(e.error==="interrupted"||e.error==="canceled"))return;fin();};
+        if(!toque&&navigator.userActivation&&!navigator.userActivation.hasBeenActive){pedirToque();return;}
+        try{speechSynthesis.resume();}catch(e){}speechSynthesis.cancel();speechSynthesis.speak(u);
+        if(!toque)setTimeout(()=>{if(!arranco&&!ya&&roscoLeido===k&&!speechSynthesis.speaking)pedirToque();},1800);
+      }catch(e){}
+    }
     function pintarImpostorTrivia(c,cab,soyMando){
       const api=window.ImpostorConcurso;
       if(!api){raiz.innerHTML=cab+'<div class="tl-cel-caja">'+(window.ImpostorIdioma?.t("Actualizá para jugar Trivia.")||"Actualizá para jugar Trivia.")+'</div>';return;}
@@ -5165,10 +5179,10 @@
       if(c.pantalla!=="duelo"&&c.pantalla!=="rosco")dcVoz(false);
       if(c.pantalla==="rosco"){const debe=c.escucha===yo;
         /* igual que Impostor Trivia: la pregunta que llega en el estado la dice este celular */
-        try{const L=c.lee;if(L&&L.para===yo&&L.k!==roscoLeido&&window.speechSynthesis){roscoLeido=L.k;dcVoz(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(L.txt||""));u.lang=L.lang==="en-US"?"en-US":"es-UY";
-            if(u.lang==="es-UY"){const vm=typeof obtenerVozMasculina==="function"?obtenerVozMasculina():null;if(vm)u.voice=vm;}
-            const k=L.k;let ya=false;u.onend=u.onerror=()=>{if(ya)return;ya=true;mandar({t:"accion",a:"vozfin",k});};speechSynthesis.speak(u);}
-          else if(!L&&roscoLeido&&speechSynthesis.speaking)speechSynthesis.cancel();}catch(e){}
+        try{const L=c.lee;if(L&&L.para===yo&&L.k!==roscoLeido&&window.speechSynthesis){roscoLeido=L.k;const habiaMic=!!dcRec;dcVoz(false);speechSynthesis.cancel();
+            /* con el micrófono recién apagado Android tarda en soltar el audio: se espera un poco */
+            setTimeout(()=>{if(roscoLeido===L.k)decirRosco(L,false);},habiaMic?450:0);}
+          else if(!L&&roscoLeido&&speechSynthesis.speaking){speechSynthesis.cancel();vozAviso(false);}}catch(e){}
         if(dcRec&&(dcLetra!==c.i||dcTurno!==c.turno))dcVoz(false);
         dcLetra=c.i;dcTurno=c.turno;dcVoz(debe);}
       if(c.pantalla==="impostor-trivia"){pintarImpostorTrivia(c,cab,soyMando);return;}

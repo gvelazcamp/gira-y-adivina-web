@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1609: Rosco en la tele → si el celular no habla, botón «🔊 Tocá para escuchar la pregunta»
+- Gonzalo: «sigue sin hablar el cel; Impostor Trivia lo hace impecable». Diferencia: en la Trivia se toca el celular (categorías, respuestas) y en el Rosco se juega con el control de la tele y hablando, así que la página del celular nunca recibió un toque y Android no deja hablar a la voz. Ahora (decirRosco): si navigator.userActivation.hasBeenActive es false, si da error not-allowed o si a los 1,8 s no arrancó, aparece abajo el botón amarillo «🔊 Tocá para escuchar la pregunta» (ES/EN/RU, pegado a <html> porque en el celular de la sala el body oculta lo que no es la sala). Con ese toque habla y las siguientes salen solas. Si el micrófono estaba prendido, espera 450 ms antes de hablar.
+- Probado en la compu simulando un celular sin toques: aparece el botón, al tocarlo lee la pista y la siguiente la lee sola.
+
 ### 24/12/2026 — v1608: Rosco en la tele → la pregunta la dice el celular IGUAL que Impostor Trivia
 - Gonzalo: «tiene que hacer lo mismo que Impostor Trivia, que sale bien». Ahora el Rosco usa el mismo método: la pregunta va dentro del estado que la tele manda al celular (cel().lee = {k,txt,lang,para}, para = el que responde) y el celular la dice al pintar (roscoLeido, como itcLeido); al terminar avisa «vozfin» (k) y la tele abre el micrófono (si no avisa, por tiempo). Ya no usa el mensaje aparte {t:"vozcien"} (eso sigue solo para 100 Rioplatenses y Duelo).
 - Probado en la compu: 1.ª y 2.ª pista se dicen en el celular.
