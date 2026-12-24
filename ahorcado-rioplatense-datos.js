@@ -714,7 +714,7 @@ const AHORCADO_DATOS=[
   {categoria:"viajes",palabra:"TURISMO"},
   {categoria:"viajes",palabra:"ECOTURISMO"},
   {categoria:"viajes",palabra:"POSADA"},
-  {categoria:"viajes",palabra:"AEROMOZA"},
+  {categoria:"viajes",palabra:"AZAFATA"},
   {categoria:"viajes",palabra:"GASOLINERA"},
   {categoria:"viajes",palabra:"COMBI"},
   {categoria:"oficios",palabra:"AGRICULTOR"},

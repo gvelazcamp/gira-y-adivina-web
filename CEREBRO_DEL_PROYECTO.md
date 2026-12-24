@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1596: Ahorcado — AZAFATA en vez de AEROMOZA
+- Gonzalo: «¿qué es aeromoza?» → «sí, azafata poné». En Viajes queda AZAFATA (está en Quién soy, que es libre, y en Tutti Frutti; auditoría sin errores). ahorcado-rioplatense-datos.js ?v=aza1596.
+
 ### 24/12/2026 — v1595: Ahorcado — HACIENDA fuera de Viajes
 - Gonzalo: «me salió en Ahorcado algo que decía Viajes y la respuesta era HACIENDA, ¿qué tiene que ver?». Se cambió por AEROMOZA (no está en ningún juego de respuesta única; auditoría sin errores). ahorcado-rioplatense-datos.js ?v=via1595.
 
