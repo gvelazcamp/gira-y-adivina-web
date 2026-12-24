@@ -652,8 +652,8 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
-### 24/12/2026 — Artículo del Pool en el sitio: video con voz arriba de todo
-- Gonzalo: «pool bar, ¿podés poner el video del pool con audio al entrar?». En /blog/pool-historia-y-reglas.html (articulos_juegos.py), antes del texto: el reel del Pool con voz (`assets/blog/pool-bar.mp4`, 720×1280, 32 s, 1,6 MB; portada `pool-bar.jpg`). Al entrar intenta arrancar CON sonido; los celulares y navegadores no dejan sonido sin un toque, entonces arranca en silencio y el botón rosa «🔊 Activar sonido» lo vuelve al principio con audio («🔇 Silenciar» para apagar).
+### 24/12/2026 — Artículo del Pool en el sitio: imagen del juego arriba de todo
+- Gonzalo pidió el video del Pool con audio y después: «mejor, para no cargar tanto, no pongas el video, esta imagen solo». En /blog/pool-historia-y-reglas.html (articulos_juegos.py), antes del texto: `assets/blog/pool-bar.webp` (cuadro del reel: mesa en triángulo + «¿UN POOL COMO EN EL BAR?»). Sin video. Idea de Gonzalo para los artículos: imágenes que muestren el juego y unas palabras.
 
 ### 24/12/2026 — Inicio del sitio: «🏆 El juego líder» Tutti Frutti + artículo de historia
 - Gonzalo: «otro título acá, el juego líder con el logo de Tutti Frutti centrado e historia o todo sobre el Tutti Frutti, Basta o Stop». En /blog/ (gen.py), después de Juegos de previa: recuadro dorado «🏆 El juego líder» con el logo `assets/tutti/logo.webp` centrado, texto y botones «▶ Jugar» (`/?ext=tutti-frutti`) y «Leer la historia». Artículo nuevo `/blog/historia-del-tutti-frutti.html` (~1.000 palabras: nombres por país, origen, cómo se juega, puntaje 10/5/20/0, consejos, letras difíciles, la versión del juego). Sumado al sitemap.
