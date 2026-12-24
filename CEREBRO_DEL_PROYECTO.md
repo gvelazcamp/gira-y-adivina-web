@@ -652,10 +652,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Corrección de hechos: dinero real
+- Las compras con dinero real NO están en pausa (CLAUDE.md quedó viejo con «PAUSA DE DINERO REAL»: ese bloque ya no existe). Android/app: Google Play Billing (`tnInicializarBilling`); navegador (compu e iPhone): PayPal desde el 06/12. La regla CSS `html.sin-pago-real` (06/11, ocultar compras en iPhone) sigue en index.html pero ningún código agrega esa clase: en iPhone las compras se ven y se pagan con PayPal, como quiere Gonzalo.
+- AdMob solo corre dentro de la app Android (puente gya-ads-live.js); en el navegador del celular no hay anuncios. Para navegador: AdSense (sitio) y, una vez aprobado, «AdSense para juegos» (H5 Games Ads); alternativa si rechazan: GameDistribution / GameMonetize.
+
 ### Indexación diaria (Search Console por el puente, para pedir la revisión de AdSense)
 - 24/12/2026 — Gonzalo: «revisá todos los días con el puente si se indexaron, para pedir revisión». La tarea programada existente (trig_0123dCMDnxE52t9TCTT1J7BH, NO crear otra) pasó a ser DIARIA a las 10:17 de Montevideo: todos los días dispara google-search-console-audit.yml del puente (solo lectura), cuenta las URLs de /blog/ indexadas y le avisa a Gonzalo; los días 1, 5, 9, 13, 17, 21, 25 y 29 además publica una nota (como antes). Aviso de «ya podés pedir la revisión» cuando ≥70 % de /blog/ esté indexado y sea ≥07/01/2027 (Claude no puede pedirla: la API de AdSense es solo lectura).
 - Puente: el workflow fallaba desde el 17/12 solo por la cuota de artefactos de GitHub llena; ahora el upload tiene `continue-on-error` (los datos están en el log: SUMMARY / INSPECTION).
 - 24/12/2026 — línea base: blog 0 de 25 indexadas (todas «Google no reconoce esta URL», son nuevas); sitio 27 de 82 indexadas (16 descubiertas sin indexar, 5 rastreadas sin indexar, 34 desconocidas).
+- 24/12/2026 10:17 (1.ª revisión automática) — blog 0 de 25; sitio 27 de 82. Sin cambios (es el mismo día de la línea base).
 
 ### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
 - Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
