@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio (blog): final de página nuevo
+- Gonzalo: «acá termina horrible la página, no se entiende la terminación». En todas las páginas de /blog/ (pagina() de scripts/blog/gen.py): recuadro dorado «¿Listo para jugar?» con el logo, «Más de 30 juegos gratis: en el celular, en la compu y en la tele.» y botones «▶ Jugar ahora» (/) y «📲 Bajar la app» (Google Play); abajo un pie con logo + «Girá y Adiviná», enlaces (Inicio, Juegos, Sobre nosotros, Contacto, Privacidad, Términos, Políticas, Instagram; en celular como botones de a dos) y «© 2026 Girá y Adiviná Rioplatense · Hecho en Uruguay 🇺🇾». Probado a 412, 360 y 1366.
+
 ### 24/12/2026 — Sitio: sección nueva «Cultura latinoamericana»
 - Gonzalo: «así como tenemos cultura rioplatense, hacé otro abajo, cultura latinoamericana, porque el juego se adaptó a eso también». Sección `latam` en scripts/blog/gen.py (debajo de Cultura rioplatense; logo `assets/cien/logo-lat.webp`; «▶ Jugar» → `/?ext=cien-rioplatenses`, que para los de otros países es 100 Latinoamericanos Dicen) con página /blog/latam/ y 3 artículos nuevos en `scripts/blog/articulos_latam.py` (~600 palabras c/u): «100 Latinoamericanos Dicen» (cómo se adaptó el juego: 100 Latinoamericanos, Ahorcado Latinoamericano, Defendé tu país), «Una cosa, muchos nombres» (palta/aguacate, poroto/frijol/caraota, colectivo/camión/guagua…), «Fiestas y tradiciones de Latinoamérica» (Día de Muertos, Inti Raymi, Oruro, Barranquilla, Llamadas, quinceañera, fin de año). Sumados al sitemap.
 - Inicio: subtítulo «…del Río de la Plata y de toda Latinoamérica»; botones de secciones: chip «Cultura latina»; en celular 2 columnas y el último impar ocupa todo el ancho; en PC centrados.
