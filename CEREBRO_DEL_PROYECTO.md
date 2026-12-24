@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1584: tele — el globo pasa a ser ¿Qué número soy? (no un juego aparte)
+- Gonzalo: «¿me hiciste otro juego? Era reemplazar ¿Qué número soy? por patata caliente; patata caliente era el ejemplo».
+- Se sacó la tarjeta «Patata caliente». La tarjeta «¿Qué número soy?» abre la versión del globo (`juegoPapaTV`, títulos «¿Qué número soy?») cuando está Gonzalo (`gonzaloEnTele`: celular Gonzalo en la sala, tele vinculada a Gonzalo o perfil Gonzalo). Para los demás sigue el ¿Qué número soy? de antes (`juegoNumero` / numero-voz.js) hasta que Gonzalo diga de pasarlo a todos. Probado: con Gonzalo abre el globo; con «Pepe» abre el de antes. ?v tele.js/tele.css num1584.
+
 ### 24/12/2026 — v1583: tele — Truco fluido (tele y celular)
 - Gonzalo (video del celular en la Sala TV): «en Android TV el truco hace efectos raros, se agranda y achica; que sea todo fluido y coordinado».
 - Tele (`juegoTrucoTV.pintar`): la mesa se repinta entera y TODAS las cartas tiradas tenían `animation:trIn` (entran desde 1,2× más grande) → en cada repintado se agrandaban y achicaban todas. Ahora la animación va solo en la carta nueva (`trVistas`, clave mano|jugador|baza|carta), el resumen de la mano anima una sola vez (`trResVisto`) y el cartel grande (TRUCO/ENVIDO…) sigue con `animation-delay` negativo en vez de volver a saltar.

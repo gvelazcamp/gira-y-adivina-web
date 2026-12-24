@@ -102,7 +102,6 @@
     {id:"quien",nombre:"¿Quién soy?",icono:"assets/quien-soy/icono.webp",desc:"La tele muestra quién sos: adiviná de espaldas",ok:true},
     {id:"mimica",nombre:"Mímica",icono:"assets/mimica/icono.webp",desc:"Uno de espaldas adivina, los demás actúan",ok:true},
     {id:"numero",nombre:"¿Qué número soy?",icono:"assets/que-numero-soy/icono.webp",desc:"La tele muestra el número: adiviná de espaldas",ok:true},
-    {id:"papa",nombre:"Patata caliente",icono:"assets/que-numero-soy/icono.webp",desc:"¿Qué número soy? con un globo que se infla: adiviná antes de que explote (prueba, solo Gonzalo)",ok:true},
     {id:"tiro",nombre:"Tiro al blanco",icono:"assets/tiro-tv/logo.svg",desc:"Apuntá con tu celular, cargá y dispará",ok:true},
     {id:"sapo",nombre:"El Sapo",icono:"assets/sapo-tv/logo.svg",desc:"Embocá la ficha en la boca del sapo",ok:true},
     {id:"penales",nombre:"Penales",icono:"assets/penales-tv/logo.svg",desc:"Elegí dónde patear y dónde atajar",ok:true},
@@ -535,7 +534,7 @@
     /* 05/12/2026 (Gonzalo): Tiro al blanco, El Sapo y Penales son para todos; siguen en prueba Reloj Mental y Atrapá el Barril. */
     /* 22/12/2026 (Gonzalo): Reloj Mental para todos. */const soloVale=id=>id==="barril"||id==="huevo";
     /* 15/12/2026 (Gonzalo): Truco, Tiro al blanco, El Sapo y Duelo de Conocimiento en la tele solo para Gonzalo. */
-    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo"||id==="papa",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=id=>esGonzJ(T.jug.find(j=>j.pid===T.mando))||(id==="papa"&&(T.jug.some(esGonzJ)||esGonzJ(cuentaTV())||(typeof esGonzalo==="function"&&esGonzalo())||(typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()))),bloqueado=id=>id==="huevo"/* 23/12/2026 (Gonzalo): Agarrame un huevo oculto en la tele para todos hasta arreglarlo (en la tele queda trabado). */||(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz(id));
+    const soloGonz=id=>id==="truco"||id==="tiro"||id==="sapo"||id==="duelo",esGonzJ=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO",puedeGonz=id=>esGonzJ(T.jug.find(j=>j.pid===T.mando))||(id==="papa"&&(T.jug.some(esGonzJ)||esGonzJ(cuentaTV())||(typeof esGonzalo==="function"&&esGonzalo())||(typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()))),bloqueado=id=>id==="huevo"/* 23/12/2026 (Gonzalo): Agarrame un huevo oculto en la tele para todos hasta arreglarlo (en la tele queda trabado). */||(soloVale(id)&&!puedeTiro())||(soloGonz(id)&&!puedeGonz(id));
     const noEs=()=>window.GYA_IDIOMA==="en"||window.GYA_RU||(window.GyaRuMenuActive&&window.GyaRuMenuActive());
     const juegosSala=()=>JUEGOS.filter(j=>!bloqueado(j.id)&&!(j.id==="truco"&&noEs())).map(j=>j.id==="impostor-trivia"?{...j,nombre:window.ImpostorIdioma?.t(j.nombre)??j.nombre,desc:window.ImpostorIdioma?.t(j.desc)??j.desc,icono:["en","ru"].includes(window.ImpostorIdioma?.idioma())?"assets/logos-"+window.ImpostorIdioma.idioma()+"/impostor.webp":j.icono}:j); /* Impostor Trivia para todos en ES/EN/RU */ /* 11/12/2026: Truco solo en español */
     /* ✕ al lado de cada jugador en la tele (29/11/2026, Gonzalo: «eliminar usuarios conectados desde la tele con el
@@ -702,7 +701,7 @@
          celulares de esta sala, que entran solos (31/10/2026: "que no haya que poner otro código"). */
       /* 23/12/2026 (Gonzalo: «la Ruleta tiene que entrar como cualquier juego»): ya no recarga la tele ni los
          celulares; se abre adentro (juegoRuletaTV) y usa la conexión de esta sala. */
-      T.fase="juego";T.juego=id;T.g=(id==="ruleta"?juegoRuletaTV:id==="pool"?juegoPoolTV:id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?juegoNumero:id==="papa"?juegoPapaTV:id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="impostor-trivia"?juegoImpostorTriviaTV:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
+      T.fase="juego";T.juego=id;T.g=(id==="ruleta"?juegoRuletaTV:id==="pool"?juegoPoolTV:id==="huevo"?juegoHuevoTV:id==="tiro"?juegoTiroTV:id==="sapo"?juegoSapoTV:id==="penales"?juegoPenalesTV:id==="reloj"?juegoRelojTV:id==="barril"?juegoBarrilTV:id==="truco"?juegoTrucoTV:id==="silabario"?juegoSilabario:id==="frases"?juegoFrases:id==="mimica"?juegoMimica:id==="numero"?(gonzaloEnTele(T)?juegoPapaTV:juegoNumero):id==="quien"?juegoQuien:id==="duelo"?juegoDuelo:id==="impostor-trivia"?juegoImpostorTriviaTV:id==="puzzle"?juegoPzEspejo:id==="sopa"?juegoSopa:id==="palabra"?juegoPalabra:id==="memoria"?juegoGuardian:id==="rueda"?juegoRueda:id==="tutti"?juegoTutti:id==="rosco"?juegoRosco:id==="ahorcado"?juegoAhorcado:juegoCien)(T,actualizar);
       ultimoTic=performance.now();clearInterval(timerJuego);
       timerJuego=setInterval(()=>{const a=performance.now(),dt=a-ultimoTic;ultimoTic=a;if(T.g&&T.g.tic)T.g.tic(dt);},200);
       actualizar();
@@ -2282,6 +2281,10 @@
      la tele muestra el número para los demás, que marcan ✔ Acertó (o ⏭ Otra pregunta, el reloj sigue). Si acierta, pasa el
      celular al siguiente y el globo vuelve a 30 s. Si se acaba el tiempo, el globo explota y ese jugador queda afuera.
      Gana el último que queda. Se juega con el control o con los botones del celular. */
+  /* 24/12/2026 (Gonzalo: «era reemplazar ¿Qué número soy? por patata caliente, no otro juego»): ¿Qué número soy? en la tele
+     se juega así (globo) cuando está Gonzalo (prueba); para los demás sigue el de antes (juegoNumero) hasta que él diga. */
+  function gonzaloEnTele(T){const es=j=>!!j&&sinTilde(String(j.n||"").trim())==="GONZALO";
+    try{return T.jug.some(es)||es(cuentaTV())||(typeof esGonzalo==="function"&&esGonzalo())||(typeof esGonzaloGuardado==="function"&&esGonzaloGuardado());}catch(e){return false;}}
   function juegoPapaTV(T,actualizar){
     const SEG=30,MS=SEG*1000;
     const datos=()=>((window.NUMERO_VOZ_DATOS||[]).map(q=>Array.isArray(q)?{id:q[0],pregunta:q[1],respuesta:q[2]}:q).filter(q=>q&&q.pregunta&&q.respuesta!=null));
@@ -2303,7 +2306,7 @@
       setTimeout(()=>{if(!muerto)sfx("abucheo");},500);actualizar();}
     function despuesBoom(){const v=vivos();if(v.length<=1){terminar(v[0]);return;}turno=siguienteVivo(turno);prepararTurno(false);}
     function terminar(g){fase="fin";sfx("aplausos");const gan=jug[g]||jug[0];
-      podioTele({juego:"PATATA CALIENTE",titulo:"¡GANÓ "+String(gan.n).toUpperCase()+"!",sub:LRM("Fue el último sin que le explote el globo","Last one standing","Последний, у кого не лопнул шарик"),
+      podioTele({juego:"¿QUÉ NÚMERO SOY?",titulo:"¡GANÓ "+String(gan.n).toUpperCase()+"!",sub:LRM("Fue el último sin que le explote el globo","Last one standing","Последний, у кого не лопнул шарик"),
         filas:[...jug].sort((a,b)=>(b.vivo-a.vivo)||(b.ok-a.ok)).map(j=>({n:j.n,av:j.av,pts:j.ok+(j.ok===1?" acierto":" aciertos")}))});actualizar();}
     function tic(dt){if(muerto)return;
       if(fase==="pasar"){pausaMs-=dt;if(pausaMs<=0){fase="jugando";SND.arranca();actualizar();}return;}
@@ -2329,7 +2332,7 @@
     const lista=()=>`<div class="tl-pc-jug">${jug.map((j,i)=>`<span class="${!j.vivo?"tl-pc-afuera":i===turno&&fase!=="fin"?"tl-pc-ahora":""}">${j.vivo?"🎈":"💥"} ${esc(j.n)}</span>`).join("")}</div>`;
     function pintar(raiz){raizP=raiz;
       if(fase==="config"){const c=conectados();if(c.length<2&&cantSin<Math.max(2,c.length))cantSin=2;armarJug();
-        raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-titulo">🎈 Patata caliente</div>
+        raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-titulo">🎈 ¿Qué número soy?</div>
           <p class="tl-pc-expl">${LRM("El que tiene el celular lee la pregunta <b>sin mirar la tele</b> y dice el número. Los demás ven el número en la tele y marcan <b>✔ Acertó</b>. Si acierta, pasa el celular al siguiente. Mientras tanto el globo se infla… si se acaban los 30 segundos <b>¡explota!</b> y queda afuera. Gana el último.","Whoever holds the phone reads the question without looking at the TV and says the number. The others see it on the TV and press ✔ Got it. Then pass the phone. Meanwhile the balloon inflates… if the 30 seconds run out it pops! Last one standing wins.","У кого телефон, читает вопрос, не глядя на ТВ, и называет число. Остальные видят число на ТВ и жмут ✔ Угадал. Потом телефон передают дальше. Шарик надувается… если 30 секунд прошли — он лопается! Побеждает последний.")}</p>
           ${lista()}${c.length<2?`<p class="tl-ayuda">◀ ▶ ${LRM("cantidad de jugadores","number of players","количество игроков")}: <b>${jug.length}</b></p>`:""}</div>${ayudaCtl(LRM("OK: empezar","OK: start","OK: начать"))}`;return;}
       if(fase==="fin"){raiz.innerHTML=`<div class="tl-pc tl-centro"><div class="tl-pc-titulo">🏆 ${esc((jug.find(j=>j.vivo)||jug[0]||{}).n||"")}</div>${lista()}</div>${ayudaCtl(LRM("OK: otra partida","OK: play again","OK: ещё раз"))}`;return;}
@@ -4903,7 +4906,7 @@
         raiz.querySelector("#tlPcSeg").onclick=()=>accion("pc_seguir");return;}
       if(c.fase==="fin"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🏆 ¡Ganó ${esc(c.ganador)}!</h2>${soyMando?`<button type="button" class="tl-boton tl-oro" id="tlPcOtra">🔄 Otra partida</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button>`:""}</div>`;
         raiz.querySelector("#tlPcOtra")?.addEventListener("click",()=>accion("pc_otra"));raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));return;}
-      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎈 Patata caliente</h2><p>Juegan: ${c.jug.map(j=>esc(j.n)).join(", ")}</p><p>El que tiene el celular lee la pregunta sin mirar la tele y dice el número. Si acierta, pasa el celular. Si se acaban los 30 s, ¡explota el globo y queda afuera!</p>
+      raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎈 ¿Qué número soy?</h2><p>Juegan: ${c.jug.map(j=>esc(j.n)).join(", ")}</p><p>El que tiene el celular lee la pregunta sin mirar la tele y dice el número. Si acierta, pasa el celular. Si se acaban los 30 s, ¡explota el globo y queda afuera!</p>
         ${soyMando?`<button type="button" class="tl-boton tl-oro" id="tlPcEmp">▶ Empezar</button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button>`:""}</div>`;
       raiz.querySelector("#tlPcEmp")?.addEventListener("click",()=>accion("pc_empezar"));raiz.querySelector("#tlMenu")?.addEventListener("click",()=>accion("menu"));
     }
