@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: «Ver todo sobre…» → dos botones iguales
+- Gonzalo: «esto de ver todo no se ve lindo alineado, cambiale la palabra, queda raro». Debajo de cada sección del Inicio: dos botones del mismo tamaño lado a lado, «📖 Más artículos» (rosa, va a /blog/<sección>/) y «▶ Jugar» (borde dorado). Probado a 412, 360 y 1366: no se cortan ni se desalinean.
+
 ### 24/12/2026 — Penales en el sitio: imagen del juego arriba
 - Gonzalo: «falta penales». `assets/blog/penales.webp` (1200×604, captura real de la tele: el pateador remata y el golero se tira, rival online NatyPaysandu; sin los botones de abajo) con la banda «¿UN PENAL EN LA TELE?» arriba de /blog/penales-historia-y-trucos.html (ancho completo, clase `.vid-art.ancho`).
 
