@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: título «🎮 Nuestros juegos»
+- Gonzalo: «acá algo tipo nuestros juegos como título». En /blog/ (scripts/blog/gen.py), antes de las secciones (Palabras cruzadas, Rosco…): título «🎮 Nuestros juegos» y subtítulo «Reglas, trucos e historias de cada juego, con su botón para jugar.».
+
 ### 24/12/2026 — Inicio del sitio: botones «▶ Jugar» que abren el juego y menos repetición
 - Gonzalo: «enlaces a juegos que lleven al juego, que vean que son los publicados; truco no se entiende, ¿dos secciones? mucho de truco». Cada tarjeta de Juegos nuevos tiene «▶ Jugar» (abre el juego) y «Leer» (el artículo): Pool `/?ext=pool-uruguayo`, Truco `/?ext=truco-uruguayo`, Reloj Mental `/?ext=reloj-mental`, Penales `/tv`. Cada sección tiene «▶ Jugar» (palabras cruzadas, rosco, mímica, familia → /tv). Se sacó «Últimos artículos» (repetía) y el bloque Truco del inicio (sigue en /blog/truco/ y en el botón de arriba). Los «Jugar ahora» de los artículos también abren el juego directo. Probado: los 6 `?ext=` abren su juego sin errores.
 
