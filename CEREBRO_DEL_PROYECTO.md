@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Sitio web: cabecera «Girá y Adiviná» (Inicio · Juegos · Sobre nosotros · Contacto · Políticas · ▶ Jugar) y políticas corregidas
+- Gonzalo: «no Blog de Girá y Adiviná, arriba del todo Girá y Adiviná, que haya Inicio, Juegos, Políticas… controlar políticas». La portada /blog/ ahora se titula «Girá y Adiviná» (es el «Inicio» del sitio web; el juego sigue en /).
+- Cabecera común en 59 páginas estáticas (blog, juegos, notas, sobre-nosotros, contacto, privacidad, términos, políticas) con `scripts/blog/cabecera.py` (entre `<!--gw-cab-->` y `<!--/gw-cab-->`; correrlo después de `gen.py`). Nueva página /politicas.html (índice de privacidad, publicidad y cookies, términos, contacto, sobre nosotros).
+- **privacidad.html estaba mal:** decía «no muestra publicidad de terceros ni usa cookies» y «no accede al micrófono». Ahora: sección «Publicidad y cookies» (#publicidad) con AdMob en la app y AdSense en el sitio, cookies de Google y proveedores externos, enlaces a Mi Centro de anuncios y a las políticas de Google, consentimiento en EEE/RU/Suiza (texto que pide AdSense); sección «Compras» (Google Play); micrófono explicado (solo si lo activás, no se graba la voz). Fecha 24/12/2026.
+
 ### 24/12/2026 — Blog de Girá y Adiviná (/blog/) para AdSense
 - AdSense volvió a rechazar girayadivina.com por «contenido de poco valor» (estado NEEDS_ATTENTION por la API del puente). Diagnóstico: páginas /en/ muy cortas (~160 palabras), páginas de /juegos/ cortas (~430) y con frases repetidas en 23 páginas, solo 9 notas, sin código de AdSense en las páginas (solo ads.txt).
 - Gonzalo pidió «una página web tipo blog: blog de truco, de palabras cruzadas…». Se creó /blog/ con 6 secciones (truco, palabras-cruzadas, rosco-y-ahorcado, previa, cultura, familia), generado por `scripts/blog/gen.py` (artículos nuevos en `scripts/blog/articulos.py`; las 8 notas viejas quedan en /notas/ y se listan en sus secciones). 3 artículos nuevos: vocabulario del truco, cómo resolver palabras cruzadas, juegos para Navidad y Año Nuevo. Enlace «Blog» en el pie de notas/juegos, sitemap actualizado.

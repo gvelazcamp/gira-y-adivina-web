@@ -44,14 +44,12 @@ article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{fon
 @media(max-width:700px){header.bar nav{display:none}}
 footer{max-width:1040px;margin:30px auto 0;padding:18px 16px 40px;font-size:14px;color:#a998bd;border-top:1px solid #ffffff14}"""
 def pagina(titulo,desc,url,cuerpo,activo=''):
-    nav=''.join(f'<a href="/blog/{s}/" class="{"on" if s==activo else ""}">{n}</a>' for s,n,*_ in SEC)
-    return f'''<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        return f'''<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(titulo)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="https://girayadivina.com{url}">
 <meta property="og:type" content="website"><meta property="og:url" content="https://girayadivina.com{url}"><meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="https://girayadivina.com/assets/compartir/og-girayadivina.jpg">
 <link rel="icon" href="/icono-192.png"><meta name="theme-color" content="#160B24"><style>{CSS}</style></head><body>
-<header class="bar"><div><a href="/blog/"><img src="/assets/logo-chico.webp" alt="Girá y Adiviná"></a><a href="/blog/" style="text-decoration:none;font-weight:900;font-size:20px">Blog</a><nav>{nav}</nav></div></header>
 <main>{cuerpo}</main>
-<footer>© Girá y Adiviná Rioplatense · <a href="/">Jugar</a> · <a href="/blog/">Blog</a> · <a href="/juegos/">Juegos</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer></body></html>'''
+<footer>© Girá y Adiviná Rioplatense · <a href="/">Jugar</a> · <a href="/blog/">Inicio</a> · <a href="/juegos/">Juegos</a> · <a href="/sobre-nosotros.html">Sobre nosotros</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a> · <a href="/politicas.html">Políticas</a></footer></body></html>'''
 def card(s,u,t,r,f):
     n=dict((x[0],x[1]) for x in SEC)[s]
     return f'<a class="card" href="{u}"><span class="tag">{n}{"<i class=nuevo>Nuevo</i>" if f else ""}</span><b>{E(t)}</b><span>{E(r)}</span></a>'
@@ -59,25 +57,25 @@ def escribir(rel,txt):
     p=os.path.join(R,rel);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w').write(txt)
 IT=items()
 # portada
-c='<section class="hero"><h1>Blog de Girá y Adiviná</h1><p class="sub">Reglas, trucos y curiosidades de los juegos y la cultura del Río de la Plata.</p>'
+c='<section class="hero"><h1>Girá y Adiviná</h1><p class="sub">Juegos de palabras, de previa y en la tele, con reglas, trucos y curiosidades del Río de la Plata.</p>'
 c+='<div class="secs">'+''.join(f'<a href="/blog/{s}/">{n}</a>' for s,n,*_ in SEC)+'</div></section>'
-c+='<h2>Lo último</h2><div class="grid">'+''.join(card(*i) for i in IT if i[4])+'</div>'
+c+='<h2>Últimos artículos</h2><div class="grid">'+''.join(card(*i) for i in IT if i[4])+'</div>'
 for s,n,d,img,j in SEC:
     l=[i for i in IT if i[0]==s]
     c+=f'<div class="sec"><img src="{img}" alt=""><div><h2><a href="/blog/{s}/" style="color:inherit;text-decoration:none">{n}</a></h2><p>{d}</p></div></div><div class="grid" style="margin-top:12px">'+''.join(card(*i) for i in l[:3])+'</div><a class="mas" href="/blog/'+s+'/">Ver todo sobre '+n.lower()+' →</a>'
-escribir('blog/index.html',pagina('Blog de Girá y Adiviná: juegos y cultura rioplatense','Artículos sobre truco, palabras cruzadas, rosco, ahorcado, juegos de previa, juegos en familia y cultura del Río de la Plata.','/blog/',c))
+escribir('blog/index.html',pagina('Girá y Adiviná: juegos de palabras y cultura rioplatense','Artículos sobre truco, palabras cruzadas, rosco, ahorcado, juegos de previa, juegos en familia y cultura del Río de la Plata.','/blog/',c))
 # secciones
 for s,n,d,img,j in SEC:
     l=[i for i in IT if i[0]==s]
-    c=f'<nav class="migas"><a href="/blog/">Blog</a> › {n}</nav><div class="sec"><img src="{img}" alt=""><div><h1 style="margin:0">{n}</h1><p>{d}</p></div></div><div class="grid" style="margin-top:18px">'+''.join(card(*i) for i in l)+'</div>'
+    c=f'<nav class="migas"><a href="/blog/">Inicio</a> › {n}</nav><div class="sec"><img src="{img}" alt=""><div><h1 style="margin:0">{n}</h1><p>{d}</p></div></div><div class="grid" style="margin-top:18px">'+''.join(card(*i) for i in l)+'</div>'
     c+=f'<div class="jugar"><b>¿Querés practicar?</b><a href="{j}">Jugar ahora</a></div>'
-    escribir(f'blog/{s}/index.html',pagina(f'{n} | Blog de Girá y Adiviná',d,f'/blog/{s}/',c,s))
+    escribir(f'blog/{s}/index.html',pagina(f'{n} | Girá y Adiviná',d,f'/blog/{s}/',c,s))
 # artículos
 for a in NUEVOS:
     n=dict((x[0],x[1]) for x in SEC)[a['seccion']];pal=len(re.sub('<[^>]+>',' ',a['html']).split());mins=max(3,round(pal/200))
     rel=[i for i in IT if i[0]==a['seccion'] and i[1]!='/blog/'+a['slug']+'.html'][:3] or [i for i in IT if i[1]!='/blog/'+a['slug']+'.html'][:3]
     jn,ju=a['juego']
-    c=f'''<article><nav class="migas"><a href="/blog/">Blog</a> › <a href="/blog/{a["seccion"]}/">{n}</a></nav><h1>{E(a["titulo"])}</h1>
+    c=f'''<article><nav class="migas"><a href="/blog/">Inicio</a> › <a href="/blog/{a["seccion"]}/">{n}</a></nav><h1>{E(a["titulo"])}</h1>
 <p class="meta">Equipo de Girá y Adiviná · {a["fecha"][8:10]}/{a["fecha"][5:7]}/{a["fecha"][:4]} · {mins} min de lectura</p>{a["html"]}
 <div class="jugar"><b>Jugá {E(jn)} gratis</b><a href="{ju}">Jugar ahora</a></div></article>
 <h2>Seguí leyendo</h2><div class="grid">'''+''.join(card(*i) for i in rel)+'</div>'
