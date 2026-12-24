@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — Inicio del sitio: títulos de sección sin logo de juego
+- Gonzalo: «saque el logo y adaptá el título a sección» (con el logo del Impostor parecía un juego). En «Nuestros juegos» cada sección ahora va centrada, con línea divisoria arriba, etiqueta rosa «SECCIÓN», el ícono de la sección (el mismo de los botones de arriba) + nombre en dorado y la descripción debajo; sin logos de juegos (clase `.sec2` en scripts/blog/gen.py). Probado a 412, 360 y 1366.
+
 ### 24/12/2026 — Sitio en PC: sin huecos vacíos en las grillas
 - Gonzalo: «que en la PC no quede ese espacio grande vacío». Las grillas de artículos usan `auto-fit` (si una sección tiene 1 o 2 artículos, ocupan todo el ancho; con 3 van de a 3) y Juegos nuevos va 4 en fila en PC (≥1000 px). Probado a 1366, 1024, 800 y 412: ningún hueco a la derecha ni desbordes.
 
