@@ -5332,8 +5332,14 @@
         raiz.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(cienBuf.length<40&&!(b.dataset.k===" "&&(!cienBuf||cienBuf.endsWith(" ")))){cienBuf+=b.dataset.k;pinta();}});
         raiz.querySelector("#tlCnBorrar").onclick=()=>{cienBuf=cienBuf.slice(0,-1);pinta();};
         raiz.querySelector("#tlEnviar").onclick=()=>enviar(cienBuf);
+        /* 24/12/2026 (Gonzalo: «apreté Decila y me dio error; digo CUADERNO y que se mande nomás»): primero se calla la voz que lee
+           (si el celular estaba leyendo la pregunta, el micrófono fallaba), y lo que se dice se manda solo, sin tocar Enviar. */
         raiz.querySelector("#tlCnMic").onclick=e=>{const b=e.currentTarget;b.textContent="🎙️ Escuchando…";b.disabled=true;
-          escucharUnaVez(alts=>{b.textContent="🎙️ Decila";b.disabled=false;const w=String(alts[0]||"").trim();if(!w){alert("No te escuché. Probá de nuevo.");return;}cienBuf=mayus(w).slice(0,40);pinta();});};
+          let hablaba=false;try{hablaba=speechSynthesis.speaking;speechSynthesis.cancel();}catch(_){}try{vozTexto=null;}catch(_){}
+          setTimeout(()=>escucharUnaVez(alts=>{const bb=raiz.querySelector("#tlCnMic");if(bb){bb.textContent="🎙️ Decila";bb.disabled=false;}
+            const w=String(alts[0]||"").trim();
+            if(!w){const tx=raiz.querySelector("#tlCnTxt");if(tx){tx.textContent="No te escuché · tocá 🎙️ y decila de nuevo";tx.classList.add("tl-cnk-vacio");}return;}
+            enviar(mayus(w).slice(0,40));}),hablaba?450:0);};
         raiz.querySelector("#tlMenu")?.addEventListener("click",()=>{if(confirm("¿Volver al menú? Se termina este juego."))accion("menu");});return;}
       if(c.pantalla==="rosco"||c.pantalla==="cien"){
         const rosco=c.pantalla==="rosco";

@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1613: 100 Rioplatenses en la tele (celular) → «🎙️ Decila» manda sola la respuesta
+- Gonzalo: «apreté Decila y me dio error… digo CUADERNO y que se mande nomás». tele.js (#tlCnMic): al tocar se calla primero la voz que estaba leyendo la pregunta (con la voz hablando el micrófono fallaba) y espera 450 ms; lo que se reconoce se manda directo (sin tocar Enviar). Si no escucha nada, en vez de un alert dice «No te escuché · tocá 🎙️ y decila de nuevo» en el recuadro.
+- Probado (reconocimiento simulado «cuaderno»): la tele recibió «CUADERNO» al instante.
+
 ### 24/12/2026 — v1612: Ruleta en la tele → siempre contra un rival online (bot)
 - Gonzalo: «siempre tengo que jugar contra un bot online». juegoRuletaTV abre la Sala TV con jug=2&bot=<nombre online> (botOnlineTV). sala-tv.js (solo con ?puente=1&bot=): se suma el jugador "pbot" con avatar al azar y juega solo por el mismo camino que un celular (recibirTVHost): gira, elige consonantes/vocales con letraHumana, compra vocal y resuelve con la misma lógica que jugarBot (candidatos, consRestantes), intenta la Prueba de Velocidad (plan por frase, a veces no la sabe), responde la Ronda Bonus (45 %), limpia el lodo y rompe el hielo. En la tele, cuando juega el rival el panel dice «⏳ Juega <nombre>» (ES/EN/RU).
 - Probado 90 s sin celular: Tele perdió el turno, el rival giró, eligió letras, compró vocal y resolvió ($2550). ?v sala-tv.js / tele.js bot1612.
