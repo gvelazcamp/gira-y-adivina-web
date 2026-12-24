@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1614: 100 Rioplatenses en la tele (celular) → se puede escribir con el teclado del celular
+- Gonzalo: «donde dice Tocá las letras quiero poder escribir con el teclado normal». El recuadro (#tlCnTxt) ahora es un campo de texto: al tocarlo sale el teclado del celular (mayúsculas, solo letras y espacio, Enter = Enviar); las letras de abajo y «Decila» siguen andando. Para que el teclado no se cierre, esa pantalla solo se vuelve a armar si cambia la pregunta, el turno o si se puede responder (cienClave). Texto de ayuda ES/EN/RU. tele.css: input.tl-cnk-txt.
+- Probado: tocar M en pantalla + escribir «bombo» con el teclado → «BOMBO», el campo no pierde el foco y Enter lo manda a la tele.
+
 ### 24/12/2026 — v1613: 100 Rioplatenses en la tele (celular) → «🎙️ Decila» manda sola la respuesta
 - Gonzalo: «apreté Decila y me dio error… digo CUADERNO y que se mande nomás». tele.js (#tlCnMic): al tocar se calla primero la voz que estaba leyendo la pregunta (con la voz hablando el micrófono fallaba) y espera 450 ms; lo que se reconoce se manda directo (sin tocar Enviar). Si no escucha nada, en vez de un alert dice «No te escuché · tocá 🎙️ y decila de nuevo» en el recuadro.
 - Probado (reconocimiento simulado «cuaderno»): la tele recibió «CUADERNO» al instante.

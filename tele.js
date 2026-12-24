@@ -4804,7 +4804,7 @@
       const micOff=()=>mandar({t:"accion",a:"mic",on:0});mandar({t:"accion",a:"mic",on:1});
       r.onresult=e=>{listo=true;micOff();cb([...e.results[0]].map(x=>x.transcript));};r.onerror=()=>{micOff();if(!listo){listo=true;cb([]);}};r.onend=()=>{micOff();if(!listo){listo=true;cb([]);}};
       try{r.start();}catch(e){micOff();cb([]);}}
-    let psBuf="",psClave="",cienBuf="",cienPreg="";
+    let psBuf="",psClave="",cienBuf="",cienPreg="",cienClave="";
     function pintarPalabra(c,cab,soyMando){
       const mios=(c.pts||{})[yo]||0,aviso=avisoX(c,"ps"),n=c.largo||5;
       const filas=Array.from({length:c.max},(_,f)=>{const x=(c.intentos||[])[f],r=new Set(x&&x.r||[]);return`<div class="tl-psc-fila tl-psc-l${n}">${x&&x.w?[...x.w].map((l,i)=>`<span class="tl-ps-${x.c[i]}${r.has(i)?" tl-ps-raya":""}">${l}</span>`).join("")+`<em>${esc(x.n)}</em>`:x?Array.from({length:n},()=>`<span class="tl-ps-ausente">⏱</span>`).join("")+"<em>⏱</em>":"<span></span>".repeat(n)+"<em></em>"}</div>`;}).join("");
@@ -5323,11 +5323,18 @@
       if(c.pantalla==="cien"){
         if((c.pregunta||"")!==cienPreg){cienPreg=c.pregunta||"";cienBuf="";}
         const no=c.puede===false;
+        /* 24/12/2026 (Gonzalo: «donde dice Tocá las letras quiero poder escribir con el teclado normal»): el recuadro es un campo de texto:
+           tocándolo sale el teclado del celular, y las letras de abajo siguen andando. Para que el teclado no se cierre, la pantalla
+           solo se vuelve a armar si cambia la pregunta o si se puede/no se puede responder. */
+        const claveCn="cien-"+JSON.stringify([c.pregunta||"",no,soyMando,c.turno||""]);
+        if(cienClave===claveCn&&raiz.querySelector("#tlCnTxt"))return;cienClave=claveCn;
         const tec=["QWERTYUIOP","ASDFGHJKLÑ","ZXCVBNM"].map(r=>`<div class="tl-psk-row">${[...r].map(l=>`<button type="button" data-k="${l}" ${no?"disabled":""}>${l}</button>`).join("")}</div>`).join("");
-        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-cnk"><p class="tl-cnk-preg">${esc(c.pregunta||"")}</p><div class="tl-cnk-txt" id="tlCnTxt"></div>
+        raiz.innerHTML=cab+`<div class="tl-cel-caja tl-cnk"><p class="tl-cnk-preg">${esc(c.pregunta||"")}</p><input class="tl-cnk-txt" id="tlCnTxt" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send" placeholder="${(window.GYA_RU||window.GyaRuMenuActive?.())?"Нажми, чтобы писать, или жми буквы":window.GYA_IDIOMA==="en"?"Tap here to type or use the letters":"Tocá acá para escribir o usá las letras"}" ${no?"disabled":""}>
           <div class="tl-psk-tec">${tec}<div class="tl-psk-row"><button type="button" class="tl-cnk-esp" data-k=" " ${no?"disabled":""}>espacio</button><button type="button" class="tl-cnk-bor" id="tlCnBorrar">⌫</button></div></div>
           <div class="tl-psk-acc"><button type="button" class="tl-boton tl-chico" id="tlCnMic" ${no?"disabled":""}>🎙️ Decila</button><button type="button" class="tl-boton tl-psk-env" id="tlEnviar" ${no?"disabled":""}>Enviar</button></div>${soyMando?menu:""}</div>`;
-        const pinta=()=>{const t=raiz.querySelector("#tlCnTxt");if(t){t.textContent=cienBuf||"Tocá las letras…";t.classList.toggle("tl-cnk-vacio",!cienBuf);}};pinta();
+        const pinta=()=>{const t=raiz.querySelector("#tlCnTxt");if(t&&t.value!==cienBuf)t.value=cienBuf;};pinta();
+        {const inp=raiz.querySelector("#tlCnTxt");inp.oninput=()=>{const v=mayus(inp.value).replace(/[^A-ZÑ ]/g,"").replace(/ {2,}/g," ").slice(0,40);cienBuf=v;if(inp.value!==v)inp.value=v;};
+          inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();enviar(cienBuf);}};}
         const enviar=v=>{v=String(v||"").trim();if(!v)return;accion("responder",{txt:v});cienBuf="";pinta();};
         raiz.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(cienBuf.length<40&&!(b.dataset.k===" "&&(!cienBuf||cienBuf.endsWith(" ")))){cienBuf+=b.dataset.k;pinta();}});
         raiz.querySelector("#tlCnBorrar").onclick=()=>{cienBuf=cienBuf.slice(0,-1);pinta();};
@@ -5338,7 +5345,7 @@
           let hablaba=false;try{hablaba=speechSynthesis.speaking;speechSynthesis.cancel();}catch(_){}try{vozTexto=null;}catch(_){}
           setTimeout(()=>escucharUnaVez(alts=>{const bb=raiz.querySelector("#tlCnMic");if(bb){bb.textContent="🎙️ Decila";bb.disabled=false;}
             const w=String(alts[0]||"").trim();
-            if(!w){const tx=raiz.querySelector("#tlCnTxt");if(tx){tx.textContent="No te escuché · tocá 🎙️ y decila de nuevo";tx.classList.add("tl-cnk-vacio");}return;}
+            if(!w){const tx=raiz.querySelector("#tlCnTxt");if(tx){tx.value="";cienBuf="";tx.placeholder=(window.GYA_RU||window.GyaRuMenuActive?.())?"Не расслышал · нажми 🎙️ и скажи снова":window.GYA_IDIOMA==="en"?"Didn't hear you · tap 🎙️ and say it again":"No te escuché · tocá 🎙️ y decila de nuevo";}return;}
             enviar(mayus(w).slice(0,40));}),hablaba?450:0);};
         raiz.querySelector("#tlMenu")?.addEventListener("click",()=>{if(confirm("¿Volver al menú? Se termina este juego."))accion("menu");});return;}
       if(c.pantalla==="rosco"||c.pantalla==="cien"){
