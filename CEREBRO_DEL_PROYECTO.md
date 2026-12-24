@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1580: tele — «Papa caliente» (prueba, solo Gonzalo)
+- Gonzalo: «Qué número soy en Android TV como la papa caliente: el cel dice la pregunta, la tele dice el número y la papa agrandándose; 30 segundos, acertás, pasan el celular al otro; pierde el que no adivina en 30 segundos, explota la papa. Para el usuario Gonzalo en Android TV probarlo».
+- Nueva tarjeta en la tele `papa` («Papa caliente», `juegoPapaTV` en tele.js, `pintarPapaCel` en el celular). Solo se ve si hay un celular «Gonzalo» en la sala, la tele está vinculada a Gonzalo o el perfil local es Gonzalo (`soloGonz` + `puedeGonz(id)`).
+- Juego: jugadores = celulares conectados (si hay menos de 2, se completan con «Jugador N», ◀ ▶ cambia la cantidad). Por turno: «📱 Celular para X» (3 s), después 30 s: el celular muestra la pregunta (preguntas de ¿Qué número soy?, NUMERO_VOZ_DATOS) y la tele el número grande + la pregunta chica + papa 🥔 que crece, se pone roja, humea y tiembla los últimos 10 s (tic por segundo). ✔ Acertó (tele con control o celular) → sonido de acierto, siguiente jugador, 30 s de nuevo; ⏭ Otra pregunta → cambia la pregunta, el reloj sigue. A los 0 s: 💥 explota (error-extensiones + abucheo), ese jugador queda afuera; gana el último (podio). Mensajes del celular llevan `k` (serie de pregunta; no usar `s`, que lo pisa el número de secuencia de la red).
+- Probado con celular Gonzalo + 2 jugadores sin celular: acierto desde el celular pasó el turno, al siguiente le explotó y quedó afuera. ?v tele.js/tele.css papa1580.
+
 ### 24/12/2026 — v1579: tele — Mímica y Quién soy con botones «✔ Acertó / ⏭ Pasó» en pantalla
 - Gonzalo (foto de Mímica en la tele): «el botón bien visto de acertó y pasar, poder seleccionarlos con el control, un sonido de acierto el que usamos en Impostor Trivia, y diferenciar los botones para saber qué está poniendo en la tele la persona. Abajo de ÁGUILA dos botones».
 - `botonesOkPaso(foco,ult)` en tele.js: debajo de la palabra, ✔ Acertó (verde) y ⏭ Pasó (rojo). ←/→ cambia el botón marcado (borde amarillo + más grande), OK lo aprieta (antes OK=acertó, →=pasó). Al apretarse (desde la tele o desde el celular) el botón late y sale un cartel grande «✔ ¡ACERTÓ!» verde o «⏭ PASÓ» rojo ~0,9 s. Acierto suena `aciertoCorto()` (acierto-corto.mp3, el mismo de Impostor Trivia). ES/EN/RU.
