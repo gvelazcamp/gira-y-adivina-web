@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1566: logo «Girá y Adiviná LATINOAMERICANOS»
+- Gonzalo mandó el logo (igual al de siempre pero con «LATINOAMERICANOS» en la cinta): «para latinoamericanos que el logo sea este». Archivos: assets/logo-lat.webp (1254), logo-lat-inicio (840), logo-lat-inicio-chico (420), logo-lat-chico (160). Con `html.gya-splash-lat` (mismos países que el splash latino, v1563) un script del <head> cambia en vivo (MutationObserver) toda imagen assets/logo(-inicio|-chico|-inicio-chico).webp por la versión -lat, y el fondo .setup-fondo-logo. splash-lat.webp regenerado con este logo (?v=2). Probado: PE y MX ven el logo nuevo, UY el de siempre; sin errores.
+
 ### 24/12/2026 — v1565: ¿Qué número soy?, control nuevo en el celular (tele)
 - Gonzalo (captura del control): «no me gusta la visual». Pantalla de turno del celular (numero-voz.js `crearCel`, ?v=nv1565; numero-voz.css ?v=6): reloj circular que se va vaciando (rojo y latiendo en los últimos 5 s), «Le toca a <nombre>» grande, estado del micrófono como pastilla, lo que escuchó entre comillas, casillero «O escribí el número» con botón ➤ al lado, «⏭ Paso» y «✓ Lo dijo bien» (verde) grandes uno al lado del otro, «⏸ Pausar» chico, puntajes en pastillas con el que juega marcado. Mismos botones y acciones de antes (data-nv-*). Probado a 412 y 360 sin desbordes.
 - Revisión pedida («fijate si pasa en otro»): todos los demás podios de la tele ya mandaban el avatar; solo faltaba en ¿Qué número soy? (arreglado en v1564). Los de grupo («Todo el grupo») van sin avatar a propósito.

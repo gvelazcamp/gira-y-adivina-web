@@ -95,7 +95,7 @@ html=f'''<!doctype html><html><head><link href="https://fonts.googleapis.com/css
 <path d="M650,226 c-14,-26 -52,-12 -38,16 l38,34 l38,-34 c14,-28 -24,-42 -38,-16 z" fill="none" stroke="#FF3D9A" stroke-width="6"/>
 {tiles}
 {SKY}
-<image href="logo.webp" x="{W/2-290}" y="380" width="580" height="580" filter="url(#sh)"/>
+<image href="logo-lat.webp" x="{W/2-290}" y="380" width="580" height="580" filter="url(#sh)"/>
 <rect x="0" y="{B}" width="{W}" height="{H-B}" fill="url(#agua)"/>{ref}
 <path d="M0,{H-200} Q{W/2},{H-260} {W},{H-200} V{H} H0 Z" fill="#1B0C3C" opacity=".95"/>
 <line x1="230" y1="{H-125}" x2="400" y2="{H-125}" stroke="#E2B13B" stroke-width="3"/><line x1="541" y1="{H-125}" x2="711" y2="{H-125}" stroke="#E2B13B" stroke-width="3"/>
