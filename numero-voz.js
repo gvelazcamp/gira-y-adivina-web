@@ -88,7 +88,7 @@ window.NumeroVoz=(()=>{
       }
       if(m.a==='nv_empezar'&&(moderator||active)&&phase==='ready'){manual=!!m.manual;next();return;}
       if(m.a==='nv_siguiente'&&moderator&&phase==='turnEnd'){
-        if(++turn<players.length)ready();else{phase='final';const best=Math.max(...players.map(p=>p.pts));notice=players.filter(p=>p.pts===best).map(p=>p.n).join(' y ');changed();podioTele?.({juego:'¿Qué número soy?',titulo:players.filter(p=>p.pts===best).length>1?'¡Empate!':'¡Ganó '+notice+'!',filas:[...players].sort((a,b)=>b.pts-a.pts).map(p=>({n:p.n,pts:p.pts}))});}return;
+        if(++turn<players.length)ready();else{phase='final';const best=Math.max(...players.map(p=>p.pts));notice=players.filter(p=>p.pts===best).map(p=>p.n).join(' y ');changed();podioTele?.({juego:'¿Qué número soy?',titulo:players.filter(p=>p.pts===best).length>1?'¡Empate!':'¡Ganó '+notice+'!',filas:[...players].sort((a,b)=>b.pts-a.pts).map(p=>({n:p.n,pts:p.pts,av:(T.jug.find(j=>j.pid===p.mic&&norm(j.n)===norm(p.n))||{}).av||''}))});}return;
       }
       if(m.a==='nv_revancha'&&moderator&&phase==='final'){round++;turn=0;players.forEach(p=>p.pts=0);ready();return;}
       if(m.a==='nv_pausa'&&moderator){pause('En pausa');return;}

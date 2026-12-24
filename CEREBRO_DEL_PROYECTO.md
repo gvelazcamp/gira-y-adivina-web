@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1564: ¿Qué número soy? en la tele festeja con los avatares
+- Gonzalo: «en Android TV no sale el festejo de los avatares que tenés elegidos después». Causa: el podio final (podioTele de tele.js) recibía las filas sin `av`, así que mostraba solo nombres y puntos. Ahora numero-voz.js (?v=nv1564) manda el avatar de cada jugador (el del celular conectado con ese nombre, `p.mic`); si el nombre lo escribió el moderador y no hay celular con ese nombre, queda sin foto como antes. sw gya-cache-v1564-numero-avatares.
+
 ### 24/12/2026 — v1563: Splash para Latinoamérica
 - Gonzalo: «lo mismo (que el splash en inglés) para los latinoamericanos» + «en Chile poné la cabeza esa de la isla». Nuevo `assets/splash-lat.webp` (941×1672, dibujado con SVG, generador `tools/splash_lat_gen.py`): Cristo Redentor y Pan de Azúcar, moái de la Isla de Pascua, Chichén Itzá, Machu Picchu, palmeras, atardecer sobre el agua, luna; «Un juego para toda Latinoamérica ♥», fichas J U E G A y «GIRA · ADIVINA · JUEGA · GANA». Logo sin cambiar (dice RIOPLATENSE, igual que en el de inglés).
 - Quién lo ve: clase `gya-splash-lat` (script del <head> de index.html) si NO está en inglés y `gya_pais_origen` es BO, CL, CO, CR, CU, DO, EC, GT, HN, MX, NI, PA, PE, PR, PY, SV o VE. Uruguay, Argentina y sin país: splash rioplatense de siempre; inglés: splash-en. Probado con PE, CL, MX (lat), UY, AR (rioplatense) y US (en). sw gya-cache-v1563-splash-lat.
