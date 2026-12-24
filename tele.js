@@ -1920,7 +1920,7 @@
   function juegoBarrilTV(T,actualizar){return juegoBotonTV(T,actualizar,"barril");}
   function juegoBotonTV(T,actualizar,tipo){
     const W=1920,H=1080,cl=tiroLim,R=tipo==="reloj",RONDAS=5,TOPE=20000,SC=20000,DREP=2800,CAIDA=[1000,880,760,650,560];
-    let metas=[],tRep=0,popM=false,tapSon=false;const metaR=()=>metas[ronda]||10000,visR=()=>[3000,2500,2000,1500,1000][Math.min(ronda,4)];
+    let metas=[],tRep=0,popM=false,tapSon=false,repOrd=[],repI=0;const metaR=()=>metas[ronda]||10000,visR=()=>[3000,2500,2000,1500,1000][Math.min(ronda,4)];
     let fase="config",sub="",token=0,ronda=0,jug=[],t0=0,hasta=0,dropIn=0,cayo=false,canvas=null,ctx=null,raf=0,dead=false,ultSeg=-1,gana=null;
     const mk=(pid,n,i)=>({pid,n:String(n||"Jugador").slice(0,12),pts:0,suma:0,ms:null,ok:false,antes:false,gano:false,plan:null,gan:0,tier:4,pop:false});
     const caida=()=>CAIDA[Math.min(ronda,CAIDA.length-1)];
@@ -1943,13 +1943,17 @@
       if(R){const mul=ronda===RONDAS-1?2:1,d=j=>j.ms==null?TOPE:Math.abs(j.ms-metaR()),m=Math.min(...jug.filter(j=>j.ms!=null).map(d));
         jug.forEach(j=>{const dd=d(j),dr=Math.round(dd/10)*10;j.suma+=dd;j.tier=j.ms==null?4:dr<=100?0:dr<=400?1:dr<=1000?2:3;let g=[3,2,1,0,0][j.tier];
           if(jug.length>1&&j.ms!=null&&dd===m){j.gano=true;g+=2;/* 24/12/2026 (Gonzalo): ganar la ronda da +2 ⭐ */}j.gan=g*mul;j.pop=false;});
+        /* 24/12/2026 (Gonzalo: «que siga el reloj de Ro_Colonia y después el de Gonzalo, que muestre los dos tiempos»): el reloj del
+           medio repite el tiempo de cada uno, de a uno (el que quedó más lejos primero, el mejor al final). */
+        repOrd=jug.map((j,i)=>i).filter(i=>jug[i].ms!=null).sort((a,b)=>d(jug[b])-d(jug[a]));repI=0;ultSeg=-1;
         sub="repe";tRep=now;popM=false;actualizar();return;}
       sub="res";hasta=now+3800;
       {const ok=jug.filter(j=>j.ok).sort((a,b)=>a.ms-b.ms);
         jug.forEach(j=>{j.suma+=j.ok?j.ms:caida()+500;if(j.ok)j.pts++;});if(ok.length){ok.filter(j=>j.ms===ok[0].ms).forEach(j=>{j.gano=true;j.pts++;});}
         if(jug.some(j=>!j.ok))SND.boom();}
       if(jug.some(j=>j.gano))SND.ok();actualizar();}
-    const repT=now=>{const mx=Math.min(SC,Math.max(metaR(),...jug.map(j=>j.ms==null?0:j.ms))+700);return mx*cl((now-tRep)/DREP,0,1);};
+    const repRun=j=>cl(j.ms*.32,1500,3800),REPH=2200,repJ=()=>repI<repOrd.length?jug[repOrd[repI]]:null;
+    const repT=now=>{const j=repJ();return j?Math.min(SC,j.ms)*cl((now-tRep)/repRun(j),0,1):0;};
     function aRes(now){sub="res";hasta=now+9500;/* 24/12/2026: más tiempo para ver los resultados */jug.forEach(j=>{j.pts+=j.gan;j.pop=true;});
       if(jug.some(j=>j.tier===0)){SND.ok();setTimeout(()=>SND.ok(),220);setTimeout(()=>sfx("aplausos"),300);}else if(jug.some(j=>j.gano))SND.ok();actualizar();}
     function finalizar(){fase="fin";sub="";const o=jug.slice().sort((a,b)=>b.pts-a.pts||a.suma-b.suma);gana=o[0];SND.ok();setTimeout(()=>SND.ok(),300);actualizar();
@@ -1959,9 +1963,10 @@
       if(dead)return;
       if(fase==="juego"){
         if(sub==="listo"){const s=Math.ceil((hasta-now)/1000);if(R&&s!==ultSeg&&s>0){ultSeg=s;SND.tic();}if(now>=hasta){ultSeg=-1;correr(now);}}
-        else if(sub==="repe"){const rt=repT(now),s=Math.floor(rt/1000);if(s!==ultSeg){ultSeg=s;sonar(1250,.025,"square",.02);}
-          jug.slice().sort((a,b)=>(a.ms??1e9)-(b.ms??1e9)).forEach((j,k)=>{if(j.ms!=null&&!j.pop&&rt>=j.ms){j.pop=true;sonar(520+120*k,.13,"triangle",.07);}});
-          if(!popM&&rt>=metaR()){popM=true;SND.turno();}if(now-tRep>=DREP+700)aRes(now);}
+        else if(sub==="repe"){const j=repJ();if(!j)aRes(now);else{const e=now-tRep,run=repRun(j);
+          if(e<run){const s=Math.floor(repT(now)/1000);if(s!==ultSeg){ultSeg=s;sonar(1250,.025,"square",.02);}}
+          else if(!j.pop){j.pop=true;sonar(520+120*repI,.16,"triangle",.08);if(j.tier===0)SND.ok();}
+          if(e>=run+REPH){repI++;tRep=now;ultSeg=-1;if(repI>=repOrd.length)aRes(now);}}}
         else if(sub==="corre"){const e=now-t0;
           if(R){if(e<visR()){const s=Math.floor(e/1000);if(s!==ultSeg){ultSeg=s;sonar(1000,.05,"sine",.05);}}else if(!tapSon){tapSon=true;sonar(196,.4,"sine",.07);}}
           jug.forEach(j=>{if(j.pid==="cpu"&&j.ms==null&&e>=j.plan)registrar(j,j.plan-dropIn);});
@@ -2033,7 +2038,9 @@
         if(sub==="listo"){big=String(Math.max(1,Math.ceil((hasta-now)/1000)));msg=(ult?LRM("¡Última ronda: vale doble! ","Last round: double points! ","Последний раунд: очки x2! "):"")+LRM("Meta: ","Target: ","Цель: ")+rmSeg(meta);}
         else if(sub==="corre"){const e=now-t0,v=visR();tH=e;if(e<v){dig=rmFmt(e);msg=LRM("¡Mirá y contá en tu cabeza!","Watch and count in your head!","Смотри и считай про себя!");}
           else{tapa=cl((e-v)/450,0,1);dig="??.??";digC="#8fb8ff";msg=LRM("¡Se tapó! Seguí contando y apretá en ","It's covered! Keep counting and press at ","Закрыто! Считай дальше и нажми на ")+(meta/1000)+" s";}}
-        else if(sub==="repe"){tH=repT(now);dig=rmFmt(tH);flags=true;msg=LRM("A ver dónde frenó cada uno…","Let's see where everyone stopped…","Смотрим, кто где остановил…");}
+        else if(sub==="repe"){const j=repJ();tH=repT(now);dig=rmFmt(tH);flags=true;
+          if(j){digC=BT_COL[jug.indexOf(j)];if(j.pop){const d=(j.ms-meta)/1000;msg=j.n+": "+(j.ms/1000).toFixed(2)+" s  ("+(d>=0?"+":"-")+Math.abs(d).toFixed(2)+" s)";}
+            else msg=LRM("A ver dónde frenó ","Let's see where ","Смотрим, где остановил(а) ")+j.n+LRM("…"," stopped…","…");}}
         else if(sub==="res"){tH=meta;dig=rmFmt(meta);digC="#3dff8a";flags=true;const g=jug.filter(j=>j.gano);
           /* 24/12/2026 (Gonzalo: «tiene que festejar el que gana; que diga ronda ganó Andrés y los puntos que va sumando»). */
           msg=g.length?"🏆 "+LRM("¡Ganó la ronda ","","Раунд выиграл: ")+g.map(j=>j.n).join(LRM(" y "," & "," и "))+LRM("!"," wins the round!",""):LRM("Nadie apretó","Nobody pressed","Никто не нажал");}}
@@ -2041,14 +2048,15 @@
       txt("⏱ "+LRM("RELOJ MENTAL","MENTAL CLOCK","ЧАСЫ В ГОЛОВЕ")+(fase==="juego"?"  ·  "+(ult?LRM("FINAL x2","FINAL x2","ФИНАЛ x2"):LRM("RONDA ","ROUND ","РАУНД ")+(ronda+1)+"/"+RONDAS):""),960,50,38,"#ffd23f");
       txt(msg,960,93,28,"#e9f1ff");
       cronometro(CX,CY,RR,now,{tH,tapa,big,dig,digC,meta,flags});
+      if(fase==="juego"&&sub==="repe"&&repJ()){const j=repJ(),c=BT_COL[jug.indexOf(j)];caja(610,128,700,62,20,"#06102ef0",c,5);txt("⏱ "+LRM("EL RELOJ DE ","","ЧАСЫ: ")+String(j.n).toUpperCase()+LRM(""," 'S CLOCK",""),960,160,34,c);}
       if(fase==="juego"&&sub==="res"){caja(560,128,800,58,20,"#06102ef0","#ffc63a",4);txt(jug.map(j=>(j.gano?"🏆 ":"")+j.n+" ⭐ "+j.pts).join("   ·   "),960,158,30,"#ffe14d");}
       if(fase!=="juego")return;
       const xs=lanes(),hA=chico?320:0;jug.forEach((j,i)=>{let o={h:hA,led:"--.--",ledC:"#33406b"};
         if(sub==="corre"&&j.ms!=null)o={h:hA,texto:"✋ "+LRM("¡Listo!","Done!","Готово!"),ledC:"#fff"};
-        else if(sub==="repe")o=j.ms==null?{h:hA,texto:rmTier(4),ledC:"#ff8a8a"}:j.pop?{h:hA,led:rmFmt(j.ms),ledC:"#fff",marco:BT_COL[i]}:{h:hA,led:"??.??",ledC:"#5aa9ff"};
-        else if(sub==="res"){if(j.ms==null)o={h:hA,texto:rmTier(4),ledC:"#ff8a8a"};else{const d=(j.ms-meta)/1000;o={h:hA,led:(d>=0?"+":"-")+Math.abs(d).toFixed(2),ledC:j.gano?"#3dff8a":"#c9d3ea",marco:j.gano?"#ffd23f":"",fest:j.gano};}}
+        else if(sub==="repe"){const ac=repJ()===j;o=j.ms==null?{h:hA,texto:rmTier(4),ledC:"#ff8a8a"}:j.pop?{h:hA,led:rmFmt(j.ms),ledC:"#fff",marco:BT_COL[i]}:ac?{h:hA,led:rmFmt(repT(now)),ledC:BT_COL[i],marco:BT_COL[i]}:{h:hA,led:"??.??",ledC:"#5aa9ff"};}
+        else if(sub==="res"){if(j.ms==null)o={h:hA,texto:rmTier(4),ledC:"#ff8a8a"};else o={h:hA,led:rmFmt(j.ms),ledC:j.gano?"#3dff8a":"#c9d3ea",marco:j.gano?"#ffd23f":"",fest:j.gano};}
         podio(j,i,xs[i],now,o);
-        if(sub==="res"){const X=xs[i],t=(j.gano?"🏆 ":"")+rmTier(j.tier)+(j.gan?"  +"+j.gan+" ⭐":""),tc=j.gano?"#3dff8a":"#c9d3ea";caja(X-165,ATY+212,330,54,16,"#06102ef0",tc,4);txt(t,X,ATY+240,28,tc);}});
+        if(sub==="res"){const X=xs[i],dd=j.ms==null?"":((j.ms-meta>=0?"+":"-")+Math.abs((j.ms-meta)/1000).toFixed(2)+" s  "),t=(j.gano?"🏆 ":"")+dd+rmTier(j.tier)+(j.gan?"  +"+j.gan+" ⭐":""),tc=j.gano?"#3dff8a":"#c9d3ea";caja(X-185,ATY+212,370,54,16,"#06102ef0",tc,4);txt(t,X,ATY+240,t.length>18?23:28,tc);}});
     }
     /* Atrapá el Barril como el video que mandó Gonzalo: arte de ChatGPT (assets/barril-tv/): escenario con 4
        carriles, gancho y plataforma; barril colgado de su cadena; 4 personajes inventados, cada uno con 3 poses

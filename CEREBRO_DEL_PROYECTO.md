@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1591: tele — Reloj Mental: el reloj de cada uno, de a uno
+- Gonzalo: «solo hace una animación después de parado el reloj; que siga el reloj de Ro_Colonia y después el de Gonzalo, que muestre los dos tiempos».
+- `juegoBotonTV` (Reloj), fase `repe`: el reloj del medio repite el tiempo de cada jugador por separado (`repOrd`: el más lejos de la meta primero, el mejor al final), con el cartel «⏱ EL RELOJ DE <NOMBRE>» en su color, la aguja y los números en su color y su atril marcando el tiempo mientras corre; al frenar queda su banderita y se ve «Nombre: 4.73 s (−1.27 s)» 2,2 s. Después, resultados (9,5 s): cada atril muestra el tiempo que hizo y abajo la diferencia + puntos.
+
 ### 24/12/2026 — v1590: tele — Pool con el control: mesa horizontal y fuerza a elección
 - Gonzalo: «que se vea horizontal», «las personas arriba las dos», «más centrado, abajo tapa el tubo», «solo me deja darle máxima potencia; apretás OK solito y sea suave o fuerte».
 - `pool.html?tvctl=1` (la tele sin celular): usa la mesa acostada de la tele (`ROT` también con TVCTL), un poco más chica y más arriba para que abajo entren el tubo y el cartel; los dos jugadores arriba (`html.tvctl #barra`), sin botones táctiles.
