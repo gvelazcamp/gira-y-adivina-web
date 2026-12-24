@@ -3,6 +3,7 @@ import os,re,html,sys
 sys.path.insert(0,os.path.dirname(__file__));from articulos import NUEVOS
 from articulos_juegos import JUEGOS
 from articulos_latam import LATAM
+from secciones_texto import INTRO
 NUEVOS=JUEGOS+NUEVOS+LATAM
 R=os.path.join(os.path.dirname(__file__),'..','..')
 SEC=[
@@ -41,7 +42,8 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 40px}.hero{padding:26px 0 
 .card{background:#22132f;border:1px solid #ffffff14;border-radius:16px;padding:16px;text-decoration:none;color:#F6EFE2;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
 .card:hover{transform:translateY(-2px);border-color:#F5B30188}.card .tag{font-size:13px;color:#F5B301;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .card b{font-size:18px;line-height:1.3}.card span{color:#cbbfd8;font-size:15px}.nuevo{background:#E5197C;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
-.sec{display:flex;align-items:center;gap:14px;margin-top:34px}.sec img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#2a1a3c;padding:6px}.nj-sec{margin-top:50px;padding-top:30px;position:relative}.nj-sec:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(320px,70%);height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#E5197C 20%,#E5197C 80%,transparent)}.sec-ico{flex:none;width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:40px;border-radius:12px;background:#2a1a3c;box-sizing:border-box}.sec h2{margin:0}.sec p{margin:2px 0 0;color:#cbbfd8;font-size:15px}
+.sec{display:flex;align-items:center;gap:14px;margin-top:34px}.sec img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#2a1a3c;padding:6px}.intro-sec{margin-top:26px;background:#1c1029;border:1px solid #ffffff14;border-radius:16px;padding:6px 18px 10px}.intro-sec h2{margin-top:14px}.intro-sec p{color:#e4dcef;line-height:1.65}
+.nj-sec{margin-top:50px;padding-top:30px;position:relative}.nj-sec:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(320px,70%);height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#E5197C 20%,#E5197C 80%,transparent)}.sec-ico{flex:none;width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:40px;border-radius:12px;background:#2a1a3c;box-sizing:border-box}.sec h2{margin:0}.sec p{margin:2px 0 0;color:#cbbfd8;font-size:15px}
 .card.jn img{width:100%;height:120px;object-fit:contain;background:#160B24;border-radius:12px;padding:8px;box-sizing:border-box}
 .jng{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}@media(min-width:1000px){.jng{grid-template-columns:repeat(4,1fr)}}@media(max-width:700px){.jng{grid-template-columns:1fr 1fr;gap:10px}.jng .card{padding:10px;text-align:center}.jng .card img{height:90px}.jng .card span:not(.tag){display:none}.jng .card b{font-size:15px}.jng .tag{font-size:12px}h2{text-align:center}.sec{text-align:left}.sec h2{text-align:left}}
 .datos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}.datos a{background:#22132f;border:1px solid #F5B30155;border-radius:14px;padding:12px 6px;text-align:center;text-decoration:none}.datos b{display:block;font-size:26px;color:#F5B301;line-height:1.1}.datos span{font-size:13px;color:#cbbfd8}.datos-mas{text-align:center;margin:6px 0 0;font-weight:700}@media(max-width:700px){.datos{grid-template-columns:repeat(2,1fr)}}
@@ -63,7 +65,7 @@ article{max-width:740px}article p,article li,article dd{font-size:18px}dl dt{fon
 footer{max-width:1040px;margin:40px auto 0;padding:26px 16px 44px;text-align:center;color:#a998bd;border-top:1px solid #ffffff14}.pie-marca{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}.pie-marca img{width:40px;height:40px;object-fit:contain}.pie-marca b{color:#F5B301;font-size:20px}.pie-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:0 auto 16px;max-width:820px}.pie-links a{color:#F6EFE2;text-decoration:none;font-weight:600;font-size:15px}.pie-links a:hover{color:#F5B301}.pie-copy{font-size:13px;margin:0;color:#8f80a6}
 @media(max-width:700px){.pie-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pie-links a{background:#22132f;border:1px solid #ffffff14;border-radius:10px;padding:9px 4px}}"""
 def pagina(titulo,desc,url,cuerpo,activo=''):
-        return f'''<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        return f'''<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
 <title>{E(titulo)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="https://girayadivina.com{url}">
 <meta property="og:type" content="website"><meta property="og:url" content="https://girayadivina.com{url}"><meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="https://girayadivina.com/assets/compartir/og-girayadivina.jpg">
 <link rel="icon" href="/icono-192.png"><meta name="theme-color" content="#160B24"><style>{CSS}</style></head><body>
@@ -95,6 +97,7 @@ escribir('blog/index.html',pagina('Girá y Adiviná: juegos de palabras y cultur
 for s,n,d,img,j in SEC:
     l=[i for i in IT if i[0]==s]
     c=f'<nav class="migas"><a href="/blog/">Inicio</a> › {n}</nav><div class="sec">{('<span class="sec-ico">'+dict(novedades="🆕",truco="🃏",**{"palabras-cruzadas":"✏️","rosco-y-ahorcado":"🔤"},previa="🎉",cultura="🧉",latam="🌎",familia="👨‍👩‍👧")[s]+'</span>') if s in ('previa','familia') else f'<img src="{img}" alt="">'}<div><h1 style="margin:0">{n}</h1><p>{d}</p></div></div><div class="grid" style="margin-top:18px">'+''.join(card(*i) for i in l)+'</div>'
+    c+='<section class="intro-sec">'+INTRO[s]+'</section>'
     c+=f'<div class="jugar"><b>¿Querés practicar?</b><a href="{j}">Jugar ahora</a></div>'
     escribir(f'blog/{s}/index.html',pagina(f'{n} | Girá y Adiviná',d,f'/blog/{s}/',c,s))
 # artículos

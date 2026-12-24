@@ -652,6 +652,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 24/12/2026 — v1562: contenido propio para AdSense en secciones y fichas de juegos
+- Gonzalo: «que todas las secciones tengan el valor que piden». Investigado (guía oficial de AdSense «pantallas sin contenido del editor / contenido de poco valor» + guías de recuperación): quitar o noindexar páginas finas, texto original en cada página, que ninguna página sea solo enlaces.
+- Las 8 páginas de sección del blog (/blog/<sección>/) tienen un texto propio «Sobre…» de ~170 palabras (scripts/blog/secciones_texto.py, `INTRO`, se agrega en gen.py como `.intro-sec`). Antes tenían 40–80 palabras.
+- Las 32 páginas /en/games/ (~95 palabras cada una) quedan con `noindex,follow` y fuera del sitemap (110→78 URLs); se sacaron los `hreflang` de /juegos/ que apuntaban a ellas.
+- Fichas /juegos/ con texto genérico repetido («Cada partida es corta…», «es para todas las edades…»): ruleta, penales, reloj-mental, agarrame-un-huevo, atrapa-el-barril y memoria-del-guardian con ejemplo de partida, trucos y preguntas propias (datos verificados en tele.js/index.html: Quiebra, muerte súbita, cartas del guardián). Impostor Trivia corregido a 16 categorías (+600 preguntas) con «Por qué engancha» y consejos; Duelo de Conocimiento TV con «Cómo ganar más duelos».
+- Meta `google-adsense-account` (ca-pub-3661734143768014) en index.html, blog, juegos, notas y páginas legales. CACHE_NAME v1562 y metas gya-web-release/change.
+- PENDIENTE: pedir la revisión en AdSense recién 2–3 semanas después (≈14/01/2027), cuando Google haya vuelto a leer las páginas.
+
 ### 24/12/2026 — Inicio del sitio: línea rosada arriba de «Juegos de previa» y «Juegos en familia»
 - Gonzalo: «una línea rosada tipo separación de sección arriba de Juegos de previa; lo mismo Juegos en familia». `.nj-sec:before`: línea rosa (#E5197C) centrada de 3 px, que se desvanece en las puntas, encima de esos dos títulos. Probado a 412 y 1366.
 
