@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1615: la tele vuelve a actualizarse sola (y muestra la versión)
+- Gonzalo: «llevamos más de 10 min, en Android TV el Rosco sigue igual». Causa encontrada: versionTele() leía el número de tele.js con /v=(\d+)/ y los ?v= ahora llevan letras adelante (soc1599, rosco1608, cien1614…) → TELE_V=0 → no aparecía el número de versión y la tele NO se recargaba sola en el menú cuando había versión nueva. Ahora /v=[a-z]*(\d+)/ (en las dos lecturas). El botón de versión (abajo a la izquierda, tocar = actualizar) también se ve si la tele está vinculada a la cuenta «Gonzalo» (antes solo con Gonzalo en la sala).
+- Las teles que ya estaban abiertas con la versión vieja necesitan cerrarse y abrirse una vez a mano; después se actualizan solas en el menú.
+- REGLA: el ?v= de tele.js puede llevar letras, pero tiene que terminar en el número de versión (ej. ver1615).
+
 ### 24/12/2026 — v1614: 100 Rioplatenses en la tele (celular) → se puede escribir con el teclado del celular
 - Gonzalo: «donde dice Tocá las letras quiero poder escribir con el teclado normal». El recuadro (#tlCnTxt) ahora es un campo de texto: al tocarlo sale el teclado del celular (mayúsculas, solo letras y espacio, Enter = Enviar); las letras de abajo y «Decila» siguen andando. Para que el teclado no se cierre, esa pantalla solo se vuelve a armar si cambia la pregunta, el turno o si se puede responder (cienClave). Texto de ayuda ES/EN/RU. tele.css: input.tl-cnk-txt.
 - Probado: tocar M en pantalla + escribir «bombo» con el teclado → «BOMBO», el campo no pierde el foco y Enter lo manda a la tele.

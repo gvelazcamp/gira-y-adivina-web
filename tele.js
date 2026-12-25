@@ -577,7 +577,7 @@
     if(!cod)try{const guardado=localStorage.getItem("gya_tele_codigo")||"";if(guardado.length===5&&[...guardado].every(c=>CHARS.includes(c)))cod=guardado;}catch(e){}
     if(!cod){cod=Array.from({length:5},()=>CHARS[Math.floor(Math.random()*CHARS.length)]).join("");try{localStorage.setItem("gya_tele_codigo",cod);}catch(e){}}
     const T={cod,fase:"menu",jug:[],mando:null,juego:null,g:null,sel:0,sacados:new Set()};
-    versionTele.mostrar=()=>T.jug.some(j=>sinTilde(String(j.n||"").trim())==="GONZALO");
+    versionTele.mostrar=()=>T.jug.some(j=>sinTilde(String(j.n||"").trim())==="GONZALO")||(()=>{try{const c=cuentaTV();return!!c&&sinTilde(String(c.n||"").trim())==="GONZALO";}catch(e){return false;}})();
     // Beta limitada al nombre Vale en el mando de esta sala TV (compatible con clientes anteriores).
     const esValeTiro=j=>!!j&&["VALE","GONZALO"].includes(sinTilde(String(j.n||"").trim()));
     const puedeTiro=()=>esValeTiro(T.jug.find(j=>j.pid===T.mando));
@@ -5392,7 +5392,7 @@
   /* Versión a la vista (03/12/2026, Gonzalo: «algo que sepa cuando actualizo la versión»): cartelito «v###» abajo a
      la izquierda en la tele y el celular. Cada 45 s se mira si se publicó una más nueva: la tele en el menú se
      actualiza sola; en juego (y en el celular) el cartelito pasa a «🔄 Versión nueva: tocá para actualizar». */
-  const TELE_V=+(((document.querySelector('script[src*="tele.js?v="]')||{}).getAttribute?.("src")||"").match(/v=(\d+)/)||[])[1]||0;
+  const TELE_V=+(((document.querySelector('script[src*="tele.js?v="]')||{}).getAttribute?.("src")||"").match(/v=[a-z]*(\d+)/)||[])[1]||0;
   function versionTele(){
     if(!TELE_V||!(esTele||esCel)||versionTele.hecho)return;versionTele.hecho=true;
     const b=document.createElement("button");b.type="button";b.className="tl-version";b.textContent="v"+TELE_V;
@@ -5400,7 +5400,7 @@
     /* 05/12/2026 (Gonzalo: «un botón de actualizar, tipo F5, hasta que cambie»): al tocarlo busca la última versión;
        si hay una nueva borra la copia guardada y recarga todo (también la página del celular-tele); si no, avisa que ya está. */
     b.onclick=async()=>{const txt=b.textContent;b.textContent="🔄 Buscando…";
-      let n=0;try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);n=m?+m[1]:0;}catch(e){}
+      let n=0;try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=[a-z]*(\d+)/);n=m?+m[1]:0;}catch(e){}
       /* Siempre recarga limpio (tipo F5 fuerte): aunque el número sea el mismo, puede haber partes guardadas viejas
          (por ejemplo la página del celular-tele). */
       b.textContent=n&&n>TELE_V?"🔄 Actualizando a v"+n+"…":"🔄 Recargando v"+(n||TELE_V)+"…";
@@ -5410,7 +5410,7 @@
     document.body.appendChild(b);
     /* Solo lo ve Gonzalo (en la tele: si Gonzalo está en la sala). La tele igual se actualiza sola en el menú para todos. */
     const ver=()=>{let si=false;try{si=!!(versionTele.mostrar&&versionTele.mostrar());}catch(e){}b.style.display=si?"":"none";};ver();setInterval(ver,2000);
-    const mirar=async()=>{try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=(\d+)/);const n=m?+m[1]:0;
+    const mirar=async()=>{try{const t=await fetch("index.html?ver="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");const m=t.match(/tele\.js\?v=[a-z]*(\d+)/);const n=m?+m[1]:0;
       if(n>TELE_V){if(esTele&&document.querySelector(".tl-menu")){location.reload();return;}
         b.dataset.nueva="1";b.textContent="🔄 Versión nueva (v"+n+"): tocá para actualizar";b.style.cssText+=";font-size:16px;color:#1a0f2c;background:#f5b301;border-color:#f5b301;opacity:1;padding:8px 14px";}}catch(e){}};
     setTimeout(mirar,8000);setInterval(mirar,45000);
