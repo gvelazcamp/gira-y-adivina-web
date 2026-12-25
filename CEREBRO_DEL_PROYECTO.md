@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1627: Defendé tu país, Gonzalo deja de sumar y se lo puede invitar
+- Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival para jugar». defLista: antes Gonzalo quedaba siempre primero (máximo de todos + 137 + algo por día). Ahora queda fijo en GZ_PTS=5753 (lo que mostraba ese día), aparece para todos aunque no venga del servidor (bandera UY, avatar-22) y, para los demás, su fila es «real»: se toca y sale «Invitar a jugar». Si alguien supera 5753, lo pasa. PENDIENTE: cuando Gonzalo diga, volver a hacerlo sumar (cambiar GZ_PTS o sacar el fijo).
+- Probado con el ranking real: otro jugador ve «🥇 Gonzalo ⚔️ 5.753» y al tocarlo se abre invitar; Gonzalo se ve «(vos)» sin invitarse.
+
 ### 25/12/2026 — v1626: Defendé tu país (Tutti Frutti), «Ver más» para ver a todos
 - Gonzalo: «solo veo 30, que se puedan ver todos así se juegan entre todos, o un ver más». tutti-frutti.js (pintarRk): muestra 30 y al final un botón «⬇️ Ver más (N)» que agrega 30 más hasta mostrar a todos; cada fila se toca para invitar como antes. Tu fila sigue apareciendo con «…» si estás más abajo. ES/EN/RU. tutti-frutti.js?v=mas1626.
 - Ojo: el servidor (rpc gya_tutti_pais "top") devuelve como máximo 200 jugadores reales; hoy llega justo a 200, así que puede haber más que no bajan. Para sacar ese tope hay que cambiar la función en Supabase.

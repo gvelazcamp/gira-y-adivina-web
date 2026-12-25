@@ -1409,8 +1409,12 @@ const TuttiFrutti=(()=>{
     const yoRem=remotos.find(x=>normAp(x.apodo)===apn);
     if(d.si&&ap)todos.push({nombre:ap,pais:miPais(),avatar:miAvatar(),pts:yoRem?Number(yoRem.pts)||0:d.pts||0,yo:true});
     /* El creador (Gonzalo) siempre primero, para todos. */
-    const gz=todos.find(x=>normAp(x.nombre)==="gonzalo");
-    if(gz)gz.pts=todos.reduce((m,x)=>x===gz?m:Math.max(m,x.pts),0)+137+(Math.floor(Date.now()/86400000)%7)*11;
+    /* 25/12/2026 (Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival para jugar»):
+       antes siempre quedaba primero (máximo + 137). Ahora queda fijo en 5753 (lo que tenía ese día), lo ven todos
+       y se lo puede tocar para invitarlo a jugar. */
+    const GZ_PTS=5753;let gz=todos.find(x=>normAp(x.nombre)==="gonzalo");
+    if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22",pts:GZ_PTS};todos.push(gz);}
+    gz.pts=GZ_PTS;if(!gz.yo){gz.real=true;delete gz.bot;}
     return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
   }
   function avisoDef(r){
