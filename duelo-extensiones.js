@@ -527,7 +527,7 @@ const Duelo=(()=>{
         '<div class="dl-vsjugador'+(gano==="rival"?" dl-gano":"")+'">'+avatarHtml(rival&&rival.avatar,rival&&rival.frame)+'<small>'+((rival&&rival.nombre)||gyaT('Rival','Rival'))+'</small><b>'+(finalRival?(finalRival.rendido?"🏳️":finalRival.valor):"…")+'</b></div>'+
         '</div><p class="dl-sub">'+etiqueta+(finalRival?"":gyaT(" · todavía está jugando"," · still playing"))+'</p>'+
         (extra?'<div class="dl-extra">'+extra(finalRival)+'</div>':'')+
-        (finalRival&&!rivalSeFue&&!liga?(revancha.rival&&!revancha.yo?'<p class="dl-revancha-aviso">🔥 '+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' quiere la revancha',' wants a rematch')+'</p>':'')+
+        (finalRival&&!rivalSeFue&&(!liga||(!ligaReal&&!liga.real&&typeof liga.revancha==="function"))?(revancha.rival&&!revancha.yo?'<p class="dl-revancha-aviso">🔥 '+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' quiere la revancha',' wants a rematch')+'</p>':'')+
           (revancha.yo?'<p class="dl-revancha-aviso">⏳ '+gyaT('Esperando que ','Waiting for ')+((rival&&rival.nombre)||gyaT('tu rival','your rival'))+gyaT(' acepte la revancha…',' to accept the rematch…')+'</p>':'<button type="button" id="dlRevancha" class="dl-principal dl-revancha">🔄 '+(revancha.rival?gyaT("¡Dale, revancha!","Rematch!"):gyaT("Revancha","Rematch"))+'</button>'):'')+
         (rivalSeFue?'<p class="dl-revancha-aviso">'+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' salió de la sala.',' left the room.')+'</p>':'')+
         (finalRival?'<button type="button" id="dlCompartir" class="dl-wpp">📲 '+gyaT('Compartir por WhatsApp','Share on WhatsApp')+'</button>':'')+
@@ -539,7 +539,10 @@ const Duelo=(()=>{
           try{if(typeof bip==="function"){bip(659,.12);setTimeout(()=>bip(784,.12),130);setTimeout(()=>bip(1047,.3),260);}}catch(e){}}
         else if(gano==="rival"){try{if(typeof bip==="function"){bip(392,.18);setTimeout(()=>bip(330,.3),180);}}catch(e){}}}
       const rev=c.querySelector("#dlRevancha");
-      if(rev)rev.onclick=()=>{revancha.yo=true;mandar({tipo:"revancha"});pintar();chequearRevancha();};
+      if(rev)rev.onclick=async()=>{if(rev.disabled)return;
+        /* 25/12/2026 (Gonzalo): revancha también en «Jugar online»: pide una partida nueva a la liga y el rival acepta. */
+        if(liga&&typeof liga.revancha==="function"){rev.disabled=true;try{await liga.revancha();liga.reportando=false;}catch(e){rev.disabled=false;try{mostrarToast("📶",gyaT("No se pudo empezar la revancha. Probá de nuevo.","Couldn't start the rematch. Try again."));}catch(_){}return;}}
+        revancha.yo=true;mandar({tipo:"revancha"});pintar();chequearRevancha();};
       const comp=c.querySelector("#dlCompartir");
       if(comp)comp.onclick=()=>{
         let base="";try{base=location.origin+location.pathname;}catch(e){}

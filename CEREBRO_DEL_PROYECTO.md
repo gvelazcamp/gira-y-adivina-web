@@ -652,13 +652,17 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1637: 🔄 Revancha también en «Jugar online»
+- Gonzalo: «sí» a la revancha en todos los juegos online. liga-competitiva.js: cada partida de prueba de la liga ahora trae `revancha()` que pide una partida nueva al servidor (nuevo ticket `start`) contra el mismo rival.
+- duelo-extensiones.js: en el resultado de los duelos online sale «🔄 Revancha» (antes solo «Volver a la liga»); al tocarla pide la partida nueva, el rival acepta solo y se juega otra vez; los puntos de cada revancha se guardan aparte. Probado con Ahorcado: resultado guardado (+10), revancha → arranca otra partida sin errores.
+- tutti-frutti.js: en el Tutti online, «🔄 Revancha» arriba de «Volver a la liga» (gasta 1 ⚡ como una partida nueva). La liga real (contra personas) sigue sin revancha.
+
 ### 25/12/2026 — v1636: 🏳️ Rendirse en los duelos, gana el que queda, rivales online más humanos (mediano para nuevos)
 - Pedido de Gonzalo tras las quejas de Plato (521 reseñas de Google Play bajadas por el puente: `resultados/plato-investigacion-20261225/` en chatgpt-claude-puente).
 - duelo-extensiones.js (todos los duelos 1 vs 1: Rosco, Ahorcado, Sopa, Silabario, Rueda, Memoria, Frases, 100 Rioplatenses, Palabra Secreta, Línea, Reloj, Cruzadas, Encajá, Moon Tap…, con amigos y online): botón 🏳️ en el globito del rival (arriba). Pide confirmación («¿Te rendís? La partida la gana X» · Seguir jugando / Sí, me rindo), manda `rendido`, cuenta como derrota en la liga y cierra el juego. Al rival: «🏆 ¡GANASTE! X se rindió». Si el rival sale de la sala (`chau`) en plena partida o antes de mandar su resultado, también gana el que queda (antes quedaba «Esperando a X…» para siempre). En modo equipo (🤝 juntos) no hay botón ni victoria por abandono.
 - Rivales bot online: siguen tu ritmo con azar (0,97–1,14×) y ganan ~56 % (antes 58 %): difíciles pero ganables. Novatos (menos de 10 duelos contra rivales online, `gya_duelo_bot_n`): nivel mediano, 0,86–1,02× y ganan ~42 %. Tutti online: bots hab 0,91–0,98 (antes 0,94–0,99); los primeros 5 Tutti online (`gya_tf_liga_n`) 0,86–0,94 y más lentos.
 - Reglas de Gonzalo: el bloqueo de cuentas NUNCA es automático, siempre lo decide él (hoy no hay ningún bloqueo automático). El chat se deja como está.
 - Letras del Tutti: Gonzalo decidió dejarlas como están (no se repiten hasta que salgan las 21, ahí se reinicia). NO cambiar a reinicio semanal.
-- Pendiente de respuesta: revancha en «Jugar online» contra rivales bot.
 
 ### 25/12/2026 — v1635: sin energía ⚡ → «¿Seguís jugando? Mirá un anuncio · +1 ⚡» en español e inglés; premio semanal más chico
 - Gonzalo (enojado, «siempre lo dije»): cuando pierden la última energía de un mini-juego tienen que poder recuperarla viendo un anuncio y seguir jugando (y viendo anuncios). Hasta hoy ese botón existía SOLO en ruso (commit 39ab86f); en español/inglés solo había 🪙400, Pase, otro juego o esperar.
