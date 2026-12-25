@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1623: Pool, la bola sale exacto por la línea de apunte
+- Gonzalo: «a veces no va a dónde indica». Medido con 1.500 tiros al azar: la bola salía hasta 4° corrida de la línea (antes de v1619 hasta 7,7°), porque el choque se calculaba con las bolas ya metidas una dentro de la otra. Ahora paso1() vuelve al instante exacto del contacto (tiempo de impacto), choca ahí y sigue el resto del paso con las velocidades nuevas; rayo() decide si pega con 2R−0,15 pero calcula el punto con 2R exacto. Resultado: error 0,00° en los 1.500 tiros.
+- Rechequeado: roces finitos 0 errores en 4.446 que la línea marca; saque derecho fuerza 0,5–1 sin negra; 200 saques al azar 0 negras (~0,6 bolas); troneras igual que antes.
+- Visto y NO tocado: una bola pegada a la banda tirada a lo largo de la banda hacia la esquina pega en la punta y muchas veces no entra (era así antes también; ~20 de 50 entran).
+
 ### 25/12/2026 — v1622: Pool en la tele, menos retraso del palo
 - Gonzalo: «ahora sí impecable, solo apenitas un retraso entre cel y tv». El celular de la tele (?tvcel) manda el apunte cada 35 ms (antes 60) y la tele (?tvver) sigue al palo con dt*45 (antes dt*16, ~60 ms de arrastre). El online entre celulares queda igual (60 ms, dt*16). El resto del retraso es la red (servidores públicos), no se puede sacar del todo.
 

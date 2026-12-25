@@ -622,12 +622,20 @@ function paso1(dt){
   for(let i=0;i<vivos.length;i++)for(let j=i+1;j<vivos.length;j++){
     const a=vivos[i],c=vivos[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);
     if(d>0&&d<2*R){
-      const nx=dx/d,ny=dy/d,sol=(2*R-d)/2;a.x-=nx*sol;a.y-=ny*sol;c.x+=nx*sol;c.y+=ny*sol;
+      /* 25/12/2026 (Gonzalo: «a veces no va a dónde indica»): el choque se detectaba ya metidas una dentro de la otra y la
+         dirección salía hasta 4° corrida de la línea de apunte. Ahora se vuelve al instante exacto del contacto, se choca
+         ahí y se sigue el resto del paso con las velocidades nuevas (medido: la bola sale por la línea, error <0,1°). */
+      let nx=dx/d,ny=dy/d,tb=0;
+      const rvx=c.vx-a.vx,rvy=c.vy-a.vy,vv=rvx*rvx+rvy*rvy,pv=dx*rvx+dy*rvy;
+      if(vv>1e-6&&pv<0){const disc=pv*pv-vv*(d*d-4*R*R);if(disc>=0){tb=(-pv-Math.sqrt(disc))/vv;if(!(tb<0&&tb>-dt*2))tb=0;}}
+      if(tb<0){a.x+=a.vx*tb;a.y+=a.vy*tb;c.x+=c.vx*tb;c.y+=c.vy*tb;const ex=c.x-a.x,ey=c.y-a.y,ed=Math.hypot(ex,ey)||1;nx=ex/ed;ny=ey/ed;}
+      else{const sol=(2*R-d)/2;a.x-=nx*sol;a.y-=ny*sol;c.x+=nx*sol;c.y+=ny*sol;}
       const rel=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;
       if(rel>0){const k=rel*0.97;a.vx-=k*nx;a.vy-=k*ny;c.vx+=k*nx;c.vy+=k*ny;
         if(disparo&&disparo.saque&&!disparo.rompio&&(a.n===0||c.n===0)){disparo.rompio=true;romper(a.n===0?a:c,rel);}
         if(disparo&&disparo.primera==null){if(a.n===0)disparo.primera=c.n;else if(c.n===0)disparo.primera=a.n;}
         if(rel>60)sfx("choque",Math.min(1,rel/1400),0.88+Math.random()*0.3,()=>tono(900+Math.random()*200,.03,Math.min(.12,rel/4000)));}
+      if(tb<0){a.x-=a.vx*tb;a.y-=a.vy*tb;c.x-=c.vx*tb;c.y-=c.vy*tb;}
     }
   }
   for(const b of vivos){
@@ -663,7 +671,7 @@ function rayo(ang){
   const b=blanca(),dx=Math.cos(ang),dy=Math.sin(ang);let mejor=null,tmin=1e9;
   for(const o of bolas){if(!o.dentro||o.n===0)continue;
     const fx=b.x-o.x,fy=b.y-o.y,B=fx*dx+fy*dy,C=fx*fx+fy*fy-(2*R-0.15)*(2*R-0.15),disc=B*B-C;
-    if(disc>=0){const t=-B-Math.sqrt(disc);if(t>0&&t<tmin){tmin=t;mejor=o}}}
+    if(disc>=0){const t=-B-Math.sqrt(B*B-(fx*fx+fy*fy-4*R*R));if(t>0&&t<tmin){tmin=t;mejor=o}}}
   let tp=1e9;if(dx>0)tp=Math.min(tp,(W-R-b.x)/dx);if(dx<0)tp=Math.min(tp,(R-b.x)/dx);if(dy>0)tp=Math.min(tp,(H-R-b.y)/dy);if(dy<0)tp=Math.min(tp,(R-b.y)/dy);
   if(mejor&&tmin<tp){const gx=b.x+dx*tmin,gy=b.y+dy*tmin;return {x:gx,y:gy,bola:mejor,nx:mejor.x-gx,ny:mejor.y-gy}}
   return {x:b.x+dx*tp,y:b.y+dy*tp,bola:null};
