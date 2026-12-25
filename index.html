@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1633">
-<meta name="gya-web-change" content="Nombres sin insultos: 6 perfiles cambiados con aviso y filtro al registrarse">
+<meta name="gya-web-release" content="v1634">
+<meta name="gya-web-change" content="Filtro de nombres: prohibidos los que contengan sexo, puta, gordo, fóbico, hijo de, concha, chupa">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -9553,6 +9553,8 @@ function nombreConInsulto(n){
   const t0=String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[0134578@$]/g,c=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s"}[c]));
   return [t0,t0.replace(/(.)\1+/g,"$1")].some(t=>{
     const pal=t.split(/[^a-zñ]+/).filter(Boolean),todo=pal.join("");
+    /* 25/12/2026 (Gonzalo): que estén prohibidos los nombres que SEAN o CONTENGAN sexo, puta, gordo, fóbico, hijo de…, la concha de…, chupa… */
+    if(/sexo|seso|put[ao]|gord(?!on)|fobic|hij[oa]de|hij[oa]e|laconcha|concha|chupa|xenofob|homofob|verg|cul[eo]ad|teta|caca|mierd/.test(todo.replace(/^(?=.*(computa|diputa|disputa|reputa|imputa|amputa)).*$/,"")))return true;
     if(/hijodeput|hijaeput|chupaverg|chupaver$|chupapij|chupala|chupame|cojeput|conchetumadr|conchasumadr|malparid|gonorrea|negroput|hdp|lpm|ctm|ptm|cojid|cojer|coger|garch|pelotud|culiad|culead|marica|maricon|mierd|imbecil|poronga|pajer|porno|xxx|hitler|violad|mogolic|retrasad|pendej|huevon|fuck|shit|bitch|pussy|nigg|vagin|cornud|putit|putas|putos|trolo/.test(todo))return true;
     return pal.some(w=>/^(put[ao]s?|puta\w+|puto\w+|verga\w*|pija|pijas|pijud[ao]|chota\w*|concha\w*|zorras?|perras?|forr[ao]s?|culo|culos|orto|caca|pene|penes|teta|tetas|tetona|sexo|nazi|nazis|idiota|estupid[ao]|tarad[ao]|bolud[ao]|cagon|cagona|cagad[ao]|mamad[ao]|mamon|dick|cock|ass|wn|qlo|qliao|weon)$/.test(w));
   });

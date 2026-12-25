@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1634: filtro de nombres más estricto
+- Gonzalo: «palabras que sean y contengan sexo, puta, gordo, fóbico, hijo de…, la concha de…, chupa…, xenofóbico: todos restringidos». `nombreConInsulto` ahora bloquea también si el nombre CONTIENE: sexo, puta/puto, gordo/gorda (no Gordon), fobic (xenofóbico, homofóbico…), hijo de / hija de, concha, chupa, verg, culead/culiad, teta, caca, mierd (salvo palabras como computadora/diputado).
+- Probado con los 1933 nombres reales: además de los 6 ya cambiados y «XXX», no bloquea a nadie (Penélope, Nazarena, Gordon, Culotta, Chupetín, El Sexi, Kaká pasan). Solo afecta al registrarse o cambiar el nombre.
+- Pendiente de respuesta: premio semanal (bajarlo a 1000/600/300) o energía ⚡ sin monedas (hoy se recarga con 400).
+
 ### 25/12/2026 — v1633: nombres sin insultos (juego de familia)
 - Gonzalo: «Girá y Adiviná es un juego de familia donde los insultos no están permitidos». Se cambiaron a la fuerza 6 perfiles: El COJE PUTA → **El Colo**, el chupa ver → **El Chelo**, Negroputin → **El Negro**, Chupapatas → **El Chelo UY**, Caca → **Kaká**, Sexofobico → **El Sexi**.
 - Servidor (gya-sql, puente): renombrados en gya_ranking (usuarios) y en los jugadores/partidas de Tutti, Palabra, Rosco y Pool (mismo dueño, así el nombre nuevo sigue siendo suyo). Solo El Colo (175) y El Chelo (0) estaban en el Tutti.
