@@ -662,6 +662,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - 35 s, 1080×1920, música reel-tutti-musica.mp3 (sin voz): «Ya hay +200 personas» → 14 países con bandera y cantidad (datos reales de ese día: 🇦🇷130 🇺🇾15 🇵🇾11 🇧🇴10 🇵🇪8 🇨🇴8 🇻🇪4 🇪🇨4 🇨🇱3 🇲🇽2 🇬🇧2 🇵🇷1 🇨🇦1 🇨🇩1) → «están defendiendo su país en…» → logo Tutti Frutti «o el ¡BASTA!» → juego (reel-tutti.html en iframe) → ranking mundial bajando (60 filas reales) + «¿te animás a participar en el desafío?» → captura «Sí, quiero estar» («aceptás los términos») → captura «Invitar a jugar» → «todos contra todos, sin importar el país» (banderas VS) → logo + Google Play + girayadivina.com.
 - Se puso «+200» y no 216 porque 15 de los 216 son jugadores del juego (no personas); las personas son 200 o más (el servidor corta en 200).
 - Exportado con Playwright + ffmpeg a scratchpad/defende-tu-pais-tutti.mp4 y enviado. No se publicó en ninguna red.
+- Después Gonzalo pidió «el audio»: voz edge-tts es-UY-MateoNeural (puente resultados/voz-tutti-defende-20261225/, workflow voz-tutti-defende-20261225.yml, 10 frases; también está es-AR-Tomas) + música que baja cuando habla (promo/reel-tutti-defende.mp3, -14 LUFS). Escenas re-tomadas a la voz: 38 s.
 
 ### 25/12/2026 — v1628: todos los «Defendé tu país» igual que el del Tutti
 - Gonzalo: «Defendé tu país o todo lo que diga defendé haga lo mismo». En Palabra Secreta, El Rosco y Pool Bar:

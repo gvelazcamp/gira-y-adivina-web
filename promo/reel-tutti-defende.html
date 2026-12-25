@@ -11,7 +11,7 @@
    el Tutti Frutti o Basta; ¿te animás a participar en el desafío? aceptás los términos y te pueden invitar a jugar online, todos contra todos,
    sin importar el país»). Mismo motor que reel-usa.html (todo sale del tiempo T; export cuadro por cuadro con window.cuadro).
    Datos reales del ranking de ese día (gya_tutti_pais "top"): 216 en la lista (200 personas + jugadores del juego), países de las personas.
-   Capturas reales en reel-tutti-defende/*.webp; el juego sale del reel del Tutti (iframe). Música: reel-tutti-musica.mp3. */
+   Capturas reales en reel-tutti-defende/*.webp; el juego sale del reel del Tutti (iframe). Audio: reel-tutti-defende.mp3 = voz edge-tts es-UY-Mateo (puente resultados/voz-tutti-defende-20261225/) + reel-tutti-musica.mp3 que baja cuando habla. */
 :root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--verde:#2ED18A}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
@@ -154,7 +154,7 @@ body.limpio #ctrl{display:none}
   <div id="marca"></div>
 </div>
 <div id="ctrl"><button id="bPlay">▶</button><button id="bStop">■</button><input id="barra" type="range" min="0" max="1000" value="0"><span id="tiempo"></span><button id="bLimpio">⛶</button></div>
-<audio id="musica" src="reel-tutti-musica.mp3" preload="auto"></audio>
+<audio id="musica" src="reel-tutti-defende.mp3" preload="auto"></audio>
 <script>
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,pr=(t,a,b)=>clamp((t-a)/(b-a),0,1);
@@ -177,7 +177,7 @@ const VS=[["🇦🇷","🇺🇾"],["🇵🇾","🇧🇴"],["🇨🇴","🇵🇪"
 const ESC=[];let marcoActivo=null,marcoT=0;
 function escena(a,b,nombre,secc,render){ESC.push({a,b,nombre,secc,render});}
 const reel=(id,t)=>{marcoActivo=id;marcoT=t;};
-const TOTAL=35;
+const TOTAL=38;
 
 escena(0,3.4,"+200 personas","s1",lt=>{
   set("r1",{o:.8,r:lt*25});entra("t1a",lt,.05);
@@ -185,29 +185,29 @@ escena(0,3.4,"+200 personas","s1",lt=>{
   golpe("t1b",lt,2.0);entra("t1c",lt,2.6);
   $("flash").style.opacity=lt>2&&lt<2.15?.5*(1-(lt-2)/.15):0;
 });
-escena(3.4,8.0,"Países","s2",lt=>{
+escena(3.4,9.2,"Países","s2",lt=>{
   golpe("t2",lt,0);[...$("g2").children].forEach((d,i)=>pop(d,lt,.35+i*.2));
 });
-escena(8.0,10.4,"Defendiendo","s3",lt=>{
+escena(9.2,11.6,"Defendiendo","s3",lt=>{
   const x=pr(lt,0,.4);set("gl3",{o:x,s:lerp(.3,1,eBack(x)),r:lt*40});golpe("t3a",lt,.35);
 });
-escena(10.4,13.0,"Tutti o Basta","s4",lt=>{
+escena(11.6,14.2,"Tutti o Basta","s4",lt=>{
   set("r4",{o:.9,r:lt*30});const x=pr(lt,0,.45);set("l4",{o:x,s:lerp(.3,1,eBack(x))*(1+.02*Math.sin(lt*5))});
   entra("o4",lt,.9);golpe("b4",lt,1.2);$("flash").style.opacity=lt<.15?.6*(1-lt/.15):(lt>1.2&&lt<1.35?.5*(1-(lt-1.2)/.15):0);
 });
-escena(13.0,19.0,"Juego","s5",lt=>{reel("fTutti",7.3+lt*1.15);});
-escena(19.0,24.0,"Ranking","s6",lt=>{
+escena(14.2,20.2,"Juego","s5",lt=>{reel("fTutti",7.3+lt*1.15);});
+escena(20.2,25.2,"Ranking","s6",lt=>{
   entra("t6a",lt,0);celIn("c6",lt);
   const y=-eOut(pr(lt,.6,4.6))*(FILAS.length-8)*11;$("lista6").style.transform=`translateY(${y}cqw)`;
   golpe("t6b",lt,2.6);
 });
-escena(24.0,27.6,"Aceptás","s7",lt=>{celIn("c7",lt);golpe("t7a",lt,.2);tap("tp7",lt,1.3);entra("t7b",lt,1.8);});
-escena(27.6,31.2,"Invitar","s8",lt=>{celIn("c8",lt);golpe("t8a",lt,.2);tap("tp8",lt,1.4);entra("t8b",lt,2.0);});
-escena(31.2,33.4,"Todos contra todos","s9",lt=>{
+escena(25.2,28.8,"Aceptás","s7",lt=>{celIn("c7",lt);golpe("t7a",lt,.2);tap("tp7",lt,1.3);entra("t7b",lt,1.8);});
+escena(28.8,32.4,"Invitar","s8",lt=>{celIn("c8",lt);golpe("t8a",lt,.2);tap("tp8",lt,1.4);entra("t8b",lt,2.0);});
+escena(32.4,35.2,"Todos contra todos","s9",lt=>{
   set("r9",{o:.8,r:lt*30});golpe("t9a",lt,0);const k=Math.min(VS.length-1,Math.floor(pr(lt,.3,2.1)*VS.length));$("v9l").textContent=VS[k][0];$("v9r").textContent=VS[k][1];
   const ph=(lt-.3)*VS.length/1.8%1;set("v9a",{o:pr(lt,.3,.5),s:1+.12*Math.max(0,1-ph*4)});golpe("t9b",lt,.7);
 });
-escena(33.4,TOTAL+1,"Final","s10",lt=>{
+escena(35.2,TOTAL+1,"Final","s10",lt=>{
   set("r10",{o:.85,r:lt*30});pop("lg10",lt,0);golpe("t10a",lt,.3);entra("t10b",lt,.6);pop("cta10",lt,.8);$("cta10").style.translate="-50% 0";entra("t10c",lt,1.0);
   $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
 });
