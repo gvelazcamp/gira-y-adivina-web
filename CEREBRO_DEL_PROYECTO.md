@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1620: Pool, el saque a fondo ya no mete la negra + palo más firme
+- Gonzalo: «tiraron máxima potencia y 4 veces embocaron la negra, la máxima potencia embocó la negra siempre». Lo rompió v1619 (sub-pasos): el saque es determinista con el mismo ángulo y fuerza, y el saque derecho (el ángulo con el que arranca el taco) a fondo pasó a meter la negra el 100 % (antes 0 %). En romper() la negra recibe 0,4 del golpe repartido. Medido: saque derecho con fuerza 0,5–1 → 0 negras; 200 saques con ángulo al azar → 0 negras, ~0,6 bolas por saque (antes 0,5).
+- «Muy frágil, que sea un poco más duro el movimiento angular del palo»: el giro arrastrando el dedo quedó al 60 % (fr hasta 0,6 en vez de 1, mínimo 0,21). El control remoto no se tocó.
+
 ### 25/12/2026 — v1619: Pool, roces finitos: si la línea marca que le pegás, le pegás
 - Gonzalo: «cuando queda tipo 90 grados le erra a la pelota pero te marca que podés pegarle». Causa: con la blanca rápida (hasta ~5 por paso) en un roce finito pasaba por encima de la bola sin que se detectara el choque. Ahora paso(dt) se parte en sub-pasos (ninguna bola avanza más de R/5 por vez, máx. 8) y rayo() marca choque solo hasta 2R−0,15 (lo que la física siempre detecta).
 - Medido (blanca y bola a 35–750 de distancia, fuerza 0,15/0,5/1, 400 roces de 26 a 28): antes erraba hasta 24 de cada 400 con la línea marcando choque; ahora 0 (solo «erra» el tiro flojo que no llega, como corresponde).

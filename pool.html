@@ -603,7 +603,7 @@ function romper(bl,rel){
   rk.forEach(b=>{let ux=b.x-cx,uy=b.y-cy,ul=Math.hypot(ux,uy);let vx=b.x-bl.x,vy=b.y-bl.y,vl=Math.hypot(vx,vy)||1;
     if(ul<1){const a=rnd()*6.283;ux=Math.cos(a);uy=Math.sin(a);ul=1;}
     let dx=0.8*ux/ul+0.6*vx/vl,dy=0.8*uy/ul+0.6*vy/vl;const j=(rnd()-.5)*0.9,cj=Math.cos(j),sj=Math.sin(j);[dx,dy]=[dx*cj-dy*sj,dx*sj+dy*cj];
-    const dl=Math.hypot(dx,dy)||1,m=rel*(0.09+0.15*rnd());/* 21/12/2026 (Gonzalo: «siempre que sacás se meten dos o tres»): golpe repartido más suave → en el saque entra 0 o 1 casi siempre (medido: 53% ninguna, 36% una, 11% dos) */b.vx+=dx/dl*m;b.vy+=dy/dl*m;});
+    const dl=Math.hypot(dx,dy)||1,m=rel*(0.09+0.15*rnd())*(b.n===8?0.4:1);/* 25/12/2026 (Gonzalo: «máxima potencia embocó la negra siempre»): el saque derecho a fondo metía la negra el 100 %; la negra recibe menos golpe (medido: 0 de 200 y 0 en el saque derecho con cualquier fuerza) *//* 21/12/2026 (Gonzalo: «siempre que sacás se meten dos o tres»): golpe repartido más suave → en el saque entra 0 o 1 casi siempre (medido: 53% ninguna, 36% una, 11% dos) */b.vx+=dx/dl*m;b.vy+=dy/dl*m;});
   bl.vx*=0.3;bl.vy*=0.3;
 }
 /* 25/12/2026 (Gonzalo: «cuando queda tipo 90 grados le erra a la pelota pero te marca que podés pegarle»): con la blanca rápida
@@ -1021,8 +1021,9 @@ cv.addEventListener("pointermove",e=>{
   if(arrastrandoBlanca){if(libre(m.x,m.y)){b.x=m.x;b.y=m.y;mandarApunta();}return}
   if(!toque)return;if(Math.hypot(e.clientX-toque.x,e.clientY-toque.y)>12)toque.movio=true;if(!toque.movio)return;
   let d=Math.atan2(m.y-b.y,m.x-b.x)-toque.f0;d=Math.atan2(Math.sin(d),Math.cos(d));
-  /* cerca de la blanca el giro sería muy sensible: se frena */
-  const dist=Math.hypot(m.x-b.x,m.y-b.y),fr=Math.min(1,Math.max(0.35,dist/220));
+  /* cerca de la blanca el giro sería muy sensible: se frena. 25/12/2026 (Gonzalo: «me dicen que es muy frágil, que sea un poco
+     más duro el movimiento del palo»): el giro arrastrando quedó al 60 % de lo que era (antes hasta 1, ahora hasta 0,6). */
+  const dist=Math.hypot(m.x-b.x,m.y-b.y),fr=Math.min(0.6,Math.max(0.21,dist/367));
   angulo=toque.a0+d*fr;mandarApunta();
 });
 let toque=null;
