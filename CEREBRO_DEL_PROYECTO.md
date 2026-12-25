@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1629: iPhone, ya no sale «📋 Pegar invitación» al entrar
+- Gonzalo: «en iPhone entran y les dice pegar invitación cada vez que entran, sacalo ya» (su primo con la app instalada en iPhone). Venía de invitacion-ios.js (v1482, 22/12): en el juego instalado mostraba el botón al abrir y cada vez que se volvía a la app.
+- invitacion-ios.js?v=3: el botón ya no aparece nunca solo; la línea que se agrega a las invitaciones de WhatsApp queda solo con el código («📱 ¿Tenés la app en iPhone? Abrila y entrá con el código X.», ES/EN/RU) y sin código no se agrega nada; el cartel de Safari «Copiar… Pegar invitación» quedó apagado. NO volver a mostrar «Pegar invitación» solo.
+- Probado simulando iPhone con la app instalada: no aparece al abrir ni al volver a la app.
+
 ### 25/12/2026 — Video «Defendé tu país» del Tutti Frutti (promo/reel-tutti-defende.html)
 - Pedido de Gonzalo: «216 personas de estos países, con la bandera, están defendiendo su país en el Tutti Frutti o Basta; ¿te animás a participar en el desafío? aceptás los términos y te pueden invitar a jugar online, todos contra todos, sin importar el país».
 - 35 s, 1080×1920, música reel-tutti-musica.mp3 (sin voz): «Ya hay +200 personas» → 14 países con bandera y cantidad (datos reales de ese día: 🇦🇷130 🇺🇾15 🇵🇾11 🇧🇴10 🇵🇪8 🇨🇴8 🇻🇪4 🇪🇨4 🇨🇱3 🇲🇽2 🇬🇧2 🇵🇷1 🇨🇦1 🇨🇩1) → «están defendiendo su país en…» → logo Tutti Frutti «o el ¡BASTA!» → juego (reel-tutti.html en iframe) → ranking mundial bajando (60 filas reales) + «¿te animás a participar en el desafío?» → captura «Sí, quiero estar» («aceptás los términos») → captura «Invitar a jugar» → «todos contra todos, sin importar el país» (banderas VS) → logo + Google Play + girayadivina.com.

@@ -16,13 +16,13 @@ const esInvitacion=u=>{try{const x=new URL(u);return (x.host===location.host||/g
 const linkEn=t=>{const m=String(t||"").match(/https?:\/\/[^\s<>"']+/g)||[];return m.find(esInvitacion)||null;};
 const MARCA="📋";
 const codigoDe=u=>{try{const q=new URL(u).searchParams;for(const k of ["pool","sala","tutti","canta","quien","rosco","itroom","cod"]){const v=q.get(k);if(v&&/^[A-Za-z0-9]{3,8}$/.test(v))return v.toUpperCase();}}catch(_){}return null;};
-const lineaCod=c=>T(`📱 ¿Tenés la app en iPhone? Abrila y entrá con el código ${c}, o copiá este mensaje y tocá «📋 Pegar invitación».`,
-  `📱 Got the app on iPhone? Open it and join with the code ${c}, or copy this message and tap «📋 Paste invite».`,
-  `📱 Приложение на iPhone? Открой его и войди по коду ${c} или скопируй это сообщение и нажми «📋 Вставить приглашение».`);
+const lineaCod=c=>T(`📱 ¿Tenés la app en iPhone? Abrila y entrá con el código ${c}.`,
+  `📱 Got the app on iPhone? Open it and join with the code ${c}.`,
+  `📱 Приложение на iPhone? Открой его и войди по коду ${c}.`);
 const linea=()=>T("📱 ¿Tenés el juego en la pantalla de inicio del iPhone? Copiá este mensaje, abrí el juego y tocá «📋 Pegar invitación».",
   "📱 Got the game on your iPhone home screen? Copy this message, open the game and tap «📋 Paste invite».",
   "📱 Игра на главном экране iPhone? Скопируй это сообщение, открой игру и нажми «📋 Вставить приглашение».");
-const conLinea=t=>{t=String(t||"");if(!linkEn(t)||t.includes(MARCA+" "+T("Pegar invitación","Paste invite","Вставить приглашение")))return t;const c=codigoDe(linkEn(t));return t+"\n\n"+(c?lineaCod(c):linea());};
+const conLinea=t=>{t=String(t||"");if(!linkEn(t)||t.includes(MARCA+" "+T("Pegar invitación","Paste invite","Вставить приглашение")))return t;const c=codigoDe(linkEn(t));return c?t+"\n\n"+lineaCod(c):t;};
 
 /* 1) invitaciones */
 try{const abrir=window.open;window.open=function(u,...r){try{const s=String(u||"");const p="https://wa.me/?text=";
@@ -54,15 +54,14 @@ if(standalone){
     b.querySelector(".p").textContent=MARCA+" "+T("Pegar invitación","Paste invite","Вставить приглашение");
     clearTimeout(tOcultar);tOcultar=setTimeout(()=>{b.remove();},30000);};
   /* solo si se abrió sin invitación (si ya vino con una, no hace falta) */
-  const arrancar=()=>{if(!PARAMS.test(location.search))mostrar();};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(arrancar,1500));else setTimeout(arrancar,1500);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")mostrar();});
+  /* 25/12/2026 (Gonzalo: «en iPhone cada vez que entran les sale Pegar invitación, sacalo ya»): ya no aparece solo al abrir
+     ni al volver a la app. Las invitaciones para iPhone llevan el código de la sala. */
   window.GyaPegarInvitacion=pegar;
   return;
 }
 
 /* 3) Safari con una invitación: ofrecer abrirla en el juego instalado */
-if(PARAMS.test(location.search)&&esInvitacion(location.href)){
+if(false&&PARAMS.test(location.search)&&esInvitacion(location.href)){ /* 25/12/2026: apagado, ya no hay botón «Pegar invitación» */
   const ver=()=>{if(document.getElementById("gyaSafariInv"))return;const d=document.createElement("div");d.id="gyaSafariInv";
     d.innerHTML=`<div>📱 ${T("¿Tenés el juego en la pantalla de inicio? Se juega mejor ahí: tocá «Copiar», abrí el juego y tocá «📋 Pegar invitación».","Got the game on your home screen? It plays better there: tap «Copy», open the game and tap «📋 Paste invite».","Игра на главном экране? Там играть удобнее: нажми «Копировать», открой игру и нажми «📋 Вставить приглашение».")}</div>
       <div class="f"><button type="button" class="c">📋 ${T("Copiar","Copy","Копировать")}</button><button type="button" class="sec n">${T("Seguir acá","Stay here","Остаться здесь")}</button></div>`;
