@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — Nota nueva: «Juegos de la infancia en el Río de la Plata: payana, rayuela, bolitas y figuritas»
+- Tarea programada (día 25). /notas/juegos-de-la-infancia-rioplatense.html, ~800 palabras, enlaces a Memoria, Puzzle y Juegos en la tele. Agregada al índice de Notas, a «Más notas» de las otras notas y al sitemap. CACHE_NAME v1616.
+- OJO: scripts/adsense/gen.py está desactualizado (al correrlo saca la meta de AdSense, el «Blog» de las migas y el pie con Blog/Políticas, y pisa juegos/sobre-nosotros/contacto). Se corrió y se descartó todo menos la nota nueva, que se emparejó a mano con las publicadas.
+
 ### 25/12/2026 — v1615: la tele vuelve a actualizarse sola (y muestra la versión)
 - Gonzalo: «llevamos más de 10 min, en Android TV el Rosco sigue igual». Causa encontrada: versionTele() leía el número de tele.js con /v=(\d+)/ y los ?v= ahora llevan letras adelante (soc1599, rosco1608, cien1614…) → TELE_V=0 → no aparecía el número de versión y la tele NO se recargaba sola en el menú cuando había versión nueva. Ahora /v=[a-z]*(\d+)/ (en las dos lecturas). El botón de versión (abajo a la izquierda, tocar = actualizar) también se ve si la tele está vinculada a la cuenta «Gonzalo» (antes solo con Gonzalo en la sala).
 - Las teles que ya estaban abiertas con la versión vieja necesitan cerrarse y abrirse una vez a mano; después se actualizan solas en el menú.
