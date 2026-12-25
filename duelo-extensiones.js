@@ -494,14 +494,22 @@ const Duelo=(()=>{
       const x=document.querySelector("#extShell:not([hidden]) #extCerrar");if(x)x.click();if(liga)setTimeout(()=>{try{liga.volver();}catch(e){}},300);
     };
   }
+  /* 25/12/2026 (Gonzalo): si el rival se fue, en vez de la revancha «🎮 Buscar otro rival» (liga → vuelve a elegir rival; con amigos → Jugar online). */
+  function buscarOtroRival(liga){
+    mandar({tipo:"chau"});repintar=null;onListoJuego=null;setTimeout(cerrarCliente,150);cerrarCapa();activo=false;
+    const x=document.querySelector("#extShell:not([hidden]) #extCerrar");if(x)x.click();
+    setTimeout(()=>{try{if(liga)liga.volver();else document.getElementById("bOnline")?.click();}catch(e){}},350);
+  }
+  const btnOtroRival='<button type="button" id="dlOtroRival" class="dl-principal dl-revancha">🎮 '+gyaT("Buscar otro rival","Find another opponent")+'</button>';
   function rivalSeRindio(rindio){
     if(finalRival)return;finalRival={valor:-1,rendido:true};rivalSeFue=true;revancha.rival=false;
     if(repintar){repintar();return;}
     const liga=ligaReal||bot?.liga||null;
     if(liga&&!liga.reportando){liga.reportando=true;try{Promise.resolve(liga.resultado(1,0)).catch(()=>{});}catch(e){}}
     quitarBadge();const c=activaCapa();const nomR=String((rival&&rival.nombre)||gyaT("Tu rival","Your rival")).replace(/[<>&]/g,"");
-    c.innerHTML='<div class="dl-tarjeta dl-resultado dl-res-gano"><div class="dl-hero dl-hero-gano">🏆</div><h3>'+gyaT("¡GANASTE!","YOU WON!")+'</h3><p class="dl-frase">'+(rindio?gyaT(nomR+" se rindió 🏳️",nomR+" gave up 🏳️"):gyaT(nomR+" salió de la partida",nomR+" left the match"))+'</p><button type="button" class="dl-salir" id="dlRendFin">'+(liga?gyaT("Volver a la liga","Back to the league"):gyaT("Salir","Leave"))+'</button></div>';
+    c.innerHTML='<div class="dl-tarjeta dl-resultado dl-res-gano"><div class="dl-hero dl-hero-gano">🏆</div><h3>'+gyaT("¡GANASTE!","YOU WON!")+'</h3><p class="dl-frase">'+(rindio?gyaT(nomR+" se rindió 🏳️",nomR+" gave up 🏳️"):gyaT(nomR+" salió de la partida",nomR+" left the match"))+'</p>'+btnOtroRival+'<button type="button" class="dl-salir" id="dlRendFin">'+(liga?gyaT("Volver a la liga","Back to the league"):gyaT("Salir","Leave"))+'</button></div>';
     try{window.GYAAds?.complete("duelo-extensiones",finalRival);}catch(e){}
+    c.querySelector("#dlOtroRival").onclick=()=>buscarOtroRival(liga);
     c.querySelector("#dlRendFin").onclick=()=>{cerrarCapa();const x=document.querySelector("#extShell:not([hidden]) #extCerrar");if(x)x.click();if(liga)setTimeout(()=>{try{liga.volver();}catch(e){}},300);};
   }
   function quitarBadge(){if(badgeEl){badgeEl.remove();badgeEl=null;}document.querySelectorAll(".dl-con-globito").forEach(x=>x.classList.remove("dl-con-globito"));}
@@ -529,7 +537,7 @@ const Duelo=(()=>{
         (extra?'<div class="dl-extra">'+extra(finalRival)+'</div>':'')+
         (finalRival&&!rivalSeFue&&(!liga||(!ligaReal&&!liga.real&&typeof liga.revancha==="function"))?(revancha.rival&&!revancha.yo?'<p class="dl-revancha-aviso">🔥 '+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' quiere la revancha',' wants a rematch')+'</p>':'')+
           (revancha.yo?'<p class="dl-revancha-aviso">⏳ '+gyaT('Esperando que ','Waiting for ')+((rival&&rival.nombre)||gyaT('tu rival','your rival'))+gyaT(' acepte la revancha…',' to accept the rematch…')+'</p>':'<button type="button" id="dlRevancha" class="dl-principal dl-revancha">🔄 '+(revancha.rival?gyaT("¡Dale, revancha!","Rematch!"):gyaT("Revancha","Rematch"))+'</button>'):'')+
-        (rivalSeFue?'<p class="dl-revancha-aviso">'+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' salió de la sala.',' left the room.')+'</p>':'')+
+        (rivalSeFue?'<p class="dl-revancha-aviso">'+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' salió de la sala.',' left the room.')+'</p>'+btnOtroRival:'')+
         (finalRival?'<button type="button" id="dlCompartir" class="dl-wpp">📲 '+gyaT('Compartir por WhatsApp','Share on WhatsApp')+'</button>':'')+
         (liga?'<p class="dl-sub" data-liga-estado>'+ligaEstado+'</p>':"")+'<button type="button" id="dlVolver" class="dl-salir">'+(liga?gyaT("Volver a la liga","Back to the league"):gyaT("Salir","Leave"))+'</button></div>';
       if(finalRival&&!pintar.festejado){pintar.festejado=true;
@@ -543,6 +551,7 @@ const Duelo=(()=>{
         /* 25/12/2026 (Gonzalo): revancha también en «Jugar online»: pide una partida nueva a la liga y el rival acepta. */
         if(liga&&typeof liga.revancha==="function"){rev.disabled=true;try{await liga.revancha();liga.reportando=false;}catch(e){rev.disabled=false;try{mostrarToast("📶",gyaT("No se pudo empezar la revancha. Probá de nuevo.","Couldn't start the rematch. Try again."));}catch(_){}return;}}
         revancha.yo=true;mandar({tipo:"revancha"});pintar();chequearRevancha();};
+      const otro=c.querySelector("#dlOtroRival");if(otro)otro.onclick=()=>buscarOtroRival(liga);
       const comp=c.querySelector("#dlCompartir");
       if(comp)comp.onclick=()=>{
         let base="";try{base=location.origin+location.pathname;}catch(e){}

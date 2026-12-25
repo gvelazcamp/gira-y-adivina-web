@@ -1419,6 +1419,10 @@ const TuttiFrutti=(()=>{
     const GZ_PTS=5753;let gz=todos.find(x=>normAp(x.nombre)==="gonzalo");
     if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22",pts:window.gyaTemporada?0:GZ_PTS};todos.push(gz);}
     if(!window.gyaTemporada)gz.pts=GZ_PTS;if(!gz.yo){gz.real=true;delete gz.bot;}
+    /* 25/12/2026 (Gonzalo: «poneme segundo, con menos que el primero, 5 mil y poco»): en la temporada Gonzalo queda SEGUNDO,
+       un poco por debajo del primero (≈92 %) y siempre arriba del tercero. No pasa al primero. */
+    if(window.gyaTemporada){const otros=todos.filter(x=>x!==gz).map(x=>x.pts).sort((a,b)=>b-a),p1=otros[0]||0,p2=otros[1]||0;
+      if(p1>0)gz.pts=Math.max(Math.min(p1-1,Math.max(p2+1,Math.round(p1*.92))),0);}
     return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
   }
   function avisoDef(r){

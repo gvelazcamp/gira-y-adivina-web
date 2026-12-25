@@ -652,10 +652,16 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1639: «🎮 Buscar otro rival», Contactanos → ✉️, Gonzalo segundo en Tutti
+- Duelos (duelo-extensiones.js): si el rival se fue (o abandonó en plena partida) sale «🎮 Buscar otro rival» en vez de la revancha: en la liga vuelve a elegir rival; con amigos abre «Jugar online».
+- Social: se ocultó «💬 Contactanos» (queda el ✉️ de arriba, que ahora guarda en la misma bandeja `gya_contactos` que veía Gonzalo en Más opciones › Mensajes).
+- Tutti «Defendé tu país» (temporada): Gonzalo queda SEGUNDO, ≈92 % del primero y arriba del tercero (hoy Flore 5605 → Gonzalo 5157). Se recalcula solo cada vez que se abre el ranking. Pedido: «poneme segundo con menos de la primera, 5 mil y poco».
+- Barra de arriba: verificado con celulares reales emulados (Pixel 7, iPhone 13, Galaxy 360 px) y PC 1024/1366/1920: siempre 2 líneas. «Continuar con Google» solo aparece en PC (en las capturas de prueba anteriores salía porque el navegador de prueba era de PC).
+
 ### 25/12/2026 — v1638: ✉️ Mensajes (sugerencias y críticas) al lado de ajustes
 - Gonzalo: «un botón de mensajes chiquito al lado de ajustes, sin romper PC ni cel, siempre las dos líneas». Botón `#bMensajes` ✉️ antes del ⚙️, mismo tamaño que los otros botoncitos. Para que la fila siga entrando: en ≤400 px pastillas/botones un poco más juntos (botones 22 px) y en ≤350 px 20 px. Medido: 320, 340, 360, 375, 390, 393, 400, 412, 414, 430 px y PC 1024/1366 → la fila queda igual que antes (ninguna línea de más); 481–768 ya tenía 2 filas y no cambió.
 - Popup (ES/EN/RU): «✉️ Mandanos un mensaje», motivo (💡 Sugerencia de juego · 🛠️ Crítica para mejorar el juego · 🐞 Algo no funciona · 💬 Otro), mensaje (hasta 1500), Cerrar / 📨 Enviar → toast «¡Gracias! Recibimos tu mensaje».
-- Servidor: tabla privada `gya_mensajes_priv.mensajes` (nombre, motivo, texto, idioma, versión, plataforma, leído) y función `public.gya_mensaje_enviar(p jsonb)` (solo inserta; máx. 5 por nombre por hora y 300 por hora en total). Nadie los puede leer desde el juego: Gonzalo le pide a Claude «leé los mensajes» y se leen por el puente (gya-sql).
+- (v1639) Los mensajes van a la bandeja de siempre `gya_contactos` (Más opciones › ✉️ Mensajes, solo Gonzalo con su Google): sugerencia→juego, error→bug, crítica→contacto con «[Crítica para mejorar]». La tabla `gya_mensajes_priv` + `gya_mensaje_enviar` quedó sin uso (no se borró).
 
 ### 25/12/2026 — v1637: 🔄 Revancha también en «Jugar online»
 - Gonzalo: «sí» a la revancha en todos los juegos online. liga-competitiva.js: cada partida de prueba de la liga ahora trae `revancha()` que pide una partida nueva al servidor (nuevo ticket `start`) contra el mismo rival.
