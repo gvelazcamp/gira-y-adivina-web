@@ -286,7 +286,9 @@ const Fichas=(()=>{
     const c=document.createElement("div");c.className="fx-capa";
     c.innerHTML=ru()?'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>Энергия закончилась!</h3><p>В этой мини-игре использованы все 3 единицы энергии.</p><div class="fx-reloj">Следующая энергия через <b id="fxReloj"></b></div><button type="button" class="fx-principal" id="fxRecargar">⚡ Пополнить 3 энергии · 🪙 '+PRECIO+'</button><button type="button" class="fx-otro" id="fxAnuncio">🎬 Смотреть рекламу · +1 ⚡</button><button type="button" class="fx-otro" id="fxTiendaRu">🪙 Магазин монет мини-игр</button>'+(otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 Другая мини-игра · '+ "⚡".repeat(otro[1])+'</button>':"")+'<button type="button" class="fx-volver" id="fxVolver">Подождать</button></div>':'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin energía ⚡!','You\'re out of energy ⚡!')+'</h3>'+
       '<p>'+gyaT('En <b>'+nombre(id)+'</b> usaste toda tu energía ⚡.','In <b>'+nombre(id)+'</b> you used all your energy ⚡.')+'</p><div class="fx-reloj">'+gyaT('La próxima vuelve en','The next one is back in')+' <b id="fxReloj"></b></div>'+
-      '<button type="button" class="fx-principal" id="fxRecargar">⚡ '+gyaT('Recargar energía','Refill energy')+' · 🪙 '+PRECIO+'</button>'+
+      /* 25/12/2026 (Gonzalo: «pierden la última energía: ¿querés seguir jugando? una energía más viendo un anuncio»): también en español e inglés, primero y grande, si hay anuncio listo (app de Google Play). */
+      ((window.GYAAds?.rewardReady?.())?'<button type="button" class="fx-principal" id="fxAnuncio">🎬 '+gyaT('¿Seguís jugando? Mirá un anuncio','Keep playing? Watch an ad')+' · +1 ⚡</button>':"")+
+      '<button type="button" class="'+((window.GYAAds?.rewardReady?.())?'fx-otro':'fx-principal')+'" id="fxRecargar">⚡ '+gyaT('Recargar energía','Refill energy')+' · 🪙 '+PRECIO+'</button>'+
       (typeof window.paseExtDisponible==="function"&&window.paseExtDisponible()?'<button type="button" class="fx-otro" id="fxPase">🔓 <b>'+gyaT('Pase VIP','VIP pass')+'</b>: '+gyaT('energía ⚡ infinita en todos los mini-juegos y sin publicidad','unlimited energy ⚡ in all mini-games and no ads')+'</button>':"")+
       (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 '+gyaT('Probá','Try')+' <b>'+nombre(otro[0])+'</b> · '+gyaT('tiene','has')+' '+"⚡".repeat(otro[1])+'</button>':"")+
       '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
@@ -300,13 +302,13 @@ const Fichas=(()=>{
     const ad=c.querySelector("#fxAnuncio");
     if(ad)ad.onclick=async()=>{
       if(viendo||!c.isConnected)return;
-      if(!(window.GYAAds?.rewardReady?.()??window.GYAAds?.ready?.())){mostrarToast("📺","Сейчас реклама недоступна. Попробуй позже.");return;}
+      if(!(window.GYAAds?.rewardReady?.()??window.GYAAds?.ready?.())){mostrarToast("📺",tx("No hay un anuncio disponible ahora. Probá en un rato.","No ad available right now. Try again later.","Сейчас реклама недоступна. Попробуй позже."));return;}
       const owner=JSON.stringify(perfil||null),before=meta;viendo=true;ad.disabled=true;c.querySelectorAll("button").forEach(b=>b.disabled=true);
       try{const earned=await window.GYAAds.reward();
-        if(earned&&before===meta&&owner===JSON.stringify(perfil||null)&&ru()){
+        if(earned&&before===meta&&owner===JSON.stringify(perfil||null)){
           const d=de(id);d.n=Math.min(MAX,d.n+1);if(d.n>=MAX)d.prox=0;else if(!d.prox)d.prox=Date.now()+MS;guardar();pintarChip();if(c.isConnected)continuar();
-        }else if(c.isConnected)mostrarToast("📺","Реклама не завершена или недоступна.");
-      }catch(_){if(c.isConnected)mostrarToast("📺","Сейчас реклама недоступна.");}
+        }else if(c.isConnected)mostrarToast("📺",tx("El anuncio no terminó o no está disponible.","The ad didn't finish or isn't available.","Реклама не завершена или недоступна."));
+      }catch(_){if(c.isConnected)mostrarToast("📺",tx("No hay un anuncio disponible ahora.","No ad available right now.","Сейчас реклама недоступна."));}
       finally{viendo=false;if(c.isConnected)c.querySelectorAll("button").forEach(b=>b.disabled=false);}
     };
     const tienda=c.querySelector("#fxTiendaRu");if(tienda)tienda.onclick=()=>{cerrarC();document.getElementById("bTienda")?.click();};

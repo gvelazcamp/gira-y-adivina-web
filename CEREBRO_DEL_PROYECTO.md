@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1635: sin energía ⚡ → «¿Seguís jugando? Mirá un anuncio · +1 ⚡» en español e inglés; premio semanal más chico
+- Gonzalo (enojado, «siempre lo dije»): cuando pierden la última energía de un mini-juego tienen que poder recuperarla viendo un anuncio y seguir jugando (y viendo anuncios). Hasta hoy ese botón existía SOLO en ruso (commit 39ab86f); en español/inglés solo había 🪙400, Pase, otro juego o esperar.
+- extensiones.js (cartel «¡Te quedaste sin energía!»): botón amarillo principal primero «🎬 ¿Seguís jugando? Mirá un anuncio · +1 ⚡» (EN «Keep playing? Watch an ad»), solo si hay anuncio con premio listo (app de Google Play; en la web no aparece). Al terminar el anuncio: +1 ⚡ y sigue la partida. «Recargar energía · 🪙400» queda abajo. Probado con anuncio simulado en ES y EN.
+- OJO: el anuncio que sale solo al terminar partidas (cada 2, o cada 1 en Tutti/Rosco/Pool/Puzzle/Reloj) NO da nada: es publicidad. Los que dan premio son los que el jugador toca: ❤️ vida en la Ruleta y ⚡ energía en los mini-juegos.
+- Premio semanal de Defendé tu país bajado (Gonzalo: «es mucho para lo que salen las cosas de mi tienda»): 🥇1000 · 🥈600 · 🥉300 (servidor gya_temporada + texto del recuadro).
+
 ### 25/12/2026 — v1634: filtro de nombres más estricto
 - Gonzalo: «palabras que sean y contengan sexo, puta, gordo, fóbico, hijo de…, la concha de…, chupa…, xenofóbico: todos restringidos». `nombreConInsulto` ahora bloquea también si el nombre CONTIENE: sexo, puta/puto, gordo/gorda (no Gordon), fobic (xenofóbico, homofóbico…), hijo de / hija de, concha, chupa, verg, culead/culiad, teta, caca, mierd (salvo palabras como computadora/diputado).
 - Probado con los 1933 nombres reales: además de los 6 ya cambiados y «XXX», no bloquea a nadie (Penélope, Nazarena, Gordon, Culotta, Chupetín, El Sexi, Kaká pasan). Solo afecta al registrarse o cambiar el nombre.
