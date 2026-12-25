@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1638: ✉️ Mensajes (sugerencias y críticas) al lado de ajustes
+- Gonzalo: «un botón de mensajes chiquito al lado de ajustes, sin romper PC ni cel, siempre las dos líneas». Botón `#bMensajes` ✉️ antes del ⚙️, mismo tamaño que los otros botoncitos. Para que la fila siga entrando: en ≤400 px pastillas/botones un poco más juntos (botones 22 px) y en ≤350 px 20 px. Medido: 320, 340, 360, 375, 390, 393, 400, 412, 414, 430 px y PC 1024/1366 → la fila queda igual que antes (ninguna línea de más); 481–768 ya tenía 2 filas y no cambió.
+- Popup (ES/EN/RU): «✉️ Mandanos un mensaje», motivo (💡 Sugerencia de juego · 🛠️ Crítica para mejorar el juego · 🐞 Algo no funciona · 💬 Otro), mensaje (hasta 1500), Cerrar / 📨 Enviar → toast «¡Gracias! Recibimos tu mensaje».
+- Servidor: tabla privada `gya_mensajes_priv.mensajes` (nombre, motivo, texto, idioma, versión, plataforma, leído) y función `public.gya_mensaje_enviar(p jsonb)` (solo inserta; máx. 5 por nombre por hora y 300 por hora en total). Nadie los puede leer desde el juego: Gonzalo le pide a Claude «leé los mensajes» y se leen por el puente (gya-sql).
+
 ### 25/12/2026 — v1637: 🔄 Revancha también en «Jugar online»
 - Gonzalo: «sí» a la revancha en todos los juegos online. liga-competitiva.js: cada partida de prueba de la liga ahora trae `revancha()` que pide una partida nueva al servidor (nuevo ticket `start`) contra el mismo rival.
 - duelo-extensiones.js: en el resultado de los duelos online sale «🔄 Revancha» (antes solo «Volver a la liga»); al tocarla pide la partida nueva, el rival acepta solo y se juega otra vez; los puntos de cada revancha se guardan aparte. Probado con Ahorcado: resultado guardado (+10), revancha → arranca otra partida sin errores.

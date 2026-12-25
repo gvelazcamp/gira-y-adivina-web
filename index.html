@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1637">
-<meta name="gya-web-change" content="Revancha también en Jugar online (duelos y Tutti) contra el mismo rival">
+<meta name="gya-web-release" content="v1638">
+<meta name="gya-web-change" content="Botón ✉️ al lado de ajustes: mandar sugerencias de juegos y críticas para mejorar">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1175,7 +1175,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .setup-stats{flex-wrap:nowrap;flex:0 0 auto;justify-content:flex-start}
 .txt-monedas{font-style:normal}
 @media(max-width:480px){.txt-monedas{display:none}.setup-stats{gap:4px}.setup-stats .stat-pill{padding-left:7px;padding-right:7px;font-size:.8rem;white-space:nowrap}
- #btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast,#bPaisOrigen{width:24px;height:24px;font-size:.8rem}}
+ #btnMusica,#bMasOpciones,#bNovedades,#bMensajes,#btnTeleCast,#bPaisOrigen{width:24px;height:24px;font-size:.8rem}}
 @media(max-width:350px){.setup-stats{flex-wrap:nowrap}.setup-stats .stat-pill{padding-left:5px;padding-right:5px;font-size:.74rem}}
 /* (19/10/2026) Se sacó html,body{overscroll-behavior-y:none} (puesto el 17/10 para que
    deslizar hacia abajo arriba de todo no recargue): desde ahí a Gonzalo el inicio
@@ -1187,10 +1187,13 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .stat-vidas{color:#FF6E96}
 .stat-racha{color:#FF9640}
 #bMasOpciones,#bNovedades{position:relative;overflow:visible}
+/* 25/12/2026: con el ✉️ la fila de abajo no entraba en 360 px (bajaba a una 3.ª línea): en ≤400 px todo un poco más junto, siempre 2 líneas. */
+@media(max-width:400px){.setup-stats{gap:3px!important}.setup-stats .stat-pill{padding-left:5px!important;padding-right:5px!important}.setup-stats #btnMusica,.setup-stats #bMasOpciones,.setup-stats #bNovedades,.setup-stats #bMensajes,.setup-stats #btnTeleCast,.setup-stats #bPaisOrigen{width:22px!important;height:22px!important;font-size:.74rem!important}}
+@media(max-width:350px){.setup-stats{gap:2px!important}.setup-stats .stat-pill{padding-left:4px!important;padding-right:4px!important;font-size:.7rem!important}.setup-stats #btnMusica,.setup-stats #bMasOpciones,.setup-stats #bNovedades,.setup-stats #bMensajes,.setup-stats #btnTeleCast,.setup-stats #bPaisOrigen{width:20px!important;height:20px!important;font-size:.68rem!important}}
 .gya-news-count{background:#e81a85;color:white;min-width:19px;height:19px;display:inline-grid;place-items:center;border-radius:999px;font-size:11px;font-weight:800;line-height:1;padding:0 4px;box-sizing:border-box;border:1px solid #ffffff33}
 .gya-news-count[hidden]{display:none!important}
 #bNovedades .gya-news-count{position:absolute;top:-7px;right:-7px;z-index:2;box-shadow:0 2px 5px #0005;pointer-events:none}
-@media(max-width:480px){.setup-stats{max-width:100%;flex-wrap:wrap} .setup-stats #bMasOpciones,.setup-stats #bNovedades,.setup-stats #bPaisOrigen{width:24px;height:24px;font-size:.8rem}}
+@media(max-width:480px){.setup-stats{max-width:100%;flex-wrap:wrap} .setup-stats #bMasOpciones,.setup-stats #bNovedades,.setup-stats #bMensajes,.setup-stats #bPaisOrigen{width:24px;height:24px;font-size:.8rem}}
 #capaNovedades .news-card{background:#ffffff0a;border:1px solid #ffffff20;border-radius:14px;padding:13px;margin:9px 0;text-align:left;overflow-wrap:anywhere}
 #capaNovedades .news-card.unread{border-color:#e81a8577;background:#e81a850c}
 #capaNovedades .news-card h3{color:#ffd76e;font-size:1rem;margin:0 0 6px}
@@ -1204,7 +1207,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 #capaNovedades .news-play{padding:9px 13px;border-radius:9px;font-size:.86rem;font-weight:800}
 #capaNovedades [hidden]{display:none!important}
 #capaNovedades .news-read{padding:7px 12px;border-radius:9px;font-size:.78rem}
-#btnMusica,#bMasOpciones,#bNovedades,#btnTeleCast,#bPaisOrigen{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
+#btnMusica,#bMasOpciones,#bNovedades,#bMensajes,#btnTeleCast,#bPaisOrigen{font-size:.9rem;background:#FFFFFF14;width:26px;height:26px;border-radius:50%;
  display:inline-grid;place-items:center;padding:0;flex:0 0 auto;color:var(--crema)}
 .cta-jugar{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;
  background:linear-gradient(135deg,#FF3D94,#C21368);padding:18px 20px;box-shadow:0 6px 0 #8E0D4B}
@@ -1848,6 +1851,7 @@ body:not(.tvhost) #horizontalAyuda{display:none}
       <button id="bGooglePC" type="button" hidden style="border:1px solid #ffffff55;border-radius:9px;padding:6px 10px;background:#fff;color:#302344;font:600 .78rem system-ui;white-space:nowrap;cursor:pointer">Continuar con Google</button>
       <button id="bNovedades" type="button" title="Novedades" aria-label="Novedades">🔔<span id="newsOptionCount" class="gya-news-count" hidden aria-hidden="true"></span></button>
       <button id="bPaisOrigen" type="button" title="Tu país" aria-label="Tu país" hidden></button>
+      <button id="bMensajes" type="button" title="Mandanos un mensaje" aria-label="Mensajes">✉️</button>
       <button id="bMasOpciones" type="button" title="Más opciones">⚙️</button>
     </div>
   </div>
@@ -7961,6 +7965,44 @@ async function actualizarAccesoEstadisticas(){
 $("bEstadisticasAdmin").onclick=async()=>{await actualizarAccesoEstadisticas();if($("bEstadisticasAdmin").style.display!=="none")location.href="/estadisticas.html";};
 $("bCrecimientoAdmin").onclick=async()=>{await actualizarAccesoEstadisticas();if($("bCrecimientoAdmin").style.display!=="none")location.href="/crecimiento.html";};
 $("bReferralPilot").onclick=()=>{void window.GyaReferral?.open("general");};
+/* 25/12/2026 (Gonzalo): ✉️ al lado de ajustes para mandar sugerencias de juegos y críticas para mejorar.
+   Se guardan en Supabase (gya_mensajes_priv.mensajes vía gya_mensaje_enviar); solo los lee Gonzalo (pedírselos a Claude). */
+(function(){
+  const b=$("bMensajes");if(!b)return;
+  const T=(es,en,ru)=>hubT(es,en,ru);
+  b.title=T("Mandanos un mensaje","Send us a message","Напиши нам");
+  let capa=null;
+  function abrir(){
+    document.querySelectorAll("#popTeleNov,.gya-regreso").forEach(x=>x.remove());
+    if(!capa){capa=document.createElement("div");capa.className="capa";capa.id="capaMensajes";document.body.appendChild(capa);
+      capa.addEventListener("click",e=>{if(e.target===capa)capa.classList.remove("ver");});}
+    const op=[["sugerencia","💡 "+T("Sugerencia de juego","Game suggestion","Идея для игры")],["critica","🛠️ "+T("Crítica para mejorar el juego","Feedback to improve the game","Критика, чтобы улучшить игру")],["error","🐞 "+T("Algo no funciona","Something isn't working","Что-то не работает")],["otro","💬 "+T("Otro","Other","Другое")]];
+    capa.innerHTML='<div class="caja" style="text-align:left;max-width:420px"><h2 style="text-align:center;margin:0 0 6px">✉️ '+T("Mandanos un mensaje","Send us a message","Напиши нам")+'</h2>'+
+      '<p style="text-align:center;margin:0 0 14px;font-size:.9rem;color:#d9cfee">'+T("¿Qué juego te gustaría que agreguemos? ¿Qué mejorarías? Lo leemos todo 💛","Which game should we add? What would you improve? We read everything 💛","Какую игру добавить? Что улучшить? Мы читаем всё 💛")+'</p>'+
+      '<label style="display:block;font-weight:800;font-size:.85rem;margin:0 0 6px">'+T("Motivo","Reason","Тема")+'</label>'+
+      '<div id="msjMotivos" style="display:grid;gap:7px;margin-bottom:12px">'+op.map(([v,t],i)=>'<button type="button" data-m="'+v+'" style="text-align:left;padding:10px 12px;border-radius:12px;border:2px solid '+(i?'#ffffff22':'#FFC928')+';background:#ffffff0d;color:#fff;font-weight:700;font-size:.92rem;font-family:inherit;cursor:pointer">'+t+'</button>').join("")+'</div>'+
+      '<label for="msjTexto" style="display:block;font-weight:800;font-size:.85rem;margin:0 0 6px">'+T("Mensaje","Message","Сообщение")+'</label>'+
+      '<textarea id="msjTexto" maxlength="1500" rows="5" placeholder="'+T("Escribí acá tu idea o lo que mejorarías…","Write your idea or what you'd improve…","Напиши свою идею или что улучшить…")+'" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #ffffff33;background:#0b0618;color:#fff;padding:10px;font-weight:500;font-size:.95rem;font-family:inherit;resize:vertical"></textarea>'+
+      '<p id="msjErr" style="color:#ff9fb0;font-size:.85rem;margin:8px 0 0;min-height:1em"></p>'+
+      '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="no" id="msjCerrar" style="flex:1;border-radius:14px;padding:12px">'+T("Cerrar","Close","Закрыть")+'</button><button type="button" class="ok" id="msjEnviar" style="flex:2;border-radius:14px;padding:12px;font-weight:800">📨 '+T("Enviar","Send","Отправить")+'</button></div></div>';
+    let motivo="sugerencia";
+    capa.querySelectorAll("#msjMotivos button").forEach(x=>x.onclick=()=>{motivo=x.dataset.m;capa.querySelectorAll("#msjMotivos button").forEach(y=>y.style.borderColor=y===x?"#FFC928":"#ffffff22");});
+    capa.querySelector("#msjCerrar").onclick=()=>capa.classList.remove("ver");
+    const env=capa.querySelector("#msjEnviar"),err=capa.querySelector("#msjErr"),txt=capa.querySelector("#msjTexto");
+    env.onclick=async()=>{
+      const texto=txt.value.trim();err.textContent="";
+      if(texto.length<3){err.textContent=T("Escribí un mensaje primero.","Write a message first.","Сначала напиши сообщение.");txt.focus();return;}
+      env.disabled=true;env.textContent="⏳ "+T("Enviando…","Sending…","Отправка…");
+      let ok=false,muchos=false;
+      try{const sb=obtenerSupa();if(sb){const {data,error}=await sb.rpc("gya_mensaje_enviar",{p:{nombre:(perfil&&perfil.nombre)||"",motivo,texto,idioma:hubLang(),version:(document.querySelector('meta[name="gya-web-release"]')||{}).content||"",plataforma:/Android/i.test(navigator.userAgent)?"android":/iPhone|iPad/i.test(navigator.userAgent)?"ios":"pc"}});ok=!error&&data&&data.ok===true;muchos=data&&data.error==="muchos";}}catch(e){}
+      if(ok){capa.classList.remove("ver");mostrarToast("💛",T("¡Gracias! Recibimos tu mensaje.","Thanks! We got your message.","Спасибо! Мы получили сообщение."));return;}
+      env.disabled=false;env.textContent="📨 "+T("Enviar","Send","Отправить");
+      err.textContent=muchos?T("Mandaste muchos mensajes seguidos. Probá en un rato.","Too many messages. Try again later.","Слишком много сообщений. Попробуй позже."):T("No se pudo enviar. Revisá tu conexión y probá de nuevo.","Couldn't send. Check your connection and try again.","Не удалось отправить. Проверь интернет и попробуй снова.");
+    };
+    capa.classList.add("ver");
+  }
+  b.onclick=abrir;
+})();
 $("bMasOpciones").onclick=()=>{actualizarAccesoPruebas();$("capaMas").classList.add("ver");void actualizarAccesoEstadisticas();};
 $("bPruebas").onclick=()=>{$("capaPruebas").classList.add("ver");const e=$("pruebasAnuncio");if(e&&window.DonaRosa)DonaRosa.resumen().then(c=>{if(!c)return;e.textContent="Cap. 3 · Jugaron: "+c.anuncio.jugo+" · llegaron: "+c.anuncio.llego;});};
 $("bPruebaAnuncio").onclick=()=>{if(!esGonzalo())return;verAnuncioRosa();};
