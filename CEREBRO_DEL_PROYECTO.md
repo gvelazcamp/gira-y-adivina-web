@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1636: 🏳️ Rendirse en los duelos, gana el que queda, rivales online más humanos (mediano para nuevos)
+- Pedido de Gonzalo tras las quejas de Plato (521 reseñas de Google Play bajadas por el puente: `resultados/plato-investigacion-20261225/` en chatgpt-claude-puente).
+- duelo-extensiones.js (todos los duelos 1 vs 1: Rosco, Ahorcado, Sopa, Silabario, Rueda, Memoria, Frases, 100 Rioplatenses, Palabra Secreta, Línea, Reloj, Cruzadas, Encajá, Moon Tap…, con amigos y online): botón 🏳️ en el globito del rival (arriba). Pide confirmación («¿Te rendís? La partida la gana X» · Seguir jugando / Sí, me rindo), manda `rendido`, cuenta como derrota en la liga y cierra el juego. Al rival: «🏆 ¡GANASTE! X se rindió». Si el rival sale de la sala (`chau`) en plena partida o antes de mandar su resultado, también gana el que queda (antes quedaba «Esperando a X…» para siempre). En modo equipo (🤝 juntos) no hay botón ni victoria por abandono.
+- Rivales bot online: siguen tu ritmo con azar (0,97–1,14×) y ganan ~56 % (antes 58 %): difíciles pero ganables. Novatos (menos de 10 duelos contra rivales online, `gya_duelo_bot_n`): nivel mediano, 0,86–1,02× y ganan ~42 %. Tutti online: bots hab 0,91–0,98 (antes 0,94–0,99); los primeros 5 Tutti online (`gya_tf_liga_n`) 0,86–0,94 y más lentos.
+- Reglas de Gonzalo: el bloqueo de cuentas NUNCA es automático, siempre lo decide él (hoy no hay ningún bloqueo automático). El chat se deja como está.
+- Pendiente de respuesta: letras del Tutti con reinicio semanal (lunes) y revancha en «Jugar online» contra rivales bot.
+
 ### 25/12/2026 — v1635: sin energía ⚡ → «¿Seguís jugando? Mirá un anuncio · +1 ⚡» en español e inglés; premio semanal más chico
 - Gonzalo (enojado, «siempre lo dije»): cuando pierden la última energía de un mini-juego tienen que poder recuperarla viendo un anuncio y seguir jugando (y viendo anuncios). Hasta hoy ese botón existía SOLO en ruso (commit 39ab86f); en español/inglés solo había 🪙400, Pase, otro juego o esperar.
 - extensiones.js (cartel «¡Te quedaste sin energía!»): botón amarillo principal primero «🎬 ¿Seguís jugando? Mirá un anuncio · +1 ⚡» (EN «Keep playing? Watch an ad»), solo si hay anuncio con premio listo (app de Google Play; en la web no aparece). Al terminar el anuncio: +1 ⚡ y sigue la partida. «Recargar energía · 🪙400» queda abajo. Probado con anuncio simulado en ES y EN.

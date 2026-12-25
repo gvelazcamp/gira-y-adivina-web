@@ -685,7 +685,9 @@ const TuttiFrutti=(()=>{
   const azar=(a,b)=>a+Math.random()*(b-a);
   const avatarImg=a=>a?`<img class="tf-av" src="assets/avatars/${esc(a)}.webp" alt="">`:`<span class="tf-av">🙂</span>`;
   function elegirBots(n,modo){
-    const M=modo==="liga"?{seg:[3.2,4.7],hab:[.94,.99]}:(MODOS_BOT[modo]||MODOS_BOT.normal);
+    /* 25/12/2026 (Gonzalo): online difícil pero ganable, con azar; los primeros 5 Tutti online, nivel mediano. */
+    let nLiga=0;if(modo==="liga"){try{nLiga=Number(localStorage.getItem("gya_tf_liga_n"))||0;localStorage.setItem("gya_tf_liga_n",String(nLiga+1));}catch(e){nLiga=99;}}
+    const M=modo==="liga"?(nLiga<5?{seg:[3.8,5.2],hab:[.86,.94]}:{seg:[3.3,4.9],hab:[.91,.98]}):(MODOS_BOT[modo]||MODOS_BOT.normal);
     let pool=modo==="mayor"?(window.GYA_IDIOMA==="en"&&!window.GYA_RU&&!window.GyaRuMenuActive?.()?BOT_MAYORES_EN:BOT_MAYORES_ES).slice():(typeof NOMBRES_ONLINE!=="undefined"?NOMBRES_ONLINE.slice():BOT_NOMBRES.map(x=>({n:x,g:Math.random()<.5?"m":"f"})));
     pool=pool.filter(p=>p.n.toLowerCase()!==yo().toLowerCase());
     const out=[];

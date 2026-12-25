@@ -238,6 +238,10 @@ const Duelo=(()=>{
   const BOT_JUEGOS=["rosco","silabario","sopa","rueda","memoria","cien","frases","ahorcado","palabra","linea","pee"];
   let bot=null,botPedido=0,botLigaPendiente=null,botSeleccionPendiente=null;
   const azarEntre=(a,b)=>a+Math.random()*(b-a);
+  /* 25/12/2026 (Gonzalo): rival online «comportamiento humano, difícil pero se le puede ganar, con algo de azar»; al que recién empieza
+     (menos de 10 partidas contra rivales online) le toca nivel MEDIANO. */
+  const botPartidas=()=>{try{return Number(localStorage.getItem("gya_duelo_bot_n"))||0;}catch(e){return 99;}};
+  const botNovato=()=>botPartidas()<10;
   function rivalBot(){
     const yo=String((perfil&&perfil.nombre)||"").trim().toLowerCase();
     let L=[];try{L=(typeof NOMBRES_ONLINE!=="undefined"?NOMBRES_ONLINE:[]).filter(x=>x.n.toLowerCase()!==yo);}catch(e){}
@@ -275,7 +279,7 @@ const Duelo=(()=>{
     nombreActual=nombreJuego;revancha={yo:false,rival:false};rivalSeFue=false;rondaPendiente=null;juego=idJuego;activo=false;rival=null;finalRival=null;ligaReal=null;ligaPendiente=null;cbFinal=null;cbProgreso=null;botParar();
     lobbyBot(idJuego,onListo,onCancelar);
   }
-  function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.tasa={};bot.n=0;bot.t0=Date.now();bot.tMio=0;bot.prox=Date.now()+azarEntre(20000,32000);bot.factor=azarEntre(1,1.16);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2300);}
+  function botReiniciar(){if(!bot)return;bot.mio=null;bot.prog={};bot.tasa={};bot.n=0;bot.t0=Date.now();bot.tMio=0;bot.prox=Date.now()+azarEntre(20000,32000);bot.factor=botNovato()?azarEntre(.86,1.02):azarEntre(.97,1.14);bot.finalMandado=false;clearInterval(bot.timer);ultimoRival=Date.now();bot.timer=setInterval(botTic,2300);}
   function botParar(){if(bot){clearInterval(bot.timer);bot=null;}}
   function botRecibe(msg){
     if(!bot||!msg)return;
@@ -310,7 +314,7 @@ const Duelo=(()=>{
   }
   /* Resultado del bot: casi difícil (gana ~58 %), coherente con lo que fue mostrando. */
   function botFinal(mio){
-    const V=Math.max(0,Number(mio.valor)||0),gana=Math.random()<.58,m=bot&&bot.mio||{};
+    const V=Math.max(0,Number(mio.valor)||0),gana=Math.random()<(botNovato()?.42:.56),m=bot&&bot.mio||{};try{localStorage.setItem("gya_duelo_bot_n",String(botPartidas()+1));}catch(e){}
     if(bot&&bot.juego==="palabra"){const v=gana?Math.min(6,V+1+Math.floor(Math.random()*2)):Math.max(0,V-1-Math.floor(Math.random()*2));return{valor:v,n:v>0?7-v:6,filas:[]};}
     const tope=typeof m.total==="number"&&["rosco","silabario"].includes(bot&&bot.juego)?m.total:Infinity;
     const clave=CONTADORES.find(k=>typeof m[k]==="number")||(typeof m.puntos==="number"?"puntos":null);
@@ -338,6 +342,7 @@ const Duelo=(()=>{
       if(cbRivalListo){const f=cbRivalListo;cbRivalListo=null;f(rival);}
     }else if(m.tipo==="ronda"){if(cbRonda)cbRonda(m.datos);else rondaPendiente=m.datos;}
     else if(m.tipo==="revancha"){revancha.rival=true;rivalSeFue=false;if(repintar)repintar();chequearRevancha();}
+    else if(m.tipo==="rendido"||(m.tipo==="chau"&&(badgeEl||repintar)&&!badgeColab&&!finalRival)){rivalSeRindio(m.tipo==="rendido");if(cbChau&&m.tipo==="chau")cbChau();}
     else if(m.tipo==="chau"){rivalSeFue=true;revancha.rival=false;if(repintar)repintar();if(cbChau)cbChau();}
     else if(m.tipo==="progreso"&&(m.datos?.tipo==="dl-chat"||m.datos?.tipo==="dl-chat-ok")){recibirChat(m.datos);}
     else if(m.tipo==="progreso"&&cbProgreso){cbProgreso(m.datos);}
@@ -455,7 +460,7 @@ const Duelo=(()=>{
   function onRondaRecibida(cb){cbRonda=cb;if(rondaPendiente){const d=rondaPendiente;rondaPendiente=null;cb(d);}}
   function enviarProgreso(datos){mandar({tipo:"progreso",datos});}
   function onProgresoRival(cb){cbProgreso=cb;}
-  let badgeEl=null;
+  let badgeEl=null,badgeColab=false;
   function mostrarBadge(){
     if(badgeEl)return badgeEl;
     badgeEl=document.createElement("div");badgeEl.className="dl-badge";
@@ -465,9 +470,40 @@ const Duelo=(()=>{
     const cab=document.querySelector("#extShell:not([hidden]) .ext-header");
     if(cab){const x=cab.querySelector("#extCerrar");cab.insertBefore(badgeEl,x);badgeEl.classList.add("dl-badge-fila");cab.classList.add("dl-con-globito");}
     else document.body.appendChild(badgeEl);
+    badgeColab=false;ponerRendirse();
     activo=true;return badgeEl;
   }
-  function actualizarBadge(texto){if(badgeEl)badgeEl.querySelector("#dlBadgeValor").textContent=texto;}
+  function actualizarBadge(texto){if(badgeEl){badgeEl.querySelector("#dlBadgeValor").textContent=texto;badgeColab=/🤝/.test(String(texto));const r=document.getElementById("dlRendirse");if(r)r.hidden=badgeColab;}}
+  /* 25/12/2026 (Gonzalo, quejas de Plato: «el rival se va y te deja esperando»): botón 🏳️ Rendirse en los duelos 1 vs 1
+     (amigos y online). El que se rinde pierde; si el rival se va de la sala en plena partida, gana el que queda. */
+  function ponerRendirse(){
+    if(!document.getElementById("dlRendirseCss")){const st=document.createElement("style");st.id="dlRendirseCss";st.textContent=".dl-rendirse{flex:none;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:800 12px/1 inherit;padding:6px 8px;margin-left:4px;font-size:15px;cursor:pointer;white-space:nowrap}.dl-rendirse:active{transform:scale(.95)}.dl-rend-acc{display:flex;gap:8px;margin-top:12px}.dl-rend-acc button{flex:1;padding:13px 8px;border-radius:14px;font:800 15px/1.1 inherit;border:0;cursor:pointer}#dlRendNo{background:#3DDC84;color:#062b16}#dlRendSi{background:rgba(255,255,255,.14);color:#fff}";document.head.appendChild(st);}
+    const b=document.createElement("button");b.type="button";b.id="dlRendirse";b.className="dl-rendirse";b.textContent="🏳️";b.title=b.ariaLabel=gyaT("Rendirse","Give up");
+    b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();confirmarRendirse();};
+    badgeEl.appendChild(b);
+  }
+  function confirmarRendirse(){
+    if(!badgeEl||finalRival)return;const c=activaCapa();const nomR=String((rival&&rival.nombre)||gyaT("tu rival","your rival")).replace(/[<>&]/g,"");
+    c.innerHTML='<div class="dl-tarjeta dl-resultado"><div class="dl-hero">🏳️</div><h3>'+gyaT("¿Te rendís?","Give up?")+'</h3><p class="dl-frase">'+gyaT("La partida la gana "+nomR+".",nomR+" wins the match.")+'</p><div class="dl-rend-acc"><button type="button" class="dl-salir" id="dlRendNo">'+gyaT("Seguir jugando","Keep playing")+'</button><button type="button" class="dl-principal" id="dlRendSi">'+gyaT("Sí, me rindo","Yes, I give up")+'</button></div></div>';
+    c.querySelector("#dlRendNo").onclick=()=>cerrarCapa();
+    c.querySelector("#dlRendSi").onclick=()=>{
+      const liga=ligaReal||bot?.liga||null;mandar({tipo:"rendido"});
+      if(liga&&!liga.reportando){liga.reportando=true;try{Promise.resolve(liga.resultado(0,1)).catch(()=>{});}catch(e){}}
+      botParar();quitarBadge();cerrarCapa();
+      try{if(typeof mostrarToast==="function")mostrarToast("🏳️",gyaT("Te rendiste. ¡La próxima la ganás!","You gave up. You'll win the next one!"));}catch(e){}
+      const x=document.querySelector("#extShell:not([hidden]) #extCerrar");if(x)x.click();if(liga)setTimeout(()=>{try{liga.volver();}catch(e){}},300);
+    };
+  }
+  function rivalSeRindio(rindio){
+    if(finalRival)return;finalRival={valor:-1,rendido:true};rivalSeFue=true;revancha.rival=false;
+    if(repintar){repintar();return;}
+    const liga=ligaReal||bot?.liga||null;
+    if(liga&&!liga.reportando){liga.reportando=true;try{Promise.resolve(liga.resultado(1,0)).catch(()=>{});}catch(e){}}
+    quitarBadge();const c=activaCapa();const nomR=String((rival&&rival.nombre)||gyaT("Tu rival","Your rival")).replace(/[<>&]/g,"");
+    c.innerHTML='<div class="dl-tarjeta dl-resultado dl-res-gano"><div class="dl-hero dl-hero-gano">🏆</div><h3>'+gyaT("¡GANASTE!","YOU WON!")+'</h3><p class="dl-frase">'+(rindio?gyaT(nomR+" se rindió 🏳️",nomR+" gave up 🏳️"):gyaT(nomR+" salió de la partida",nomR+" left the match"))+'</p><button type="button" class="dl-salir" id="dlRendFin">'+(liga?gyaT("Volver a la liga","Back to the league"):gyaT("Salir","Leave"))+'</button></div>';
+    try{window.GYAAds?.complete("duelo-extensiones",finalRival);}catch(e){}
+    c.querySelector("#dlRendFin").onclick=()=>{cerrarCapa();const x=document.querySelector("#extShell:not([hidden]) #extCerrar");if(x)x.click();if(liga)setTimeout(()=>{try{liga.volver();}catch(e){}},300);};
+  }
   function quitarBadge(){if(badgeEl){badgeEl.remove();badgeEl=null;}document.querySelectorAll(".dl-con-globito").forEach(x=>x.classList.remove("dl-con-globito"));}
   /* --- Final: mandar mi resultado y mostrar la comparación --- */
   function enviarFinal(datos){mandar({tipo:"final",datos});}
@@ -477,7 +513,7 @@ const Duelo=(()=>{
     const c=activaCapa();
     const pintar=()=>{
       if(finalRival&&!rivalSeFue)window.GYAAds?.complete("duelo-extensiones",miResultado);
-      const gano=finalRival?(miResultado.valor>finalRival.valor?"vos":miResultado.valor<finalRival.valor?"rival":"empate"):null;
+      const gano=finalRival?(finalRival.rendido?"vos":miResultado.valor>finalRival.valor?"vos":miResultado.valor<finalRival.valor?"rival":"empate"):null;
       if(liga&&finalRival&&!liga.reportando){liga.reportando=true;ligaEstado=liga.real?"Confirmando resultado con el rival…":gyaT("Guardando puntos de prueba…","Saving test points…");Promise.resolve(liga.resultado(miResultado.valor,finalRival.valor)).then(r=>{ligaEstado=liga.real?liga.texto(r):(r.delta>0?"+":"")+r.delta+gyaT(" puntos · Total "," points · Total ")+r.total;if(capa===c)pintar();}).catch(()=>{liga.reportando=false;ligaEstado=gyaT("No se guardó el resultado.","The result wasn't saved.");if(capa===c){const e=c.querySelector("[data-liga-estado]");if(e)e.textContent=ligaEstado;}});}
       /* Popup de ganador (07/12/2026, Gonzalo: "un popup lindo de ganador en todas las partidas"). */
       const nomR=String((rival&&rival.nombre)||gyaT("tu rival","your rival")).replace(/[<>&]/g,"");
@@ -488,7 +524,7 @@ const Duelo=(()=>{
         '<div class="dl-vs">'+
         '<div class="dl-vsjugador'+(gano==="vos"?" dl-gano":"")+'">'+avatarHtml(perfil&&perfil.avatar,typeof frameEquipado!=="undefined"?frameEquipado:null)+'<small>'+gyaT('Vos','You')+'</small><b>'+miResultado.valor+'</b></div>'+
         '<span class="dl-vsversus">VS</span>'+
-        '<div class="dl-vsjugador'+(gano==="rival"?" dl-gano":"")+'">'+avatarHtml(rival&&rival.avatar,rival&&rival.frame)+'<small>'+((rival&&rival.nombre)||gyaT('Rival','Rival'))+'</small><b>'+(finalRival?finalRival.valor:"…")+'</b></div>'+
+        '<div class="dl-vsjugador'+(gano==="rival"?" dl-gano":"")+'">'+avatarHtml(rival&&rival.avatar,rival&&rival.frame)+'<small>'+((rival&&rival.nombre)||gyaT('Rival','Rival'))+'</small><b>'+(finalRival?(finalRival.rendido?"🏳️":finalRival.valor):"…")+'</b></div>'+
         '</div><p class="dl-sub">'+etiqueta+(finalRival?"":gyaT(" · todavía está jugando"," · still playing"))+'</p>'+
         (extra?'<div class="dl-extra">'+extra(finalRival)+'</div>':'')+
         (finalRival&&!rivalSeFue&&!liga?(revancha.rival&&!revancha.yo?'<p class="dl-revancha-aviso">🔥 '+((rival&&rival.nombre)||gyaT('Tu rival','Your rival'))+gyaT(' quiere la revancha',' wants a rematch')+'</p>':'')+
@@ -509,7 +545,7 @@ const Duelo=(()=>{
         let base="";try{base=location.origin+location.pathname;}catch(e){}
         const rn=(rival&&rival.nombre)||gyaT("mi rival","my rival");
         const frase=gyaEn()?(gano==="vos"?"I beat "+rn:gano==="rival"?rn+" beat me":"I tied with "+rn):(gano==="vos"?"¡Le gané a "+rn:gano==="rival"?"¡"+rn+" me ganó":"¡Empaté con "+rn);
-        const texto=gyaEn()?frase+" at "+nombreActual+"! Me "+miResultado.valor+" · "+rn+" "+finalRival.valor+" ("+etiqueta+"). Dare to try? Play free on Girá y Adiviná: "+base:frase+" en "+nombreActual+"! Yo "+miResultado.valor+" · "+rn+" "+finalRival.valor+" ("+etiqueta+"). ¿Te animás? Jugá gratis en Girá y Adiviná: "+base;
+        const texto=gyaEn()?frase+" at "+nombreActual+"! Me "+miResultado.valor+" · "+rn+" "+(finalRival.rendido?"🏳️":finalRival.valor)+" ("+etiqueta+"). Dare to try? Play free on Girá y Adiviná: "+base:frase+" en "+nombreActual+"! Yo "+miResultado.valor+" · "+rn+" "+(finalRival.rendido?"🏳️":finalRival.valor)+" ("+etiqueta+"). ¿Te animás? Jugá gratis en Girá y Adiviná: "+base;
         try{window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank");}catch(e){}
       };
       c.querySelector("#dlVolver").onclick=()=>{mandar({tipo:"chau"});repintar=null;onListoJuego=null;setTimeout(cerrarCliente,150);cerrarCapa();activo=false;if(onVolver)onVolver();if(liga)liga.volver();};
