@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1625: registro, nombre ocupado en rojo debajo del campo (como Gmail), sin popup
+- Gonzalo: «que no sea un popup… algo rojo que diga nombre ya existe, podés usar tal, como los Gmail… escrito tranqui». nombreOcupado(n) ya no abre #capaRecuperar: pone #perfilNombreErr debajo del campo: «⚠️ Benjamín ya existe. Podés usar: Benjamín97 · Benja784 · Benjamín4» (cada una se toca y queda en el campo; se chequea en Supabase que estén libres, sin internet quedan todas) + link chico «¿Sos vos? Recuperá tu partida» (recién ahí Google). Se borra al escribir. ES/EN/RU. Reemplaza el popup de v1617.
+- Probado a 412, 360 (inglés) y 1366: sin popup, Google no se abre, la sugerencia tocada queda en el campo.
+
 ### 25/12/2026 — v1624: Pool, una tiza por turno
 - Gonzalo: «la tiza se puede dar una por ronda». tizaYa: al darle tiza queda gris hasta que vuelve a ser tu turno; si la toca de nuevo: «Ya le diste tiza en este turno 🟦» (ES/EN/RU). Si seguís tirando porque metiste, sigue siendo el mismo turno. La tiza automática del control remoto respeta lo mismo. Reglas actualizadas («una vez por turno») en ES/EN/RU.
 - REGLA DE GONZALO (mismo día): el choque contra las puntas de las troneras está bien, no tocarlo.
