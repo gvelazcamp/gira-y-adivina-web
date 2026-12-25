@@ -7,7 +7,8 @@ const Cuenta=(()=>{
   let pendienteConflicto=null,errorSync=null,reintentarEn=0,fallosSeguidos=0,ultimoIntento=0;
   let authCliente=null,authPendiente=null,authEpoca=0,authVerificadoEn=0,authReintentoEn=0,authEstado="checking",authCandidato=null,configRevisadaEn=0;
   const esPC=()=>{try{return window.top===window&&!/Android|iPhone|iPad|iPod|Mobile|GoogleTV|Smart-TV|HbbTV|Tizen|webOS/i.test(navigator.userAgent)&&!document.documentElement.classList.contains("tele-modo")&&!new URLSearchParams(location.search).has("tvhost")&&matchMedia("(hover: hover) and (pointer: fine)").matches;}catch(e){return false;}};
-  const textoGoogle=()=>window.GYA_IDIOMA==="en"?"Continue with Google":"Continuar con Google";
+  /* 25/12/2026 (Gonzalo): el botón de la barra de arriba en PC dice lo mismo que el de la pantalla de alta: G «Continuar tus partidas». */
+  const textoGoogle=()=>window.GyaRuMenuActive?.()?"Продолжить свои игры":window.GYA_IDIOMA==="en"?"Continue your games":"Continuar tus partidas";
   const cliente=()=>typeof obtenerSupa==="function"?obtenerSupa():null;
   const puedeGuardar=k=>!EXCLUIR.has(k)&&!k.startsWith("gya_cuenta_")&&!k.startsWith("gya_tele_")&&!k.startsWith("gya_admin_")&&!k.startsWith("gya_backup_");
   function partidaLocal(){

@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1641: PC, botón G «Continuar tus partidas» + barra entera en 960–1199 px
+- Gonzalo: el botón blanco de la barra en PC (`#bGooglePC`, solo para quien no conectó Google) ahora dice como el de la pantalla de alta: G azul + «Continuar tus partidas» (EN «Continue your games», RU «Продолжить свои игры») — cuenta.js `textoGoogle` (?v=g1641).
+- Arreglo: desde la v1640 (barra en grid) en PC de 960–1199 px la ⚙️ quedaba cortada fuera de la caja. En ese rango las pastillas y el botón G van un poco más chicos/juntos. Medido 960, 1024, 1100, 1199, 1200, 1280, 1366, 1920 (ES/EN/RU): ⚙️ dentro de la caja, banderas alineadas, 2 líneas. Celular sin cambios.
+- Regla para la barra en PC: medir también que la ⚙️ quede DENTRO de la caja (no solo cantidad de líneas).
+
 ### 25/12/2026 — v1640: PC, banderas de idioma alineadas con ⚙️
 - Gonzalo: en PC las banderas 🇪🇸🇺🇸🇷🇺 quedaban solas en el borde derecho, lejos de todo. Eligió la opción 2: que terminen donde termina la fila de abajo (⚙️). En el bloque PC (`min-width:960px` + mouse) la barra es `display:grid; grid-template-columns:max-content` → las dos filas tienen el ancho de la de abajo. Medido en 1024, 1280×520, 1366 y 1920: banderas y ⚙️ terminan en el mismo píxel, 2 líneas. Celular (Pixel 7, 360 px) sin cambios.
 

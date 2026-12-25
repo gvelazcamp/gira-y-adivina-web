@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1640">
-<meta name="gya-web-change" content="PC: banderas de idioma alineadas con la tuerquita">
+<meta name="gya-web-release" content="v1641">
+<meta name="gya-web-change" content="PC: botón G «Continuar tus partidas» y la barra entra entera en pantallas de 960 a 1199">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -1083,6 +1083,7 @@ p.sub{margin:14px 0 24px;color:#C9B8DE}
 .perfil-pais-ayuda{display:block;color:#B49FCE;font-size:.78rem;line-height:1.25;margin:8px 6px 0}
 .perfil-google-info{font-size:.82rem;line-height:1.35;color:#eee4fc;text-align:center;margin:8px 6px 3px;font-weight:600}.perfil-google-info span{display:none}html:not([lang="en"]):not([lang="ru"]) .perfil-google-info span[lang="es"],html[lang="en"] .perfil-google-info span[lang="en"],html[lang="ru"] .perfil-google-info span[lang="ru"]{display:inline}.perfil-google-sync:has(#bTraerPartida[style*="display: none"]){display:none}
 #pantPerfil #bTraerPartida::before{content:"G";font:bold 17px Arial,sans-serif;color:#4285f4;margin-right:9px}
+#bGooglePC::before{content:"G";font:bold 15px Arial,sans-serif;color:#4285f4;margin-right:7px}
 .perfil-traer{display:block;width:100%;margin-top:14px;background:#2A1A3C;border:1px dashed #F5B30199;color:#F6EFE2;border-radius:14px;padding:12px;font:600 .9rem system-ui;line-height:1.35;cursor:pointer}.perfil-traer b{color:#F5B301}
 
 /* Alta de jugador en PC: Google visible junto al nombre, sin bajar la página. */
@@ -13945,7 +13946,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
 </script>
 <script src="extensiones.js?v=ad1635"></script>
 <script src="egg-play-identity.js?v=2"></script>
-<script src="cuenta.js?v=g1525"></script>
+<script src="cuenta.js?v=g1641"></script>
 <script src="palabra-secreta-sala.js?v=2"></script>
 <script src="duelo-extensiones.js?v=otro1639"></script>
 <script src="rosa.js?v=26"></script>
@@ -13995,6 +13996,13 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
      no pegadas al borde derecho. Las dos filas comparten el ancho de la fila de abajo. Celular sin cambios. */
   html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {display:grid!important;grid-template-columns:max-content;justify-content:start}
   html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .perfil-chip {width:auto;min-width:0}
+  /* PC angosta (960–1199 px): la fila de abajo no entraba en la caja (la ⚙️ quedaba cortada): todo un poco más junto, misma fila. */
+  @media (max-width:1199px){
+    html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .setup-stats{gap:4px!important}
+    html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .stat-pill{padding:5px 8px!important;font-size:.78rem!important}
+    html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar #bGooglePC{padding:5px 8px!important;font-size:.72rem!important}
+    html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar #bGooglePC::before{font-size:13px;margin-right:5px}
+  }
   html:not(.tele-modo) body:not(.tvhost) #setup > .rondas {
     grid-column:1/-1;margin:0;gap:12px;
   }
