@@ -713,6 +713,9 @@
     }
     function elegir(id,revancha){
       const j=juegosSala().find(x=>x.id===id);if(!j||!j.ok)return;
+      /* 25/12/2026 (Gonzalo: «en Android TV el Rosco y Duelo de conocimiento que te dejen entrar solo con el cel, así las preguntas
+         se transmiten en el cel»): sin un celular en la sala no arrancan; avisa que hay que entrar con el celular. */
+      if(soloConCel(id)){avisoSoloCel();return;}
       /* Tutti Frutti (05/12/2026, Gonzalo: «que se pueda jugar contra la máquina con niveles»): primero el del control
          elige si juegan entre ustedes o contra la máquina (fácil/normal/difícil). */
       /* 20/12/2026 (Gonzalo: «todo tiene que ser igual al celular»): con un solo celular que es tele y control a la vez
@@ -814,10 +817,12 @@
         b.dataset.armado=String(Date.now());b.textContent="¿Sacar? OK";b.classList.add("tl-sacar-armado");
         setTimeout(()=>{if(b.isConnected&&Date.now()-Number(b.dataset.armado||0)>=3900){delete b.dataset.armado;b.textContent="✕";b.classList.remove("tl-sacar-armado");}},4000);});
       /* 24/12/2026 (Gonzalo: «sin el cel conectado quiero entrar a ver el juego con el control»): se puede abrir cualquier juego sin celulares, para verlo; para jugar se une un celular. Atrás vuelve al menú. */
-      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(["ahorcado","silabario","frases","impostor-trivia","quien","mimica","numero","cien","memoria","ruleta"].includes(b.dataset.j)?LRM("🎮 Jugá con las flechas y OK del control · o uní un celular","🎮 Play with the arrows and OK · or join with a phone","🎮 Играй стрелками и OK · или подключи телефон"):LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
+      raiz.querySelectorAll(".tl-tarjeta").forEach(b=>b.onclick=()=>{if(soloConCel(b.dataset.j)){avisoSoloCel();return;}elegir(b.dataset.j);if(!T.jug.length)setTimeout(()=>avisoTele(["ahorcado","silabario","frases","impostor-trivia","quien","mimica","numero","cien","memoria","ruleta"].includes(b.dataset.j)?LRM("🎮 Jugá con las flechas y OK del control · o uní un celular","🎮 Play with the arrows and OK · or join with a phone","🎮 Играй стрелками и OK · или подключи телефон"):LRM("Modo vista: para jugar uní un celular con el código 📱 · Atrás vuelve al menú","Preview: to play, join with a phone using the code 📱 · Back returns to the menu","Просмотр: чтобы играть, подключи телефон по коду 📱 · Назад — в меню")),400);});
       const prim=raiz.querySelector(".tl-tarjeta:not([disabled])");if(prim&&!raiz.contains(document.activeElement))prim.focus({preventScroll:true});
     }
-    function avisoTele(t){let a=raiz.querySelector(".tl-aviso");if(!a){a=document.createElement("div");a.className="tl-aviso";raiz.appendChild(a);}a.textContent=t;a.classList.add("tl-ver");clearTimeout(avisoTele.t);avisoTele.t=setTimeout(()=>a.classList.remove("tl-ver"),2600);}
+    function avisoTele(t,ms){let a=raiz.querySelector(".tl-aviso");if(!a){a=document.createElement("div");a.className="tl-aviso";raiz.appendChild(a);}a.textContent=t;a.classList.add("tl-ver");clearTimeout(avisoTele.t);avisoTele.t=setTimeout(()=>a.classList.remove("tl-ver"),ms||2600);}
+    const soloConCel=id=>(id==="rosco"||id==="duelo")&&!T.jug.some(x=>!x.espejo);
+    function avisoSoloCel(){avisoTele(LRM("📱 Este juego se juega con el celular: escaneá el código y entrá a la sala, así el celular lee las preguntas en voz alta","📱 This game is played with a phone: scan the code and join the room, so the phone reads the questions out loud","📱 В эту игру играют с телефоном: отсканируй код и войди в комнату — телефон будет читать вопросы вслух"),5000);}
     /* Control remoto (29/11/2026, prueba de Vale: «el comando siguiente solo funciona desde el celular»): la app de
        la tele manda TODAS las teclas del control a gyaTVRemote (no llegan al navegador), así que acá se maneja
        también el show de Giro («Siguiente», «Saltar», «¡A jugar!»), el podio y el botón «⟵ Menú de juegos».

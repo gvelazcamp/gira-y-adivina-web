@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1616: en la tele, el Rosco y el Duelo de Conocimiento solo arrancan con un celular en la sala
+- Gonzalo: «en Android TV el Rosco y Duelo de conocimiento que te dejen entrar solo con el cel, así las preguntas se transmiten en el cel». tele.js: soloConCel(id) (rosco/duelo y ningún jugador que no sea espejo en T.jug) → al tocar la tarjeta (o OK del control) no entra y sale el aviso «📱 Este juego se juega con el celular: escaneá el código y entrá a la sala, así el celular lee las preguntas en voz alta» (ES/EN/RU, 5 s; avisoTele acepta ms). También frena en elegir(). El Duelo ya solo aparece con Gonzalo en la sala (soloGonz).
+- Probado: sin celular, Rosco por clic y por OK del control → aviso y queda en el menú; 100 Rioplatenses sin celular abre igual; con un celular en la sala el Rosco entra.
+
 ### 25/12/2026 — Video para Estados Unidos «Spin & Guess» (sin publicar)
 - Gonzalo: «un vídeo del juego lo mejor posible para atraer a gente de EEUU» → eligió varios juegos + voz en inglés. `promo/reel-usa.html` (motor de reel-varios-juegos-en) + `promo/reel-usa.mp3` + capturas REALES del juego en inglés en `promo/reel-usa/` (100 Americans Say en la tele escrito con el control: Desks/Teacher/Books/Clock; Impostor Trivia American Sports «Which is not an NBA team?»; The Alphabet Wheel; Timeline American History en orden; menú de la tele). Stop sale del reel del Tutti traducido con el logo STOP. Cierre con logo SPIN & GUESS, «100% FREE!», Google Play, girayadivina.com. 1080×1920, 23,4 s, H.264 + AAC.
 - Guion (9 frases): Game night? Your TV is now the console! / No controllers. Everyone plays on their phone. / Guess what 100 Americans said! / Find the impostor with American trivia. / Spin the Alphabet Wheel and beat the clock! / Play Stop online against your friends. / Put American history in order. / Bar pool, penalty kicks... and over thirty games! / Spin and Guess. Totally free. Play now!
