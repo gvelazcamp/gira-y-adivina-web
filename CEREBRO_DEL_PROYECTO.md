@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1618: Pool Bar en la tele, «Jugar con un amigo» mete solo al otro celular de la sala
+- Gonzalo: «en Android TV los dos estamos en la sala: si aprieto Jugar con un amigo, la otra persona tiene que entrar enseguida sin hacer nada». pool.html (?tvcel=1): «Jugar con un amigo» crea la sala directo (sin el submenú) y le pasa el código a la tele ({k:"amigo",sala}); siguen a la vista el código y «Invitar por WhatsApp» por si el amigo no está en la sala; «Cancelar» vuelve al menú. tele.js: juegoPoolTV guarda `amigo` y lo manda en cel(); en los otros celulares pintarPoolTv abre pool.html?tvcel=1&unir=COD, que entra solo (unirse). Si el invitado sale vuelve a «Se ve en la tele» (no toca la sala de la tele); cuando el del control vuelve al menú se cierra.
+- Arreglado de paso (bug viejo, v1431): nomOtro() se llamaba a sí mismo en el 1 contra 1 → «Maximum call stack» cuando el amigo salía o se cortaba; ahora usa nombres[1-yo].
+- Probado con tele + 2 celulares simulados (sala local + broker falso): el invitado entra solo, los dos en la misma mesa, la tele la muestra; al salir el invitado, al del control le sale «abandonó la partida» sin errores.
+
 ### 25/12/2026 — v1617: registro, nombre ocupado → aviso claro, Google nunca salta solo
 - Gonzalo: a su primo (y a otro) les pedía registrarse con Google: era porque ya existía otro «Benjamín». Antes, si el nombre estaba ocupado y tenía partida guardada, `mostrarRecuperar` abría directo la recuperación con Google. Ahora (index.html, los 2 lugares del alta) llama a `nombreOcupado(n)`: reusa #capaRecuperar con «👤 Ese nombre ya existe · Ya hay un jugador que se llama «X». Elegí otro nombre, por ejemplo X2 o con tu apellido», botón verde «Elegir otro nombre» (pone X2 en el campo y lo selecciona) y un link chico «¿Sos vos? Recuperá tu partida» (recién ahí Google). ES/EN/RU.
 - REGLA: en el registro Google NUNCA se abre solo; solo si el jugador lo toca.

@@ -277,7 +277,7 @@ function botTurno(){if(!st||fin)return false;if(!st.eq)return modo==="bot"&&st.t
 function sincEq(){if(!st||!st.eq)return;for(const p of [0,1]){const l=lugar(p);nombres[p]=l.n;avatares[p]=l.a||null;niveles[p]=l.nv||1;}}
 function rotar(p){if(st&&st.eq){st.jug=st.jug||[0,0];st.jug[p]=1-(st.jug[p]||0);}}
 function nomPareja(p){return st&&st.eq?st.eq[p][0].n+" "+T("y","&","и")+" "+st.eq[p][1].n:nombres[p]}
-function nomOtro(){return st&&st.eq?st.eq[0][soyHost?1:0].n:nomOtro()}
+function nomOtro(){return st&&st.eq?st.eq[0][soyHost?1:0].n:(nombres[1-yo]||"")}
 function armarEq(comp){const usados=[miNombre(),comp&&comp.n];const otro=()=>{let r=rivalOnline();for(let i=0;i<10&&usados.includes(r.n);i++)r=rivalOnline();usados.push(r.n);return r;};
   const nv=()=>Math.max(1,miNivel()+Math.round((Math.random()-.4)*6));
   if(!comp){const r=otro();comp={n:r.n,a:r.a||null,nv:nv(),c:"b"};}
@@ -1056,7 +1056,7 @@ function menu(){
   <p class="nv">⭐ ${T("Nivel","Level","Уровень")} ${miNivel()} · ${g} ${g===1?T("victoria","win","победа"):T("victorias","wins","побед")}</p>
   <button class="btn" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button><button class="btn def" id="mDef">🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</button><button class="btn sec" id="mAmigo">👥 ${T("Jugar con un amigo","Play with a friend","Играть с другом")}</button><button class="btn sec" id="mDob">🤝 ${T("2 vs 2","2 vs 2","2 на 2")}</button><button class="btn sec" id="mReglas">📜 ${T("Reglas","Rules","Правила")}</button><button class="btn sec" id="mExt">← ${T("Volver a Extensiones","Back to Extensions","Назад к расширениям")}</button>`);
   $("mExt").onclick=()=>$("volver").click();defOn=false;$("mDef").onclick=defAbrir;
-  $("mOnline").onclick=buscarRival;$("mAmigo").onclick=menuAmigo;$("mDob").onclick=menuDobles;$("mReglas").onclick=reglas;
+  $("mOnline").onclick=buscarRival;$("mAmigo").onclick=()=>menuAmigo();$("mDob").onclick=menuDobles;$("mReglas").onclick=reglas;
 }
 function reglas(){
   const ES=`<li><b>Triángulo:</b> se acomoda solo al empezar y la negra queda sobre su punto.</li>
@@ -1169,7 +1169,7 @@ function crearSala(conWpp,dobles){chatReset();niveles=[miNivel(),1];dob=dobles?"
   nombres=[miNombre(),"…"];avatares=[miAvatar(),null];
   capa(`<h1>🎱 ${T("Tu sala","Your room","Твоя комната")}</h1><p>${T("Pasale este código a tu amigo o mandale la invitación","Give this code to your friend or send the invite","Передай этот код другу или отправь приглашение")}</p><div class="codigo">${sala}</div>
   <button class="btn wpp" id="sWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button><div class="spin"></div><p id="sEst">${T("Conectando…","Connecting…","Подключение…")}</p><button class="btn sec" id="sCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
-  $("sWpp").onclick=invitar;$("sCancel").onclick=()=>{cortarRed();dob?menuDobles():menuAmigo();};
+  $("sWpp").onclick=invitar;$("sCancel").onclick=()=>{cortarRed();dob?menuDobles():(TVCEL&&!QS.get("unir")?menu():menuAmigo());};
   conectar(ok=>{const e2=$("eEst");if(e2&&!ok)e2.textContent=T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");const e=$("sEst");if(!e)return;e.textContent=ok?T("Esperando a tu amigo…","Waiting for your friend…","Ждём друга…"):T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");});
   if(conWpp)invitar();
 }
@@ -1385,10 +1385,18 @@ $("volver").onclick=()=>{if(TVCEL||TVCTL){cortarRed();musEnPausa=true;mus.pause(
 window.addEventListener("pagehide",cortarRed);
 window.addEventListener("resize",medir);
 if(TVCEL){const np0=nuevaPartida,mn0=menu;
+  /* 25/12/2026 (Gonzalo: «en Android TV los dos estamos en la sala: si aprieto Jugar con un amigo, el otro tiene que entrar enseguida
+     sin hacer nada»): el del control crea la sala directo y le avisa a la tele el código; los otros celulares de la sala entran solos
+     (pool.html?tvcel=1&unir=COD). El código y «Invitar por WhatsApp» siguen a la vista por si el amigo no está en la sala. */
+  const crear0=crearSala;
+  crearSala=function(conWpp,dobles){crear0(conWpp,dobles);if(!dobles&&!QS.get("unir"))try{parent.postMessage({t:"gya-pool-tv",m:{k:"amigo",sala}},location.origin)}catch(_){}};
+  menuAmigo=function(){if(QS.get("unir")){$("volver").onclick();return;}crearSala(false);};
   nuevaPartida=function(eq){np0(eq);if(modo==="bot")mandar({k:"inicio",s:0,b:serBolas(),st,nombres,avatares,rack:rack?{q:rack.quien,dx:rack.dx,dy:rack.dy}:null});};
   menu=function(){mn0();aTv({k:"menu"});};
   /* cada 3 s, con la mesa quieta, la foto completa (por si la tele entró tarde o perdió algo) */
   setInterval(()=>{if(st&&!moviendo&&!rack&&!cayendo.length)aTv({k:"snap",b:serBolas(),st,nombres,avatares,fin:fin?1:0});},3000);}
+/* Invitado de la Sala TV: entra solo a la sala del Pool que abrió el del control. */
+if(TVCEL&&QS.get("unir"))setTimeout(()=>{const c=String(QS.get("unir")).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);if(c.length===4)unirse(c);},400);
 if(TVVER){document.documentElement.classList.add("tvver");modo="online";soyHost=false;yo=0;
   addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.t!=="gya-tv-pool")return;const m=e.data.m;if(m&&typeof m==="object")recibir(JSON.stringify(m));});}
 /* ===== 🎮 Control remoto de la tele / teclado (24/12/2026, Gonzalo: «con las flechitas movemos el taco y con el OK
