@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1630: Palabra Secreta, «Defendé tu país» y «Jugá contra un amigo» pasan al popup
+- Gonzalo: «que Defendé tu país y jugar contra otro salgan acá en el popup; que solo Jugá colaborativo esté dentro de Palabra Secreta, así entra sin scroll». En el «¿Cómo se juega?» (sale al abrir el juego y con «?»), debajo de «Entendido»: «🌎 Defendé tu país» y «⚔️ Jugá contra un amigo» (ES/EN/RU), que cierran el popup y hacen lo mismo que antes (tocan #psDefensa / #psDuelo, que quedan ocultos en la pantalla del juego). Abajo del teclado queda solo «🤝 Jugá colaborativo».
+- Sobrante de scroll medido: 412 px 0 (antes también había), 360 px 18 (antes 84), PC 1366 43 (antes 76). palabra-secreta.js?v=pop1630.
+
 ### 25/12/2026 — v1629: iPhone, ya no sale «📋 Pegar invitación» al entrar
 - Gonzalo: «en iPhone entran y les dice pegar invitación cada vez que entran, sacalo ya» (su primo con la app instalada en iPhone). Venía de invitacion-ios.js (v1482, 22/12): en el juego instalado mostraba el botón al abrir y cada vez que se volvía a la app.
 - invitacion-ios.js?v=3: el botón ya no aparece nunca solo; la línea que se agrega a las invitaciones de WhatsApp queda solo con el código («📱 ¿Tenés la app en iPhone? Abrila y entrá con el código X.», ES/EN/RU) y sin código no se agrega nada; el cartel de Safari «Copiar… Pegar invitación» quedó apagado. NO volver a mostrar «Pegar invitación» solo.
