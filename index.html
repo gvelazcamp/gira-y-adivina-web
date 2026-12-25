@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1616">
-<meta name="gya-web-change" content="Tele: el Rosco y el Duelo de Conocimiento se juegan entrando con el celular">
+<meta name="gya-web-release" content="v1617">
+<meta name="gya-web-change" content="Registro: si el nombre ya existe, avisa y pide otro (Google ya no salta solo)">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -9420,6 +9420,21 @@ function mostrarRecuperar(fila){
   else mostrarToast("⚠️","Iniciá sesión con Google para recuperar tu partida.");
 }
 function recuperarPartida(fila){mostrarRecuperar(fila);}
+/* 25/12/2026 (Gonzalo: su primo puso «Benjamín», ya existía y le saltó directo Google): si el nombre ya lo usa
+   otro jugador, se avisa claro y se pide otro nombre. Recuperar con Google queda como opción chica, nunca automática. */
+function nombreOcupado(n){
+  const L=(es,en,ru)=>window.GYA_IDIOMA==="ru"?ru:window.GYA_IDIOMA==="en"?en:es,c=$("capaRecuperar"),q=String(n||"").trim();
+  const e=x=>String(x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+  $("recTit").textContent="👤 "+L("Ese nombre ya existe","That name is taken","Это имя уже занято");
+  $("recTxt").innerHTML=L("Ya hay un jugador que se llama <b>«"+e(q)+"»</b>. Elegí otro nombre, por ejemplo <b>"+e(q)+"2</b> o con tu apellido.","There's already a player called <b>“"+e(q)+"”</b>. Choose another name, for example <b>"+e(q)+"2</b> or add your last name.","Игрок с именем <b>«"+e(q)+"»</b> уже есть. Выбери другое имя, например <b>"+e(q)+"2</b> или добавь фамилию.");
+  const av=$("recAvatares");av.innerHTML="";av.style.display="none";
+  const no=$("recNo");no.textContent=L("Elegir otro nombre","Choose another name","Выбрать другое имя");no.style.cssText="width:100%;border-radius:12px;padding:12px;font-weight:800;background:#2ED18A;color:#062;border:0";
+  let yo=$("recSoyYo");if(!yo){yo=document.createElement("button");yo.id="recSoyYo";yo.type="button";yo.style.cssText="display:block;margin:12px auto 0;background:none;border:0;color:#aab;text-decoration:underline;font-size:13px";no.after(yo);
+    yo.onclick=()=>{c.classList.remove("ver");if(window.GyaCuenta?.abrirRecuperacion)window.GyaCuenta.abrirRecuperacion();};}
+  yo.textContent=L("¿Sos vos? Recuperá tu partida","Is it you? Recover your game","Это ты? Верни свою игру");yo.hidden=false;
+  no.onclick=()=>{c.classList.remove("ver");const i=$("perfilNombre");if(i){i.value=q+"2";try{actualizarBotonPerfil();}catch(x){}i.focus();try{i.setSelectionRange(0,i.value.length);}catch(x){}}};
+  c.classList.add("ver");
+}
 $("recNo").onclick=()=>{$("capaRecuperar").classList.remove("ver");recuperarFila=null;};
 /* Botón "Traé tu partida" en la pantalla de perfil (31/10/2026): para pasar la partida de un aparato a otro
    (app de Play Store ↔ compu ↔ otro celular). Usa el mismo "¿Sos vos?" con el avatar. */
@@ -9678,7 +9693,7 @@ $("perfilNombreOk").onclick=async()=>{
     $("perfilNombreOk").disabled=true;
     const disponible=await nombrePerfilDisponible(n);
     $("perfilNombreOk").disabled=!nombrePerfilPersonal($("perfilNombre").value.slice(0,12));
-    if(!disponible){if(!perfilExiste()){const fila=await filaPartidaGuardada(n);if(fila&&avatarDeFila(fila)){mostrarRecuperar(fila);return;}}mostrarToast("👤","Ese nombre ya lo usa otro jugador. Probá otro, por ej. "+n+"2.");return;}
+    if(!disponible){nombreOcupado(n);return;}
   }
   $("perfilNombre").value=n;
   if(previsualizandoPerfil){if(!idiomaManualPiloto){const idiomaPais=window.gyaIdiomaPorPais?.(paisElegido);if(idiomaPais)window.gyaCambiarIdioma?.(idiomaPais,false);}}
@@ -9703,7 +9718,7 @@ $("perfilContinuar").onclick=async()=>{
     $("perfilContinuar").disabled=true;
     const disponible=await nombrePerfilDisponible(n);
     actualizarBotonPerfil();
-    if(!disponible){if(!perfilExiste()){const fila=await filaPartidaGuardada(n);if(fila&&avatarDeFila(fila)){mostrarRecuperar(fila);return;}}mostrarToast("👤","Ese nombre ya lo usa otro jugador. Probá otro, por ej. "+n+"2.");return;}
+    if(!disponible){nombreOcupado(n);return;}
   }
   guardarPerfil(n,avatarElegido,mapaInicial,$("perfilCiudad").value,nuevo?paisElegido:null);
   mapaPaisForzado=null;sincronizarMundoActivo();

@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1617: registro, nombre ocupado → aviso claro, Google nunca salta solo
+- Gonzalo: a su primo (y a otro) les pedía registrarse con Google: era porque ya existía otro «Benjamín». Antes, si el nombre estaba ocupado y tenía partida guardada, `mostrarRecuperar` abría directo la recuperación con Google. Ahora (index.html, los 2 lugares del alta) llama a `nombreOcupado(n)`: reusa #capaRecuperar con «👤 Ese nombre ya existe · Ya hay un jugador que se llama «X». Elegí otro nombre, por ejemplo X2 o con tu apellido», botón verde «Elegir otro nombre» (pone X2 en el campo y lo selecciona) y un link chico «¿Sos vos? Recuperá tu partida» (recién ahí Google). ES/EN/RU.
+- REGLA: en el registro Google NUNCA se abre solo; solo si el jugador lo toca.
+- Probado a 412, 360 (inglés) y 1366: aviso, Google no se abre, el campo queda en «Benjamín2», sin errores.
+
 ### 25/12/2026 — v1616: en la tele, el Rosco y el Duelo de Conocimiento solo arrancan con un celular en la sala
 - Gonzalo: «en Android TV el Rosco y Duelo de conocimiento que te dejen entrar solo con el cel, así las preguntas se transmiten en el cel». tele.js: soloConCel(id) (rosco/duelo y ningún jugador que no sea espejo en T.jug) → al tocar la tarjeta (o OK del control) no entra y sale el aviso «📱 Este juego se juega con el celular: escaneá el código y entrá a la sala, así el celular lee las preguntas en voz alta» (ES/EN/RU, 5 s; avisoTele acepta ms). También frena en elegir(). El Duelo ya solo aparece con Gonzalo en la sala (soloGonz).
 - Probado: sin celular, Rosco por clic y por OK del control → aviso y queda en el menú; 100 Rioplatenses sin celular abre igual; con un celular en la sala el Rosco entra.
