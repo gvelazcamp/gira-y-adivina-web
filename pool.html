@@ -606,7 +606,14 @@ function romper(bl,rel){
     const dl=Math.hypot(dx,dy)||1,m=rel*(0.09+0.15*rnd());/* 21/12/2026 (Gonzalo: «siempre que sacás se meten dos o tres»): golpe repartido más suave → en el saque entra 0 o 1 casi siempre (medido: 53% ninguna, 36% una, 11% dos) */b.vx+=dx/dl*m;b.vy+=dy/dl*m;});
   bl.vx*=0.3;bl.vy*=0.3;
 }
+/* 25/12/2026 (Gonzalo: «cuando queda tipo 90 grados le erra a la pelota pero te marca que podés pegarle»): con la blanca rápida
+   avanzaba hasta 5 por paso y en un roce finito «saltaba» por encima de la bola sin tocarla. Ahora el paso se parte para que
+   ninguna bola avance más de R/5 por vez, y la línea de apunte (rayo) marca un choque solo si la física lo va a detectar. */
 function paso(dt){
+  let vm=0;for(const b of bolas)if(b.dentro){const v=Math.hypot(b.vx,b.vy);if(v>vm)vm=v;}
+  const n=Math.min(8,Math.max(1,Math.ceil(vm*dt/(R*0.2))));for(let i=0;i<n;i++)paso1(dt/n);
+}
+function paso1(dt){
   const vivos=bolas.filter(b=>b.dentro);
   for(const b of vivos){
     /* Roce medido en el video de Plato (21/12): un tiro medio frena en ~3 s y no se arrastra al final. */const sp=Math.hypot(b.vx,b.vy);if(sp>0){const dec=Math.max(0,sp-(200+sp*0.45)*dt);b.vx*=dec/sp;b.vy*=dec/sp;}
@@ -655,7 +662,7 @@ function quietas(){return bolas.every(b=>!b.dentro||Math.hypot(b.vx,b.vy)<4)}
 function rayo(ang){
   const b=blanca(),dx=Math.cos(ang),dy=Math.sin(ang);let mejor=null,tmin=1e9;
   for(const o of bolas){if(!o.dentro||o.n===0)continue;
-    const fx=b.x-o.x,fy=b.y-o.y,B=fx*dx+fy*dy,C=fx*fx+fy*fy-4*R*R,disc=B*B-C;
+    const fx=b.x-o.x,fy=b.y-o.y,B=fx*dx+fy*dy,C=fx*fx+fy*fy-(2*R-0.15)*(2*R-0.15),disc=B*B-C;
     if(disc>=0){const t=-B-Math.sqrt(disc);if(t>0&&t<tmin){tmin=t;mejor=o}}}
   let tp=1e9;if(dx>0)tp=Math.min(tp,(W-R-b.x)/dx);if(dx<0)tp=Math.min(tp,(R-b.x)/dx);if(dy>0)tp=Math.min(tp,(H-R-b.y)/dy);if(dy<0)tp=Math.min(tp,(R-b.y)/dy);
   if(mejor&&tmin<tp){const gx=b.x+dx*tmin,gy=b.y+dy*tmin;return {x:gx,y:gy,bola:mejor,nx:mejor.x-gx,ny:mejor.y-gy}}

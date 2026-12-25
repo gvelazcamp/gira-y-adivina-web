@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1619: Pool, roces finitos: si la línea marca que le pegás, le pegás
+- Gonzalo: «cuando queda tipo 90 grados le erra a la pelota pero te marca que podés pegarle». Causa: con la blanca rápida (hasta ~5 por paso) en un roce finito pasaba por encima de la bola sin que se detectara el choque. Ahora paso(dt) se parte en sub-pasos (ninguna bola avanza más de R/5 por vez, máx. 8) y rayo() marca choque solo hasta 2R−0,15 (lo que la física siempre detecta).
+- Medido (blanca y bola a 35–750 de distancia, fuerza 0,15/0,5/1, 400 roces de 26 a 28): antes erraba hasta 24 de cada 400 con la línea marcando choque; ahora 0 (solo «erra» el tiro flojo que no llega, como corresponde).
+- pool.html ?v=1619 en pool.js, tele.js y sw.js.
+
 ### 25/12/2026 — v1618: Pool Bar en la tele, «Jugar con un amigo» mete solo al otro celular de la sala
 - Gonzalo: «en Android TV los dos estamos en la sala: si aprieto Jugar con un amigo, la otra persona tiene que entrar enseguida sin hacer nada». pool.html (?tvcel=1): «Jugar con un amigo» crea la sala directo (sin el submenú) y le pasa el código a la tele ({k:"amigo",sala}); siguen a la vista el código y «Invitar por WhatsApp» por si el amigo no está en la sala; «Cancelar» vuelve al menú. tele.js: juegoPoolTV guarda `amigo` y lo manda en cel(); en los otros celulares pintarPoolTv abre pool.html?tvcel=1&unir=COD, que entra solo (unirse). Si el invitado sale vuelve a «Se ve en la tele» (no toca la sala de la tele); cuando el del control vuelve al menú se cierra.
 - Arreglado de paso (bug viejo, v1431): nomOtro() se llamaba a sí mismo en el 1 contra 1 → «Maximum call stack» cuando el amigo salía o se cortaba; ahora usa nombres[1-yo].
