@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1626: Defendé tu país (Tutti Frutti), «Ver más» para ver a todos
+- Gonzalo: «solo veo 30, que se puedan ver todos así se juegan entre todos, o un ver más». tutti-frutti.js (pintarRk): muestra 30 y al final un botón «⬇️ Ver más (N)» que agrega 30 más hasta mostrar a todos; cada fila se toca para invitar como antes. Tu fila sigue apareciendo con «…» si estás más abajo. ES/EN/RU. tutti-frutti.js?v=mas1626.
+- Ojo: el servidor (rpc gya_tutti_pais "top") devuelve como máximo 200 jugadores reales; hoy llega justo a 200, así que puede haber más que no bajan. Para sacar ese tope hay que cambiar la función en Supabase.
+- Probado con el ranking real: 30 → Ver más → 60 → … → 216 (todos), sin errores.
+
 ### 25/12/2026 — v1625: registro, nombre ocupado en rojo debajo del campo (como Gmail), sin popup
 - Gonzalo: «que no sea un popup… algo rojo que diga nombre ya existe, podés usar tal, como los Gmail… escrito tranqui». nombreOcupado(n) ya no abre #capaRecuperar: pone #perfilNombreErr debajo del campo: «⚠️ Benjamín ya existe. Podés usar: Benjamín97 · Benja784 · Benjamín4» (cada una se toca y queda en el campo; se chequea en Supabase que estén libres, sin internet quedan todas) + link chico «¿Sos vos? Recuperá tu partida» (recién ahí Google). Se borra al escribir. ES/EN/RU. Reemplaza el popup de v1617.
 - Probado a 412, 360 (inglés) y 1366: sin popup, Google no se abre, la sugerencia tocada queda en el campo.

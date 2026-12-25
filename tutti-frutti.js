@@ -1539,11 +1539,18 @@ const TuttiFrutti=(()=>{
       e.innerHTML=`📅 <b>${t3("Esta semana, para todos:","This week, for everyone:","На этой неделе для всех:")}</b> ${w.cats.map(c=>esc(etiq(c))).join(" · ")} · ⏱️ ${Number(w.tiempo)||60} s`;}).catch(()=>{});
     await defSubir(defDatos());
     const lista=await defLista(),ul=raiz&&raiz.querySelector("#tfdLista");if(!ul)return;
-    const yoI=lista.findIndex(f=>f.yo),TOP=30;
-    let html=lista.slice(0,TOP).map(filaRk).join("");
-    if(yoI>=TOP)html+=`<li class="tfd-sep">…</li>`+filaRk(lista[yoI],yoI);
-    ul.innerHTML=html;
-    ul.querySelectorAll("li[data-inv]").forEach(li=>li.onclick=()=>defInvitar(li.dataset.inv));
+    /* 25/12/2026 (Gonzalo: «solo veo 30, que se puedan ver todos así se juegan entre todos, o un ver más»): 30 por vez y
+       «Ver más» agrega 30 más hasta mostrar a todos los que aceptaron el ranking. */
+    const yoI=lista.findIndex(f=>f.yo);let TOP=30;
+    const pintarRk=()=>{
+      let html=lista.slice(0,TOP).map(filaRk).join("");
+      if(yoI>=TOP)html+=`<li class="tfd-sep">…</li>`+filaRk(lista[yoI],yoI);
+      if(TOP<lista.length)html+=`<li class="tfd-sep tfd-mas"><button type="button" id="tfdMas" style="width:100%;padding:10px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 15px Outfit,system-ui,sans-serif;cursor:pointer">⬇️ ${t3("Ver más","See more","Показать ещё")} (${lista.length-TOP})</button></li>`;
+      ul.innerHTML=html;
+      ul.querySelectorAll("li[data-inv]").forEach(li=>li.onclick=()=>defInvitar(li.dataset.inv));
+      const m=ul.querySelector("#tfdMas");if(m)m.onclick=e=>{e.stopPropagation();const y=ul.scrollTop;TOP+=30;pintarRk();ul.scrollTop=y;};
+    };
+    pintarRk();
     ul.scrollTop=0;
   }
   /* Al terminar una partida de «Defendé tu país»: sumar y mostrar el puesto. */
