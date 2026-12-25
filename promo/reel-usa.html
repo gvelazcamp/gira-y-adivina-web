@@ -131,11 +131,17 @@ body.limpio #ctrl{display:none}
   <!-- 9 · Final -->
   <section class="esc" id="s9">
     <div class="capa rayos" id="r9" style="left:50%;top:62cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
-    <img class="capa" id="f9" src="../assets/logo-en.webp" alt="Spin &amp; Guess" style="left:50%;top:16cqw;width:80cqw;margin-left:-40cqw;filter:drop-shadow(0 2cqw 3cqw #000a)">
-    <div class="titulo" id="g9" style="top:100cqw;font-size:12cqw"><span class="oro">100% FREE!</span></div>
-    <div class="chip" id="p9" style="top:122cqw;--c:#2ED18A;font-size:5.4cqw">▶ Get it on Google Play</div>
-    <div class="titulo" id="w9" style="top:143cqw;font-size:6.6cqw;font-family:Outfit;font-weight:900;color:#37D6C0">girayadivina.com</div>
-    <div class="titulo" id="d9" style="top:158cqw;font-size:4.6cqw;font-family:Outfit;font-weight:800;text-shadow:none;color:#ddd">📱 Phone · 💻 PC · 📺 TV</div>
+    <img class="capa" id="f9" src="../assets/logo-en.webp" alt="Spin &amp; Guess" style="left:50%;top:5cqw;width:54cqw;margin-left:-27cqw;filter:drop-shadow(0 2cqw 3cqw #000a)">
+    <div class="titulo" id="g9" style="top:60cqw;font-size:10cqw"><span class="oro">100% FREE!</span></div>
+    <div class="chip" id="p9" style="top:75cqw;--c:#2ED18A;font-size:5cqw">▶ Get it on Google Play</div>
+    <div class="capa" id="tv9" style="left:0;right:0;top:93cqw;height:56cqw"><div class="tv" style="top:0;width:86cqw;margin-left:-43cqw;background:linear-gradient(160deg,#20232b,#0d0f14)">
+      <div style="position:absolute;left:5%;right:5%;top:9%;height:17%;border-radius:99cqw;background:#2f333d;display:flex;align-items:center;padding:0 3.5cqw;font:600 4.2cqw Outfit,sans-serif;color:#fff;gap:2cqw;box-shadow:0 0 0 .5cqw #8ab4f8"><span style="opacity:.8">🔍</span><span id="bus9"></span><span id="cur9" style="width:.5cqw;height:4.6cqw;background:#8ab4f8"></span></div>
+      <div id="res9" style="position:absolute;left:5%;top:34%;display:flex;gap:3.5cqw;align-items:center;opacity:0">
+        <img src="../icono-192.png" alt="" style="position:static;width:20cqw;height:20cqw;border-radius:3.5cqw;box-shadow:0 0 0 .7cqw #fff,0 1.5cqw 3cqw #000a">
+        <div style="font-family:Outfit,sans-serif;color:#fff;text-align:left"><div style="font-weight:800;font-size:4.6cqw">Gira y Adivina</div><div style="font-size:3.2cqw;color:#bbb">Word Games · Trivia</div><div id="ins9" style="margin-top:1.6cqw;display:inline-block;background:#2ED18A;color:#062;font-weight:800;font-size:3.4cqw;padding:.8cqw 3.4cqw;border-radius:1.2cqw">Install</div></div>
+      </div></div><div class="pie" style="top:49.5cqw"></div></div>
+    <div class="titulo" id="t9" style="top:152cqw;font-size:5.4cqw">📺 SEARCH IT ON YOUR TV<br><span class="tur" style="font-size:4.4cqw">ANDROID TV · GOOGLE TV</span></div>
+    <div class="titulo" id="w9" style="top:168cqw;font-size:5.6cqw;font-family:Outfit;font-weight:900;color:#37D6C0">girayadivina.com</div>
   </section>
 
   <img class="capa" id="ovStop" src="../assets/logos-en/tutti-stop.webp" alt="" style="right:5cqw;top:24cqw;width:28cqw;z-index:50;display:none;filter:drop-shadow(0 1.5cqw 2cqw #000a)">
@@ -162,7 +168,7 @@ const img=(id,src)=>{const e=$(id),u="reel-usa/"+src+".webp";if(!e.getAttribute(
 
 /* ---------- tiempos: inicio de cada frase de la voz (se ajustan al audio) ---------- */
 const V=[0,2.5,5.1,6.9,9.05,11.1,13.05,14.7,17.6];
-const TOTAL=23.45;
+const TOTAL=25.8;
 
 const LOGOS=["assets/logos-en/cien.webp","assets/logos-en/impostor.webp","assets/logos-en/rosco-rioplatense.webp","assets/logos-en/tutti-stop.webp","assets/logos-en/linea-tiempo.webp","logo-pool.svg","assets/logos-en/palabra-secreta.webp","assets/logos-en/ahorcado.webp","assets/logos-en/sopa-fugaz.webp","assets/logos-en/quien-soy.webp","assets/logos-en/mimica.webp","assets/logos-en/agarrame-un-huevo.webp","assets/logos-en/memoria-giro.webp","assets/logos-en/frases-giro.webp","assets/logos-en/bomba-v2.webp"];
 (function(){const g=$("g8");LOGOS.forEach(l=>{const d=document.createElement("div");d.innerHTML=`<img src="../${l}" alt="">`;g.appendChild(d);});})();
@@ -210,7 +216,12 @@ escena(V[7],V[8],"30+ juegos","s8",lt=>{
 });
 escena(V[8],TOTAL+1,"Final","s9",lt=>{
   set("r9",{o:.9,r:lt*30});const x=pr(lt,0,.45);set("f9",{o:x,s:lerp(.4,1,eBack(x))*(1+.02*Math.sin(lt*4))});
-  golpe("g9",lt,.9);pop("p9",lt,1.4);$("p9").style.translate="-50% 0";golpe("w9",lt,1.8);golpe("d9",lt,2.2);
+  golpe("g9",lt,.7);pop("p9",lt,1.1);$("p9").style.translate="-50% 0";
+  const xt=pr(lt,1.7,2.2);set("tv9",{o:xt,y:lerp(30,0,eBack(xt))});golpe("t9",lt,2.4);
+  const Q="Gira y Adivina",nq=Math.floor(Q.length*pr(lt,2.6,4.0));$("bus9").textContent=Q.slice(0,nq);
+  $("cur9").style.opacity=(Math.floor(lt*3)%2||nq<Q.length)?1:0;
+  const xr=pr(lt,4.3,4.7);$("res9").style.opacity=xr;$("res9").style.transform=`scale(${lerp(.8,1,eBack(xr))})`;
+  $("ins9").style.transform=`scale(${lt>5?1+.06*Math.sin((lt-5)*6):1})`;golpe("w9",lt,5.2);
   $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
 });
 
