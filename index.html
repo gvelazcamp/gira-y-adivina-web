@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1639">
-<meta name="gya-web-change" content="Buscar otro rival si el rival se fue; Contactanos de Social pasa al ✉️; Gonzalo segundo en Tutti">
+<meta name="gya-web-release" content="v1640">
+<meta name="gya-web-change" content="PC: banderas de idioma alineadas con la tuerquita">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -13991,6 +13991,10 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"|
     box-shadow:0 0 18px #1b9ed32b;
   }
   html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar #perfilNombreTxt {max-width:150px}
+  /* 25/12/2026 (Gonzalo, opción 2): en PC las banderas de idioma terminan en el mismo lugar que la fila de abajo (alineadas con ⚙️),
+     no pegadas al borde derecho. Las dos filas comparten el ancho de la fila de abajo. Celular sin cambios. */
+  html:not(.tele-modo) body:not(.tvhost) #setup > .setup-topbar {display:grid!important;grid-template-columns:max-content;justify-content:start}
+  html:not(.tele-modo) body:not(.tvhost) #setup .setup-topbar .perfil-chip {width:auto;min-width:0}
   html:not(.tele-modo) body:not(.tvhost) #setup > .rondas {
     grid-column:1/-1;margin:0;gap:12px;
   }

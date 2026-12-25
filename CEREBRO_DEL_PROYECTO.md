@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1640: PC, banderas de idioma alineadas con ⚙️
+- Gonzalo: en PC las banderas 🇪🇸🇺🇸🇷🇺 quedaban solas en el borde derecho, lejos de todo. Eligió la opción 2: que terminen donde termina la fila de abajo (⚙️). En el bloque PC (`min-width:960px` + mouse) la barra es `display:grid; grid-template-columns:max-content` → las dos filas tienen el ancho de la de abajo. Medido en 1024, 1280×520, 1366 y 1920: banderas y ⚙️ terminan en el mismo píxel, 2 líneas. Celular (Pixel 7, 360 px) sin cambios.
+
 ### 25/12/2026 — v1639: «🎮 Buscar otro rival», Contactanos → ✉️, Gonzalo segundo en Tutti
 - Duelos (duelo-extensiones.js): si el rival se fue (o abandonó en plena partida) sale «🎮 Buscar otro rival» en vez de la revancha: en la liga vuelve a elegir rival; con amigos abre «Jugar online».
 - Social: se ocultó «💬 Contactanos» (queda el ✉️ de arriba, que ahora guarda en la misma bandeja `gya_contactos` que veía Gonzalo en Más opciones › Mensajes).
