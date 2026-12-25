@@ -265,7 +265,9 @@ const grupoDe=n=>n>=1&&n<=7?"lisas":n>=9?"rayadas":null;
 const quedan=g=>bolas.filter(b=>b.dentro&&grupoDe(b.n)===g).length;
 
 /* ---------- estado y reglas ---------- */
-function nuevoEstado(){return {turno:Math.random()<.5?0:1,tiros:1,grupos:null,saque:true,colocar:false,jug:[0,0],ultima:{lisas:null,rayadas:null},negra:[null,null],eligiendo:false};}
+/* 25/12/2026 (Gonzalo, por las quejas de Plato: «el que gana siempre empieza»): en la revancha saca el que perdió; la primera, al azar. */
+let ultGanador=null;
+function nuevoEstado(){return {turno:ultGanador==null?(Math.random()<.5?0:1):1-ultGanador,tiros:1,grupos:null,saque:true,colocar:false,jug:[0,0],ultima:{lisas:null,rayadas:null},negra:[null,null],eligiendo:false};}
 /* ---------- 2 vs 2 (21/12/2026, Gonzalo): dos parejas que tiran por turnos (Gonzalo → rival 1 → compañero → rival 2).
    st.turno es la pareja; st.jug[p] = quién de la pareja tira; st.eq = los 4 lugares {n,a,nv,c}
    (c: "h" este celular / el anfitrión, "g" el amigo invitado, "b" la compu). Sin st.eq es el 1 vs 1 de siempre. */
@@ -358,7 +360,7 @@ function terminarLocal(ganador,motivo0){
   if(TVVER){fin=true;pintarBarra();tono(660,.5,.2);if(st&&st.eq){nombres=[nomPareja(0),nomPareja(1)];}
     const mot=Array.isArray(motivo0)?M(...motivo0):String(motivo0||"");
     capa(`<h1>🏆 ${T(`¡Ganó ${escH(nombres[ganador])}!`,`${escH(nombres[ganador])} wins!`,`Победил ${escH(nombres[ganador])}!`)}</h1><p>${escH(mot)}</p><p>📱 ${T("La revancha se pide desde el celular","Ask for a rematch from the phone","Реванш — с телефона")}</p>`);return;}
-  fin=true;pintarBarra();tono(ganador===yo?660:180,.5,.2);clearTimeout(botTimer);
+  fin=true;ultGanador=ganador===0||ganador===1?ganador:null;pintarBarra();tono(ganador===yo?660:180,.5,.2);clearTimeout(botTimer);
   if(st&&st.eq){nombres=[nomPareja(0),nomPareja(1)];avatares=[st.eq[0][0].a||null,st.eq[1][0].a||null];}
   const motivo=Array.isArray(motivo0)?M(...motivo0):String(motivo0||"");
   const titulo=ganador===yo?T("¡Ganaste! 🎱","You won! 🎱","Ты победил! 🎱"):T(`Ganó ${nombres[ganador]}`,`${nombres[ganador]} won`,`Победил ${nombres[ganador]}`);
@@ -1067,7 +1069,7 @@ let finoT=0;const fino=d=>{if(!puedoJugar())return;angulo+=d;mandarApunta();};
 
 /* ---------- menú ---------- */
 function capa(html){if(html&&typeof espera==="function")espera(false);const c=$("capa");if(!html){c.style.display="none";c.innerHTML="";return}c.style.display="flex";c.innerHTML=`<div class="caja">${html}</div>`;}
-function menu(){
+function menu(){ultGanador=null;
   fin=true;clearTimeout(botTimer);modo="bot";
   const d=datosPool(),g=d.ganadas||0;niveles[0]=miNivel();
   capa(`<h1>🎱 Pool Bar</h1><p>${T("Pool uruguayo, como en el bar","Uruguayan pool, just like at the bar","Уругвайский пул, как в баре")}</p>
@@ -1227,7 +1229,9 @@ function conectar(cb){
   const tema="gyapool/"+sala;let mio=null,avisado=false;
   MB.conectar(()=>{if(red!==mio){try{mio.end()}catch(_){}return}
       red.subscribe(tema);red.on("message",(t,pl)=>{if(t===tema)recibir(pl)});if(!avisado){avisado=true;cb(true);}
-      clearInterval(tPing);tPing=setInterval(()=>{mandar({k:"ping"});if(modo==="online"&&st&&!fin&&tVisto&&Date.now()-tVisto>45000)mensaje(T(`Se cortó la conexión con ${nomOtro()}…`,`Lost connection with ${nomOtro()}…`,`Связь с ${nomOtro()} потеряна…`),true);},15000);},
+      clearInterval(tPing);tPing=setInterval(()=>{mandar({k:"ping"});/* 25/12/2026 (quejas de Plato: «si el rival se va el juego sigue»): si el otro no da señales por 75 s (cerró la app o se le cortó), ganás vos. En 2 vs 2 no (ahí lo reemplaza la compu). */
+      if(modo==="online"&&st&&!fin&&!st.eq&&tVisto&&Date.now()-tVisto>75000){terminarLocal(yo,["abandono",nomOtro()]);return;}
+      if(modo==="online"&&st&&!fin&&tVisto&&Date.now()-tVisto>45000)mensaje(T(`Se cortó la conexión con ${nomOtro()}…`,`Lost connection with ${nomOtro()}…`,`Связь с ${nomOtro()} потеряна…`),true);},15000);},
     ()=>{if(red===mio&&!avisado){avisado=true;cb(false);}},w=>{mio=w;red=w;});
 }
 function cortarRed(){clearInterval(tPing);clearInterval(tHola);if(red){try{mandar({k:"chau"})}catch(_){}const w=red;red=null;setTimeout(()=>{try{w.end()}catch(_){}},250);}otroId=null;}

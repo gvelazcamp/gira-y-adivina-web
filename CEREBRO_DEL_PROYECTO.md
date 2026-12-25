@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1631: Pool online más justo (lecciones de las reseñas de Plato)
+- Gonzalo leyó reseñas malas de Plato y pidió que no nos pase: (2) «si el rival se va, el juego sigue» y (3) «el que gana siempre empieza».
+- Pool (pool.html): si el otro no da señales por 75 s en una partida online 1 vs 1 (cerró la app o se cortó), ganás por abandono (antes solo salía «Se cortó la conexión…»; si se iba con «Salir» ya ganabas). En 2 vs 2 sigue reemplazándolo la compu.
+- Revancha: saca el que perdió (ultGanador; la primera partida y al volver al menú, al azar). Probado: ganó 0 → saca 1, ganó 1 → saca 0.
+- Los demás juegos online (duelos de extensiones, Tutti) son simultáneos, no por turnos: no tienen este problema.
+- PENDIENTE (7, mismo día): filtro de malas palabras en nombres; Gonzalo pidió primero la lista de nombres con insultos antes de obligar a cambiarlos.
+
 ### 25/12/2026 — v1630: Palabra Secreta, «Defendé tu país» y «Jugá contra un amigo» pasan al popup
 - Gonzalo: «que Defendé tu país y jugar contra otro salgan acá en el popup; que solo Jugá colaborativo esté dentro de Palabra Secreta, así entra sin scroll». En el «¿Cómo se juega?» (sale al abrir el juego y con «?»), debajo de «Entendido»: «🌎 Defendé tu país» y «⚔️ Jugá contra un amigo» (ES/EN/RU), que cierran el popup y hacen lo mismo que antes (tocan #psDefensa / #psDuelo, que quedan ocultos en la pantalla del juego). Abajo del teclado queda solo «🤝 Jugá colaborativo».
 - Sobrante de scroll medido: 412 px 0 (antes también había), 360 px 18 (antes 84), PC 1366 43 (antes 76). palabra-secreta.js?v=pop1630.
