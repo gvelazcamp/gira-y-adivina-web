@@ -4014,7 +4014,7 @@
       enviar(m.m);}
     function pintar(raiz){
       if(!iframe||!raiz.contains(iframe)){listo=false;
-        raiz.innerHTML=sinCel?`<div class="tl-pze"><iframe src="pool.html?tvctl=1&amp;v=1624" title="Pool Bar"></iframe></div>`:`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1624" title="Pool Bar"></iframe></div>`;
+        raiz.innerHTML=sinCel?`<div class="tl-pze"><iframe src="pool.html?tvctl=1&amp;v=1628" title="Pool Bar"></iframe></div>`:`<div class="tl-pze"><iframe src="pool.html?tvver=1&amp;n=${encodeURIComponent(nombreDe(T,dueno))}&amp;v=1628" title="Pool Bar"></iframe></div>`;
         iframe=raiz.querySelector("iframe");}
     }
     function cel(){return{pantalla:"pool_tv",dueno,tv:sinCel?1:0,nombre:sinCel?"":nombreDe(T,dueno),amigo};}
@@ -4784,14 +4784,14 @@
         if(poolMarco&&poolMarco.dataset.inv===c.amigo&&document.body.contains(poolMarco))return;
         if(poolMarco)poolMarco.remove();
         raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>${LRM("Entrando a la partida…","Joining the match…","Входим в игру…")}</p></div>`;
-        poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&unir="+encodeURIComponent(c.amigo)+"&v=1624";poolMarco.dataset.inv=c.amigo;poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
+        poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&unir="+encodeURIComponent(c.amigo)+"&v=1628";poolMarco.dataset.inv=c.amigo;poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
         poolMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#1d1430";
         document.body.appendChild(poolMarco);oirPool();return;}
       if(poolMarco&&poolMarco.dataset.inv&&(c.dueno===yo||!c.amigo)){poolMarco.remove();poolMarco=null;}
       if(c.dueno!==yo){if(poolMarco){poolMarco.remove();poolMarco=null;}raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>${c.tv?LRM("Se está jugando con el control de la tele. ¡Mirá la tele 📺!","Someone is playing with the TV remote. Watch the TV 📺!","Играют пультом от телевизора. Смотри на экран 📺!"):`<b>${esc(c.nombre||"")}</b> ${LRM("está jugando desde su celular. ¡Mirá la tele 📺!","is playing from their phone. Watch the TV 📺!","играет со своего телефона. Смотри на экран 📺!")}`}</p></div>`;return;}
       if(poolMarco&&document.body.contains(poolMarco))return;
       raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>🎱 Pool Bar</h2><p>Se ve en la tele 📺</p></div>`;
-      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=1624";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
+      poolMarco=document.createElement("iframe");poolMarco.src="pool.html?tvcel=1&v=1628";poolMarco.className="tl-pze-cel";poolMarco.title="Pool Bar";
       poolMarco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:2147483000;background:#1d1430";
       document.body.appendChild(poolMarco);oirPool();
     }

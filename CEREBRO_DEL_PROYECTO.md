@@ -652,6 +652,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1628: todos los «Defendé tu país» igual que el del Tutti
+- Gonzalo: «Defendé tu país o todo lo que diga defendé haga lo mismo». En Palabra Secreta, El Rosco y Pool Bar:
+  - «⬇️ Ver más (N)» de a 30 hasta ver a todos (antes cortaba en 30).
+  - Gonzalo deja de quedar siempre primero: fijo en Palabra 4900, Rosco 29 (racha 7), Pool 5000 (lo que mostraba ese día); aparece para todos aunque no venga del servidor (UY, avatar-22). PENDIENTE: volver a hacerlo sumar cuando él diga.
+  - Palabra Secreta y Rosco: tocar a un jugador real (marcado ⚔️) abre window.gyaInvitarRival (index.html, ES/EN/RU) → invEnviarJuego(nombre,"palabra"|"rosco"): invitación a un duelo. Pool no tiene invitaciones por nombre (no está en INV_JUEGOS), ahí solo Ver más + Gonzalo fijo.
+- ?v: palabra-secreta.js y rosco-rioplatense.js def1628, pool.html/pool.js 1628.
+- Probado con los rankings reales: 30 → Ver más → todos; Gonzalo 🥇 fijo, invitable desde otro jugador, «(vos)» sin invitar para él.
+
 ### 25/12/2026 — v1627: Defendé tu país, Gonzalo deja de sumar y se lo puede invitar
 - Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival para jugar». defLista: antes Gonzalo quedaba siempre primero (máximo de todos + 137 + algo por día). Ahora queda fijo en GZ_PTS=5753 (lo que mostraba ese día), aparece para todos aunque no venga del servidor (bandera UY, avatar-22) y, para los demás, su fila es «real»: se toca y sale «Invitar a jugar». Si alguien supera 5753, lo pasa. PENDIENTE: cuando Gonzalo diga, volver a hacerlo sumar (cambiar GZ_PTS o sacar el fijo).
 - Probado con el ranking real: otro jugador ve «🥇 Gonzalo ⚔️ 5.753» y al tocarlo se abre invitar; Gonzalo se ve «(vos)» sin invitarse.

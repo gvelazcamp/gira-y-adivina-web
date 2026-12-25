@@ -782,9 +782,9 @@ const PalabraSecreta=(()=>{
     const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true})));
     const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
     if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:pdAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,yo:true});
-    /* El creador (Gonzalo) siempre primero, para todos. */
-    const gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");
-    if(gz)gz.pts=todos.reduce((m,x)=>x===gz?m:Math.max(m,x.pts),0)+(2+Math.floor(Date.now()/86400000)%3)*100;
+    /* 25/12/2026 (Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival», y «todo lo que diga Defendé que haga lo mismo»): Gonzalo fijo en 4900 (lo que mostraba ese día), lo ven todos y se lo puede invitar. */
+    let gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22"};todos.push(gz);}
+    gz.pts=4900;if(!gz.yo)gz.real=true;
     return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
   function pdToast(t){let d=document.getElementById("psdToast");if(!d){d=document.createElement("div");d.id="psdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
   function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T3("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T3("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
@@ -846,9 +846,16 @@ const PalabraSecreta=(()=>{
     pq("psdVolver").onclick=pdCerrar;
     try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
     const L=await pdLista(),ul=pq("psdLista");if(!ul)return;
-    const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${pdEsc(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${pdEsc(f.nombre)}${f.yo?" ("+T3("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
-    const yoI=L.findIndex(f=>f.yo);let h=L.slice(0,30).map(fila).join("");if(yoI>=30)h+=`<li>⋯</li>`+fila(L[yoI],yoI);
-    ul.innerHTML=h;ul.scrollTop=0;
+    const fila=(f,k)=>`<li class="${f.yo?"yo":""}"${f.real&&!f.yo?` data-inv="${pdEsc(f.nombre)}" style="cursor:pointer"`:""}><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${pdEsc(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${pdEsc(f.nombre)}${f.yo?" ("+T3("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
+    /* «Ver más» de a 30 hasta ver a todos (25/12/2026, igual que el Tutti). */
+    const yoI=L.findIndex(f=>f.yo);let TOP=30;
+    const pintar=()=>{let h=L.slice(0,TOP).map(fila).join("");if(yoI>=TOP)h+=`<li>⋯</li>`+fila(L[yoI],yoI);
+      if(TOP<L.length)h+=`<li class="gya-vermas" style="display:block;padding:0;border:0;background:none"><button type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 15px Outfit,system-ui,sans-serif;cursor:pointer">⬇️ ${T3("Ver más","See more","Показать ещё")} (${L.length-TOP})</button></li>`;
+      const y=ul.scrollTop;ul.innerHTML=h;ul.scrollTop=y;
+      const m=ul.querySelector(".gya-vermas button");if(m)m.onclick=e=>{e.stopPropagation();TOP+=30;pintar();};
+      ul.querySelectorAll("li[data-inv]").forEach(li=>li.onclick=()=>{if(typeof window.gyaInvitarRival==="function")window.gyaInvitarRival(li.dataset.inv,"palabra");});
+    };
+    pintar();
   }
   function defStart(match,cb){defMatch=null;defFinTxt="";defEnDuelo=true;
     pdRpc("start",match?{match}:{}).then(r=>{if(r&&r.ok){defMatch=r.id;if(cb)cb(r.id);return;}if(cb)cb(null);
