@@ -919,17 +919,19 @@ const RoscoRioplatense=(()=>{
   /* Virtuales: suben de a poco (nunca bajan); su racha cambia cada día. */
   function pdBots(){const d=Math.max(0,Math.floor(Date.now()/86400000)-PD_DIA0);
     return PD_BOTS.map(([nombre,pais,g,base,sem],i)=>{const L=g==="m"?PD_AV_M:PD_AV_F;
-      return {nombre,pais,avatar:L[(i*3+5)%L.length],pts:base+Math.floor((d+i)*sem/7),racha:((d*7+i*5)>>>0)%6};});}
+      const F=window.gyaTemporada?gyaTemporada.frac():null;
+      return {nombre,pais,avatar:L[(i*3+5)%L.length],pts:F==null?base+Math.floor((d+i)*sem/7):Math.round((base+Math.floor((6+i)*sem/7))*F),racha:((d*7+i*5)>>>0)%6};});}
   async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:pdAvatar(),oculto:!d.si});
     if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.racha=r.racha;k.mejor=r.mejor;pdGuardar(k);}return r;}
-  async function pdLista(){let rem=[];try{const r=await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+  /* 25/12/2026 (Gonzalo): temporada mensual — el ranking muestra los puntos del mes (gya_temporada); los virtuales arrancan de cero cada mes y Gonzalo ya no queda fijo. */
+  async function pdLista(){let rem=[];try{const r=window.gyaTemporada?await gyaTemporada.top("rosco"):await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
     const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
     const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,racha:Number(x.racha)||0,real:true})));
     const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
     if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:pdAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,racha:yoR?Number(yoR.racha)||0:d.racha||0,yo:true});
     /* 25/12/2026 (Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival», y «todo lo que diga Defendé que haga lo mismo»): Gonzalo fijo en 29 (lo que mostraba ese día), lo ven todos y se lo puede invitar. */
     let gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22"};todos.push(gz);}
-    gz.pts=29;gz.racha=Math.max(gz.racha||0,7);if(!gz.yo)gz.real=true;
+    if(!window.gyaTemporada)gz.pts=29;else gz.pts=gz.pts||0;gz.racha=Math.max(gz.racha||0,7);if(!gz.yo)gz.real=true;
     return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
   function pdToast(t){let d=document.getElementById("rrdToast");if(!d){d=document.createElement("div");d.id="rrdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
   function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T3("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T3("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
@@ -977,7 +979,7 @@ const RoscoRioplatense=(()=>{
     return T3(`🎡 ¡${pdApodo()||"Tu amigo"} te invita a defender tu país en El Rosco! Cada rosco completo suma para tu bandera en el Ranking mundial de Girá y Adiviná. Entrá acá: `,`🎡 ${pdApodo()||"Your friend"} invites you to defend your country in The Word Wheel! Every complete wheel counts for your flag in the Girá y Adiviná World Ranking. Join here: `,`🎡 ${pdApodo()||"Твой друг"} приглашает тебя защитить свою страну в «Круге»! Каждый пройденный круг идёт в зачёт твоему флагу в мировом рейтинге Girá y Adiviná: `)+base+"?ext=rosco-rioplatense&def=1&de="+encodeURIComponent(pdApodo());}
   async function defRanking(){
     defOn=false;
-    pdCapa(`<h3>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")}</h3><p>🏆 ${T3("Ranking mundial del Rosco","Word Wheel World Ranking","Мировой рейтинг «Круга»")} · <b>+1</b> ${T3("por rosco completo","per complete wheel","за пройденный круг")}</p>
+    pdCapa(`<h3>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")}</h3><p>🏆 ${T3("Ranking mundial del Rosco","Word Wheel World Ranking","Мировой рейтинг «Круга»")} · <b>+1</b> ${T3("por rosco completo","per complete wheel","за пройденный круг")}</p><div id="rrdTemp"></div>
     <ol class="rrd-lista" id="rrdLista"><li>⏳</li></ol>
     <button type="button" class="rrd-btn def" id="rrdJugar">⚔️ ${T3("Jugar y sumar roscos","Play and add wheels","Играть и набирать круги")}</button>
     <button type="button" class="rrd-btn wpp" id="rrdComp">📲 ${T3("Compartir con un amigo","Share with a friend","Поделиться с другом")}</button>
@@ -991,6 +993,7 @@ const RoscoRioplatense=(()=>{
     pq("rrdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});pdCerrar();};
     pq("rrdVolver").onclick=pdCerrar;
     try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+    try{if(window.gyaTemporada){gyaTemporada.caja(pq("rrdTemp"),"rosco");gyaTemporada.cobrar();}}catch(_){}
     const L=await pdLista(),ul=pq("rrdLista");if(!ul)return;
     const fila=(f,k)=>`<li class="${f.yo?"yo":""}"${f.real&&!f.yo?` data-inv="${pdEsc(f.nombre)}" style="cursor:pointer"`:""}><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${pdEsc(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${pdEsc(f.nombre)}${f.yo?" ("+T3("vos","you","ты")+")":""}</b>${f.racha>1?`<i>🔥${f.racha}</i>`:""}<em>${pdFmt(f.pts)}</em></li>`;
     /* «Ver más» de a 30 hasta ver a todos (25/12/2026, igual que el Tutti). */
@@ -1011,7 +1014,7 @@ const RoscoRioplatense=(()=>{
     const pon=t=>{el.innerHTML=t;if(t!=="🌎 …"){pdCss();pdToast(el.textContent);clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>document.getElementById("rrdToast")?.remove(),6000);}};
     pon("🌎 …");
     const intento=n=>pdRpc("finish",{id,aciertos,total,faltan}).then(r=>{
-      if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.racha=r.racha;k.mejor=r.mejor;pdGuardar(k);
+      if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.racha=r.racha;k.mejor=r.mejor;pdGuardar(k);try{window.gyaTemporada?.jugada();}catch(_){}
         pon(r.completo?`🌎 +1 ${T3("rosco para","wheel for","круг для")} ${pdBand(pdPais())} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)} · 🔥 ${T3("racha","streak","серия")} ${r.racha}`:`🌎 ${T3("Rosco incompleto: para sumar respondé todas las letras y acertá el 80 %. La racha vuelve a 0.","Incomplete wheel: answer every letter and get 80% right to score. Your streak resets.","Круг не пройден: ответь на все буквы и угадай 80 %. Серия сброшена.")} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
       else pon(r&&r.motivo==="invalida"?"🌎 "+T3("Rosco muy corto: no suma.","Too short: it doesn't count.","Слишком быстро: не засчитано."):"🌎 "+T3("Este rosco no suma.","This wheel doesn't count.","Этот круг не засчитан."));})
      .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T3("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});

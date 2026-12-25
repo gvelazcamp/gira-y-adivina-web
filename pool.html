@@ -1516,17 +1516,20 @@ async function pdRpc(op,p){const supa=parent.obtenerSupa&&parent.obtenerSupa();i
 /* Virtuales: sus victorias suben un poco cada día (nunca bajan) → el orden va cambiando. */
 function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
   return PD_BOTS.map(([nombre,pais,g,base,prom],i)=>{const h=((d*2654435761+i*40503)>>>0)%(prom+1),L=g==="m"?PD_AV_M:PD_AV_F;
-    return {nombre,pais,avatar:L[(i*5+3)%L.length],pts:(base+d*prom+h)*100};});}
+    const G=(()=>{try{return parent.gyaTemporada||null}catch(_){return null}})(),F=G?G.frac():null;
+    return {nombre,pais,avatar:L[(i*5+3)%L.length],pts:(F==null?base+d*prom+h:Math.round((base+6*prom)*F)+h)*100};});}
 async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:miAvatar(),oculto:!d.si});
   if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);}return r;}
-async function pdLista(){let rem=[];try{const r=await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+/* 25/12/2026 (Gonzalo): temporada mensual — el ranking muestra los puntos del mes (gya_temporada); los virtuales arrancan de cero cada mes y Gonzalo ya no queda fijo. */
+function pdTemp(){try{return parent.gyaTemporada||null}catch(_){return null}}
+async function pdLista(){let rem=[];try{const G=pdTemp(),r=G?await G.top("pool"):await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
   const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
   const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true})));
   const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
   if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:miAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,yo:true});
   /* 25/12/2026 (Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival», y «todo lo que diga Defendé que haga lo mismo»): Gonzalo fijo en 5000 (lo que mostraba ese día), lo ven todos y se lo puede invitar. */
   let gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22"};todos.push(gz);}
-  gz.pts=5000;if(!gz.yo)gz.real=true;
+  if(!pdTemp())gz.pts=5000;else gz.pts=gz.pts||0;if(!gz.yo)gz.real=true;
   return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
 function pdToast(t){let d=$("pdToast");if(!d){d=document.createElement("div");d.id="pdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
 function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
@@ -1552,7 +1555,7 @@ function defAbrir(desafio){
 function pdComoCambiar(){pdToast(T("Tu bandera se cambia en el inicio: tocá la bandera de arriba, al lado de la campanita.","Change your flag on the home screen: tap the flag at the top, next to the bell.","Флаг меняется на главном экране: нажми на флаг вверху, рядом с колокольчиком."));}
 async function defRanking(){
   defOn=false;
-  capa(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial del Pool Bar","Pool Bar World Ranking","Мировой рейтинг Pool Bar")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p>
+  capa(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial del Pool Bar","Pool Bar World Ranking","Мировой рейтинг Pool Bar")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p><div id="pdTemp"></div>
   <ol class="pd-lista" id="pdLista"><li>⏳</li></ol>
   <button class="btn def" id="pdJugar">⚔️ ${T("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
   <button class="btn wpp" id="pdComp">📲 ${T("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
@@ -1566,6 +1569,7 @@ async function defRanking(){
   $("pdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});menu();};
   $("pdVolver").onclick=menu;
   try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+  try{const G=pdTemp();if(G){G.caja($("pdTemp"),"pool");G.cobrar();}}catch(_){}
   const L=await pdLista(),ul=$("pdLista");if(!ul)return;
   const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${escH(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
   /* «Ver más» de a 30 hasta ver a todos (25/12/2026, igual que el Tutti). */
@@ -1586,7 +1590,7 @@ function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
   const pon=t=>{defFinTxt=t;const f=$("defFin");if(f)f.innerHTML=t;};
   pon("🌎 …");
   const intento=n=>pdRpc("finish",{id,gane:!!gane}).then(r=>{
-    if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);
+    if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);try{pdTemp()?.jugada();}catch(_){}
       pon(r.sumados>0?`🌎 +${pdFmt(r.sumados)} ${T("para","for","для")} ${pdBand(pdPais())} · ${T("Total","Total","Всего")} ${pdFmt(r.pts)}`:`🌎 ${T("Ganá la próxima para sumar +100","Win the next one to get +100","Выиграй следующую, чтобы получить +100")} · ${T("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
     else pon(r&&r.motivo==="invalida"?"🌎 "+T("Partida muy corta: no suma.","Match too short: it doesn't count.","Слишком короткая партия: не засчитана."):"🌎 "+T("Esta partida no suma.","This match doesn't count.","Эта партия не засчитана."));})
    .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});

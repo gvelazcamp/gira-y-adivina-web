@@ -1383,7 +1383,8 @@ const TuttiFrutti=(()=>{
     const d=Math.max(1,Math.floor(Date.now()/86400000)-DIA0+1);
     return BOTS_PAIS.map(([nombre,pais,g,base,prom],i)=>{
       const h=((d*2654435761+i*40503)>>>0)%prom,lista=g==="m"?(typeof AVATARES_M!=="undefined"?AVATARES_M:[]):(typeof AVATARES_F!=="undefined"?AVATARES_F:[]);
-      return {nombre,pais,avatar:lista.length?lista[(i*7)%lista.length]:null,pts:base+d*prom+h,bot:true};});
+      const F=window.gyaTemporada?gyaTemporada.frac():null;
+      return {nombre,pais,avatar:lista.length?lista[(i*7)%lista.length]:null,pts:F==null?base+d*prom+h:Math.round((base+6*prom)*F)+h,bot:true};});
   }
   function supaTf(){try{return typeof obtenerSupa==="function"?obtenerSupa():null;}catch(e){return null;}}
   /* Todo pasa por la función del servidor gya_tutti_pais (tabla privada):
@@ -1402,7 +1403,8 @@ const TuttiFrutti=(()=>{
   const normAp=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
   /* Lista completa: virtuales + reales (y yo, aunque no haya conexión). */
   async function defLista(){
-    let remotos=[];try{const r=await defRpc("top",{});if(Array.isArray(r))remotos=r;}catch(e){}
+/* 25/12/2026 (Gonzalo): temporada mensual — el ranking muestra los puntos del mes (gya_temporada); los virtuales arrancan de cero cada mes y Gonzalo ya no queda fijo. */
+    let remotos=[];try{const r=window.gyaTemporada?await gyaTemporada.top("tutti"):await defRpc("top",{});if(Array.isArray(r))remotos=r;}catch(e){}
     const d=defDatos(),ap=miApodo(),apn=normAp(ap);
     const reales=remotos.filter(x=>normAp(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true}));
     const todos=botsPais().filter(b=>normAp(b.nombre)!==apn).concat(reales);
@@ -1413,8 +1415,8 @@ const TuttiFrutti=(()=>{
        antes siempre quedaba primero (máximo + 137). Ahora queda fijo en 5753 (lo que tenía ese día), lo ven todos
        y se lo puede tocar para invitarlo a jugar. */
     const GZ_PTS=5753;let gz=todos.find(x=>normAp(x.nombre)==="gonzalo");
-    if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22",pts:GZ_PTS};todos.push(gz);}
-    gz.pts=GZ_PTS;if(!gz.yo){gz.real=true;delete gz.bot;}
+    if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22",pts:window.gyaTemporada?0:GZ_PTS};todos.push(gz);}
+    if(!window.gyaTemporada)gz.pts=GZ_PTS;if(!gz.yo){gz.real=true;delete gz.bot;}
     return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
   }
   function avisoDef(r){
@@ -1524,6 +1526,7 @@ const TuttiFrutti=(()=>{
     defCss();parar();cerrarSala();
     pantalla(`<div class="mg-panel tfd"><h3>🌎 ${t3("Defendé tu país","Defend your country","Защити свою страну")}</h3>
       <p class="imp-ayuda">🏆 ${t3("Ranking mundial de Tutti Frutti","Tutti Frutti World Ranking","Мировой рейтинг Tutti Frutti")}</p>
+      <div id="tfdTemp"></div>
       <p class="tfd-semana" id="tfdSemana"></p>
       <ol class="tfd-lista" id="tfdLista"><li class="tfd-sep">⏳</li></ol>
       <p class="tfd-toca">⚔️ ${t3("Tocá a un jugador para invitarlo a jugar","Tap a player to invite them","Нажми на игрока, чтобы пригласить")}</p>
@@ -1538,6 +1541,7 @@ const TuttiFrutti=(()=>{
     q("tfdCompartir").onclick=()=>{defSalaPend=true;crearSala();
       try{window.open("https://wa.me/?text="+encodeURIComponent(textoInvitacion()),"_blank");}catch(e){}};
     q("tfdBandera").onclick=defComoCambiar;
+    try{if(window.gyaTemporada){gyaTemporada.caja(raiz.querySelector("#tfdTemp"),"tutti");gyaTemporada.cobrar();}}catch(e){}
     q("tfdSalirRk").onclick=()=>{const n=defDatos();n.si=false;defGuardar(n);defSubir(n);configurar();};
     defRpc("semana",{}).then(w=>{const e=raiz&&raiz.querySelector("#tfdSemana");if(!e||!w||!Array.isArray(w.cats))return;
       e.innerHTML=`📅 <b>${t3("Esta semana, para todos:","This week, for everyone:","На этой неделе для всех:")}</b> ${w.cats.map(c=>esc(etiq(c))).join(" · ")} · ⏱️ ${Number(w.tiempo)||60} s`;}).catch(()=>{});
@@ -1567,6 +1571,7 @@ const TuttiFrutti=(()=>{
     let r=null;for(let k=0;k<3&&!(r&&(r.ok||r.motivo));k++){try{r=await defRpc("finish",{id:mt.id,pts:Math.max(0,Math.round(pts||0)),gane:!!gane,rondas});}catch(e){r=null;await new Promise(z=>setTimeout(z,1500));}}
     if(!r||!r.ok){p.textContent="🌎 "+t3("Esta partida no sumó para el ranking.","This match didn't count for the ranking.","Эта партия не засчитана в рейтинг.");return;}
     const d=defDatos();d.si=true;d.pts=Number(r.pts)||0;d.partidas=r.partidas||0;d.ganadas=r.ganadas||0;defGuardar(d);
+    try{window.gyaTemporada?.jugada();}catch(e){}
     p.innerHTML=`🌎 +${fmtPts(r.sumados||0)} ${t3("puntos para","points for","очков для")} ${banderaDe(miPais())} · ${t3("Total","Total","Всего")} ${fmtPts(d.pts)}${r.bono?`<br>🏆 ${t3("Incluye +50 por ganar la partida","Includes +50 for winning","Включая +50 за победу")}`:""}<br><span id="tfdPuesto"></span>`;
     const lista=await defLista(),i=lista.findIndex(f=>f.yo),e=raiz&&raiz.querySelector("#tfdPuesto");
     if(e&&i>=0)e.textContent=t3("Puesto ","Rank ","Место ")+"#"+(i+1)+t3(" del mundo"," in the world"," в мире");

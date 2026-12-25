@@ -652,6 +652,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1632: temporadas en Defendé tu país, premio semanal, misiones con monedas y regalos (lecciones de las reseñas de Plato)
+- Gonzalo aprobó (4) misiones con monedas, premio semanal SOLO a los 3 primeros, regalar a un amigo y ranking por temporada mensual. «Ver un anuncio a cambio de energía» NO se toca.
+- **Servidor** (puente `herramientas/gya-sql/ejecutar.sql`, workflow gya-sql): función nueva `public.gya_temporada(p_op,p)` + esquema privado `gya_temporada_priv` (tabla `cobros`). No toca las funciones de cada juego: suma los puntos de las partidas (`entries.termino`) del mes y de la semana, hora de Montevideo. Ops: `top` (lista del mes, hasta 1000 —ya no el tope de 200—), `semana` (podio de esta semana, de la pasada y campeones del mes pasado), `premio` (cobra una vez por semana: 🥇3000 · 🥈2000 · 🥉1000 monedas; Gonzalo excluido; verifica dueño del perfil como los juegos). Juegos: tutti, ps, rosco, pool.
+- **Juegos** (tutti-frutti.js, palabra-secreta.js, rosco-rioplatense.js, pool.html): el ranking muestra los puntos del MES; arriba una cajita «🏆 Temporada de diciembre · termina en N días / 🎁 Premio semanal / 📅 Esta semana: podio / 👑 Campeones del mes pasado». Los virtuales arrancan de cero cada mes (`gyaTemporada.frac()`), Gonzalo ya no queda fijo (muestra sus puntos reales del mes; sigue invitable). Los totales de siempre siguen guardados en el servidor.
+- **index.html** `window.gyaTemporada` (top, caja, cobrar, jugada, frac). El premio se cobra solo 20 s después de abrir y al abrir un ranking: aviso chiquito (toast), sin popup.
+- **Misiones**: «Objetivos diarios» pasó a llamarse «Misiones diarias» (ES/EN/RU). Las de los juegos daban 0 → ahora dan monedas (Sopa 40/60, Rueda 40/60, Palabra 80, Rosco 60, 100 Rioplatenses 40, «Jugá a …» 50). Misión nueva «Jugá 1 partida de Defendé tu país» (100), también en EN/RU.
+- **Regalo**: arriba de las misiones «🎁 Regalale a un amigo» (uno por día): manda por WhatsApp `?regalo=<código>`; el amigo recibe 🪙150 y ⚡1 (toast). No vale el propio, ni el mismo dos veces, ni más de uno por día, vence a los 3 días. Es del lado del celular (sin servidor).
+- Probado: 4 rankings con temporada y sin scroll de página a 412; regalo recibido (+150), propio y repetido rechazados; misiones a 412/360/1366 y EN; iPhone 13 (app) y Pixel 7 sin errores ni popups nuevos.
+
 ### 25/12/2026 — v1631: Pool online más justo (lecciones de las reseñas de Plato)
 - Gonzalo leyó reseñas malas de Plato y pidió que no nos pase: (2) «si el rival se va, el juego sigue» y (3) «el que gana siempre empieza».
 - Pool (pool.html): si el otro no da señales por 75 s en una partida online 1 vs 1 (cerró la app o se cortó), ganás por abandono (antes solo salía «Se cortó la conexión…»; si se iba con «Salir» ya ganabas). En 2 vs 2 sigue reemplazándolo la compu.

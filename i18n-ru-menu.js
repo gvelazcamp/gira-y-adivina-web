@@ -48,6 +48,8 @@ Tutti Frutti, El Rosco, Ahorcado y más|Tutti Frutti, Роско, Виселиц
 Ruleta de premios|Рулетка призов
 Ranking de amigos|Рейтинг друзей
 Objetivos diarios|Ежедневные задания
+Misiones diarias|Ежедневные миссии
+🎯 Misiones diarias|🎯 Ежедневные миссии
 Logros|Достижения
 ¡Lista!|Готова!
 Entrar a Sala TV|Войти в комнату ТВ

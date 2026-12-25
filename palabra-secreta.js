@@ -776,17 +776,19 @@ const PalabraSecreta=(()=>{
   /* Virtuales: sus victorias suben un poco cada día (nunca bajan) → el orden va cambiando. */
   function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
     return PD_BOTS.map(([nombre,pais,g,base,prom],i)=>{const h=((d*2654435761+i*40503)>>>0)%(prom+1),L=g==="m"?PD_AV_M:PD_AV_F;
-      return {nombre,pais,avatar:L[(i*7+2)%L.length],pts:(base+d*prom+h)*100};});}
+      const F=window.gyaTemporada?gyaTemporada.frac():null;
+      return {nombre,pais,avatar:L[(i*7+2)%L.length],pts:(F==null?base+d*prom+h:Math.round((base+6*prom)*F)+h)*100};});}
   async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:pdAvatar(),oculto:!d.si});
     if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);}return r;}
-  async function pdLista(){let rem=[];try{const r=await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+  /* 25/12/2026 (Gonzalo): temporada mensual — el ranking muestra los puntos del mes (gya_temporada); los virtuales arrancan de cero cada mes y Gonzalo ya no queda fijo. */
+  async function pdLista(){let rem=[];try{const r=window.gyaTemporada?await gyaTemporada.top("ps"):await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
     const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
     const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true})));
     const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
     if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:pdAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,yo:true});
     /* 25/12/2026 (Gonzalo: «no me sumes más puntos por ahora así me pueden pasar y poneme como rival», y «todo lo que diga Defendé que haga lo mismo»): Gonzalo fijo en 4900 (lo que mostraba ese día), lo ven todos y se lo puede invitar. */
     let gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22"};todos.push(gz);}
-    gz.pts=4900;if(!gz.yo)gz.real=true;
+    if(!window.gyaTemporada)gz.pts=4900;else gz.pts=gz.pts||0;if(!gz.yo)gz.real=true;
     return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
   function pdToast(t){let d=document.getElementById("psdToast");if(!d){d=document.createElement("div");d.id="psdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
   function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T3("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T3("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
@@ -832,7 +834,7 @@ const PalabraSecreta=(()=>{
   }
   async function defRanking(){
     defOn=false;window.gyaDueloDef=null;
-    pdCapa(`<h3>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")}</h3><p>🏆 ${T3("Ranking mundial de Palabra Secreta","Secret Word World Ranking","Мировой рейтинг «Тайного слова»")} · <b>+100</b> ${T3("por victoria","per win","за победу")}</p>
+    pdCapa(`<h3>🌎 ${T3("Defendé tu país","Defend your country","Защити свою страну")}</h3><p>🏆 ${T3("Ranking mundial de Palabra Secreta","Secret Word World Ranking","Мировой рейтинг «Тайного слова»")} · <b>+100</b> ${T3("por victoria","per win","за победу")}</p><div id="psdTemp"></div>
     <ol class="psd-lista" id="psdLista"><li>⏳</li></ol>
     <button type="button" class="psd-btn def" id="psdJugar">⚔️ ${T3("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
     <button type="button" class="psd-btn wpp" id="psdComp">📲 ${T3("Compartir y jugar con un amigo","Share and play with a friend","Поделиться и сыграть с другом")}</button>
@@ -847,6 +849,7 @@ const PalabraSecreta=(()=>{
     pq("psdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});pdCerrar();};
     pq("psdVolver").onclick=pdCerrar;
     try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+    try{if(window.gyaTemporada){gyaTemporada.caja(pq("psdTemp"),"ps");gyaTemporada.cobrar();}}catch(_){}
     const L=await pdLista(),ul=pq("psdLista");if(!ul)return;
     const fila=(f,k)=>`<li class="${f.yo?"yo":""}"${f.real&&!f.yo?` data-inv="${pdEsc(f.nombre)}" style="cursor:pointer"`:""}><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${pdEsc(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${pdEsc(f.nombre)}${f.yo?" ("+T3("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
     /* «Ver más» de a 30 hasta ver a todos (25/12/2026, igual que el Tutti). */
@@ -867,7 +870,7 @@ const PalabraSecreta=(()=>{
     const pon=t=>{defFinTxt=t;const f=document.getElementById("psDefFin");if(f)f.innerHTML=t;};
     pon("🌎 …");
     const intento=n=>pdRpc("finish",{id,gane:!!gane}).then(r=>{
-      if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);
+      if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);try{window.gyaTemporada?.jugada();}catch(_){}
         pon(r.sumados>0?`🌎 +${pdFmt(r.sumados)} ${T3("para","for","для")} ${pdBand(pdPais())} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)}`:`🌎 ${T3("Ganá la próxima para sumar +100","Win the next one to get +100","Выиграй следующую, чтобы получить +100")} · ${T3("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
       else pon(r&&r.motivo==="invalida"?"🌎 "+T3("Partida muy corta: no suma.","Match too short: it doesn't count.","Слишком короткая партия: не засчитана."):"🌎 "+T3("Esta partida no suma.","This match doesn't count.","Эта партия не засчитана."));})
      .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T3("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});

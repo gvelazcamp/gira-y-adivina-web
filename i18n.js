@@ -139,7 +139,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Los juegos se adaptan al formato horizontal para aprovechar mejor la pantalla.":"Games adapt to a horizontal layout to make better use of the screen.",
   "En los juegos que permiten hablar, te recomendamos activar el micrófono. Si preferís escribir, podés usar el teclado adaptado del juego.":"For games with voice input, we recommend turning on the microphone. If you prefer to type, you can use the game's adapted keyboard.",
   "El modo horizontal se activa al abrir un juego.":"Horizontal mode starts when you open a game.",
-  "Ranking de amigos":"Friends ranking","Objetivos diarios":"Daily goals","Racha de días jugados":"Days-played streak",
+  "Ranking de amigos":"Friends ranking","Objetivos diarios":"Daily goals","Misiones diarias":"Daily missions","🎯 Misiones diarias":"🎯 Daily missions","Racha de días jugados":"Days-played streak",
   "Ruleta de premios":"Prize wheel","Partida Diaria":"Daily Match","Jugar la Partida Diaria":"Play the Daily Match",
   "Evento diario":"Daily event","Evento de ciudad":"City event","Desafío especial":"Special challenge","Competí contra otros jugadores":"Compete against other players",
   "Practicá las mecánicas más difíciles, sin gastar vidas ni monedas":"Practice the hardest mechanics without spending lives or coins",
