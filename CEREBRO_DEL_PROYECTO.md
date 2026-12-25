@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — Video para Estados Unidos «Spin & Guess» (sin publicar)
+- Gonzalo: «un vídeo del juego lo mejor posible para atraer a gente de EEUU» → eligió varios juegos + voz en inglés. `promo/reel-usa.html` (motor de reel-varios-juegos-en) + `promo/reel-usa.mp3` + capturas REALES del juego en inglés en `promo/reel-usa/` (100 Americans Say en la tele escrito con el control: Desks/Teacher/Books/Clock; Impostor Trivia American Sports «Which is not an NBA team?»; The Alphabet Wheel; Timeline American History en orden; menú de la tele). Stop sale del reel del Tutti traducido con el logo STOP. Cierre con logo SPIN & GUESS, «100% FREE!», Google Play, girayadivina.com. 1080×1920, 23,4 s, H.264 + AAC.
+- Guion (9 frases): Game night? Your TV is now the console! / No controllers. Everyone plays on their phone. / Guess what 100 Americans said! / Find the impostor with American trivia. / Spin the Alphabet Wheel and beat the clock! / Play Stop online against your friends. / Put American history in order. / Bar pool, penalty kicks... and over thirty games! / Spin and Guess. Totally free. Play now!
+- Voz: edge-tts en-US-AndrewNeural (puente `resultados/voz-usa-20261225/`, también Brian/Christopher/Guy/Eric), silencios recortados + reel-tutti-musica.mp3 bajita con compresión, -14 LUFS. Gemini Charon/Puck quedó pedido en `bandeja/para-gemini-voz/reel-usa-20261225.json` (sin cuota ese día).
+- Visto al capturar (NO arreglado, no se pidió): en inglés la tarjeta Pool Bar del menú de la tele dice «Jugá con el celular o con el control de la tele» y el error del celular-tele dice «Usar otra tele»; en el teclado de la tele de 100 Rioplatenses, desde «Espacio» la flecha derecha va a la V en vez de a «Responder».
+
 ### 25/12/2026 — Nota nueva: «Juegos de la infancia en el Río de la Plata: payana, rayuela, bolitas y figuritas»
 - Tarea programada (día 25). /notas/juegos-de-la-infancia-rioplatense.html, ~800 palabras, enlaces a Memoria, Puzzle y Juegos en la tele. Agregada al índice de Notas, a «Más notas» de las otras notas y al sitemap. CACHE_NAME v1616.
 - OJO: scripts/adsense/gen.py está desactualizado (al correrlo saca la meta de AdSense, el «Blog» de las migas y el pie con Blog/Políticas, y pisa juegos/sobre-nosotros/contacto). Se corrió y se descartó todo menos la nota nueva, que se emparejó a mano con las publicadas.

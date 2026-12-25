@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spin &amp; Guess · USA reel</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL PARA ESTADOS UNIDOS (25/12/2026, Gonzalo: «un vídeo del juego lo mejor posible para atraer a gente de EEUU», varios juegos, voz en inglés).
+   Mismo motor que reel-varios-juegos-en.html (todo sale del tiempo T; export cuadro por cuadro con window.cuadro).
+   Capturas REALES del juego en inglés (promo/reel-usa/*.webp): 100 Americans Say en la tele con el control, Impostor Trivia
+   (American Sports), The Alphabet Wheel, Timeline (American History) y el menú de la tele. Stop sale del reel del Tutti traducido. */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--verde:#2ED18A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4b1f72 0%,#241239 45%,#100818 85%)}
+.marco{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+.capa{position:absolute;will-change:transform,opacity}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.06;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);z-index:30}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+body.limpio #ctrl{display:none}
+.rayos{background:repeating-conic-gradient(#F5B30140 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.chip{position:absolute;left:50%;white-space:nowrap;background:#2b1a45;border:.5cqw solid var(--c,#ffffff44);border-radius:99cqw;padding:2cqw 5cqw;font:900 6cqw 'Archivo Black';color:#fff;box-shadow:0 1.2cqw 0 #0008,0 0 5cqw color-mix(in srgb,var(--c,#fff) 40%,transparent);z-index:22}
+/* ranking de países */
+.pais{position:absolute;left:7cqw;right:7cqw;height:15cqw;border-radius:4cqw;background:#2b1a45;display:flex;align-items:center;gap:3cqw;padding:0 4cqw;border:.5cqw solid #ffffff22;box-shadow:0 1.2cqw 0 #0008}
+.pais .pos{font:900 6.4cqw 'Archivo Black';width:9cqw;text-align:center}
+.pais .fl{font-size:9.5cqw;line-height:1}
+.pais span{flex:1;font:800 5.8cqw Outfit}
+.pais em{font:900 6cqw 'Archivo Black';font-style:normal;color:var(--oro)}
+.pais.yo{border-color:var(--oro);background:#4A3A1E;box-shadow:0 0 6cqw #F5B30188,0 1.2cqw 0 #0008}
+/* capturas en celular */
+.cel{position:absolute;left:50%;width:74cqw;aspect-ratio:390/844;margin-left:-37cqw;border-radius:7cqw;border:1.6cqw solid #111;outline:.5cqw solid #ffffff2a;overflow:hidden;box-shadow:0 4cqw 10cqw #000c,0 0 8cqw #a88cff44;background:#000}
+.cel img,.cel video{width:100%;height:100%;object-fit:cover}
+.logoJ{position:absolute;left:50%;width:50cqw;margin-left:-25cqw;filter:drop-shadow(0 2cqw 2cqw #000a);z-index:21}
+.banda{position:absolute;left:0;right:0;bottom:0;height:34cqw;background:linear-gradient(transparent,#100818 40%);z-index:19}
+.grilla{position:absolute;left:6cqw;right:6cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:2.4cqw}
+.grilla div{aspect-ratio:1;border-radius:4cqw;background:#2b1a45;border:.4cqw solid #ffffff22;display:grid;place-items:center;box-shadow:0 1cqw 0 #0008}
+.grilla img{width:84%;height:84%;object-fit:contain}
+
+/* tele */
+.tv{position:absolute;left:50%;width:94cqw;margin-left:-47cqw;aspect-ratio:16/9;border-radius:2.2cqw;border:1.8cqw solid #0c0c10;outline:.4cqw solid #ffffff22;background:#000;box-shadow:0 4cqw 12cqw #000d,0 0 10cqw #7b5cff55;overflow:hidden}
+.tv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pie{position:absolute;left:50%;width:30cqw;margin-left:-15cqw;height:4cqw;background:linear-gradient(#1a1a22,#0b0b10);border-radius:0 0 2cqw 2cqw}
+.cel.chico{width:34cqw;margin-left:-17cqw;border-radius:4cqw;border-width:1cqw}
+.sub{font-family:Outfit;font-weight:900;text-shadow:0 .5cqw 0 #000,0 0 4cqw #000}
+.tap{position:absolute;width:12cqw;height:12cqw;margin:-6cqw;border-radius:50%;border:1cqw solid #fff;box-shadow:0 0 4cqw #fff;z-index:40;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="escenario">
+  <iframe class="marco" id="fTutti" data-src="reel-tutti.html"></iframe>
+
+  <!-- 1 · Game night: la tele es la consola -->
+  <section class="esc" id="s1">
+    <div class="capa rayos" id="r1" style="left:50%;top:95cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="titulo" id="t1a" style="top:14cqw;font-size:10cqw">GAME NIGHT? 🎉</div>
+    <div class="capa" id="tv1" style="left:0;right:0;top:62cqw;height:60cqw"><div class="tv" style="top:0"><img src="reel-usa/tv-menu.webp" alt=""></div><div class="pie" style="top:53cqw"></div></div>
+    <div class="titulo" id="t1b" style="top:132cqw;font-size:8.2cqw">YOUR TV IS NOW<br><span class="oro">THE CONSOLE</span> 📺</div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- 2 · Sin joysticks: cada uno con su celu -->
+  <section class="esc" id="s2">
+    <div class="capa" id="tv2" style="left:0;right:0;top:30cqw;height:60cqw"><div class="tv" style="top:0"><img src="reel-usa/tvc-1.webp" alt=""></div><div class="pie" style="top:53cqw"></div></div>
+    <div class="titulo" id="t2a" style="top:10cqw;font-size:7.4cqw;white-space:nowrap">NO CONTROLLERS 🚫</div>
+    <div class="cel chico" id="c2a" style="top:98cqw;left:22%"><img src="reel-usa/it-ok.webp" alt=""></div>
+    <div class="cel chico" id="c2b" style="top:94cqw"><img src="reel-usa/rosco.webp" alt=""></div>
+    <div class="cel chico" id="c2c" style="top:98cqw;left:78%"><img src="reel-usa/cien-tablero.webp" alt=""></div>
+    <div class="banda" style="height:40cqw"></div>
+    <div class="titulo" id="t2b" style="bottom:10cqw;font-size:7.6cqw">EVERYONE PLAYS<br><span class="tur">ON THEIR PHONE</span> 📱</div>
+  </section>
+
+  <!-- 3 · 100 Americans Say en la tele -->
+  <section class="esc" id="s3">
+    <img class="logoJ" id="l3" src="../assets/logos-en/cien.webp" alt="" style="top:8cqw;width:46cqw;margin-left:-23cqw">
+    <div class="capa" id="tv3" style="left:0;right:0;top:58cqw;height:60cqw"><div class="tv" style="top:0"><img id="i3" src="reel-usa/tvc-1.webp" alt=""></div><div class="pie" style="top:53cqw"></div></div>
+    <div class="titulo" id="t3" style="top:128cqw;font-size:8.2cqw">GUESS WHAT<br><span class="oro">100 AMERICANS</span> SAID!</div>
+    <div class="titulo" id="p3" style="top:162cqw;font-size:7cqw;font-family:'Archivo Black'"></div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- 4 · Impostor Trivia -->
+  <section class="esc" id="s4">
+    <div class="cel" id="c4" style="top:34cqw"><img id="i4" src="reel-usa/it-cats.webp" alt=""></div>
+    <div class="tap" id="tap4"></div>
+    <img class="logoJ" id="l4" src="../assets/logos-en/impostor.webp" alt="" style="top:4cqw;width:40cqw;margin-left:-20cqw">
+    <div class="banda" style="height:46cqw"></div>
+    <div class="titulo" id="t4" style="bottom:9cqw;font-size:7.2cqw">FIND THE IMPOSTOR<br><span class="oro">🇺🇸 AMERICAN TRIVIA</span></div>
+  </section>
+
+  <!-- 5 · The Alphabet Wheel -->
+  <section class="esc" id="s5">
+    <div class="cel" id="c5" style="top:30cqw"><img id="i5" src="reel-usa/rosco.webp" alt=""></div>
+    <img class="logoJ" id="l5" src="../assets/logos-en/rosco-rioplatense.webp" alt="" style="top:3cqw;width:40cqw;margin-left:-20cqw">
+    <div class="banda" style="height:46cqw"></div>
+    <div class="titulo" id="t5" style="bottom:9cqw;font-size:7.8cqw">SPIN THE WHEEL<br><span class="mag">BEAT THE CLOCK ⏱</span></div>
+  </section>
+
+  <!-- 7 · Timeline -->
+  <section class="esc" id="s7">
+    <div class="cel" id="c7" style="top:30cqw"><img id="i7" src="reel-usa/tl-temas.webp" alt=""></div>
+    <img class="logoJ" id="l7" src="../assets/logos-en/linea-tiempo.webp" alt="" style="top:3cqw;width:40cqw;margin-left:-20cqw">
+    <div class="banda" style="height:46cqw"></div>
+    <div class="titulo" id="t7" style="bottom:9cqw;font-size:8cqw">PUT HISTORY<br><span class="oro">IN ORDER 🦅</span></div>
+  </section>
+
+  <!-- 8 · Pool, penales y 30+ juegos -->
+  <section class="esc" id="s8">
+    <div class="titulo" id="t8" style="top:9cqw;font-size:7.4cqw">🎱 POOL · ⚽ PENALTIES<br><span class="oro" style="font-size:11cqw">+30 GAMES!</span></div>
+    <div class="grilla" id="g8" style="top:44cqw"></div>
+    <div class="chip" id="k8a" style="top:120cqw;--c:#37D6C0">🌐 ONLINE</div>
+    <div class="chip" id="k8b" style="top:138cqw;--c:#F5B301">👨‍👩‍👧‍👦 FAMILY &amp; FRIENDS</div>
+    <div class="chip" id="k8c" style="top:156cqw;--c:#ff4fa8">📺 ON YOUR TV</div>
+    <div class="viñeta"></div>
+  </section>
+
+  <!-- 9 · Final -->
+  <section class="esc" id="s9">
+    <div class="capa rayos" id="r9" style="left:50%;top:62cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <img class="capa" id="f9" src="../assets/logo-en.webp" alt="Spin &amp; Guess" style="left:50%;top:16cqw;width:80cqw;margin-left:-40cqw;filter:drop-shadow(0 2cqw 3cqw #000a)">
+    <div class="titulo" id="g9" style="top:100cqw;font-size:12cqw"><span class="oro">100% FREE!</span></div>
+    <div class="chip" id="p9" style="top:122cqw;--c:#2ED18A;font-size:5.4cqw">▶ Get it on Google Play</div>
+    <div class="titulo" id="w9" style="top:143cqw;font-size:6.6cqw;font-family:Outfit;font-weight:900;color:#37D6C0">girayadivina.com</div>
+    <div class="titulo" id="d9" style="top:158cqw;font-size:4.6cqw;font-family:Outfit;font-weight:800;text-shadow:none;color:#ddd">📱 Phone · 💻 PC · 📺 TV</div>
+  </section>
+
+  <img class="capa" id="ovStop" src="../assets/logos-en/tutti-stop.webp" alt="" style="right:5cqw;top:24cqw;width:28cqw;z-index:50;display:none;filter:drop-shadow(0 1.5cqw 2cqw #000a)">
+  <div id="flash"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl">
+  <button id="bPlay">▶</button><button id="bStop">⏹</button>
+  <input type="range" id="barra" min="0" max="1000" value="0"><span id="tiempo">0:00</span>
+  <button id="bLimpio" title="Pantalla limpia">⛶</button>
+</div>
+<audio id="musica" src="reel-usa.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,pr=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const eOut=x=>1-Math.pow(1-x,3),eBack=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function set(el,o){el=typeof el==="string"?$(el):el;if(!el)return;if(o.o!=null)el.style.opacity=o.o;el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) rotate(${o.r||0}deg) scale(${o.s==null?1:o.s})`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x,s:lerp(.3,1,eBack(x))});};
+const entra=(el,t,a,dy=12)=>{const x=pr(t,a,a+.4);set(el,{o:x,y:lerp(dy,0,eOut(x))});};
+const img=(id,src)=>{const e=$(id),u="reel-usa/"+src+".webp";if(!e.getAttribute("src").endsWith(u))e.setAttribute("src",u);};
+
+/* ---------- tiempos: inicio de cada frase de la voz (se ajustan al audio) ---------- */
+const V=[0,2.5,5.1,6.9,9.05,11.1,13.05,14.7,17.6];
+const TOTAL=23.45;
+
+const LOGOS=["assets/logos-en/cien.webp","assets/logos-en/impostor.webp","assets/logos-en/rosco-rioplatense.webp","assets/logos-en/tutti-stop.webp","assets/logos-en/linea-tiempo.webp","logo-pool.svg","assets/logos-en/palabra-secreta.webp","assets/logos-en/ahorcado.webp","assets/logos-en/sopa-fugaz.webp","assets/logos-en/quien-soy.webp","assets/logos-en/mimica.webp","assets/logos-en/agarrame-un-huevo.webp","assets/logos-en/memoria-giro.webp","assets/logos-en/frases-giro.webp","assets/logos-en/bomba-v2.webp"];
+(function(){const g=$("g8");LOGOS.forEach(l=>{const d=document.createElement("div");d.innerHTML=`<img src="../${l}" alt="">`;g.appendChild(d);});})();
+
+const ESC=[];let marcoActivo=null,marcoT=0;
+function escena(a,b,nombre,secc,render){ESC.push({a,b,nombre,secc,render});}
+const reel=(id,t)=>{marcoActivo=id;marcoT=t;};
+
+escena(V[0],V[1],"Game night","s1",lt=>{
+  set("r1",{o:.85,r:lt*30});golpe("t1a",lt,0);
+  const x=pr(lt,.15,.7);set("tv1",{o:x,s:lerp(.6,1,eBack(x))*(1+lt*.02)});golpe("t1b",lt,.9);
+  $("flash").style.opacity=lt<.12?.6*(1-lt/.12):0;
+});
+escena(V[1],V[2],"Sin joysticks","s2",lt=>{
+  set("tv2",{o:pr(lt,0,.2),s:1+lt*.015});golpe("t2a",lt,0);
+  [["c2a",.55,-4],["c2b",.75,0],["c2c",.95,4]].forEach(([id,a,r])=>{const x=pr(lt,a,a+.4);set(id,{o:x,y:lerp(60,0,eOut(x)),r:r*x});$(id).style.translate="-50% 0";$(id).style.marginLeft="0";});
+  golpe("t2b",lt,1.2);
+});
+escena(V[2],V[3],"100 Americans","s3",lt=>{
+  pop("l3",lt,0);set("tv3",{o:pr(lt,0,.2),s:lerp(1.08,1,eOut(pr(lt,0,.6)))});
+  const P=[["1",0],["desks",.3],["teacher",.65],["books",1.0],["clock",1.35]];let k=0;P.forEach((p,i)=>{if(lt>=p[1])k=i;});img("i3",["tvc-1","tvc-desks","tvc-teacher","tvc-books","tvc-clock"][k]);
+  const PTS=[0,30,48,57,64][k];$("p3").innerHTML=k?`<span class="oro">⭐ ${PTS}</span> POINTS`:"";set("p3",{o:k?1:0,s:k&&lt-P[k][1]<.2?1.25-(lt-P[k][1]):1});
+  $("flash").style.opacity=k&&lt-P[k][1]<.1?.25:0;
+  golpe("t3",lt,.2);
+});
+escena(V[3],V[4],"Impostor Trivia","s4",lt=>{
+  const x=pr(lt,0,.35);set("c4",{o:x,y:lerp(30,0,eOut(x)),s:1-lt*.01});pop("l4",lt,.05);
+  img("i4",lt<1.1?"it-cats":"it-ok");
+  const tp=pr(lt,.85,1.15);set("tap4",{o:lt>.85&&lt<1.35?1-pr(lt,1.1,1.35):0,s:lerp(1.6,.8,tp)});$("tap4").style.left="33%";$("tap4").style.top=lt<1.1?"68cqw":"101cqw";
+  golpe("t4",lt,.4);
+});
+escena(V[4],V[5],"Alphabet Wheel","s5",lt=>{
+  const x=pr(lt,0,.35);set("c5",{o:x,y:lerp(30,0,eOut(x)),r:lerp(-6,0,eOut(x))});pop("l5",lt,.05);
+  img("i5",lt<1.4?"rosco":"rosco-ok");golpe("t5",lt,.35);
+  $("flash").style.opacity=lt>=1.4&&lt<1.55?.3*(1-pr(lt,1.4,1.55)):0;
+});
+escena(V[5],V[6],"Stop",null,lt=>{reel("fTutti",9.6+lt*1.1);$("ovStop").style.display="block";pop("ovStop",lt,.05);});
+escena(V[6],V[7],"Timeline","s7",lt=>{
+  const x=pr(lt,0,.35);set("c7",{o:x,y:lerp(30,0,eOut(x))});pop("l7",lt,.05);img("i7",lt<.8?"tl-temas":"tl-juego");golpe("t7",lt,.3);
+});
+escena(V[7],V[8],"30+ juegos","s8",lt=>{
+  golpe("t8",lt,0);
+  document.querySelectorAll("#g8 div").forEach((d,i)=>{const a=.2+i*.06,x=pr(lt,a,a+.3);d.style.opacity=x;d.style.transform=`scale(${lerp(.2,1,eBack(x))}) rotate(${Math.sin(lt*3+i)*2*x}deg)`;});
+  pop("k8a",lt,1.4);pop("k8b",lt,1.9);pop("k8c",lt,2.4);["k8a","k8b","k8c"].forEach(id=>{$(id).style.translate="-50% 0";});
+});
+escena(V[8],TOTAL+1,"Final","s9",lt=>{
+  set("r9",{o:.9,r:lt*30});const x=pr(lt,0,.45);set("f9",{o:x,s:lerp(.4,1,eBack(x))*(1+.02*Math.sin(lt*4))});
+  golpe("g9",lt,.9);pop("p9",lt,1.4);$("p9").style.translate="-50% 0";golpe("w9",lt,1.8);golpe("d9",lt,2.2);
+  $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
+});
+
+/* ---------- Stop: textos del reel del Tutti en inglés ---------- */
+const EN={fTutti:{d:{"Nombre":"Name","Animal":"Animal","País":"Country","Cosa":"Thing","¿TE ACORDÁS DEL":"REMEMBER PLAYING","TUTTI FRUTTI":"STOP","EN PAPELITO? ✏️":"ON PAPER? ✏️","🍓 Letra M":"🍓 Letter M","✕ Salir":"✕ Exit","Empieza con M…":"Starts with M…","⟵ Anterior":"⟵ Back","Después":"Later","Siguiente ➜":"Next ➜","COMPLETÁ":"FILL IT IN","ANTES QUE TODOS":"BEFORE EVERYONE","Comida":"Food"},
+  p:[["Pablo","Paul"],["Puma","Panda"],["Perú","Peru"],["Pala","Pen"],["Sofía","Sophie"],["Sapo","Snake"],["Suiza","Spain"],["Silla","Sock"],["Carla","Chris"],["Ciervo","Cat"],["Chile","Chile"],["Copa","Cup"],["Rodrigo","Robert"],["Rata","Rabbit"],["Rusia","Russia"],["MARTINA","MATTHEW"],["MULITA","MONKEY"],["MONTEVIDEO","MEXICO"],["MILANESA","MUFFIN"]],img:{}}};
+function traducir(id,doc){const L=EN[id];if(!L)return;const w=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const v=n.nodeValue,t=v.trim();if(!t)continue;let r=L.d[t];
+    if(r==null&&t.length>1)for(const [es,en] of L.p){if(es.toUpperCase().startsWith(t.toUpperCase())){const k=Math.max(1,Math.round(t.length*en.length/es.length));r=en.slice(0,k);if(t===t.toUpperCase())r=r.toUpperCase();break;}}
+    if(r!=null&&r!==t)n.nodeValue=v.replace(t,r);}}
+function logosEn(doc){doc.querySelectorAll("img").forEach(i=>{const s=i.getAttribute("src")||"";if(/tutti[^/]*\/logo|logo-tutti|tutti-frutti\.webp/.test(s))i.setAttribute("src","../assets/logos-en/tutti-stop.webp");});}
+function pintarMarco(){document.querySelectorAll(".marco").forEach(f=>{f.style.display=f.id===marcoActivo?"block":"none";});
+  if(!marcoActivo)return;const w=$(marcoActivo).contentWindow;try{w.eval(`T=${marcoT};pintar();`);traducir(marcoActivo,w.document);}catch(e){}}
+
+/* ---------- motor ---------- */
+const EXPORT=new URLSearchParams(location.search).get("export")==="1";
+let T=0,tocando=false,ult=null,esperar=[];
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=ESC[i].a)return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-e.a;marcoActivo=null;
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});
+  $("flash").style.opacity=0;$("ovStop").style.display="none";if(e.secc)$(e.secc).style.display="block";
+  e.render(lt);pintarMarco();
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");$("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+}
+window.cuadro=async t=>{T=t;esperar=[];pintar();await Promise.all([...document.querySelectorAll("#escenario img")].filter(i=>i.offsetParent&&!i.complete).map(i=>new Promise(ok=>{i.onload=i.onerror=ok;})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));};
+window.listo=async()=>{await Promise.all([...document.querySelectorAll(".marco")].map(f=>new Promise(ok=>{f.onload=()=>{try{const w=f.contentWindow;w.document.body.classList.add("limpio");logosEn(w.document);const orig=w.pintar;w.pintar=function(){orig.apply(this,arguments);try{traducir(f.id,w.document);}catch(e){}};}catch(e){}setTimeout(ok,600);};f.src=f.dataset.src+"?t=0";})));
+  /* precargar todas las capturas */
+  await Promise.all(["tv-menu","tvc-1","tvc-desks","tvc-teacher","tvc-books","tvc-clock","it-cats","it-ok","rosco","rosco-ok","tl-temas","tl-juego","cien-tablero"].map(n=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src="reel-usa/"+n+".webp";})));
+  await document.fonts.ready;return true;};
+function syncMusica(){const m=$("musica");if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;if(!EXPORT)pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("barra").oninput=e=>{T=e.target.value/1000*TOTAL;try{$("musica").currentTime=T;}catch(_){};syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}});
+const q=new URLSearchParams(location.search);if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+if(!EXPORT)listo();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
