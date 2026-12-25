@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1622: Pool en la tele, menos retraso del palo
+- Gonzalo: «ahora sí impecable, solo apenitas un retraso entre cel y tv». El celular de la tele (?tvcel) manda el apunte cada 35 ms (antes 60) y la tele (?tvver) sigue al palo con dt*45 (antes dt*16, ~60 ms de arrastre). El online entre celulares queda igual (60 ms, dt*16). El resto del retraso es la red (servidores públicos), no se puede sacar del todo.
+
 ### 25/12/2026 — v1621: Pool en la tele, el palo ya no salta (avisos desordenados)
 - Gonzalo (video de la tele): «a veces no transmite lo mismo del cel, como que están moviendo el palo y se ven movimientos raros y después sí». Causa: la Sala TV va por MultiBroker (4 servidores MQTT + Supabase) y los avisos «apunta» llegan a veces desordenados → la tele aplicaba uno viejo después de uno nuevo y el taco iba y volvía. Ahora cada «apunta» lleva q (contador que arranca en Date.now(), así sirve aunque el celular recargue) y quien lo recibe descarta el que llega atrasado (por remitente `de`). Sirve también para el online entre dos celulares.
 - Probado (tele simulada): llega q=10 (ángulo 1) y después q=8 (ángulo −1) → queda en 1; uno nuevo se aplica; un celular que recarga se acepta. pool.html ?v=1621.

@@ -1228,7 +1228,7 @@ let tApPend=0,apObj=null;
    varios servidores a la vez y a veces llegan desordenados (uno viejo después de uno nuevo) → el taco iba y volvía.
    Ahora cada aviso lleva número y se descarta el que llega atrasado. */
 let seqAp=Date.now();const ultAp={};
-function mandarApunta(){if(!enRed())return;const n=performance.now();if(n-tApunta<60){if(!tApPend)tApPend=setTimeout(()=>{tApPend=0;mandarApunta();},60-(n-tApunta));return}tApunta=n;const b=blanca();mandar({k:"apunta",q:++seqAp,a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y),p:+potencia.toFixed(2)});}
+function mandarApunta(){if(!enRed())return;const n=performance.now();const gap=TVCEL?35:60;if(n-tApunta<gap){if(!tApPend)tApPend=setTimeout(()=>{tApPend=0;mandarApunta();},gap-(n-tApunta));return}tApunta=n;const b=blanca();mandar({k:"apunta",q:++seqAp,a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y),p:+potencia.toFixed(2)});}
 function serBolas(){return bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0]);}
 function aplicarBolas(L){const B={};bolas.forEach(b=>B[b.n]=b);if(!Array.isArray(L))return;
   const nuevas=L.map(([n,x,y,d])=>{const b=B[n]||{n};b.x=x;b.y=y;b.vx=0;b.vy=0;b.dentro=!!d;return b;});nuevas.sort((a,b)=>a.n===0?-1:b.n===0?1:0);bolas=nuevas;}
@@ -1378,7 +1378,7 @@ function bucle(t){
     if(quietas()){bolas.forEach(b=>{b.vx=b.vy=0});moviendo=false;acum=0;const r=disparo;disparo=null;
       if(modo==="online"&&!tiroMio){if(estadoPend){const m=estadoPend;estadoPend=null;aplicarEstado(m);}}
       else evaluar(r);}}
-  if(apObj){try{if(moviendo||!st||miTurno())apObj=null;else{const k=Math.min(1,dt*16);let d=apObj.a-angulo;d=Math.atan2(Math.sin(d),Math.cos(d));angulo=Math.abs(d)<.0005?apObj.a:angulo+d*k;
+  if(apObj){try{if(moviendo||!st||miTurno())apObj=null;else{/* 25/12/2026 (Gonzalo: «apenitas un retraso entre cel y tv»): la tele sigue al palo más rápido (antes dt*16) y el celular de la tele avisa cada 35 ms (antes 60) */const k=Math.min(1,dt*(TVVER?45:16));let d=apObj.a-angulo;d=Math.atan2(Math.sin(d),Math.cos(d));angulo=Math.abs(d)<.0005?apObj.a:angulo+d*k;
     const b=blanca();if(st.colocar&&b&&b.dentro&&apObj.bx!=null){b.x+=(apObj.bx-b.x)*k;b.y+=(apObj.by-b.y)*k;}}}catch(_){apObj=null;}}
   dibujar();requestAnimationFrame(bucle);
 }
