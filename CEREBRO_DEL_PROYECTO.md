@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1621: Pool en la tele, el palo ya no salta (avisos desordenados)
+- Gonzalo (video de la tele): «a veces no transmite lo mismo del cel, como que están moviendo el palo y se ven movimientos raros y después sí». Causa: la Sala TV va por MultiBroker (4 servidores MQTT + Supabase) y los avisos «apunta» llegan a veces desordenados → la tele aplicaba uno viejo después de uno nuevo y el taco iba y volvía. Ahora cada «apunta» lleva q (contador que arranca en Date.now(), así sirve aunque el celular recargue) y quien lo recibe descarta el que llega atrasado (por remitente `de`). Sirve también para el online entre dos celulares.
+- Probado (tele simulada): llega q=10 (ángulo 1) y después q=8 (ángulo −1) → queda en 1; uno nuevo se aplica; un celular que recarga se acepta. pool.html ?v=1621.
+
 ### 25/12/2026 — v1620: Pool, el saque a fondo ya no mete la negra + palo más firme
 - Gonzalo: «tiraron máxima potencia y 4 veces embocaron la negra, la máxima potencia embocó la negra siempre». Lo rompió v1619 (sub-pasos): el saque es determinista con el mismo ángulo y fuerza, y el saque derecho (el ángulo con el que arranca el taco) a fondo pasó a meter la negra el 100 % (antes 0 %). En romper() la negra recibe 0,4 del golpe repartido. Medido: saque derecho con fuerza 0,5–1 → 0 negras; 200 saques con ángulo al azar → 0 negras, ~0,6 bolas por saque (antes 0,5).
 - «Muy frágil, que sea un poco más duro el movimiento angular del palo»: el giro arrastrando el dedo quedó al 60 % (fr hasta 0,6 en vez de 1, mínimo 0,21). El control remoto no se tocó.

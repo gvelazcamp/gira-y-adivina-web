@@ -1224,7 +1224,11 @@ function cortarRed(){clearInterval(tPing);clearInterval(tHola);if(red){try{manda
 function mandar(m){if(TVCEL)aTv(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m));if(red&&red.connected)try{red.publish("gyapool/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),av:miAvatar(),nv:miNivel()},m)))}catch(_){}}
 /* 22/12/2026 (Gonzalo): el palo del otro se veía trancado → se manda más seguido (cada 60 ms, sin perder el último) y el que mira lo suaviza en bucle(). */
 let tApPend=0,apObj=null;
-function mandarApunta(){if(!enRed())return;const n=performance.now();if(n-tApunta<60){if(!tApPend)tApPend=setTimeout(()=>{tApPend=0;mandarApunta();},60-(n-tApunta));return}tApunta=n;const b=blanca();mandar({k:"apunta",a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y),p:+potencia.toFixed(2)});}
+/* 25/12/2026 (Gonzalo: «en la tele a veces se ven movimientos raros del palo y después sí»): los avisos del apunte viajan por
+   varios servidores a la vez y a veces llegan desordenados (uno viejo después de uno nuevo) → el taco iba y volvía.
+   Ahora cada aviso lleva número y se descarta el que llega atrasado. */
+let seqAp=Date.now();const ultAp={};
+function mandarApunta(){if(!enRed())return;const n=performance.now();if(n-tApunta<60){if(!tApPend)tApPend=setTimeout(()=>{tApPend=0;mandarApunta();},60-(n-tApunta));return}tApunta=n;const b=blanca();mandar({k:"apunta",q:++seqAp,a:+angulo.toFixed(4),bx:Math.round(b.x),by:Math.round(b.y),p:+potencia.toFixed(2)});}
 function serBolas(){return bolas.map(b=>[b.n,+b.x.toFixed(2),+b.y.toFixed(2),b.dentro?1:0]);}
 function aplicarBolas(L){const B={};bolas.forEach(b=>B[b.n]=b);if(!Array.isArray(L))return;
   const nuevas=L.map(([n,x,y,d])=>{const b=B[n]||{n};b.x=x;b.y=y;b.vx=0;b.vy=0;b.dentro=!!d;return b;});nuevas.sort((a,b)=>a.n===0?-1:b.n===0?1:0);bolas=nuevas;}
@@ -1274,7 +1278,7 @@ function recibir(pl){
   if(m.k==="chat"){chatAgregar(st&&st.eq?yo:1-yo,m.t);return}
   if(m.k==="tiza"){if(st&&!fin&&!moviendo&&!miTurno())darTiza(st.turno);return}
   if(!st)return;
-  if(m.k==="apunta"){if(!miTurno()&&!moviendo){apObj={a:m.a,bx:m.bx,by:m.by};potencia=Math.max(0,Math.min(1,+m.p||0));}return}
+  if(m.k==="apunta"){if(m.q!=null){const kq=String(m.de||m.id||"x"),u=ultAp[kq];if(u!=null&&m.q<=u)return;ultAp[kq]=m.q;}if(!miTurno()&&!moviendo){apObj={a:m.a,bx:m.bx,by:m.by};potencia=Math.max(0,Math.min(1,+m.p||0));}return}
   if(m.k==="tronera"){if(!miTurno()&&st.eligiendo)elegirTronera(m.n);return}
   if(m.k==="tiro"){if(m.s<=ultTiro||miTurno())return;ultTiro=m.s;apObj=null;const b=blanca();b.dentro=true;b.x=m.bx;b.y=m.by;angulo=m.a;tiroMio=false;estadoPend=null;tirar(m.a,m.f);return}
   if(m.k==="estado"){if(m.s<=ultEst)return;ultEst=m.s;if(moviendo){estadoPend=m;estadoPendT=performance.now();}else aplicarEstado(m);return}
@@ -1570,7 +1574,7 @@ function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
 {let inv=null,def=false,de="";try{inv=parent.gyaPoolInvitacion;parent.gyaPoolInvitacion=null;def=parent.gyaPoolDef===true;parent.gyaPoolDef=false;de=parent.gyaPoolDe||"";}catch(_){}
  if(inv&&/^[A-Z0-9]{4}$/.test(inv)){if(def)defAbrir({de,ir:()=>unirse(inv)});else unirse(inv);}}
 
-window.__pool={armar,simular,tiroPensado,mejorTiroX:()=>mejorTiro(),get disparo(){return disparo},buscarRival,puedoJugar,disparar,serBolas,mandarApunta,setAngulo:v=>{angulo=v},get moviendo(){return moviendo},get fin(){return fin},get nombres(){return nombres},get yo(){return yo},terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
+window.__pool={get angulo(){return angulo},armar,simular,tiroPensado,mejorTiroX:()=>mejorTiro(),get disparo(){return disparo},buscarRival,puedoJugar,disparar,serBolas,mandarApunta,setAngulo:v=>{angulo=v},get moviendo(){return moviendo},get fin(){return fin},get nombres(){return nombres},get yo(){return yo},terminarLocal,recibir,get dedo(){return dedo},siguienteTurno,mamando,mus,buscarDobles,menuDobles,armarEq,nuevaPartida,miTurno,botTurno,lugar,get dob(){return dob},get st(){return st},fotoResultado,get datosFin(){return datosFin},tuboA:()=>tuboA,get visor(){return visor},darTiza,enviarChat,chatMsgs:()=>chatMsgs,get tiza(){return tiza},paso,quietas,PASO,parar:()=>{moviendo=false;disparo=null},get rack(){return rack},rackListo,moverRack,get modo(){return modo},unirse,crearSala,get sala(){return sala},get angulo(){return angulo},pant:(x,y)=>[X(x),Y(y)],cayendo:()=>cayendo,bolas:()=>bolas,tirar,evaluar,mejorTiro,empezar,elegirTronera,POCKETS};
 })();
 </script>
 <script>document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault();});document.addEventListener("selectstart",e=>{if(!e.target.closest||!e.target.closest("input,textarea"))e.preventDefault();});</script>
