@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — Video «Defendé tu país» del Tutti Frutti (promo/reel-tutti-defende.html)
+- Pedido de Gonzalo: «216 personas de estos países, con la bandera, están defendiendo su país en el Tutti Frutti o Basta; ¿te animás a participar en el desafío? aceptás los términos y te pueden invitar a jugar online, todos contra todos, sin importar el país».
+- 35 s, 1080×1920, música reel-tutti-musica.mp3 (sin voz): «Ya hay +200 personas» → 14 países con bandera y cantidad (datos reales de ese día: 🇦🇷130 🇺🇾15 🇵🇾11 🇧🇴10 🇵🇪8 🇨🇴8 🇻🇪4 🇪🇨4 🇨🇱3 🇲🇽2 🇬🇧2 🇵🇷1 🇨🇦1 🇨🇩1) → «están defendiendo su país en…» → logo Tutti Frutti «o el ¡BASTA!» → juego (reel-tutti.html en iframe) → ranking mundial bajando (60 filas reales) + «¿te animás a participar en el desafío?» → captura «Sí, quiero estar» («aceptás los términos») → captura «Invitar a jugar» → «todos contra todos, sin importar el país» (banderas VS) → logo + Google Play + girayadivina.com.
+- Se puso «+200» y no 216 porque 15 de los 216 son jugadores del juego (no personas); las personas son 200 o más (el servidor corta en 200).
+- Exportado con Playwright + ffmpeg a scratchpad/defende-tu-pais-tutti.mp4 y enviado. No se publicó en ninguna red.
+
 ### 25/12/2026 — v1628: todos los «Defendé tu país» igual que el del Tutti
 - Gonzalo: «Defendé tu país o todo lo que diga defendé haga lo mismo». En Palabra Secreta, El Rosco y Pool Bar:
   - «⬇️ Ver más (N)» de a 30 hasta ver a todos (antes cortaba en 30).

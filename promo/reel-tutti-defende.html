@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Defendé tu país · Tutti Frutti · reel</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* REEL «DEFENDÉ TU PAÍS» DEL TUTTI FRUTTI (25/12/2026, Gonzalo: «216 personas de estos países, con la bandera, están defendiendo su país en
+   el Tutti Frutti o Basta; ¿te animás a participar en el desafío? aceptás los términos y te pueden invitar a jugar online, todos contra todos,
+   sin importar el país»). Mismo motor que reel-usa.html (todo sale del tiempo T; export cuadro por cuadro con window.cuadro).
+   Datos reales del ranking de ese día (gya_tutti_pais "top"): 216 en la lista (200 personas + jugadores del juego), países de las personas.
+   Capturas reales en reel-tutti-defende/*.webp; el juego sale del reel del Tutti (iframe). Música: reel-tutti-musica.mp3. */
+:root{--oro:#F5B301;--mag:#E5197C;--tur:#37D6C0;--vio:#160B24;--verde:#2ED18A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Outfit,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#escenario{position:relative;width:min(100vw,calc((100vh - 64px) * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#000;container-type:inline-size}
+body.limpio #escenario{width:min(100vw,calc(100vh * 9 / 16))}
+.esc{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4b1f72 0%,#241239 45%,#100818 85%)}
+.marco{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+.capa{position:absolute;will-change:transform,opacity}
+img{display:block;-webkit-user-drag:none;user-select:none}
+.titulo{position:absolute;left:4cqw;right:4cqw;text-align:center;font-family:'Archivo Black',sans-serif;line-height:1.06;color:#fff;text-shadow:0 .6cqw 0 #000,0 0 4cqw rgba(229,25,124,.55);letter-spacing:.02em;z-index:20}
+.oro{color:var(--oro);text-shadow:0 .7cqw 0 #7a4b00,0 0 5cqw rgba(245,179,1,.55)}
+.mag{color:#ff4fa8}.tur{color:var(--tur)}.verde{color:var(--verde)}
+.viñeta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);z-index:30}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#marca{position:absolute;right:2cqw;top:8cqw;z-index:70;font:700 2.6cqw Outfit;color:#fff9;background:#0008;border-radius:9px;padding:.6cqw 1.6cqw;pointer-events:none}
+body.limpio #marca{display:none}
+#ctrl{width:min(100vw,520px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#ctrl button{flex:none;height:40px;min-width:40px;border:0;border-radius:10px;background:#2A1A3C;color:#fff;font:800 15px Outfit;padding:0 10px}
+#barra{flex:1;accent-color:var(--oro)}
+#tiempo{font:700 12px Outfit;color:#ccc;min-width:62px;text-align:right}
+body.limpio #ctrl{display:none}
+.rayos{background:repeating-conic-gradient(#F5B30140 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.chip{position:absolute;left:50%;white-space:nowrap;background:#2b1a45;border:.5cqw solid var(--c,#ffffff44);border-radius:99cqw;padding:2cqw 5cqw;font:900 6cqw 'Archivo Black';color:#fff;box-shadow:0 1.2cqw 0 #0008,0 0 5cqw color-mix(in srgb,var(--c,#fff) 40%,transparent);z-index:22}
+/* capturas en celular */
+.cel{position:absolute;left:50%;width:62cqw;aspect-ratio:390/844;margin-left:-31cqw;border-radius:6cqw;border:1.6cqw solid #111;outline:.5cqw solid #ffffff2a;overflow:hidden;box-shadow:0 4cqw 10cqw #000c,0 0 8cqw #a88cff44;background:#000}
+.cel img,.cel video{width:100%;height:100%;object-fit:cover}
+
+.tap{position:absolute;width:12cqw;height:12cqw;margin:-6cqw;border-radius:50%;border:1cqw solid #fff;box-shadow:0 0 4cqw #fff;z-index:40;pointer-events:none}
+.num{position:absolute;left:0;right:0;text-align:center;font:900 36cqw/1 'Archivo Black';color:var(--oro);text-shadow:0 1.6cqw 0 #7a4b00,0 0 10cqw rgba(245,179,1,.6)}
+.paises{position:absolute;left:5cqw;right:5cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:2.6cqw}
+.paises div{border-radius:4cqw;background:#2b1a45;border:.5cqw solid #ffffff26;box-shadow:0 1.2cqw 0 #0008;text-align:center;padding:2.4cqw 0 1.6cqw}
+.paises i{display:block;font-style:normal;font-size:12cqw;line-height:1.05}
+.paises b{display:block;font:900 5.6cqw 'Archivo Black';color:var(--oro)}
+.globo{position:absolute;left:50%;font-size:40cqw;line-height:1;margin-left:-20cqw;width:40cqw;text-align:center;filter:drop-shadow(0 2cqw 4cqw #000a)}
+/* ranking dibujado con los datos reales */
+.pant{position:absolute;inset:0;background:#1d1230;overflow:hidden}
+.rkcab{position:absolute;left:0;right:0;top:0;height:27%;padding-top:7%;text-align:center;background:linear-gradient(#2a1a40,#1d1230);z-index:2}
+.rkcab h4{font:900 5.6cqw 'Archivo Black';color:var(--oro);margin-bottom:1.2cqw}
+.rkcab p{font:600 3.4cqw Outfit;color:#ddd}
+.rkcab .sem{margin:1.8cqw 3cqw 0;background:#ffffff12;border-radius:2.2cqw;padding:1.2cqw 1.6cqw;font:600 2.6cqw Outfit;color:#ccc}
+.rklista{position:absolute;left:2.5%;right:2.5%;top:28%}
+.rk{height:9.4cqw;margin-bottom:1.6cqw;border-radius:2.6cqw;background:#2e2142;border:.35cqw solid #ffffff22;display:flex;align-items:center;gap:1.3cqw;padding:0 2cqw}
+.rk .p{width:5cqw;font:900 3.6cqw 'Archivo Black';text-align:center}
+.rk .f{font-size:4.6cqw}
+.rk img{width:6.8cqw;height:6.8cqw;border-radius:50%;border:.4cqw solid #6aa0ff}
+.rk b{flex:1;min-width:0;font:800 3.5cqw Outfit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk s{text-decoration:none;font-size:3.4cqw;opacity:.85}
+.rk em{font:900 3.8cqw 'Archivo Black';font-style:normal;color:var(--oro)}
+.vs{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:4cqw;font-size:17cqw}
+.vs b{font:900 10cqw 'Archivo Black';color:#fff;text-shadow:0 .8cqw 0 #000}
+.logoT{position:absolute;left:50%;width:76cqw;margin-left:-38cqw;filter:drop-shadow(0 2cqw 3cqw #000b)}
+.cta{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(135deg,#1E7BD8,#12A150);border-radius:99cqw;padding:3cqw 7cqw;font:900 6.2cqw 'Archivo Black';box-shadow:0 1.4cqw 0 #0008}
+</style>
+</head>
+<body>
+<div id="escenario">
+  <iframe class="marco" id="fTutti" data-src="reel-tutti.html"></iframe>
+
+  <!-- 1 · +200 personas -->
+  <section class="esc" id="s1">
+    <div class="capa rayos" id="r1" style="left:50%;top:80cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="titulo" id="t1a" style="top:26cqw;font-size:9cqw">YA HAY</div>
+    <div class="num capa" id="n1" style="top:46cqw">0</div>
+    <div class="titulo oro" id="t1b" style="top:92cqw;font-size:12cqw">PERSONAS</div>
+    <div class="titulo" id="t1c" style="top:112cqw;font-size:8cqw">DE ESTOS PAÍSES 👇</div>
+  </section>
+
+  <!-- 2 · países con bandera -->
+  <section class="esc" id="s2">
+    <div class="titulo" id="t2" style="top:12cqw;font-size:8.4cqw">DE <span class="oro">14 PAÍSES</span> 🌎</div>
+    <div class="paises" id="g2" style="top:34cqw"></div>
+  </section>
+
+  <!-- 3 · están defendiendo su país en... -->
+  <section class="esc" id="s3">
+    <div class="globo capa" id="gl3" style="top:30cqw">🌎</div>
+    <div class="titulo" id="t3a" style="top:82cqw;font-size:10cqw">ESTÁN<br><span class="oro">DEFENDIENDO</span><br>SU PAÍS EN…</div>
+  </section>
+
+  <!-- 4 · Tutti Frutti o Basta -->
+  <section class="esc" id="s4">
+    <div class="capa rayos" id="r4" style="left:50%;top:70cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <img class="logoT capa" id="l4" src="../assets/tutti/logo.webp" alt="" style="top:14cqw">
+    <div class="titulo" id="o4" style="top:92cqw;font-size:8cqw">O EL</div>
+    <img class="capa" id="b4" src="../assets/tutti/basta.webp" alt="" style="left:50%;top:104cqw;width:56cqw;margin-left:-28cqw;filter:drop-shadow(0 2cqw 3cqw #000b)">
+  </section>
+
+  <!-- 5 · el juego (texto arriba del reel del Tutti) -->
+  <section class="esc" id="s5" style="background:none;pointer-events:none;z-index:5">
+    
+  </section>
+
+  <!-- 6 · ranking mundial -->
+  <section class="esc" id="s6">
+    <div class="titulo" id="t6a" style="top:7cqw;font-size:7.6cqw">🏆 RANKING <span class="oro">MUNDIAL</span></div>
+    <div class="cel" id="c6" style="top:24cqw"><div class="pant"><div class="rkcab"><h4>🌎 Defendé tu país</h4><p>🏆 Ranking mundial de Tutti Frutti</p><div class="sem">📅 Esta semana, para todos: Marca · Comida · Película o serie · Famoso / banda · Color · Animal · ⏱️ 60 s</div></div><div class="rklista" id="lista6"></div></div></div>
+    <div class="banda"></div>
+    <div class="titulo" id="t6b" style="top:auto;bottom:8cqw;font-size:8cqw">¿TE ANIMÁS A <span class="oro">PARTICIPAR</span><br>EN EL DESAFÍO?</div>
+  </section>
+
+  <!-- 7 · aceptás -->
+  <section class="esc" id="s7">
+    <div class="cel" id="c7" style="top:24cqw"><img src="reel-tutti-defende/unirse.webp" alt=""></div>
+    <div class="tap" id="tp7" style="left:50%;top:110cqw"></div>
+    <div class="titulo" id="t7a" style="top:7cqw;font-size:8cqw">ACEPTÁS LOS TÉRMINOS ✅</div>
+    <div class="banda"></div>
+    <div class="titulo" id="t7b" style="top:auto;bottom:9cqw;font-size:7.6cqw">Y ENTRÁS CON <span class="oro">TU BANDERA</span></div>
+  </section>
+
+  <!-- 8 · te pueden invitar -->
+  <section class="esc" id="s8">
+    <div class="cel" id="c8" style="top:24cqw"><img src="reel-tutti-defende/invitar.webp" alt=""></div>
+    <div class="tap" id="tp8" style="left:50%;top:94cqw"></div>
+    <div class="titulo" id="t8a" style="top:5cqw;font-size:7.6cqw">TE PUEDEN <span class="oro">INVITAR</span><br>A JUGAR ONLINE ⚔️</div>
+    <div class="banda"></div>
+    <div class="titulo" id="t8b" style="top:auto;bottom:9cqw;font-size:7.6cqw">Y VOS INVITÁS A CUALQUIERA</div>
+  </section>
+
+  <!-- 9 · todos contra todos -->
+  <section class="esc" id="s9">
+    <div class="capa rayos" id="r9" style="left:50%;top:95cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <div class="titulo" id="t9a" style="top:14cqw;font-size:11cqw">TODOS<br><span class="oro">CONTRA TODOS</span></div>
+    <div class="vs capa" id="v9a" style="top:66cqw"><span id="v9l">🇦🇷</span><b>VS</b><span id="v9r">🇺🇾</span></div>
+    <div class="titulo" id="t9b" style="top:110cqw;font-size:8.6cqw">SIN IMPORTAR<br><span class="tur">EL PAÍS</span> 🌎</div>
+  </section>
+
+  <!-- 10 · final -->
+  <section class="esc" id="s10">
+    <div class="capa rayos" id="r10" style="left:50%;top:60cqw;width:170cqw;height:170cqw;margin:-85cqw"></div>
+    <img class="capa" id="lg10" src="../assets/logo.webp" alt="" style="left:50%;top:14cqw;width:66cqw;margin-left:-33cqw;filter:drop-shadow(0 2cqw 3cqw #000b)">
+    <div class="titulo" id="t10a" style="top:84cqw;font-size:7.6cqw">🌎 <span class="oro">DEFENDÉ TU PAÍS</span></div>
+    <div class="titulo" id="t10b" style="top:100cqw;font-size:6.4cqw">en el Tutti Frutti de Girá y Adiviná</div>
+    <div class="cta capa" id="cta10" style="top:120cqw">▶ Google Play</div>
+    <div class="titulo" id="t10c" style="top:142cqw;font-size:6cqw;color:#fffc">girayadivina.com</div>
+  </section>
+
+  <div class="viñeta"></div>
+  <div id="flash"></div>
+  <div id="marca"></div>
+</div>
+<div id="ctrl"><button id="bPlay">▶</button><button id="bStop">■</button><input id="barra" type="range" min="0" max="1000" value="0"><span id="tiempo"></span><button id="bLimpio">⛶</button></div>
+<audio id="musica" src="reel-tutti-musica.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,pr=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const eOut=x=>1-Math.pow(1-x,3),eBack=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function set(el,o){el=typeof el==="string"?$(el):el;if(!el)return;if(o.o!=null)el.style.opacity=o.o;el.style.transform=`translate(${o.x||0}cqw,${o.y||0}cqw) rotate(${o.r||0}deg) scale(${o.s==null?1:o.s})`;}
+function golpe(el,t,a,fuera=null){const x=pr(t,a,a+.3);if(t<a||(fuera!=null&&t>fuera+.25)){set(el,{o:0});return;}
+  const sale=fuera!=null?pr(t,fuera,fuera+.25):0;const sh=t-a<.45?Math.sin((t-a)*80)*(1-pr(t,a,a+.45))*1.2:0;
+  set(el,{o:(x<1?x:1)*(1-sale),s:lerp(2.2,1,eOut(x))*(1+sale*.3),x:sh});}
+const pop=(el,t,a)=>{const x=pr(t,a,a+.3);set(el,{o:t<a?0:x,s:lerp(.3,1,eBack(x))});};
+const entra=(el,t,a,dy=12)=>{const x=pr(t,a,a+.4);set(el,{o:x,y:lerp(dy,0,eOut(x))});};
+const celIn=(id,lt)=>{const x=pr(lt,0,.45);set(id,{o:x,y:lerp(40,0,eBack(x))});};
+const tap=(id,lt,a)=>{const x=pr(lt,a,a+.35);set(id,{o:lt<a?0:(1-x)*1,s:lerp(.4,1.6,x)});};
+
+const FILAS=[["🇺🇾", "avatar-22", "Gonzalo", "5.753"], ["🇧🇴", "avatar-02", "Flore", "5.605"], ["🇺🇾", "avatar-01", "Fabri_Paysandú", "3.407"], ["🇦🇷", "avatar-13", "Tomi_ARG", "3.294"], ["🇨🇴", "avatar-04", "Valen_Medellín", "3.066"], ["🇺🇾", "avatar-16", "Vale_Punta", "2.960"], ["🇦🇷", "avatar-06", "Sofi.Cba", "2.632"], ["🇧🇴", "avatar-02", "Florer", "2.580"], ["🇨🇴", "avatar-17", "Caro.Bogotá", "2.389"], ["🇺🇾", "avatar-08", "CamiMdeo", "2.193"], ["🇨🇱", "avatar-01", "Pedro_Stgo", "2.005"], ["🇺🇾", "avatar-07", "Tato10", "1.980"], ["🇦🇷", "avatar-21", "Lucho_Rosario", "1.965"], ["🇨🇴", "avatar-09", "Andrés_Cali", "1.677"], ["🇺🇾", "avatar-33", "Nacho.Salto", "1.486"], ["🇵🇾", "avatar-15", "Mati_Asunción", "1.298"], ["🇦🇷", "avatar-12", "Juli_Mendoza", "1.268"], ["🇵🇪", "avatar-07", "Diego.Lima", "986"], ["🇲🇽", "avatar-20", "Ana_CDMX", "859"], ["🇦🇷", "avatar-02", "Matu", "635"], ["🇦🇷", "avatar-02", "China✨️", "585"], ["🇦🇷", "avatar-10", "Fosfi", "475"], ["🇦🇷", "avatar-49", "Lulita", "435"], ["🇦🇷", "avatar-54", "Dante5", "395"], ["🇵🇪", "avatar-08", "Miax", "380"], ["🇦🇷", "avatar-01", "Gena", "375"], ["🇦🇷", "avatar-54", "Bauti.z", "365"], ["🇦🇷", "avatar-07", "Indio", "325"], ["🇦🇷", "avatar-50", "Puchito", "315"], ["🇦🇷", "avatar-02", "Sole", "305"], ["🇦🇷", "avatar-10", "Dilya", "300"], ["🇵🇾", "avatar-46", "Bea", "290"], ["🇻🇪", "avatar-02", "Melody_03", "285"], ["🇨🇴", "avatar-54", "Esneider", "270"], ["🇦🇷", "avatar-12", "Lu2", "270"], ["🇦🇷", "avatar-54", "Pablo_ldg", "265"], ["🇻🇪", "avatar-02", "Megan.", "265"], ["🇦🇷", "avatar-08", "Aylinnnn", "260"], ["🇦🇷", "avatar-01", "Tobias", "250"], ["🇺🇾", "avatar-03", "Tomy", "250"], ["🇦🇷", "avatar-08", "Mili02", "245"], ["🇦🇷", "avatar-49", "Ludmii", "245"], ["🇦🇷", "avatar-02", "Aylu", "245"], ["🇵🇾", "avatar-49", "Luji", "240"], ["🇦🇷", "avatar-54", "Gael 73", "235"], ["🇦🇷", "avatar-48", "Fernando", "230"], ["🇨🇴", "avatar-04", "Valery", "225"], ["🇲🇽", "avatar-02", "Alanna", "220"], ["🇨🇱", "avatar-03", "Fernandojeje", "210"], ["🇦🇷", "avatar-08", "Male", "205"], ["🇦🇷", "avatar-53", "Fede", "200"], ["🇦🇷", "avatar-10", "Valen1000", "200"], ["🇦🇷", "avatar-04", "sofiaaa", "195"], ["🇨🇱", "avatar-02", "Belencita", "190"], ["🇦🇷", "avatar-02", "Niki De Vega", "180"], ["🇵🇾", "avatar-53", "El COJE PUTA", "175"], ["🇦🇷", "avatar-01", "Parra", "165"], ["🇦🇷", "avatar-42", "santiii", "155"], ["🇦🇷", "avatar-02", "CELESS", "150"], ["🇦🇷", "avatar-53", "Ian leonel", "150"]];
+const PAISES=[["🇦🇷",130],["🇺🇾",15],["🇵🇾",11],["🇧🇴",10],["🇵🇪",8],["🇨🇴",8],["🇻🇪",4],["🇪🇨",4],["🇨🇱",3],["🇲🇽",2],["🇬🇧",2],["🇵🇷",1],["🇨🇦",1],["🇨🇩",1]];
+(function(){$("g2").innerHTML=PAISES.map(([f,n])=>`<div><i>${f}</i><b>${n}</b></div>`).join("");
+  $("lista6").innerHTML=FILAS.map(([f,a,n,p],k)=>`<div class="rk"><span class="p">${["🥇","🥈","🥉"][k]||k+1}</span><span class="f">${f}</span><img src="../assets/avatars/${a}.webp" alt=""><b>${n}</b><em>${p}</em></div>`).join("");})();
+const VS=[["🇦🇷","🇺🇾"],["🇵🇾","🇧🇴"],["🇨🇴","🇵🇪"],["🇲🇽","🇨🇱"],["🇻🇪","🇪🇨"],["🇺🇾","🇦🇷"]];
+
+const ESC=[];let marcoActivo=null,marcoT=0;
+function escena(a,b,nombre,secc,render){ESC.push({a,b,nombre,secc,render});}
+const reel=(id,t)=>{marcoActivo=id;marcoT=t;};
+const TOTAL=35;
+
+escena(0,3.4,"+200 personas","s1",lt=>{
+  set("r1",{o:.8,r:lt*25});entra("t1a",lt,.05);
+  const k=eOut(pr(lt,.25,2.0));$("n1").textContent="+"+Math.round(200*k);set("n1",{o:pr(lt,.2,.4),s:lt>2&&lt<2.4?1+.15*Math.sin((lt-2)*Math.PI/.4):1});
+  golpe("t1b",lt,2.0);entra("t1c",lt,2.6);
+  $("flash").style.opacity=lt>2&&lt<2.15?.5*(1-(lt-2)/.15):0;
+});
+escena(3.4,8.0,"Países","s2",lt=>{
+  golpe("t2",lt,0);[...$("g2").children].forEach((d,i)=>pop(d,lt,.35+i*.2));
+});
+escena(8.0,10.4,"Defendiendo","s3",lt=>{
+  const x=pr(lt,0,.4);set("gl3",{o:x,s:lerp(.3,1,eBack(x)),r:lt*40});golpe("t3a",lt,.35);
+});
+escena(10.4,13.0,"Tutti o Basta","s4",lt=>{
+  set("r4",{o:.9,r:lt*30});const x=pr(lt,0,.45);set("l4",{o:x,s:lerp(.3,1,eBack(x))*(1+.02*Math.sin(lt*5))});
+  entra("o4",lt,.9);golpe("b4",lt,1.2);$("flash").style.opacity=lt<.15?.6*(1-lt/.15):(lt>1.2&&lt<1.35?.5*(1-(lt-1.2)/.15):0);
+});
+escena(13.0,19.0,"Juego","s5",lt=>{reel("fTutti",7.3+lt*1.15);});
+escena(19.0,24.0,"Ranking","s6",lt=>{
+  entra("t6a",lt,0);celIn("c6",lt);
+  const y=-eOut(pr(lt,.6,4.6))*(FILAS.length-8)*11;$("lista6").style.transform=`translateY(${y}cqw)`;
+  golpe("t6b",lt,2.6);
+});
+escena(24.0,27.6,"Aceptás","s7",lt=>{celIn("c7",lt);golpe("t7a",lt,.2);tap("tp7",lt,1.3);entra("t7b",lt,1.8);});
+escena(27.6,31.2,"Invitar","s8",lt=>{celIn("c8",lt);golpe("t8a",lt,.2);tap("tp8",lt,1.4);entra("t8b",lt,2.0);});
+escena(31.2,33.4,"Todos contra todos","s9",lt=>{
+  set("r9",{o:.8,r:lt*30});golpe("t9a",lt,0);const k=Math.min(VS.length-1,Math.floor(pr(lt,.3,2.1)*VS.length));$("v9l").textContent=VS[k][0];$("v9r").textContent=VS[k][1];
+  const ph=(lt-.3)*VS.length/1.8%1;set("v9a",{o:pr(lt,.3,.5),s:1+.12*Math.max(0,1-ph*4)});golpe("t9b",lt,.7);
+});
+escena(33.4,TOTAL+1,"Final","s10",lt=>{
+  set("r10",{o:.85,r:lt*30});pop("lg10",lt,0);golpe("t10a",lt,.3);entra("t10b",lt,.6);pop("cta10",lt,.8);$("cta10").style.translate="-50% 0";entra("t10c",lt,1.0);
+  $("flash").style.opacity=lt<.15?.5*(1-lt/.15):0;
+});
+
+function pintarMarco(){document.querySelectorAll(".marco").forEach(f=>{f.style.display=f.id===marcoActivo?"block":"none";});
+  if(!marcoActivo)return;const w=$(marcoActivo).contentWindow;try{w.eval(`T=${marcoT};pintar();`);}catch(e){}}
+
+/* ---------- motor (igual que reel-usa.html) ---------- */
+const EXPORT=new URLSearchParams(location.search).get("export")==="1";
+let T=0,tocando=false,ult=null;
+function cual(t){for(let i=ESC.length-1;i>=0;i--)if(t>=ESC[i].a)return i;return 0;}
+function pintar(){
+  const i=cual(T),e=ESC[i],lt=T-e.a;marcoActivo=null;
+  document.querySelectorAll("#escenario .esc").forEach(el=>{el.style.display="none";});
+  $("flash").style.opacity=0;if(e.secc)$(e.secc).style.display="block";
+  e.render(lt);pintarMarco();
+  $("barra").value=Math.round(T/TOTAL*1000);
+  const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");$("tiempo").textContent=mm(T)+" / "+mm(TOTAL);
+  $("marca").textContent=`${i+1} · ${e.nombre} · ${lt.toFixed(1)}s`;
+}
+window.cuadro=async t=>{T=t;pintar();await Promise.all([...document.querySelectorAll("#escenario img")].filter(i=>i.offsetParent&&!i.complete).map(i=>new Promise(ok=>{i.onload=i.onerror=ok;})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));};
+window.listo=async()=>{await Promise.all([...document.querySelectorAll(".marco")].map(f=>new Promise(ok=>{f.onload=()=>{try{f.contentWindow.document.body.classList.add("limpio");}catch(e){}setTimeout(ok,600);};f.src=f.dataset.src+"?t=0";})));
+  await Promise.all([...document.querySelectorAll("#escenario img")].map(i=>i.complete?0:new Promise(ok=>{i.onload=i.onerror=ok;})));
+  await document.fonts.ready;return true;};
+function syncMusica(){const m=$("musica");if(tocando){try{if(Math.abs(m.currentTime-T)>.25)m.currentTime=T;}catch(e){}m.play().catch(()=>{});}else m.pause();}
+function loop(now){if(tocando){const dt=ult==null?0:(now-ult)/1000;T=Math.min(TOTAL,T+dt);if(T>=TOTAL){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}}
+  ult=now;if(!EXPORT)pintar();requestAnimationFrame(loop);}
+function play(){if(T>=TOTAL)T=0;try{$("musica").currentTime=T;}catch(e){}tocando=true;$("bPlay").textContent="⏸";syncMusica();}
+function pausa(){tocando=false;$("bPlay").textContent="▶";$("musica").pause();}
+$("bPlay").onclick=()=>tocando?pausa():play();
+$("bStop").onclick=()=>{pausa();T=0;};
+$("barra").oninput=e=>{T=e.target.value/1000*TOTAL;try{$("musica").currentTime=T;}catch(_){};syncMusica();};
+$("bLimpio").onclick=()=>{document.body.classList.add("limpio");if(!tocando)play();};
+$("escenario").onclick=()=>{if(document.body.classList.contains("limpio")){document.body.classList.remove("limpio");pausa();}};
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();tocando?pausa():play();}});
+const q=new URLSearchParams(location.search);if(q.get("t"))T=clamp(+q.get("t"),0,TOTAL);
+if(!EXPORT)listo();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
