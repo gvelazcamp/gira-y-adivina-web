@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=reloj1500"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1632">
-<meta name="gya-web-change" content="Defendé tu país por temporada mensual + premio semanal top 3; misiones con monedas; regalar a un amigo">
+<meta name="gya-web-release" content="v1633">
+<meta name="gya-web-change" content="Nombres sin insultos: 6 perfiles cambiados con aviso y filtro al registrarse">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -9545,6 +9545,63 @@ function nombreOcupado(n){
   /* deja solo las sugerencias que están libres (si no hay internet, quedan todas) */
   Promise.all(cands.map(c=>nombrePerfilDisponible(c).then(ok=>ok?c:null).catch(()=>c))).then(l=>{if(box.hidden||inp.value.trim().toLowerCase()!==q.toLowerCase())return;pintar(l.filter(Boolean).slice(0,3));});
 }
+/* 25/12/2026 (Gonzalo: «Girá y Adiviná es un juego de familia donde los insultos no están permitidos»):
+   1) nadie puede registrarse ni cambiarse a un nombre con insultos: sale en rojo y se le ofrecen nombres al azar;
+   2) los 6 perfiles que tenían insultos se cambiaron en el servidor y acá en su celular, con un aviso una sola vez. */
+const NOMBRES_CORREGIDOS={"el coje puta":"El Colo","el chupa ver":"El Chelo","negroputin":"El Negro","chupapatas":"El Chelo UY","caca":"Kaká","sexofobico":"El Sexi"};
+function nombreConInsulto(n){
+  const t0=String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[0134578@$]/g,c=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s"}[c]));
+  return [t0,t0.replace(/(.)\1+/g,"$1")].some(t=>{
+    const pal=t.split(/[^a-zñ]+/).filter(Boolean),todo=pal.join("");
+    if(/hijodeput|hijaeput|chupaverg|chupaver$|chupapij|chupala|chupame|cojeput|conchetumadr|conchasumadr|malparid|gonorrea|negroput|hdp|lpm|ctm|ptm|cojid|cojer|coger|garch|pelotud|culiad|culead|marica|maricon|mierd|imbecil|poronga|pajer|porno|xxx|hitler|violad|mogolic|retrasad|pendej|huevon|fuck|shit|bitch|pussy|nigg|vagin|cornud|putit|putas|putos|trolo/.test(todo))return true;
+    return pal.some(w=>/^(put[ao]s?|puta\w+|puto\w+|verga\w*|pija|pijas|pijud[ao]|chota\w*|concha\w*|zorras?|perras?|forr[ao]s?|culo|culos|orto|caca|pene|penes|teta|tetas|tetona|sexo|nazi|nazis|idiota|estupid[ao]|tarad[ao]|bolud[ao]|cagon|cagona|cagad[ao]|mamad[ao]|mamon|dick|cock|ass|wn|qlo|qliao|weon)$/.test(w));
+  });
+}
+const NOMBRES_AL_AZAR=["Mate Amargo","El Crack","La Genia","El Genio","Gaucho Feliz","Tango Loco","Che Pibe","Rayo Celeste","La Estrella","Campeón","Campeona","Dulce Ruleta","Sol de Mayo","Ruleta Pro","El Capo","La Capa","Bizcochito","Alfajor","Candombe","Mate Dulce"];
+function nombreInsulto(n){
+  const L=(es,en,ru)=>window.GYA_IDIOMA==="ru"?ru:window.GYA_IDIOMA==="en"?en:es,inp=$("perfilNombre");
+  const e=x=>String(x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+  let box=$("perfilNombreErr");
+  if(!box){box=document.createElement("div");box.id="perfilNombreErr";box.setAttribute("role","alert");
+    box.style.cssText="margin:6px 4px 10px;color:#ff6b6b;font:600 14px/1.35 Outfit,system-ui,sans-serif;text-align:left";
+    inp.closest(".perfil-nombre-campo").after(box);
+    inp.addEventListener("input",()=>{const b=$("perfilNombreErr");if(b)b.hidden=true;});}
+  const cands=NOMBRES_AL_AZAR.slice().sort(()=>Math.random()-.5).slice(0,6);
+  const pintar=lista=>{
+    box.innerHTML="⚠️ "+L("En Girá y Adiviná no se permiten insultos: es un juego de familia.","Insults aren't allowed in Girá y Adiviná: it's a family game.","В Girá y Adiviná нельзя оскорбления: это семейная игра.")+" "+L("Podés usar:","You can use:","Можно взять:")+" "+lista.map(c=>`<button type="button" data-sug="${e(c)}" style="background:none;border:0;padding:0 2px;color:#7fd8ff;font:700 14px Outfit,system-ui,sans-serif;text-decoration:underline;cursor:pointer">${e(c)}</button>`).join(" · ");
+    box.hidden=false;
+    box.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{inp.value=b.dataset.sug;box.hidden=true;try{actualizarBotonPerfil();}catch(x){}inp.focus();});
+  };
+  pintar(cands.slice(0,3));
+  try{inp.focus();inp.select();}catch(x){}
+  Promise.all(cands.map(c=>nombrePerfilDisponible(c).then(ok=>ok?c:null).catch(()=>c))).then(l=>{if(box.hidden||inp.value.trim().toLowerCase()!==String(n).trim().toLowerCase())return;const ok=l.filter(Boolean);if(ok.length)pintar(ok.slice(0,3));});
+}
+function corregirNombreInsulto(){try{
+  if(!perfilExiste()||!perfil||!perfil.nombre)return;
+  const viejo=String(perfil.nombre).trim().replace(/\s+/g," ").toLowerCase(),nuevo=NOMBRES_CORREGIDOS[viejo];
+  if(!nuevo)return;
+  guardarPerfil(nuevo,perfil.avatar,perfil.pais,perfil.ciudad,null);
+  try{const rk=JSON.parse(localStorage.getItem("gya_ranking_perfil")||"null");if(rk&&String(rk.apodo||"").trim().toLowerCase()===viejo){rk.apodo=nuevo;localStorage.setItem("gya_ranking_perfil",JSON.stringify(rk));}}catch(e){}
+  const L=(es,en,ru)=>window.GYA_IDIOMA==="ru"?ru:window.GYA_IDIOMA==="en"?en:es;
+  const c=document.createElement("div");c.id="capaNombreCorregido";
+  c.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(10,6,30,.88);display:flex;align-items:center;justify-content:center;padding:18px";
+  c.innerHTML=`<div style="max-width:380px;width:100%;background:linear-gradient(160deg,#2b1d5c,#1a1240);border:2px solid #ffd23f;border-radius:22px;padding:22px 18px;text-align:center;color:#fff;font-family:Outfit,system-ui,sans-serif">
+    <div style="font-size:44px;line-height:1">👨‍👩‍👧‍👦</div>
+    <h2 style="margin:8px 0 6px;color:#ffd23f;font-size:22px">${L("Cambiamos tu nombre","We changed your name","Мы изменили твоё имя")}</h2>
+    <p style="margin:0 0 10px;font-size:15px;line-height:1.4">${L("Girá y Adiviná es un juego de familia y los insultos no están permitidos.","Girá y Adiviná is a family game and insults aren't allowed.","Girá y Adiviná — семейная игра, оскорбления запрещены.")}</p>
+    <p style="margin:0 0 6px;font-size:15px">${L("Tu nombre ahora es:","Your name is now:","Теперь тебя зовут:")}</p>
+    <div style="font-size:24px;font-weight:900;margin:0 0 10px">${nuevo.replace(/[&<>"]/g,"")}</div>
+    <p style="margin:0 0 14px;font-size:13px;line-height:1.4;color:#ffb3b3">${L("Podés cambiarlo por otro desde tu perfil, sin insultos. Si el perfil vuelve a tener insultos, se va a bloquear.","You can change it from your profile, without insults. If the profile has insults again, it will be blocked.","Можно сменить его в профиле, без оскорблений. Если в профиле снова будут оскорбления, он будет заблокирован.")}</p>
+    <button type="button" data-ok style="width:100%;padding:13px;border:0;border-radius:14px;background:#ffd23f;color:#2b1d5c;font:800 16px Outfit,system-ui,sans-serif;cursor:pointer">${L("Entendido","Got it","Понятно")}</button>
+    <button type="button" data-cambiar style="width:100%;margin-top:8px;padding:11px;border:1px solid #ffffff44;border-radius:14px;background:none;color:#fff;font:700 14px Outfit,system-ui,sans-serif;cursor:pointer">✏️ ${L("Elegir otro nombre","Choose another name","Выбрать другое имя")}</button></div>`;
+  /* nunca dos carteles a la vez: mientras está este, se saca el de «¡Qué bueno tenerte de vuelta!» */
+  const otros=()=>document.querySelectorAll("#popTeleNov,.gya-regreso").forEach(x=>x.remove());
+  const vig=setInterval(()=>{if(!document.body.contains(c)){clearInterval(vig);return;}otros();},300);otros();
+  c.querySelector("[data-ok]").onclick=()=>c.remove();
+  c.querySelector("[data-cambiar]").onclick=()=>{c.remove();try{abrirPerfil(null,false);}catch(e){}};
+  document.body.appendChild(c);
+}catch(e){}}
+setTimeout(corregirNombreInsulto,1200);
 $("recNo").onclick=()=>{$("capaRecuperar").classList.remove("ver");recuperarFila=null;};
 /* Botón "Traé tu partida" en la pantalla de perfil (31/10/2026): para pasar la partida de un aparato a otro
    (app de Play Store ↔ compu ↔ otro celular). Usa el mismo "¿Sos vos?" con el avatar. */
@@ -9798,6 +9855,7 @@ $("perfilNombre").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("perfilN
 $("perfilNombreOk").onclick=async()=>{
   const n=$("perfilNombre").value.trim().slice(0,12);
   if(!n||!origenRegistroValido(paisElegido))return;
+  if(nombreConInsulto(n)){nombreInsulto(n);return;}
   if(nombrePerfilAutomatico(n)){mostrarToast("👤","Elegí un nombre propio, distinto de "+n+".");return;}
   if(!previsualizandoPerfil&&nombrePerfilPersonal(perfil.nombre).toLowerCase()!==n.toLowerCase()){
     $("perfilNombreOk").disabled=true;
@@ -9822,6 +9880,7 @@ $("perfilContinuar").onclick=async()=>{
   const nuevo=!perfilExiste();
   const mapaInicial=nuevo?(mapaInicialRegistro(paisElegido)||mapaRegistroElegido||(window.GyaRuMenuActive?.()||window.GyaCampaign?.active?"uruguay":null)):perfil.pais;
   if(nuevo&&!mapaInicial){mostrarMapasPiloto();return;}
+  if(nombreConInsulto(n)){perfilMostrarPaso("nombre");nombreInsulto(n);return;}
   if(nombrePerfilAutomatico(n)){mostrarToast("👤","Elegí un nombre propio, distinto de "+n+".");return;}
   if(avatarElegido===AVATAR_EXCLUSIVO.id&&n.toLowerCase()!==AVATAR_EXCLUSIVO.nombre)return;
   if(nombrePerfilPersonal(perfil.nombre).toLowerCase()!==n.toLowerCase()){

@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 25/12/2026 — v1633: nombres sin insultos (juego de familia)
+- Gonzalo: «Girá y Adiviná es un juego de familia donde los insultos no están permitidos». Se cambiaron a la fuerza 6 perfiles: El COJE PUTA → **El Colo**, el chupa ver → **El Chelo**, Negroputin → **El Negro**, Chupapatas → **El Chelo UY**, Caca → **Kaká**, Sexofobico → **El Sexi**.
+- Servidor (gya-sql, puente): renombrados en gya_ranking (usuarios) y en los jugadores/partidas de Tutti, Palabra, Rosco y Pool (mismo dueño, así el nombre nuevo sigue siendo suyo). Solo El Colo (175) y El Chelo (0) estaban en el Tutti.
+- Celular (index.html `NOMBRES_CORREGIDOS` + `corregirNombreInsulto`): al abrir, si su nombre es uno de esos, se cambia solo y sale UNA vez el cartel «Cambiamos tu nombre… Podés cambiarlo desde tu perfil, sin insultos. Si el perfil vuelve a tener insultos, se va a bloquear.» (ES/EN/RU). Mientras está ese cartel se saca el de «¡Qué bueno tenerte de vuelta!» (nunca dos a la vez). El bloqueo no está programado: es aviso.
+- Registro y cambio de nombre: `nombreConInsulto(n)` (lista de insultos ES/EN con trucos tipo put4, letras repetidas, palabras pegadas) → texto rojo «En Girá y Adiviná no se permiten insultos: es un juego de familia. Podés usar: …» con 3 nombres al azar libres (`NOMBRES_AL_AZAR`). Probado con los 1933 nombres reales: no bloquea a nadie bueno (Bautista, Pepito, Nazarena, Pijama, Zorro, Gil…). Entre los existentes además marca «XXX» (no se le cambió: Gonzalo no lo pidió).
+- Probado como iPhone 13 con la app y Pixel 7: cartel una sola vez, nombre cambiado, sin errores.
+
 ### 25/12/2026 — v1632: temporadas en Defendé tu país, premio semanal, misiones con monedas y regalos (lecciones de las reseñas de Plato)
 - Gonzalo aprobó (4) misiones con monedas, premio semanal SOLO a los 3 primeros, regalar a un amigo y ranking por temporada mensual. «Ver un anuncio a cambio de energía» NO se toca.
 - **Servidor** (puente `herramientas/gya-sql/ejecutar.sql`, workflow gya-sql): función nueva `public.gya_temporada(p_op,p)` + esquema privado `gya_temporada_priv` (tabla `cobros`). No toca las funciones de cada juego: suma los puntos de las partidas (`entries.termino`) del mes y de la semana, hora de Montevideo. Ops: `top` (lista del mes, hasta 1000 —ya no el tope de 200—), `semana` (podio de esta semana, de la pasada y campeones del mes pasado), `premio` (cobra una vez por semana: 🥇3000 · 🥈2000 · 🥉1000 monedas; Gonzalo excluido; verifica dueño del perfil como los juegos). Juegos: tutti, ps, rosco, pool.
