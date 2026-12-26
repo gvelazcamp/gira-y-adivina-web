@@ -162,7 +162,7 @@ function boton(g,x,y,r){
 function miniBandera(cv,c){const pinta=()=>{const g=cv.getContext("2d"),s=cv.width/2;g.clearRect(0,0,cv.width,cv.height);tapita(g,s,s,s*.9,c,false);};imgB(c,pinta);pinta();}
 
 /* ---------- Cancha y física ---------- */
-const W=600,H=900,M=30,FT=M+20,FB=H-M-20,FL=M,FR=W-M,CX=W/2,GW=88,GD=42,RC=25,RB=12;
+const W=600,H=900,M=30,FT=M+20,FB=H-M-20,FL=M,FR=W-M,CX=W/2,GW=72,GD=42,RC=25,RB=12;
 const cv=$("cancha"),g=cv.getContext("2d");let esc=1,ox=0,oy=0;
 const COLB=96;/* lugar a la derecha de la cancha para el palo de fuerza */
 function medir(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;esc=Math.min(cv.width/(W+COLB),cv.height/H);ox=(cv.width-(W+COLB)*esc)/2;oy=(cv.height-H*esc)/2;
@@ -170,15 +170,15 @@ function medir(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio|
   fz.style.left=(fx-17)+"px";fz.style.top=fy+"px";fz.style.height=fh+"px";bp.style.left=Math.min(fx-28,innerWidth-60)+"px";bp.style.top=bt+"px";
   tx.style.left=Math.min(fx-32,innerWidth-66)+"px";tx.style.top=(bt+62)+"px";tx.textContent=T("Mantené y soltá","Hold & release","Держи и отпусти");}
 addEventListener("resize",()=>{medir();dibujar();});
-let piezas=[],pelota=null,yo="UY",ri="BR",turno=0,goles=[0,0],moviendo=false,fin=true,sel=null,apunte=null,rival={n:"Rival"},toco=false,saca=0,tirador=null,seguidas=1;
+let piezas=[],pelota=null,yo="UY",ri="BR",turno=0,goles=[0,0],moviendo=false,fin=true,sel=null,apunte=null,rival={n:"Rival"},toco=false,pase=false,pausa=false,saca=0,tirador=null,seguidas=1;
 /* 26/12/2026 (Gonzalo, visto en el video de Plato): si tu tapita toca la pelota, «¡Buen pase!» y jugás otra vez, pero como máximo 3 tiros seguidos (en Plato no hay tope y la máquina encadenaba jugadas sin parar). */
 const MAX_SEGUIDAS=3;
-const POS=[[300,808],[180,712],[420,712],[215,575],[385,575]];
+const POS=[[300,820],[180,712],[420,712],[215,575],[385,575]];
 function armar(){
   piezas=[];
   POS.forEach(([x,y])=>piezas.push({x,y,vx:0,vy:0,r:RC,m:1,eq:0}));
   POS.forEach(([x,y])=>piezas.push({x:W-x,y:H-y,vx:0,vy:0,r:RC,m:1,eq:1}));
-  pelota={x:CX,y:H/2+(saca===0?40:-40),vx:0,vy:0,r:RB,m:.45,eq:-1};piezas.push(pelota);
+  pelota={x:CX,y:H/2+(saca===0?40:-40),vx:0,vy:0,r:RB,m:.7,eq:-1};piezas.push(pelota);
 }
 const postes=[[CX-GW,FT],[CX+GW,FT],[CX-GW,FB],[CX+GW,FB]];
 function paredes(o){
@@ -200,7 +200,7 @@ function choques(){
   for(let i=0;i<piezas.length;i++)for(let j=i+1;j<piezas.length;j++){
     const a=piezas[i],b=piezas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;
     if(d<mn&&d>0){const nx=dx/d,ny=dy/d,sol=(mn-d),ta=a.m+b.m;a.x-=nx*sol*b.m/ta;a.y-=ny*sol*b.m/ta;b.x+=nx*sol*a.m/ta;b.y+=ny*sol*a.m/ta;
-      const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){if(tirador&&((a===tirador&&b===pelota)||(b===tirador&&a===pelota)))toco=true;const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;sonar(Math.min(1,-vr/12));}}
+      const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){if(tirador&&((a===tirador&&b===pelota)||(b===tirador&&a===pelota)))toco=true;else if(toco&&tirador&&(a===pelota||b===pelota)){const o=a===pelota?b:a;if(o.eq===tirador.eq&&o!==tirador)pase=true;}const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;sonar(Math.min(1,-vr/12));}}
   }
 }
 function paso(){
@@ -210,7 +210,7 @@ function paso(){
     choques();for(const o of piezas)paredes(o);
   }
   let alguno=false;
-  for(const o of piezas){const f=o===pelota?.982:.968;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
+  for(const o of piezas){const f=o===pelota?.965:.966;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
   if(pelota.y<FT-RB){gol(0);return;}if(pelota.y>FB+RB){gol(1);return;}
   if(!alguno){moviendo=false;finTiro();}
 }
@@ -224,7 +224,7 @@ let avisoT=0;function aviso(t,ms){const a=$("aviso");a.textContent=t;a.style.opa
 function avisoTurno(){aviso(turno===0?T("Tu turno: tocá una tapita, apuntá y mantené ⚽","Your turn: tap a cap, aim and hold ⚽","Твой ход: выбери крышку, прицелься и держи ⚽"):T("Juega ","Playing: ","Ходит ")+rival.n+"…");}
 function finTiro(){
   if(fin)return;
-  if(toco&&seguidas<MAX_SEGUIDAS){seguidas++;
+  if(pase&&seguidas<MAX_SEGUIDAS){seguidas++;
     aviso((turno===0?T("¡Buen pase! Jugá otra vez","Nice pass! Play again","Хороший пас! Ещё удар"):T("¡Buen pase de ","Nice pass by ","Хороший пас: ")+rival.n+T("! Juega otra vez","! Plays again","! Ещё удар"))+" ("+seguidas+"/"+MAX_SEGUIDAS+")");
     if(turno===1)setTimeout(jugarBot,900+Math.random()*500);dibujar();return;}
   cambiarTurno();
@@ -232,10 +232,10 @@ function finTiro(){
 function cambiarTurno(){if(fin)return;seguidas=1;turno=1-turno;avisoTurno();if(turno===1)setTimeout(jugarBot,700+Math.random()*700);}
 function marcador(){$("goles").textContent=goles[0]+" - "+goles[1];}
 function gol(quien){
-  moviendo=false;goles[quien]++;marcador();sonar(1);
+  if(pausa)return;pausa=true;moviendo=false;goles[quien]++;marcador();sonar(1);
   const el=$("gol");el.textContent=quien===0?T("¡GOOOL!","GOAL!","ГОЛ!"):T("Gol de "+rival.n,"Goal by "+rival.n,"Гол: "+rival.n);el.style.color=quien===0?"#ffd84a":"#ff8a8a";el.classList.add("si");
   try{navigator.vibrate&&navigator.vibrate(quien===0?[60,40,120]:40)}catch(_){}
-  setTimeout(()=>{el.classList.remove("si");
+  setTimeout(()=>{el.classList.remove("si");pausa=false;
     if(goles[quien]>=3){terminar(quien===0);return;}
     saca=1-quien;turno=saca;seguidas=1;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
 }
@@ -249,7 +249,7 @@ function rivalOnline(){let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnl
 function empezar(){
   const otros=Object.keys(PAISES).filter(c=>c!==yo);imgB(yo,dibujar);ri=otros[Math.floor(Math.random()*otros.length)];rival=rivalOnline();imgB(ri,dibujar);
   $("nYo").textContent=nomPais(yo);$("nRi").textContent=rival.n;miniBandera($("fYo"),yo);miniBandera($("fRi"),ri);
-  goles=[0,0];marcador();saca=0;turno=0;seguidas=1;fin=false;armar();$("menu").hidden=true;$("fin").hidden=true;medir();dibujar();avisoTurno();
+  goles=[0,0];marcador();saca=0;turno=0;seguidas=1;pausa=false;fin=false;armar();$("menu").hidden=true;$("fin").hidden=true;medir();dibujar();avisoTurno();
 }
 
 /* ---------- Puntería (como el Pool): rayo hasta lo primero que toca ---------- */
@@ -260,13 +260,13 @@ function rayo(o,dx,dy){
   const tw=Math.min(...lim.filter(t=>t>=0),1e9);if(tw<best){best=tw;hit=null;}
   return{t:best,hit};
 }
-const MAXD=170,VMAX=26;
-function tirar(o,dx,dy,f){sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;toco=false;tirador=o;aviso("",1);}
+const MAXD=170,VMAX=22;
+function tirar(o,dx,dy,f){sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;toco=false;pase=false;tirador=o;aviso("",1);}
 
 /* ---------- Bot ---------- */
 function libre(a,bx,by,ign){const dx=bx-a.x,dy=by-a.y,L=Math.hypot(dx,dy);for(const p of piezas){if(p===a||ign.includes(p))continue;const t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(L*L);if(t<=0||t>=1)continue;const px=a.x+dx*t,py=a.y+dy*t;if(Math.hypot(p.x-px,p.y-py)<a.r+p.r-2)return false;}return true;}
 function jugarBot(){
-  if(fin||moviendo||turno!==1)return;
+  if(fin||moviendo||pausa||turno!==1)return;
   const gx=CX,gy=FB+GD*.6;let mejor=null;
   for(const a of piezas.filter(p=>p.eq===1)){
     const bx=pelota.x,by=pelota.y,dgx=gx-bx,dgy=gy-by,dl=Math.hypot(dgx,dgy),cx=bx-dgx/dl*(RC+RB),cy=by-dgy/dl*(RC+RB);
@@ -278,7 +278,7 @@ function jugarBot(){
   let {a,ux,uy,dist}=mejor;
   if(mejor.al<.3){const vx=pelota.x-a.x,vy=pelota.y-a.y,d=Math.hypot(vx,vy);ux=vx/d;uy=vy/d;dist=d;} // si no hay buena, la pega directo
   const err=(Math.random()-.5)*.16,c=Math.cos(err),s=Math.sin(err);[ux,uy]=[ux*c-uy*s,ux*s+uy*c];
-  const f=Math.min(1,.42+dist/700+Math.random()*.18);
+  const dG=Math.hypot(CX-pelota.x,FB-pelota.y),f=Math.max(.3,Math.min(1,((dG*.035*1.15)/1.12+dist*.033)/VMAX*(.9+Math.random()*.25)));
   // muestra la línea un ratito, como si apuntara
   sel=a;apunte={dx:ux,dy:uy};dibujar();
   const t0=performance.now()+450,dur=650;
@@ -289,7 +289,7 @@ function jugarBot(){
 /* ---------- Entrada ---------- */
 function logico(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return{x:((e.clientX-r.left)*d-ox)/esc,y:((e.clientY-r.top)*d-oy)/esc};}
 let apuntando=false;
-const miTurno=()=>!fin&&!moviendo&&turno===0;
+const miTurno=()=>!fin&&!moviendo&&!pausa&&turno===0;
 function apuntarA(p){if(!sel)return;const dx=p.x-sel.x,dy=p.y-sel.y,L=Math.hypot(dx,dy);if(L>8){apunte={dx:dx/L,dy:dy/L};dibujar();}}
 cv.addEventListener("pointerdown",e=>{if(!miTurno())return;const p=logico(e);let m=null,md=1e9;for(const o of piezas){if(o.eq!==0)continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<md){md=d;m=o;}}
   if(m&&md<RC*1.5){ // elegir tapita: apunta sola a la pelota
@@ -341,7 +341,7 @@ function loop(){if(moviendo&&!fin){paso();dibujar();}requestAnimationFrame(loop)
 
 /* ---------- Menú ---------- */
 $("tMenu").textContent=T("⚽ Fútbol de Tapitas","⚽ Bottle-Cap Football","⚽ Футбол крышками");
-$("pMenu").textContent=T("Elegí tu bandera. Tocá una de tus tapitas, arrastrá en la cancha para apuntar y mantené apretado el botón ⚽: la fuerza sube y baja, soltalo cuando esté donde querés. Si tu tapita toca la pelota, ¡buen pase!: jugás otra vez (hasta 3 seguidas). Gana el primero que hace 3 goles.","Pick your flag. Tap one of your caps, drag on the field to aim and hold the ⚽ button: the power goes up and down, release it when it is where you want. If your cap touches the button: nice pass, play again (up to 3 in a row). First to 3 goals wins.","Выбери флаг. Выбери свою крышку, веди пальцем по полю, чтобы прицелиться, и держи кнопку ⚽: сила растёт и падает, отпусти в нужный момент. Если крышка задела пуговицу — хороший пас, бей ещё раз (до 3 подряд). Побеждает первый, кто забьёт 3 гола.");
+$("pMenu").textContent=T("Elegí tu bandera. Tocá una de tus tapitas, arrastrá en la cancha para apuntar y mantené apretado el botón ⚽: la fuerza sube y baja, soltalo cuando esté donde querés. Si la pelota, después de tu tiro, toca otra tapita tuya, ¡buen pase!: jugás otra vez (hasta 3 seguidas). Gana el primero que hace 3 goles.","Pick your flag. Tap one of your caps, drag on the field to aim and hold the ⚽ button: the power goes up and down, release it when it is where you want. If the button then touches another of your caps: nice pass, play again (up to 3 in a row). First to 3 goals wins.","Выбери флаг. Выбери свою крышку, веди пальцем по полю, чтобы прицелиться, и держи кнопку ⚽: сила растёт и падает, отпусти в нужный момент. Если пуговица после удара задела другую твою крышку — хороший пас, бей ещё раз (до 3 подряд). Побеждает первый, кто забьёт 3 гола.");
 $("bJugar").textContent=T("¡A jugar!","Play!","Играть!");$("bOtra").textContent=T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");$("bMenu").textContent=T("Cambiar bandera","Change flag","Сменить флаг");
 try{const c=parent.paisOrigenActual&&parent.paisOrigenActual();if(TODOS.has(c))yo=c;}catch(_){}
 try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}

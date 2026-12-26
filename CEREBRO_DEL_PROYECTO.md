@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1648: Fútbol de Tapitas, gol más difícil y «buen pase» como en Plato
+- Gonzalo: «es muy fácil hacer gol, apunto y ta es gol, y todo lo toma como pase». Mirado de nuevo el video de Plato: «¡BUEN PASE!» sale cuando la pelota, después de tu tiro, pega en OTRA ficha tuya (no por tocar la pelota); el arquero está pegado a la línea.
+- Cambios: buen pase solo si la pelota toca otra tapita tuya después del tiro (variable `pase`); arco más angosto (`GW` 88→72); arqueros sobre la línea; pelota más pesada y con más freno (m .45→.7, roce .982→.965) y tiro máximo más suave (`VMAX` 26→22). Medido: desde el saque, 0 goles en 60 tiros a fondo; con la pelota a ~300 px del arco, 12/60. El rival calcula la fuerza según la distancia al arco.
+- Arreglo: durante el festejo del gol se podía tirar y contaba otro gol (`pausa`).
+
 ### 26/12/2026 — v1647: Fútbol de Tapitas, botón ⚽ en vez del palo
 - Gonzalo: «el palo queda mal para esto, sería el botón». Se sacó el palo: ahora hay un botón redondo ⚽ (`#bPatear`) abajo a la derecha y encima la barra de fuerza. Mantenés apretado: la fuerza sube y baja sola (ida y vuelta en 1,6 s); soltás y sale el tiro con esa fuerza. El rival llena la misma barra antes de tirar. Texto «Mantené y soltá» (ES/EN/RU). Probado en 412, 360, PC 1366 y PC baja 1280×520: botón y texto dentro de la pantalla.
 
