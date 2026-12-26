@@ -55,7 +55,7 @@ const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */
-const V="?v=1";
+const V="?v=3";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
@@ -66,7 +66,7 @@ const SLOT_X=i=>172+92*i,SLOT_Y=104,SLOT_R=47;
 /* ---------- Pantalla ---------- */
 const cv=$("c"),cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
-function medir(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);calcular();}
+function medir(){DPR=Math.min(3,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";calcular();}
 let L={};/* geometría de la cancha actual */
 function calcular(){
   const c=CANCHAS[cancha]||CANCHAS[0],iw=1280,ih=720,s=Math.max(W/iw,H/ih);
@@ -161,8 +161,9 @@ function terminar(){
 /* ---------- Dibujo ---------- */
 function fondo(){
   const im=imgC[cancha];if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.ox,L.oy,1280*L.s,720*L.s);else{cx.fillStyle="#1a1f33";cx.fillRect(0,0,W,H);}
-  /* banda oscura abajo para el carrito */
-  const g=cx.createLinearGradient(0,L.rackY-L.rackH*.4,0,H);g.addColorStop(0,"#0000");g.addColorStop(.45,"#000a");g.addColorStop(1,"#000e");cx.fillStyle=g;cx.fillRect(0,L.rackY-L.rackH*.4,W,H);
+  /* sombra del carrito sobre el piso */
+  const sx=L.rackX+L.rackW/2,sy=L.rackY+L.rackH*.9,g=cx.createRadialGradient(sx,sy,0,sx,sy,L.rackW*.5);g.addColorStop(0,"#0008");g.addColorStop(1,"#0000");
+  cx.save();cx.translate(sx,sy);cx.scale(1,.16);cx.translate(-sx,-sy);cx.fillStyle=g;cx.fillRect(sx-L.rackW*.5,sy-L.rackW*.5,L.rackW,L.rackW);cx.restore();
 }
 function carrito(){const n=fase==="buscar"&&tf<.75?quedan:quedan-(fase==="buscar"?1:0);const im=imgR[Math.max(0,Math.min(6,n))];
   if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.rackX,L.rackY,L.rackW,L.rackH);}
@@ -191,21 +192,17 @@ for(const k in MANOS){const im=new Image();im.src=MANOS[k].src+V;MANOS[k].img=im
 const PEL_R=321,MUNECA=[660,810];/* radio de la pelota y muñeca en la foto «pelota» */
 function mano(tipo,ax,ay,s,alfa=1){
   const m=MANOS[tipo];if(!m||!m.img.complete||!m.img.naturalWidth)return;
-  const x0=ax-m.anc[0]*s,y0=ay-m.anc[1]*s,Z=1254*s;
-  cx.save();cx.globalAlpha=alfa;
-  /* manga estirada hasta fuera de la pantalla (abajo a la derecha) */
-  const p1=[x0+(m.manga[0]-6)*s,y0+Z],p2=[x0+Z,y0+(m.manga[1]-6)*s],d=[.5*3000,.866*3000];
-  const g=cx.createLinearGradient(p1[0],p1[1],p1[0]+d[0]*.1,p1[1]+d[1]*.1);g.addColorStop(0,"#1f2856");g.addColorStop(1,"#141a3a");
-  cx.fillStyle=g;cx.beginPath();cx.moveTo(p1[0]-2,p1[1]-2);cx.lineTo(p2[0]-2,p2[1]-2);cx.lineTo(p2[0]+d[0],p2[1]+d[1]);cx.lineTo(p1[0]+d[0],p1[1]+d[1]);cx.closePath();cx.fill();
-  cx.drawImage(m.img,x0,y0,Z,Z);cx.restore();
+  /* la foto (2354 u.) trae la manga estirada hasta afuera; se dibuja entera */
+  const x0=ax-m.anc[0]*s,y0=ay-m.anc[1]*s,Z=2354*s;
+  cx.save();cx.globalAlpha=alfa;cx.drawImage(m.img,x0,y0,Z,Z);cx.restore();
 }
 /* Red y frente del aro tomados de la propia foto: se dibujan encima de la pelota cuando pasa por adentro. */
 const capaRed=new Map();
 function redDe(i){
   if(capaRed.has(i))return capaRed.get(i);const im=imgC[i];if(!im.complete||!im.naturalWidth)return null;
-  const c=CANCHAS[i],iw=1280,ih=720,rw=c[2]*iw,x0=Math.round(c[0]*iw-rw*.75),y0=Math.round(c[1]*ih-rw*.02),w=Math.round(rw*1.5),h=Math.round(rw*1.25);
-  const o=document.createElement("canvas");o.width=w;o.height=h;const g=o.getContext("2d");g.drawImage(im,x0,y0,w,h,0,0,w,h);
-  try{const d=g.getImageData(0,0,w,h),p=d.data;for(let k=0;k<p.length;k+=4){const r=p[k],gg=p[k+1],b=p[k+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+  const k=im.naturalWidth/1280,c=CANCHAS[i],iw=1280,ih=720,rw=c[2]*iw,x0=Math.round(c[0]*iw-rw*.75),y0=Math.round(c[1]*ih-rw*.02),w=Math.round(rw*1.5),h=Math.round(rw*1.25);
+  const o=document.createElement("canvas");o.width=Math.round(w*k);o.height=Math.round(h*k);const g=o.getContext("2d");g.drawImage(im,x0*k,y0*k,w*k,h*k,0,0,o.width,o.height);
+  try{const d=g.getImageData(0,0,o.width,o.height),p=d.data;for(let k=0;k<p.length;k+=4){const r=p[k],gg=p[k+1],b=p[k+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
     const blanco=mx>165&&mx-mn<55,naranja=r>180&&gg>55&&gg<160&&b<90;p[k+3]=blanco?235:naranja?255:0;}g.putImageData(d,0,0);}catch(_){return null;}
   const v={c:o,x0,y0,w,h};capaRed.set(i,v);return v;
 }

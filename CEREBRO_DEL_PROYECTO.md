@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1686 Concurso de Triples: gráficos nítidos
+- Gonzalo: «abajo se ve como borroso todo». Se sacó la banda oscura de abajo; el carrito se recortó con rembg (isnet-general-use) sin el fondo naranja difuminado, con un poco de nitidez, y lleva sombra en el piso. Canchas a resolución original (1672×941; `redDe` escala por naturalWidth/1280). Canvas a DPR hasta 3 y suavizado "high".
+- Manos: la manga ya no es un polígono azul plano; las fotos (2354 u., guardadas a 1412 px) traen la manga estirada como tubo con los colores reales de la tela (script en scratchpad `py/manos.py`, dirección del brazo fija por foto).
+
 ### 26/12/2026 — v1685 Concurso de Triples: mano real
 - Gonzalo mandó las 3 manos hechas con ChatGPT (abierta, con la pelota, después de tirar). Limpias (solo la figura principal, borde suavizado) en `assets/basket/mano-abierta.webp`, `mano-pelota.webp`, `mano-suelta.webp` (627×627).
 - concurso-triples.html: reemplazan a la mano dibujada. `MANOS` guarda el punto de anclaje de cada foto (palma / centro de la pelota r=321 / muñeca) y por dónde sale la manga, que se estira con un polígono azul hasta fuera de la pantalla. La abierta va al carrito, agarra (pasa a la de la pelota), sube; al tirar aparece la suelta en la misma muñeca y se va para abajo. Pelota en mano más chica (16 % del ancho) y el color de la pelota dibujada del vuelo se acercó al de la foto.
