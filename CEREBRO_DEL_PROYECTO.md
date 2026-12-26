@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1651: Fútbol de Tapitas, tiro al arco «a ciegas»
+- Gonzalo: con el arquero quieto y a la vista era fácil patear al hueco. Ahora en el tiro anunciado el arquero rival se queda en el medio de la línea y elige en secreto dónde pararse; recién cuando soltás ⚽ se mueve a ese lugar (el «reflejo»). Tapa solo lo que mide su ficha (sin estirada ni suerte de izquierda/derecha). Cuando patea la máquina, vos arrastrás tu arquero sin ver su flecha ni su barra de fuerza, y ella patea sin mirar dónde lo pusiste. Probado: 9 goles de 24 tiros anunciados.
+
 ### 26/12/2026 — v1650: Fútbol de Tapitas con reglas del fútbol de botones de verdad
 - Gonzalo («se puede poner todo»), tras buscar las reglas reales (regla de los 3 toques del «futebol de botão»): sale el «buen pase» de Plato. Ahora: hasta 3 toques a la pelota por turno; si no tocás la pelota o tu tapita le pega primero a una rival (falta), juega el otro. Tiro al arco anunciado con el botón amarillo 🥅 (solo con la pelota en la mitad del rival): el rival acomoda su arquero sobre la línea y recién ahí se patea; un gol sin anunciar no vale (la pelota vuelve al área de quien lo recibía y saca él). Goles en contra valen siempre. Cuando anuncia la máquina, vos arrastrás tu arquero por la línea y tocás «✔ Listo» (si no, a los 9 s patea igual). Puntería: solo una flecha corta (se sacó la línea larga que mostraba adónde iba la pelota).
 - La máquina ya no tira al arco sin anunciar: hace pases para adelante y anuncia cuando tiene un tiro claro (o en su 3er toque).
