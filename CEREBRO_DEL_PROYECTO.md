@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1654: Fútbol de Tapitas, pases como Plato
+- Gonzalo eligió «como Plato» (visto cuadro por cuadro en su video: tras «¡BUEN PASE!» las fichas no se mueven, se iluminan todas y se sigue con cualquiera). Ahora después del pase tirás con CUALQUIER tapita y podés seguir pasando, hasta 3 pases seguidos (`MAX_PASES`); la pelota queda imantada en cada pase. Al 4.º toque a una tapita propia ya no es pase y juega el otro.
+
 ### 26/12/2026 — v1653: Fútbol de Tapitas con el reglamento de la Liga FútbolChapas
 - Gonzalo pasó el reglamento simplificado de ligafutbolchapas.com (bloqueado en el sandbox: se leyó con el workflow nuevo del puente `leer-pdf.yml`, que baja un PDF de `herramientas/leer-pdf/urls.txt` y deja el texto en `resultados/leer-pdf/`). Eligió «1 tiro + pase» y «Faltas y penal» (no quiso arquero a la vista ni córner/lateral).
 - Ahora: 1 tiro por turno (se fueron los 3 toques). Si la pelota, después de tu tiro, toca otra tapita tuya sin tocar una rival, es PASE: la pelota queda «imantada» pegada a esa tapita (como en Plato, video de Gonzalo) y tirás otra vez con una de las 2 tapitas que jugaron (1 pase por turno). Falta (tu tapita toca una rival antes que la pelota): en tu campo, tiro libre directo para el rival desde ese lugar; en el campo rival, indirecto (ese tiro no puede ir al arco, el 🥅 no aparece); dentro de tu área grande, PENAL: pelota a 112 del arco, pateador 75 detrás, los demás fuera del área, arquero en la línea (a ciegas como el tiro anunciado). Probado: pase, faltas, penales a favor (5 de 11 goles) y en contra, partido entero sin errores.
