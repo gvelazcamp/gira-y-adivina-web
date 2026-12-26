@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1647: Fútbol de Tapitas, botón ⚽ en vez del palo
+- Gonzalo: «el palo queda mal para esto, sería el botón». Se sacó el palo: ahora hay un botón redondo ⚽ (`#bPatear`) abajo a la derecha y encima la barra de fuerza. Mantenés apretado: la fuerza sube y baja sola (ida y vuelta en 1,6 s); soltás y sale el tiro con esa fuerza. El rival llena la misma barra antes de tirar. Texto «Mantené y soltá» (ES/EN/RU). Probado en 412, 360, PC 1366 y PC baja 1280×520: botón y texto dentro de la pantalla.
+
 ### 26/12/2026 — v1646: Fútbol de Tapitas, fuerza con el palo como en el Pool
 - Gonzalo pidió cargar la potencia «como el Pool con el palo». Ahora: tocás una de tus tapitas (apunta sola a la pelota), arrastrás en la cancha para cambiar la dirección (línea punteada + hacia dónde sale la pelota en amarillo) y bajás el palo de la derecha (`#fuerza`/`#fzZona`, mismo dibujo que el Pool); al soltar sale el tiro con esa fuerza. El rival también muestra su línea y carga el palo antes de tirar. Se sacó el «arrastrar para atrás» y la barrita de abajo.
 - Opinión dada a Gonzalo: botones «pasar / disparar / acomodar» no hacen falta (cada tiro ya es pase o disparo según adónde apuntes; «acomodar» rompe la gracia del juego).
