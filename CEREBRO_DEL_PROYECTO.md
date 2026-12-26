@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1682 Sopa Fugaz en la tele (Android TV): modo «👓 Letras grandes»
+- **Pedido de Gonzalo:** «en Android TV fijate que tenga lo mismo» (el modo para personas mayores de la v1681).
+- tele.js `juegoSopa`: tercera opción «👓 Letras grandes · Menos casillas y más grandes» en la pantalla de modos de la tele y en el celular que controla (`sp_modo` con `modo:"grande"`). Usa `SopaFugaz.configNivel(k,"grande")`: tablero 11×11 (la letra en la tele crece sola porque se calcula por casilla), 8 palabras, más tiempo, sin formas ni mudanza. Arriba dice «🔎 SOPA FUGAZ 👓»; en el celular del jugador el tablero también es 11×11 con letra grande (`sf-grande`). Textos EN (i18n.js, diccionario TV) y RU (i18n-ru-tele.js).
+- Probado con tele + celular (sala local): 121 casillas en los dos, sin errores.
+
 ### 26/12/2026 — v1681 Sopa Fugaz: modo «👓 Letras grandes» (para personas mayores)
 - **Pedido de Gonzalo:** «en sopa fugaz hacer un modo para persona mayor, que vean menos cuadrados y más grandes… tampoco exagerar».
 - sopa-fugaz.js: modo `grande` (botón verde «👓 Letras grandes» en «¿Cómo querés jugar?», debajo de la giratoria). Tablero 11×11 en vez de 14×14 (`SOPA_CONFIG.grande`), letra ~19 px en vez de ~15 px en un celular de 390 px (`.sf-grande .sf-celda`), 8 palabras (sube hasta 11), 25 % más de tiempo, sin formas ni escaleritas; dibujos mezclados desde el nivel 2 como la clásica. Récords por nivel aparte (clave `x<nivel>`). El tamaño del tablero pasó a ser variable (`nAct`, antes `SOPA_CONFIG.n` fijo). Duelo y colaborativo siguen en clásica 14×14.

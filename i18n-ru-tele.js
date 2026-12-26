@@ -1061,6 +1061,12 @@ elige el modo desde su celular · niveles como en el celular|выбирает р
 chooses the mode on their phone · levels just like on the phone|выбирает режим на телефоне · уровни как на телефоне
 Las letras quedan quietas|Буквы стоят на месте
 The letters stay still|Буквы стоят на месте
+👓 Letras grandes|👓 Крупные буквы
+👓 Big letters|👓 Крупные буквы
+Letras grandes 👓|Крупные буквы 👓
+Big letters 👓|Крупные буквы 👓
+Menos casillas y más grandes|Меньше клеток, и они крупнее
+Fewer, bigger squares|Меньше клеток, и они крупнее
 La sopa gira y las letras se mudan, cada vez más rápido|Сетка вращается, а буквы переезжают всё быстрее
 The grid spins and the letters move, faster and faster|Сетка вращается, а буквы переезжают всё быстрее
 La sopa gira y las letras se mudan|Сетка вращается, а буквы переезжают

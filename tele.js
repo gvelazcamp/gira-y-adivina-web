@@ -3331,8 +3331,9 @@
        celular: completarla sube de nivel y 5 puntos por segundo que sobra; si se acaba el tiempo, vuelven al
        nivel 1. Sin tope de 50. (Las palabras en escalerita del celular no están en la tele.) */
     const RONDAS=9999,PTS=100,GB="presentacion-y-locucion-extensiones/Giro/",CLAVE_NIV="gya_sopa_tele_nivel";
-    const nivelCfgCel=k=>{let c=null;try{c=SopaFugaz.configNivel(k,giratoria?"giratoria":"clasica");}catch(e){}
-      if(!c)return null;return{n:14,p:c.palabras,d:8,m:c.mudanza||14,t:c.margen,forma:!!c.forma,formaObj:c.forma||null,dib:c.dibujos||null,experto:false};};
+    /* 26/12/2026 (Gonzalo: «en Android TV que tenga lo mismo»): modo 👓 Letras grandes como en el celular (11×11, menos palabras, más tiempo). */
+    const nivelCfgCel=k=>{let c=null;try{c=SopaFugaz.configNivel(k,grande?"grande":giratoria?"giratoria":"clasica");}catch(e){}
+      if(!c)return null;return{n:grande?(c.n||11):14,p:c.palabras,d:8,m:c.mudanza||14,t:c.margen,forma:!!c.forma,formaObj:c.forma||null,dib:c.dibujos||null,experto:false};};
     const nivelCfgViejo=k=>{const experto=k%10===0,forma=experto||(k>=5&&k%3===2),dib=experto||(k>=6&&k%4===2);
       return{n:forma?14:Math.min(14,10+Math.floor((k-1)/6)),p:Math.min(12,6+Math.floor((k-1)/4)),d:k<=2?2:k<=4?4:8,
         m:Math.max(4,14-Math.floor((k-1)/4)-(experto?2:0)),t:Math.max(.72,1.2-k*.009-(experto?.05:0)),forma,dib,experto};};
@@ -3363,7 +3364,7 @@
       if(!t&&L.dib){t=[...libres].sort((a,b)=>b.palabras.filter(w=>DIB[w]).length-a.palabras.filter(w=>DIB[w]).length)[0]||null;}
       if(!t){if(!libres.length)temasUsados.clear();t=libres[0]||todosTemas.find(c=>c.palabras.filter(w=>w.length<=L.n).length>=L.p)||todosTemas[0]||null;}
       if(t)temasUsados.add(t.nombre);return t;}
-    let jugados=0,ronda=0,tema=null,objetivos=[],halladas={},ubic={},grid=[],gen=0,prev=null,cambioGen=0,restante=0,proxMuda=MUDA,fase="config",timer=null,muerto=false,ult={},mudo=false,giratoria=true,durRonda=1;
+    let jugados=0,ronda=0,tema=null,objetivos=[],halladas={},ubic={},grid=[],gen=0,prev=null,cambioGen=0,restante=0,proxMuda=MUDA,fase="config",timer=null,muerto=false,ult={},mudo=false,giratoria=true,grande=false,durRonda=1;
     function armarGrilla(){
       const faltan=mezclar(objetivos.filter(w=>!halladas[w])).sort((a,b)=>b.length-a.length);
       for(let intento=0;intento<80;intento++){
@@ -3439,7 +3440,7 @@
     function accion(m){
       if(m.a==="otra"&&fase==="fin"&&m.pid===T.mando){T.otra();return;}
       /* Como en el celular: Clásica (letras quietas) o Giratoria (las letras se mudan). */
-      if(m.a==="sp_modo"&&fase==="config"&&m.pid===T.mando){giratoria=m.modo!=="clasica";
+      if(m.a==="sp_modo"&&fase==="config"&&m.pid===T.mando){grande=m.modo==="grande";giratoria=m.modo==="giratoria";
         const desde=Number(m.desde);ronda=desde>=1&&desde<=nivelGuardado()?desde-1:0;nueva();return;}
       if(m.a==="sp_terminar"&&m.pid===T.mando&&(fase==="jugando"||fase==="revela")){clearTimeout(timer);terminar();return;}
       if(m.a==="sp_marca"){marcar(m);return;}
@@ -3453,7 +3454,7 @@
     function pintar(raiz){
       if(fase==="config"){raiz.innerHTML=`<div class="tl-sp"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
         <div class="tl-sp-modos"><h1>🔎 Sopa Fugaz</h1><p>${esc(nombreDe(T,T.mando))} elige el modo desde su celular · niveles como en el celular${nivelGuardado()>1?" · llegaron al nivel "+nivelGuardado():""}</p>
-          <div><div class="tl-sp-modo"><b>🧩 Clásica</b><span>Las letras quedan quietas</span></div><div class="tl-sp-modo"><b>🌀 Giratoria</b><span>La sopa gira y las letras se mudan, cada vez más rápido</span></div></div></div></div>`;return;}
+          <div><div class="tl-sp-modo"><b>🧩 Clásica</b><span>Las letras quedan quietas</span></div><div class="tl-sp-modo"><b>🌀 Giratoria</b><span>La sopa gira y las letras se mudan, cada vez más rápido</span></div><div class="tl-sp-modo"><b>👓 Letras grandes</b><span>Menos casillas y más grandes</span></div></div></div></div>`;return;}
       if(!tema){raiz.innerHTML=`<div class="tl-centro"><h1>Preparando…</h1></div>`;return;}
       const rev=fase==="revela",marca={};
       Object.entries(halladas).forEach(([w,h])=>(h.cel||[]).forEach(k=>marca[k]=color[h.pid]));
@@ -3466,7 +3467,7 @@
       const extras=[L.experto?"🔥 EXPERTO":"",forma?"🧩 Forma: "+esc(forma.nombre):"",dibujos?"🖼️ Con dibujos":"",L.d===2?"➡️⬇️ Derecho y para abajo":L.d===4?"↘️ También en diagonal":"↔️ 8 direcciones"].filter(Boolean).join(" · ");
       const ranking=[...jugadores].sort((a,b)=>puntos[b.pid]-puntos[a.pid]).map(j=>`<span style="--c:${color[j.pid]}"><i></i>${esc(nombreDe(T,j.pid))} <b>${puntos[j.pid]}</b></span>`).join("");
       raiz.innerHTML=`<div class="tl-sp"><img class="tl-or-fondo" src="${GB}estudios/Giro_estudio_principal_16x9.webp" alt="">
-        <div class="tl-or-top"><span>🔎 SOPA FUGAZ${giratoria?" 🌀":""}${cooperativo?" · 🤝 DE A DOS":""}</span><span>${VARIOS?"🎲 MEZCLA · RONDA "+ronda:"NIVEL "+ronda}</span><span class="tl-or-reloj" id="tlSpReloj">${Math.ceil(restante/1000)}</span></div>
+        <div class="tl-or-top"><span>🔎 SOPA FUGAZ${giratoria?" 🌀":grande?" 👓":""}${cooperativo?" · 🤝 DE A DOS":""}</span><span>${VARIOS?"🎲 MEZCLA · RONDA "+ronda:"NIVEL "+ronda}</span><span class="tl-or-reloj" id="tlSpReloj">${Math.ceil(restante/1000)}</span></div>
         <div class="tl-sp-cuerpo">
           <div class="tl-sp-tablero${gira?" tl-sp-gira":""}${mask?" tl-sp-forma":""}" style="--n:${N}${gira?";animation-delay:-"+giro+"ms":""}">${celdas}</div>
           <aside class="tl-sp-panel"><small>TEMA</small><div class="tl-sp-tema">${esc(tema.nombre)}</div><div class="tl-sp-extra">${extras}</div>
@@ -3480,7 +3481,7 @@
       if(fase==="fin")return{pantalla:"fin",juego:"sopa",resumen:"Mirá el podio en la tele 🏆"};
       if(fase==="config")return{pantalla:"sopa",fase,quien:nombreDe(T,T.mando),guardado:nivelGuardado(),rondas:0};
       const hc=Object.values(halladas).filter(x=>x.cel).map(x=>({c:x.cel,col:color[x.pid]}));
-      return{pantalla:"sopa",fase,ronda,rondas:0,cooperativo,experto:false,forma:forma?forma.nombre:"",giratoria,tema:tema?tema.nombre:"",n:N,g:gen,grid:grid.join(""),hc,pal:objetivos.map(w=>[w,halladas[w]?nombreDe(T,halladas[w].pid):"",conDib.has(w)&&DIB[w]?DIB[w]:""]),pts:puntos,ult,
+      return{pantalla:"sopa",fase,ronda,rondas:0,cooperativo,experto:false,forma:forma?forma.nombre:"",giratoria,grande,tema:tema?tema.nombre:"",n:N,g:gen,grid:grid.join(""),hc,pal:objetivos.map(w=>[w,halladas[w]?nombreDe(T,halladas[w].pid):"",conDib.has(w)&&DIB[w]?DIB[w]:""]),pts:puntos,ult,
         rest:Math.round(restante),dur:durRonda,muda:giratoria&&fase==="jugando"?Math.round(proxMuda):null,MUDA};
     }
     return{accion,tic,pintar,cel,fin(){muerto=true;clearTimeout(timer);}};
@@ -4961,15 +4962,15 @@
           ${gd>1?`<div class="tl-sp-desde"><button type="button" class="tl-boton${spDesde===gd?" tl-oro":""}" data-desde="${gd}">▶ Seguir en el nivel ${gd}</button><button type="button" class="tl-boton${spDesde===1?" tl-oro":""}" data-desde="1">⟲ Desde el nivel 1</button></div>`:""}
           <p>¿Cómo la juegan?</p>
           <button type="button" class="tl-boton tl-oro" data-modo="clasica">🔎 Sopa clásica<br><small>Las letras quedan quietas</small></button>
-          <button type="button" class="tl-boton tl-oro" data-modo="giratoria">🌀 Sopa giratoria<br><small>La sopa gira y las letras se mudan</small></button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button></div>`;
+          <button type="button" class="tl-boton tl-oro" data-modo="giratoria">🌀 Sopa giratoria<br><small>La sopa gira y las letras se mudan</small></button><button type="button" class="tl-boton tl-oro" data-modo="grande">👓 Letras grandes<br><small>Menos casillas y más grandes</small></button><button type="button" class="tl-boton tl-chico" id="tlMenu">⟵ Menú de juegos</button></div>`;
         raiz.querySelectorAll("[data-desde]").forEach(b=>b.onclick=()=>{spDesde=Number(b.dataset.desde);spClave="";pintarSopa(c,cab,soyMando);});
         raiz.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>accion("sp_modo",{modo:b.dataset.modo,desde:spDesde||1}));enlazar();return;}
       const pts=c.pts||{},mios=pts[yo]||0,puesto=1+Object.values(pts).filter(v=>v>mios).length;
       const menu=soyMando?`<div class="sf-acciones"><button type="button" id="tlSpSaltar">⏭ Saltar nivel</button><button type="button" id="tlSpFin">🏁 Terminar y ver podio</button><button type="button" id="tlMenu">⟵ Menú</button></div>`:"";
       if(c.fase==="revela"){raiz.innerHTML=cab+`<div class="tl-cel-caja"><h2>⏱ ¡Terminó el nivel!</h2><p>Mirá la tele 📺 · ya viene la siguiente.</p><p>Tus puntos: <b>${mios}</b> · vas ${puesto}º</p>${menu}</div>`;enlazar();return;}
       const n=c.n,hechas=(c.pal||[]).filter(x=>x[1]).length;
-      raiz.innerHTML=cab+`<div class="sf-game tl-sp-real${c.giratoria?" giratoria":""}">
-        <div class="sf-cabeza"><img src="logo-sopa-fugaz.svg" alt=""><div><small>${c.cooperativo?"🤝 Cooperativo de a dos · ":""}${c.giratoria?"Sopa giratoria 🌀":"Sopa clásica"} · ${c.experto?"🔥 Experto":"Nivel "+c.ronda+(c.rondas?"/"+c.rondas:"")}${c.forma?" · "+esc(c.forma):""}</small><b>${esc(c.tema)}</b></div><span class="sf-cuenta">${hechas}/${(c.pal||[]).length}</span></div>
+      raiz.innerHTML=cab+`<div class="sf-game tl-sp-real${c.giratoria?" giratoria":""}${c.grande?" sf-grande":""}">
+        <div class="sf-cabeza"><img src="logo-sopa-fugaz.svg" alt=""><div><small>${c.cooperativo?"🤝 Cooperativo de a dos · ":""}${c.giratoria?"Sopa giratoria 🌀":c.grande?"Letras grandes 👓":"Sopa clásica"} · ${c.experto?"🔥 Experto":"Nivel "+c.ronda+(c.rondas?"/"+c.rondas:"")}${c.forma?" · "+esc(c.forma):""}</small><b>${esc(c.tema)}</b></div><span class="sf-cuenta">${hechas}/${(c.pal||[]).length}</span></div>
         <div class="sf-hud"><div><small>Nivel</small><b>${c.ronda}</b></div><div><small>Puntos</small><b>${mios}</b></div><div><small>Puesto</small><b>${puesto}º</b></div><div><small>Tiempo</small><b id="tlSpCelT">–</b></div></div>
         <div class="sf-bar"><i id="tlSpCelBar"></i></div>
         <div class="sf-grid-caja"><div class="sf-tablero"><div class="sf-grid" id="tlSpGrid" style="--sf-n:${n}">${[...c.grid].map((l,i)=>l==="."?`<div class="sf-celda tl-sf-vacia"></div>`:`<div class="sf-celda${spSel===i?" sel":""}" data-k="${i}">${esc(l)}</div>`).join("")}
