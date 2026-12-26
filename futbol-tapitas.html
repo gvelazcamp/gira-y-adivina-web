@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Fútbol de Tapitas</title>
+<title>Fut Tap</title>
 <!-- 25/12/2026 (Gonzalo): fútbol de tapitas/botones como cuando éramos chicos. Las tapitas son banderas de países dibujadas,
      la pelota es un botón de coser. Se apunta como en el Pool (arrastrar para atrás: línea de dirección + fuerza). Prueba solo para Gonzalo. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-#top{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(#0b1f13,#0b1f13e0);z-index:3}
+html,body{height:100%;background:#2b2240 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.6'%3E%3Cpath d='M23 9q6 8 0 14q-6-6 0-14zM23 37q6-8 0-14q-6 6 0 14zM9 23q8 6 14 0q-6-6-14 0zM37 23q-8 6-14 0q6-6 14 0z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='46' cy='0' r='4'/%3E%3Ccircle cx='0' cy='46' r='4'/%3E%3Ccircle cx='46' cy='46' r='4'/%3E%3C/g%3E%3C/svg%3E");color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#top{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(#1b1430,#1b1430e6);border-bottom:2px solid #f5b30155;z-index:3}
 #volver{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff1c;color:#fff;font-size:1.25rem;font-weight:800;cursor:pointer;flex:none}
 #marcador{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;min-width:0}
 .eq{display:flex;align-items:center;gap:6px;min-width:0;font-size:.86rem}
@@ -18,7 +18,7 @@ html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple
 #goles{font-size:1.35rem;background:#00000055;padding:3px 12px;border-radius:10px;letter-spacing:2px;flex:none}
 #cancha{position:absolute;left:0;top:58px;width:100%;height:calc(100% - 58px);display:block;touch-action:none}
 /* 26/12/2026 (Gonzalo): fuerza como en el Pool: tocás tu tapita, apuntás arrastrando en la cancha y cargás bajando el palo de la derecha */
-#fuerza{position:absolute;width:34px;border-radius:17px;background:linear-gradient(90deg,#06120b,#143021 50%,#06120b);box-shadow:inset 0 2px 6px #000c,0 0 0 2px #ffffff1a;overflow:hidden;pointer-events:none;z-index:2;transition:opacity .2s}
+#fuerza{position:absolute;width:34px;border-radius:17px;background:linear-gradient(90deg,#0d0a16,#1d1730 50%,#0d0a16);box-shadow:inset 0 2px 6px #000c,0 0 0 2px #ffffff1a;overflow:hidden;pointer-events:none;z-index:2;transition:opacity .2s}
 #fuerza i{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#ffe066,#ff7a00 60%,#e0261b);opacity:.85}
 #fuerza i{top:auto!important;bottom:0}
 /* 26/12/2026 (Gonzalo: «el palo queda mal para esto»): botón «Patear»: mantenelo apretado, la fuerza sube y baja, soltá para tirar */
@@ -28,15 +28,15 @@ html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple
 #bListo{position:absolute;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);border:0;border-radius:16px;padding:14px 26px;font-size:1.05rem;font-weight:800;background:#22c55e;color:#fff;box-shadow:0 4px 0 #15803d;cursor:pointer;display:none}
 #bListo.ver{display:block}
 #bPatear.apretado{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 #7a0b3c,0 0 0 3px #ffd84a}
-#fzTxt{position:absolute;z-index:2;font-size:.62rem;font-weight:800;color:#cfe3d6;text-align:center;width:64px;pointer-events:none;line-height:1.15}
+#fzTxt{position:absolute;z-index:2;font-size:.62rem;font-weight:800;color:#fff;text-shadow:0 1px 3px #000;text-align:center;width:64px;pointer-events:none;line-height:1.15}
 #aviso{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000000a8;padding:7px 14px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:2;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:92vw;line-height:1.25;transition:opacity .3s}
 /* 26/12/2026: el «Gol de <nombre largo>» se salía de la pantalla: tamaño según el ancho y en varias líneas centradas */
 #gol{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;line-height:1.05;overflow-wrap:anywhere;font-size:clamp(1.8rem,10vw,4.2rem);font-weight:900;color:#ffd84a;text-shadow:0 4px 0 #a2610a,0 0 30px #000;pointer-events:none;z-index:4;opacity:0;transform:scale(.6);transition:all .35s cubic-bezier(.2,1.6,.4,1)}
 #gol.si{opacity:1;transform:scale(1)}
-.capa{position:absolute;inset:0;background:#06140cf2;z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
-.caja{width:min(440px,100%);text-align:center}
-.caja h1{font-size:1.7rem;color:#ffd84a;margin-bottom:4px}
-.caja p{color:#d9efe0;font-size:.92rem;line-height:1.4;margin:6px 0 12px}
+.capa{position:absolute;inset:0;background:rgba(15,9,28,.92);z-index:6;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.caja{width:min(440px,100%);text-align:center;background:#2a1d44;border:2px solid #f5b301;border-radius:18px;padding:18px;margin:auto}
+.caja h1{font-size:1.7rem;color:#f5b301;margin-bottom:4px}
+.caja p{color:#e6defa;font-size:.92rem;line-height:1.4;margin:6px 0 12px}
 #banderas button{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:8px 2px 6px;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
 #banderas button.sel{border-color:#ffd84a;background:#ffd84a26}
 #banderas canvas,.gr canvas{width:46px;height:46px}
@@ -44,18 +44,42 @@ html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple
 .gr button{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:8px 2px 6px;color:#fff;font-size:.66rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;overflow-wrap:anywhere}
 .gr button.sel{border-color:#ffd84a;background:#ffd84a26}
 #buscar{width:100%;border:0;border-radius:12px;padding:12px 14px;font-size:1rem;background:#ffffff1a;color:#fff;margin:0 0 8px;font-family:inherit}
-#buscar::placeholder{color:#cfe3d6}
+#buscar::placeholder{color:#cfc4ea}
 details{text-align:left;margin:6px 0}
 summary{cursor:pointer;font-weight:800;padding:10px 12px;background:#ffffff14;border-radius:12px;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::before{content:"▸ ";color:#ffd84a}details[open]>summary::before{content:"▾ "}
 details details{margin-left:6px}
-#sinRes{color:#cfe3d6;font-size:.9rem;margin:8px 0}
+#sinRes{color:#cfc4ea;font-size:.9rem;margin:8px 0}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:1.05rem;font-weight:800;cursor:pointer;margin-top:8px}
-.btn.p{background:#e91e7a;color:#fff;box-shadow:0 4px 0 #9b0f50}
-.btn.s{background:#ffffff1f;color:#fff}
+.btn.p{background:#f5b301;color:#2a1700;box-shadow:0 4px 0 #a87a00}
+.btn.s{background:#4a3a6a;color:#fff}
 #fin h1{font-size:2.2rem}
 .capa[hidden],.gr[hidden],details[hidden]{display:none}
+/* v1657: pantalla de inicio, reglas, formación, VS y Defendé tu país */
+#pMenu{margin:2px 0 8px}
+.btn.def{background:linear-gradient(135deg,#1E7BD8,#12A150);color:#fff;box-shadow:0 4px 0 #0b5a2d}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fila2 .btn{font-size:.95rem;padding:12px 8px}
+#pReglas{text-align:left;white-space:pre-line}
+.forms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.forms button{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:8px;color:#fff;font-weight:800;font-size:.85rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.forms button.sel{border-color:#ffd84a;background:#ffd84a26}.forms canvas{width:100%;max-width:150px;aspect-ratio:3/2;border-radius:8px}
+#vs .caja{display:flex;flex-direction:column;align-items:center;width:min(520px,100%)}
+.vsfila{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%;margin:10px 0}
+.vslado{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.vslado small{color:#ffd84a;font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+.vslado canvas{width:min(30vw,130px);height:min(30vw,130px)}.vslado b{font-size:1.05rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vslado span{font-size:.82rem;color:#cfc4ea;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vsvs{font-size:2.4rem;font-weight:900;color:#fff;text-shadow:0 3px 0 #e91e7a}
+#vs .vsfila{animation:vsIn .5s cubic-bezier(.2,1.5,.4,1)}@keyframes vsIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#bSonido{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff1c;color:#fff;font-size:1.1rem;cursor:pointer;flex:none}
+.pd-lista{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:42vh;overflow-y:auto;text-align:left}
+.pd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:5px 9px;min-width:0}
+.pd-lista li.yo{background:#FFD23F33;border-color:#FFD23F}.pd-lista .ps{width:26px;text-align:center;font-weight:900;flex:none}.pd-lista .pb{font-size:1.25rem;flex:none}
+.pd-lista img,.pd-lista .pa{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#ffffff1a}
+.pd-lista b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-lista em{font-style:normal;font-weight:900;color:#FFD23F;flex:none}
+.pd-arenga{margin:8px 0 0;font-weight:700;color:#ffd23f;font-size:14px;line-height:1.35}.pd-chico{background:none;border:0;color:#ffffffaa;text-decoration:underline;font:600 13px system-ui,sans-serif;margin-top:8px;cursor:pointer}
+.pd-yo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.1rem;font-weight:900;margin:8px 0}.pd-yo span{font-size:2rem}
+#pdToast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9;background:#2a1d44;border:2px solid #ffd84a;border-radius:14px;padding:10px 14px;color:#fff;font-weight:700;text-align:center;width:min(320px,calc(100% - 32px))}
+.pd-fin{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#12A15033;border:1px solid #12A150;font-weight:800}
 </style>
 </head>
 <body>
@@ -66,6 +90,7 @@ details details{margin-left:6px}
     <div id="goles">0 - 0</div>
     <div class="eq"><span id="nRi"></span><canvas id="fRi" width="52" height="52"></canvas></div>
   </div>
+  <button id="bSonido" type="button" aria-label="Sonido">🔊</button>
 </div>
 <canvas id="cancha"></canvas>
 <div id="fuerza"><i></i></div><button id="bPatear" type="button">⚽</button><div id="fzTxt"></div><button id="bArco" type="button" aria-label="Tiro al arco">🥅</button><div id="arcoTxt"></div><button id="bListo" type="button"></button>
@@ -78,9 +103,18 @@ details details{margin-left:6px}
   <div id="resultados" class="gr" hidden></div><p id="sinRes" hidden></p>
   <details id="masPaises"><summary id="tMas"></summary><div id="regiones"></div></details>
   <button class="btn p" id="bJugar" type="button"></button>
+  <div class="fila2"><button class="btn def" id="bDef" type="button"></button><button class="btn s" id="bReglas" type="button"></button></div>
 </div></div>
+<div class="capa" id="reglas" hidden><div class="caja"><h1 id="tReglas"></h1><p id="pReglas"></p><button class="btn p" id="bReglasOk" type="button"></button></div></div>
+<div class="capa" id="formacion" hidden><div class="caja"><h1 id="tForm"></h1><div class="forms" id="forms"></div><button class="btn p" id="bFormOk" type="button"></button><button class="btn s" id="bFormNo" type="button"></button></div></div>
+<div class="capa" id="vs" hidden><div class="caja"><div class="vsfila">
+  <div class="vslado"><small id="vsT1"></small><canvas id="vsF1" width="260" height="260"></canvas><b id="vsP1"></b><span id="vsN1"></span></div>
+  <div class="vsvs">VS</div>
+  <div class="vslado"><small id="vsT2"></small><canvas id="vsF2" width="260" height="260"></canvas><b id="vsP2"></b><span id="vsN2"></span></div>
+</div></div></div>
+<div class="capa" id="capaDef" hidden><div class="caja" id="defCaja"></div></div>
 <div class="capa" id="fin" hidden><div class="caja">
-  <h1 id="tFin"></h1><p id="pFin"></p>
+  <h1 id="tFin"></h1><p id="pFin"></p><div class="pd-fin" id="defFin" hidden></div>
   <button class="btn p" id="bOtra" type="button"></button>
   <button class="btn s" id="bMenu" type="button"></button>
 </div></div>
@@ -193,8 +227,8 @@ const puede=o=>!permitidas||permitidas.includes(o);
 const POS=[[300,820],[180,712],[420,712],[215,575],[385,575]];
 function armar(){
   piezas=[];
-  POS.forEach(([x,y],i)=>piezas.push({x,y,vx:0,vy:0,r:RC,m:1,eq:0,gk:i===0}));
-  POS.forEach(([x,y],i)=>piezas.push({x:W-x,y:H-y,vx:0,vy:0,r:RC,m:1,eq:1,gk:i===0}));
+  formYo.p.forEach(([x,y],i)=>piezas.push({x,y,vx:0,vy:0,r:RC,m:1,eq:0,gk:i===0}));
+  formRi.p.forEach(([x,y],i)=>piezas.push({x:W-x,y:H-y,vx:0,vy:0,r:RC,m:1,eq:1,gk:i===0}));
   pelota={x:CX,y:H/2+(saca===0?40:-40),vx:0,vy:0,r:RB,m:.7,eq:-1};piezas.push(pelota);
 }
 const postes=[[CX-GW,FT],[CX+GW,FT],[CX-GW,FB],[CX+GW,FB]];
@@ -313,17 +347,13 @@ function gol(quien){
     saca=1-quien;turno=saca;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
 }
 function terminar(gane){
-  fin=true;$("fin").hidden=false;
+  fin=true;pantalla("fin");musAct();$("defFin").hidden=true;if(modoDef)defFinish(gane);
+  $("bMenu").textContent=modoDef?"🌎 "+T("Ver el ranking","See the ranking","Рейтинг"):T("Cambiar bandera","Change flag","Сменить флаг");
   $("tFin").textContent=gane?T("🏆 ¡Ganaste!","🏆 You won!","🏆 Победа!"):T("Perdiste","You lost","Поражение");
   $("pFin").textContent=nomPais(yo)+" "+goles[0]+" - "+goles[1]+" "+nomPais(ri)+" ("+rival.n+")";
   if(gane)try{const k="gya_futbol_tapitas",d=JSON.parse(localStorage.getItem(k)||"{}");d.ganadas=(d.ganadas||0)+1;localStorage.setItem(k,JSON.stringify(d));}catch(_){}
 }
 function rivalOnline(){let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnlineFalso()}catch(_){}return r&&r.n?{n:r.n}:{n:["Fabri_Paysandu","CamiMdeo","Bruno.Salto","Tomi_ARG","Nacho.Rivera"][Math.floor(Math.random()*5)]};}
-function empezar(){
-  const otros=Object.keys(PAISES).filter(c=>c!==yo);imgB(yo,dibujar);ri=otros[Math.floor(Math.random()*otros.length)];rival=rivalOnline();imgB(ri,dibujar);
-  $("nYo").textContent=nomPais(yo);$("nRi").textContent=rival.n;miniBandera($("fYo"),yo);miniBandera($("fRi"),ri);
-  goles=[0,0];marcador();saca=0;turno=0;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;acomodando=false;$("bListo").classList.remove("ver");pausa=false;fin=false;armar();$("menu").hidden=true;$("fin").hidden=true;medir();dibujar();avisoTurno();
-}
 
 /* ---------- Puntería (como el Pool): rayo hasta lo primero que toca ---------- */
 function rayo(o,dx,dy){
@@ -393,12 +423,44 @@ const soltarP=ok=>{if(!cargando)return;cargando=null;bP.classList.remove("apreta
 bP.addEventListener("pointerup",()=>soltarP(true));bP.addEventListener("pointercancel",()=>soltarP(false));bP.addEventListener("contextmenu",e=>e.preventDefault());
 
 /* ---------- Dibujo ---------- */
+/* v1657 (Gonzalo: «poner tribunas y mejorar el color del césped»): tribunas con hinchada alrededor y césped más claro con franjas.
+   Las tribunas se dibujan una sola vez en un canvas aparte (fondoCv) cada vez que cambia el tamaño, y se copian en cada cuadro. */
+let fondoCv=null,fondoKey="";
+function hacerFondo(){
+  const k=cv.width+"x"+cv.height+"|"+ox+"|"+oy+"|"+esc;if(fondoCv&&fondoKey===k)return;fondoKey=k;
+  fondoCv=document.createElement("canvas");fondoCv.width=cv.width;fondoCv.height=cv.height;const f=fondoCv.getContext("2d");
+  let sem=7;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+  /* gradas: escalones violeta oscuro */
+  f.fillStyle="#1d1533";f.fillRect(0,0,cv.width,cv.height);
+  const paso=Math.max(9,15*esc);
+  for(let y=0;y<cv.height;y+=paso){f.fillStyle=(Math.round(y/paso)%2)?"#261c40":"#2e2350";f.fillRect(0,y,cv.width,paso*.62);}
+  /* hinchas: cabeza + remera de colores */
+  const col=["#f5b301","#e91e7a","#1e7bd8","#12a150","#ffffff","#e0261b","#7c4dff","#00bcd4","#ff7a00","#fdd835"],piel=["#f1c27d","#e0ac69","#c68642","#8d5524","#ffdbac"];
+  const rx=ox-14*esc,ry=oy-14*esc,rw=W*esc+28*esc,rh=H*esc+28*esc,cr=Math.max(3,5.2*esc);
+  for(let y=paso*.3;y<cv.height;y+=paso)for(let x=(Math.round(y/paso)%2)*cr*1.3;x<cv.width;x+=cr*2.6){
+    if(x>rx-cr&&x<rx+rw+cr&&y>ry-cr*2&&y<ry+rh+cr)continue;if(rnd()<.12)continue;
+    const jx=x+(rnd()-.5)*cr*.6;f.fillStyle=col[Math.floor(rnd()*col.length)];f.beginPath();f.ellipse(jx,y+cr*1.15,cr*1.05,cr*.75,0,Math.PI,0);f.fill();
+    f.fillStyle=piel[Math.floor(rnd()*piel.length)];f.beginPath();f.arc(jx,y+cr*.15,cr*.62,0,7);f.fill();}
+  f.fillStyle="#1d153340";f.fillRect(0,0,cv.width,cv.height);/* hinchada un poco más apagada para no distraer */
+  /* sombra de las gradas sobre el borde y carteles de publicidad */
+  f.save();f.translate(ox,oy);f.scale(esc,esc);
+  f.fillStyle="#140e24d9";f.beginPath();f.roundRect?f.roundRect(W+20,H*.45,COLB-26,H*.55,18):f.rect(W+20,H*.45,COLB-26,H*.55);f.fill();/* panel oscuro detrás del botón de patear */
+  f.fillStyle="#00000066";f.fillRect(-16,-16,W+32,H+32);
+  const cart=["#f5b301","#e91e7a","#1e7bd8","#12a150"];
+  for(let x=-14,i=0;x<W+14;x+=75,i++){f.fillStyle=cart[i%4];f.fillRect(x,-14,73,9);f.fillRect(x,H+5,73,9);}
+  for(let y=-5,i=0;y<H+5;y+=90,i++){const h=Math.min(88,H+5-y);f.fillStyle=cart[(i+2)%4];f.fillRect(-14,y,9,h);f.fillRect(W+5,y,9,h);}
+  f.fillStyle="#ffffffcc";f.font="900 7px system-ui,sans-serif";f.textAlign="center";f.textBaseline="middle";
+  for(let x=-14;x<W+14;x+=75){f.fillText("FUT TAP",x+36,-9.5);f.fillText("FUT TAP",x+36,H+9.5);}
+  /* césped: verde vivo con franjas cortadas */
+  const gr=f.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#4caf50");gr.addColorStop(.5,"#5cbf55");gr.addColorStop(1,"#4caf50");f.fillStyle=gr;f.fillRect(0,0,W,H);
+  for(let i=0;i<12;i++){f.fillStyle=i%2?"#ffffff12":"#00000010";f.fillRect(0,H*i/12,W,H/12+1);}
+  const vg=f.createRadialGradient(CX,H/2,H*.2,CX,H/2,H*.75);vg.addColorStop(0,"#ffffff10");vg.addColorStop(1,"#00000030");f.fillStyle=vg;f.fillRect(0,0,W,H);
+  f.restore();
+}
 function cancha(){
-  g.fillStyle="#0f2a1a";g.fillRect(0,0,cv.width,cv.height);
+  hacerFondo();g.drawImage(fondoCv,0,0);
   g.save();g.translate(ox,oy);g.scale(esc,esc);
-  g.fillStyle="#2e8b3e";g.fillRect(0,0,W,H);
-  for(let i=0;i<10;i++){g.fillStyle=i%2?"#2a8239":"#33963f";g.fillRect(FL,FT+(FB-FT)*i/10,FR-FL,(FB-FT)/10+1);}
-  g.strokeStyle="#ffffffd9";g.lineWidth=4;g.strokeRect(FL,FT,FR-FL,FB-FT);
+  g.strokeStyle="#ffffffe6";g.lineWidth=4;g.strokeRect(FL,FT,FR-FL,FB-FT);
   g.beginPath();g.moveTo(FL,H/2);g.lineTo(FR,H/2);g.stroke();g.beginPath();g.arc(CX,H/2,80,0,7);g.stroke();
   g.fillStyle="#fff";g.beginPath();g.arc(CX,H/2,5,0,7);g.fill();
   for(const [y,dir] of [[FT,1],[FB,-1]]){g.strokeRect(CX-170,dir>0?y:y-120,340,120);g.strokeRect(CX-80,dir>0?y:y-48,160,48);g.beginPath();g.arc(CX,y+dir*120,55,dir>0?.35:Math.PI+.35,dir>0?Math.PI-.35:-.35);g.stroke();}
@@ -428,9 +490,176 @@ function dibujar(){
 }
 function loop(){if(moviendo&&!fin){paso();dibujar();}requestAnimationFrame(loop);}
 
+/* ===== v1657 (Gonzalo, 26/12/2026): pantalla de inicio con Reglas y Defendé tu país, elegir formación, VS al empezar,
+   sonido de inicio del Pool y canto de hinchada durante el partido. Diseño propio (no copiar a Plato). ===== */
+const escH=t=>String(t==null?"":t).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]);
+const FORMAS=[
+  {id:"122",n:["1-2-2 Equilibrado","1-2-2 Balanced","1-2-2 Баланс"],p:[[300,820],[180,712],[420,712],[215,575],[385,575]]},
+  {id:"131",n:["1-3-1 Ofensivo","1-3-1 Attacking","1-3-1 Атака"],p:[[300,820],[150,705],[300,690],[450,705],[300,565]]},
+  {id:"1121",n:["1-1-2-1 Rombo","1-1-2-1 Diamond","1-1-2-1 Ромб"],p:[[300,820],[300,735],[170,645],[430,645],[300,565]]},
+  {id:"14",n:["1-4 Defensivo","1-4 Defensive","1-4 Защита"],p:[[300,820],[115,725],[240,745],[360,745],[485,725]]}];
+let formYo=FORMAS[0],formRi=FORMAS[0],modoDef=false;
+try{const f=FORMAS.find(x=>x.id===localStorage.getItem("gya_futbol_tapitas_form"));if(f)formYo=f;}catch(_){}
+function pantalla(id){for(const c of ["menu","reglas","formacion","vs","capaDef","fin"])$(c).hidden=c!==id;}
+function irMenu(){modoDef=false;try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}if(typeof marcar==="function")marcar();pantalla("menu");}
+
+/* --- nombres de los rivales según su país --- */
+const NOMBRES={UY:"Santi Facu Nacho Agus Flor Cami Vale Joaco|Tacuarembó Salto Paysandú Rivera Mdeo Maldonado Colonia Durazno",
+ AR:"Tomi Lucho Juanma Sofi Mica Fran Nico Lauti|Rosario Córdoba Mendoza LaPlata Tucumán BsAs MarDelPlata",BR:"Thiago Gabriel Lucas Bia Rafa Pedro Júlia Caio|SP Rio Recife Salvador BH Floripa Curitiba",
+ CL:"Mateo Benja Vicente Coni Javi Cata|Valpo Stgo Concepción Temuco Antofa",PY:"Fede Rodri Lore Nati Hugo|Asunción Encarnación CDE Luque",PE:"Paola Diego Renzo Ale Piero|Cusco Lima Arequipa Trujillo",
+ CO:"Brayan Juancho Valen Sebas Mafe|Barranquilla Medellín Cali Bogotá",EC:"Kevin Andrés Dome Jhon|Quito Guayaquil Cuenca",VE:"Dani Luis Gaby Yeferson|Caracas Maracaibo Valencia",
+ BO:"Andre Mauri Gaby|LaPaz SantaCruz Cocha",MX:"Ximena Memo Pancho Lupita Chuy|GDL CDMX Monterrey Puebla Tijuana",US:"Jake Tyler Emma Kayla Mike|Texas Miami Chicago LA Boston",
+ CA:"Liam Noah Chloe|Toronto Vancouver Montreal",CR:"Majo Keylor Andrés|SanJosé Heredia",ES:"Lucía Pablo Álvaro Marta Javi|Madrid Sevilla Bilbao Valencia Málaga",PT:"João Tiago Inês Rui|Lisboa Porto Braga",
+ IT:"Luca Marco Giulia Matteo Chiara|Roma Napoli Milano Torino",FR:"Hugo Léa Lucas Chloé Théo|Paris Lyon Marseille Lille",DE:"Lukas Leon Mia Jonas Lena|Berlin München Hamburg Köln",
+ EN:"Harry Jack Olivia Ollie|London Leeds Liverpool Manchester",NL:"Daan Sem Emma Bram|Amsterdam Rotterdam Utrecht",BE:"Arthur Noah Lotte|Brussels Antwerp Gent",HR:"Luka Ivan Ana Marko|Zagreb Split",
+ PL:"Kuba Ola Piotr|Warszawa Krakow",RU:"Dima Sasha Nastya Vanya|Moskva Piter Kazan Sochi",UA:"Oleh Ira Andriy|Kyiv Lviv Odesa",TR:"Emre Elif Burak|Istanbul Ankara Izmir",GR:"Nikos Eleni Giorgos|Athens Thessaloniki",
+ MA:"Youssef Amine Salma|Casa Rabat Fes",EG:"Omar Mohamed Nour|Cairo Alex Giza",NG:"Chidi Emeka Ada Tunde|Lagos Abuja Kano",SN:"Moussa Awa Ibou|Dakar Thies",GH:"Kwame Ama Kofi|Accra Kumasi",
+ CM:"Samuel Aline Junior|Douala Yaounde",ZA:"Thabo Lerato Sipho|Joburg CapeTown Durban",JP:"Kenji Yuki Haruto Sakura|Tokyo Osaka Kyoto Sapporo",KR:"Minjun Jisoo Hyun Seo|Seoul Busan Incheon",
+ CN:"Wei Li Hao Mei|Beijing Shanghai Wuhan",IN:"Arjun Priya Rohan Aarav|Mumbai Delhi Goa Pune",SA:"Fahad Salem Noura|Riyadh Jeddah",IR:"Ali Reza Sara Amir|Tehran Isfahan Shiraz",AU:"Jack Mia Cooper|Sydney Melbourne Perth"};
+const azar=l=>l[Math.floor(Math.random()*l.length)];
+function nombreBot(c){const d=NOMBRES[c];if(!d)return "Rival";const [ns,cs]=d.split("|").map(x=>x.split(" "));const n=azar(ns),r=Math.random();
+  return r<.4?n+"_"+azar(cs):r<.75?n+"."+azar(cs):n+(10+Math.floor(Math.random()*90));}
+function paisBot(){const l=Object.keys(NOMBRES).filter(c=>c!==yo&&TODOS.has(c));return azar(l);}
+function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||"").trim();if(n)return n.slice(0,24);}catch(_){}return T("Vos","You","Ты");}
+
+/* --- sonido: inicio (el del Pool) y canto de hinchada --- */
+const sndInicio=new Audio("assets/pool/sfx-ruptura.mp3");sndInicio.preload="auto";sndInicio.volume=.9;
+const hinchada=new Audio("assets/futbol/hinchada.mp3");hinchada.loop=true;hinchada.volume=.32;hinchada.preload="auto";
+let musOn=true;try{musOn=localStorage.getItem("gya_futbol_musica")!=="0";}catch(_){}
+function musAct(){const ok=musOn&&!fin&&$("menu").hidden&&sonidoOk()&&document.visibilityState!=="hidden";if(ok){const p=hinchada.play();if(p&&p.catch)p.catch(()=>{});}else hinchada.pause();$("bSonido").textContent=musOn?"🔊":"🔇";}
+$("bSonido").onclick=()=>{musOn=!musOn;try{localStorage.setItem("gya_futbol_musica",musOn?"1":"0")}catch(_){}musAct();};
+document.addEventListener("visibilitychange",musAct);
+function sonarInicio(){if(!sonidoOk())return;try{sndInicio.currentTime=0;const p=sndInicio.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+
+/* --- reglas --- */
+$("tReglas").textContent="📜 "+T("Reglas","Rules","Правила");$("bReglasOk").textContent=T("Entendido","Got it","Понятно");
+$("pReglas").textContent=T(
+"⚽ Cómo patear: poné el dedo en una de tus tapitas y arrastrá para atrás para apuntar la flecha. Después mantené apretado ⚽: la fuerza sube y baja; soltalo cuando esté donde querés.\n\n🔁 1 tiro por turno. Si la pelota, después de tu tiro, toca otra tapita tuya sin tocar una rival, es ¡buen pase!: la pelota queda pegada a esa tapita y tirás otra vez con cualquiera (hasta 3 pases seguidos).\n\n🚫 Falta: si tu tapita toca una rival antes que la pelota. El otro patea un tiro libre desde ahí; si fue dentro de tu área, es penal.\n\n🧤 Los arqueros reaccionan solos cuando la pelota va al arco.\n\n🏆 Gana el primero que hace 3 goles.",
+"⚽ How to kick: put your finger on one of your caps and drag back to aim the arrow. Then hold ⚽: power goes up and down; release it when it's right.\n\n🔁 1 shot per turn. If the ball, after your shot, touches another of your caps without touching a rival, it's a nice pass: the ball sticks to that cap and you shoot again with any cap (up to 3 passes in a row).\n\n🚫 Foul: if your cap hits a rival before the ball. The other player takes a free kick from there; inside your box it's a penalty.\n\n🧤 Goalkeepers react on their own when the ball heads to goal.\n\n🏆 First to 3 goals wins.",
+"⚽ Как бить: поставь палец на свою крышку и тяни назад, чтобы навести стрелку. Потом держи ⚽: сила растёт и падает; отпусти в нужный момент.\n\n🔁 1 удар за ход. Если мяч после удара коснулся другой твоей крышки, не задев чужую, — это пас: мяч прилипает к ней, и ты бьёшь снова любой крышкой (до 3 пасов подряд).\n\n🚫 Фол: если твоя крышка задела чужую раньше мяча. Соперник бьёт штрафной с этого места, а в твоей штрафной — пенальти.\n\n🧤 Вратари сами реагируют на удар.\n\n🏆 Побеждает первый, кто забьёт 3 гола.");
+$("bReglas").onclick=()=>pantalla("reglas");$("bReglasOk").onclick=()=>pantalla(modoDef?"capaDef":"menu");
+
+/* --- formación --- */
+$("tForm").textContent="📋 "+T("Elegí tu formación","Choose your formation","Выбери схему");$("bFormOk").textContent=T("Confirmar","Confirm","Подтвердить");$("bFormNo").textContent=T("Volver","Back","Назад");
+function dibujarForma(k,f,sel){const c=k.getContext("2d"),w=k.width,h=k.height;c.fillStyle=sel?"#33963f":"#2a7a37";c.fillRect(0,0,w,h);
+  c.strokeStyle="#ffffffb0";c.lineWidth=2;c.strokeRect(4,4,w-8,h-8);c.beginPath();c.arc(w/2,4,h*.22,0,Math.PI);c.stroke();c.strokeRect(w*.3,h-4-h*.2,w*.4,h*.2);
+  for(const [x,y] of f.p){const X=4+(x-30)/540*(w-8),Y=4+(y-450)/400*(h-8);c.fillStyle="#fff";c.beginPath();c.arc(X,Y,7,0,7);c.fill();c.fillStyle="#1E7BD8";c.beginPath();c.arc(X,Y,5,0,7);c.fill();}}
+let alConfirmar=null;
+function abrirFormacion(cb){alConfirmar=cb;const cont=$("forms");cont.replaceChildren();
+  FORMAS.forEach(f=>{const b=document.createElement("button");b.type="button";const k=document.createElement("canvas");k.width=180;k.height=120;b.append(k,document.createTextNode(f.n[LG==="ru"?2:LG==="en"?1:0]));
+    b.onclick=()=>{formYo=f;try{localStorage.setItem("gya_futbol_tapitas_form",f.id)}catch(_){}pinta();};cont.append(b);});
+  const pinta=()=>[...cont.children].forEach((b,i)=>{b.classList.toggle("sel",FORMAS[i]===formYo);dibujarForma(b.querySelector("canvas"),FORMAS[i],FORMAS[i]===formYo);});
+  pinta();pantalla("formacion");}
+$("bFormOk").onclick=()=>{const cb=alConfirmar;alConfirmar=null;if(cb)cb();};
+$("bFormNo").onclick=()=>pantalla(modoDef?"capaDef":"menu");
+
+/* --- empezar: formación → VS → partido --- */
+function empezar(){modoDef=false;abrirFormacion(arrancarPartido);}
+function arrancarPartido(){
+  if(modoDef){const p=pdPais();if(TODOS.has(p))yo=p;}
+  imgB(yo,dibujar);ri=paisBot();rival={n:nombreBot(ri)};imgB(ri,dibujar);formRi=azar(FORMAS);
+  $("nYo").textContent=modoDef?miNombre():nomPais(yo);$("nRi").textContent=rival.n;miniBandera($("fYo"),yo);miniBandera($("fRi"),ri);
+  goles=[0,0];marcador();saca=0;turno=0;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;acomodando=false;$("bListo").classList.remove("ver");pausa=true;fin=false;armar();medir();dibujar();
+  /* VS */
+  $("vsT1").textContent=T("Tu equipo","Your team","Твоя команда");$("vsT2").textContent=T("Rival","Rival","Соперник");
+  miniBandera($("vsF1"),yo);miniBandera($("vsF2"),ri);$("vsP1").textContent=miNombre();$("vsN1").textContent=nomPais(yo);$("vsP2").textContent=rival.n;$("vsN2").textContent=nomPais(ri);
+  pantalla("vs");sonarInicio();
+  if(modoDef)defStart();
+  setTimeout(()=>{if(fin)return;pantalla(null);pausa=false;avisoTurno();musAct();},2600);
+}
+
+/* ===== 🌎 Defendé tu país (igual que el Pool Bar): ranking mundial del Fútbol de Tapitas, +100 por partido ganado.
+   Servidor: public.gya_futbol_pais (copia de gya_pool_pais: dueño del perfil, una partida por vez, mínimo 60 s, 40 por día).
+   Temporada mensual y premio semanal: gyaTemporada con juego "futbol". ===== */
+const PD_LS="gya_futbol_pais",PD_DIA0=20813;
+const PD_AV_M=["avatar-01","avatar-03","avatar-05","avatar-07","avatar-09","avatar-11","avatar-13","avatar-15","avatar-18","avatar-21","avatar-33"],PD_AV_F=["avatar-02","avatar-04","avatar-06","avatar-08","avatar-10","avatar-12","avatar-14","avatar-16","avatar-17","avatar-19","avatar-20"];
+const PD_BOTS=[["Nacho_Durazno","UY","m",30,3],["Mica.Rosario","AR","f",28,3],["Caio_Recife","BR","m",26,3],["Kenji.Osaka","JP","m",24,3],["Lupita_GDL","MX","f",22,2],
+  ["Luca.Napoli","IT","m",20,2],["Coni_Valpo","CL","f",18,2],["Youssef.Casa","MA","m",16,2],["Thabo_Durban","ZA","m",14,2],["Léa.Lyon","FR","f",12,2],
+  ["Minjun_Busan","KR","m",10,1],["Renzo.Lima","PE","m",8,1],["Emre_Izmir","TR","m",7,1],["Valen.Cali","CO","f",5,1],["Hugo_Luque","PY","m",4,1]];
+function pdDatos(){try{const d=JSON.parse(localStorage.getItem(PD_LS)||"null");if(d&&typeof d==="object")return d;}catch(_){}return {si:false,pts:0,partidas:0,ganadas:0};}
+function pdGuardar(d){try{localStorage.setItem(PD_LS,JSON.stringify(d));}catch(_){}}
+const pdNorm=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
+function pdApodo(){try{return String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim().slice(0,40);}catch(_){return ""}}
+function pdPais(){try{return parent.paisOrigenActual?parent.paisOrigenActual():"UY";}catch(_){return "UY"}}
+function pdBand(c){try{return /^[A-Z]{2}$/.test(String(c||""))&&parent.pilotoBandera?parent.pilotoBandera(c):"🏳️";}catch(_){return "🏳️"}}
+function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
+const pdFmt=n=>Math.round(n).toLocaleString(T("es-UY","en-US","ru-RU"));
+async function pdRpc(op,p){const supa=parent.obtenerSupa&&parent.obtenerSupa();if(!supa)throw new Error("sin conexión");
+  const r=await supa.rpc("gya_futbol_pais",{p_op:op,p:Object.assign({token:parent.claveDispositivoSegura&&parent.claveDispositivoSegura(),alias:pdApodo()},p||{})});
+  if(r.error)throw r.error;return r.data;}
+function pdTemp(){try{return parent.gyaTemporada||null}catch(_){return null}}
+function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
+  return PD_BOTS.map(([nombre,pais,gn,base,prom],i)=>{const h=((d*2654435761+i*40503)>>>0)%(prom+1),L=gn==="m"?PD_AV_M:PD_AV_F;
+    const G=pdTemp(),F=G&&G.frac?G.frac():null;
+    return {nombre,pais,avatar:L[(i*5+3)%L.length],pts:(F==null?base+d*prom+h:Math.round((base+6*prom)*F)+h)*100};});}
+async function pdSubir(d){const r=await pdRpc("join",{pais:pdPais(),avatar:miAvatar(),oculto:!d.si});
+  if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);}return r;}
+async function pdLista(){let rem=[];try{const G=pdTemp(),r=G?await G.top("futbol"):await pdRpc("top",{});if(Array.isArray(r))rem=r;}catch(_){}
+  const d=pdDatos(),ap=pdApodo(),apn=pdNorm(ap);
+  const todos=pdBots().filter(b=>pdNorm(b.nombre)!==apn).concat(rem.filter(x=>pdNorm(x.apodo)!==apn).map(x=>({nombre:String(x.apodo),pais:x.pais,avatar:x.avatar,pts:Number(x.pts)||0,real:true})));
+  const yoR=rem.find(x=>pdNorm(x.apodo)===apn);
+  if(d.si&&ap)todos.push({nombre:ap,pais:pdPais(),avatar:miAvatar(),pts:yoR?Number(yoR.pts)||0:d.pts||0,yo:true});
+  let gz=todos.find(x=>pdNorm(x.nombre)==="gonzalo");if(!gz){gz={nombre:"Gonzalo",pais:"UY",avatar:"avatar-22",pts:0};todos.push(gz);}
+  return todos.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));}
+function pdToast(t){let d=$("pdToast");if(!d){d=document.createElement("div");d.id="pdToast";document.body.appendChild(d);}d.textContent=t;clearTimeout(pdToast.t);pdToast.t=setTimeout(()=>d.remove(),3500);}
+function pdError(e){const m=String(e&&e.message||"");return /otro jugador|reservado/i.test(m)?T("Ese nombre ya es de otro jugador. Cambiá tu nombre en el perfil para entrar al ranking.","That name belongs to another player. Change your profile name to join the ranking.","Это имя уже занято. Смени имя в профиле."):T("No se pudo conectar con el ranking. Probá de nuevo.","Couldn't connect to the ranking. Try again.","Не удалось подключиться к рейтингу. Попробуй ещё раз.");}
+function capaDef(h){$("defCaja").innerHTML=h;pantalla("capaDef");}
+function pdComoCambiar(){pdToast(T("Tu bandera se cambia en el inicio: tocá la bandera de arriba, al lado de la campanita.","Change your flag on the home screen: tap the flag at the top, next to the bell.","Флаг меняется на главном экране: нажми на флаг вверху, рядом с колокольчиком."));}
+function defAbrir(){
+  modoDef=true;const d=pdDatos();
+  if(!pdApodo()){modoDef=false;pdToast(T("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
+  if(d.si){defRanking();return;}
+  capaDef(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1>
+  <p>${T("Ganá partidos y sumá <b>+100 por cada victoria</b> en el <b>Ranking mundial de Fut Tap</b>.","Win matches and get <b>+100 for every win</b> in the <b>Fut Tap World Ranking</b>.","Побеждай и получай <b>+100 за каждую победу</b> в <b>мировом рейтинге</b>.")}</p>
+  <p>${T("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
+  <div class="pd-yo"><span>${pdBand(pdPais())}</span><b>${escH(pdApodo())}</b></div>
+  <button class="pd-chico" id="pdBand">${T("Cambiar bandera","Change flag","Сменить флаг")}</button>
+  <button class="btn def" id="pdSi">✅ ${T("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button><button class="btn s" id="pdNo">${T("Ahora no","Not now","Не сейчас")}</button>`);
+  $("pdBand").onclick=pdComoCambiar;$("pdNo").onclick=irMenu;
+  $("pdSi").onclick=()=>{const b=$("pdSi");b.disabled=true;const n=pdDatos();n.si=true;
+    pdSubir(n).then(r=>{if(r&&r.ok){const k=pdDatos();k.si=true;pdGuardar(k);defRanking();}else throw 0;}).catch(e=>{pdToast(pdError(e));b.disabled=false;});};
+}
+async function defRanking(){
+  modoDef=true;
+  capaDef(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial de Fut Tap","Fut Tap World Ranking","Мировой рейтинг Fut Tap")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p><div id="pdTemp"></div>
+  <ol class="pd-lista" id="pdLista"><li>⏳</li></ol>
+  <button class="btn def" id="pdJugar">⚔️ ${T("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+  <p class="pd-arenga">📣 ${T("¡Ganá partidos para sumar puntos y defender tu país! 🌎","Win matches to score points and defend your country! 🌎","Побеждай, чтобы набрать очки и защитить свою страну! 🌎")}</p>
+  <button class="btn s" id="pdBand2">${pdBand(pdPais())} ${T("Cambiar bandera","Change flag","Сменить флаг")}</button>
+  <button class="pd-chico" id="pdSalir">${T("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
+  <button class="btn s" id="pdVolver">${T("Volver","Back","Назад")}</button>`);
+  $("pdJugar").onclick=()=>{modoDef=true;abrirFormacion(arrancarPartido);};
+  $("pdBand2").onclick=pdComoCambiar;
+  $("pdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});irMenu();};
+  $("pdVolver").onclick=irMenu;
+  try{pdSubir(pdDatos()).catch(()=>{});}catch(_){}
+  try{const G=pdTemp();if(G){G.caja($("pdTemp"),"futbol");G.cobrar();}}catch(_){}
+  const L=await pdLista(),ul=$("pdLista");if(!ul)return;
+  const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><span class="pb">${pdBand(f.pais)}</span>${f.avatar?`<img src="assets/avatars/${escH(f.avatar)}.webp" alt="">`:'<span class="pa">🙂</span>'}<b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
+  const yoI=L.findIndex(f=>f.yo);let TOP=30;
+  const pintar=()=>{let h=L.slice(0,TOP).map(fila).join("");if(yoI>=TOP)h+=`<li>⋯</li>`+fila(L[yoI],yoI);
+    if(TOP<L.length)h+=`<li style="display:block;padding:0;border:0;background:none"><button type="button" class="pd-mas" style="width:100%;padding:10px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-weight:800;cursor:pointer">⬇️ ${T("Ver más","See more","Показать ещё")} (${L.length-TOP})</button></li>`;
+    ul.innerHTML=h;const m=ul.querySelector(".pd-mas");if(m)m.onclick=e=>{e.stopPropagation();TOP+=30;pintar();};};
+  pintar();
+}
+let defMatch=null;
+function defStart(){defMatch=null;$("defFin").hidden=true;
+  pdRpc("start",{}).then(r=>{if(r&&r.ok)defMatch=r.id;
+    else pdToast(r&&r.motivo==="limite"?T("Llegaste a 40 partidos del ranking hoy: este no suma. ¡Mañana seguís!","You reached 40 ranking matches today: this one won't count.","Сегодня уже 40 рейтинговых матчей: этот не засчитается."):T("Este partido no suma para el ranking.","This match won't count for the ranking.","Этот матч не засчитается."));})
+   .catch(()=>pdToast(T("Sin conexión con el ranking: este partido no suma.","No connection to the ranking: this match won't count.","Нет связи с рейтингом: матч не засчитается.")));}
+function defFinish(gane){const id=defMatch;defMatch=null;if(!id)return;
+  const pon=t=>{const f=$("defFin");f.hidden=false;f.innerHTML=t;};pon("🌎 …");
+  const intento=n=>pdRpc("finish",{id,gane:!!gane}).then(r=>{
+    if(r&&r.ok){const k=pdDatos();k.pts=r.pts;k.partidas=r.partidas;k.ganadas=r.ganadas;pdGuardar(k);try{pdTemp()?.jugada();}catch(_){}
+      pon(r.sumados>0?`🌎 +${pdFmt(r.sumados)} ${T("para","for","для")} ${pdBand(pdPais())} · ${T("Total","Total","Всего")} ${pdFmt(r.pts)}`:`🌎 ${T("Ganá el próximo para sumar +100","Win the next one to get +100","Выиграй следующий, чтобы получить +100")} · ${T("Total","Total","Всего")} ${pdFmt(r.pts)}`);}
+    else pon(r&&r.motivo==="invalida"?"🌎 "+T("Partido muy corto: no suma.","Match too short: it doesn't count.","Слишком короткий матч: не засчитан."):"🌎 "+T("Este partido no suma.","This match doesn't count.","Этот матч не засчитан."));})
+   .catch(()=>{if(n<3)setTimeout(()=>intento(n+1),3000);else pon("🌎 "+T("No se pudo guardar en el ranking.","Couldn't save to the ranking.","Не удалось сохранить в рейтинг."));});
+  intento(0);}
+
 /* ---------- Menú ---------- */
-$("tMenu").textContent=T("⚽ Fútbol de Tapitas","⚽ Bottle-Cap Football","⚽ Футбол крышками");
-$("pMenu").textContent=T("Elegí tu bandera. Poné el dedo en una tapita, arrastrá para atrás para apuntar y mantené ⚽ (la fuerza sube y baja; soltá para patear). Reglas de la Liga FútbolChapas: 1 tiro por turno; si la pelota toca otra tapita tuya sin tocar una rival, es pase: la pelota queda pegada a esa tapita y tirás otra vez con cualquiera (hasta 3 pases seguidos). Si tu tapita toca una rival antes que la pelota es falta: tiro libre para el otro, y si es en tu área, penal. Los arqueros reaccionan solos cuando la pelota va al arco. Gana el primero que hace 3 goles.","Pick your flag. Put your finger on a cap, drag back to aim and hold ⚽ (power goes up and down; release to kick). Bottle-cap league rules: 1 shot per turn; if the ball touches another of your caps without touching a rival, it's a pass: the ball sticks to that cap and you shoot again with any cap (up to 3 passes in a row). If your cap hits a rival before the ball it's a foul: free kick for the other player, and in your box, a penalty. Goalkeepers react on their own when the ball heads to goal. First to 3 goals wins.","Выбери флаг. Поставь палец на крышку, тяни назад, чтобы прицелиться, и держи ⚽ (сила растёт и падает; отпусти для удара). Правила: 1 удар за ход; если мяч коснулся другой твоей крышки, не задев чужую, это пас: мяч прилипает к крышке, и ты бьёшь снова любой крышкой (до 3 пасов подряд). Если твоя крышка задела чужую раньше мяча — фол: штрафной сопернику, а в твоей штрафной — пенальти. Вратари сами реагируют на удар. Побеждает первый, кто забьёт 3 гола.");
+$("tMenu").textContent="⚽ Fut Tap";
+$("pMenu").textContent=T("Elegí la bandera de tu equipo","Choose your team's flag","Выбери флаг своей команды");
+$("bDef").textContent="🌎 "+T("Defendé tu país","Defend your country","Защити страну");$("bReglas").textContent="📜 "+T("Reglas","Rules","Правила");
 $("bJugar").textContent=T("¡A jugar!","Play!","Играть!");$("bOtra").textContent=T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");$("bMenu").textContent=T("Cambiar bandera","Change flag","Сменить флаг");
 try{const c=parent.paisOrigenActual&&parent.paisOrigenActual();if(TODOS.has(c))yo=c;}catch(_){}
 try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}
@@ -450,8 +679,8 @@ $("buscar").oninput=()=>{const q=normal($("buscar").value.trim()),r=$("resultado
   if(!l.length){$("sinRes").textContent=T("No encontré ese país","No country found","Страна не найдена");$("sinRes").hidden=false;return;}
   l.forEach(c=>r.append(botonPais(c)));marcar();};
 marcar();
-$("bJugar").onclick=empezar;$("bOtra").onclick=empezar;$("bMenu").onclick=()=>{$("fin").hidden=true;$("menu").hidden=false;};
-$("volver").onclick=()=>{try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
+$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(modoDef)abrirFormacion(arrancarPartido);else empezar();};$("bMenu").onclick=()=>{if(modoDef)defRanking();else irMenu();};
+$("volver").onclick=()=>{fin=true;hinchada.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
 medir();armar();dibujar();loop();
 </script>
 </body>
