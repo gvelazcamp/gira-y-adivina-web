@@ -50,7 +50,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   }catch(e){}
   window.GYA_IDIOMA=idioma;
 
-  const EN={"🔍 Buscar usuario…":"🔍 Search player…","🔍 Buscar usuario o país…":"🔍 Search player or country…",
+  const EN={"🔍 Buscar usuario…":"🔍 Search player…","🔍 Buscar usuario o país…":"🔍 Search player or country…","🔍 Buscar usuario, país o juego…":"🔍 Search player, country or game…",
   /* Menú de la televisión */
   "Juega uno, los demás miran":"One plays, everyone else watches",
   "Silabario":"Syllables",

@@ -654,6 +654,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1683 Usuarios: buscar también por juego
+- **Pedido de Gonzalo:** «quiero buscar además por juego, porque quiero saber si están jugando o no a Fut Tap».
+- index.html (filtro de `#usrBuscar`): además del nombre y el país, mira el «🎮 Último juego». Se puede combinar: «fut tap argentina» muestra los de Argentina cuyo último juego es Fut Tap (cada palabra tiene que estar en el nombre, el país o el juego). Placeholder «🔍 Buscar usuario, país o juego…» (EN en i18n.js; el panel Usuarios no tiene versión rusa).
+- Consulta del 26/12 (lectura con la clave pública, 2098 usuarios): con «último juego = Fut Tap» solo está Gonzalo; en «Defendé tu país» de Fut Tap (`gya_futbol_pais`, op top) no hay nadie todavía. Más jugados como último juego: Tutti Frutti 1094, Girá y Adiviná 208, Palabra Secreta 148, Rosco 120, Impostor Trivia 62, Pool Bar 43.
+- ⚠️ GitHub Actions del puente no arranca: «recent account payments have failed or your spending limit needs to be increased» (Billing & plans de GitHub). Sin eso no corren las consultas SQL ni el chequeo diario de indexación.
+
 ### 26/12/2026 — v1682 Sopa Fugaz en la tele (Android TV): modo «👓 Letras grandes»
 - **Pedido de Gonzalo:** «en Android TV fijate que tenga lo mismo» (el modo para personas mayores de la v1681).
 - tele.js `juegoSopa`: tercera opción «👓 Letras grandes · Menos casillas y más grandes» en la pantalla de modos de la tele y en el celular que controla (`sp_modo` con `modo:"grande"`). Usa `SopaFugaz.configNivel(k,"grande")`: tablero 11×11 (la letra en la tele crece sola porque se calcula por casilla), 8 palabras, más tiempo, sin formas ni mudanza. Arriba dice «🔎 SOPA FUGAZ 👓»; en el celular del jugador el tablero también es 11×11 con letra grande (`sf-grande`). Textos EN (i18n.js, diccionario TV) y RU (i18n-ru-tele.js).
