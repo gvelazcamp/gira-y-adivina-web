@@ -675,7 +675,17 @@ function candidatosDe(a,eq,cand){const dx=pelota.x-a.x,dy=pelota.y-a.y,d=Math.hy
   /* pase apuntado: bola fantasma hacia cada compañero que esté más adelante (la pelota queda imantada y patea él) */
   if(pases<MAX_PASES)for(const m of piezas){if(m===a||m.eq!==eq)continue;const adel=eq===1?m.y>pelota.y+30:m.y<pelota.y-30;if(!adel)continue;
     const gx=m.x-pelota.x,gy=m.y-pelota.y,gl=Math.hypot(gx,gy)||1,fx=pelota.x-gx/gl*(a.r+RB),fy=pelota.y-gy/gl*(a.r+RB),cx=fx-a.x,cy=fy-a.y;
-    if(cx*gx+cy*gy<=0)continue;prueba(Math.atan2(cy,cx),[.45,.65],"pase");}}
+    if(cx*gx+cy*gy<=0)continue;prueba(Math.atan2(cy,cx),[.45,.65],"pase");}
+  /* v1673: desde v1672 la pelota sale hacia donde apunta la flecha si la tapita la toca primero. Se apunta la tapita
+     DIRECTO al destino (palos, medio del arco, tablas y compañeros) siempre que en ese camino toque la pelota primero. */
+  const dests=[];for(const tx of [CX-GW+RB+8,CX,CX+GW-RB-8]){dests.push([tx,lin,"arco"],[2*(FL+RB)-tx,lin,"tabla"],[2*(FR-RB)-tx,lin,"tabla"]);}
+  if(pases<MAX_PASES)for(const m of piezas){if(m===a||m.eq!==eq)continue;const adel=eq===1?m.y>pelota.y+30:m.y<pelota.y-30;if(adel)dests.push([m.x,m.y,"pase"]);}
+  for(const [tx,ty,tipo] of dests){let ux=tx-pelota.x,uy=ty-pelota.y,ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
+    const t=(pelota.x-a.x)*ux+(pelota.y-a.y)*uy;if(t<=0)continue;const off=Math.abs((pelota.x-a.x)*uy-(pelota.y-a.y)*ux);if(off>a.r+RB-4)continue;
+    prueba(Math.atan2(uy,ux),tipo==="pase"?[.45,.65]:[.7,.9,1],tipo);
+    /* y apuntando de la tapita al destino, si la pelota queda en ese camino */
+    let vx=tx-a.x,vy=ty-a.y,vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;const t2=(pelota.x-a.x)*vx+(pelota.y-a.y)*vy,o2=Math.abs((pelota.x-a.x)*vy-(pelota.y-a.y)*vx);
+    if(t2>0&&o2<=a.r+RB-4)prueba(Math.atan2(vy,vx),tipo==="pase"?[.45,.65]:[.7,.9,1],tipo);}}
 function tapitasBot(eq){const l=piezas.filter(a=>a.eq===eq&&puede(a)).sort((p,q)=>Math.hypot(p.x-pelota.x,p.y-pelota.y)-Math.hypot(q.x-pelota.x,q.y-pelota.y));return l.filter((a,i)=>i===0||Math.hypot(a.x-pelota.x,a.y-pelota.y)<420);}
 function pensarBot(eq){const cand=[];for(const a of tapitasBot(eq))candidatosDe(a,eq,cand);return elegirBot(cand);}
 /* igual que pensarBot pero una tapita por vez (setTimeout) para que el celular no se trabe mientras «piensa» */
@@ -683,8 +693,10 @@ function pensarBotDe_a_poco(eq,listo){const l=tapitasBot(eq),cand=[];let i=0;con
 function elegirBot(cand){
   if(!cand.length)return null;cand.sort((x,y)=>y.p-x.p);
   /* nivel medio: elige al azar entre los tiros casi tan buenos como el mejor, y a veces uno un poco peor */
-  const top=cand[0].p,buenos=cand.filter(c=>c.p>=top-(top>500?5:70));let c=buenos[Math.floor(Math.random()*Math.min(buenos.length,4))];
-  if(Math.random()<.15&&cand.length>3)c=cand[1+Math.floor(Math.random()*Math.min(5,cand.length-1))];
+  /* v1673 (Gonzalo: «De Bruyne no le pegó a la pelota… tienen que jugar difícil»): nivel medio-difícil, pero NUNCA un tiro que no toca la pelota o que hace falta */
+  const ok=cand.filter(c=>c.r&&c.r.toco&&!c.r.falta),L=ok.length?ok:cand;
+  const top=L[0].p,buenos=L.filter(c=>c.p>=top-(top>500?5:40));let c=buenos[Math.floor(Math.random()*Math.min(buenos.length,3))];
+  if(Math.random()<.08&&L.length>3)c=L[1+Math.floor(Math.random()*Math.min(3,L.length-1))];
   return c;}
 function libre(a,bx,by,ign){const dx=bx-a.x,dy=by-a.y,L=Math.hypot(dx,dy);for(const p of piezas){if(p===a||ign.includes(p))continue;const t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(L*L);if(t<=0||t>=1)continue;const px=a.x+dx*t,py=a.y+dy*t;if(Math.hypot(p.x-px,p.y-py)<a.r+p.r-2)return false;}return true;}
 function apuntarBot(a,tx,ty){const bx=pelota.x,by=pelota.y,dgx=tx-bx,dgy=ty-by,dl=Math.hypot(dgx,dgy)||1,cx=bx-dgx/dl*(RC+RB),cy=by-dgy/dl*(RC+RB);
@@ -695,8 +707,11 @@ function jugarBot(){
   if(fin||moviendo||pausa||acomodando||turno!==1)return;
   if(jugarBot.pensando)return;jugarBot.pensando=true;
   pensarBotDe_a_poco(1,c=>{jugarBot.pensando=false;if(fin||moviendo||pausa||turno!==1)return;
-    if(c){penalPend=false;const err=(Math.random()-.5)*.1,co=Math.cos(err),si=Math.sin(err);
-      patearBot({a:c.a,ux:c.ux*co-c.uy*si,uy:c.ux*si+c.uy*co,f:Math.max(.2,Math.min(1,c.f*(.92+Math.random()*.16)))});}else jugarBotViejo();});
+    if(c){penalPend=false;const err=(Math.random()-.5)*.06,co=Math.cos(err),si=Math.sin(err);
+      let t={a:c.a,ux:c.ux*co-c.uy*si,uy:c.ux*si+c.uy*co,f:Math.max(.2,Math.min(1,c.f*(.95+Math.random()*.1)))};
+      /* v1673: si con el temblor ya no toca la pelota o hace falta, tira el tiro exacto (el temblor sí puede errarle al arco: nivel medio-difícil) */
+      const r2=simular(t.a,t.ux,t.uy,t.f);if(!r2.toco||r2.falta)t={a:c.a,ux:c.ux,uy:c.uy,f:c.f};
+      patearBot(t);}else jugarBotViejo();});
 }
 function jugarBotViejo(){
   const gk=piezas.find(p=>p.eq===0&&p.gk);

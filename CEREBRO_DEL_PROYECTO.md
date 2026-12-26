@@ -654,6 +654,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1673 Fut Tap: el rival nunca le erra a la pelota y juega medio-difícil
+- **Pedido de Gonzalo:** «De Bruyne no le pegó a la pelota… tienen que jugar difícil de verdad»; «la máquina, ya lo hablamos: hacer jugadas de todo tipo, nivel medio-difícil».
+- **Por qué pasaba:** el bot calcula bien (simula cada tiro con la misma física), pero (1) el 15 % de las veces elegía al azar un tiro peor, que podía ser uno que no tocaba la pelota; (2) después del cálculo le agregaba un temblor de mano que podía hacerle errar la pelota; (3) desde v1672 la pelota sale hacia la flecha y sus jugadas apuntadas estaban pensadas para la física anterior.
+- **Arreglo (`elegirBot`, `jugarBot`, `candidatosDe`):** nunca elige un tiro que no toca la pelota o que hace falta; el «tiro peor» baja al 8 % y solo entre tiros buenos; el temblor es menor y si con él no toca la pelota tira el exacto (el temblor sí puede errarle al arco: medio-difícil, no perfecto); jugadas nuevas apuntando la tapita directo al palo, al medio, a la tabla o al compañero cuando la pelota está en ese camino.
+- **Probado:** 4 partidos automáticos: 40 tiros del rival, 0 sin tocar la pelota, 0 faltas, 12 goles; sin errores ni trabas.
+
 ### 26/12/2026 — Novedad «¡Llegó Fut Tap!» para todos
 - Pedido de Gonzalo: «mándale a todos en novedades el juego». Fila `futtap-2026-12-26` en `gya_novedades` (por el puente gya-sql), ⚽, ES + EN, botón al juego (`game:futbol-tapitas`).
 - Consulta de países (por los 13 de Estados Unidos de la Play Store): en `gya_ranking` grupo usuarios hay 0 con bandera US, 7 GB, 6 CA y 791 sin país. La bandera la elige cada uno al registrarse (no se detecta por ubicación) y US está en las favoritas: no se cambia por Canadá ni Reino Unido.
