@@ -652,6 +652,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1659 Fut Tap: varios cantos, grito de gol, música antes del partido, bot nivel medio y aro del pase
+- **Pedido de Gonzalo:** otras canciones de hinchada distintas hasta terminar el partido, grito de gol, música del Pool antes del partido, revisar un pase que recibió «otro», y que la máquina tenga formas de tirar (nivel medio difícil, como en el Pool).
+- **Qué se hizo:** `futbol-tapitas.html`: 5 cantos (`assets/futbol/hinchada.mp3` … `hinchada5.mp3`) que suenan uno atrás del otro al azar durante el partido; `gol.mp3` en cada gol; `assets/pool/musica.mp3` en el menú, formación, VS y fin (se corta al arrancar el partido). El 🔊 quedó siempre visible arriba a la derecha (también en el menú). Bot nuevo: `pensarBot`/`simular`/`puntaje` prueban 28 tiros por tapita (7 ángulos × 4 fuerzas) con la misma física del juego (sin sonido) y puntúan gol, pase, falta, avance y dejar la pelota lejos de tus tapitas; nivel medio: elige al azar entre los mejores, 15 % un tiro peor, y ±3° / ±8 % de temblor. Piensa una tapita por vez (`setTimeout`) para no trabar el celular.
+- **El pase:** el que recibe es la primera tapita tuya que toca la pelota después del tiro (aunque sea un roce). Ahora esa tapita late con un aro dorado 1,6 s para que se vea quién la recibió.
+- **Sonidos:** Freesound CC0, créditos en `assets/futbol/CREDITOS.txt`.
+- **Probado:** Playwright: menú con música, partido con canto y cambio de canto al terminar, grito de gol, 🔇, fin vuelve la música; partidos completos contra un «humano» simulado: el bot hizo 3 goles en 52 tiros; ~70 ms por tapita al pensar (PC). Sin errores.
+
 ### 26/12/2026 — v1658 Fut Tap: sonido de inicio al tocar «¡A jugar!»
 - **Pedido de Gonzalo:** «sonó el sonido de quiebra de pool al entrar, arreglá eso al darle jugar».
 - **Qué se hizo:** `sonarInicio()` ya no suena en la pantalla VS; suena al tocar «¡A jugar!», «⚔️ Jugar y sumar puntos» y «🔄 Otro partido».
