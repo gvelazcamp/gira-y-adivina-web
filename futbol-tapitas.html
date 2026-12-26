@@ -226,7 +226,7 @@ function paso(){
     if(arqObj){const o=arqObj.o,d=arqObj.x-o.x;o.x+=Math.sign(d)*Math.min(Math.abs(d),7);o.y=arqObj.y;o.vx=o.vy=0;}
     for(const o of piezas){o.x+=o.vx/SUB;o.y+=o.vy/SUB;}
     choques();for(const o of piezas)paredes(o);
-    if(iman){pelota.x=iman.x;pelota.y=iman.y;pelota.vx=pelota.vy=0;iman.o.vx*=.3;iman.o.vy*=.3;}
+    if(iman){pelota.x=iman.x;pelota.y=iman.y;pelota.vx=pelota.vy=0;iman.o.vx*=.7;iman.o.vy*=.7;}
     if(arqObj){arqObj.o.vx=arqObj.o.vy=0;arqObj.o.y=arqObj.y;}
   }
   let alguno=false;
@@ -250,6 +250,8 @@ function finTiro(){
   if(!toco){aviso(turno===0?T("No tocaste la pelota: juega ","You missed the button: ","Мимо: ходит ")+rival.n:T(rival.n+" no tocó la pelota: ¡te toca!",rival.n+" missed: your turn!",rival.n+" промахнулся: твой ход!"),2600);cambiarTurno(true);return;}
   if(anunciado){aviso(turno===0?T("¡No entró! Juega ","No goal! Now ","Мимо ворот! Ходит ")+rival.n:T("¡Lo paraste! Te toca","Saved! Your turn","Отбил! Твой ход"),2600);cambiarTurno(true);return;}
   if(pase&&pases<MAX_PASES){pases++;yaPase=true;indirecta=false;permitidas=null;
+    /* como Plato (video de Gonzalo, cuadro por cuadro): la tapita que recibe se corre un poco por el golpe y la pelota queda delante de ella, mirando al arco rival */
+    {const r=receptor,dir=turno===0?-1:1;iman=null;pelota.vx=pelota.vy=0;pelota.x=r.x;pelota.y=Math.max(FT+RB+2,Math.min(FB-RB-2,r.y+dir*(r.r+RB+2)));r.fijo=pelota.fijo=true;separar();r.fijo=pelota.fijo=false;}
     if(turno===0)aviso(T("¡Buen pase! Tirá con cualquier tapita","Nice pass! Shoot with any cap","Хороший пас! Бей любой крышкой")+" ("+pases+"/"+MAX_PASES+")"+(enAtaque()?T(" (o anunciá 🥅)"," (or call 🥅)"," (или объяви 🥅)"):""));
     else{aviso(T("¡Buen pase de ","Nice pass by ","Пас: ")+rival.n+T("! Tira otra vez","! Shoots again","! Ещё удар")+" ("+pases+"/"+MAX_PASES+")",1500);setTimeout(jugarBot,900+Math.random()*500);}
     dibujar();return;}

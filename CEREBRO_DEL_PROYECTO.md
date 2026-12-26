@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1655: Fútbol de Tapitas, pase igual que Plato
+- Gonzalo: «se mueven solas a veces después del pase». Visto en su video a 10 cuadros/s: en Plato la tapita que recibe se corre un poco por el golpe, la pelota «se mete» en ella y después aparece pegada adelante, mirando al arco rival. Ahora igual: la receptora sigue corriéndose un poco con el golpe y, al terminar la jugada, la pelota queda delante de ella hacia el arco rival.
+
 ### 26/12/2026 — v1654: Fútbol de Tapitas, pases como Plato
 - Gonzalo eligió «como Plato» (visto cuadro por cuadro en su video: tras «¡BUEN PASE!» las fichas no se mueven, se iluminan todas y se sigue con cualquiera). Ahora después del pase tirás con CUALQUIER tapita y podés seguir pasando, hasta 3 pases seguidos (`MAX_PASES`); la pelota queda imantada en cada pase. Al 4.º toque a una tapita propia ya no es pase y juega el otro.
 
