@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Concurso de Triples</title>
+<!-- 26/12/2026 (Gonzalo): básquet en primera persona como «Agarrame un huevo»: la mano agarra la pelota del carrito
+     (6 pelotas → 1), una barra de potencia sube y baja y con un toque se tira. 6 triples, uno desde cada cancha.
+     Canchas y carrito: imágenes de Gonzalo (assets/basket). Prueba: solo Gonzalo (soloGonzalo en extensiones.js). -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:3;pointer-events:none}
+#volver{pointer-events:auto;width:42px;height:42px;border-radius:12px;border:0;background:#0009;color:#fff;font-size:1.25rem;font-weight:800;cursor:pointer;flex:none}
+#titulo{flex:1;font-weight:900;font-size:1rem;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#marca{display:flex;gap:6px;flex:none}
+#marca span{background:#000a;border:1px solid #ffffff2a;border-radius:12px;padding:6px 10px;font-weight:900;font-size:.95rem;white-space:nowrap}
+#marca b{color:#ffb547}
+.capa{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#05070fcc;padding:20px}
+.capa[hidden]{display:none}
+.caja{width:min(420px,100%);background:linear-gradient(#1b2340,#111729);border:2px solid #ff8a2a;border-radius:22px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px #000c}
+.caja h1{font-size:1.6rem;font-weight:900;color:#ffb547;margin-bottom:8px}
+.caja p{color:#d9def0;line-height:1.4;margin-bottom:10px;font-size:.98rem}
+.caja .grande{font-size:2.6rem;font-weight:900;color:#fff;margin:6px 0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font-size:1.08rem;font-weight:900;margin-top:10px;cursor:pointer}
+.btn.p{background:linear-gradient(#ff9a3c,#e8650f);color:#fff;box-shadow:0 4px 0 #9c3d00}
+.btn.s{background:#ffffff1a;color:#fff}
+#aviso{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;font-weight:900;font-size:2.3rem;text-align:center;pointer-events:none;
+  text-shadow:0 3px 0 #000,0 0 22px #000;opacity:0;transition:opacity .2s,transform .3s}
+#aviso.ver{opacity:1;transform:translate(-50%,-60%)}
+#ayuda{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);text-align:center;z-index:3;font-weight:800;font-size:.95rem;text-shadow:0 2px 4px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top"><button id="volver" type="button" aria-label="Salir">✕</button><div id="titulo"></div><div id="marca"><span id="mTiro"></span><span id="mPts"></span></div></div>
+<div id="aviso"></div>
+<div id="ayuda"></div>
+<div class="capa" id="inicio"><div class="caja">
+  <h1 id="tIni"></h1><p id="pIni"></p>
+  <button class="btn p" id="bJugar" type="button"></button>
+  <button class="btn s" id="bSalir" type="button"></button>
+</div></div>
+<div class="capa" id="fin" hidden><div class="caja">
+  <h1 id="tFin"></h1><div class="grande" id="gFin"></div><p id="pFin"></p>
+  <button class="btn p" id="bOtra" type="button"></button>
+  <button class="btn s" id="bMenu" type="button"></button>
+</div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
+const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+document.documentElement.lang=LG;
+
+/* ---------- Imágenes ---------- */
+const V="?v=1";
+/* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
+const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
+const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
+const imgR=[0,1,2,3,4,5,6].map(n=>{const im=new Image();im.src="assets/basket/rack-"+n+".webp"+V;return im;});
+/* Lugares de las pelotas en el carrito (sobre la celda 768×341 de la imagen original). */
+const SLOT_X=i=>172+92*i,SLOT_Y=104,SLOT_R=47;
+
+/* ---------- Pantalla ---------- */
+const cv=$("c"),cx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function medir(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);calcular();}
+let L={};/* geometría de la cancha actual */
+function calcular(){
+  const c=CANCHAS[cancha]||CANCHAS[0],iw=1280,ih=720,s=Math.max(W/iw,H/ih);
+  let ox=Math.min(0,Math.max(W-iw*s,W/2-c[0]*iw*s)),oy=Math.min(0,Math.max(H-ih*s,H*.24-c[1]*ih*s));
+  const rx=ox+c[0]*iw*s,ry=oy+c[1]*ih*s,rr=c[2]*iw*s/2;
+  const rackW=Math.min(W*.98,560),rs=rackW/768,rackH=341*rs;
+  L={s,ox,oy,rx,ry,rr,br:rr*.56,rackW,rs,rackH,rackX:(W-rackW)/2,rackY:H-rackH-Math.max(4,H*.01),tiroX:W/2,tiroY:H*.6,tiroR:Math.min(W,H)*.12};
+}
+addEventListener("resize",medir);
+
+/* ---------- Sonido (sintetizado) ---------- */
+let ac=null;
+const sonOk=()=>{try{return parent.sonidoPermitido?parent.sonidoPermitido()!==false:true;}catch(_){return true;}};
+function A(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(_){}}if(ac&&ac.state==="suspended")ac.resume();return ac;}
+function tono(f,d,tipo="sine",g=.15,f2){if(!sonOk())return;const a=A();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02);}
+function ruido(d,frec,q,g=.2){if(!sonOk())return;const a=A();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=frec;f.Q.value=q;v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start();}
+const SND={
+  pique:()=>{tono(120,.2,"sine",.35,60);ruido(.06,300,1,.15);},
+  aro:()=>{tono(620,.35,"triangle",.12);tono(1270,.3,"triangle",.07);tono(1890,.2,"sine",.04);},
+  tabla:()=>{tono(170,.18,"sine",.3,90);ruido(.1,700,.8,.2);},
+  red:()=>{ruido(.32,3200,.7,.35);},
+  tiro:()=>{ruido(.12,900,.6,.08);},
+  agarrar:()=>{ruido(.08,500,1.2,.12);tono(90,.08,"sine",.15);},
+  bocina:()=>{tono(233,.7,"square",.06);tono(311,.7,"square",.04);}
+};
+const hinchada=new Audio("assets/futbol/hinchada.mp3");hinchada.volume=.5;
+function festejo(){if(!sonOk())return;try{hinchada.currentTime=0;hinchada.volume=.5;hinchada.play().catch(()=>{});setTimeout(()=>{let v=.5;const k=setInterval(()=>{v-=.05;if(v<=0){clearInterval(k);hinchada.pause();}else hinchada.volume=v;},80);},1800);}catch(_){}}
+
+/* ---------- Estado del juego ---------- */
+const TIROS=6;
+let cancha=0,orden=[],tiro=0,pts=0,metidos=0,quedan=6,fase="inicio",tf=0,pot=0,potT=0,zona={c:.72,w:.14},bola=null,res=null,fundido=0,red=0;
+function guardado(){try{return JSON.parse(localStorage.getItem("gya_concurso_triples")||"{}")||{};}catch(_){return {};}}
+function guardar(d){try{localStorage.setItem("gya_concurso_triples",JSON.stringify(d));}catch(_){}}
+function marcador(){$("mTiro").innerHTML="🏀 <b>"+Math.min(tiro+1,TIROS)+"</b>/"+TIROS;$("mPts").innerHTML="<b>"+pts+"</b> "+T("pts","pts","очк.");}
+function aviso(t,col){const a=$("aviso");a.textContent=t;a.style.color=col||"#fff";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),1100);}
+function ayuda(t){$("ayuda").textContent=t||"";}
+
+function empezar(){
+  const ids=[0,1,2,3,4,5,6];for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+  orden=ids.slice(0,TIROS);tiro=0;pts=0;metidos=0;quedan=6;$("inicio").hidden=true;$("fin").hidden=true;A();
+  prepararTiro();
+}
+function prepararTiro(){
+  cancha=orden[tiro];calcular();marcador();
+  /* Cada triple es un poco más difícil: la zona verde se achica y la barra va más rápido. */
+  zona={c:.6+Math.random()*.2,w:.15-tiro*.011};potT=0;pot=0;
+  const i=6-quedan;/* la pelota de más a la izquierda que queda */
+  bola={x:0,y:0,r:0,rot:0,slot:i};fase="buscar";tf=0;fundido=1;res=null;ayuda("");
+}
+function posSlot(i){return{x:L.rackX+SLOT_X(i)*L.rs,y:L.rackY+SLOT_Y*L.rs,r:SLOT_R*L.rs};}
+function tirar(){
+  if(fase!=="apuntar")return;fase="vuelo";tf=0;SND.tiro();ayuda("");
+  const d=pot-zona.c,h=zona.w/2;
+  let tipo;
+  if(Math.abs(d)<=h*.55)tipo="limpio";else if(Math.abs(d)<=h)tipo="roza";
+  else if(d<0)tipo=d>-h-.12?"corto":"aire";else tipo=d<h+.12?"tabla":"largo";
+  const {rx,ry,rr}=L;
+  const fin={limpio:[rx,ry],roza:[rx+(Math.random()<.5?-1:1)*rr*.35,ry-rr*.05],corto:[rx+(Math.random()-.5)*rr*.6,ry+rr*.18],aire:[rx+(Math.random()-.5)*rr*1.4,ry+rr*1.6],tabla:[rx+(Math.random()-.5)*rr*.5,ry-rr*1.25],largo:[rx+(Math.random()-.5)*rr*1.2,ry-rr*2.1]}[tipo];
+  res={tipo,sx:bola.x,sy:bola.y,sr:bola.r,tx:fin[0],ty:fin[1],tr:L.br,dur:tipo==="aire"?1.15:1.05};
+}
+/* Después del vuelo: entra, o rebota con física simple (en pantalla) y la pelota se acerca (crece) al rebotar para afuera. */
+function despuesVuelo(){
+  const t=res.tipo,{rr,ry}=L;bola.x=res.tx;bola.y=res.ty;bola.r=res.tr;
+  if(t==="limpio"){SND.red();red=1;fase="entra";tf=0;}
+  else if(t==="roza"){SND.aro();fase="roza";tf=0;}
+  else{
+    if(t==="corto"){SND.aro();bola.vx=(Math.random()-.5)*rr*5;bola.vy=-rr*7;bola.vr=rr*.9;}
+    else if(t==="tabla"){SND.tabla();bola.vx=(Math.random()-.5)*rr*4;bola.vy=rr*1;bola.vr=rr*1.1;}
+    else if(t==="largo"){SND.aro();bola.vx=(Math.random()-.5)*rr*6;bola.vy=-rr*4;bola.vr=rr*1.4;}
+    else{bola.vx=(Math.random()-.5)*rr*2;bola.vy=rr*2;bola.vr=rr*.6;}
+    bola.piso=ry+rr*10;bola.piques=0;fase="afuera";tf=0;
+    aviso(t==="aire"?T("¡Ni tocó el aro!","Airball!","Мимо всего!"):T("¡Afuera!","Missed!","Мимо!"),"#ff8c8c");
+  }
+}
+function anotar(){pts+=3;metidos++;marcador();aviso(T("¡TRIPLE! +3","THREE! +3","ТРЁХОЧКОВЫЙ! +3"),"#7dffb0");festejo();}
+function siguiente(){
+  tiro++;
+  if(tiro>=TIROS){terminar();return;}
+  fase="cambio";tf=0;
+}
+function terminar(){
+  fase="final";SND.bocina();const g=guardado();g.partidas=(g.partidas||0)+1;const record=pts>(g.mejor||0);if(record)g.mejor=pts;guardar(g);
+  try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
+  setTimeout(()=>{
+    $("tFin").textContent=metidos===TIROS?T("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"):metidos>=4?T("¡Muy bien!","Great shooting!","Отлично!"):T("Fin del concurso","Contest over","Конкурс окончен");
+    $("gFin").textContent=metidos+" / "+TIROS;
+    $("pFin").textContent=T("Metiste "+metidos+" triples · "+pts+" puntos","You made "+metidos+" threes · "+pts+" points","Забито "+metidos+" · "+pts+" очк.")+(record&&pts>0?" · 🏆 "+T("¡Récord!","New record!","Рекорд!"):" · "+T("Récord","Best","Рекорд")+": "+(g.mejor||0));
+    $("fin").hidden=false;ayuda("");
+  },900);
+}
+
+/* ---------- Dibujo ---------- */
+function fondo(){
+  const im=imgC[cancha];if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.ox,L.oy,1280*L.s,720*L.s);else{cx.fillStyle="#1a1f33";cx.fillRect(0,0,W,H);}
+  /* banda oscura abajo para el carrito */
+  const g=cx.createLinearGradient(0,L.rackY-L.rackH*.4,0,H);g.addColorStop(0,"#0000");g.addColorStop(.45,"#000a");g.addColorStop(1,"#000e");cx.fillStyle=g;cx.fillRect(0,L.rackY-L.rackH*.4,W,H);
+}
+function carrito(){const n=fase==="buscar"&&tf<.75?quedan:quedan-(fase==="buscar"?1:0);const im=imgR[Math.max(0,Math.min(6,n))];
+  if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.rackX,L.rackY,L.rackW,L.rackH);}
+function pelota(x,y,r,rot){
+  if(r<=.5)return;cx.save();cx.translate(x,y);
+  cx.fillStyle="#0005";cx.beginPath();cx.ellipse(r*.12,r*.16,r,r,0,0,7);cx.fill();
+  const g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,"#ffa25a");g.addColorStop(.55,"#d9611e");g.addColorStop(1,"#6e2a0a");
+  cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
+  cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();cx.rotate(rot);cx.strokeStyle="#1a0d06";cx.lineWidth=Math.max(1,r*.07);cx.lineCap="round";
+  cx.beginPath();cx.moveTo(-r,0);cx.quadraticCurveTo(0,r*.12,r,0);cx.stroke();
+  cx.beginPath();cx.moveTo(0,-r);cx.quadraticCurveTo(r*.12,0,0,r);cx.stroke();
+  cx.beginPath();cx.ellipse(-r*1.05,0,r*.62,r*1.05,0,-1.25,1.25);cx.stroke();
+  cx.beginPath();cx.ellipse(r*1.05,0,r*.62,r*1.05,0,Math.PI-1.25,Math.PI+1.25);cx.stroke();
+  cx.restore();
+  const hl=cx.createRadialGradient(-r*.4,-r*.45,0,-r*.4,-r*.45,r*.7);hl.addColorStop(0,"#fff6");hl.addColorStop(1,"#fff0");cx.fillStyle=hl;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
+  cx.restore();
+}
+/* Mano derecha en primera persona: brazo desde abajo a la derecha, palma detrás de la pelota y los dedos abrazándola.
+   abre: 0 = agarrando, 1 = abierta. conPelota: dibuja la pelota entre la palma y los dedos. */
+const PIEL1="#e8b48f",PIEL2="#c98a63",PIEL3="#9c5e3e";
+function mano(x,y,R,abre,conPelota,rot,alfa=1){
+  cx.save();cx.globalAlpha=alfa;cx.translate(x,y);
+  const sk=(a,b)=>{const g=cx.createLinearGradient(a[0]*R,a[1]*R,b[0]*R,b[1]*R);g.addColorStop(0,PIEL1);g.addColorStop(1,PIEL2);return g;};
+  /* brazo */
+  cx.fillStyle=sk([.4,.8],[2.4,4]);cx.strokeStyle=PIEL3;cx.lineWidth=R*.03;
+  cx.beginPath();cx.moveTo(.15*R,.95*R);cx.quadraticCurveTo(.9*R,.55*R,1.35*R,.7*R);cx.lineTo(2.9*R,5.5*R);cx.lineTo(.9*R,5.8*R);cx.quadraticCurveTo(.4*R,2.5*R,.15*R,.95*R);cx.fill();cx.stroke();
+  /* manga */
+  cx.fillStyle="#1e2b5c";cx.beginPath();cx.moveTo(.75*R,3.3*R);cx.quadraticCurveTo(1.6*R,2.75*R,2.45*R,3.15*R);cx.lineTo(3.2*R,6*R);cx.lineTo(.8*R,6*R);cx.closePath();cx.fill();
+  cx.fillStyle="#ff8a2a";cx.fillRect(.6*R,3.32*R,0,0);
+  /* palma (detrás) */
+  cx.fillStyle=sk([-.3,.3],[1,1.2]);cx.beginPath();cx.ellipse(.42*R,.62*R,.82*R,.58*R,-.45,0,7);cx.fill();cx.stroke();
+  if(conPelota)pelota(0,0,R,rot);
+  /* dedos: de la palma suben por el costado derecho de la pelota y la abrazan (las puntas quedan sobre la pelota) */
+  const angs=[1.25,.82,.38,-.06];
+  angs.forEach((a,i)=>{
+    const largo=[.62,.8,.78,.6][i],ab=abre*.55;
+    const b=[Math.cos(a)*1.0,Math.sin(a)*1.0],tipA=a-largo-ab*0.2,rad=.86+ab*.45;
+    const tp=[Math.cos(tipA)*rad,Math.sin(tipA)*rad],cp=[Math.cos(a-largo*.55)*(1.14+ab*.3),Math.sin(a-largo*.55)*(1.14+ab*.3)];
+    const w=R*[.2,.22,.21,.18][i];
+    cx.lineCap="round";cx.strokeStyle=PIEL3;cx.lineWidth=w+R*.05;cx.beginPath();cx.moveTo(b[0]*R,b[1]*R);cx.quadraticCurveTo(cp[0]*R,cp[1]*R,tp[0]*R,tp[1]*R);cx.stroke();
+    cx.strokeStyle=i%2?PIEL1:"#e2aa85";cx.lineWidth=w;cx.beginPath();cx.moveTo(b[0]*R,b[1]*R);cx.quadraticCurveTo(cp[0]*R,cp[1]*R,tp[0]*R,tp[1]*R);cx.stroke();
+    /* nudillos y uña */
+    cx.fillStyle="#f5d3bd";cx.beginPath();cx.ellipse(tp[0]*R,tp[1]*R,w*.32,w*.24,tipA+Math.PI/2,0,7);cx.fill();
+    cx.strokeStyle="#0002";cx.lineWidth=R*.015;cx.beginPath();cx.arc(cp[0]*R,cp[1]*R,w*.35,0,7);cx.stroke();
+  });
+  /* pulgar por delante, abajo a la izquierda */
+  const ta=abre*.5;cx.lineCap="round";
+  cx.strokeStyle=PIEL3;cx.lineWidth=R*.29;cx.beginPath();cx.moveTo(.1*R,1.02*R);cx.quadraticCurveTo(-.45*R,(1.05+ta*.2)*R,(-.72-ta*.35)*R,(.62+ta*.2)*R);cx.stroke();
+  cx.strokeStyle=PIEL1;cx.lineWidth=R*.24;cx.beginPath();cx.moveTo(.1*R,1.02*R);cx.quadraticCurveTo(-.45*R,(1.05+ta*.2)*R,(-.72-ta*.35)*R,(.62+ta*.2)*R);cx.stroke();
+  cx.fillStyle="#f5d3bd";cx.beginPath();cx.ellipse((-.74-ta*.35)*R,(.6+ta*.2)*R,R*.08,R*.06,-.9,0,7);cx.fill();
+  cx.restore();
+}
+/* Red y frente del aro tomados de la propia foto: se dibujan encima de la pelota cuando pasa por adentro. */
+const capaRed=new Map();
+function redDe(i){
+  if(capaRed.has(i))return capaRed.get(i);const im=imgC[i];if(!im.complete||!im.naturalWidth)return null;
+  const c=CANCHAS[i],iw=1280,ih=720,rw=c[2]*iw,x0=Math.round(c[0]*iw-rw*.75),y0=Math.round(c[1]*ih-rw*.02),w=Math.round(rw*1.5),h=Math.round(rw*1.25);
+  const o=document.createElement("canvas");o.width=w;o.height=h;const g=o.getContext("2d");g.drawImage(im,x0,y0,w,h,0,0,w,h);
+  try{const d=g.getImageData(0,0,w,h),p=d.data;for(let k=0;k<p.length;k+=4){const r=p[k],gg=p[k+1],b=p[k+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+    const blanco=mx>165&&mx-mn<55,naranja=r>180&&gg>55&&gg<160&&b<90;p[k+3]=blanco?235:naranja?255:0;}g.putImageData(d,0,0);}catch(_){return null;}
+  const v={c:o,x0,y0,w,h};capaRed.set(i,v);return v;
+}
+function dibujarRed(){const v=redDe(cancha);if(!v)return;const s=L.s,estira=1+red*.18*Math.sin(red*12);
+  cx.drawImage(v.c,L.ox+v.x0*s,L.oy+v.y0*s,v.w*s,v.h*s*estira);}
+function barra(){
+  const bw=Math.max(18,Math.min(26,W*.06)),bh=Math.min(H*.38,300),bx=W-bw-14,by=H*.5-bh/2;
+  cx.save();cx.fillStyle="#000b";cx.strokeStyle="#ffffff55";cx.lineWidth=2;rr(bx-4,by-4,bw+8,bh+8,10);cx.fill();cx.stroke();
+  const g=cx.createLinearGradient(0,by+bh,0,by);g.addColorStop(0,"#3a6cff");g.addColorStop(.5,"#ffd23a");g.addColorStop(1,"#ff3b2f");cx.globalAlpha=.55;cx.fillStyle=g;cx.fillRect(bx,by,bw,bh);cx.globalAlpha=1;
+  const zy=by+bh*(1-zona.c-zona.w/2),zh=bh*zona.w;cx.fillStyle="#2bff86";cx.shadowColor="#2bff86";cx.shadowBlur=12;cx.fillRect(bx-2,zy,bw+4,zh);cx.shadowBlur=0;
+  const py=by+bh*(1-pot);cx.fillStyle="#fff";cx.beginPath();cx.moveTo(bx-12,py);cx.lineTo(bx-2,py-7);cx.lineTo(bx-2,py+7);cx.fill();cx.fillRect(bx-2,py-2,bw+4,4);
+  cx.font="900 11px Outfit,system-ui";cx.textAlign="center";cx.fillStyle="#fff";cx.fillText(T("FUERZA","POWER","СИЛА"),bx+bw/2,by-10);cx.restore();
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+const suave=t=>t<0?0:t>1?1:t*t*(3-2*t);
+
+/* ---------- Bucle ---------- */
+let ult=performance.now();
+function paso(ahora){
+  const dt=Math.min(.05,(ahora-ult)/1000);ult=ahora;tf+=dt;if(red>0)red=Math.max(0,red-dt*1.6);
+  cx.clearRect(0,0,W,H);fondo();
+  const sl=posSlot(bola?bola.slot:0);
+  if(fase==="inicio"){carrito();}
+  else if(fase==="buscar"){
+    /* la mano baja al carrito, la agarra y la levanta hasta la posición de tiro */
+    carrito();
+    const ini={x:W*.82,y:H+L.tiroR*1.2,r:sl.r*1.1};
+    if(tf<.55){const k=suave(tf/.55);mano(ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sl.r*1.05,1,false,0);}
+    else if(tf<.75){if(!bola.ag){bola.ag=1;SND.agarrar();}const k=(tf-.55)/.2;mano(sl.x,sl.y,sl.r*1.05,1-k,true,0);}
+    else if(tf<1.45){const k=suave((tf-.75)/.7);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.05,r=sl.r*1.05+(L.tiroR-sl.r*1.05)*k;bola.x=x;bola.y=y;bola.r=r;mano(x,y,r,0,true,k*.6);}
+    else{quedan--;fase="apuntar";tf=0;potT=0;ayuda(T("👆 Tocá la pantalla cuando la barra esté en verde","👆 Tap when the bar is in the green","👆 Нажми, когда полоска в зелёной зоне"));}
+  }
+  else if(fase==="apuntar"){
+    carrito();
+    const vel=.8+tiro*.13;potT+=dt*vel;const f=potT%2;pot=f<1?f:2-f;
+    const bob=Math.sin(tf*3)*L.tiroR*.04;bola.x=L.tiroX;bola.y=L.tiroY+bob;bola.r=L.tiroR;
+    mano(bola.x,bola.y,bola.r,0,true,.6);barra();
+  }
+  else if(fase==="vuelo"){
+    carrito();
+    const k=Math.min(1,tf/res.dur),cima=Math.max(H*.075,L.ry-(res.sy-L.ry)*.32),A0=Math.max(0,(res.sy+res.ty)/2-cima);
+    const x=res.sx+(res.tx-res.sx)*k,y=res.sy+(res.ty-res.sy)*k-A0*4*k*(1-k),r=res.sr+(res.tr-res.sr)*Math.pow(k,.55);
+    bola.x=x;bola.y=y;bola.r=r;bola.rot=(bola.rot||0)-dt*9;
+    /* la mano acompaña el tiro (muñeca) y se va para abajo */
+    const km=Math.min(1,tf/.5);if(km<1)mano(L.tiroX,L.tiroY-L.tiroR*.45*Math.sin(Math.min(1,km*2)*Math.PI*.5)+L.tiroR*4*Math.max(0,km-.45),L.tiroR,Math.min(1,km*2)*.8,false,0,1-Math.max(0,km-.45)*1.8);
+    pelota(x,y,r,bola.rot);
+    if(k>=1)despuesVuelo();
+  }
+  else if(fase==="entra"||fase==="roza"){
+    carrito();
+    if(fase==="roza"){const k=Math.min(1,tf/.45);bola.x=res.tx+(L.rx-res.tx)*k;bola.y=res.ty-Math.sin(k*Math.PI)*L.rr*.7;bola.rot-=dt*6;pelota(bola.x,bola.y,bola.r,bola.rot);
+      if(k>=1){SND.red();red=1;fase="entra";tf=0;}}
+    else{const k=Math.min(1,tf/.5);bola.x=L.rx;bola.y=L.ry+L.rr*.15+k*L.rr*1.9;bola.rot-=dt*4;pelota(bola.x,bola.y,bola.r,bola.rot);dibujarRed();
+      if(tf>=.5&&!bola.anoto){bola.anoto=1;anotar();}
+      if(tf>.5){/* cae debajo del aro y pica */}
+      if(tf>1.6)siguiente();}
+  }
+  else if(fase==="afuera"){
+    carrito();
+    const g=L.rr*28;bola.vy+=g*dt;bola.x+=bola.vx*dt;bola.y+=bola.vy*dt;bola.r+=bola.vr*dt;bola.rot-=dt*5;
+    if(bola.y>bola.piso&&bola.vy>0){bola.y=bola.piso;bola.vy*=-.55;bola.piques++;SND.pique();bola.piso+=L.rr*2.5;}
+    pelota(bola.x,bola.y,bola.r,bola.rot);
+    if(tf>1.7)siguiente();
+  }
+  else if(fase==="cambio"){
+    carrito();const k=tf/.35;cx.fillStyle="rgba(0,0,0,"+Math.min(1,k)+")";cx.fillRect(0,0,W,H);
+    if(tf>=.35){prepararTiro();}
+  }
+  else if(fase==="final"){carrito();}
+  if(fundido>0&&fase!=="cambio"){cx.fillStyle="rgba(0,0,0,"+fundido+")";cx.fillRect(0,0,W,H);fundido=Math.max(0,fundido-dt*3);}
+  requestAnimationFrame(paso);
+}
+
+/* ---------- Controles ---------- */
+cv.addEventListener("pointerdown",e=>{e.preventDefault();A();if(fase==="apuntar")tirar();});
+addEventListener("keydown",e=>{if(e.code==="Space"||e.code==="Enter"){if(fase==="apuntar"){e.preventDefault();tirar();}}});
+function salir(){try{hinchada.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
+$("volver").onclick=salir;$("bSalir").onclick=salir;$("bMenu").onclick=salir;
+$("bJugar").onclick=empezar;$("bOtra").onclick=empezar;
+
+/* ---------- Textos ---------- */
+$("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
+$("tIni").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
+$("pIni").textContent=T("Tenés 6 pelotas en el carrito y 6 triples, cada uno desde otra cancha. La mano agarra la pelota; cuando la barra de fuerza pase por el verde, tocá la pantalla para tirar.",
+  "You have 6 balls on the rack and 6 three-pointers, each from a different court. The hand grabs the ball; when the power bar hits the green, tap the screen to shoot.",
+  "На стойке 6 мячей и 6 трёхочковых, каждый с другой площадки. Рука берёт мяч; когда полоска силы в зелёной зоне, нажми на экран, чтобы бросить.")+
+  ((guardado().mejor||0)>0?" "+T("Récord","Best","Рекорд")+": "+guardado().mejor:"");
+$("bJugar").textContent="▶ "+T("Jugar","Play","Играть");$("bSalir").textContent=T("Salir","Leave","Выйти");
+$("bOtra").textContent="🔁 "+T("Otra vez","Play again","Ещё раз");$("bMenu").textContent=T("Salir","Leave","Выйти");
+$("volver").setAttribute("aria-label",T("Salir","Leave","Выйти"));
+medir();marcador();requestAnimationFrame(paso);
+</script>
+</body>
+</html>

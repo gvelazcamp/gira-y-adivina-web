@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1684 🏀 Concurso de Triples (prueba, solo Gonzalo)
+- **Pedido de Gonzalo:** «un juego de básquet como Agarrame un huevo: la mano agarra la pelota del cesto, arranca desde 6, son 6 triples hasta 1, la mano lo más real posible, una barra de potencia y con la barra vamos tirando». «Usuario Gonzalo obvio, yo para ir probándolo».
+- `concurso-triples.html` (canvas, abre en iframe desde extensiones.js, `soloGonzalo:true`, logo `logo-concurso-triples.svg`): 6 tiros, cada uno desde otra cancha (6 al azar de las 7 imágenes de Gonzalo, `assets/basket/cancha-1..7.webp`, aro medido por los píxeles naranjas: tabla `CANCHAS`). El carrito es la imagen de Gonzalo cortada en 6 estados (`rack-6..1.webp`) + `rack-0.webp` armado (vacío). La mano (dibujada por código: brazo, palma, 4 dedos y pulgar) baja al carrito, agarra la pelota de más a la izquierda y la sube; barra de FUERZA a la derecha que sube y baja (más rápida y con zona verde más chica en cada tiro); un toque tira. Resultado según cuán lejos del verde: limpio / roza el aro y entra / corto (aro) / no toca nada / tabla / largo. La red y el frente del aro se recortan de la foto para que la pelota pase por adentro. 3 puntos por triple, récord en `gya_concurso_triples`. Sonidos sintetizados + hinchada de Fut Tap al meter. ES/EN/RU.
+- Pendiente: mano «lo más real posible» → si Gonzalo genera las imágenes de la mano (prompt dado en el chat), reemplazar la dibujada.
+
 ### 26/12/2026 — v1683 Usuarios: buscar también por juego
 - **Pedido de Gonzalo:** «quiero buscar además por juego, porque quiero saber si están jugando o no a Fut Tap».
 - index.html (filtro de `#usrBuscar`): además del nombre y el país, mira el «🎮 Último juego». Se puede combinar: «fut tap argentina» muestra los de Argentina cuyo último juego es Fut Tap (cada palabra tiene que estar en el nombre, el país o el juego). Placeholder «🔍 Buscar usuario, país o juego…» (EN en i18n.js; el panel Usuarios no tiene versión rusa).
