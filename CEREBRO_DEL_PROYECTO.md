@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1652: Fútbol de Tapitas, apuntar desde la tapita
+- Gonzalo: arrastrando adelante el dedo tapaba la flecha. Ahora ponés el dedo en tu tapita y arrastrás para atrás (como el dedo detrás de la tapita): la flecha sale para el lado contrario y se ve. Quien prefiera puede seguir arrastrando desde la flecha o la cancha hacia adonde quiere patear. Tocar la tapita sin arrastrar sigue apuntando sola a la pelota. La fuerza sigue con el botón ⚽.
+
 ### 26/12/2026 — v1651: Fútbol de Tapitas, tiro al arco «a ciegas»
 - Gonzalo: con el arquero quieto y a la vista era fácil patear al hueco. Ahora en el tiro anunciado el arquero rival se queda en el medio de la línea y elige en secreto dónde pararse; recién cuando soltás ⚽ se mueve a ese lugar (el «reflejo»). Tapa solo lo que mide su ficha (sin estirada ni suerte de izquierda/derecha). Cuando patea la máquina, vos arrastrás tu arquero sin ver su flecha ni su barra de fuerza, y ella patea sin mirar dónde lo pusiste. Probado: 9 goles de 24 tiros anunciados.
 
