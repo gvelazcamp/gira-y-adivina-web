@@ -4,7 +4,7 @@ const FutbolTapitas=(()=>{
   let marco=null;
   function abrir(contenedor){
     salir();
-    marco=document.createElement("iframe");marco.src="futbol-tapitas.html?v=1649";marco.title="Fútbol de Tapitas";
+    marco=document.createElement("iframe");marco.src="futbol-tapitas.html?v=1650";marco.title="Fútbol de Tapitas";
     marco.style.cssText="position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:60;background:#0f2a1a";
     contenedor.appendChild(marco);
   }

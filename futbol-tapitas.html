@@ -23,9 +23,13 @@ html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple
 #fuerza i{top:auto!important;bottom:0}
 /* 26/12/2026 (Gonzalo: «el palo queda mal para esto»): botón «Patear»: mantenelo apretado, la fuerza sube y baja, soltá para tirar */
 #bPatear{position:absolute;z-index:3;width:56px;height:56px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff5fa2,#e91e7a 60%,#a50f52);color:#fff;font-size:1.5rem;box-shadow:0 4px 0 #7a0b3c,0 0 0 3px #ffffff30;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-user-select:none}
+#bArco{position:absolute;z-index:3;width:56px;height:56px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe27a,#f5b800 60%,#a87a00);font-size:1.5rem;box-shadow:0 4px 0 #7a5800,0 0 0 3px #ffffff30;cursor:pointer;display:none;align-items:center;justify-content:center}
+#bArco.ver{display:flex}#arcoTxt{position:absolute;z-index:2;font-size:.62rem;font-weight:800;color:#ffe27a;text-align:center;width:64px;pointer-events:none;line-height:1.15;display:none}#arcoTxt.ver{display:block}
+#bListo{position:absolute;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);border:0;border-radius:16px;padding:14px 26px;font-size:1.05rem;font-weight:800;background:#22c55e;color:#fff;box-shadow:0 4px 0 #15803d;cursor:pointer;display:none}
+#bListo.ver{display:block}
 #bPatear.apretado{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 #7a0b3c,0 0 0 3px #ffd84a}
 #fzTxt{position:absolute;z-index:2;font-size:.62rem;font-weight:800;color:#cfe3d6;text-align:center;width:64px;pointer-events:none;line-height:1.15}
-#aviso{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000000a8;padding:7px 14px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:2;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+#aviso{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000000a8;padding:7px 14px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:2;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:92vw;line-height:1.25;transition:opacity .3s}
 /* 26/12/2026: el «Gol de <nombre largo>» se salía de la pantalla: tamaño según el ancho y en varias líneas centradas */
 #gol{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;line-height:1.05;overflow-wrap:anywhere;font-size:clamp(1.8rem,10vw,4.2rem);font-weight:900;color:#ffd84a;text-shadow:0 4px 0 #a2610a,0 0 30px #000;pointer-events:none;z-index:4;opacity:0;transform:scale(.6);transition:all .35s cubic-bezier(.2,1.6,.4,1)}
 #gol.si{opacity:1;transform:scale(1)}
@@ -64,7 +68,7 @@ details details{margin-left:6px}
   </div>
 </div>
 <canvas id="cancha"></canvas>
-<div id="fuerza"><i></i></div><button id="bPatear" type="button">⚽</button><div id="fzTxt"></div>
+<div id="fuerza"><i></i></div><button id="bPatear" type="button">⚽</button><div id="fzTxt"></div><button id="bArco" type="button" aria-label="Tiro al arco">🥅</button><div id="arcoTxt"></div><button id="bListo" type="button"></button>
 <div id="aviso"></div>
 <div id="gol">¡GOL!</div>
 <div class="capa" id="menu"><div class="caja">
@@ -169,16 +173,23 @@ const COLB=96;/* lugar a la derecha de la cancha para el palo de fuerza */
 function medir(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;esc=Math.min(cv.width/(W+COLB),cv.height/H);ox=(cv.width-(W+COLB)*esc)/2;oy=(cv.height-H*esc)/2;
   const k=esc/d,fx=r.left+(ox/d)+(W+COLB*.5)*k,bt=Math.min(r.top+oy/d+H*k*.86,innerHeight-100),fh=Math.min(H*k*.34,180),fy=bt-12-fh,fz=$("fuerza"),bp=$("bPatear"),tx=$("fzTxt");
   fz.style.left=(fx-17)+"px";fz.style.top=fy+"px";fz.style.height=fh+"px";bp.style.left=Math.min(fx-28,innerWidth-60)+"px";bp.style.top=bt+"px";
-  tx.style.left=Math.min(fx-32,innerWidth-66)+"px";tx.style.top=(bt+62)+"px";tx.textContent=T("Mantené y soltá","Hold & release","Держи и отпусти");}
+  tx.style.left=Math.min(fx-32,innerWidth-66)+"px";tx.style.top=(bt+62)+"px";tx.textContent=T("Mantené y soltá","Hold & release","Держи и отпусти");
+  const ba=$("bArco"),at=$("arcoTxt");ba.style.left=Math.min(fx-28,innerWidth-60)+"px";ba.style.top=(fy-96)+"px";at.style.left=Math.min(fx-32,innerWidth-66)+"px";at.style.top=(fy-36)+"px";at.textContent=T("Tiro al arco","Shoot at goal","Удар по воротам");
+  $("bListo").textContent=T("✔ Listo","✔ Ready","✔ Готово");}
 addEventListener("resize",()=>{medir();dibujar();});
-let piezas=[],pelota=null,yo="UY",ri="BR",turno=0,goles=[0,0],moviendo=false,fin=true,sel=null,apunte=null,rival={n:"Rival"},toco=false,pase=false,pausa=false,saca=0,tirador=null,seguidas=1;
-/* 26/12/2026 (Gonzalo, visto en el video de Plato): si tu tapita toca la pelota, «¡Buen pase!» y jugás otra vez, pero como máximo 3 tiros seguidos (en Plato no hay tope y la máquina encadenaba jugadas sin parar). */
-const MAX_SEGUIDAS=3;
+let piezas=[],pelota=null,yo="UY",ri="BR",turno=0,goles=[0,0],moviendo=false,fin=true,sel=null,apunte=null,rival={n:"Rival"},pausa=false,saca=0,tirador=null;
+/* 26/12/2026 (Gonzalo: «se puede poner todo»): reglas del fútbol de botones de verdad («3 toques»):
+   - hasta 3 toques a la pelota por turno; si no tocás la pelota, pasa el turno;
+   - falta si tu tapita le pega primero a una tapita rival: la pelota es del otro;
+   - el tiro al arco se anuncia (🥅, solo desde la mitad del rival): el otro acomoda su arquero y recién ahí se patea.
+     Un gol sin anunciar no vale (saca el arquero). Los goles en contra valen siempre;
+   - solo una flecha corta para apuntar (sin la línea que mostraba adónde iba la pelota). */
+let toques=0,anunciado=false,toco=false,primero=null,acomodando=false;
 const POS=[[300,820],[180,712],[420,712],[215,575],[385,575]];
 function armar(){
   piezas=[];
-  POS.forEach(([x,y])=>piezas.push({x,y,vx:0,vy:0,r:RC,m:1,eq:0}));
-  POS.forEach(([x,y])=>piezas.push({x:W-x,y:H-y,vx:0,vy:0,r:RC,m:1,eq:1}));
+  POS.forEach(([x,y],i)=>piezas.push({x,y,vx:0,vy:0,r:RC,m:1,eq:0,gk:i===0}));
+  POS.forEach(([x,y],i)=>piezas.push({x:W-x,y:H-y,vx:0,vy:0,r:RC,m:1,eq:1,gk:i===0}));
   pelota={x:CX,y:H/2+(saca===0?40:-40),vx:0,vy:0,r:RB,m:.7,eq:-1};piezas.push(pelota);
 }
 const postes=[[CX-GW,FT],[CX+GW,FT],[CX-GW,FB],[CX+GW,FB]];
@@ -201,7 +212,7 @@ function choques(){
   for(let i=0;i<piezas.length;i++)for(let j=i+1;j<piezas.length;j++){
     const a=piezas[i],b=piezas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;
     if(d<mn&&d>0){const nx=dx/d,ny=dy/d,sol=(mn-d),ta=a.m+b.m;a.x-=nx*sol*b.m/ta;a.y-=ny*sol*b.m/ta;b.x+=nx*sol*a.m/ta;b.y+=ny*sol*a.m/ta;
-      const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){if(tirador&&((a===tirador&&b===pelota)||(b===tirador&&a===pelota)))toco=true;else if(toco&&tirador&&(a===pelota||b===pelota)){const o=a===pelota?b:a;if(o.eq===tirador.eq&&o!==tirador)pase=true;}const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;sonar(Math.min(1,-vr/12));}}
+      const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){if(tirador&&(a===tirador||b===tirador)){const o=a===tirador?b:a;if(!primero)primero=o;if(o===pelota)toco=true;}const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;sonar(Math.min(1,-vr/12));}}
   }
 }
 function paso(){
@@ -212,7 +223,7 @@ function paso(){
   }
   let alguno=false;
   for(const o of piezas){const f=o===pelota?.965:.966;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
-  if(pelota.y<FT-RB){gol(0);return;}if(pelota.y>FB+RB){gol(1);return;}
+  if(pelota.y<FT-RB){if(turno===1||anunciado)gol(0);else anulado(0);return;}if(pelota.y>FB+RB){if(turno===0||anunciado)gol(1);else anulado(1);return;}
   if(!alguno){moviendo=false;finTiro();}
 }
 
@@ -223,22 +234,36 @@ function sonar(v){if(!sonidoOk()||v<.05)return;try{ac=ac||new (window.AudioConte
 /* ---------- Turnos, goles, rival ---------- */
 let avisoT=0;function aviso(t,ms){const a=$("aviso");a.textContent=t;a.style.opacity=1;clearTimeout(avisoT);if(ms)avisoT=setTimeout(()=>a.style.opacity=0,ms);}
 function avisoTurno(){aviso(turno===0?T("Tu turno: tocá una tapita, apuntá y mantené ⚽","Your turn: tap a cap, aim and hold ⚽","Твой ход: выбери крышку, прицелься и держи ⚽"):T("Juega ","Playing: ","Ходит ")+rival.n+"…");}
+const nomTurno=()=>turno===0?T("Vos","You","Ты"):rival.n;
 function finTiro(){
   if(fin)return;
-  if(pase&&seguidas<MAX_SEGUIDAS){seguidas++;
-    aviso((turno===0?T("¡Buen pase! Jugá otra vez","Nice pass! Play again","Хороший пас! Ещё удар"):T("¡Buen pase de ","Nice pass by ","Хороший пас: ")+rival.n+T("! Juega otra vez","! Plays again","! Ещё удар"))+" ("+seguidas+"/"+MAX_SEGUIDAS+")");
-    if(turno===1)setTimeout(jugarBot,900+Math.random()*500);dibujar();return;}
-  cambiarTurno();
+  const falta=primero&&primero!==pelota&&primero.eq>=0&&primero.eq!==tirador.eq;
+  if(falta){aviso(turno===0?T("Falta: le pegaste primero a una tapita rival","Foul: you hit a rival cap first","Фол: ты задел чужую крышку"):T("Falta de ","Foul by ","Фол: ")+rival.n+T(": la pelota es tuya",": your ball",": твой мяч"),2600);cambiarTurno(true);return;}
+  if(!toco){aviso(turno===0?T("No tocaste la pelota: juega ","You missed the button: ","Мимо: ходит ")+rival.n:T(rival.n+" no tocó la pelota: ¡te toca!",rival.n+" missed: your turn!",rival.n+" промахнулся: твой ход!"),2600);cambiarTurno(true);return;}
+  if(anunciado){aviso(turno===0?T("¡No entró! Juega ","No goal! Now ","Мимо ворот! Ходит ")+rival.n:T("¡Lo paraste! Te toca","Saved! Your turn","Отбил! Твой ход"),2600);cambiarTurno(true);return;}
+  toques++;
+  if(toques>=3){aviso(turno===0?T("Usaste los 3 toques sin tirar al arco: juega ","3 touches used without shooting: ","3 касания без удара: ходит ")+rival.n:T(rival.n+" usó sus 3 toques: ¡te toca!",rival.n+" used 3 touches: your turn!",rival.n+" использовал 3 касания: твой ход!"),2600);cambiarTurno(true);return;}
+  if(turno===0)aviso(T("Toque "+toques+" de 3. Seguí jugando","Touch "+toques+" of 3. Keep playing","Касание "+toques+" из 3. Играй дальше")+(enAtaque()?T(" o anunciá el tiro 🥅"," or call the shot 🥅"," или объяви удар 🥅"):""));
+  else{aviso(rival.n+": "+T("toque ","touch ","касание ")+toques+"/3",1500);setTimeout(jugarBot,800+Math.random()*500);}
+  dibujar();
 }
-function cambiarTurno(){if(fin)return;seguidas=1;turno=1-turno;avisoTurno();if(turno===1)setTimeout(jugarBot,700+Math.random()*700);}
+function cambiarTurno(conAviso){if(fin)return;toques=0;anunciado=false;turno=1-turno;if(!conAviso)avisoTurno();else setTimeout(()=>{if(!fin&&!moviendo&&!pausa)avisoTurno();},2600);dibujar();if(turno===1)setTimeout(jugarBot,conAviso?1800:900);}
+const enAtaque=()=>turno===0?pelota.y<H/2:pelota.y>H/2;
+/* gol sin anunciar: no vale, saca el arquero del equipo que lo recibió */
+function anulado(arco){
+  if(pausa)return;pausa=true;moviendo=false;for(const o of piezas){o.vx=0;o.vy=0;}
+  aviso(T("No vale: el tiro al arco hay que anunciarlo con 🥅","No goal: you must call the shot with 🥅","Не засчитано: удар надо объявить 🥅"),2800);
+  setTimeout(()=>{pausa=false;pelota.x=CX;pelota.y=arco===0?FT+115:FB-115;for(const o of piezas)if(o!==pelota&&Math.hypot(o.x-pelota.x,o.y-pelota.y)<o.r+RB+4)o.x+=o.x<CX?-60:60;
+    turno=arco===0?0:1;cambiarTurno();},1500);
+}
 function marcador(){$("goles").textContent=goles[0]+" - "+goles[1];}
 function gol(quien){
-  if(pausa)return;pausa=true;moviendo=false;goles[quien]++;marcador();sonar(1);
+  if(pausa)return;pausa=true;moviendo=false;anunciado=false;goles[quien]++;marcador();sonar(1);
   const el=$("gol");el.textContent=quien===0?T("¡GOOOL!","GOAL!","ГОЛ!"):T("Gol de "+rival.n,"Goal by "+rival.n,"Гол: "+rival.n);el.style.color=quien===0?"#ffd84a":"#ff8a8a";el.classList.add("si");
   try{navigator.vibrate&&navigator.vibrate(quien===0?[60,40,120]:40)}catch(_){}
   setTimeout(()=>{el.classList.remove("si");pausa=false;
     if(goles[quien]>=3){terminar(quien===0);return;}
-    saca=1-quien;turno=saca;seguidas=1;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
+    saca=1-quien;turno=saca;toques=0;anunciado=false;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
 }
 function terminar(gane){
   fin=true;$("fin").hidden=false;
@@ -250,7 +275,7 @@ function rivalOnline(){let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnl
 function empezar(){
   const otros=Object.keys(PAISES).filter(c=>c!==yo);imgB(yo,dibujar);ri=otros[Math.floor(Math.random()*otros.length)];rival=rivalOnline();imgB(ri,dibujar);
   $("nYo").textContent=nomPais(yo);$("nRi").textContent=rival.n;miniBandera($("fYo"),yo);miniBandera($("fRi"),ri);
-  goles=[0,0];marcador();saca=0;turno=0;seguidas=1;pausa=false;fin=false;armar();$("menu").hidden=true;$("fin").hidden=true;medir();dibujar();avisoTurno();
+  goles=[0,0];marcador();saca=0;turno=0;toques=0;anunciado=false;acomodando=false;$("bListo").classList.remove("ver");pausa=false;fin=false;armar();$("menu").hidden=true;$("fin").hidden=true;medir();dibujar();avisoTurno();
 }
 
 /* ---------- Puntería (como el Pool): rayo hasta lo primero que toca ---------- */
@@ -262,42 +287,56 @@ function rayo(o,dx,dy){
   return{t:best,hit};
 }
 const MAXD=170,VMAX=22;
-function tirar(o,dx,dy,f){sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;toco=false;pase=false;tirador=o;aviso("",1);}
+function tirar(o,dx,dy,f){sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;toco=false;primero=null;tirador=o;aviso("",1);}
 
 /* ---------- Bot ---------- */
 function libre(a,bx,by,ign){const dx=bx-a.x,dy=by-a.y,L=Math.hypot(dx,dy);for(const p of piezas){if(p===a||ign.includes(p))continue;const t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(L*L);if(t<=0||t>=1)continue;const px=a.x+dx*t,py=a.y+dy*t;if(Math.hypot(p.x-px,p.y-py)<a.r+p.r-2)return false;}return true;}
+function apuntarBot(a,tx,ty){const bx=pelota.x,by=pelota.y,dgx=tx-bx,dgy=ty-by,dl=Math.hypot(dgx,dgy)||1,cx=bx-dgx/dl*(RC+RB),cy=by-dgy/dl*(RC+RB);
+  const vx=cx-a.x,vy=cy-a.y,dist=Math.hypot(vx,vy)||1,ux=vx/dist,uy=vy/dist,al=(ux*dgx+uy*dgy)/dl;return{a,ux,uy,dist,al,dl,libre:libre(a,cx,cy,[pelota])};}
+function mejorBot(tx,ty){let m=null;for(const a of piezas.filter(p=>p.eq===1)){const c=apuntarBot(a,tx,ty);let pts=c.al*3-c.dist/400+(c.libre?2:-4);if(a.y>pelota.y)pts-=2.5;c.pts=pts;if(!m||pts>m.pts)m=c;}return m;}
 function jugarBot(){
-  if(fin||moviendo||pausa||turno!==1)return;
-  const gx=CX,gy=FB+GD*.6;let mejor=null;
-  for(const a of piezas.filter(p=>p.eq===1)){
-    const bx=pelota.x,by=pelota.y,dgx=gx-bx,dgy=gy-by,dl=Math.hypot(dgx,dgy),cx=bx-dgx/dl*(RC+RB),cy=by-dgy/dl*(RC+RB);
-    const vx=cx-a.x,vy=cy-a.y,dist=Math.hypot(vx,vy),ux=vx/dist,uy=vy/dist,al=(ux*dgx+uy*dgy)/dl; // alineación tirador-pelota-arco
-    let pts=al*3-dist/400+(libre(a,cx,cy,[pelota])?2:-3);if(a.y>pelota.y)pts-=2.5;
-    if(!mejor||pts>mejor.pts)mejor={a,ux,uy,dist,pts,al};
-  }
-  if(!mejor)return;
-  let {a,ux,uy,dist}=mejor;
-  if(mejor.al<.3){const vx=pelota.x-a.x,vy=pelota.y-a.y,d=Math.hypot(vx,vy);ux=vx/d;uy=vy/d;dist=d;} // si no hay buena, la pega directo
-  const err=(Math.random()-.5)*.16,c=Math.cos(err),s=Math.sin(err);[ux,uy]=[ux*c-uy*s,ux*s+uy*c];
-  const dG=Math.hypot(CX-pelota.x,FB-pelota.y),f=Math.max(.3,Math.min(1,((dG*.035*1.15)/1.12+dist*.033)/VMAX*(.9+Math.random()*.25)));
-  // muestra la línea un ratito, como si apuntara
+  if(fin||moviendo||pausa||acomodando||turno!==1)return;
+  const gk=piezas.find(p=>p.eq===0&&p.gk);
+  if(anunciado){ // ya acomodaste tu arquero: patea al rincón libre
+    const tx=gk&&gk.x<CX?CX+GW-16:CX-GW+16;const m=mejorBot(tx,FB+GD*.6);patearBot(m,1.15);return;}
+  const tiro=mejorBot(CX,FB+GD*.6);
+  if(enAtaque()&&tiro&&tiro.libre&&tiro.al>.55&&(tiro.dl<520||toques>=2)){ // anuncia el tiro: acomodás tu arquero
+    anunciado=true;acomodando=true;aviso(T("¡"+rival.n+" va a patear al arco! Arrastrá tu arquero y tocá ✔ Listo","!"+rival.n+" will shoot! Drag your goalkeeper and tap ✔ Ready",rival.n+" бьёт по воротам! Двигай вратаря и жми ✔ Готово"));
+    if(gk){gk.x=Math.max(CX-GW-10,Math.min(CX+GW+10,gk.x));gk.y=FB-RC-6;gk.vx=gk.vy=0;}
+    $("bListo").classList.add("ver");dibujar();clearTimeout(jugarBot.t);jugarBot.t=setTimeout(listoArquero,9000);return;}
+  // pase: la lleva para adelante sin meterla (un gol sin anunciar no vale)
+  const ax=CX+(Math.random()-.5)*260,ay=Math.min(FB-160,pelota.y+200+Math.random()*80);
+  let m=mejorBot(ax,ay);if(!m||m.al<.3){const a=piezas.filter(p=>p.eq===1).sort((p,q)=>Math.hypot(p.x-pelota.x,p.y-pelota.y)-Math.hypot(q.x-pelota.x,q.y-pelota.y))[0];m=apuntarBot(a,a.x+(pelota.x-a.x)*3,a.y+(pelota.y-a.y)*3);m.dl=200;}
+  patearBot(m,.55);
+}
+function listoArquero(){if(!acomodando)return;clearTimeout(jugarBot.t);acomodando=false;$("bListo").classList.remove("ver");aviso(T("¡Patea "+rival.n+"!","Here comes the shot!","Удар!"),1200);dibujar();setTimeout(jugarBot,700);}
+function patearBot(m,k){
+  let {a,ux,uy,dist}=m;const err=(Math.random()-.5)*.14,c=Math.cos(err),s=Math.sin(err);[ux,uy]=[ux*c-uy*s,ux*s+uy*c];
+  const f=Math.max(.25,Math.min(1,((m.dl*.035*k)/1.12+dist*.033)/VMAX*(.9+Math.random()*.2)));
   sel=a;apunte={dx:ux,dy:uy};dibujar();
   const t0=performance.now()+450,dur=650;
-  const anim=()=>{if(fin||turno!==1){barra(0);return;}const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur));barra(f*k);
-    if(k<1){requestAnimationFrame(anim);return;}setTimeout(()=>{if(fin||turno!==1)return;barra(0);sel=null;apunte=null;tirar(a,ux,uy,f);},120);};requestAnimationFrame(anim);
+  const anim=()=>{if(fin||turno!==1){barra(0);return;}const q=Math.max(0,Math.min(1,(performance.now()-t0)/dur));barra(f*q);
+    if(q<1){requestAnimationFrame(anim);return;}setTimeout(()=>{if(fin||turno!==1)return;barra(0);tirar(a,ux,uy,f);},120);};requestAnimationFrame(anim);
 }
 
 /* ---------- Entrada ---------- */
 function logico(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return{x:((e.clientX-r.left)*d-ox)/esc,y:((e.clientY-r.top)*d-oy)/esc};}
-let apuntando=false;
-const miTurno=()=>!fin&&!moviendo&&!pausa&&turno===0;
+let apuntando=false,arrArq=false;
+const miTurno=()=>!fin&&!moviendo&&!pausa&&!acomodando&&turno===0;
+$("bListo").onclick=listoArquero;
+$("bArco").onclick=()=>{if(!miTurno()||anunciado||!enAtaque())return;anunciado=true;
+  const gk=piezas.find(p=>p.eq===1&&p.gk);if(gk){const tx=Math.max(CX-GW+8,Math.min(CX+GW-8,CX+(pelota.x-CX)*.45+(Math.random()-.5)*40)),x0=gk.x,y0=gk.y,ty=FT+RC+6,t0=performance.now();gk.vx=gk.vy=0;
+    acomodando=true;const an=()=>{const q=Math.min(1,(performance.now()-t0)/500);gk.x=x0+(tx-x0)*q;gk.y=y0+(ty-y0)*q;dibujar();if(q<1)requestAnimationFrame(an);else{acomodando=false;aviso(T(rival.n+" acomodó su arquero. ¡Pateá!",rival.n+" set the goalkeeper. Shoot!",rival.n+" поставил вратаря. Бей!"));dibujar();}};requestAnimationFrame(an);}
+  dibujar();};
 function apuntarA(p){if(!sel)return;const dx=p.x-sel.x,dy=p.y-sel.y,L=Math.hypot(dx,dy);if(L>8){apunte={dx:dx/L,dy:dy/L};dibujar();}}
-cv.addEventListener("pointerdown",e=>{if(!miTurno())return;const p=logico(e);let m=null,md=1e9;for(const o of piezas){if(o.eq!==0)continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<md){md=d;m=o;}}
+cv.addEventListener("pointerdown",e=>{const p=logico(e);
+  if(acomodando&&turno===1){const gk=piezas.find(o=>o.eq===0&&o.gk);if(gk&&Math.hypot(gk.x-p.x,gk.y-p.y)<RC*2.2){arrArq=true;cv.setPointerCapture(e.pointerId);}return;}
+  if(!miTurno())return;let m=null,md=1e9;for(const o of piezas){if(o.eq!==0)continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<md){md=d;m=o;}}
   if(m&&md<RC*1.5){ // elegir tapita: apunta sola a la pelota
     sel=m;const dx=pelota.x-m.x,dy=pelota.y-m.y,L=Math.hypot(dx,dy)||1;apunte={dx:dx/L,dy:dy/L};apuntando=false;aviso(T("Arrastrá para apuntar y mantené ⚽","Drag to aim, then hold ⚽","Веди пальцем, чтобы прицелиться, и держи ⚽"),2500);dibujar();return;}
   if(sel){apuntando=true;cv.setPointerCapture(e.pointerId);apuntarA(p);}});
-cv.addEventListener("pointermove",e=>{if(apuntando&&miTurno())apuntarA(logico(e));});
-cv.addEventListener("pointerup",()=>{apuntando=false;});cv.addEventListener("pointercancel",()=>{apuntando=false;});
+cv.addEventListener("pointermove",e=>{if(arrArq&&acomodando){const gk=piezas.find(o=>o.eq===0&&o.gk),p=logico(e);if(gk){gk.x=Math.max(CX-GW-10,Math.min(CX+GW+10,p.x));gk.y=FB-RC-6;dibujar();}return;}if(apuntando&&miTurno())apuntarA(logico(e));});
+cv.addEventListener("pointerup",()=>{apuntando=false;arrArq=false;});cv.addEventListener("pointercancel",()=>{apuntando=false;arrArq=false;});
 /* botón Patear: mientras está apretado la fuerza sube y baja (ida y vuelta en 1,6 s); al soltar sale el tiro */
 const fz=$("fuerza"),fzI=fz.querySelector("i"),bP=$("bPatear");let cargando=null,carga=0;
 function barra(f){fzI.style.height=(f*100)+"%";}
@@ -327,13 +366,16 @@ function cancha(){
 }
 function dibujar(){
   if(!cv.width)medir();cancha();fz.style.opacity=bP.style.opacity=(turno===1&&!fin)||miTurno()?"1":".35";
-  if(sel&&apunte){
-    const r=rayo(sel,apunte.dx,apunte.dy),len=Math.min(r.t,700),hx=sel.x+apunte.dx*len,hy=sel.y+apunte.dy*len;
-    g.setLineDash([10,9]);g.strokeStyle=turno===0?"#ffffffe6":"#ffb3b3d0";g.lineWidth=4;g.beginPath();g.moveTo(sel.x,sel.y);g.lineTo(hx,hy);g.stroke();g.setLineDash([]);
-    if(len>=r.t-1){g.strokeStyle="#ffffffaa";g.lineWidth=2;g.beginPath();g.arc(hx,hy,sel.r,0,7);g.stroke();
-      if(r.hit){const nx=r.hit.x-hx,ny=r.hit.y-hy,nl=Math.hypot(nx,ny);g.strokeStyle="#ffd84a";g.lineWidth=4;g.beginPath();g.moveTo(r.hit.x,r.hit.y);g.lineTo(r.hit.x+nx/nl*90,r.hit.y+ny/nl*90);g.stroke();}}
+  $("bArco").classList.toggle("ver",miTurno()&&!anunciado&&enAtaque());$("arcoTxt").classList.toggle("ver",miTurno()&&!anunciado&&enAtaque());
+  if(sel&&apunte){ // flecha corta, como en Plato
+    const x0=sel.x+apunte.dx*(sel.r+4),y0=sel.y+apunte.dy*(sel.r+4),x1=sel.x+apunte.dx*(sel.r+70),y1=sel.y+apunte.dy*(sel.r+70),px=-apunte.dy,py=apunte.dx;
+    g.strokeStyle=turno===0?"#fff":"#ffb3b3";g.fillStyle=g.strokeStyle;g.lineWidth=7;g.lineCap="round";g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-apunte.dx*10,y1-apunte.dy*10);g.stroke();
+    g.beginPath();g.moveTo(x1+apunte.dx*6,y1+apunte.dy*6);g.lineTo(x1-apunte.dx*16+px*14,y1-apunte.dy*16+py*14);g.lineTo(x1-apunte.dx*16-px*14,y1-apunte.dy*16-py*14);g.closePath();g.fill();
   }
-  if(!moviendo&&!fin&&!sel)for(const o of piezas)if(o.eq===turno){g.strokeStyle=turno===0?"#5ff2ffcc":"#ff6b6bcc";g.lineWidth=4;g.beginPath();g.arc(o.x,o.y,o.r*1.32,0,7);g.stroke();}
+  if(acomodando&&turno===1){const gk=piezas.find(o=>o.eq===0&&o.gk);if(gk){g.strokeStyle="#ffd84a";g.lineWidth=3;g.setLineDash([8,8]);g.beginPath();g.moveTo(CX-GW-10,FB-RC-6);g.lineTo(CX+GW+10,FB-RC-6);g.stroke();g.setLineDash([]);
+    g.fillStyle="#ffd84a";g.font="bold 26px sans-serif";g.textAlign="center";g.fillText("◀ ▶",gk.x,gk.y-RC-12);}}
+  if(anunciado&&!moviendo){g.fillStyle="#ffd84a";g.font="bold 22px sans-serif";g.textAlign="center";g.fillText(T("TIRO AL ARCO","SHOT AT GOAL","УДАР ПО ВОРОТАМ"),CX,turno===0?FT-GD-8:FB+GD+26);}
+  if(!moviendo&&!fin&&!sel&&!acomodando)for(const o of piezas)if(o.eq===turno){g.strokeStyle=turno===0?"#5ff2ffcc":"#ff6b6bcc";g.lineWidth=4;g.beginPath();g.arc(o.x,o.y,o.r*1.32,0,7);g.stroke();}
   for(const o of piezas)if(o!==pelota)tapita(g,o.x,o.y,o.r,o.eq===0?yo:ri,o===sel);
   boton(g,pelota.x,pelota.y,pelota.r);
   g.restore();
@@ -342,7 +384,7 @@ function loop(){if(moviendo&&!fin){paso();dibujar();}requestAnimationFrame(loop)
 
 /* ---------- Menú ---------- */
 $("tMenu").textContent=T("⚽ Fútbol de Tapitas","⚽ Bottle-Cap Football","⚽ Футбол крышками");
-$("pMenu").textContent=T("Elegí tu bandera. Tocá una de tus tapitas, arrastrá en la cancha para apuntar y mantené apretado el botón ⚽: la fuerza sube y baja, soltalo cuando esté donde querés. Si la pelota, después de tu tiro, toca otra tapita tuya, ¡buen pase!: jugás otra vez (hasta 3 seguidas). Gana el primero que hace 3 goles.","Pick your flag. Tap one of your caps, drag on the field to aim and hold the ⚽ button: the power goes up and down, release it when it is where you want. If the button then touches another of your caps: nice pass, play again (up to 3 in a row). First to 3 goals wins.","Выбери флаг. Выбери свою крышку, веди пальцем по полю, чтобы прицелиться, и держи кнопку ⚽: сила растёт и падает, отпусти в нужный момент. Если пуговица после удара задела другую твою крышку — хороший пас, бей ещё раз (до 3 подряд). Побеждает первый, кто забьёт 3 гола.");
+$("pMenu").textContent=T("Elegí tu bandera. Tocá una tapita, arrastrá para apuntar la flecha y mantené ⚽ (la fuerza sube y baja; soltá para patear). Reglas del fútbol de botones: hasta 3 toques a la pelota por turno; si no la tocás o le pegás primero a una tapita rival (falta), juega el otro. Para patear al arco, desde la mitad del rival tocá 🥅: el otro acomoda su arquero y recién ahí pateás. Un gol sin anunciar no vale. Gana el primero que hace 3 goles.","Pick your flag. Tap a cap, drag to aim the arrow and hold ⚽ (power goes up and down; release to kick). Button-football rules: up to 3 touches on the ball per turn; if you miss it or hit a rival cap first (foul), the other player goes. To shoot at goal, from the rival half tap 🥅: the rival sets the goalkeeper and then you shoot. A goal without calling the shot doesn't count. First to 3 goals wins.","Выбери флаг. Нажми на крышку, веди пальцем, чтобы навести стрелку, и держи ⚽ (сила растёт и падает; отпусти для удара). Правила: до 3 касаний мяча за ход; если промахнулся или первым задел чужую крышку (фол), ходит соперник. Чтобы ударить по воротам, на чужой половине нажми 🥅: соперник ставит вратаря, потом бьёшь. Гол без объявления не засчитывается. Побеждает первый, кто забьёт 3 гола.");
 $("bJugar").textContent=T("¡A jugar!","Play!","Играть!");$("bOtra").textContent=T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");$("bMenu").textContent=T("Cambiar bandera","Change flag","Сменить флаг");
 try{const c=parent.paisOrigenActual&&parent.paisOrigenActual();if(TODOS.has(c))yo=c;}catch(_){}
 try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}

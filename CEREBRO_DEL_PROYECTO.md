@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1650: Fútbol de Tapitas con reglas del fútbol de botones de verdad
+- Gonzalo («se puede poner todo»), tras buscar las reglas reales (regla de los 3 toques del «futebol de botão»): sale el «buen pase» de Plato. Ahora: hasta 3 toques a la pelota por turno; si no tocás la pelota o tu tapita le pega primero a una rival (falta), juega el otro. Tiro al arco anunciado con el botón amarillo 🥅 (solo con la pelota en la mitad del rival): el rival acomoda su arquero sobre la línea y recién ahí se patea; un gol sin anunciar no vale (la pelota vuelve al área de quien lo recibía y saca él). Goles en contra valen siempre. Cuando anuncia la máquina, vos arrastrás tu arquero por la línea y tocás «✔ Listo» (si no, a los 9 s patea igual). Puntería: solo una flecha corta (se sacó la línea larga que mostraba adónde iba la pelota).
+- La máquina ya no tira al arco sin anunciar: hace pases para adelante y anuncia cuando tiene un tiro claro (o en su 3er toque).
+
 ### 26/12/2026 — v1649: Fútbol de Tapitas, el cartel «Gol de <nombre>» entra en pantalla
 - Captura de Gonzalo: «Gol de NatyPaysandu» se salía por los costados. `#gol` ahora con tamaño según el ancho (`clamp(1.8rem,10vw,4.2rem)`), centrado y en varias líneas. Probado en 412, 360 y PC. (Su captura era todavía la versión con el palo: el celular tenía la versión vieja guardada.)
 
