@@ -654,6 +654,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1675 iPhone: «📤 Compartí el juego y ganá +1 ⚡» sin energía
+- **Pedido de Gonzalo:** «compartí el juego y obtené una energía gratis a los iPhone… todo lo que tenemos más eso». En iPhone/iPad no hay anuncios (solo la app de Android tiene AdMob), así que no tenían el botón del anuncio.
+- extensiones.js (`esIPhone`, `compartirOk`, botón `#fxCompartir` en `sinFichas`, ES/EN/RU): en el cartel «¡Te quedaste sin energía!» se agrega, primero y amarillo, «📤 Compartí el juego y ganá +1 ⚡»; quedan todos los botones de antes (recargar 🪙 400, Pase VIP, otro juego, Esperar). Solo en iPhone/iPad, con `navigator.share` y sin anuncio con premio listo. La energía se da solo si el compartir se completa (si lo cancelan, aviso y no da nada). Una vez por día en cada juego (`gya_compartir_energia_<juego>`).
+- No se dan premios por TOCAR un anuncio: Google lo prohíbe (AdMob/AdSense pueden cerrar la cuenta). Solo por mirarlo entero.
+- Probado con iPhone 13 emulado (ES y EN): cancelado → no da; compartido → +1 ⚡ y arranca el juego.
+
 ### 26/12/2026 — v1674 Fut Tap con energía ⚡ (como el Pool Bar)
 - **Pedido de Gonzalo:** «como en los otros juegos: 3 energías y un anuncio para que miren y sigan jugando».
 - `futbol-tapitas` entra en `Fichas.JUEGOS` (extensiones.js): 3 ⚡, +1 cada 30 min, recarga 🪙 400, Gonzalo infinito. En futbol-tapitas.html `conFicha()` gasta 1 al empezar contra el rival (`empezar`) y en Defendé tu país (`empezarDef`), también en «Otra partida». Con un amigo no gasta. Sin energía sale el cartel de siempre con «🎬 ¿Seguís jugando? Mirá un anuncio · +1 ⚡» (sin tocar ese cartel).

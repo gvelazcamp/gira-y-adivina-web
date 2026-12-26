@@ -281,15 +281,22 @@ const Fichas=(()=>{
   }
   /* Cartel "te quedaste sin fichas" con cuenta regresiva. */
   let timerCartel=0;
+  /* 26/12/2026 (Gonzalo: «compartí el juego y obtené una energía gratis, a los de iPhone»): en iPhone/iPad no hay anuncios con premio
+     (solo existen en la app de Android). Sin energía, además de todo lo de siempre, aparece «📤 Compartí el juego y ganá +1 ⚡»:
+     la energía se da solo si el compartir se completa (navigator.share termina bien; si lo cancelan, no). Una vez por día en cada juego. */
+  function esIPhone(){const u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}
+  function compartirOk(id){if(!esIPhone()||typeof navigator.share!=="function"||window.GYAAds?.rewardReady?.())return false;
+    try{return localStorage.getItem("gya_compartir_energia_"+id)!==String(Math.floor(Date.now()/86400000));}catch(_){return false;}}
   function sinFichas(id,reintentar){
     document.querySelectorAll(".fx-capa").forEach(x=>x.remove());clearInterval(timerCartel);
     const otro=JUEGOS.filter(x=>x!==id&&EXTENSIONES.some(e=>e.id===x&&e.estado==="disponible")).map(x=>[x,de(x).n]).sort((a,b)=>b[1]-a[1])[0];
     const c=document.createElement("div");c.className="fx-capa";
-    c.innerHTML=ru()?'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>Энергия закончилась!</h3><p>В этой мини-игре использованы все 3 единицы энергии.</p><div class="fx-reloj">Следующая энергия через <b id="fxReloj"></b></div><button type="button" class="fx-principal" id="fxRecargar">⚡ Пополнить 3 энергии · 🪙 '+PRECIO+'</button><button type="button" class="fx-otro" id="fxAnuncio">🎬 Смотреть рекламу · +1 ⚡</button><button type="button" class="fx-otro" id="fxTiendaRu">🪙 Магазин монет мини-игр</button>'+(otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 Другая мини-игра · '+ "⚡".repeat(otro[1])+'</button>':"")+'<button type="button" class="fx-volver" id="fxVolver">Подождать</button></div>':'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin energía ⚡!','You\'re out of energy ⚡!')+'</h3>'+
+    c.innerHTML=ru()?'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>Энергия закончилась!</h3><p>В этой мини-игре использованы все 3 единицы энергии.</p><div class="fx-reloj">Следующая энергия через <b id="fxReloj"></b></div><button type="button" class="fx-principal" id="fxRecargar">⚡ Пополнить 3 энергии · 🪙 '+PRECIO+'</button>'+(compartirOk(id)?'<button type="button" class="fx-principal" id="fxCompartir">📤 Поделись игрой и получи +1 ⚡</button>':"")+'<button type="button" class="fx-otro" id="fxAnuncio">🎬 Смотреть рекламу · +1 ⚡</button><button type="button" class="fx-otro" id="fxTiendaRu">🪙 Магазин монет мини-игр</button>'+(otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 Другая мини-игра · '+ "⚡".repeat(otro[1])+'</button>':"")+'<button type="button" class="fx-volver" id="fxVolver">Подождать</button></div>':'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin energía ⚡!','You\'re out of energy ⚡!')+'</h3>'+
       '<p>'+gyaT('En <b>'+nombre(id)+'</b> usaste toda tu energía ⚡.','In <b>'+nombre(id)+'</b> you used all your energy ⚡.')+'</p><div class="fx-reloj">'+gyaT('La próxima vuelve en','The next one is back in')+' <b id="fxReloj"></b></div>'+
       /* 25/12/2026 (Gonzalo: «pierden la última energía: ¿querés seguir jugando? una energía más viendo un anuncio»): también en español e inglés, primero y grande, si hay anuncio listo (app de Google Play). */
       ((window.GYAAds?.rewardReady?.())?'<button type="button" class="fx-principal" id="fxAnuncio">🎬 '+gyaT('¿Seguís jugando? Mirá un anuncio','Keep playing? Watch an ad')+' · +1 ⚡</button>':"")+
-      '<button type="button" class="'+((window.GYAAds?.rewardReady?.())?'fx-otro':'fx-principal')+'" id="fxRecargar">⚡ '+gyaT('Recargar energía','Refill energy')+' · 🪙 '+PRECIO+'</button>'+
+      (compartirOk(id)?'<button type="button" class="fx-principal" id="fxCompartir">📤 '+gyaT('Compartí el juego y ganá','Share the game and get')+' +1 ⚡</button>':"")+
+      '<button type="button" class="'+((window.GYAAds?.rewardReady?.())||compartirOk(id)?'fx-otro':'fx-principal')+'" id="fxRecargar">⚡ '+gyaT('Recargar energía','Refill energy')+' · 🪙 '+PRECIO+'</button>'+
       (typeof window.paseExtDisponible==="function"&&window.paseExtDisponible()?'<button type="button" class="fx-otro" id="fxPase">🔓 <b>'+gyaT('Pase VIP','VIP pass')+'</b>: '+gyaT('energía ⚡ infinita en todos los mini-juegos y sin publicidad','unlimited energy ⚡ in all mini-games and no ads')+'</button>':"")+
       (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 '+gyaT('Probá','Try')+' <b>'+nombre(otro[0])+'</b> · '+gyaT('tiene','has')+' '+"⚡".repeat(otro[1])+'</button>':"")+
       '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
@@ -300,6 +307,17 @@ const Fichas=(()=>{
     const continuar=()=>{cerrarC();if(typeof reintentar==="function")reintentar();};
     const tic=()=>{const ms=falta(id),el=c.querySelector("#fxReloj");if(el)el.textContent=reloj(ms);if(!viendo&&(de(id).n>0||window.GyaLigaRewards?.available()>0))continuar();};
     timerCartel=setInterval(tic,1000);tic();
+    const sh=c.querySelector("#fxCompartir");
+    if(sh)sh.onclick=async()=>{
+      if(viendo||!c.isConnected)return;viendo=true;sh.disabled=true;
+      try{await navigator.share({title:"Girá y Adiviná",text:tx("¡Jugá conmigo a Girá y Adiviná! Juegos de palabras, trivia, pool, fútbol de tapitas y más, gratis:","Play Girá y Adiviná with me! Word games, trivia, pool, bottle-cap football and more, for free:","Играй со мной в Girá y Adiviná! Словесные игры, викторины, бильярд, футбол крышками и многое другое — бесплатно:"),url:"https://girayadivina.com/"});
+        if(!c.isConnected||!compartirOk(id))return;
+        try{localStorage.setItem("gya_compartir_energia_"+id,String(Math.floor(Date.now()/86400000)));}catch(_){}
+        const d=de(id);d.n=Math.min(MAX,d.n+1);if(d.n>=MAX)d.prox=0;else if(!d.prox)d.prox=Date.now()+MS;guardar();pintarChip();
+        mostrarToast("⚡",tx("¡Gracias por compartir! +1 ⚡","Thanks for sharing! +1 ⚡","Спасибо, что поделился! +1 ⚡"));continuar();
+      }catch(_){if(c.isConnected)mostrarToast("📤",tx("Para ganar la energía tenés que compartirlo.","Share it to get the energy.","Чтобы получить энергию, нужно поделиться."));}
+      finally{viendo=false;if(c.isConnected)sh.disabled=false;}
+    };
     const ad=c.querySelector("#fxAnuncio");
     if(ad)ad.onclick=async()=>{
       if(viendo||!c.isConnected)return;
