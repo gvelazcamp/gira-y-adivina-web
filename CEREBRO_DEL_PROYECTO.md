@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1662 Fut Tap: patea el que recibió el pase, bot que apunta (arco, tablas, pases), 🏳️ rendirse
+- **Pedido de Gonzalo (con videos):** después del pase pateó otra tapita y no la de la pelota imantada («siempre tiene que patear el de la pelota imantada»); la máquina «tira por tirar», que apunte al arco y haga tablas como en el Pool; botón rendirse. Si la pelota se traba en un rincón, NO sacarla sola: la máquina tiene que encontrar cómo sacarla (se probó un «saque» automático y Gonzalo dijo que no).
+- **Qué se hizo:** `futbol-tapitas.html`: tras un pase `permitidas=[receptor]` (vos y la máquina patean solo con la tapita que recibió; reglas y aviso en ES/EN/RU). Bot: además del barrido (5 ángulos × 4 fuerzas) prueba tiros con «bola fantasma» al palo izquierdo, medio y palo derecho del arco, directos y por las dos bandas («tabla»), y pases apuntados a compañeros que están más adelante; `puntaje` nuevo: gol > pase que avanza > pelota en la boca del arco > avanzar/despejar, toquecitos valen poco. Antes de patear se ve cómo gira la flecha hasta el tiro elegido (como el Pool). 🏳️ arriba durante el partido con confirmación («¿Te rendís? El partido lo gana X» · Seguir jugando / Sí, me rindo): cuenta como derrota. Barra de arriba más compacta en pantallas de 390 px o menos.
+- **Probado:** Playwright: tras pase nunca patea otra tapita; con la pelota en los rincones el bot encuentra tiros que la sacan; partido contra humano simulado: 10 de 14 tiros del bot fueron al arco/tabla; rendirse con confirmación; sin errores. ~100 ms por tapita al pensar (PC).
+
 ### 26/12/2026 — v1661 Fut Tap: sin el sonido de quiebre del Pool
 - **Pedido de Gonzalo:** «suena el quiebre del pool… yo quiero la música de fondo nomás, que no suene».
 - **Qué se hizo:** se sacó del todo `sfx-ruptura.mp3` de `futbol-tapitas.html` (ni al tocar «¡A jugar!» ni en el VS). Queda solo `assets/pool/musica.mp3` de fondo antes del partido y los cantos durante el partido. **No volver a poner el quiebre del Pool en Fut Tap.**

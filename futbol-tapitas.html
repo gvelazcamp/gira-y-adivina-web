@@ -70,6 +70,8 @@ details details{margin-left:6px}
 .vslado canvas{width:min(30vw,130px);height:min(30vw,130px)}.vslado b{font-size:1.05rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vslado span{font-size:.82rem;color:#cfc4ea;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vsvs{font-size:2.4rem;font-weight:900;color:#fff;text-shadow:0 3px 0 #e91e7a}
 #vs .vsfila{animation:vsIn .5s cubic-bezier(.2,1.5,.4,1)}@keyframes vsIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#bRendir{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff1c;color:#fff;font-size:1.15rem;cursor:pointer;flex:none}#bRendir[hidden]{display:none}
+@media (max-width:390px){#top{gap:5px;padding:0 6px}#volver,#bRendir{width:34px;height:34px}#bSonido{width:34px;height:34px;top:12px;right:6px}#top>span{width:34px!important}.eq{gap:4px}.eq canvas{width:22px;height:22px}#goles{font-size:1.1rem;padding:3px 7px;letter-spacing:1px}#marcador{gap:5px}}
 #bSonido{position:absolute;top:9px;right:10px;z-index:8;width:40px;height:40px;border-radius:12px;border:0;background:#ffffff1c;color:#fff;font-size:1.1rem;cursor:pointer;flex:none}
 .pd-lista{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:42vh;overflow-y:auto;text-align:left}
 .pd-lista li{display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:5px 9px;min-width:0}
@@ -90,7 +92,7 @@ details details{margin-left:6px}
     <div id="goles">0 - 0</div>
     <div class="eq"><span id="nRi"></span><canvas id="fRi" width="52" height="52"></canvas></div>
   </div>
-  <span style="width:40px;flex:none"></span>
+  <button id="bRendir" type="button" aria-label="Rendirse" hidden>🏳️</button><span style="width:40px;flex:none"></span>
 </div>
 <button id="bSonido" type="button" aria-label="Sonido">🔊</button>
 <canvas id="cancha"></canvas>
@@ -113,6 +115,7 @@ details details{margin-left:6px}
   <div class="vsvs">VS</div>
   <div class="vslado"><small id="vsT2"></small><canvas id="vsF2" width="260" height="260"></canvas><b id="vsP2"></b><span id="vsN2"></span></div>
 </div></div></div>
+<div class="capa" id="rendir" hidden style="z-index:9"><div class="caja"><h1>🏳️</h1><h1 id="tRendir" style="font-size:1.4rem"></h1><p id="pRendir"></p><button class="btn p" id="bSeguir" type="button"></button><button class="btn s" id="bMeRindo" type="button"></button></div></div>
 <div class="capa" id="capaDef" hidden><div class="caja" id="defCaja"></div></div>
 <div class="capa" id="fin" hidden><div class="caja">
   <h1 id="tFin"></h1><p id="pFin"></p><div class="pd-fin" id="defFin" hidden></div>
@@ -296,10 +299,10 @@ function finTiro(){
   if(falta){cobrarFalta();return;}
   if(!toco){aviso(turno===0?T("No tocaste la pelota: juega ","You missed the button: ","Мимо: ходит ")+rival.n:T(rival.n+" no tocó la pelota: ¡te toca!",rival.n+" missed: your turn!",rival.n+" промахнулся: твой ход!"),2600);cambiarTurno(true);return;}
   if(anunciado){aviso(turno===0?T("¡No entró! Juega ","No goal! Now ","Мимо ворот! Ходит ")+rival.n:T("¡Lo paraste! Te toca","Saved! Your turn","Отбил! Твой ход"),2600);cambiarTurno(true);return;}
-  if(pase&&pases<MAX_PASES){pases++;yaPase=true;indirecta=false;permitidas=null;
+  if(pase&&pases<MAX_PASES){pases++;yaPase=true;indirecta=false;permitidas=[receptor];/* v1662 (Gonzalo): después del pase patea SOLO la tapita que recibió (la de la pelota imantada) */
     /* como Plato (video de Gonzalo, cuadro por cuadro): la tapita que recibe se corre un poco por el golpe y la pelota queda delante de ella, mirando al arco rival */
     {const r=receptor,dir=turno===0?-1:1;iman=null;pelota.vx=pelota.vy=0;pelota.x=r.x;pelota.y=Math.max(FT+RB+2,Math.min(FB-RB-2,r.y+dir*(r.r+RB+2)));r.fijo=pelota.fijo=true;separar();r.fijo=pelota.fijo=false;flashRec={o:r,t:performance.now()};}
-    if(turno===0)aviso(T("¡Buen pase! Tirá con cualquier tapita","Nice pass! Shoot with any cap","Хороший пас! Бей любой крышкой")+" ("+pases+"/"+MAX_PASES+")"+(enAtaque()?T(" (o anunciá 🥅)"," (or call 🥅)"," (или объяви 🥅)"):""));
+    if(turno===0)aviso(T("¡Buen pase! Ahora patea la tapita que la recibió","Nice pass! Now the cap that got it shoots","Хороший пас! Теперь бьёт крышка, получившая мяч")+" ("+pases+"/"+MAX_PASES+")"+(enAtaque()?T(" (o anunciá 🥅)"," (or call 🥅)"," (или объяви 🥅)"):""));
     else{aviso(T("¡Buen pase de ","Nice pass by ","Пас: ")+rival.n+T("! Tira otra vez","! Shoots again","! Ещё удар")+" ("+pases+"/"+MAX_PASES+")",1500);setTimeout(jugarBot,900+Math.random()*500);}
     dibujar();return;}
   cambiarTurno();
@@ -349,10 +352,10 @@ function gol(quien){
     if(goles[quien]>=3){terminar(quien===0);return;}
     saca=1-quien;turno=saca;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
 }
-function terminar(gane){
+function terminar(gane,rendido){
   fin=true;pantalla("fin");musAct();$("defFin").hidden=true;if(modoDef)defFinish(gane);
   $("bMenu").textContent=modoDef?"🌎 "+T("Ver el ranking","See the ranking","Рейтинг"):T("Cambiar bandera","Change flag","Сменить флаг");
-  $("tFin").textContent=gane?T("🏆 ¡Ganaste!","🏆 You won!","🏆 Победа!"):T("Perdiste","You lost","Поражение");
+  $("tFin").textContent=gane?T("🏆 ¡Ganaste!","🏆 You won!","🏆 Победа!"):rendido?T("🏳️ Te rendiste","🏳️ You gave up","🏳️ Ты сдался"):T("Perdiste","You lost","Поражение");
   $("pFin").textContent=nomPais(yo)+" "+goles[0]+" - "+goles[1]+" "+nomPais(ri)+" ("+rival.n+")";
   if(gane)try{const k="gya_futbol_tapitas",d=JSON.parse(localStorage.getItem(k)||"{}");d.ganadas=(d.ganadas||0)+1;localStorage.setItem(k,JSON.stringify(d));}catch(_){}
 }
@@ -387,19 +390,34 @@ function simular(a,ux,uy,f){
     cerca:Math.min(...piezas.filter(o=>o.eq>=0&&o.eq!==a.eq).map(o=>Math.hypot(o.x-pelota.x,o.y-pelota.y)))};
   piezas.forEach((o,i)=>{[o.x,o.y,o.vx,o.vy]=guard[i];});[iman,toco,primero,pase,rivalT,receptor,faltaPos,tirador]=G;SIM=false;
   return r;}
-function puntaje(r,eq){
-  const ataca=eq===1?1:-1;/* el bot (eq 1) ataca hacia abajo */
+function puntaje(r,eq,tipo){
+  /* v1662 (Gonzalo: «patean por patear, sin sentido»): prioridades de jugador de verdad: 1) gol, 2) pase que avanza,
+     3) tiro al arco que deja la pelota en la boca del arco, 4) despejar lejos de tu arco. Los toquecitos sin avanzar valen poco. */
   if(r.golDe===eq)return 1000;if(r.golDe>=0)return -2000;
   let p=0;if(r.falta){const lin=eq===1?FT:FB;p-=(Math.abs(r.bx-CX)<=170&&Math.abs(r.by-lin)<=120)?1100:650;}
   if(!r.toco)return p-450;
-  const avance=(eq===1?(r.by-FT):(FB-r.by))/(FB-FT);p+=avance*220;
-  if(r.pase&&pases<MAX_PASES)p+=170;if(r.rivalT)p-=25;
-  p-=Math.max(0,140-r.cerca)*1.6;
-  const propia=eq===1?FT:FB;if(Math.abs(r.by-propia)<150&&Math.abs(r.bx-CX)<170)p-=200;/* pelota suelta en su propia área */
+  const avance=(eq===1?(r.by-FT):(FB-r.by))/(FB-FT);p+=avance*300;
+  if(r.pase&&pases<MAX_PASES)p+=200;if(r.rivalT)p-=20;
+  const rivalL=eq===1?FB:FT,dg=Math.hypot(r.bx-CX,r.by-rivalL);if(dg<170)p+=150*(1-dg/170);
+  p-=Math.max(0,110-r.cerca);
+  if(tipo==="arco"||tipo==="tabla")p+=40;
+  const propia=eq===1?FT:FB;if(Math.abs(r.by-propia)<150&&Math.abs(r.bx-CX)<170)p-=200;
   return p;}
 function candidatosDe(a,eq,cand){const dx=pelota.x-a.x,dy=pelota.y-a.y,d=Math.hypot(dx,dy);
   const base=Math.atan2(dy,dx),ab=Math.asin(Math.min(1,(a.r+RB-3)/Math.max(d,a.r+RB)));
-  for(let i=0;i<7;i++){const ang=base+(i/6*2-1)*ab;for(const f of [.35,.55,.8,1]){const ux=Math.cos(ang),uy=Math.sin(ang);const r=simular(a,ux,uy,f);cand.push({a,ux,uy,f,p:puntaje(r,eq),r});}}}
+  const prueba=(ang,fs,tipo)=>{const ux=Math.cos(ang),uy=Math.sin(ang);for(const f of fs){const r=simular(a,ux,uy,f);cand.push({a,ux,uy,f,p:puntaje(r,eq,tipo),r,tipo});}};
+  for(let i=0;i<5;i++)prueba(base+(i/4*2-1)*ab,[.35,.55,.8,1],"barrido");
+  /* v1662 (Gonzalo: «que apunten al arco, que hagan tablas, como en el pool que van al agujero»): bola fantasma hacia los palos
+     y el medio del arco, directo y rebotando en cada banda (la imagen del arco reflejada en la banda) */
+  const lin=eq===1?FB+RB+4:FT-RB-4;
+  for(const tx of [CX-GW+RB+8,CX,CX+GW-RB-8])for(const [px,tipo] of [[tx,"arco"],[2*(FL+RB)-tx,"tabla"],[2*(FR-RB)-tx,"tabla"]]){
+    const gx=px-pelota.x,gy=lin-pelota.y,gl=Math.hypot(gx,gy)||1,fx=pelota.x-gx/gl*(a.r+RB),fy=pelota.y-gy/gl*(a.r+RB);
+    const cx=fx-a.x,cy=fy-a.y;if(cx*gx+cy*gy<=0)continue;/* la tapita tiene que estar detrás de la pelota */
+    prueba(Math.atan2(cy,cx),[.7,.9,1],tipo);}
+  /* pase apuntado: bola fantasma hacia cada compañero que esté más adelante (la pelota queda imantada y patea él) */
+  if(pases<MAX_PASES)for(const m of piezas){if(m===a||m.eq!==eq)continue;const adel=eq===1?m.y>pelota.y+30:m.y<pelota.y-30;if(!adel)continue;
+    const gx=m.x-pelota.x,gy=m.y-pelota.y,gl=Math.hypot(gx,gy)||1,fx=pelota.x-gx/gl*(a.r+RB),fy=pelota.y-gy/gl*(a.r+RB),cx=fx-a.x,cy=fy-a.y;
+    if(cx*gx+cy*gy<=0)continue;prueba(Math.atan2(cy,cx),[.45,.65],"pase");}}
 function tapitasBot(eq){const l=piezas.filter(a=>a.eq===eq&&puede(a)).sort((p,q)=>Math.hypot(p.x-pelota.x,p.y-pelota.y)-Math.hypot(q.x-pelota.x,q.y-pelota.y));return l.filter((a,i)=>i===0||Math.hypot(a.x-pelota.x,a.y-pelota.y)<420);}
 function pensarBot(eq){const cand=[];for(const a of tapitasBot(eq))candidatosDe(a,eq,cand);return elegirBot(cand);}
 /* igual que pensarBot pero una tapita por vez (setTimeout) para que el celular no se trabe mientras «piensa» */
@@ -437,7 +455,10 @@ function patearBot(m,k){
   if(f==null){const err=(Math.random()-.5)*.14,c=Math.cos(err),s=Math.sin(err);[ux,uy]=[ux*c-uy*s,ux*s+uy*c];
   f=Math.max(.25,Math.min(1,((m.dl*.035*k)/1.12+dist*.033)/VMAX*(.9+Math.random()*.2)));}
   const oculto=anunciado;if(!oculto){sel=a;apunte={dx:ux,dy:uy};}dibujar();
-  const t0=performance.now()+450,dur=650;
+  /* v1662: como en el Pool, se ve cómo el rival va acomodando la flecha hasta el tiro que eligió */
+  const fin0=Math.atan2(uy,ux),ini=fin0+(Math.random()<.5?-1:1)*(.35+Math.random()*.35),ta=performance.now(),durA=750;
+  if(!oculto){const giro=()=>{if(fin||turno!==1||sel!==a)return;const q=Math.min(1,(performance.now()-ta)/durA),e=1-Math.pow(1-q,3),an=ini+(fin0-ini)*e;apunte={dx:Math.cos(an),dy:Math.sin(an)};dibujar();if(q<1)requestAnimationFrame(giro);};giro();}
+  const t0=performance.now()+durA+150,dur=650;
   const anim=()=>{if(fin||turno!==1){barra(0);return;}const q=Math.max(0,Math.min(1,(performance.now()-t0)/dur));barra(oculto?0:f*q);
     if(q<1){requestAnimationFrame(anim);return;}setTimeout(()=>{if(fin||turno!==1)return;barra(0);tirar(a,ux,uy,f);},120);};requestAnimationFrame(anim);
 }
@@ -551,7 +572,7 @@ const FORMAS=[
   {id:"14",n:["1-4 Defensivo","1-4 Defensive","1-4 Защита"],p:[[300,820],[115,725],[240,745],[360,745],[485,725]]}];
 let formYo=FORMAS[0],formRi=FORMAS[0],modoDef=false;
 try{const f=FORMAS.find(x=>x.id===localStorage.getItem("gya_futbol_tapitas_form"));if(f)formYo=f;}catch(_){}
-let pantallaAct="menu";function pantalla(id){pantallaAct=id;for(const c of ["menu","reglas","formacion","vs","capaDef","fin"])$(c).hidden=c!==id;if(typeof musAct==="function")musAct();}
+let pantallaAct="menu";function pantalla(id){pantallaAct=id;$("rendir").hidden=true;$("bRendir").hidden=!(id===null&&!fin);for(const c of ["menu","reglas","formacion","vs","capaDef","fin"])$(c).hidden=c!==id;if(typeof musAct==="function")musAct();}
 function irMenu(){modoDef=false;try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}if(typeof marcar==="function")marcar();pantalla("menu");}
 
 /* --- nombres de los rivales según su país --- */
@@ -593,12 +614,17 @@ document.addEventListener("pointerdown",()=>{if(musOn)musAct();},true);setInterv
 $("bSonido").onclick=()=>{musOn=!musOn;try{localStorage.setItem("gya_futbol_musica",musOn?"1":"0")}catch(_){}musAct();};
 document.addEventListener("visibilitychange",musAct);
 
+/* --- v1662 (Gonzalo: «acordate del botón rendirse»): 🏳️ arriba durante el partido, con confirmación, como en los duelos --- */
+$("tRendir").textContent=T("¿Te rendís?","Give up?","Сдаёшься?");$("bSeguir").textContent=T("Seguir jugando","Keep playing","Играть дальше");$("bMeRindo").textContent=T("Sí, me rindo","Yes, I give up","Да, сдаюсь");
+$("bRendir").onclick=()=>{if(fin)return;$("pRendir").textContent=T("El partido lo gana ","The match goes to ","Победа достанется ")+rival.n;$("rendir").hidden=false;};
+$("bSeguir").onclick=()=>{$("rendir").hidden=true;};
+$("bMeRindo").onclick=()=>{$("rendir").hidden=true;if(fin)return;moviendo=false;terminar(false,true);};
 /* --- reglas --- */
 $("tReglas").textContent="📜 "+T("Reglas","Rules","Правила");$("bReglasOk").textContent=T("Entendido","Got it","Понятно");
 $("pReglas").textContent=T(
-"⚽ Cómo patear: poné el dedo en una de tus tapitas y arrastrá para atrás para apuntar la flecha. Después mantené apretado ⚽: la fuerza sube y baja; soltalo cuando esté donde querés.\n\n🔁 1 tiro por turno. Si la pelota, después de tu tiro, toca otra tapita tuya sin tocar una rival, es ¡buen pase!: la pelota queda pegada a esa tapita y tirás otra vez con cualquiera (hasta 3 pases seguidos).\n\n🚫 Falta: si tu tapita toca una rival antes que la pelota. El otro patea un tiro libre desde ahí; si fue dentro de tu área, es penal.\n\n🧤 Los arqueros reaccionan solos cuando la pelota va al arco.\n\n🏆 Gana el primero que hace 3 goles.",
-"⚽ How to kick: put your finger on one of your caps and drag back to aim the arrow. Then hold ⚽: power goes up and down; release it when it's right.\n\n🔁 1 shot per turn. If the ball, after your shot, touches another of your caps without touching a rival, it's a nice pass: the ball sticks to that cap and you shoot again with any cap (up to 3 passes in a row).\n\n🚫 Foul: if your cap hits a rival before the ball. The other player takes a free kick from there; inside your box it's a penalty.\n\n🧤 Goalkeepers react on their own when the ball heads to goal.\n\n🏆 First to 3 goals wins.",
-"⚽ Как бить: поставь палец на свою крышку и тяни назад, чтобы навести стрелку. Потом держи ⚽: сила растёт и падает; отпусти в нужный момент.\n\n🔁 1 удар за ход. Если мяч после удара коснулся другой твоей крышки, не задев чужую, — это пас: мяч прилипает к ней, и ты бьёшь снова любой крышкой (до 3 пасов подряд).\n\n🚫 Фол: если твоя крышка задела чужую раньше мяча. Соперник бьёт штрафной с этого места, а в твоей штрафной — пенальти.\n\n🧤 Вратари сами реагируют на удар.\n\n🏆 Побеждает первый, кто забьёт 3 гола.");
+"⚽ Cómo patear: poné el dedo en una de tus tapitas y arrastrá para atrás para apuntar la flecha. Después mantené apretado ⚽: la fuerza sube y baja; soltalo cuando esté donde querés.\n\n🔁 1 tiro por turno. Si la pelota, después de tu tiro, toca otra tapita tuya sin tocar una rival, es ¡buen pase!: la pelota queda pegada a esa tapita y tirás otra vez con esa misma tapita (hasta 3 pases seguidos).\n\n🚫 Falta: si tu tapita toca una rival antes que la pelota. El otro patea un tiro libre desde ahí; si fue dentro de tu área, es penal.\n\n🧤 Los arqueros reaccionan solos cuando la pelota va al arco.\n\n🏆 Gana el primero que hace 3 goles.",
+"⚽ How to kick: put your finger on one of your caps and drag back to aim the arrow. Then hold ⚽: power goes up and down; release it when it's right.\n\n🔁 1 shot per turn. If the ball, after your shot, touches another of your caps without touching a rival, it's a nice pass: the ball sticks to that cap and you shoot again with that same cap (up to 3 passes in a row).\n\n🚫 Foul: if your cap hits a rival before the ball. The other player takes a free kick from there; inside your box it's a penalty.\n\n🧤 Goalkeepers react on their own when the ball heads to goal.\n\n🏆 First to 3 goals wins.",
+"⚽ Как бить: поставь палец на свою крышку и тяни назад, чтобы навести стрелку. Потом держи ⚽: сила растёт и падает; отпусти в нужный момент.\n\n🔁 1 удар за ход. Если мяч после удара коснулся другой твоей крышки, не задев чужую, — это пас: мяч прилипает к ней, и ты бьёшь снова этой же крышкой (до 3 пасов подряд).\n\n🚫 Фол: если твоя крышка задела чужую раньше мяча. Соперник бьёт штрафной с этого места, а в твоей штрафной — пенальти.\n\n🧤 Вратари сами реагируют на удар.\n\n🏆 Побеждает первый, кто забьёт 3 гола.");
 $("bReglas").onclick=()=>pantalla("reglas");$("bReglasOk").onclick=()=>pantalla(modoDef?"capaDef":"menu");
 
 /* --- formación --- */
