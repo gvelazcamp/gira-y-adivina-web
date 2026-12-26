@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1685 Concurso de Triples: mano real
+- Gonzalo mandó las 3 manos hechas con ChatGPT (abierta, con la pelota, después de tirar). Limpias (solo la figura principal, borde suavizado) en `assets/basket/mano-abierta.webp`, `mano-pelota.webp`, `mano-suelta.webp` (627×627).
+- concurso-triples.html: reemplazan a la mano dibujada. `MANOS` guarda el punto de anclaje de cada foto (palma / centro de la pelota r=321 / muñeca) y por dónde sale la manga, que se estira con un polígono azul hasta fuera de la pantalla. La abierta va al carrito, agarra (pasa a la de la pelota), sube; al tirar aparece la suelta en la misma muñeca y se va para abajo. Pelota en mano más chica (16 % del ancho) y el color de la pelota dibujada del vuelo se acercó al de la foto.
+
 ### 26/12/2026 — v1684 🏀 Concurso de Triples (prueba, solo Gonzalo)
 - **Pedido de Gonzalo:** «un juego de básquet como Agarrame un huevo: la mano agarra la pelota del cesto, arranca desde 6, son 6 triples hasta 1, la mano lo más real posible, una barra de potencia y con la barra vamos tirando». «Usuario Gonzalo obvio, yo para ir probándolo».
 - `concurso-triples.html` (canvas, abre en iframe desde extensiones.js, `soloGonzalo:true`, logo `logo-concurso-triples.svg`): 6 tiros, cada uno desde otra cancha (6 al azar de las 7 imágenes de Gonzalo, `assets/basket/cancha-1..7.webp`, aro medido por los píxeles naranjas: tabla `CANCHAS`). El carrito es la imagen de Gonzalo cortada en 6 estados (`rack-6..1.webp`) + `rack-0.webp` armado (vacío). La mano (dibujada por código: brazo, palma, 4 dedos y pulgar) baja al carrito, agarra la pelota de más a la izquierda y la sube; barra de FUERZA a la derecha que sube y baja (más rápida y con zona verde más chica en cada tiro); un toque tira. Resultado según cuán lejos del verde: limpio / roza el aro y entra / corto (aro) / no toca nada / tabla / largo. La red y el frente del aro se recortan de la foto para que la pelota pase por adentro. 3 puntos por triple, récord en `gya_concurso_triples`. Sonidos sintetizados + hinchada de Fut Tap al meter. ES/EN/RU.

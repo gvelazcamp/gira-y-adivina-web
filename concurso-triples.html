@@ -73,7 +73,7 @@ function calcular(){
   let ox=Math.min(0,Math.max(W-iw*s,W/2-c[0]*iw*s)),oy=Math.min(0,Math.max(H-ih*s,H*.24-c[1]*ih*s));
   const rx=ox+c[0]*iw*s,ry=oy+c[1]*ih*s,rr=c[2]*iw*s/2;
   const rackW=Math.min(W*.98,560),rs=rackW/768,rackH=341*rs;
-  L={s,ox,oy,rx,ry,rr,br:rr*.56,rackW,rs,rackH,rackX:(W-rackW)/2,rackY:H-rackH-Math.max(4,H*.01),tiroX:W/2,tiroY:H*.6,tiroR:Math.min(W,H)*.12};
+  L={s,ox,oy,rx,ry,rr,br:rr*.56,rackW,rs,rackH,rackX:(W-rackW)/2,rackY:H-rackH-Math.max(4,H*.01),tiroX:W*.46,tiroY:H*.6,tiroR:Math.min(W*.16,H*.085)};
 }
 addEventListener("resize",medir);
 
@@ -169,7 +169,7 @@ function carrito(){const n=fase==="buscar"&&tf<.75?quedan:quedan-(fase==="buscar
 function pelota(x,y,r,rot){
   if(r<=.5)return;cx.save();cx.translate(x,y);
   cx.fillStyle="#0005";cx.beginPath();cx.ellipse(r*.12,r*.16,r,r,0,0,7);cx.fill();
-  const g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,"#ffa25a");g.addColorStop(.55,"#d9611e");g.addColorStop(1,"#6e2a0a");
+  const g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,"#f39a5e");g.addColorStop(.5,"#d0581f");g.addColorStop(1,"#6a2508");
   cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
   cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();cx.rotate(rot);cx.strokeStyle="#1a0d06";cx.lineWidth=Math.max(1,r*.07);cx.lineCap="round";
   cx.beginPath();cx.moveTo(-r,0);cx.quadraticCurveTo(0,r*.12,r,0);cx.stroke();
@@ -180,40 +180,24 @@ function pelota(x,y,r,rot){
   const hl=cx.createRadialGradient(-r*.4,-r*.45,0,-r*.4,-r*.45,r*.7);hl.addColorStop(0,"#fff6");hl.addColorStop(1,"#fff0");cx.fillStyle=hl;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
   cx.restore();
 }
-/* Mano derecha en primera persona: brazo desde abajo a la derecha, palma detrás de la pelota y los dedos abrazándola.
-   abre: 0 = agarrando, 1 = abierta. conPelota: dibuja la pelota entre la palma y los dedos. */
-const PIEL1="#e8b48f",PIEL2="#c98a63",PIEL3="#9c5e3e";
-function mano(x,y,R,abre,conPelota,rot,alfa=1){
-  cx.save();cx.globalAlpha=alfa;cx.translate(x,y);
-  const sk=(a,b)=>{const g=cx.createLinearGradient(a[0]*R,a[1]*R,b[0]*R,b[1]*R);g.addColorStop(0,PIEL1);g.addColorStop(1,PIEL2);return g;};
-  /* brazo */
-  cx.fillStyle=sk([.4,.8],[2.4,4]);cx.strokeStyle=PIEL3;cx.lineWidth=R*.03;
-  cx.beginPath();cx.moveTo(.15*R,.95*R);cx.quadraticCurveTo(.9*R,.55*R,1.35*R,.7*R);cx.lineTo(2.9*R,5.5*R);cx.lineTo(.9*R,5.8*R);cx.quadraticCurveTo(.4*R,2.5*R,.15*R,.95*R);cx.fill();cx.stroke();
-  /* manga */
-  cx.fillStyle="#1e2b5c";cx.beginPath();cx.moveTo(.75*R,3.3*R);cx.quadraticCurveTo(1.6*R,2.75*R,2.45*R,3.15*R);cx.lineTo(3.2*R,6*R);cx.lineTo(.8*R,6*R);cx.closePath();cx.fill();
-  cx.fillStyle="#ff8a2a";cx.fillRect(.6*R,3.32*R,0,0);
-  /* palma (detrás) */
-  cx.fillStyle=sk([-.3,.3],[1,1.2]);cx.beginPath();cx.ellipse(.42*R,.62*R,.82*R,.58*R,-.45,0,7);cx.fill();cx.stroke();
-  if(conPelota)pelota(0,0,R,rot);
-  /* dedos: de la palma suben por el costado derecho de la pelota y la abrazan (las puntas quedan sobre la pelota) */
-  const angs=[1.25,.82,.38,-.06];
-  angs.forEach((a,i)=>{
-    const largo=[.62,.8,.78,.6][i],ab=abre*.55;
-    const b=[Math.cos(a)*1.0,Math.sin(a)*1.0],tipA=a-largo-ab*0.2,rad=.86+ab*.45;
-    const tp=[Math.cos(tipA)*rad,Math.sin(tipA)*rad],cp=[Math.cos(a-largo*.55)*(1.14+ab*.3),Math.sin(a-largo*.55)*(1.14+ab*.3)];
-    const w=R*[.2,.22,.21,.18][i];
-    cx.lineCap="round";cx.strokeStyle=PIEL3;cx.lineWidth=w+R*.05;cx.beginPath();cx.moveTo(b[0]*R,b[1]*R);cx.quadraticCurveTo(cp[0]*R,cp[1]*R,tp[0]*R,tp[1]*R);cx.stroke();
-    cx.strokeStyle=i%2?PIEL1:"#e2aa85";cx.lineWidth=w;cx.beginPath();cx.moveTo(b[0]*R,b[1]*R);cx.quadraticCurveTo(cp[0]*R,cp[1]*R,tp[0]*R,tp[1]*R);cx.stroke();
-    /* nudillos y uña */
-    cx.fillStyle="#f5d3bd";cx.beginPath();cx.ellipse(tp[0]*R,tp[1]*R,w*.32,w*.24,tipA+Math.PI/2,0,7);cx.fill();
-    cx.strokeStyle="#0002";cx.lineWidth=R*.015;cx.beginPath();cx.arc(cp[0]*R,cp[1]*R,w*.35,0,7);cx.stroke();
-  });
-  /* pulgar por delante, abajo a la izquierda */
-  const ta=abre*.5;cx.lineCap="round";
-  cx.strokeStyle=PIEL3;cx.lineWidth=R*.29;cx.beginPath();cx.moveTo(.1*R,1.02*R);cx.quadraticCurveTo(-.45*R,(1.05+ta*.2)*R,(-.72-ta*.35)*R,(.62+ta*.2)*R);cx.stroke();
-  cx.strokeStyle=PIEL1;cx.lineWidth=R*.24;cx.beginPath();cx.moveTo(.1*R,1.02*R);cx.quadraticCurveTo(-.45*R,(1.05+ta*.2)*R,(-.72-ta*.35)*R,(.62+ta*.2)*R);cx.stroke();
-  cx.fillStyle="#f5d3bd";cx.beginPath();cx.ellipse((-.74-ta*.35)*R,(.6+ta*.2)*R,R*.08,R*.06,-.9,0,7);cx.fill();
-  cx.restore();
+/* Mano real (fotos de Gonzalo hechas con ChatGPT, 1254×1254, transparentes): abierta para ir a buscar, con la pelota,
+   y suelta después del tiro. En coordenadas de la foto: punto de anclaje y por dónde sale la manga (para estirarla hasta el borde). */
+const MANOS={
+  abierta:{src:"assets/basket/mano-abierta.webp",anc:[590,500],manga:[867,1034]},
+  pelota:{src:"assets/basket/mano-pelota.webp",anc:[532,336],manga:[835,1147]},
+  suelta:{src:"assets/basket/mano-suelta.webp",anc:[720,470],manga:[899,1026]}
+};
+for(const k in MANOS){const im=new Image();im.src=MANOS[k].src+V;MANOS[k].img=im;}
+const PEL_R=321,MUNECA=[660,810];/* radio de la pelota y muñeca en la foto «pelota» */
+function mano(tipo,ax,ay,s,alfa=1){
+  const m=MANOS[tipo];if(!m||!m.img.complete||!m.img.naturalWidth)return;
+  const x0=ax-m.anc[0]*s,y0=ay-m.anc[1]*s,Z=1254*s;
+  cx.save();cx.globalAlpha=alfa;
+  /* manga estirada hasta fuera de la pantalla (abajo a la derecha) */
+  const p1=[x0+(m.manga[0]-6)*s,y0+Z],p2=[x0+Z,y0+(m.manga[1]-6)*s],d=[.5*3000,.866*3000];
+  const g=cx.createLinearGradient(p1[0],p1[1],p1[0]+d[0]*.1,p1[1]+d[1]*.1);g.addColorStop(0,"#1f2856");g.addColorStop(1,"#141a3a");
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(p1[0]-2,p1[1]-2);cx.lineTo(p2[0]-2,p2[1]-2);cx.lineTo(p2[0]+d[0],p2[1]+d[1]);cx.lineTo(p1[0]+d[0],p1[1]+d[1]);cx.closePath();cx.fill();
+  cx.drawImage(m.img,x0,y0,Z,Z);cx.restore();
 }
 /* Red y frente del aro tomados de la propia foto: se dibujan encima de la pelota cuando pasa por adentro. */
 const capaRed=new Map();
@@ -248,17 +232,17 @@ function paso(ahora){
   else if(fase==="buscar"){
     /* la mano baja al carrito, la agarra y la levanta hasta la posición de tiro */
     carrito();
-    const ini={x:W*.82,y:H+L.tiroR*1.2,r:sl.r*1.1};
-    if(tf<.55){const k=suave(tf/.55);mano(ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sl.r*1.05,1,false,0);}
-    else if(tf<.75){if(!bola.ag){bola.ag=1;SND.agarrar();}const k=(tf-.55)/.2;mano(sl.x,sl.y,sl.r*1.05,1-k,true,0);}
-    else if(tf<1.45){const k=suave((tf-.75)/.7);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.05,r=sl.r*1.05+(L.tiroR-sl.r*1.05)*k;bola.x=x;bola.y=y;bola.r=r;mano(x,y,r,0,true,k*.6);}
+    const sR=sl.r/PEL_R,ini={x:W*.95,y:H*1.05};
+    if(tf<.6){const k=suave(tf/.6);mano("abierta",ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sR*(1.6-.6*k));}
+    else if(tf<.75){mano("abierta",sl.x,sl.y,sR);}
+    else if(tf<1.5){if(!bola.ag){bola.ag=1;SND.agarrar();}const k=suave((tf-.75)/.75);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.05,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;mano("pelota",x,y,r/PEL_R);}
     else{quedan--;fase="apuntar";tf=0;potT=0;ayuda(T("👆 Tocá la pantalla cuando la barra esté en verde","👆 Tap when the bar is in the green","👆 Нажми, когда полоска в зелёной зоне"));}
   }
   else if(fase==="apuntar"){
     carrito();
     const vel=.8+tiro*.13;potT+=dt*vel;const f=potT%2;pot=f<1?f:2-f;
     const bob=Math.sin(tf*3)*L.tiroR*.04;bola.x=L.tiroX;bola.y=L.tiroY+bob;bola.r=L.tiroR;
-    mano(bola.x,bola.y,bola.r,0,true,.6);barra();
+    mano("pelota",bola.x,bola.y,bola.r/PEL_R);barra();
   }
   else if(fase==="vuelo"){
     carrito();
@@ -266,7 +250,7 @@ function paso(ahora){
     const x=res.sx+(res.tx-res.sx)*k,y=res.sy+(res.ty-res.sy)*k-A0*4*k*(1-k),r=res.sr+(res.tr-res.sr)*Math.pow(k,.55);
     bola.x=x;bola.y=y;bola.r=r;bola.rot=(bola.rot||0)-dt*9;
     /* la mano acompaña el tiro (muñeca) y se va para abajo */
-    const km=Math.min(1,tf/.5);if(km<1)mano(L.tiroX,L.tiroY-L.tiroR*.45*Math.sin(Math.min(1,km*2)*Math.PI*.5)+L.tiroR*4*Math.max(0,km-.45),L.tiroR,Math.min(1,km*2)*.8,false,0,1-Math.max(0,km-.45)*1.8);
+    const km=Math.min(1,tf/.6),sM=L.tiroR/PEL_R;if(km<1)mano("suelta",L.tiroX+(MUNECA[0]-532)*sM,L.tiroY+(MUNECA[1]-336)*sM-L.tiroR*.35*Math.sin(Math.min(1,km*2.5)*Math.PI*.5)+L.tiroR*5*Math.max(0,km-.4)**1.5,sM,1-Math.max(0,km-.5)*2);
     pelota(x,y,r,bola.rot);
     if(k>=1)despuesVuelo();
   }
