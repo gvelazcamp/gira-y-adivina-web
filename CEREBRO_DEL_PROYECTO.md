@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1679 Sin energía: es el único cartel que se ve
+- **Pedido de Gonzalo:** «que este sea el único popup que ven después de quedarse sin energía» (en la prueba, después de compartir apareció «Instalá Girá y Adiviná»).
+- extensiones.js (guardia `gpFrenar` con MutationObserver): mientras está el cartel sin energía o el anuncio propio, cualquier capa `capa*`/`pop*` que se abra sola (sin un toque en los últimos 1,5 s) se cierra al instante; y 60 s después de cerrarlo se frenan los automáticos conocidos (`capaInstalarIOS`, `capaPlayWeb`, `capaPromoTienda`, `capaPromoEventos`, `capaTutorial`, `popTeleNov`). Lo que abre la persona tocando (tienda, Pase VIP, otro juego) sí se abre. Vale para todos (no solo iPhone).
+- Probado con iPhone 13 emulado: instalar y promo de tienda no aparecen con el cartel abierto ni después de compartir; la tienda abierta a propósito sí.
+
 ### 26/12/2026 — v1678 iPhone: compartir queda gris después de usarlo
 - **Pedido de Gonzalo:** «dejemos por ahora una vez y se bloquee, queda gris, después solo por anuncio». Charlado antes: a futuro, invitar amigos estilo Candy Crush (+1 ⚡ por cada amigo que entra con tu enlace, sin límite por día) — idea, no hecho.
 - extensiones.js (`compartirUsado`): en el recuadro «Elegí cómo ganar +1 ⚡», la opción compartir dice «+1 ⚡ gratis» (antes «1 vez por día»); ya usada ese día queda gris, desactivada, con «✓ Ya compartiste hoy», y se sigue pudiendo mirar el anuncio.

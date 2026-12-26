@@ -348,6 +348,20 @@ const Fichas=(()=>{
     pintar();tm=setInterval(()=>{if(!d.isConnected){clearInterval(tm);alCancelar&&alCancelar();return;}if(document.visibilityState!=="visible")return;quedan--;pintar();if(quedan<=0)fin();},1000);
   }
   window.GyaCasaAnuncio=casaAnuncio;
+  /* 26/12/2026 (Gonzalo: «que este sea el único popup que ven después de quedarse sin energía»): mientras está el cartel sin energía
+     o el anuncio propio, cualquier otro cartel que se abra solo (sin que la persona toque) se cierra al instante; y durante 60 s
+     después, se frenan los carteles automáticos conocidos (instalar en iPhone, Google Play, promo de tienda/eventos, tele, tutorial). */
+  let gpToque=0,gpHasta=0;
+  document.addEventListener("pointerdown",()=>{gpToque=Date.now();},true);
+  const GP_AUTO=/^(capaInstalarIOS|capaPlayWeb|capaPromoTienda|capaPromoEventos|capaTutorial|popTeleNov)$/;
+  const gpAbierto=()=>!!document.querySelector(".fx-capa,#caAd");
+  const gpFrenar=e=>{if(!e||e.nodeType!==1||e.closest(".fx-capa,#caAd"))return;const id=e.id||"";
+    if(gpAbierto()){if(Date.now()-gpToque<1500||!/^(capa|pop)/i.test(id))return;}
+    else if(Date.now()>gpHasta||!GP_AUTO.test(id))return;
+    if(id==="popTeleNov")e.remove();else e.classList.remove("ver");};
+  try{new MutationObserver(ms=>{const ab=gpAbierto();if(ab)gpHasta=Date.now()+60000;if(!ab&&Date.now()>gpHasta)return;
+    for(const m of ms){if(m.type==="attributes"){if(m.target.classList?.contains("ver"))gpFrenar(m.target);}else m.addedNodes.forEach(n=>{if(n.nodeType===1&&/^(capa|pop)/i.test(n.id||""))gpFrenar(n);});}})
+    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});}catch(_){}
   function compartirUsado(id){if(!esIPhone()||typeof navigator.share!=="function")return false;try{return localStorage.getItem("gya_compartir_energia_"+id)===String(Math.floor(Date.now()/86400000));}catch(_){return false;}}
   function sinFichas(id,reintentar){
     document.querySelectorAll(".fx-capa").forEach(x=>x.remove());clearInterval(timerCartel);
