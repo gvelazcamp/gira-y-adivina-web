@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1646: Fútbol de Tapitas, fuerza con el palo como en el Pool
+- Gonzalo pidió cargar la potencia «como el Pool con el palo». Ahora: tocás una de tus tapitas (apunta sola a la pelota), arrastrás en la cancha para cambiar la dirección (línea punteada + hacia dónde sale la pelota en amarillo) y bajás el palo de la derecha (`#fuerza`/`#fzZona`, mismo dibujo que el Pool); al soltar sale el tiro con esa fuerza. El rival también muestra su línea y carga el palo antes de tirar. Se sacó el «arrastrar para atrás» y la barrita de abajo.
+- Opinión dada a Gonzalo: botones «pasar / disparar / acomodar» no hacen falta (cada tiro ya es pase o disparo según adónde apuntes; «acomodar» rompe la gracia del juego).
+- La cancha deja lugar a la derecha para el palo (`COLB`), en celular y PC.
+
 ### 26/12/2026 — v1645: Fútbol de Tapitas, todas las banderas + buscador + «Ver más países»
 - Gonzalo: «como en el registro»: abajo de las 16 banderas, «Buscar país…» y «Ver más países» con las mismas regiones del registro (copia de `paisesPilotoRegiones` en futbol-tapitas.html → si se agregan países al registro, copiarlos también acá). Al elegir uno que no está en las 16, se pone primero. Arranca con el país del jugador (`paisOrigenActual`).
 - Banderas: `assets/banderas/<código>.webp` (96 px, 251 países + gb-eng, ~1 MB en total, se bajan solo las que se ven), sacadas de flag-icons (licencia MIT, `assets/banderas/LICENSE-flag-icons.txt`). Si una imagen no cargó, usa el dibujo propio de antes. Nombres con Intl en ES/EN/RU.
