@@ -348,6 +348,7 @@ const Fichas=(()=>{
     pintar();tm=setInterval(()=>{if(!d.isConnected){clearInterval(tm);alCancelar&&alCancelar();return;}if(document.visibilityState!=="visible")return;quedan--;pintar();if(quedan<=0)fin();},1000);
   }
   window.GyaCasaAnuncio=casaAnuncio;
+  function compartirUsado(id){if(!esIPhone()||typeof navigator.share!=="function")return false;try{return localStorage.getItem("gya_compartir_energia_"+id)===String(Math.floor(Date.now()/86400000));}catch(_){return false;}}
   function sinFichas(id,reintentar){
     document.querySelectorAll(".fx-capa").forEach(x=>x.remove());clearInterval(timerCartel);
     const otro=JUEGOS.filter(x=>x!==id&&EXTENSIONES.some(e=>e.id===x&&e.estado==="disponible")).map(x=>[x,de(x).n]).sort((a,b)=>b[1]-a[1])[0];
@@ -365,7 +366,9 @@ const Fichas=(()=>{
     (document.getElementById("extShell")||document.body).appendChild(c);
     /* 26/12/2026 (Gonzalo: «que elijan entre los dos y elijan qué hacer»): en iPhone, si están el anuncio propio y compartir,
        van juntos en un recuadro «Elegí cómo ganar +1 ⚡» con dos opciones lado a lado. Compartir sigue siendo una vez por día. */
-    {const a1=c.querySelector("#fxAnuncio"),s1=c.querySelector("#fxCompartir");
+    {const a1=c.querySelector("#fxAnuncio");let s1=c.querySelector("#fxCompartir");
+      /* 26/12/2026 (Gonzalo: «una vez y se bloquee, queda gris; después solo por anuncio»): ya compartido hoy, la opción queda gris y sin tocar. */
+      if(!s1&&a1&&casaOk()&&compartirUsado(id)){s1=document.createElement("button");s1.type="button";s1.disabled=true;s1.dataset.usado="1";a1.after(s1);}
       if(a1&&s1&&casaOk()){const box=document.createElement("div");box.className="fx-elegir";
         box.style.cssText="border:2px solid #F5B301;border-radius:18px;padding:12px;margin:6px 0 4px;background:#F5B30114";
         box.innerHTML='<div style="font-weight:900;font-size:17px;color:#F5B301;text-align:center;margin-bottom:10px">'+tx("Elegí cómo ganar +1 ⚡","Choose how to get +1 ⚡","Выбери, как получить +1 ⚡")+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>';
@@ -373,7 +376,8 @@ const Fichas=(()=>{
         const op=(b,ico,t,sub)=>{b.className="fx-principal";b.style.cssText="margin:0;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15;min-height:96px;justify-content:center";
           b.innerHTML='<span style="font-size:30px">'+ico+'</span><b style="font-size:15px">'+t+'</b><small style="font-size:12px;opacity:.8">'+sub+'</small>';g.appendChild(b);};
         op(a1,"🎬",tx("Mirar un anuncio","Watch an ad","Смотреть рекламу"),tx("15 segundos","15 seconds","15 секунд"));
-        op(s1,"📤",tx("Compartir el juego","Share the game","Поделиться игрой"),tx("1 vez por día","once a day","1 раз в день"));}}
+        if(s1.dataset.usado){op(s1,"📤",tx("Compartir el juego","Share the game","Поделиться игрой"),tx("✓ Ya compartiste hoy","✓ Already shared today","✓ Уже поделился сегодня"));s1.className="fx-otro";s1.style.filter="grayscale(1)";s1.style.opacity=".45";s1.style.boxShadow="none";s1.style.cursor="default";}
+        else op(s1,"📤",tx("Compartir el juego","Share the game","Поделиться игрой"),tx("+1 ⚡ gratis","+1 ⚡ free","+1 ⚡ бесплатно"));}}
     let viendo=false;
     const cerrarC=()=>{clearInterval(timerCartel);c.remove();};
     const continuar=()=>{cerrarC();if(typeof reintentar==="function")reintentar();};

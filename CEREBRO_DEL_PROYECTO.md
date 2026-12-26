@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1678 iPhone: compartir queda gris después de usarlo
+- **Pedido de Gonzalo:** «dejemos por ahora una vez y se bloquee, queda gris, después solo por anuncio». Charlado antes: a futuro, invitar amigos estilo Candy Crush (+1 ⚡ por cada amigo que entra con tu enlace, sin límite por día) — idea, no hecho.
+- extensiones.js (`compartirUsado`): en el recuadro «Elegí cómo ganar +1 ⚡», la opción compartir dice «+1 ⚡ gratis» (antes «1 vez por día»); ya usada ese día queda gris, desactivada, con «✓ Ya compartiste hoy», y se sigue pudiendo mirar el anuncio.
+
 ### 26/12/2026 — v1677 iPhone: «Elegí cómo ganar +1 ⚡»
 - **Pedido de Gonzalo:** «que elijan entre los dos y elijan qué hacer; que sea una vez el de compartir».
 - extensiones.js (`sinFichas`, recuadro `.fx-elegir`): en iPhone, cuando están el anuncio propio y compartir, van juntos en un recuadro amarillo «Elegí cómo ganar +1 ⚡» con dos opciones lado a lado: «🎬 Mirar un anuncio · 15 segundos» y «📤 Compartir el juego · 1 vez por día». Ya compartido ese día, queda solo el botón del anuncio. ES/EN/RU.
