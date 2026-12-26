@@ -496,11 +496,19 @@ function paredes(o){
   }else if(o.y>FB-o.r&&Math.abs(o.x-CX)>GW){o.y=FB-o.r;o.vy=-Math.abs(o.vy)*e;}
   for(const [px,py] of postes){const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy),mn=o.r+4;if(d<mn&&d>0){const nx=dx/d,ny=dy/d;o.x=px+nx*mn;o.y=py+ny*mn;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=1.7*vn*nx;o.vy-=1.7*vn*ny;sonar(.5);}}}
 }
+/* v1672 (Gonzalo: «con la flecha le apunté al pase, tiene que ir al pase»): la primera vez que la tapita que tirás toca la pelota
+   (sin haber tocado antes otra cosa ni rebotado), la pelota sale hacia donde marca la flecha y la tapita sigue detrás, más lenta. */
+let dirTiro=null;
+function guiaPelota(a,b){
+  if(!tirador||!dirTiro||toco||primero||!((a===tirador&&b===pelota)||(b===tirador&&a===pelota)))return null;
+  const t=tirador,vt=Math.hypot(t.vx,t.vy);if(vt<.3||(t.vx*dirTiro.x+t.vy*dirTiro.y)/vt<.97)return null;
+  return()=>{const sp=Math.max(Math.hypot(pelota.vx,pelota.vy),vt*1.2);pelota.vx=dirTiro.x*sp;pelota.vy=dirTiro.y*sp;t.vx=dirTiro.x*vt*.4;t.vy=dirTiro.y*vt*.4;};
+}
 function choques(){
   for(let i=0;i<piezas.length;i++)for(let j=i+1;j<piezas.length;j++){
     const a=piezas[i],b=piezas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mn=a.r+b.r;
     if(d<mn&&d>0){const nx=dx/d,ny=dy/d,sol=(mn-d),ta=a.m+b.m;a.x-=nx*sol*b.m/ta;a.y-=ny*sol*b.m/ta;b.x+=nx*sol*a.m/ta;b.y+=ny*sol*a.m/ta;
-      const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){if(tirador&&(a===tirador||b===tirador)){const o=a===tirador?b:a;if(!primero){primero=o;if(o.eq>=0&&o.eq!==tirador.eq)faltaPos={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}if(o===pelota)toco=true;}else if(toco&&tirador&&(a===pelota||b===pelota)){const o=a===pelota?b:a;if(o.eq>=0){if(o.eq!==tirador.eq)rivalT=true;else if(!rivalT&&!pase){pase=true;receptor=o;if(pases<MAX_PASES){const ex=pelota.x-o.x,ey=pelota.y-o.y,el=Math.hypot(ex,ey)||1;iman={x:o.x+ex/el*(o.r+RB+1),y:o.y+ey/el*(o.r+RB+1),o};}}}}const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;sonar(Math.min(1,-vr/12));}}
+      const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){const guiar=guiaPelota(a,b);if(tirador&&(a===tirador||b===tirador)){const o=a===tirador?b:a;if(!primero){primero=o;if(o.eq>=0&&o.eq!==tirador.eq)faltaPos={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}if(o===pelota)toco=true;}else if(toco&&tirador&&(a===pelota||b===pelota)){const o=a===pelota?b:a;if(o.eq>=0){if(o.eq!==tirador.eq)rivalT=true;else if(!rivalT&&!pase){pase=true;receptor=o;if(pases<MAX_PASES){const ex=pelota.x-o.x,ey=pelota.y-o.y,el=Math.hypot(ex,ey)||1;iman={x:o.x+ex/el*(o.r+RB+1),y:o.y+ey/el*(o.r+RB+1),o};}}}}const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;if(guiar)guiar();sonar(Math.min(1,-vr/12));}}
   }
 }
 /* v1656 (Gonzalo: sin botón 🥅, todo gol vale): los dos arqueros reaccionan solos. Si la pelota va hacia su arco y está cerca, se corren hacia donde va a cruzar, un poco por vez (no llegan a todo). Solo si el arquero está cerca de su línea. */
@@ -620,7 +628,7 @@ function rayo(o,dx,dy){
   return{t:best,hit};
 }
 const MAXD=170,VMAX=22;
-function tirar(o,dx,dy,f){soltarArq();marcaFalta=null;viaje=null;if(anunciado&&turno===0){const gk=piezas.find(p=>p.eq===1&&p.gk);if(gk){gk.m=6;arqObj={o:gk,x:arqSecreto,y:FT+RC+6};}}sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;iman=null;toco=false;primero=null;pase=false;rivalT=false;receptor=null;faltaPos=null;indirecta=false;tirador=o;aviso("",1);}
+function tirar(o,dx,dy,f){soltarArq();marcaFalta=null;viaje=null;if(anunciado&&turno===0){const gk=piezas.find(p=>p.eq===1&&p.gk);if(gk){gk.m=6;arqObj={o:gk,x:arqSecreto,y:FT+RC+6};}}sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;{const L=Math.hypot(dx,dy)||1;dirTiro={x:dx/L,y:dy/L};}moviendo=true;iman=null;toco=false;primero=null;pase=false;rivalT=false;receptor=null;faltaPos=null;indirecta=false;tirador=o;aviso("",1);}
 
 /* ---------- Bot ---------- */
 /* v1659 (Gonzalo: «como en el pool, que la máquina tenga formas de tirar, nivel medio difícil»): el bot prueba muchos tiros
@@ -628,8 +636,8 @@ function tirar(o,dx,dy,f){soltarArq();marcaFalta=null;viaje=null;if(anunciado&&t
    pases a sus tapitas, despejes y dejar la pelota lejos de tus tapitas. Nivel medio: no siempre elige el mejor y le tiembla un poco la mano. */
 let SIM=false;
 function simular(a,ux,uy,f){
-  const guard=piezas.map(o=>[o.x,o.y,o.vx,o.vy]),G=[iman,toco,primero,pase,rivalT,receptor,faltaPos,tirador];
-  SIM=true;for(const o of piezas){o.vx=o.vy=0;}a.vx=ux*VMAX*f;a.vy=uy*VMAX*f;tirador=a;iman=null;toco=false;primero=null;pase=false;rivalT=false;receptor=null;faltaPos=null;
+  const guard=piezas.map(o=>[o.x,o.y,o.vx,o.vy]),G=[iman,toco,primero,pase,rivalT,receptor,faltaPos,tirador,dirTiro];
+  SIM=true;for(const o of piezas){o.vx=o.vy=0;}a.vx=ux*VMAX*f;a.vy=uy*VMAX*f;tirador=a;{const L=Math.hypot(ux,uy)||1;dirTiro={x:ux/L,y:uy/L};}iman=null;toco=false;primero=null;pase=false;rivalT=false;receptor=null;faltaPos=null;
   let golDe=-1,n=0;
   for(;n<320;n++){
     for(let s2=0;s2<4;s2++){for(const o of piezas){o.x+=o.vx/4;o.y+=o.vy/4;}choques();for(const o of piezas)paredes(o);reflejo();
@@ -638,7 +646,7 @@ function simular(a,ux,uy,f){
     if(pelota.y<FT-RB){golDe=0;break;}if(pelota.y>FB+RB){golDe=1;break;}if(!alguno)break;}
   const r={golDe,toco,pase,receptor,rivalT,falta:!!(primero&&primero!==pelota&&primero.eq>=0&&primero.eq!==a.eq),bx:pelota.x,by:pelota.y,
     cerca:Math.min(...piezas.filter(o=>o.eq>=0&&o.eq!==a.eq).map(o=>Math.hypot(o.x-pelota.x,o.y-pelota.y)))};
-  piezas.forEach((o,i)=>{[o.x,o.y,o.vx,o.vy]=guard[i];});[iman,toco,primero,pase,rivalT,receptor,faltaPos,tirador]=G;SIM=false;
+  piezas.forEach((o,i)=>{[o.x,o.y,o.vx,o.vy]=guard[i];});[iman,toco,primero,pase,rivalT,receptor,faltaPos,tirador,dirTiro]=G;SIM=false;
   return r;}
 function puntaje(r,eq,tipo){
   /* v1662 (Gonzalo: «patean por patear, sin sentido»): prioridades de jugador de verdad: 1) gol, 2) pase que avanza,

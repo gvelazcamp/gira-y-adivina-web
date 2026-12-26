@@ -654,6 +654,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1672 Fut Tap: la pelota sale adonde marca la flecha
+- **Pedido de Gonzalo:** «con la flecha le apunté al pase, tiene que ir al pase»; «tiene que ir la pelota y la tapita con la flecha».
+- **Antes:** la flecha marcaba solo adónde iba la tapita; la pelota salía según dónde la tocaba (como el pool), y si la tocaba de costado se iba para otro lado.
+- **Ahora (`guiaPelota` en `futbol-tapitas.html`):** la primera vez que la tapita que tirás toca la pelota (sin tocar antes otra cosa ni rebotar en la pared), la pelota sale exactamente hacia la flecha (velocidad = la mayor entre la del choque y 1,2× la de la tapita) y la tapita sigue detrás por la misma línea al 40 %. Vale igual para el bot (su simulación usa la misma física) y online.
+- **Probado:** la pelota sale con el mismo ángulo que la flecha en todos los casos (también tocada de costado); 3 partidos automáticos sin errores ni trabas; online 42 tiros sin desincronizar.
+
 ### 26/12/2026 — v1671 Fut Tap: el nombre del jugador no tapa la pelota
 - **Pedido de Gonzalo (video):** «hice un pase con Santiago Mele y salió para otro lado».
 - **Qué pasaba:** después del pase la pelota queda pegada arriba de la tapita que la recibió, y el nombre del jugador (v1669, otra sesión) se dibujaba justo ahí, ENCIMA de la pelota: no se veía. Gonzalo apuntó en diagonal (arriba a la derecha); la tapita fue para ese lado, pero tocó la pelota por el costado y la pelota salió para el otro lado (arriba a la izquierda). Física correcta, pero sin ver la pelota parecía un error.
