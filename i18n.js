@@ -366,7 +366,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Duelo de Conocimiento":"Knowledge Duel","Banderas, matemática, famosos y fútbol · Contra BOT u online con micrófono":"Flags, math, celebrities and sports stars · Against a BOT or online by voice",
   "🔥 Más populares":"🔥 Most popular","Los que más se juegan":"The most played","⚔️ Desafiá a un amigo":"⚔️ Challenge a friend","1 vs 1, cada uno en su celular":"1 vs 1, each on their own phone",
   "🤝 Colaborativos":"🤝 Co-op","Jueguen juntos en el mismo tablero":"Play together on the same board","🏆 Desafíos":"🏆 Challenges","Superá tus récords":"Beat your records",
-  "🎉 Juegos de previa":"🎉 Party games","Para jugar en grupo con un solo celular":"To play in a group with a single phone","Todos":"All","🤝 En equipo":"🤝 Team","⚔️ Vs amigo":"⚔️ Vs friend","🎉 Previa":"🎉 Party",
+  "🎉 Juegos de previa":"🎉 Party games","Para jugar en grupo con un solo celular":"To play in a group with a single phone","Todos":"All","✨ Novedades":"✨ What's new","Los juegos más nuevos":"The newest games","🤝 En equipo":"🤝 Team","⚔️ Vs amigo":"⚔️ Vs friend","🎉 Previa":"🎉 Party",
   "❤️ Mis favoritos":"❤️ My favorites","Tocá el corazón de un juego para tenerlo acá":"Tap a game's heart to keep it here","Palabra Secreta":"Secret Word","Ahorcado Rioplatense":"Hangman","Tutti Frutti":"Stop"
   });
   Object.assign(EN,{

@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1660 Extensiones: filtro «✨ Novedades» + logo nuevo de Fut Tap (opción A)
+- **Pedido de Gonzalo:** poner el logo opción A; arriba, al lado de «Todos», un filtro «Novedades»; Fut Tap sigue solo para él.
+- **Qué se hizo:** `extensiones.js`: `NOVEDADES` (orden: futbol-tapitas, reloj-mental, pool-uruguayo, duelo-conocimiento, truco-uruguayo, agarrame-un-huevo, batalla-naval-bano) y el chip «✨ Novedades» después de «Todos» (EN «What's new», RU «Новинки»). Los juegos `soloGonzalo` (Fut Tap) solo aparecen para Gonzalo. `logo-futbol-tapitas.svg` = opción A (tapita con la bandera de Uruguay, botón y «FUT TAP» dorado; diseño propio). Para sumar un juego nuevo a Novedades, ponerlo primero en `NOVEDADES`.
+- **Probado:** Playwright lobby como Gonzalo (412 y 1366: ve Fut Tap primero) y como otro usuario (360: no lo ve). Los filtros pasan a 2 renglones en celular. Sin errores.
+
 ### 26/12/2026 — v1659 Fut Tap: varios cantos, grito de gol, música antes del partido, bot nivel medio y aro del pase
 - **Pedido de Gonzalo:** otras canciones de hinchada distintas hasta terminar el partido, grito de gol, música del Pool antes del partido, revisar un pase que recibió «otro», y que la máquina tenga formas de tirar (nivel medio difícil, como en el Pool).
 - **Qué se hizo:** `futbol-tapitas.html`: 5 cantos (`assets/futbol/hinchada.mp3` … `hinchada5.mp3`) que suenan uno atrás del otro al azar durante el partido; `gol.mp3` en cada gol; `assets/pool/musica.mp3` en el menú, formación, VS y fin (se corta al arrancar el partido). El 🔊 quedó siempre visible arriba a la derecha (también en el menú). Bot nuevo: `pensarBot`/`simular`/`puntaje` prueban 28 tiros por tapita (7 ángulos × 4 fuerzas) con la misma física del juego (sin sonido) y puntúan gol, pase, falta, avance y dejar la pelota lejos de tus tapitas; nivel medio: elige al azar entre los mejores, 15 % un tiro peor, y ±3° / ±8 % de temblor. Piensa una tapita por vez (`setTimeout`) para no trabar el celular.

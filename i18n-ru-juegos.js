@@ -133,6 +133,8 @@ All|Все
 🤝 Team|🤝 Команда
 ⚔️ Vs friend|⚔️ Против друга
 🎉 Party|🎉 Вечеринка
+✨ What's new|✨ Новинки
+The newest games|Самые новые игры
 ⚔️ Challenge a friend|⚔️ Вызови друга
 Screens|Экраны
 📱 Phone|📱 Телефон
