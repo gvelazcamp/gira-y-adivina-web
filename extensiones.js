@@ -363,6 +363,17 @@ const Fichas=(()=>{
       '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
 
     (document.getElementById("extShell")||document.body).appendChild(c);
+    /* 26/12/2026 (Gonzalo: «que elijan entre los dos y elijan qué hacer»): en iPhone, si están el anuncio propio y compartir,
+       van juntos en un recuadro «Elegí cómo ganar +1 ⚡» con dos opciones lado a lado. Compartir sigue siendo una vez por día. */
+    {const a1=c.querySelector("#fxAnuncio"),s1=c.querySelector("#fxCompartir");
+      if(a1&&s1&&casaOk()){const box=document.createElement("div");box.className="fx-elegir";
+        box.style.cssText="border:2px solid #F5B301;border-radius:18px;padding:12px;margin:6px 0 4px;background:#F5B30114";
+        box.innerHTML='<div style="font-weight:900;font-size:17px;color:#F5B301;text-align:center;margin-bottom:10px">'+tx("Elegí cómo ganar +1 ⚡","Choose how to get +1 ⚡","Выбери, как получить +1 ⚡")+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>';
+        const g=box.lastChild;a1.parentNode.insertBefore(box,a1);
+        const op=(b,ico,t,sub)=>{b.className="fx-principal";b.style.cssText="margin:0;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15;min-height:96px;justify-content:center";
+          b.innerHTML='<span style="font-size:30px">'+ico+'</span><b style="font-size:15px">'+t+'</b><small style="font-size:12px;opacity:.8">'+sub+'</small>';g.appendChild(b);};
+        op(a1,"🎬",tx("Mirar un anuncio","Watch an ad","Смотреть рекламу"),tx("15 segundos","15 seconds","15 секунд"));
+        op(s1,"📤",tx("Compartir el juego","Share the game","Поделиться игрой"),tx("1 vez por día","once a day","1 раз в день"));}}
     let viendo=false;
     const cerrarC=()=>{clearInterval(timerCartel);c.remove();};
     const continuar=()=>{cerrarC();if(typeof reintentar==="function")reintentar();};

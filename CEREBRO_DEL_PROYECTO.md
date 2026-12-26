@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1677 iPhone: «Elegí cómo ganar +1 ⚡»
+- **Pedido de Gonzalo:** «que elijan entre los dos y elijan qué hacer; que sea una vez el de compartir».
+- extensiones.js (`sinFichas`, recuadro `.fx-elegir`): en iPhone, cuando están el anuncio propio y compartir, van juntos en un recuadro amarillo «Elegí cómo ganar +1 ⚡» con dos opciones lado a lado: «🎬 Mirar un anuncio · 15 segundos» y «📤 Compartir el juego · 1 vez por día». Ya compartido ese día, queda solo el botón del anuncio. ES/EN/RU.
+- Probado con iPhone 13 emulado: recuadro con las dos opciones; compartir da +1 ⚡; la siguiente vez sale solo el anuncio.
+
 ### 26/12/2026 — v1676 iPhone: «🎬 Mirá un anuncio · +1 ⚡» con anuncio propio de 15 s
 - **Pedido de Gonzalo:** «a los iPhone un popup tipo anuncio, que tengan el mismo mecanismo que el anuncio de Android». Eligió A, B y C alternando y 15 s; los dos botones (compartir y anuncio) juntos los decidió Claude cuando preguntó «vos qué decís».
 - extensiones.js (`casaOk`, `casaAnuncio`, `CASA_J`, `window.GyaCasaAnuncio`, CSS `#caAd`): en iPhone/iPad sin anuncio real, el cartel sin energía muestra «🎬 ¿Seguís jugando? Mirá un anuncio · +1 ⚡» además de «📤 Compartí…» y todo lo de antes. Abre un anuncio propio a pantalla completa de nuestros juegos (Rosco, Tutti Frutti, Palabra Secreta, Sopa Fugaz, Silabario, Impostor, Ahorcado), alternando estilos: A video (logo grande + «JUGAR AHORA»), B ficha de app (tarjeta blanca con estrellas), C «Más de 30 juegos te esperan» con 4 logos (`gya_casa_ad_n`). Cartel «Anuncio», «Recompensa en N s» y barra amarilla; no se puede cerrar, el tiempo corre solo con la pantalla a la vista; el botón del anuncio avisa «Terminá de mirar para ganar la energía». Al terminar: «¡Ganaste +1 energía!» → «Seguir jugando ▶» da +1 ⚡ y arranca el juego. ES/EN/RU. En Android y en la web sin anuncio no cambia nada.
