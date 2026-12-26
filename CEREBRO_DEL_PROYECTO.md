@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1643: Ranking de amigos sin «Invitar amigos» ni «Cambiar apodo»
+- Gonzalo: en la capa del Ranking de amigos (`#capaRanking`) se ocultó la fila `.rk-acciones` (`#rkCompartir` «📤 Invitar amigos» y `#rkSalir` «✏️ Cambiar apodo»); queda el título, la línea «Vos: …» y la lista. Los botones siguen en el HTML ocultos (sus handlers no fallan).
+
 ### 26/12/2026 — v1642: «Fútbol de Tapitas» (prueba, solo Gonzalo)
 - Pedido de Gonzalo: fútbol de tapitas/botones como cuando éramos chicos, apuntando como en el Pool, arrancando en su usuario; «las tapitas van a ser dibujadas banderas de países primero».
 - `futbol-tapitas.html` (todo el juego, canvas) + `futbol-tapitas.js` (iframe a pantalla completa como Pool) + `logo-futbol-tapitas.svg`. En extensiones.js `id:"futbol-tapitas"`, `soloGonzalo:true`, insignia «🧪 Prueba» (cae en Desafíos). Cargador: MODULOS_CARGA + `recursos`/`grupos` de index.html.
