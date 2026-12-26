@@ -287,6 +287,67 @@ const Fichas=(()=>{
   function esIPhone(){const u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}
   function compartirOk(id){if(!esIPhone()||typeof navigator.share!=="function"||window.GYAAds?.rewardReady?.())return false;
     try{return localStorage.getItem("gya_compartir_energia_"+id)!==String(Math.floor(Date.now()/86400000));}catch(_){return false;}}
+  /* 26/12/2026 (Gonzalo: «a los iPhone un popup tipo anuncio, con el mismo mecanismo que el anuncio de Android»): en iPhone/iPad
+     (sin anuncios reales) «🎬 Mirá un anuncio · +1 ⚡» abre un anuncio propio de 15 s de nuestros juegos, alternando 3 estilos
+     (A video, B ficha de app, C varios juegos). No se puede cerrar; el tiempo solo corre con la pantalla a la vista. Al terminar:
+     «¡Ganaste +1 energía!» → Seguir jugando. Si lo cierran (✕ aparece recién al final) o salen, no da nada. */
+  const CASA_SEG=15;
+  const CASA_J=[["rosco-rioplatense","assets/rosco/logo.webp",["¿Te animás al Rosco?","Up for the Rosco?","Рискнёшь сыграть в Rosco?"],["De la A a la Z, contra el reloj.","From A to Z, against the clock.","От А до Я, на время."]],
+    ["tutti-frutti","assets/tutti/logo.webp",["Tutti Frutti online","Tutti Frutti online","Tutti Frutti онлайн"],["Jugá con amigos, cada uno con su celular.","Play with friends, each on their own phone.","Играй с друзьями, каждый со своего телефона."]],
+    ["palabra-secreta","assets/palabra-secreta/logo.webp",["Adiviná la Palabra Secreta","Guess the Secret Word","Угадай тайное слово"],["Pocas pistas, muchos intentos… ¿o al revés?","Few clues, many tries… or the other way round?","Мало подсказок, много попыток… или наоборот?"]],
+    ["sopa-fugaz","assets/sopa/logo.webp",["Sopa Fugaz","Sopa Fugaz","Sopa Fugaz"],["Encontrá las palabras antes de que se escapen.","Find the words before they get away.","Найди слова, пока они не исчезли."]],
+    ["silabario-rioplatense","assets/silabario/logo.webp",["Armá palabras con sílabas","Build words with syllables","Собирай слова из слогов"],["Rápido y adictivo.","Fast and addictive.","Быстро и затягивает."]],
+    ["impostor","assets/impostor/logo.webp",["¿Quién es el Impostor?","Who is the Impostor?","Кто самозванец?"],["El juego para la previa con amigos.","The party game for friends.","Игра для вечеринки с друзьями."]],
+    ["ahorcado-rioplatense","assets/ahorcado/logo.webp",["El Ahorcado de siempre","The classic Hangman","Классическая Виселица"],["Girá la ruleta y salvalo letra por letra.","Spin the wheel and save him letter by letter.","Крути рулетку и спасай его по букве."]]];
+  const casaT=a=>ru()?a[2]:gyaT(a[0],a[1]);
+  function casaOk(){return esIPhone()&&!window.GYAAds?.rewardReady?.();}
+  function casaCss(){if(document.getElementById("caCss"))return;const st=document.createElement("style");st.id="caCss";st.textContent=`
+#caAd{position:fixed;inset:0;z-index:100000;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none}
+#caAd *{box-sizing:border-box}#caAd .ca-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+#caAd .ca-tag{background:#ffcc00;color:#111;font-weight:800;font-size:12px;padding:3px 8px;border-radius:4px}
+#caAd .ca-cnt{background:#0009;border:1px solid #fff5;border-radius:16px;padding:5px 11px;font-size:13px}
+#caAd .ca-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#fff3}#caAd .ca-bar i{display:block;height:100%;width:0;background:#ffcc00;transition:width 1s linear}
+#caAd .ca-cta{border-radius:14px;padding:16px;text-align:center;font-weight:900;font-size:18px;border:0;color:#fff;width:100%}
+#caAd.ca-a{background:radial-gradient(circle at 50% 35%,#4b2a8f,#120a2e 70%)}
+#caAd.ca-a .ca-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:70px 24px 90px;text-align:center}
+#caAd.ca-a img{width:min(72vw,300px);max-height:38vh;object-fit:contain}#caAd.ca-a h2{font-size:28px;font-weight:900;margin:0}#caAd.ca-a p{font-size:17px;opacity:.85;margin:0}
+#caAd.ca-a .ca-cta{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);left:24px;right:24px;width:auto;background:#16a34a}
+#caAd.ca-b{background:linear-gradient(#0f172a,#1e293b)}#caAd.ca-b .ca-shot{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);left:20px;right:20px;bottom:250px;border-radius:18px;background:#123d2a center/80% no-repeat;box-shadow:0 10px 30px #0008}
+#caAd.ca-b .ca-card{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:16px;right:16px;background:#fff;color:#111;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#caAd.ca-b .ca-row{display:flex;gap:12px;align-items:center;text-align:left}#caAd.ca-b .ca-row img{width:62px;height:62px;border-radius:14px;background:#1b1430;object-fit:contain}
+#caAd.ca-b .ca-row b{font-size:18px;display:block}#caAd.ca-b .ca-row small{color:#555;display:block}#caAd.ca-b .ca-st{color:#f59e0b;font-size:15px}
+#caAd.ca-b .ca-cta{background:#2563eb;padding:14px;font-size:17px}#caAd.ca-b .ca-rec{font-size:13px;color:#555;text-align:center}
+#caAd.ca-c{background:#120a2e}#caAd.ca-c h2{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);width:100%;text-align:center;font-size:26px;font-weight:900;padding:0 20px;margin:0}
+#caAd.ca-c .ca-grid{position:absolute;top:calc(env(safe-area-inset-top,0px) + 150px);left:18px;right:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#caAd.ca-c .ca-g{background:#ffffff12;border:1px solid #fff2;border-radius:16px;padding:12px;text-align:center;font-size:14px;font-weight:700}#caAd.ca-c .ca-g img{width:100%;height:min(14vh,110px);object-fit:contain;margin-bottom:6px}
+#caAd.ca-c .ca-cta{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);left:24px;right:24px;width:auto;background:#e81a85}
+#caAd.ca-d{background:radial-gradient(circle at 50% 40%,#3a1f73,#0d0720 70%);display:flex;align-items:center;justify-content:center;padding:24px}
+#caAd .ca-box{background:#1b1430;border:2px solid #ffcc00;border-radius:24px;padding:28px 20px;text-align:center;width:100%;max-width:360px}
+#caAd .ca-box .ca-rayo{font-size:72px}#caAd .ca-box h2{font-size:26px;font-weight:900;color:#ffcc00;margin:8px 0}#caAd .ca-box p{opacity:.85;font-size:16px;margin:0}
+#caAd .ca-box .ca-cta{margin-top:22px;background:#ffcc00;color:#111}
+#caAd .ca-msg{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);text-align:center;font-size:14px;opacity:0;transition:opacity .3s}`;document.head.appendChild(st);}
+  function casaAnuncio(alGanar,alCancelar){
+    casaCss();document.getElementById("caAd")?.remove();
+    let k=0;try{k=Number(localStorage.getItem("gya_casa_ad_n")||0);localStorage.setItem("gya_casa_ad_n",String(k+1));}catch(_){}
+    const estilo="abc"[k%3],j=CASA_J[k%CASA_J.length],j2=CASA_J[(k+3)%CASA_J.length];
+    const d=document.createElement("div");d.id="caAd";d.className="ca-"+estilo;
+    const tag='<span class="ca-tag">'+tx("Anuncio","Ad","Реклама")+'</span>',cnt='<span class="ca-cnt" id="caCnt"></span>';
+    const cta=t=>'<button type="button" class="ca-cta" id="caCta">'+t+'</button>';
+    if(estilo==="a")d.innerHTML='<div class="ca-top">'+tag+cnt+'</div><div class="ca-in"><img src="'+j[1]+'" alt=""><h2>'+casaT(j[2])+'</h2><p>'+casaT(j[3])+' '+tx("Jugalo gratis en Girá y Adiviná.","Play it free on Girá y Adiviná.","Играй бесплатно в Girá y Adiviná.")+'</p></div>'+cta("▶ "+tx("JUGAR AHORA","PLAY NOW","ИГРАТЬ"));
+    else if(estilo==="b")d.innerHTML='<div class="ca-top">'+tag+cnt+'</div><div class="ca-shot" style="background-image:url('+j[1]+')"></div><div class="ca-card"><div class="ca-row"><img src="'+j[1]+'" alt=""><div><b>'+casaT(j[2])+'</b><small>Girá y Adiviná</small><div class="ca-st">★★★★★</div></div></div>'+cta(tx("Jugar gratis","Play for free","Играть бесплатно"))+'<div class="ca-rec">'+tx("Mirá hasta el final y ganás +1 ⚡","Watch to the end and get +1 ⚡","Досмотри до конца и получи +1 ⚡")+'</div></div>';
+    else{const g=[0,1,2,3].map(i=>CASA_J[(k+i)%CASA_J.length]);d.innerHTML='<div class="ca-top">'+tag+cnt+'</div><h2>'+tx("Más de 30 juegos te esperan","Over 30 games are waiting for you","Тебя ждут более 30 игр")+'</h2><div class="ca-grid">'+g.map(x=>'<div class="ca-g"><img src="'+x[1]+'" alt="">'+casaT(x[2])+'</div>').join("")+'</div>'+cta("🎮 "+tx("Descubrilos","Discover them","Открой их"));}
+    d.insertAdjacentHTML("beforeend",'<div class="ca-msg" id="caMsg"></div><div class="ca-bar"><i id="caBar"></i></div>');
+    document.body.appendChild(d);
+    let quedan=CASA_SEG,tm=0;const cntEl=d.querySelector("#caCnt"),bar=d.querySelector("#caBar");
+    const pintar=()=>{cntEl.textContent=tx("Recompensa en ","Reward in ","Награда через ")+quedan+" s";bar.style.width=((CASA_SEG-quedan)/CASA_SEG*100)+"%";};
+    const msg=t=>{const m=d.querySelector("#caMsg");m.textContent=t;m.style.opacity=1;clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.opacity=0,1800);};
+    d.querySelector("#caCta").onclick=()=>msg(tx("Terminá de mirar para ganar la energía ⚡","Finish watching to get the energy ⚡","Досмотри, чтобы получить энергию ⚡"));
+    const fin=()=>{clearInterval(tm);d.className="ca-d";
+      d.innerHTML='<div class="ca-box"><div class="ca-rayo">⚡</div><h2>'+tx("¡Ganaste +1 energía!","You got +1 energy!","Ты получил +1 энергию!")+'</h2><p>'+tx("Gracias por mirar. Ya podés seguir jugando.","Thanks for watching. You can keep playing.","Спасибо за просмотр. Можно играть дальше.")+'</p><button type="button" class="ca-cta" id="caSeguir">'+tx("Seguir jugando ▶","Keep playing ▶","Играть дальше ▶")+'</button></div>';
+      d.querySelector("#caSeguir").onclick=()=>{d.remove();alGanar&&alGanar();};};
+    pintar();tm=setInterval(()=>{if(!d.isConnected){clearInterval(tm);alCancelar&&alCancelar();return;}if(document.visibilityState!=="visible")return;quedan--;pintar();if(quedan<=0)fin();},1000);
+  }
+  window.GyaCasaAnuncio=casaAnuncio;
   function sinFichas(id,reintentar){
     document.querySelectorAll(".fx-capa").forEach(x=>x.remove());clearInterval(timerCartel);
     const otro=JUEGOS.filter(x=>x!==id&&EXTENSIONES.some(e=>e.id===x&&e.estado==="disponible")).map(x=>[x,de(x).n]).sort((a,b)=>b[1]-a[1])[0];
@@ -294,9 +355,9 @@ const Fichas=(()=>{
     c.innerHTML=ru()?'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>Энергия закончилась!</h3><p>В этой мини-игре использованы все 3 единицы энергии.</p><div class="fx-reloj">Следующая энергия через <b id="fxReloj"></b></div><button type="button" class="fx-principal" id="fxRecargar">⚡ Пополнить 3 энергии · 🪙 '+PRECIO+'</button>'+(compartirOk(id)?'<button type="button" class="fx-principal" id="fxCompartir">📤 Поделись игрой и получи +1 ⚡</button>':"")+'<button type="button" class="fx-otro" id="fxAnuncio">🎬 Смотреть рекламу · +1 ⚡</button><button type="button" class="fx-otro" id="fxTiendaRu">🪙 Магазин монет мини-игр</button>'+(otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 Другая мини-игра · '+ "⚡".repeat(otro[1])+'</button>':"")+'<button type="button" class="fx-volver" id="fxVolver">Подождать</button></div>':'<div class="fx-caja"><div class="fx-rayo">⚡</div><h3>'+gyaT('¡Te quedaste sin energía ⚡!','You\'re out of energy ⚡!')+'</h3>'+
       '<p>'+gyaT('En <b>'+nombre(id)+'</b> usaste toda tu energía ⚡.','In <b>'+nombre(id)+'</b> you used all your energy ⚡.')+'</p><div class="fx-reloj">'+gyaT('La próxima vuelve en','The next one is back in')+' <b id="fxReloj"></b></div>'+
       /* 25/12/2026 (Gonzalo: «pierden la última energía: ¿querés seguir jugando? una energía más viendo un anuncio»): también en español e inglés, primero y grande, si hay anuncio listo (app de Google Play). */
-      ((window.GYAAds?.rewardReady?.())?'<button type="button" class="fx-principal" id="fxAnuncio">🎬 '+gyaT('¿Seguís jugando? Mirá un anuncio','Keep playing? Watch an ad')+' · +1 ⚡</button>':"")+
+      ((window.GYAAds?.rewardReady?.())||casaOk()?'<button type="button" class="fx-principal" id="fxAnuncio">🎬 '+gyaT('¿Seguís jugando? Mirá un anuncio','Keep playing? Watch an ad')+' · +1 ⚡</button>':"")+
       (compartirOk(id)?'<button type="button" class="fx-principal" id="fxCompartir">📤 '+gyaT('Compartí el juego y ganá','Share the game and get')+' +1 ⚡</button>':"")+
-      '<button type="button" class="'+((window.GYAAds?.rewardReady?.())||compartirOk(id)?'fx-otro':'fx-principal')+'" id="fxRecargar">⚡ '+gyaT('Recargar energía','Refill energy')+' · 🪙 '+PRECIO+'</button>'+
+      '<button type="button" class="'+((window.GYAAds?.rewardReady?.())||compartirOk(id)||casaOk()?'fx-otro':'fx-principal')+'" id="fxRecargar">⚡ '+gyaT('Recargar energía','Refill energy')+' · 🪙 '+PRECIO+'</button>'+
       (typeof window.paseExtDisponible==="function"&&window.paseExtDisponible()?'<button type="button" class="fx-otro" id="fxPase">🔓 <b>'+gyaT('Pase VIP','VIP pass')+'</b>: '+gyaT('energía ⚡ infinita en todos los mini-juegos y sin publicidad','unlimited energy ⚡ in all mini-games and no ads')+'</button>':"")+
       (otro&&otro[1]>0?'<button type="button" class="fx-otro" id="fxOtro">🎮 '+gyaT('Probá','Try')+' <b>'+nombre(otro[0])+'</b> · '+gyaT('tiene','has')+' '+"⚡".repeat(otro[1])+'</button>':"")+
       '<button type="button" class="fx-volver" id="fxVolver">'+gyaT('Esperar','Wait')+'</button></div>';
@@ -321,6 +382,10 @@ const Fichas=(()=>{
     const ad=c.querySelector("#fxAnuncio");
     if(ad)ad.onclick=async()=>{
       if(viendo||!c.isConnected)return;
+      if(casaOk()){viendo=true;c.querySelectorAll("button").forEach(b=>b.disabled=true);
+        casaAnuncio(()=>{viendo=false;if(!c.isConnected)return;c.querySelectorAll("button").forEach(b=>b.disabled=false);
+          const d=de(id);d.n=Math.min(MAX,d.n+1);if(d.n>=MAX)d.prox=0;else if(!d.prox)d.prox=Date.now()+MS;guardar();pintarChip();continuar();},
+          ()=>{viendo=false;if(c.isConnected)c.querySelectorAll("button").forEach(b=>b.disabled=false);});return;}
       if(!(window.GYAAds?.rewardReady?.()??window.GYAAds?.ready?.())){mostrarToast("📺",tx("No hay un anuncio disponible ahora. Probá en un rato.","No ad available right now. Try again later.","Сейчас реклама недоступна. Попробуй позже."));return;}
       const owner=JSON.stringify(perfil||null),before=meta;viendo=true;ad.disabled=true;c.querySelectorAll("button").forEach(b=>b.disabled=true);
       try{const earned=await window.GYAAds.reward();

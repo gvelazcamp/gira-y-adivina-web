@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1676 iPhone: «🎬 Mirá un anuncio · +1 ⚡» con anuncio propio de 15 s
+- **Pedido de Gonzalo:** «a los iPhone un popup tipo anuncio, que tengan el mismo mecanismo que el anuncio de Android». Eligió A, B y C alternando y 15 s; los dos botones (compartir y anuncio) juntos los decidió Claude cuando preguntó «vos qué decís».
+- extensiones.js (`casaOk`, `casaAnuncio`, `CASA_J`, `window.GyaCasaAnuncio`, CSS `#caAd`): en iPhone/iPad sin anuncio real, el cartel sin energía muestra «🎬 ¿Seguís jugando? Mirá un anuncio · +1 ⚡» además de «📤 Compartí…» y todo lo de antes. Abre un anuncio propio a pantalla completa de nuestros juegos (Rosco, Tutti Frutti, Palabra Secreta, Sopa Fugaz, Silabario, Impostor, Ahorcado), alternando estilos: A video (logo grande + «JUGAR AHORA»), B ficha de app (tarjeta blanca con estrellas), C «Más de 30 juegos te esperan» con 4 logos (`gya_casa_ad_n`). Cartel «Anuncio», «Recompensa en N s» y barra amarilla; no se puede cerrar, el tiempo corre solo con la pantalla a la vista; el botón del anuncio avisa «Terminá de mirar para ganar la energía». Al terminar: «¡Ganaste +1 energía!» → «Seguir jugando ▶» da +1 ⚡ y arranca el juego. ES/EN/RU. En Android y en la web sin anuncio no cambia nada.
+- Probado con iPhone 13 emulado: los 3 estilos en orden, +1 ⚡ al final cada vez, sin errores; en compu el cartel sigue igual.
+
 ### 26/12/2026 — v1675 iPhone: «📤 Compartí el juego y ganá +1 ⚡» sin energía
 - **Pedido de Gonzalo:** «compartí el juego y obtené una energía gratis a los iPhone… todo lo que tenemos más eso». En iPhone/iPad no hay anuncios (solo la app de Android tiene AdMob), así que no tenían el botón del anuncio.
 - extensiones.js (`esIPhone`, `compartirOk`, botón `#fxCompartir` en `sinFichas`, ES/EN/RU): en el cartel «¡Te quedaste sin energía!» se agrega, primero y amarillo, «📤 Compartí el juego y ganá +1 ⚡»; quedan todos los botones de antes (recargar 🪙 400, Pase VIP, otro juego, Esperar). Solo en iPhone/iPad, con `navigator.share` y sin anuncio con premio listo. La energía se da solo si el compartir se completa (si lo cancelan, aviso y no da nada). Una vez por día en cada juego (`gya_compartir_energia_<juego>`).
