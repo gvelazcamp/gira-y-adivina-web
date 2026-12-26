@@ -554,7 +554,8 @@ $("bFormOk").onclick=()=>{const cb=alConfirmar;alConfirmar=null;if(cb)cb();};
 $("bFormNo").onclick=()=>pantalla(modoDef?"capaDef":"menu");
 
 /* --- empezar: formación → VS → partido --- */
-function empezar(){modoDef=false;abrirFormacion(arrancarPartido);}
+/* v1658 (Gonzalo): el sonido de inicio del Pool suena al tocar «¡A jugar!», no al entrar al partido */
+function empezar(){modoDef=false;sonarInicio();abrirFormacion(arrancarPartido);}
 function arrancarPartido(){
   if(modoDef){const p=pdPais();if(TODOS.has(p))yo=p;}
   imgB(yo,dibujar);ri=paisBot();rival={n:nombreBot(ri)};imgB(ri,dibujar);formRi=azar(FORMAS);
@@ -563,7 +564,7 @@ function arrancarPartido(){
   /* VS */
   $("vsT1").textContent=T("Tu equipo","Your team","Твоя команда");$("vsT2").textContent=T("Rival","Rival","Соперник");
   miniBandera($("vsF1"),yo);miniBandera($("vsF2"),ri);$("vsP1").textContent=miNombre();$("vsN1").textContent=nomPais(yo);$("vsP2").textContent=rival.n;$("vsN2").textContent=nomPais(ri);
-  pantalla("vs");sonarInicio();
+  pantalla("vs");
   if(modoDef)defStart();
   setTimeout(()=>{if(fin)return;pantalla(null);pausa=false;avisoTurno();musAct();},2600);
 }
@@ -628,7 +629,7 @@ async function defRanking(){
   <button class="btn s" id="pdBand2">${pdBand(pdPais())} ${T("Cambiar bandera","Change flag","Сменить флаг")}</button>
   <button class="pd-chico" id="pdSalir">${T("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
   <button class="btn s" id="pdVolver">${T("Volver","Back","Назад")}</button>`);
-  $("pdJugar").onclick=()=>{modoDef=true;abrirFormacion(arrancarPartido);};
+  $("pdJugar").onclick=()=>{modoDef=true;sonarInicio();abrirFormacion(arrancarPartido);};
   $("pdBand2").onclick=pdComoCambiar;
   $("pdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});irMenu();};
   $("pdVolver").onclick=irMenu;
@@ -679,7 +680,7 @@ $("buscar").oninput=()=>{const q=normal($("buscar").value.trim()),r=$("resultado
   if(!l.length){$("sinRes").textContent=T("No encontré ese país","No country found","Страна не найдена");$("sinRes").hidden=false;return;}
   l.forEach(c=>r.append(botonPais(c)));marcar();};
 marcar();
-$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(modoDef)abrirFormacion(arrancarPartido);else empezar();};$("bMenu").onclick=()=>{if(modoDef)defRanking();else irMenu();};
+$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(modoDef){sonarInicio();abrirFormacion(arrancarPartido);}else empezar();};$("bMenu").onclick=()=>{if(modoDef)defRanking();else irMenu();};
 $("volver").onclick=()=>{fin=true;hinchada.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
 medir();armar();dibujar();loop();
 </script>

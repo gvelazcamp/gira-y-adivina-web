@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1658 Fut Tap: sonido de inicio al tocar «¡A jugar!»
+- **Pedido de Gonzalo:** «sonó el sonido de quiebra de pool al entrar, arreglá eso al darle jugar».
+- **Qué se hizo:** `sonarInicio()` ya no suena en la pantalla VS; suena al tocar «¡A jugar!», «⚔️ Jugar y sumar puntos» y «🔄 Otro partido».
+- **Probado:** Playwright: al abrir el juego no suena, al tocar «¡A jugar!» suena, en el VS no se repite.
+
 ### 26/12/2026 — v1657 Fut Tap (ex Fútbol de Tapitas): inicio, formaciones, VS, Defendé tu país, tribunas y hinchada
 - **Pedido de Gonzalo:** popup de partida (sin copiar a Plato), elegir alineación, sonido del pool al empezar, canto de hinchada, reglas en un botón «Reglas», «Defendé tu país» con bandera y nombre, bots de países al azar con nombres de su país; colores violeta como los demás juegos, tribunas y mejor césped; llamarlo «Fut Tap».
 - **Qué se hizo:** `futbol-tapitas.html`: menú violeta (fondo y cajas del Pool) con «¡A jugar!», «🌎 Defendé tu país» y «📜 Reglas» (las reglas salieron del menú). Antes de cada partido se elige formación (1-2-2, 1-3-1, 1-1-2-1, 1-4; se guarda en `gya_futbol_tapitas_form`; el bot elige al azar). Pantalla VS (tu bandera y nombre vs bandera y nombre del rival) con el sonido `assets/pool/sfx-ruptura.mp3`. Rivales: país al azar (`NOMBRES`) con nombre de ese país (ej. «Kenji.Osaka»). Canto de hinchada en bucle durante el partido (`assets/futbol/hinchada.mp3`, botón 🔊/🔇 arriba, `gya_futbol_musica`, respeta `sonidoPermitido`). Cancha: tribunas con hinchas, carteles «FUT TAP» y césped verde claro con franjas (se dibuja una vez en `fondoCv`). En el lobby se llama «Fut Tap».
