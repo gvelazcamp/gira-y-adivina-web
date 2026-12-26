@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1645: Fútbol de Tapitas, todas las banderas + buscador + «Ver más países»
+- Gonzalo: «como en el registro»: abajo de las 16 banderas, «Buscar país…» y «Ver más países» con las mismas regiones del registro (copia de `paisesPilotoRegiones` en futbol-tapitas.html → si se agregan países al registro, copiarlos también acá). Al elegir uno que no está en las 16, se pone primero. Arranca con el país del jugador (`paisOrigenActual`).
+- Banderas: `assets/banderas/<código>.webp` (96 px, 251 países + gb-eng, ~1 MB en total, se bajan solo las que se ven), sacadas de flag-icons (licencia MIT, `assets/banderas/LICENSE-flag-icons.txt`). Si una imagen no cargó, usa el dibujo propio de antes. Nombres con Intl en ES/EN/RU.
+
 ### 26/12/2026 — v1644: Fútbol de Tapitas, «¡Buen pase!» como en Plato pero con tope
 - Gonzalo mandó un video del fútbol de Plato («yo solo puedo patear, la máquina hizo 500 cosas»). Lo que pasa en Plato: si tu ficha toca la pelota («¡BUEN PASE!») volvés a jugar, sin tope; la máquina casi siempre toca la pelota y encadena jugadas; si errás, pasa el turno.
 - En el nuestro: si la tapita que tiraste toca la pelota, jugás otra vez, **máximo 3 tiros seguidos** (`MAX_SEGUIDAS`), para el jugador y para el rival. Aviso «¡Buen pase! Jugá otra vez (2/3)». Tapitas más chicas (radio 30→25, pelota 14→12) para más espacio, como en Plato. Aro celeste en tus tapitas cuando te toca (rojo en las del rival). Explicación nueva en el menú (ES/EN/RU).

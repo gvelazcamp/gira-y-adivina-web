@@ -24,15 +24,25 @@ html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple
 .caja{width:min(440px,100%);text-align:center}
 .caja h1{font-size:1.7rem;color:#ffd84a;margin-bottom:4px}
 .caja p{color:#d9efe0;font-size:.92rem;line-height:1.4;margin:6px 0 12px}
-#banderas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}
 #banderas button{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:8px 2px 6px;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
 #banderas button.sel{border-color:#ffd84a;background:#ffd84a26}
-#banderas canvas{width:46px;height:46px}
+#banderas canvas,.gr canvas{width:46px;height:46px}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}
+.gr button{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:8px 2px 6px;color:#fff;font-size:.66rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;overflow-wrap:anywhere}
+.gr button.sel{border-color:#ffd84a;background:#ffd84a26}
+#buscar{width:100%;border:0;border-radius:12px;padding:12px 14px;font-size:1rem;background:#ffffff1a;color:#fff;margin:0 0 8px;font-family:inherit}
+#buscar::placeholder{color:#cfe3d6}
+details{text-align:left;margin:6px 0}
+summary{cursor:pointer;font-weight:800;padding:10px 12px;background:#ffffff14;border-radius:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:#ffd84a}details[open]>summary::before{content:"▾ "}
+details details{margin-left:6px}
+#sinRes{color:#cfe3d6;font-size:.9rem;margin:8px 0}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:1.05rem;font-weight:800;cursor:pointer;margin-top:8px}
 .btn.p{background:#e91e7a;color:#fff;box-shadow:0 4px 0 #9b0f50}
 .btn.s{background:#ffffff1f;color:#fff}
 #fin h1{font-size:2.2rem}
-.capa[hidden]{display:none}
+.capa[hidden],.gr[hidden],details[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -49,7 +59,10 @@ html,body{height:100%;background:#0f2a1a;color:#fff;font-family:system-ui,-apple
 <div id="gol">¡GOL!</div>
 <div class="capa" id="menu"><div class="caja">
   <h1 id="tMenu"></h1><p id="pMenu"></p>
-  <div id="banderas"></div>
+  <div id="banderas" class="gr"></div>
+  <input id="buscar" type="search" autocomplete="off">
+  <div id="resultados" class="gr" hidden></div><p id="sinRes" hidden></p>
+  <details id="masPaises"><summary id="tMas"></summary><div id="regiones"></div></details>
   <button class="btn p" id="bJugar" type="button"></button>
 </div></div>
 <div class="capa" id="fin" hidden><div class="caja">
@@ -69,13 +82,33 @@ const PAISES={UY:["Uruguay","Uruguay","Уругвай"],AR:["Argentina","Argenti
  IT:["Italia","Italy","Италия"],FR:["Francia","France","Франция"],DE:["Alemania","Germany","Германия"],MX:["México","Mexico","Мексика"],
  CL:["Chile","Chile","Чили"],CO:["Colombia","Colombia","Колумбия"],PY:["Paraguay","Paraguay","Парагвай"],PE:["Perú","Peru","Перу"],
  US:["EE.UU.","USA","США"],RU:["Rusia","Russia","Россия"],PT:["Portugal","Portugal","Португалия"],EN:["Inglaterra","England","Англия"]};
-const nomPais=c=>(PAISES[c]||[c,c,c])[LG==="ru"?2:LG==="en"?1:0];
+/* 26/12/2026 (Gonzalo): «Ver más países» y buscador como en el registro: todas las banderas (las mismas regiones del registro).
+   Imágenes de assets/banderas (flag-icons, MIT), se bajan solo las que se ven. */
+const REGIONES=[
+["América del Sur","AR BO BR CL CO EC FK GF GY PY PE SR UY VE"],
+["América del Norte","CA US MX GL BM PM"],
+["América Central y Caribe","AG AI AW BB BL BQ BS BZ CR CU CW DM DO GD GP GT HN HT JM KN KY LC MF MQ MS NI PA PR SV SX TC TT VC VG VI"],
+["Europa","AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK"],
+["Asia","AE AF AM AZ BD BH BN BT CN GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE"],
+["África","AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG YT ZA ZM ZW"],
+["Oceanía","AS AU CC CK CX FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV UM VU WF WS"],
+["Otros territorios","AQ BV GS HM IO TF"]
+];
+const REG_N=[["América del Sur","South America","Южная Америка"],["América del Norte","North America","Северная Америка"],["América Central y Caribe","Central America & Caribbean","Центральная Америка и Карибы"],["Europa","Europe","Европа"],["Asia","Asia","Азия"],["África","Africa","Африка"],["Oceanía","Oceania","Океания"],["Otros territorios","Other territories","Другие территории"]];
+const TODOS=new Set(["EN",...REGIONES.flatMap(x=>x[1].split(" "))]);
+const DN=(()=>{try{return new Intl.DisplayNames([LG],{type:"region"})}catch(_){return null}})();
+const nomPais=c=>PAISES[c]?PAISES[c][LG==="ru"?2:LG==="en"?1:0]:((DN&&DN.of(c))||c);
+const normal=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const IMGS={};
+function imgB(c,alListo){let o=IMGS[c];if(!o){o=IMGS[c]={im:new Image(),cb:[]};o.im.onload=()=>{o.cb.splice(0).forEach(f=>{try{f()}catch(_){}});};o.im.src="assets/banderas/"+(c==="EN"?"gb-eng":c.toLowerCase())+".webp";}
+  if(alListo&&!(o.im.complete&&o.im.naturalWidth))o.cb.push(alListo);return o.im;}
 function estrella(g,x,y,r,col){g.fillStyle=col;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();}
 function sol(g,x,y,r){g.fillStyle="#f6b40e";for(let i=0;i<16;i++){const a=i*Math.PI/8;g.beginPath();g.moveTo(x+Math.cos(a-.12)*r*.6,y+Math.sin(a-.12)*r*.6);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a+.12)*r*.6,y+Math.sin(a+.12)*r*.6);g.fill();}g.beginPath();g.arc(x,y,r*.55,0,7);g.fill();g.fillStyle="#c98a07";g.beginPath();g.arc(x,y,r*.55,0,7);g.lineWidth=r*.08;g.strokeStyle="#9c6a05";g.stroke();}
 /* dibuja la bandera en el cuadrado (-s,-s)-(s,s) */
 function bandera(g,c,s){
   const L=-s,A=2*s,hz=(cols)=>cols.forEach((k,i)=>{g.fillStyle=k;g.fillRect(L,L+A*i/cols.length,A,A/cols.length+1);}),
         vt=(cols)=>cols.forEach((k,i)=>{g.fillStyle=k;g.fillRect(L+A*i/cols.length,L,A/cols.length+1,A);});
+  const im=imgB(c);if(im.complete&&im.naturalWidth){g.drawImage(im,L,L,A,A);return;}
   switch(c){
     case "UY":for(let i=0;i<9;i++){g.fillStyle=i%2?"#0038a8":"#fff";g.fillRect(L,L+A*i/9,A,A/9+1);}g.fillStyle="#fff";g.fillRect(L,L,A*.45,A*5/9);sol(g,L+A*.24,L+A*.27,A*.17);break;
     case "AR":hz(["#74acdf","#fff","#74acdf"]);sol(g,0,0,A*.14);break;
@@ -117,7 +150,7 @@ function boton(g,x,y,r){
   g.fillStyle="#6b4512";for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){g.beginPath();g.arc(a*r*.24,b*r*.24,r*.12,0,7);g.fill();}
   g.restore();
 }
-function miniBandera(cv,c){const g=cv.getContext("2d"),s=cv.width/2;g.clearRect(0,0,cv.width,cv.height);tapita(g,s,s,s*.9,c,false);}
+function miniBandera(cv,c){const pinta=()=>{const g=cv.getContext("2d"),s=cv.width/2;g.clearRect(0,0,cv.width,cv.height);tapita(g,s,s,s*.9,c,false);};imgB(c,pinta);pinta();}
 
 /* ---------- Cancha y física ---------- */
 const W=600,H=900,M=30,FT=M+20,FB=H-M-20,FL=M,FR=W-M,CX=W/2,GW=88,GD=42,RC=25,RB=12;
@@ -201,7 +234,7 @@ function terminar(gane){
 }
 function rivalOnline(){let r=null;try{r=parent.rivalOnlineFalso&&parent.rivalOnlineFalso()}catch(_){}return r&&r.n?{n:r.n}:{n:["Fabri_Paysandu","CamiMdeo","Bruno.Salto","Tomi_ARG","Nacho.Rivera"][Math.floor(Math.random()*5)]};}
 function empezar(){
-  const otros=Object.keys(PAISES).filter(c=>c!==yo);ri=otros[Math.floor(Math.random()*otros.length)];rival=rivalOnline();
+  const otros=Object.keys(PAISES).filter(c=>c!==yo);imgB(yo,dibujar);ri=otros[Math.floor(Math.random()*otros.length)];rival=rivalOnline();imgB(ri,dibujar);
   $("nYo").textContent=nomPais(yo);$("nRi").textContent=rival.n;miniBandera($("fYo"),yo);miniBandera($("fRi"),ri);
   goles=[0,0];marcador();saca=0;turno=0;seguidas=1;fin=false;armar();$("menu").hidden=true;$("fin").hidden=true;medir();dibujar();avisoTurno();
 }
@@ -287,12 +320,24 @@ function loop(){if(moviendo&&!fin){paso();dibujar();}requestAnimationFrame(loop)
 $("tMenu").textContent=T("⚽ Fútbol de Tapitas","⚽ Bottle-Cap Football","⚽ Футбол крышками");
 $("pMenu").textContent=T("Elegí tu bandera. Arrastrá una tapita para atrás (como en el Pool), apuntá con la línea y soltá para pegarle al botón. Si tu tapita toca la pelota, ¡buen pase!: jugás otra vez (hasta 3 seguidas). Gana el primero que hace 3 goles.","Pick your flag. Drag a cap back (like in Pool), aim with the line and release to hit the button. If your cap touches the button: nice pass, play again (up to 3 in a row). First to 3 goals wins.","Выбери флаг. Потяни крышку назад (как в бильярде), прицелься по линии и отпусти, чтобы ударить по пуговице. Если крышка задела пуговицу — хороший пас, бей ещё раз (до 3 подряд). Побеждает первый, кто забьёт 3 гола.");
 $("bJugar").textContent=T("¡A jugar!","Play!","Играть!");$("bOtra").textContent=T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");$("bMenu").textContent=T("Cambiar bandera","Change flag","Сменить флаг");
-try{const c=parent.paisOrigenActual&&parent.paisOrigenActual();if(PAISES[c])yo=c;}catch(_){}
-try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(PAISES[c])yo=c;}catch(_){}
-const cont=$("banderas");
-Object.keys(PAISES).forEach(c=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;const k=document.createElement("canvas");k.width=92;k.height=92;miniBandera(k,c);b.append(k,document.createTextNode(nomPais(c)));
-  b.onclick=()=>{yo=c;try{localStorage.setItem("gya_futbol_tapitas_eq",c)}catch(_){};cont.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x.dataset.c===c));};cont.append(b);});
-cont.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x.dataset.c===yo));
+try{const c=parent.paisOrigenActual&&parent.paisOrigenActual();if(TODOS.has(c))yo=c;}catch(_){}
+try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}
+function marcar(){document.querySelectorAll(".gr button").forEach(x=>x.classList.toggle("sel",x.dataset.c===yo));}
+function elegir(c){yo=c;try{localStorage.setItem("gya_futbol_tapitas_eq",c)}catch(_){}
+  const cont=$("banderas");if(!cont.querySelector('[data-c="'+c+'"]'))cont.prepend(botonPais(c));marcar();}
+function botonPais(c){const b=document.createElement("button");b.type="button";b.dataset.c=c;const k=document.createElement("canvas");k.width=92;k.height=92;miniBandera(k,c);b.append(k,document.createTextNode(nomPais(c)));b.onclick=()=>elegir(c);return b;}
+const ordenar=l=>l.sort((a,b)=>nomPais(a).localeCompare(nomPais(b),LG));
+const populares=Object.keys(PAISES);if(!populares.includes(yo))populares.unshift(yo);
+populares.forEach(c=>$("banderas").append(botonPais(c)));
+$("buscar").placeholder=T("Buscar país…","Search country…","Найти страну…");$("tMas").textContent=T("Ver más países","More countries","Другие страны");
+REGIONES.forEach(([_,codes],i)=>{const d=document.createElement("details"),t=document.createElement("summary");t.textContent=REG_N[i][LG==="ru"?2:LG==="en"?1:0];d.append(t);
+  d.addEventListener("toggle",()=>{if(d.open&&!d.querySelector(".gr")){const gr=document.createElement("div");gr.className="gr";ordenar(codes.split(" ")).forEach(c=>gr.append(botonPais(c)));d.append(gr);marcar();}});$("regiones").append(d);});
+$("buscar").oninput=()=>{const q=normal($("buscar").value.trim()),r=$("resultados");r.replaceChildren();
+  $("banderas").hidden=!!q;$("masPaises").hidden=!!q;r.hidden=!q;$("sinRes").hidden=true;if(!q)return;
+  const l=ordenar([...TODOS].filter(c=>normal(nomPais(c)).includes(q)||c.toLowerCase()===q)).slice(0,60);
+  if(!l.length){$("sinRes").textContent=T("No encontré ese país","No country found","Страна не найдена");$("sinRes").hidden=false;return;}
+  l.forEach(c=>r.append(botonPais(c)));marcar();};
+marcar();
 $("bJugar").onclick=empezar;$("bOtra").onclick=empezar;$("bMenu").onclick=()=>{$("fin").hidden=true;$("menu").hidden=false;};
 $("volver").onclick=()=>{try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
 medir();armar();dibujar();loop();
