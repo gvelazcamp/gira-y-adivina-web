@@ -652,6 +652,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1644: Fútbol de Tapitas, «¡Buen pase!» como en Plato pero con tope
+- Gonzalo mandó un video del fútbol de Plato («yo solo puedo patear, la máquina hizo 500 cosas»). Lo que pasa en Plato: si tu ficha toca la pelota («¡BUEN PASE!») volvés a jugar, sin tope; la máquina casi siempre toca la pelota y encadena jugadas; si errás, pasa el turno.
+- En el nuestro: si la tapita que tiraste toca la pelota, jugás otra vez, **máximo 3 tiros seguidos** (`MAX_SEGUIDAS`), para el jugador y para el rival. Aviso «¡Buen pase! Jugá otra vez (2/3)». Tapitas más chicas (radio 30→25, pelota 14→12) para más espacio, como en Plato. Aro celeste en tus tapitas cuando te toca (rojo en las del rival). Explicación nueva en el menú (ES/EN/RU).
+
 ### 26/12/2026 — v1643: Ranking de amigos sin «Invitar amigos» ni «Cambiar apodo»
 - Gonzalo: en la capa del Ranking de amigos (`#capaRanking`) se ocultó la fila `.rk-acciones` (`#rkCompartir` «📤 Invitar amigos» y `#rkSalir` «✏️ Cambiar apodo»); queda el título, la línea «Vos: …» y la lista. Los botones siguen en el HTML ocultos (sus handlers no fallan).
 
