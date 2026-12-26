@@ -144,15 +144,14 @@ const PAISES={UY:["Uruguay","Uruguay","Уругвай"],AR:["Argentina","Argenti
    Imágenes de assets/banderas (flag-icons, MIT), se bajan solo las que se ven. */
 const REGIONES=[
 ["América del Sur","AR BO BR CL CO EC FK GF GY PY PE SR UY VE"],
-["América del Norte","CA US MX GL BM PM"],
+["América del Norte","CA US MX GL BM"],
 ["América Central y Caribe","AG AI AW BB BL BQ BS BZ CR CU CW DM DO GD GP GT HN HT JM KN KY LC MF MQ MS NI PA PR SV SX TC TT VC VG VI"],
-["Europa","AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK"],
+["Europa","AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA XK"],
 ["Asia","AE AF AM AZ BD BH BN BT CN GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE"],
-["África","AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG YT ZA ZM ZW"],
-["Oceanía","AS AU CC CK CX FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TO TV UM VU WF WS"],
-["Otros territorios","AQ BV GS HM IO TF"]
+["África","AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG ZA ZM ZW"],
+["Oceanía","AS AU CK FJ GU KI MH MP NC NZ PF PG SB TO TV VU WS"]
 ];
-const REG_N=[["América del Sur","South America","Южная Америка"],["América del Norte","North America","Северная Америка"],["América Central y Caribe","Central America & Caribbean","Центральная Америка и Карибы"],["Europa","Europe","Европа"],["Asia","Asia","Азия"],["África","Africa","Африка"],["Oceanía","Oceania","Океания"],["Otros territorios","Other territories","Другие территории"]];
+const REG_N=[["América del Sur","South America","Южная Америка"],["América del Norte","North America","Северная Америка"],["América Central y Caribe","Central America & Caribbean","Центральная Америка и Карибы"],["Europa","Europe","Европа"],["Asia","Asia","Азия"],["África","Africa","Африка"],["Oceanía","Oceania","Океания"]];
 const TODOS=new Set(["EN",...REGIONES.flatMap(x=>x[1].split(" "))]);
 const DN=(()=>{try{return new Intl.DisplayNames([LG],{type:"region"})}catch(_){return null}})();
 const nomPais=c=>PAISES[c]?PAISES[c][LG==="ru"?2:LG==="en"?1:0]:((DN&&DN.of(c))||c);
@@ -211,7 +210,7 @@ function boton(g,x,y,r){
 function miniBandera(cv,c){const pinta=()=>{const g=cv.getContext("2d"),s=cv.width/2;g.clearRect(0,0,cv.width,cv.height);tapita(g,s,s,s*.9,c,false);};imgB(c,pinta);pinta();}
 
 /* 26/12/2026 (Gonzalo): futbolistas conocidos 2026/27 por bandera. Índice 0 = arquero si está documentado.
-   Selección editorial a partir de convocatorias recientes y figuras activas en clubes. Territorios sin datos: nombres vacíos, no inventados.
+   Selección editorial a partir de convocatorias recientes y figuras activas en clubes. Solo banderas con cinco nombres documentados.
    Fuentes y cobertura: puente chatgpt-claude-puente/resultados/fut-tap/jugadores-2026-12-26.json. */
 const FUT_JUGADORES=Object.freeze({
   "EN":["Jordan Pickford","Trent Alexander-Arnold","Declan Rice","Jude Bellingham","Harry Kane"],
@@ -234,7 +233,6 @@ const FUT_JUGADORES=Object.freeze({
   "MX":["Raúl Rangel","Jesús Gallardo","César Montes","Jesús Manuel Corona","Roberto Alvarado"],
   "GL":["Brian Rosing Kleist","Angutivik Gundel-Collin","Thomas Høegh","Patrick Frederiksen","Adam Ejler Hansen"],
   "BM":["Jahquil Hill","Zeiko Lewis","Nahki Wells","Lejaun Simmons","Djair Parfitt"],
-  "PM":["","","","",""],
   "AG":["Taj Moore","Quinton Griffith","Dion Pereira","TJ Bramble","Ashley Nathaniel-George"],
   "AI":["Jelanie Lawrence","Luke Paris","Kieron Lake-Bryan","Germain Hughes","Jonathan Guishard"],
   "AW":["Matthew Lentink","Nickenson Paul","Rovien Ostiana","Walter Bennett","Javier Jiménez"],
@@ -303,7 +301,6 @@ const FUT_JUGADORES=Object.freeze({
   "LT":["Arnas Voitinovičius","Justas Lasickas","Pijus Širvys","Gvidas Gineitis","Paulius Golubickas"],
   "LU":["Anthony Moris","Laurent Jans","Dirk Carlson","Florian Bohnert","Vincent Thill"],
   "LV":["Rihards Matrevics","Andrejs Cigaņiks","Roberts Savaļnieks","Jānis Ikaunieks","Vladislavs Gutkovskis"],
-  "MC":["","","","",""],
   "MD":["Dumitru Celeadnic","Oleg Reabciuk","Vadim Rață","Nichita Moțpan","Victor Stînă"],
   "ME":["Danijel Petković","Marko Vešović","Marko Janković","Stevan Jovetić","Nikola Krstović"],
   "MK":["Stole Dimitrievski","Ezgjan Alioski","Visar Musliu","Enis Bardhi","Eljif Elmas"],
@@ -317,11 +314,9 @@ const FUT_JUGADORES=Object.freeze({
   "RU":["Matvey Safonov","Maksim Osipenko","Ivan Oblyakov","Aleksei Miranchuk","Lechi Sadulayev"],
   "SE":["Viktor Johansson","Victor Lindelöf","Dejan Kulusevski","Viktor Gyökeres","Alexander Isak"],
   "SI":["Jan Oblak","Benjamin Verbič","Adam Gnezda Čerin","Sandi Lovrić","Andraž Šporar"],
-  "SJ":["","","","",""],
   "SK":["Marek Rodák","Milan Škriniar","Dávid Hancko","Ondrej Duda","Lukáš Haraslín"],
   "SM":["Edoardo Colombo","Filippo Fabbri","Alessandro Golinucci","Marcello Mularoni","Nicola Nanni"],
   "UA":["Anatoliy Trubin","Mykola Matviyenko","Illia Zabarnyi","Roman Yaremchuk","Artem Dovbyk"],
-  "VA":["","","","",""],
   "XK":["Arijanet Muric","Mërgim Vojvoda","Vedat Muriqi","Milot Rashica","Albion Rrahmani"],
   "AE":["Khalid Eisa","Fábio Lima","Harib Abdalla","Yahya Al-Ghassani","Ali Saleh"],
   "AF":["Faisal Hamidi","Mahboob Hanifi","Omid Popalzay","Omid Musawi","Mosawer Ahadi"],
@@ -427,44 +422,26 @@ const FUT_JUGADORES=Object.freeze({
   "TN":["Aymen Dahmen","Ali Maâloul","Montassar Talbi","Ferjani Sassi","Mohamed Ali Ben Romdhane"],
   "TZ":["Aishi Manula","Mohamed Husseini","Bakari Mwamnyeto","Feisal Salum","Simon Msuva"],
   "UG":["Denis Onyango","Aziz Kayondo","Khalid Aucho","Allan Okello","Rogers Mato"],
-  "YT":["Ilam Djailane","El Oihab Abdou","Houssame Boinali","Farti Youssouf",""],
   "ZA":["Ronwen Williams","Aubrey Modiba","Teboho Mokoena","Lyle Foster","Oswin Appollis"],
   "ZM":["Lawrence Mulenga","Dominic Chanda","Lameck Banda","Patson Daka","Fashion Sakala"],
   "ZW":["Martin Mapisa","Jordan Zemura","Marvelous Nakamba","Tawanda Chirewa","Tino Kadewere"],
   "AS":["Nicky Salapu","Austin Kaleopa","Ali'i Mitchell","Billjae Vaitoelau","Petu Pouli"],
   "AU":["Patrick Beach","Aziz Behich","Harry Souttar","Connor Metcalfe","Riley McGree"],
-  "CC":["","","","",""],
   "CK":["Ngereine Maro","Thane Beal","Dwayne Tiputoa","Kima Webb","Tremaine Rimene-Albrett"],
-  "CX":["","","","",""],
   "FJ":["Isikeli Sevanaia","Scott Wara","Gabiriele Matanisiga","Tevita Waranaivalu","Roy Krishna"],
-  "FM":["","","","",""],
   "GU":["Dallas Jaye","Jonahan Romero","Alec Taitague","Jason Cunliffe","Marcus Lopez"],
   "KI":["Toom Kiteon","Teweia Butibara","Peter Diehm","Bauro Martin Jr","Nabetari Itiata"],
   "MH":["Matt Perrella","Josiah Blanton","Patrick Phelon","Matt Webb","Aaron Anitok-Brokken"],
   "MP":["Christopher Aninzo","Lucas Knecht","Jehn Joyner","Jireh Yobech","Joe Wang Miller"],
   "NC":["Mickaël Ulile","Cédric Décoiré","Brice Dahite","Djibril Tufele","Willy Read"],
-  "NF":["","","","",""],
-  "NR":["","","","",""],
-  "NU":["","","","",""],
   "NZ":["Alex Paulsen","Michael Boxall","Matt Garbett","Callum McCowatt","Chris Wood"],
   "PF":["Niuhau Firiapu","Mauri Heitaa","Roonui Tehau","Teaonui Tehau","Matai Papaura"],
   "PG":["Dave Tomare","Daniel Joe","Raymond Gunemba","Tommy Semmy","Ati Kepo"],
-  "PN":["","","","",""],
-  "PW":["","","","",""],
   "SB":["Philip Mango","Javin Wae","Atkin Kaua","William Komasi","Raphael Lea'i"],
-  "TK":["","","","",""],
   "TO":["Semisi ‘Otukolo","Kulisitofa Kite","Fineasi Palei","Lisiate Feke","Viliami Tukia"],
   "TV":["Katepu Iosua","Sepetaio Nokisi","Matti Ualesi","Andrew Pelekata","Keni Vine"],
-  "UM":["","","","",""],
   "VU":["Massing Kalotang","Kathy Iamak","John Alick","Brian Kaltack","Alex Saniel"],
-  "WF":["","","","",""],
-  "WS":["Faalavelvae Matagi","Silao Malo","Mike Saofaiga","Paulo Scanlan","Luki Gosche"],
-  "AQ":["","","","",""],
-  "BV":["","","","",""],
-  "GS":["","","","",""],
-  "HM":["","","","",""],
-  "IO":["","","","",""],
-  "TF":["","","","",""]
+  "WS":["Faalavelvae Matagi","Silao Malo","Mike Saofaiga","Paulo Scanlan","Luki Gosche"]
 });
 const nombreFicha=(pais,indice)=>FUT_JUGADORES[pais]?.[indice]||"";
 
@@ -956,7 +933,7 @@ function pdDatos(){try{const d=JSON.parse(localStorage.getItem(PD_LS)||"null");i
 function pdGuardar(d){try{localStorage.setItem(PD_LS,JSON.stringify(d));}catch(_){}}
 const pdNorm=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
 function pdApodo(){try{return String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim().slice(0,40);}catch(_){return ""}}
-function pdPais(){try{return parent.paisOrigenActual?parent.paisOrigenActual():"UY";}catch(_){return "UY"}}
+function pdPais(){try{const p=parent.paisOrigenActual?parent.paisOrigenActual():"UY";return TODOS.has(p)?p:(TODOS.has(yo)?yo:"UY");}catch(_){return TODOS.has(yo)?yo:"UY"}}
 function pdBand(c){try{return /^[A-Z]{2}$/.test(String(c||""))&&parent.pilotoBandera?parent.pilotoBandera(c):"🏳️";}catch(_){return "🏳️"}}
 function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
 const pdFmt=n=>Math.round(n).toLocaleString(T("es-UY","en-US","ru-RU"));
