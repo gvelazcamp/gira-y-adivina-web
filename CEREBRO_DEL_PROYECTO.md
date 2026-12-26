@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1649: Fútbol de Tapitas, el cartel «Gol de <nombre>» entra en pantalla
+- Captura de Gonzalo: «Gol de NatyPaysandu» se salía por los costados. `#gol` ahora con tamaño según el ancho (`clamp(1.8rem,10vw,4.2rem)`), centrado y en varias líneas. Probado en 412, 360 y PC. (Su captura era todavía la versión con el palo: el celular tenía la versión vieja guardada.)
+
 ### 26/12/2026 — v1648: Fútbol de Tapitas, gol más difícil y «buen pase» como en Plato
 - Gonzalo: «es muy fácil hacer gol, apunto y ta es gol, y todo lo toma como pase». Mirado de nuevo el video de Plato: «¡BUEN PASE!» sale cuando la pelota, después de tu tiro, pega en OTRA ficha tuya (no por tocar la pelota); el arquero está pegado a la línea.
 - Cambios: buen pase solo si la pelota toca otra tapita tuya después del tiro (variable `pase`); arco más angosto (`GW` 88→72); arqueros sobre la línea; pelota más pesada y con más freno (m .45→.7, roce .982→.965) y tiro máximo más suave (`VMAX` 26→22). Medido: desde el saque, 0 goles en 60 tiros a fondo; con la pelota a ~300 px del arco, 12/60. El rival calcula la fuerza según la distancia al arco.
