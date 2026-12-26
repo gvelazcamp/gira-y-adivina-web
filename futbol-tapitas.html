@@ -238,7 +238,7 @@ const MAX_PASES=3;let pases=0,iman=null,arqObj=null,arqSecreto=CX,anunciado=fals
 const puede=o=>!permitidas||permitidas.includes(o);
 const POS=[[300,820],[180,712],[420,712],[215,575],[385,575]];
 function armar(){
-  piezas=[];
+  piezas=[];if(typeof marcaFalta!=="undefined"){marcaFalta=null;viaje=null;}
   formYo.p.forEach(([x,y],i)=>piezas.push({x,y,vx:0,vy:0,r:RC,m:1,eq:0,gk:i===0}));
   formRi.p.forEach(([x,y],i)=>piezas.push({x:W-x,y:H-y,vx:0,vy:0,r:RC,m:1,eq:1,gk:i===0}));
   pelota={x:CX,y:H/2+(saca===0?40:-40),vx:0,vy:0,r:RB,m:.7,eq:-1};piezas.push(pelota);
@@ -270,6 +270,8 @@ function choques(){
 }
 /* v1656 (Gonzalo: sin botón 🥅, todo gol vale): los dos arqueros reaccionan solos. Si la pelota va hacia su arco y está cerca, se corren hacia donde va a cruzar, un poco por vez (no llegan a todo). Solo si el arquero está cerca de su línea. */
 let REFLEJO=.08;
+/* v1665 (Gonzalo, video de Plato: «por más que le pegues se deslizan un poco más, si no es casi imposible hacer jugadas»): menos rozamiento, las tapitas y la pelota se deslizan más (antes .966/.965) */
+const ROZ_T=.974,ROZ_B=.977;
 function reflejo(){
   if(!pelota||pausa)return;const sp=Math.hypot(pelota.vx,pelota.vy);if(sp<1.5)return;
   for(const gk of piezas){if(!gk.gk||gk===tirador)continue;const lin=gk.eq===1?FT:FB,hacia=gk.eq===1?pelota.vy<0:pelota.vy>0;
@@ -288,7 +290,7 @@ function paso(){
     if(arqObj){arqObj.o.vx=arqObj.o.vy=0;arqObj.o.y=arqObj.y;}
   }
   let alguno=false;
-  for(const o of piezas){const f=o===pelota?.965:.966;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
+  for(const o of piezas){const f=o===pelota?ROZ_B:ROZ_T;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
   if(pelota.y<FT-RB){finFisica(0);return;}if(pelota.y>FB+RB){finFisica(1);return;}
   if(!alguno)finFisica(-1);
 }
@@ -321,18 +323,23 @@ function cobrarFalta(){
   const fo=tirador.eq,p=faltaPos||{x:primero.x,y:primero.y},lin=fo===0?FB:FT;
   const area=Math.abs(p.x-CX)<=170&&Math.abs(p.y-lin)<=120,propio=fo===0?p.y>H/2:p.y<H/2;
   const quien=fo===0?T("Falta tuya","Your foul","Твой фол"):T("Falta de "+rival.n,"Foul by "+rival.n,"Фол: "+rival.n);
+  marcaFalta={x:p.x,y:p.y,t:performance.now()};viaje={x0:pelota.x,y0:pelota.y,x:pelota.x,y:pelota.y};
   aviso(quien+": "+(area?T("¡PENAL!","PENALTY!","ПЕНАЛЬТИ!"):T("tiro libre","free kick","штрафной")),3000);
   pausa=true;
   setTimeout(()=>{pausa=false;if(fin)return;soltarArq();turno=1-fo;anunciado=false;yaPase=false;pases=0;permitidas=null;
     if(area){penal(fo);return;}
-    indirecta=false;colocarPelota(Math.max(FL+RB+4,Math.min(FR-RB-4,p.x)),Math.max(FT+RB+4,Math.min(FB-RB-4,p.y)));dibujar();
+    indirecta=false;const fx=Math.max(FL+RB+4,Math.min(FR-RB-4,p.x)),fy=Math.max(FT+RB+4,Math.min(FB-RB-4,p.y));colocarPelota(fx,fy);llevarPelota(fx,fy);dibujar();
     if(turno===1)setTimeout(jugarBot,900);else setTimeout(()=>{if(!fin&&turno===0&&!moviendo)aviso(T("Tiro libre: pateá desde donde fue la falta","Free kick: shoot from the foul spot","Штрафной: бей с места фола"),2500);},10);},1800);
 }
+/* v1665 (Gonzalo: «la pelota estaba al lado del arco y apareció ahí, ¿por qué?»): en la falta se marca el lugar y la pelota viaja hasta ahí (antes aparecía de golpe) */
+let marcaFalta=null,viaje=null;
+function llevarPelota(x,y){if(!viaje)return;const v=viaje;v.tx=x;v.ty=y;v.t0=performance.now();const an=()=>{if(viaje!==v)return;const q=Math.min(1,(performance.now()-v.t0)/650),e=1-Math.pow(1-q,3);v.x=v.x0+(v.tx-v.x0)*e;v.y=v.y0+(v.ty-v.y0)*e;dibujar();if(q<1)requestAnimationFrame(an);else{viaje=null;dibujar();}};an();}
 function separar(){for(let k=0;k<20;k++)for(let i=0;i<piezas.length;i++)for(let j=i+1;j<piezas.length;j++){const a=piezas[i],b=piezas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,mn=a.r+b.r+4;if(d<mn){const q=(mn-d)/2,nx=dx/d,ny=dy/d;if(a!==pelota&&!a.fijo){a.x-=nx*q*(b===pelota||b.fijo?2:1);a.y-=ny*q*(b===pelota||b.fijo?2:1);}if(b!==pelota&&!b.fijo){b.x+=nx*q*(a===pelota||a.fijo?2:1);b.y+=ny*q*(a===pelota||a.fijo?2:1);}}}
   for(const o of piezas){o.x=Math.max(FL+o.r,Math.min(FR-o.r,o.x));o.y=Math.max(FT+o.r,Math.min(FB-o.r,o.y));}}
 function colocarPelota(x,y){for(const o of piezas){o.vx=o.vy=0;}pelota.x=x;pelota.y=y;pelota.fijo=true;separar();pelota.fijo=false;}
 /* penal: pelota en el punto penal del que cometió la falta; afuera del área todos menos el pateador y el arquero */
 function penal(fo){
+  viaje=null;
   const lin=fo===0?FB:FT,dir=fo===0?-1:1,sy=lin+dir*112,gk=piezas.find(o=>o.eq===fo&&o.gk);
   for(const o of piezas){o.vx=o.vy=0;if(o===pelota||o===gk)continue;if(Math.abs(o.x-CX)<=170+RC&&Math.abs(o.y-lin)<=120+RC)o.y=lin+dir*(120+RC+8);if(Math.abs(o.y-lin)<=200&&Math.abs(o.x-CX)<95)o.x=CX+(o.x<CX?-1:1)*95;}
   const pat=piezas.filter(o=>o.eq===1-fo).sort((a,b)=>Math.hypot(a.x-CX,a.y-sy)-Math.hypot(b.x-CX,b.y-sy))[0];
@@ -379,7 +386,7 @@ function rayo(o,dx,dy){
   return{t:best,hit};
 }
 const MAXD=170,VMAX=22;
-function tirar(o,dx,dy,f){soltarArq();if(anunciado&&turno===0){const gk=piezas.find(p=>p.eq===1&&p.gk);if(gk){gk.m=6;arqObj={o:gk,x:arqSecreto,y:FT+RC+6};}}sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;iman=null;toco=false;primero=null;pase=false;rivalT=false;receptor=null;faltaPos=null;indirecta=false;tirador=o;aviso("",1);}
+function tirar(o,dx,dy,f){soltarArq();marcaFalta=null;viaje=null;if(anunciado&&turno===0){const gk=piezas.find(p=>p.eq===1&&p.gk);if(gk){gk.m=6;arqObj={o:gk,x:arqSecreto,y:FT+RC+6};}}sel=null;apunte=null;o.vx=dx*VMAX*f;o.vy=dy*VMAX*f;moviendo=true;iman=null;toco=false;primero=null;pase=false;rivalT=false;receptor=null;faltaPos=null;indirecta=false;tirador=o;aviso("",1);}
 
 /* ---------- Bot ---------- */
 /* v1659 (Gonzalo: «como en el pool, que la máquina tenga formas de tirar, nivel medio difícil»): el bot prueba muchos tiros
@@ -393,7 +400,7 @@ function simular(a,ux,uy,f){
   for(;n<320;n++){
     for(let s2=0;s2<4;s2++){for(const o of piezas){o.x+=o.vx/4;o.y+=o.vy/4;}choques();for(const o of piezas)paredes(o);reflejo();
       if(iman){pelota.x=iman.x;pelota.y=iman.y;pelota.vx=pelota.vy=0;iman.o.vx*=.7;iman.o.vy*=.7;}}
-    let alguno=false;for(const o of piezas){const k=o===pelota?.965:.966;o.vx*=k;o.vy*=k;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
+    let alguno=false;for(const o of piezas){const k=o===pelota?ROZ_B:ROZ_T;o.vx*=k;o.vy*=k;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
     if(pelota.y<FT-RB){golDe=0;break;}if(pelota.y>FB+RB){golDe=1;break;}if(!alguno)break;}
   const r={golDe,toco,pase,receptor,rivalT,falta:!!(primero&&primero!==pelota&&primero.eq>=0&&primero.eq!==a.eq),bx:pelota.x,by:pelota.y,
     cerca:Math.min(...piezas.filter(o=>o.eq>=0&&o.eq!==a.eq).map(o=>Math.hypot(o.x-pelota.x,o.y-pelota.y)))};
@@ -568,10 +575,15 @@ function dibujar(){
   if(flashRec){const q=(performance.now()-flashRec.t)/1600;if(q>=1)flashRec=null;else{const o=flashRec.o;g.strokeStyle="rgba(245,179,1,"+(1-q)+")";g.lineWidth=5;g.beginPath();g.arc(o.x,o.y,o.r+8+Math.sin(q*Math.PI*4)*4,0,7);g.stroke();}}
   for(const o of piezas)if(o!==pelota&&!(esperandoAmigo&&o.eq===1)){tapita(g,o.x,o.y,o.r,o.eq===0?yo:ri,o===sel);
     if(o.eq===1&&yo===ri){g.strokeStyle="#ff3b3b";g.lineWidth=4;g.beginPath();g.arc(o.x,o.y,o.r*.98,0,7);g.stroke();}}/* misma bandera: las del rival con borde rojo */
-  boton(g,pelota.x,pelota.y,pelota.r);
+  if(marcaFalta){const q=(performance.now()-marcaFalta.t)/1000;g.strokeStyle="#ffd84a";g.lineWidth=4;g.setLineDash([7,6]);g.beginPath();g.arc(marcaFalta.x,marcaFalta.y,30+Math.sin(q*6)*4,0,7);g.stroke();g.setLineDash([]);
+    g.fillStyle="#ffd84a";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText(T("FALTA","FOUL","ФОЛ"),marcaFalta.x,marcaFalta.y-40);}
+  /* v1665: cuando patea el rival, una línea punteada sale de la pelota hacia donde va a ir (la flecha marca la tapita, no la pelota) */
+  if(sel&&apunte&&turno===1&&!moviendo){const h=rayo(sel,apunte.dx,apunte.dy);if(h.hit===pelota){const cx=sel.x+apunte.dx*h.t,cy=sel.y+apunte.dy*h.t,ex=pelota.x-cx,ey=pelota.y-cy,el=Math.hypot(ex,ey)||1;
+    g.strokeStyle="#ffb3b3cc";g.lineWidth=4;g.setLineDash([8,8]);g.beginPath();g.moveTo(pelota.x+ex/el*(RB+3),pelota.y+ey/el*(RB+3));g.lineTo(pelota.x+ex/el*110,pelota.y+ey/el*110);g.stroke();g.setLineDash([]);}}
+  if(viaje)boton(g,viaje.x,viaje.y,pelota.r);else boton(g,pelota.x,pelota.y,pelota.r);
   g.restore();
 }
-function loop(){if(moviendo&&!fin){paso();dibujar();}else if(flashRec)dibujar();requestAnimationFrame(loop);}
+function loop(){if(moviendo&&!fin){paso();dibujar();}else if(flashRec||marcaFalta)dibujar();requestAnimationFrame(loop);}
 
 /* ===== v1657 (Gonzalo, 26/12/2026): pantalla de inicio con Reglas y Defendé tu país, elegir formación, VS al empezar,
    sonido de inicio del Pool y canto de hinchada durante el partido. Diseño propio (no copiar a Plato). ===== */

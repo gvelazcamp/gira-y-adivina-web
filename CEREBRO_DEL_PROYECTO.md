@@ -654,6 +654,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1665 Fut Tap: más deslizamiento, falta marcada, línea de la pelota del rival
+- **Pedido de Gonzalo (captura + video de Plato):** «la flecha rival no coincide a dónde va la pelota»; «la pelota estaba al lado del arco y apareció ahí, ¿por qué?»; «en Plato por más que le pegues se deslizan un poco más… si no es casi imposible hacer jugadas».
+- **Qué se hizo (`futbol-tapitas.html`):**
+  - Rozamiento menor: `ROZ_T=.974` (tapitas) y `ROZ_B=.977` (pelota), antes .966/.965. Fuerza media ahora recorre ~420 de 800 de cancha. La máquina usa la misma física en su simulación.
+  - La pelota que «aparecía» era el tiro libre por falta (se ponía de golpe en el lugar del choque). Ahora se marca el lugar con un círculo punteado amarillo «FALTA» y la pelota viaja hasta ahí en 0,65 s.
+  - La flecha marca hacia dónde va la TAPITA; la pelota sale según dónde la toca. Cuando apunta el rival (máquina o amigo) sale de la pelota una línea punteada rosa hacia dónde va a ir. La tuya sigue sin línea, como Plato.
+- **Probado:** 4 partidos automáticos (más goles y pases, 0 errores, 0 trabas); con un amigo: 77 chequeos sin diferencias entre los dos celulares.
+
 ### 26/12/2026 — v1664 Fut Tap: 👥 jugar con un amigo por sala
 - **Pedido de Gonzalo:** «jugar con un amigo por sala como siempre y la de copiar el link: mandar, la persona espera en la cancha mientras dice Ingresando, el otro hace click e ingresa».
 - **Qué se hizo:** `futbol-tapitas.html`: botón violeta «👥 Jugar con un amigo» en el menú → 📲 Invitar por WhatsApp / 🔗 Copiar link / Crear sala con código / Entrar con código. Con WhatsApp o Copiar link: elegís formación y quedás EN LA CANCHA con tus tapitas; arriba el rival dice «Ingresando…» (titila) y abajo «Esperando que tu amigo toque el link…» con Volver a mandar / Copiar link / ✖. El link es `?futtap=XXXX&de=<nombre>` (`extensiones.js` lo abre directo). El invitado entra solo: ve la cancha con «Conectando con X…» y arranca el VS. Cada uno se ve abajo; el anfitrión saca primero y en la revancha saca el otro. Conexión: MultiBroker de la app (tema `gyafut/<sala>`). El que patea manda el tiro (posiciones + estado) y al frenar el resultado; el otro anima y corre las mismas reglas. Se ve la flecha y la fuerza del otro. 🏳️ rendirse avisa al otro («¡X se rindió!»); si el otro sale o no da señales 75 s, ganás. Revancha con aviso «¡X quiere la revancha!». Misma bandera: las del rival con borde rojo. No suma en Defendé tu país.
