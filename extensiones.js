@@ -233,7 +233,7 @@ const Fichas=(()=>{
   const MAX=3,MS=30*60*1000,CLAVE="gya_fichas_ext",PRECIO=400;
   const ru=()=>!!window.GyaRuMenuActive?.();
   const tx=(es,en,ruso)=>ru()?ruso:gyaT(es,en);
-  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia","pool-uruguayo"]; /* 21/12/2026: Pool Bar con rayitos (Gonzalo) */
+  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia","pool-uruguayo","futbol-tapitas"]; /* 21/12/2026: Pool Bar con rayitos (Gonzalo) */
   const TESTERS_LIBRES=new Set(["andres","flor","grace","mari","meg","romina","ruben","vale"]);
   const activo=()=>{
     try{

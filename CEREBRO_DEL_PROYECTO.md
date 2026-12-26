@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1674 Fut Tap con energía ⚡ (como el Pool Bar)
+- **Pedido de Gonzalo:** «como en los otros juegos: 3 energías y un anuncio para que miren y sigan jugando».
+- `futbol-tapitas` entra en `Fichas.JUEGOS` (extensiones.js): 3 ⚡, +1 cada 30 min, recarga 🪙 400, Gonzalo infinito. En futbol-tapitas.html `conFicha()` gasta 1 al empezar contra el rival (`empezar`) y en Defendé tu país (`empezarDef`), también en «Otra partida». Con un amigo no gasta. Sin energía sale el cartel de siempre con «🎬 ¿Seguís jugando? Mirá un anuncio · +1 ⚡» (sin tocar ese cartel).
+- Pendiente de respuesta: Gonzalo preguntó si el anuncio puede dar 2 en vez de 1.
+
 ### 26/12/2026 — v1673 Fut Tap: el rival nunca le erra a la pelota y juega medio-difícil
 - **Pedido de Gonzalo:** «De Bruyne no le pegó a la pelota… tienen que jugar difícil de verdad»; «la máquina, ya lo hablamos: hacer jugadas de todo tipo, nivel medio-difícil».
 - **Por qué pasaba:** el bot calcula bien (simula cada tiro con la misma física), pero (1) el 15 % de las veces elegía al azar un tiro peor, que podía ser uno que no tocaba la pelota; (2) después del cálculo le agregaba un temblor de mano que podía hacerle errar la pelota; (3) desde v1672 la pelota sale hacia la flecha y sus jugadas apuntadas estaban pensadas para la física anterior.
