@@ -652,6 +652,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1642: «Fútbol de Tapitas» (prueba, solo Gonzalo)
+- Pedido de Gonzalo: fútbol de tapitas/botones como cuando éramos chicos, apuntando como en el Pool, arrancando en su usuario; «las tapitas van a ser dibujadas banderas de países primero».
+- `futbol-tapitas.html` (todo el juego, canvas) + `futbol-tapitas.js` (iframe a pantalla completa como Pool) + `logo-futbol-tapitas.svg`. En extensiones.js `id:"futbol-tapitas"`, `soloGonzalo:true`, insignia «🧪 Prueba» (cae en Desafíos). Cargador: MODULOS_CARGA + `recursos`/`grupos` de index.html.
+- Juego: elegís bandera (16 dibujadas en canvas: UY, AR, BR, ES, IT, FR, DE, MX, CL, CO, PY, PE, US, RU, PT, Inglaterra; arranca con tu país), rival online bot con otra bandera. 5 tapitas por lado (arquero, 2 defensas, 2 delanteros), la pelota es un botón de coser. Arrastrás una tapita para atrás: línea punteada hasta lo primero que toca + hacia dónde sale la pelota (amarillo) + barra de fuerza. Turnos alternados, al primero que hace 3 goles. Ganados en `gya_futbol_tapitas`, bandera elegida en `gya_futbol_tapitas_eq`. ES/EN/RU.
+- Pendiente de ideas para después (no hecho): online con amigos, más diseños de tapitas, sin rayitos ⚡ por ahora.
+
 ### 25/12/2026 — v1641: PC, botón G «Continuar tus partidas» + barra entera en 960–1199 px
 - Gonzalo: el botón blanco de la barra en PC (`#bGooglePC`, solo para quien no conectó Google) ahora dice como el de la pantalla de alta: G azul + «Continuar tus partidas» (EN «Continue your games», RU «Продолжить свои игры») — cuenta.js `textoGoogle` (?v=g1641).
 - Arreglo: desde la v1640 (barra en grid) en PC de 960–1199 px la ⚙️ quedaba cortada fuera de la caja. En ese rango las pastillas y el botón G van un poco más chicos/juntos. Medido 960, 1024, 1100, 1199, 1200, 1280, 1366, 1920 (ES/EN/RU): ⚙️ dentro de la caja, banderas alineadas, 2 líneas. Celular sin cambios.
