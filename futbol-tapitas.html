@@ -59,6 +59,11 @@ details details{margin-left:6px}
 /* v1657: pantalla de inicio, reglas, formación, VS y Defendé tu país */
 #pMenu{margin:2px 0 8px}
 .btn.def{background:linear-gradient(135deg,#1E7BD8,#12A150);color:#fff;box-shadow:0 4px 0 #0b5a2d}
+.btn.amigo{background:#7c4dff;color:#fff;box-shadow:0 4px 0 #4b2aa8}.btn.wpp{background:#25d366;color:#08351a;box-shadow:0 4px 0 #128c43}
+.codigo{font:900 2.4rem/1 ui-monospace,monospace;letter-spacing:8px;color:#ffd84a;margin:10px 0}.campo{width:100%;box-sizing:border-box;font:900 1.6rem ui-monospace,monospace;text-align:center;letter-spacing:6px;text-transform:uppercase;padding:10px;border-radius:12px;border:2px solid #ffd84a;background:#1b1430;color:#fff;margin-top:6px}
+#nRi.ingresa{color:#ffd84a;animation:ingP 1.1s ease-in-out infinite}@keyframes ingP{50%{opacity:.35}}
+#esperaAmigo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;width:min(360px,calc(100% - 24px));box-sizing:border-box;background:#2a1d44f2;border:2px solid #ffd84a;border-radius:16px;padding:10px 12px;text-align:center;color:#fff}
+#esperaAmigo p{margin:0 0 6px;font-weight:800;font-size:.95rem}#esperaAmigo .eBot{display:flex;gap:6px}#esperaAmigo .btn{margin:0;padding:10px 6px;font-size:.88rem}#esperaAmigo #eWpp~#eCancel{flex:0 0 52px}
 .fila2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fila2 .btn{font-size:.95rem;padding:12px 8px}
 #pReglas{text-align:left;white-space:pre-line}
 .forms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -106,6 +111,7 @@ details details{margin-left:6px}
   <div id="resultados" class="gr" hidden></div><p id="sinRes" hidden></p>
   <details id="masPaises"><summary id="tMas"></summary><div id="regiones"></div></details>
   <button class="btn p" id="bJugar" type="button"></button>
+  <button class="btn amigo" id="bAmigo" type="button"></button>
   <div class="fila2"><button class="btn def" id="bDef" type="button"></button><button class="btn s" id="bReglas" type="button"></button></div>
 </div></div>
 <div class="capa" id="reglas" hidden><div class="caja"><h1 id="tReglas"></h1><p id="pReglas"></p><button class="btn p" id="bReglasOk" type="button"></button></div></div>
@@ -283,8 +289,8 @@ function paso(){
   }
   let alguno=false;
   for(const o of piezas){const f=o===pelota?.965:.966;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
-  if(pelota.y<FT-RB){gol(0);return;}if(pelota.y>FB+RB){gol(1);return;}
-  if(!alguno){moviendo=false;soltarArq();finTiro();}
+  if(pelota.y<FT-RB){finFisica(0);return;}if(pelota.y>FB+RB){finFisica(1);return;}
+  if(!alguno)finFisica(-1);
 }
 
 /* ---------- Sonido ---------- */
@@ -355,8 +361,9 @@ function gol(quien){
     saca=1-quien;turno=saca;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
 }
 function terminar(gane,rendido){
-  fin=true;pantalla("fin");musAct();$("defFin").hidden=true;if(modoDef)defFinish(gane);
-  $("bMenu").textContent=modoDef?"🌎 "+T("Ver el ranking","See the ranking","Рейтинг"):T("Cambiar bandera","Change flag","Сменить флаг");
+  fin=true;delete $("pFin").dataset.base;pantalla("fin");musAct();$("defFin").hidden=true;if(modoDef)defFinish(gane);
+  $("bMenu").textContent=ON?"🚪 "+T("Salir","Leave","Выйти"):modoDef?"🌎 "+T("Ver el ranking","See the ranking","Рейтинг"):T("Cambiar bandera","Change flag","Сменить флаг");
+  $("bOtra").textContent=ON?T("🔁 Revancha","🔁 Rematch","🔁 Реванш"):T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");
   $("tFin").textContent=gane?T("🏆 ¡Ganaste!","🏆 You won!","🏆 Победа!"):rendido?T("🏳️ Te rendiste","🏳️ You gave up","🏳️ Ты сдался"):T("Perdiste","You lost","Поражение");
   $("pFin").textContent=nomPais(yo)+" "+goles[0]+" - "+goles[1]+" "+nomPais(ri)+" ("+rival.n+")";
   if(gane)try{const k="gya_futbol_tapitas",d=JSON.parse(localStorage.getItem(k)||"{}");d.ganadas=(d.ganadas||0)+1;localStorage.setItem(k,JSON.stringify(d));}catch(_){}
@@ -435,6 +442,7 @@ function apuntarBot(a,tx,ty){const bx=pelota.x,by=pelota.y,dgx=tx-bx,dgy=ty-by,d
   const vx=cx-a.x,vy=cy-a.y,dist=Math.hypot(vx,vy)||1,ux=vx/dist,uy=vy/dist,al=(ux*dgx+uy*dgy)/dl;return{a,ux,uy,dist,al,dl,libre:libre(a,cx,cy,[pelota])};}
 function mejorBot(tx,ty){let m=null;for(const a of piezas.filter(p=>p.eq===1&&puede(p))){const c=apuntarBot(a,tx,ty);let pts=c.al*3-c.dist/400+(c.libre?2:-4);if(a.y>pelota.y)pts-=2.5;c.pts=pts;if(!m||pts>m.pts)m=c;}return m;}
 function jugarBot(){
+  if(ON)return;/* con un amigo no juega la máquina */
   if(fin||moviendo||pausa||acomodando||turno!==1)return;
   if(jugarBot.pensando)return;jugarBot.pensando=true;
   pensarBotDe_a_poco(1,c=>{jugarBot.pensando=false;if(fin||moviendo||pausa||turno!==1)return;
@@ -492,7 +500,7 @@ function barra(f){fzI.style.height=(f*100)+"%";}
 bP.addEventListener("pointerdown",e=>{e.preventDefault();if(!miTurno())return;if(!sel){aviso(T("Primero tocá una de tus tapitas","First tap one of your caps","Сначала выбери свою крышку"),2000);return;}
   try{bP.setPointerCapture(e.pointerId)}catch(_){}bP.classList.add("apretado");const t0=performance.now();
   const anim=()=>{if(cargando!==anim)return;const t=((performance.now()-t0)/800)%2;carga=t<1?t:2-t;carga=Math.max(.05,carga);barra(carga);requestAnimationFrame(anim);};cargando=anim;requestAnimationFrame(anim);});
-const soltarP=ok=>{if(!cargando)return;cargando=null;bP.classList.remove("apretado");const f=carga;carga=0;barra(0);if(ok&&sel&&apunte&&miTurno()){const o=sel,a=apunte;tirar(o,a.dx,a.dy,Math.max(.12,f));}dibujar();};
+const soltarP=ok=>{if(!cargando)return;cargando=null;bP.classList.remove("apretado");const f=carga;carga=0;barra(0);if(ok&&sel&&apunte&&miTurno()){const o=sel,a=apunte;tirarMio(o,a.dx,a.dy,Math.max(.12,f));}dibujar();};
 bP.addEventListener("pointerup",()=>soltarP(true));bP.addEventListener("pointercancel",()=>soltarP(false));bP.addEventListener("contextmenu",e=>e.preventDefault());
 
 /* ---------- Dibujo ---------- */
@@ -558,7 +566,8 @@ function dibujar(){
   if(anunciado&&!moviendo){g.fillStyle="#ffd84a";g.font="bold 22px sans-serif";g.textAlign="center";g.fillText(T("TIRO AL ARCO","SHOT AT GOAL","УДАР ПО ВОРОТАМ"),CX,turno===0?FT-GD-8:FB+GD+26);}
   if(!moviendo&&!fin&&!sel&&!acomodando)for(const o of piezas)if(o.eq===turno&&puede(o)){g.strokeStyle=turno===0?"#5ff2ffcc":"#ff6b6bcc";g.lineWidth=4;g.beginPath();g.arc(o.x,o.y,o.r*1.32,0,7);g.stroke();}
   if(flashRec){const q=(performance.now()-flashRec.t)/1600;if(q>=1)flashRec=null;else{const o=flashRec.o;g.strokeStyle="rgba(245,179,1,"+(1-q)+")";g.lineWidth=5;g.beginPath();g.arc(o.x,o.y,o.r+8+Math.sin(q*Math.PI*4)*4,0,7);g.stroke();}}
-  for(const o of piezas)if(o!==pelota)tapita(g,o.x,o.y,o.r,o.eq===0?yo:ri,o===sel);
+  for(const o of piezas)if(o!==pelota&&!(esperandoAmigo&&o.eq===1)){tapita(g,o.x,o.y,o.r,o.eq===0?yo:ri,o===sel);
+    if(o.eq===1&&yo===ri){g.strokeStyle="#ff3b3b";g.lineWidth=4;g.beginPath();g.arc(o.x,o.y,o.r*.98,0,7);g.stroke();}}/* misma bandera: las del rival con borde rojo */
   boton(g,pelota.x,pelota.y,pelota.r);
   g.restore();
 }
@@ -594,7 +603,7 @@ const azar=l=>l[Math.floor(Math.random()*l.length)];
 function nombreBot(c){const d=NOMBRES[c];if(!d)return "Rival";const [ns,cs]=d.split("|").map(x=>x.split(" "));const n=azar(ns),r=Math.random();
   return r<.4?n+"_"+azar(cs):r<.75?n+"."+azar(cs):n+(10+Math.floor(Math.random()*90));}
 function paisBot(){const l=Object.keys(NOMBRES).filter(c=>c!==yo&&TODOS.has(c));return azar(l);}
-function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||"").trim();if(n)return n.slice(0,24);}catch(_){}return T("Vos","You","Ты");}
+function miNombre(){/* v1664: perfil es «let» en index.html (no está en parent) → se lee gya_nombre, como el Pool */try{const n=String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim();if(n)return n.slice(0,24);}catch(_){}return T("Vos","You","Ты");}
 
 /* --- sonido: inicio (el del Pool) y canto de hinchada --- */
 
@@ -620,7 +629,7 @@ document.addEventListener("visibilitychange",musAct);
 $("tRendir").textContent=T("¿Te rendís?","Give up?","Сдаёшься?");$("bSeguir").textContent=T("Seguir jugando","Keep playing","Играть дальше");$("bMeRindo").textContent=T("Sí, me rindo","Yes, I give up","Да, сдаюсь");
 $("bRendir").onclick=()=>{if(fin)return;$("pRendir").textContent=T("El partido lo gana ","The match goes to ","Победа достанется ")+rival.n;$("rendir").hidden=false;};
 $("bSeguir").onclick=()=>{$("rendir").hidden=true;};
-$("bMeRindo").onclick=()=>{$("rendir").hidden=true;if(fin)return;moviendo=false;terminar(false,true);};
+$("bMeRindo").onclick=()=>{$("rendir").hidden=true;if(fin)return;moviendo=false;if(ON){mandar({k:"rinde"});setTimeout(()=>mandar({k:"rinde"}),1500);}terminar(false,true);};
 /* --- reglas --- */
 $("tReglas").textContent="📜 "+T("Reglas","Rules","Правила");$("bReglasOk").textContent=T("Entendido","Got it","Понятно");
 $("pReglas").textContent=T(
@@ -770,9 +779,166 @@ $("buscar").oninput=()=>{const q=normal($("buscar").value.trim()),r=$("resultado
   if(!l.length){$("sinRes").textContent=T("No encontré ese país","No country found","Страна не найдена");$("sinRes").hidden=false;return;}
   l.forEach(c=>r.append(botonPais(c)));marcar();};
 marcar();
-$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(modoDef){abrirFormacion(arrancarPartido);}else empezar();};$("bMenu").onclick=()=>{if(modoDef)defRanking();else irMenu();};
-$("volver").onclick=()=>{fin=true;salio=true;hinchada.pause();musMenu.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
-medir();armar();dibujar();loop();
+$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(ON){if(!otroId)return;revYo=true;mandar({k:"rev"});pintarRevancha();if(revOtro&&soyHost)empezarOnline();return;}if(modoDef){abrirFormacion(arrancarPartido);}else empezar();};$("bMenu").onclick=()=>{if(ON){salirOnline();irMenu();return;}if(modoDef)defRanking();else irMenu();};
+$("bAmigo").textContent="👥 "+T("Jugar con un amigo","Play with a friend","Играть с другом");$("bAmigo").onclick=menuAmigo;
+$("volver").onclick=()=>{if(ON)salirOnline();fin=true;salio=true;hinchada.pause();musMenu.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
+/* ===== 👥 v1664 (Gonzalo): jugar con un amigo por sala, como en el Pool. Cada uno en su celular; cada uno se ve abajo.
+   Invitar por WhatsApp o copiar el link → quedás en la cancha y el rival dice «Ingresando…» hasta que tu amigo toca el link
+   (?futtap=XXXX). También sala con código. Conexión: MultiBroker de la app (tema gyafut/<sala>).
+   Sincronización: el que patea manda el tiro (posiciones antes + estado del partido) y, al frenar, el resultado (posiciones
+   finales y qué tocó). El otro anima el tiro, toma el resultado y corre las mismas reglas (pase, falta, penal, gol). ===== */
+let ON=false,soyHost=false,sala="",red=null,otroId=null,tPing=0,tHola=0,tVisto=0,seqT=0,ultTiro=0,resPend=null,esperaRes=false,mirando=false,lastRes=null,
+  esperandoAmigo=false,apK="",colaTiro=null,partN=0,ultN=0,revYo=false,revOtro=false,ultAp=0,seqA=0,deInv="",tPide=0;
+const miId=Math.random().toString(36).slice(2,10);
+const LETRAS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const mapI=i=>i<5?i+5:i<10?i-5:i,idx=o=>o?piezas.indexOf(o):-1;
+const snap=()=>piezas.map(o=>[+o.x.toFixed(2),+o.y.toFixed(2)]);
+function aplicarSnap(L){if(!Array.isArray(L)||L.length!==piezas.length)return;L.forEach(([x,y],i)=>{const o=piezas[mapI(i)];o.x=W-x;o.y=H-y;o.vx=o.vy=0;});}
+const est=()=>({g:goles.slice(),pa:pases,ya:yaPase,ind:indirecta,perm:permitidas?permitidas.map(idx):null,sa:saca,t:turno});
+function aplicarEst(e){if(!e)return;goles=[e.g[1],e.g[0]];marcador();pases=e.pa;yaPase=e.ya;indirecta=e.ind;permitidas=e.perm?e.perm.map(i=>piezas[mapI(i)]):null;saca=1-e.sa;turno=1-e.t;anunciado=false;penalPend=false;}
+function nomOtro(){return rival.n||T("tu amigo","your friend","друг");}
+function mandar(m){if(red&&red.connected)try{red.publish("gyafut/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),pais:yo,f:formYo.id},m)))}catch(_){}}
+function conectar(cb){
+  let MB=null;try{MB=parent.MultiBroker}catch(_){}
+  if(!MB){cb(false);return}
+  const tema="gyafut/"+sala;let mio=null,avisado=false;
+  MB.conectar(()=>{if(red!==mio){try{mio.end()}catch(_){}return}
+      red.subscribe(tema);red.on("message",(t,pl)=>{if(t===tema)recibir(pl)});if(!avisado){avisado=true;cb(true);}
+      clearInterval(tPing);tPing=setInterval(()=>{mandar({k:"ping"});
+        if(ON&&!fin&&tVisto&&Date.now()-tVisto>75000){terminarOnline(true,T(nomOtro()+" se fue del partido",nomOtro()+" left the match",nomOtro()+" покинул матч"));return;}
+        if(ON&&!fin&&tVisto&&Date.now()-tVisto>45000)aviso(T("Se cortó la conexión con ","Lost connection with ","Связь потеряна: ")+nomOtro()+"…",4000);},15000);},
+    ()=>{if(red===mio&&!avisado){avisado=true;cb(false);}},w=>{mio=w;red=w;});
+}
+function cortarRed(){clearInterval(tPing);clearInterval(tHola);clearTimeout(tPide);if(red){try{mandar({k:"chau"})}catch(_){}const w=red;red=null;setTimeout(()=>{try{w.end()}catch(_){}},250);}otroId=null;}
+function salirOnline(){espera(false);cortarRed();ON=false;esperandoAmigo=false;mirando=false;esperaRes=false;colaTiro=null;$("nRi").classList.remove("ingresa");}
+function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/futbol-tapitas\.html$/,"")}return base+"?futtap="+sala+"&de="+encodeURIComponent(miNombre());}
+function textoInv(){return T(`⚽ ¡${miNombre()} te desafía a un partido de Fut Tap en Girá y Adiviná! Entrá acá y jugamos: ${linkSala()}  (código de sala: ${sala})`,`⚽ ${miNombre()} challenges you to a Fut Tap match in Girá y Adiviná! Join here and let's play: ${linkSala()}  (room code: ${sala})`,`⚽ ${miNombre()} вызывает тебя на матч Fut Tap в Girá y Adiviná! Заходи и сыграем: ${linkSala()}  (код комнаты: ${sala})`);}
+function invitar(){const u="https://wa.me/?text="+encodeURIComponent(textoInv());try{(parent.open||window.open)(u,"_blank")}catch(_){window.open(u,"_blank")}}
+function copiarLink(){const t=linkSala(),ok=()=>pdToast("🔗 "+T("Link copiado: pegáselo a tu amigo","Link copied: paste it to your friend","Ссылка скопирована: отправь её другу"));
+  const viejo=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok();}catch(_){pdToast(t);}};
+  try{const c=(parent.navigator&&parent.navigator.clipboard)||navigator.clipboard;if(c&&c.writeText)c.writeText(t).then(ok,viejo);else viejo();}catch(_){viejo();}}
+function menuAmigo(){modoDef=false;
+  capaDef(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular","Each on their own phone","Каждый со своего телефона")}</p>
+  <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
+  <button class="btn p" id="aLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button>
+  <button class="btn s" id="aCrear">${T("Crear sala con código","Create room with code","Создать комнату с кодом")}</button>
+  <button class="btn s" id="aUnir">${T("Entrar con código","Join with code","Войти по коду")}</button>
+  <button class="btn s" id="aVolver">${T("Volver","Back","Назад")}</button>`);
+  $("aWpp").onclick=()=>abrirFormacion(()=>{crearSala();invitar();esperarEnCancha();});
+  $("aLink").onclick=()=>abrirFormacion(()=>{crearSala();copiarLink();esperarEnCancha();});
+  $("aCrear").onclick=()=>abrirFormacion(()=>{crearSala();salaCodigo();});
+  $("aUnir").onclick=pedirCodigo;$("aVolver").onclick=irMenu;
+}
+function crearSala(){salirOnline();ON=true;soyHost=true;otroId=null;fin=true;partN=0;
+  sala=Array.from({length:4},()=>LETRAS[Math.floor(Math.random()*LETRAS.length)]).join("");
+  conectar(ok=>{if(!ok){const t=T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");const e=$("eEst")||$("sEst");if(e)e.textContent=t;}else{const e=$("sEst");if(e)e.textContent=T("Esperando a tu amigo…","Waiting for your friend…","Ждём друга…");}});
+}
+function salaCodigo(){
+  capaDef(`<h1>⚽ ${T("Tu sala","Your room","Твоя комната")}</h1><p>${T("Pasale este código a tu amigo o mandale la invitación","Give this code to your friend or send the invite","Передай этот код другу или отправь приглашение")}</p><div class="codigo">${sala}</div>
+  <button class="btn wpp" id="sWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button><button class="btn p" id="sLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button><p id="sEst">${T("Conectando…","Connecting…","Подключение…")}</p><button class="btn s" id="sCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
+  $("sWpp").onclick=invitar;$("sLink").onclick=copiarLink;$("sCancel").onclick=()=>{salirOnline();menuAmigo();};
+}
+/* quedás en la cancha con tus tapitas; arriba el rival dice «Ingresando…» */
+function esperarEnCancha(entrando){
+  esperandoAmigo=true;fin=true;pausa=false;moviendo=false;sel=null;apunte=null;saca=soyHost?0:1;armar();medir();
+  $("nYo").textContent=miNombre();miniBandera($("fYo"),yo);imgB(yo,dibujar);
+  $("nRi").textContent=entrando&&deInv?deInv:T("Ingresando…","Joining…","Подключается…");$("nRi").classList.add("ingresa");{const c=$("fRi");c.getContext("2d").clearRect(0,0,c.width,c.height);}
+  goles=[0,0];marcador();pantalla(null);espera(true,entrando);dibujar();
+  aviso(entrando?T("Entrando a la sala","Joining the room","Входим в комнату")+(deInv?" "+T("de ","of ","")+deInv:"")+"…":T("Tu amigo va a aparecer acá cuando toque el link","Your friend will show up here when they tap the link","Друг появится здесь, когда откроет ссылку"));
+}
+function espera(on,entrando){
+  let d=$("esperaAmigo");
+  if(!on){if(d)d.remove();return;}
+  if(!d){d=document.createElement("div");d.id="esperaAmigo";document.body.appendChild(d);}
+  d.innerHTML=entrando?`<p id="eEst">⏳ ${T("Conectando con","Connecting with","Подключение к")} ${escH(deInv||T("tu amigo","your friend","другу"))}…</p><div class="eBot"><button class="btn s" id="eCancel">✖ ${T("Cancelar","Cancel","Отмена")}</button></div>`
+   :`<p id="eEst">⏳ ${T("Esperando que tu amigo toque el link…","Waiting for your friend to tap the link…","Ждём, пока друг откроет ссылку…")}</p><div class="eBot"><button class="btn wpp" id="eWpp">📲 ${T("Volver a mandar","Send again","Отправить ещё раз")}</button><button class="btn p" id="eLink">🔗 ${T("Copiar link","Copy link","Ссылка")}</button><button class="btn s" id="eCancel">✖</button></div>`;
+  if($("eWpp"))$("eWpp").onclick=invitar;if($("eLink"))$("eLink").onclick=copiarLink;
+  $("eCancel").onclick=()=>{salirOnline();armar();dibujar();aviso("",1);irMenu();};
+}
+function pedirCodigo(){
+  capaDef(`<h1>${T("Entrar con código","Join with code","Войти по коду")}</h1><p>${T("Escribí el código de 4 letras de la sala","Type the room's 4-letter code","Введи код комнаты из 4 символов")}</p><input class="campo" id="cCod" maxlength="4" autocomplete="off" autocapitalize="characters"><button class="btn p" id="cOk">${T("Entrar","Join","Войти")}</button><button class="btn s" id="cVolver">${T("Volver","Back","Назад")}</button>`);
+  const i=$("cCod");setTimeout(()=>i.focus(),50);
+  const ok=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length===4)unirse(c);else i.style.borderColor="#e0261b";};
+  $("cOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok();};$("cVolver").onclick=menuAmigo;
+}
+function unirse(codigo){salirOnline();ON=true;soyHost=false;otroId=null;fin=true;sala=codigo;ultN=0;
+  esperarEnCancha(true);const t0=Date.now();
+  conectar(ok=>{if(!ok){const e=$("eEst");if(e)e.textContent=T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться. Проверь интернет и попробуй снова.");return}
+    clearInterval(tHola);mandar({k:"hola"});tHola=setInterval(()=>{if(!esperandoAmigo){clearInterval(tHola);return}mandar({k:"hola"});
+      if(Date.now()-t0>25000){const e=$("eEst");if(e)e.textContent=T("Todavía no encontramos la sala. Pedile a tu amigo que la abra o que te mande el link de nuevo.","We still can't find the room. Ask your friend to open it or send the link again.","Комната пока не найдена. Попроси друга открыть её или прислать ссылку ещё раз.");}},2000);});
+}
+function datosRival(m){rival={n:String(m.nom||T("Amigo","Friend","Друг")).slice(0,24)};ri=TODOS.has(m.pais)?m.pais:"UY";formRi=FORMAS.find(f=>f.id===m.f)||FORMAS[0];}
+/* arranca el partido online (los dos con la cancha vista desde abajo; el anfitrión saca primero) */
+function arrancarOnline(n){espera(false);clearInterval(tHola);esperandoAmigo=false;$("nRi").classList.remove("ingresa");
+  hinchada.removeAttribute("src");hinchada.load();modoDef=false;revYo=revOtro=false;seqT=0;ultTiro=0;resPend=null;esperaRes=false;mirando=false;colaTiro=null;lastRes=null;ultAp=0;
+  imgB(yo,dibujar);imgB(ri,dibujar);
+  $("nYo").textContent=miNombre();$("nRi").textContent=rival.n;miniBandera($("fYo"),yo);miniBandera($("fRi"),ri);
+  const s=soyHost?(n%2?0:1):(n%2?1:0);/* en la revancha saca el otro */
+  goles=[0,0];marcador();saca=s;turno=s;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;acomodando=false;pausa=true;fin=false;armar();medir();dibujar();
+  $("vsT1").textContent=T("Tu equipo","Your team","Твоя команда");$("vsT2").textContent=T("Tu amigo","Your friend","Друг");
+  miniBandera($("vsF1"),yo);miniBandera($("vsF2"),ri);$("vsP1").textContent=miNombre();$("vsN1").textContent=nomPais(yo);$("vsP2").textContent=rival.n;$("vsN2").textContent=nomPais(ri);
+  pantalla("vs");try{navigator.vibrate&&navigator.vibrate(80)}catch(_){}
+  setTimeout(()=>{if(fin)return;pantalla(null);pausa=false;avisoTurno();musAct();},2600);
+}
+function empezarOnline(){partN++;mandar({k:"inicio",n:partN});arrancarOnline(partN);}
+/* tiro propio: se manda antes de patear */
+function tirarMio(o,dx,dy,f){
+  if(ON){seqT=Math.max(seqT,ultTiro)+1;const m={k:"tiro",s:seqT,i:idx(o),dx:+dx.toFixed(5),dy:+dy.toFixed(5),f:+f.toFixed(4),pre:snap(),e:est()};mandar(m);setTimeout(()=>mandar(m),1800);}
+  tirar(o,dx,dy,f);}
+/* fin de la física de un tiro (gol q=0/1 o frenó q=-1) */
+function finFisica(q){
+  if(ON&&mirando){moviendo=false;for(const o of piezas){o.vx=o.vy=0;}esperaRes=true;probarRes();
+    if(esperaRes){clearTimeout(tPide);tPide=setTimeout(function pide(){if(esperaRes&&ON){mandar({k:"pide",s:ultTiro});tPide=setTimeout(pide,3000);}},2500);}return;}
+  if(ON&&tirador&&tirador.eq===0){lastRes={k:"res",s:seqT,q,fin:snap(),toco,prim:idx(primero),pase,rec:idx(receptor),rivalT,fp:faltaPos?{x:+faltaPos.x.toFixed(2),y:+faltaPos.y.toFixed(2)}:null};const m=lastRes;mandar(m);setTimeout(()=>mandar(m),2000);}
+  if(q>=0)gol(q);else{moviendo=false;soltarArq();finTiro();}
+}
+function probarRes(){
+  const r=resPend;if(!esperaRes||!r||r.s!==ultTiro)return;
+  resPend=null;esperaRes=false;mirando=false;clearTimeout(tPide);moviendo=false;
+  aplicarSnap(r.fin);iman=null;toco=!!r.toco;primero=r.prim>=0?piezas[mapI(r.prim)]:null;pase=!!r.pase;receptor=r.rec>=0?piezas[mapI(r.rec)]:null;rivalT=!!r.rivalT;
+  faltaPos=r.fp?{x:W-r.fp.x,y:H-r.fp.y}:null;dibujar();
+  if(r.q>=0)gol(1-r.q);else{soltarArq();finTiro();}
+}
+function aplicarTiro(m){colaTiro=null;ultTiro=m.s;if(resPend&&resPend.s!==m.s)resPend=null;esperaRes=false;clearTimeout(tPide);
+  pausa=false;aplicarSnap(m.pre);aplicarEst(m.e);mirando=true;const o=piezas[mapI(m.i)];if(!o){mirando=false;return;}
+  tirar(o,-m.dx,-m.dy,m.f);barra(0);}
+function intentarTiro(){const m=colaTiro;if(!m||fin)return;
+  if(esperaRes||!(pausa||moviendo)){aplicarTiro(m);return;}
+  setTimeout(intentarTiro,120);}
+function terminarOnline(gane,nota){if(fin)return;moviendo=false;mirando=false;esperaRes=false;terminar(gane);if(nota)$("pFin").textContent+=" · "+nota;}
+function pintarRevancha(){const t=$("pFin");if(!t)return;const base=t.dataset.base||t.textContent;t.dataset.base=base;
+  t.textContent=base+(revYo&&!revOtro?" · "+T("Esperando a ","Waiting for ","Ждём ")+nomOtro()+"…":revOtro&&!revYo?" · 🔁 "+T("¡"+nomOtro()+" quiere la revancha!",nomOtro()+" wants a rematch!",nomOtro()+" хочет реванш!"):"");}
+function recibir(pl){
+  let m;try{m=JSON.parse(String(pl))}catch(_){return}
+  if(!m||m.de===miId||!ON)return;
+  if(otroId&&m.de!==otroId)return;
+  tVisto=Date.now();
+  if(m.k==="hola"){if(!soyHost)return;
+    if(!otroId){otroId=m.de;datosRival(m);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(_){}empezarOnline();}
+    else if(seqT===0&&ultTiro===0)mandar({k:"inicio",n:partN});
+    return}
+  if(m.k==="inicio"){if(soyHost||!(m.n>ultN))return;otroId=m.de;ultN=m.n;datosRival(m);arrancarOnline(m.n);return}
+  if(m.k==="ping")return;
+  if(m.k==="chau"){if(!fin)terminarOnline(true,T(nomOtro()+" se fue del partido",nomOtro()+" left the match",nomOtro()+" покинул матч"));else{revOtro=false;const t=$("pFin");if(t&&!$("fin").hidden){t.dataset.base=(t.dataset.base||t.textContent);t.textContent=t.dataset.base+" · "+T(nomOtro()+" salió",nomOtro()+" left",nomOtro()+" вышел");}}return}
+  if(m.k==="rinde"){terminarOnline(true,T("¡"+nomOtro()+" se rindió!",nomOtro()+" gave up!",nomOtro()+" сдался!"));return}
+  if(m.k==="rev"){if(!fin)return;revOtro=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(_){}pintarRevancha();if(revYo&&soyHost)empezarOnline();return}
+  if(fin)return;
+  if(m.k==="apunta"){if(m.q<=ultAp)return;ultAp=m.q;if(turno!==1||moviendo||pausa||mirando)return;
+    if(m.i<0){sel=null;apunte=null;}else{sel=piezas[mapI(m.i)];apunte={dx:-m.dx,dy:-m.dy};}barra(Math.max(0,Math.min(1,+m.p||0)));dibujar();return}
+  if(m.k==="tiro"){if(m.s<=ultTiro||(colaTiro&&m.s<=colaTiro.s))return;colaTiro=m;intentarTiro();return}
+  if(m.k==="res"){if(m.s!==ultTiro||!mirando&&!esperaRes)return;resPend=m;
+    if(esperaRes)probarRes();else setTimeout(()=>{if(mirando&&moviendo&&resPend===m){moviendo=false;esperaRes=true;probarRes();}},1500);return}
+  if(m.k==="pide"){if(lastRes&&m.s===lastRes.s)mandar(lastRes);return}
+}
+/* la flecha y la fuerza del que patea se ven en el otro celular */
+setInterval(()=>{if(!ON||fin||turno!==0||moviendo||pausa)return;const i=idx(sel),p=cargando?+carga.toFixed(2):0;
+  const k=i+"|"+(apunte?apunte.dx.toFixed(2)+","+apunte.dy.toFixed(2):"")+"|"+p;if(k===apK)return;apK=k;
+  mandar({k:"apunta",q:++seqA,i:sel&&apunte?i:-1,dx:apunte?+apunte.dx.toFixed(3):0,dy:apunte?+apunte.dy.toFixed(3):0,p});},90);
+
+/* invitación por link (?futtap=XXXX): entra directo a la sala */
+{let inv=null;try{inv=parent.gyaFutInvitacion;parent.gyaFutInvitacion=null;deInv=parent.gyaFutDe||"";}catch(_){}
+ medir();armar();dibujar();loop();
+ if(inv&&/^[A-Z0-9]{4}$/.test(inv))setTimeout(()=>unirse(inv),50);}
 </script>
 </body>
 </html>
