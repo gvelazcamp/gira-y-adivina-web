@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1680 Música en el anuncio propio de iPhone
+- **Pedido de Gonzalo:** «hagamos una canción, pedile a Gemini para los anuncios». La API de Lyria sigue sin cuota, así que Claude le dio el prompt y Gonzalo la hizo en la app de Gemini: «The Last Card Drawn» (61 s).
+- `assets/anuncios/musica-anuncio.mp3` (15,0 s, 112 kbps, 206 KB): 0–12 s de la canción + el final (55–58,5 s) con fundido cruzado de 0,5 s y normalizado. extensiones.js `casaAnuncio`: suena desde que tocan «Mirá un anuncio» (iPhone lo permite por el toque), botón 🔊/🔇 arriba al lado del contador, se pausa si salen de la pantalla y se corta en «¡Ganaste +1 energía!». Si el sonido del juego está apagado, arranca en silencio.
+
 ### 26/12/2026 — v1679 Sin energía: es el único cartel que se ve
 - **Pedido de Gonzalo:** «que este sea el único popup que ven después de quedarse sin energía» (en la prueba, después de compartir apareció «Instalá Girá y Adiviná»).
 - extensiones.js (guardia `gpFrenar` con MutationObserver): mientras está el cartel sin energía o el anuncio propio, cualquier capa `capa*`/`pop*` que se abra sola (sin un toque en los últimos 1,5 s) se cierra al instante; y 60 s después de cerrarlo se frenan los automáticos conocidos (`capaInstalarIOS`, `capaPlayWeb`, `capaPromoTienda`, `capaPromoEventos`, `capaTutorial`, `popTeleNov`). Lo que abre la persona tocando (tienda, Pase VIP, otro juego) sí se abre. Vale para todos (no solo iPhone).

@@ -331,21 +331,27 @@ const Fichas=(()=>{
     let k=0;try{k=Number(localStorage.getItem("gya_casa_ad_n")||0);localStorage.setItem("gya_casa_ad_n",String(k+1));}catch(_){}
     const estilo="abc"[k%3],j=CASA_J[k%CASA_J.length],j2=CASA_J[(k+3)%CASA_J.length];
     const d=document.createElement("div");d.id="caAd";d.className="ca-"+estilo;
-    const tag='<span class="ca-tag">'+tx("Anuncio","Ad","Реклама")+'</span>',cnt='<span class="ca-cnt" id="caCnt"></span>';
+    const tag='<span class="ca-tag">'+tx("Anuncio","Ad","Реклама")+'</span>',cnt='<span style="display:flex;gap:8px;align-items:center"><button type="button" id="caMute" style="background:#0009;border:1px solid #fff5;border-radius:50%;width:32px;height:32px;color:#fff;font-size:15px;padding:0">🔊</button><span class="ca-cnt" id="caCnt"></span></span>';
     const cta=t=>'<button type="button" class="ca-cta" id="caCta">'+t+'</button>';
     if(estilo==="a")d.innerHTML='<div class="ca-top">'+tag+cnt+'</div><div class="ca-in"><img src="'+j[1]+'" alt=""><h2>'+casaT(j[2])+'</h2><p>'+casaT(j[3])+' '+tx("Jugalo gratis en Girá y Adiviná.","Play it free on Girá y Adiviná.","Играй бесплатно в Girá y Adiviná.")+'</p></div>'+cta("▶ "+tx("JUGAR AHORA","PLAY NOW","ИГРАТЬ"));
     else if(estilo==="b")d.innerHTML='<div class="ca-top">'+tag+cnt+'</div><div class="ca-shot" style="background-image:url('+j[1]+')"></div><div class="ca-card"><div class="ca-row"><img src="'+j[1]+'" alt=""><div><b>'+casaT(j[2])+'</b><small>Girá y Adiviná</small><div class="ca-st">★★★★★</div></div></div>'+cta(tx("Jugar gratis","Play for free","Играть бесплатно"))+'<div class="ca-rec">'+tx("Mirá hasta el final y ganás +1 ⚡","Watch to the end and get +1 ⚡","Досмотри до конца и получи +1 ⚡")+'</div></div>';
     else{const g=[0,1,2,3].map(i=>CASA_J[(k+i)%CASA_J.length]);d.innerHTML='<div class="ca-top">'+tag+cnt+'</div><h2>'+tx("Más de 30 juegos te esperan","Over 30 games are waiting for you","Тебя ждут более 30 игр")+'</h2><div class="ca-grid">'+g.map(x=>'<div class="ca-g"><img src="'+x[1]+'" alt="">'+casaT(x[2])+'</div>').join("")+'</div>'+cta("🎮 "+tx("Descubrilos","Discover them","Открой их"));}
     d.insertAdjacentHTML("beforeend",'<div class="ca-msg" id="caMsg"></div><div class="ca-bar"><i id="caBar"></i></div>');
     document.body.appendChild(d);
+    /* 26/12/2026 (Gonzalo: «una canción de Gemini para los anuncios»): «The Last Card Drawn» (Gemini) recortada a 15 s: assets/anuncios/musica-anuncio.mp3. Arranca con el toque del botón (iPhone lo permite); 🔊/🔇 la silencia. */
+    let mus=null;const sonOk=(()=>{try{return window.sonidoPermitido?window.sonidoPermitido()!==false:true;}catch(_){return true;}})();
+    try{mus=new Audio("assets/anuncios/musica-anuncio.mp3");mus.volume=.8;if(!sonOk)mus.muted=true;mus.play().catch(()=>{});}catch(_){mus=null;}
+    const mb=d.querySelector("#caMute");const pMute=()=>{mb.textContent=mus&&!mus.muted?"🔊":"🔇";};pMute();
+    mb.onclick=e=>{e.stopPropagation();if(mus){mus.muted=!mus.muted;pMute();}};
+    const parar=()=>{try{if(mus){mus.pause();mus.src="";}}catch(_){}mus=null;};
     let quedan=CASA_SEG,tm=0;const cntEl=d.querySelector("#caCnt"),bar=d.querySelector("#caBar");
     const pintar=()=>{cntEl.textContent=tx("Recompensa en ","Reward in ","Награда через ")+quedan+" s";bar.style.width=((CASA_SEG-quedan)/CASA_SEG*100)+"%";};
     const msg=t=>{const m=d.querySelector("#caMsg");m.textContent=t;m.style.opacity=1;clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.opacity=0,1800);};
     d.querySelector("#caCta").onclick=()=>msg(tx("Terminá de mirar para ganar la energía ⚡","Finish watching to get the energy ⚡","Досмотри, чтобы получить энергию ⚡"));
-    const fin=()=>{clearInterval(tm);d.className="ca-d";
+    const fin=()=>{clearInterval(tm);setTimeout(parar,600);d.className="ca-d";
       d.innerHTML='<div class="ca-box"><div class="ca-rayo">⚡</div><h2>'+tx("¡Ganaste +1 energía!","You got +1 energy!","Ты получил +1 энергию!")+'</h2><p>'+tx("Gracias por mirar. Ya podés seguir jugando.","Thanks for watching. You can keep playing.","Спасибо за просмотр. Можно играть дальше.")+'</p><button type="button" class="ca-cta" id="caSeguir">'+tx("Seguir jugando ▶","Keep playing ▶","Играть дальше ▶")+'</button></div>';
       d.querySelector("#caSeguir").onclick=()=>{d.remove();alGanar&&alGanar();};};
-    pintar();tm=setInterval(()=>{if(!d.isConnected){clearInterval(tm);alCancelar&&alCancelar();return;}if(document.visibilityState!=="visible")return;quedan--;pintar();if(quedan<=0)fin();},1000);
+    pintar();tm=setInterval(()=>{if(!d.isConnected){clearInterval(tm);parar();alCancelar&&alCancelar();return;}if(document.visibilityState!=="visible"){try{mus&&mus.pause();}catch(_){}return;}try{if(mus&&mus.paused)mus.play().catch(()=>{});}catch(_){}quedan--;pintar();if(quedan<=0)fin();},1000);
   }
   window.GyaCasaAnuncio=casaAnuncio;
   /* 26/12/2026 (Gonzalo: «que este sea el único popup que ven después de quedarse sin energía»): mientras está el cartel sin energía
