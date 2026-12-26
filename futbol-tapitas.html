@@ -240,6 +240,8 @@ function armar(){
 const postes=[[CX-GW,FT],[CX+GW,FT],[CX-GW,FB],[CX+GW,FB]];
 function paredes(o){
   const e=.72;
+  /* v1663 (auditoría): las tapitas no se meten en el arco (el arquero quedaba adentro de la red y tapaba todo); solo la pelota entra */
+  if(o!==pelota&&Math.abs(o.x-CX)<=GW+o.r){const lim=o.r*.5;if(o.y<FT+lim){o.y=FT+lim;o.vy=Math.abs(o.vy)*e;}if(o.y>FB-lim){o.y=FB-lim;o.vy=-Math.abs(o.vy)*e;}}
   if(o.x<FL+o.r){o.x=FL+o.r;o.vx=Math.abs(o.vx)*e;}if(o.x>FR-o.r){o.x=FR-o.r;o.vx=-Math.abs(o.vx)*e;}
   // arriba
   if(o.y<FT){ // dentro del arco de arriba

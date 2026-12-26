@@ -340,7 +340,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   "Pee vs Poop":"Pee vs Poop","Escondé tus cacas y limpiá las del rival por coordenadas":"Hide your poops and clean up your rival's by coordinates",
   "Truco Uruguayo":"Uruguayan Truco","Muestra, flor, envido y truco contra la computadora":"Muestra, flor, envido and truco against the computer",
   "Cada uno con su celular: letra al azar y ¡BASTA!":"Each on their own phone: random letter and STOP!",
-  "Armá rompecabezas de dibujos y ciudades":"Build jigsaw puzzles of drawings and cities","Como en el bar: la negra a la tronera de tu última":"Like at the bar: the 8-ball goes in your last ball's pocket",
+  "Armá rompecabezas de dibujos y ciudades":"Build jigsaw puzzles of drawings and cities","Como en el bar: la negra a la tronera de tu última":"Like at the bar: the 8-ball goes in your last ball's pocket","Fútbol de tapitas con banderas: elegí formación y defendé tu país":"Bottle-cap football with flags: pick a formation and defend your country",
   "Adiviná palabras y subí de nivel: cada vez tenés menos intentos":"Guess words and level up: you get fewer tries each time",
   "Palabras Cruzadas":"Crosswords","Crucigramas con pistas rioplatenses: completá horizontales y verticales":"Crosswords with Rio de la Plata clues: fill in across and down",
   "Línea del tiempo":"Timeline","Ubicá cada hecho de Uruguay, Argentina y el mundo en su año":"Place each event from America and the world in its year",
