@@ -816,15 +816,19 @@ function dibujar(){
   /* v1665: cuando patea el rival, una línea punteada sale de la pelota hacia donde va a ir (la flecha marca la tapita, no la pelota) */
   if(sel&&apunte&&turno===1&&!moviendo){const h=rayo(sel,apunte.dx,apunte.dy);if(h.hit===pelota){const cx=sel.x+apunte.dx*h.t,cy=sel.y+apunte.dy*h.t,ex=pelota.x-cx,ey=pelota.y-cy,el=Math.hypot(ex,ey)||1;
     g.strokeStyle="#ffb3b3cc";g.lineWidth=4;g.setLineDash([8,8]);g.beginPath();g.moveTo(pelota.x+ex/el*(RB+3),pelota.y+ey/el*(RB+3));g.lineTo(pelota.x+ex/el*110,pelota.y+ey/el*110);g.stroke();g.setLineDash([]);}}
-  if(viaje)boton(g,viaje.x,viaje.y,pelota.r);else boton(g,pelota.x,pelota.y,pelota.r);
   /* Gonzalo 26/12/2026: nombre arriba de la tapita al seleccionarla, se mantiene al apuntar y durante el tiro. */
   const fichaConNombre=moviendo?tirador:sel;
   if(!fin&&fichaConNombre&&fichaConNombre!==pelota&&piezas.includes(fichaConNombre)&&fichaConNombre.nombre){
     const o=fichaConNombre;g.save();g.font="700 21px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
     const ancho=Math.min(246,g.measureText(o.nombre).width),x=Math.max(FL+ancho/2+5,Math.min(FR-ancho/2-5,o.x));
-    const y=o.y-o.r-15<FT+12?o.y+o.r+15:o.y-o.r-15;
+    /* v1671 (video de Gonzalo: después del pase la pelota quedaba ABAJO del nombre y no se veía): el nombre va del lado (arriba o abajo de la tapita) donde no tapa la pelota ni la flecha; la pelota se dibuja encima de todo */
+    const tapa=y=>{let p=0;if(Math.abs(pelota.y-y)<RB+16&&Math.abs(pelota.x-x)<ancho/2+RB+4)p+=100;
+      if(o===sel&&apunte)for(const k of [.5,1]){const tx=o.x+apunte.dx*(o.r+70*k),ty=o.y+apunte.dy*(o.r+70*k);if(Math.abs(ty-y)<22&&Math.abs(tx-x)<ancho/2+12)p+=40;}
+      if(y<FT+12||y>FB-12)p+=500;return p;};
+    const yA=o.y-o.r-15,yB=o.y+o.r+15,y=tapa(yA)<=tapa(yB)?yA:yB;
     g.lineJoin="round";g.strokeStyle="#111b17";g.lineWidth=4;g.strokeText(o.nombre,x,y,246);g.fillStyle="#fff";g.fillText(o.nombre,x,y,246);g.restore();
   }
+  if(viaje)boton(g,viaje.x,viaje.y,pelota.r);else boton(g,pelota.x,pelota.y,pelota.r);
   g.restore();
 }
 function loop(){if(moviendo&&!fin){paso();dibujar();}else if(flashRec||marcaFalta)dibujar();requestAnimationFrame(loop);}

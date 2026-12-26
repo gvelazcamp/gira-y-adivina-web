@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1671 Fut Tap: el nombre del jugador no tapa la pelota
+- **Pedido de Gonzalo (video):** «hice un pase con Santiago Mele y salió para otro lado».
+- **Qué pasaba:** después del pase la pelota queda pegada arriba de la tapita que la recibió, y el nombre del jugador (v1669, otra sesión) se dibujaba justo ahí, ENCIMA de la pelota: no se veía. Gonzalo apuntó en diagonal (arriba a la derecha); la tapita fue para ese lado, pero tocó la pelota por el costado y la pelota salió para el otro lado (arriba a la izquierda). Física correcta, pero sin ver la pelota parecía un error.
+- **Arreglo (`futbol-tapitas.html`):** el nombre va arriba o abajo de la tapita, del lado donde no tapa la pelota ni la flecha, y la pelota se dibuja encima de todo. Probado con captura en 3 direcciones y 2 partidos automáticos sin errores.
+
 ### 26/12/2026 — v1670 Fut Tap: auditoría «¿la tapita va adonde marca la flecha?»
 - **Pedido de Gonzalo:** «a veces me hace efecto distinto, ¿la tapita va adonde indico? Míralo en varias partidas».
 - **Auditoría:** 300 tiros al azar: antes de tocar algo la tapita sigue la flecha EXACTA (error 0,0000°); el desvío aparece solo al chocar (277 de 300 tocan algo: pelota, compañera o rival; la pelota pesa menos y la tapita sigue pero se desvía). Con el dedo (toques simulados): la flecha y el camino coinciden; los desvíos vistos eran choques con una compañera.
