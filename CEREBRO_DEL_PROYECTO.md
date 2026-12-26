@@ -1198,7 +1198,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - 24/12/2026 — línea base: blog 0 de 25 indexadas (todas «Google no reconoce esta URL», son nuevas); sitio 27 de 82 indexadas (16 descubiertas sin indexar, 5 rastreadas sin indexar, 34 desconocidas).
 - 24/12/2026 10:17 (1.ª revisión automática) — blog 0 de 25; sitio 27 de 82. Sin cambios (es el mismo día de la línea base).
 - 25/12/2026 13:28 — blog 0 de 25; sitio 28 de 82 (+1). Descubiertas sin indexar 32 (antes 16), desconocidas 17 (antes 34): Google ya encontró las páginas, falta que las indexe.
-- 26/12/2026 10:29 — blog 0 de 25; sitio 28 de 83 indexadas (41 descubiertas sin indexar, 5 rastreadas sin indexar, 9 desconocidas). El blog sigue sin indexar; el resto del sitio +1.
+- 26/12/2026 10:29 — blog 0 de 25; sitio 28 de 83 indexadas (41 descubiertas sin indexar, 5 rastreadas sin indexar, 9 desconocidas). Sin cambios en indexadas respecto de ayer (28); descubiertas sin indexar subió a 41.
 
 ### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
 - Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
