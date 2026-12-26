@@ -9,6 +9,7 @@ const SOPA_CONFIG={
   segundosBasePalabra:6,segundosPorLetra:1.3,margenInicial:1,margenPaso:.03,margenPiso:.75,
   puntosPalabra:100,puntosSegundo:5,pistasPorRonda:3,pistaMs:2600,formaCada:3,
   escaleraDesde:4,escaleraDobleDesde:10,escaleraMaxLargo:9,dibujosDesde:2,dibujosMezcla:3,nivelDibujosCada:4,
+  grande:{n:11,palabrasInicial:8,palabrasMax:11,factorTiempo:1.25},
   giratoria:{palabrasInicial:8,palabrasMax:12,mudanzaInicial:10,mudanzaPaso:.5,mudanzaPiso:5,factorTiempo:1.15,graciaArrastreMs:2500,giroMs:1100},
   ticMs:100,registroPalabrasMax:100,intentosTablero:40,intentosColocacion:900,minLargo:4
 };
@@ -32,7 +33,7 @@ const SopaFugaz=(()=>{
   /* Dibujos en assets/sopa/ (hoja de ChatGPT recortada). */
   const ARTE=n=>"assets/sopa/"+n+".webp";
   let datos=cargar(),raiz=null,gridEl=null,listaEl=null,capsEl=null,celdas=[],tablero=[],mascara=null,forma=null,objetivos=[],halladas=new Map(),ubicadas={};
-  let escaleras=new Set(),conDibujo=new Set(),todoDibujos=false,modo="clasica";
+  let escaleras=new Set(),conDibujo=new Set(),todoDibujos=false,modo="clasica",nAct=SOPA_CONFIG.n;
   let nivel=1,puntaje=0,tiempoMs=0,duracionMs=0,ultimaMarca=0,pistas=0,pistaTimer=null,pausado=false;
   let mudanzaMs=0,proximaMudanza=0,mudando=false,trasladoTimer=null;
   let jugando=false,arrastre=null,camino=[],rastro=[],intervalo=null,token=0,ultimoTic=0,ocultoDesde=0,categoria="",duelo=false,equipo=null,soUsadaSf=false;
@@ -59,6 +60,11 @@ const SopaFugaz=(()=>{
   function mejorPuntaje(){return datos.mejor;}
   function configNivel(nivelActual,modoJuego="clasica"){
     const c=SOPA_CONFIG,p=Math.max(0,nivelActual-1),margen=Math.max(c.margenPiso,c.margenInicial-p*c.margenPaso);
+    nAct=modoJuego==="grande"?c.grande.n:c.n;
+    /* 26/12/2026 (Gonzalo: modo para persona mayor, «menos cuadrados y más grandes, tampoco exagerar»): 11×11, letras grandes, menos palabras, más tiempo, sin formas ni escaleritas. */
+    if(modoJuego==="grande"){const g=c.grande;
+      return{n:g.n,palabras:Math.min(g.palabrasMax,g.palabrasInicial+Math.floor(p/c.subirPalabrasCada)),margen:margen*g.factorTiempo,forma:null,escaleras:0,
+        dibujos:nivelActual>=c.dibujosDesde?"mezcla":null,mudanza:0};}
     if(modoJuego==="giratoria"){const g=c.giratoria;
       return{n:c.n,palabras:Math.min(g.palabrasMax,g.palabrasInicial+Math.floor(p/c.subirPalabrasCada)),margen:margen*g.factorTiempo,forma:null,escaleras:0,dibujos:null,
         mudanza:Math.max(g.mudanzaPiso,g.mudanzaInicial-p*g.mudanzaPaso)};}
@@ -163,12 +169,12 @@ const SopaFugaz=(()=>{
   }
   /* ¿El rastro del dedo es una escalerita (pasos que alternan costado y arriba/abajo)? */
   function esEscalera(r){
-    if(!escaleras.size||r.length<3)return false;const n=SOPA_CONFIG.n,p=r.slice(1).map((k,i)=>k-r[i]);
+    if(!escaleras.size||r.length<3)return false;const n=nAct,p=r.slice(1).map((k,i)=>k-r[i]);
     if(p.some(d=>Math.abs(d)!==1&&Math.abs(d)!==n))return false;
     return p.every((d,i)=>i<2||d===p[i-2])&&p[0]!==p[1]&&Math.abs(p[0])!==Math.abs(p[1]);
   }
   function pintarCapsulas(){
-    if(!capsEl)return;const n=SOPA_CONFIG.n;capsEl.replaceChildren();
+    if(!capsEl)return;const n=nAct;capsEl.replaceChildren();
     if(modo!=="giratoria")[...halladas.values()].forEach((h,i)=>capsEl.appendChild(trazo(h.ind,COLORES[i%COLORES.length],n)));
     const actual=esEscalera(rastro)?rastro:camino;
     if(actual.length)capsEl.appendChild(trazo(actual,"#E5197C99",n));
@@ -226,7 +232,7 @@ const SopaFugaz=(()=>{
   }
   function guardarMejor(){if(puntaje>datos.mejor){datos.mejor=puntaje;guardar();}}
   function registrarResultado(gano){
-    const clave=(modo==="giratoria"?"g":"")+nivel,r=datos.niveles[clave]||{ganadas:0,perdidas:0,tiempoTotalMs:0};
+    const clave=(modo==="giratoria"?"g":modo==="grande"?"x":"")+nivel,r=datos.niveles[clave]||{ganadas:0,perdidas:0,tiempoTotalMs:0};
     r[gano?"ganadas":"perdidas"]++;
     r.tiempoTotalMs+=Math.round(duracionMs-Math.max(0,tiempoMs));
     datos.niveles[clave]=r;datos.nivelMax=Math.max(datos.nivelMax,nivel);guardar();
@@ -283,9 +289,9 @@ const SopaFugaz=(()=>{
     duracionMs=Math.round(objetivos.reduce((sum,w)=>sum+SOPA_CONFIG.segundosBasePalabra+SOPA_CONFIG.segundosPorLetra*w.length,0)*c.margen*1000);
     tiempoMs=duracionMs;pistas=SOPA_CONFIG.pistasPorRonda;mudanzaMs=c.mudanza*1000;
     dibujarTablero(c.n);dibujarLista();
-    raiz.classList.toggle("giratoria",modo==="giratoria");
+    raiz.classList.toggle("giratoria",modo==="giratoria");raiz.classList.toggle("sf-grande",modo==="grande");
     raiz.querySelector("#sfCategoria").textContent=categoria;
-    raiz.querySelector("#sfForma").textContent=forma?"Tablero "+forma.nombre:todoDibujos?"Nivel con dibujos: adiviná y buscá":modo==="giratoria"?"Sopa giratoria 🌀":"Tema";
+    raiz.querySelector("#sfForma").textContent=forma?"Tablero "+forma.nombre:todoDibujos?"Nivel con dibujos: adiviná y buscá":modo==="giratoria"?"Sopa giratoria 🌀":modo==="grande"?"Letras grandes 👓":"Tema";
     raiz.querySelector("#sfPanel").hidden=true;
     ultimoTic=performance.now();ultimaMarca=ultimoTic;proximaMudanza=ultimoTic+mudanzaMs;
     jugando=true;actualizarHUD();actualizarMudanza(ultimoTic);
@@ -375,7 +381,7 @@ const SopaFugaz=(()=>{
   /* La marca se "pega" a la dirección más cercana de las 8 (la mano nunca va
      justo en diagonal); antes había que caer exacto y la marca quedaba trabada. */
   function extender(k){
-    const n=SOPA_CONFIG.n,inicio=arrastre.k;
+    const n=nAct,inicio=arrastre.k;
     const r0=Math.floor(inicio/n),c0=inicio%n,dr=Math.floor(k/n)-r0,dc=k%n-c0;
     if(!dr&&!dc){camino=[inicio];return;}
     const oct=Math.round(Math.atan2(dr,dc)/(Math.PI/4)),sr=Math.round(Math.sin(oct*Math.PI/4)),sc=Math.round(Math.cos(oct*Math.PI/4));
@@ -386,7 +392,7 @@ const SopaFugaz=(()=>{
   }
   /* Rastro: las casillas por las que pasa el dedo (para las escaleritas). */
   function sumarRastro(k){
-    const n=SOPA_CONFIG.n,u=rastro[rastro.length-1];if(k===u)return;
+    const n=nAct,u=rastro[rastro.length-1];if(k===u)return;
     if(rastro.length>1&&k===rastro[rastro.length-2]){rastro.pop();return;}
     let r=Math.floor(u/n),c=u%n;const r1=Math.floor(k/n),c1=k%n;
     while(r!==r1||c!==c1){if(Math.abs(r1-r)>=Math.abs(c1-c))r+=Math.sign(r1-r);else c+=Math.sign(c1-c);rastro.push(r*n+c);}
@@ -526,7 +532,7 @@ const SopaFugaz=(()=>{
   function compartirResultado(){
     if(!window.CompartirResultado)return;
     CompartirResultado.abrir({juego:"Sopa Fugaz",logo:ARTE("logo"),archivo:"sopa-fugaz",
-      titulo:ultimoGano?"¡SOPA COMPLETA!":"SE ACABÓ EL TIEMPO",sub:(modo==="giratoria"?"Sopa giratoria":"Sopa clásica")+" · Nivel "+nivel,
+      titulo:ultimoGano?"¡SOPA COMPLETA!":"SE ACABÓ EL TIEMPO",sub:(modo==="giratoria"?"Sopa giratoria":modo==="grande"?"Letras grandes":"Sopa clásica")+" · Nivel "+nivel,
       cifras:[["🔎",halladas.size+"/"+objetivos.length,"palabras"],["⭐",puntaje,"puntos"],["⏱",reloj(Math.max(0,tiempoMs)),ultimoGano?"me sobró":"tiempo"]],
       captura:{el:"#sfTablero",preparar:(doc,clon)=>{
         /* Palabras pintadas en la foto: cada encontrada con su color; las que faltaron, en rojo para ver dónde estaban. */
@@ -552,7 +558,7 @@ const SopaFugaz=(()=>{
   function elegirModo(){
     jugando=false;token++;clearTimeout(trasladoTimer);mudando=false;
     mostrarPanel("¿Cómo querés jugar?","🔎 Clásica: tablero gigante, formas, escaleritas y dibujos.\n🌀 Giratoria: las letras se mudan cada pocos segundos.","🔎 Sopa clásica",()=>jugarModo("clasica"),false,
-      [{texto:"🌀 Sopa giratoria",accion:()=>jugarModo("giratoria"),clase:"sf-modo-giro"},{texto:"🤝 Jugá colaborativo con tu amigo",accion:iniciarEquipo,clase:"sf-modo-equipo"},{texto:"⚔️ Jugá contra un amigo",accion:iniciarDuelo,dibujo:"duelo",clase:"sf-modo-amigo"}],"mascota");
+      [{texto:"🌀 Sopa giratoria",accion:()=>jugarModo("giratoria"),clase:"sf-modo-giro"},{texto:"👓 Letras grandes",accion:()=>jugarModo("grande"),clase:"sf-modo-grande"},{texto:"🤝 Jugá colaborativo con tu amigo",accion:iniciarEquipo,clase:"sf-modo-equipo"},{texto:"⚔️ Jugá contra un amigo",accion:iniciarDuelo,dibujo:"duelo",clase:"sf-modo-amigo"}],"mascota");
     raiz.querySelector(".sf-modo-equipo")?.setAttribute("data-equipo","sopa-colab");
   }
   function abrir(contenedor){
@@ -576,7 +582,7 @@ const SopaFugaz=(()=>{
     raiz.querySelector("#sfPausa").onclick=pausar;
     raiz.querySelector("#sfAyuda").onclick=()=>{
       if(jugando){mostrarToast("🔎",modo==="giratoria"?"Marcá en línea recta. Cada pocos segundos las letras se mudan.":"Marcá en línea recta (también diagonal y al revés). Las escaleritas se marcan siguiendo el camino.");return;}
-      mostrarPanel("¿Cómo se juega?",gyaT(AYUDA[modo],AYUDA_EN[modo]),"Elegir modo",elegirModo,false,null,"mascota");
+      mostrarPanel("¿Cómo se juega?",gyaT(AYUDA[modo==="grande"?"clasica":modo],AYUDA_EN[modo==="grande"?"clasica":modo]),"Elegir modo",elegirModo,false,null,"mascota");
     };
     intervalo=setInterval(tic,SOPA_CONFIG.ticMs);
     document.addEventListener("visibilitychange",alVolver);

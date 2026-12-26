@@ -1691,3 +1691,7 @@ body:not(.pf-activo) #extShell .tf .tf-bienv{padding-top:calc(max(14px,var(--saf
 
 /* 20/12/2026 (Gonzalo): en iOS, tocar dos veces una letra de Palabra Secreta hacía zoom. Solo en las teclas y botones del juego, no toca el deslizado (igual que las teclas del Tutti). */
 .ps-teclado button,.ps-game button,.ps-tocable{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+
+/* Sopa Fugaz «Letras grandes» (26/12/2026): 11×11 con letra más grande. */
+.sf-game.sf-grande .sf-celda{font-size:clamp(15px,4.9vw,26px)}
+.sf-game .sf-acciones .sf-modo-grande{background:#2ED18A;color:#160B24;border-color:#2ED18A}

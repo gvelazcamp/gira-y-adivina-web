@@ -338,6 +338,9 @@ El reloj está parado y el tablero tapado.|Часы остановлены, по
 Sopa clásica|Классический филворд
 Sopa giratoria|Крутящийся филворд
 Sopa giratoria 🌀|Крутящийся филворд 🌀
+👓 Letras grandes|👓 Крупные буквы
+Letras grandes|Крупные буквы
+Letras grandes 👓|Крупные буквы 👓
 🤝 Jugá colaborativo con tu amigo|🤝 Играть командой
 Jugar en equipo|Играть командой
 Jugar con un amigo|Играть с другом
@@ -391,7 +394,7 @@ se marca en los dos tableros|отмечается на обоих полях
  [/^Esperando que (.+) arranque otra…$/,(_,o)=>"Ждём, пока "+(o==="tu compañero"?"напарник":o)+" начнёт новый…"],
  [/^(.+) encontró (.+)$/,(_,o,w)=>(o==="Tu compañero"?"Напарник":o)+" нашёл "+w],
  [/^(.+) salió del equipo$/,(_,o)=>(o==="Tu compañero"?"Напарник":o)+" вышел из команды"],
- [/^(Sopa clásica|Sopa giratoria) · Nivel (\d+)$/,(_,m,n)=>(m==="Sopa clásica"?"Классический филворд":"Крутящийся филворд")+" · Уровень "+n],
+ [/^(Sopa clásica|Sopa giratoria|Letras grandes) · Nivel (\d+)$/,(_,m,n)=>(m==="Sopa clásica"?"Классический филворд":m==="Letras grandes"?"Крупные буквы":"Крутящийся филворд")+" · Уровень "+n],
  [/^Los dos buscan en la misma sopa, cada uno en su celular\. Lo que encuentra uno se marca en los dos tableros\. ¡Completenla antes de que se acabe el tiempo!$/,()=>"Вы оба ищете в одном филворде, каждый на своём телефоне. Что находит один — отмечается на обоих полях. Соберите его, пока не кончилось время!"]
 ]);
 

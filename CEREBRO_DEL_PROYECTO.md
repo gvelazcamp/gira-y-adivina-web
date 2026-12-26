@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1681 Sopa Fugaz: modo «👓 Letras grandes» (para personas mayores)
+- **Pedido de Gonzalo:** «en sopa fugaz hacer un modo para persona mayor, que vean menos cuadrados y más grandes… tampoco exagerar».
+- sopa-fugaz.js: modo `grande` (botón verde «👓 Letras grandes» en «¿Cómo querés jugar?», debajo de la giratoria). Tablero 11×11 en vez de 14×14 (`SOPA_CONFIG.grande`), letra ~19 px en vez de ~15 px en un celular de 390 px (`.sf-grande .sf-celda`), 8 palabras (sube hasta 11), 25 % más de tiempo, sin formas ni escaleritas; dibujos mezclados desde el nivel 2 como la clásica. Récords por nivel aparte (clave `x<nivel>`). El tamaño del tablero pasó a ser variable (`nAct`, antes `SOPA_CONFIG.n` fijo). Duelo y colaborativo siguen en clásica 14×14.
+- Textos EN («👓 Big letters», i18n.js) y RU («👓 Крупные буквы», sopa-fugaz-datos.js). Probado en iPhone 13 emulado: 121 casillas, se marcan las palabras arrastrando, sin errores.
+
 ### 26/12/2026 — v1680 Música en el anuncio propio de iPhone
 - **Pedido de Gonzalo:** «hagamos una canción, pedile a Gemini para los anuncios». La API de Lyria sigue sin cuota, así que Claude le dio el prompt y Gonzalo la hizo en la app de Gemini: «The Last Card Drawn» (61 s).
 - `assets/anuncios/musica-anuncio.mp3` (15,0 s, 112 kbps, 206 KB): 0–12 s de la canción + el final (55–58,5 s) con fundido cruzado de 0,5 s y normalizado. extensiones.js `casaAnuncio`: suena desde que tocan «Mirá un anuncio» (iPhone lo permite por el toque), botón 🔊/🔇 arriba al lado del contador, se pausa si salen de la pantalla y se corta en «¡Ganaste +1 energía!». Si el sonido del juego está apagado, arranca en silencio.
