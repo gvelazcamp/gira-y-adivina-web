@@ -815,9 +815,10 @@ function dibujar(){
   if(sel&&apunte&&turno===1&&!moviendo){const h=rayo(sel,apunte.dx,apunte.dy);if(h.hit===pelota){const cx=sel.x+apunte.dx*h.t,cy=sel.y+apunte.dy*h.t,ex=pelota.x-cx,ey=pelota.y-cy,el=Math.hypot(ex,ey)||1;
     g.strokeStyle="#ffb3b3cc";g.lineWidth=4;g.setLineDash([8,8]);g.beginPath();g.moveTo(pelota.x+ex/el*(RB+3),pelota.y+ey/el*(RB+3));g.lineTo(pelota.x+ex/el*110,pelota.y+ey/el*110);g.stroke();g.setLineDash([]);}}
   if(viaje)boton(g,viaje.x,viaje.y,pelota.r);else boton(g,pelota.x,pelota.y,pelota.r);
-  /* El nombre solo aparece durante el tiro real, nunca al seleccionar/apuntar ni en el turno en reposo. */
-  if(moviendo&&!fin&&tirador&&tirador!==pelota&&tirador.nombre){
-    const o=tirador;g.save();g.font="700 21px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+  /* Gonzalo 26/12/2026: nombre arriba de la tapita al seleccionarla, se mantiene al apuntar y durante el tiro. */
+  const fichaConNombre=moviendo?tirador:sel;
+  if(!fin&&fichaConNombre&&fichaConNombre!==pelota&&piezas.includes(fichaConNombre)&&fichaConNombre.nombre){
+    const o=fichaConNombre;g.save();g.font="700 21px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
     const ancho=Math.min(246,g.measureText(o.nombre).width),x=Math.max(FL+ancho/2+5,Math.min(FR-ancho/2-5,o.x));
     const y=o.y-o.r-15<FT+12?o.y+o.r+15:o.y-o.r-15;
     g.lineJoin="round";g.strokeStyle="#111b17";g.lineWidth=4;g.strokeText(o.nombre,x,y,246);g.fillStyle="#fff";g.fillText(o.nombre,x,y,246);g.restore();
