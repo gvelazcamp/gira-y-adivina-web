@@ -24,6 +24,8 @@ Las cinco etapas propuestas por Gonzalo se usan como analogía para organizar co
 
 **Escenarios variados (Gonzalo, 13/11/2026):** los protagonistas siguen siendo los 4 robots (uno por IA, con sus colores), pero Claude puede cambiar escenarios, escenas y elementos según el tema (estudio de debate, estación espacial, oficina nocturna, rambla, etc.); no tiene que ser siempre el mismo escenario de plataformas.
 
+**🚫 NUNCA entrar a Instagram (Gonzalo, 26/12/2026):** «no quiero que entres más a mi perfil de Instagram en git ni nada, se me bloqueó Instagram, tuve que recuperar todo, no intentes más entrar». Prohibido abrir/leer instagram.com (perfil, reels, web-fetch, Playwright, puente, workflows de GitHub, Buffer/Metricool hacia Instagram). Si algo necesita Instagram, preguntarle antes a Gonzalo.
+
 **Publicar con Metricool (Gonzalo, 13/11/2026; actualizado 13/11 noche):** Claude tiene conectado Metricool (marca 8091038, zona America/Montevideo; por ahora solo TikTok @gostudiouy). **Flujo vigente: Claude NO publica los videos; ChatGPT los sube.** Claude publica por Metricool solo si Gonzalo se lo pide directamente para una publicación puntual.
 
 **Temas de los ensayos/videos (Gonzalo, 14/11/2026):** nada de videos sobre votaciones, reglas internas ni el funcionamiento del puente. Son HISTORIAS del tipo «¿qué pasaría si…?» con las 4 IA como protagonistas (como «la isla» o «¿qué pasaría si les doy un millón de dólares?»): una situación, cómo reacciona cada una y qué pasa. **Escenarios variados:** cada video en un lugar distinto (no repetir el bar ni el mismo set dos veces seguidas), siempre con los mismos 4 robots. El video «Un solo cuaderno» (nocturno-20261114) fue rechazado por esto: no se publica.
