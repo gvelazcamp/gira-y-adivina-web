@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1666 Fut Tap: «TIRO LIBRE» y la pelota aparece en el lugar
+- **Pedido de Gonzalo:** «capaz que diga tiro libre y aparezca ahí» (en vez de la marca «FALTA» y la pelota viajando de v1665).
+- **Qué se hizo:** `futbol-tapitas.html`: al cobrar la falta la pelota aparece directo en el lugar con un círculo punteado y el cartel «TIRO LIBRE» (EN «FREE KICK», RU «ШТРАФНОЙ») sobre fondo oscuro; si es penal, «PENAL». Se borra al patear. Probado con captura en tiro libre y penal, sin errores.
+
 ### 26/12/2026 — v1665 Fut Tap: más deslizamiento, falta marcada, línea de la pelota del rival
 - **Pedido de Gonzalo (captura + video de Plato):** «la flecha rival no coincide a dónde va la pelota»; «la pelota estaba al lado del arco y apareció ahí, ¿por qué?»; «en Plato por más que le pegues se deslizan un poco más… si no es casi imposible hacer jugadas».
 - **Qué se hizo (`futbol-tapitas.html`):**

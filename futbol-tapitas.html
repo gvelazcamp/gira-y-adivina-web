@@ -323,15 +323,14 @@ function cobrarFalta(){
   const fo=tirador.eq,p=faltaPos||{x:primero.x,y:primero.y},lin=fo===0?FB:FT;
   const area=Math.abs(p.x-CX)<=170&&Math.abs(p.y-lin)<=120,propio=fo===0?p.y>H/2:p.y<H/2;
   const quien=fo===0?T("Falta tuya","Your foul","Твой фол"):T("Falta de "+rival.n,"Foul by "+rival.n,"Фол: "+rival.n);
-  marcaFalta={x:p.x,y:p.y,t:performance.now()};viaje={x0:pelota.x,y0:pelota.y,x:pelota.x,y:pelota.y};
   aviso(quien+": "+(area?T("¡PENAL!","PENALTY!","ПЕНАЛЬТИ!"):T("tiro libre","free kick","штрафной")),3000);
   pausa=true;
   setTimeout(()=>{pausa=false;if(fin)return;soltarArq();turno=1-fo;anunciado=false;yaPase=false;pases=0;permitidas=null;
     if(area){penal(fo);return;}
-    indirecta=false;const fx=Math.max(FL+RB+4,Math.min(FR-RB-4,p.x)),fy=Math.max(FT+RB+4,Math.min(FB-RB-4,p.y));colocarPelota(fx,fy);llevarPelota(fx,fy);dibujar();
+    indirecta=false;const fx=Math.max(FL+RB+4,Math.min(FR-RB-4,p.x)),fy=Math.max(FT+RB+4,Math.min(FB-RB-4,p.y));colocarPelota(fx,fy);marcaFalta={x:fx,y:fy,t:performance.now(),lab:T("TIRO LIBRE","FREE KICK","ШТРАФНОЙ")};dibujar();
     if(turno===1)setTimeout(jugarBot,900);else setTimeout(()=>{if(!fin&&turno===0&&!moviendo)aviso(T("Tiro libre: pateá desde donde fue la falta","Free kick: shoot from the foul spot","Штрафной: бей с места фола"),2500);},10);},1800);
 }
-/* v1665 (Gonzalo: «la pelota estaba al lado del arco y apareció ahí, ¿por qué?»): en la falta se marca el lugar y la pelota viaja hasta ahí (antes aparecía de golpe) */
+/* v1665 (Gonzalo: «la pelota estaba al lado del arco y apareció ahí, ¿por qué?»): en la falta la pelota aparece en el lugar con un círculo «TIRO LIBRE» (o «PENAL»); Gonzalo eligió que aparezca, sin viajar */
 let marcaFalta=null,viaje=null;
 function llevarPelota(x,y){if(!viaje)return;const v=viaje;v.tx=x;v.ty=y;v.t0=performance.now();const an=()=>{if(viaje!==v)return;const q=Math.min(1,(performance.now()-v.t0)/650),e=1-Math.pow(1-q,3);v.x=v.x0+(v.tx-v.x0)*e;v.y=v.y0+(v.ty-v.y0)*e;dibujar();if(q<1)requestAnimationFrame(an);else{viaje=null;dibujar();}};an();}
 function separar(){for(let k=0;k<20;k++)for(let i=0;i<piezas.length;i++)for(let j=i+1;j<piezas.length;j++){const a=piezas[i],b=piezas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,mn=a.r+b.r+4;if(d<mn){const q=(mn-d)/2,nx=dx/d,ny=dy/d;if(a!==pelota&&!a.fijo){a.x-=nx*q*(b===pelota||b.fijo?2:1);a.y-=ny*q*(b===pelota||b.fijo?2:1);}if(b!==pelota&&!b.fijo){b.x+=nx*q*(a===pelota||a.fijo?2:1);b.y+=ny*q*(a===pelota||a.fijo?2:1);}}}
@@ -345,7 +344,7 @@ function penal(fo){
   const pat=piezas.filter(o=>o.eq===1-fo).sort((a,b)=>Math.hypot(a.x-CX,a.y-sy)-Math.hypot(b.x-CX,b.y-sy))[0];
   pelota.x=CX;pelota.y=sy;pat.x=CX;pat.y=sy+dir*75;if(gk){gk.x=CX;gk.y=lin+dir*(RC+6);}
   pelota.fijo=pat.fijo=true;if(gk)gk.fijo=true;separar();pelota.fijo=pat.fijo=false;if(gk)gk.fijo=false;
-  permitidas=[pat];indirecta=false;dibujar();
+  permitidas=[pat];indirecta=false;marcaFalta={x:pelota.x,y:pelota.y,t:performance.now(),lab:T("PENAL","PENALTY","ПЕНАЛЬТИ")};dibujar();
   if(turno===0)setTimeout(()=>{aviso(T("¡Penal! Pateá con la tapita marcada","Penalty! Shoot with the marked cap","Пенальти! Бей отмеченной крышкой"),2500);},300);
   else{penalPend=true;setTimeout(jugarBot,900);}
 }
@@ -576,7 +575,7 @@ function dibujar(){
   for(const o of piezas)if(o!==pelota&&!(esperandoAmigo&&o.eq===1)){tapita(g,o.x,o.y,o.r,o.eq===0?yo:ri,o===sel);
     if(o.eq===1&&yo===ri){g.strokeStyle="#ff3b3b";g.lineWidth=4;g.beginPath();g.arc(o.x,o.y,o.r*.98,0,7);g.stroke();}}/* misma bandera: las del rival con borde rojo */
   if(marcaFalta){const q=(performance.now()-marcaFalta.t)/1000;g.strokeStyle="#ffd84a";g.lineWidth=4;g.setLineDash([7,6]);g.beginPath();g.arc(marcaFalta.x,marcaFalta.y,30+Math.sin(q*6)*4,0,7);g.stroke();g.setLineDash([]);
-    g.fillStyle="#ffd84a";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText(T("FALTA","FOUL","ФОЛ"),marcaFalta.x,marcaFalta.y-40);}
+    {const lx=Math.max(FL+70,Math.min(FR-70,marcaFalta.x)),ly=marcaFalta.y-44;g.font="900 22px sans-serif";g.textAlign="center";g.textBaseline="middle";const w=g.measureText(marcaFalta.lab).width+18;g.fillStyle="#1b1430e6";g.beginPath();g.roundRect?g.roundRect(lx-w/2,ly-15,w,30,10):g.rect(lx-w/2,ly-15,w,30);g.fill();g.fillStyle="#ffd84a";g.fillText(marcaFalta.lab,lx,ly+1);g.textBaseline="alphabetic";}}
   /* v1665: cuando patea el rival, una línea punteada sale de la pelota hacia donde va a ir (la flecha marca la tapita, no la pelota) */
   if(sel&&apunte&&turno===1&&!moviendo){const h=rayo(sel,apunte.dx,apunte.dy);if(h.hit===pelota){const cx=sel.x+apunte.dx*h.t,cy=sel.y+apunte.dy*h.t,ex=pelota.x-cx,ey=pelota.y-cy,el=Math.hypot(ex,ey)||1;
     g.strokeStyle="#ffb3b3cc";g.lineWidth=4;g.setLineDash([8,8]);g.beginPath();g.moveTo(pelota.x+ex/el*(RB+3),pelota.y+ey/el*(RB+3));g.lineTo(pelota.x+ex/el*110,pelota.y+ey/el*110);g.stroke();g.setLineDash([]);}}
