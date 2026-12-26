@@ -652,6 +652,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1656: Fútbol de Tapitas sin «tiro al arco» anunciado
+- Gonzalo temía quejas («tiré, fue gol y no se tomó»). Se sacó el botón 🥅, el cartel «TIRO AL ARCO», el arquero a ciegas y el «acomodar arquero + ✔ Listo»: todo gol vale (como Plato). Los dos arqueros reaccionan solos (`reflejo()`): si la pelota va a su arco y está a menos de 380, se corren hacia donde va a cruzar a `REFLEJO=.08` por subpaso (medido con 200 tiros apuntados: sin reflejo 30 % de gol, con .08 ≈ 20 %; con .2 o más atajaban casi todo). Solo si el arquero está a menos de 85 de su línea. Las faltas ahora son todas «tiro libre» (se fue el indirecto, que también anulaba goles); el penal sigue, sin anuncio. La máquina patea al arco cuando tiene tiro claro, a un rincón.
+
 ### 26/12/2026 — v1655: Fútbol de Tapitas, pase igual que Plato
 - Gonzalo: «se mueven solas a veces después del pase». Visto en su video a 10 cuadros/s: en Plato la tapita que recibe se corre un poco por el golpe, la pelota «se mete» en ella y después aparece pegada adelante, mirando al arco rival. Ahora igual: la receptora sigue corriéndose un poco con el golpe y, al terminar la jugada, la pelota queda delante de ella hacia el arco rival.
 

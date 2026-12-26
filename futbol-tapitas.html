@@ -220,18 +220,28 @@ function choques(){
       const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){if(tirador&&(a===tirador||b===tirador)){const o=a===tirador?b:a;if(!primero){primero=o;if(o.eq>=0&&o.eq!==tirador.eq)faltaPos={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}if(o===pelota)toco=true;}else if(toco&&tirador&&(a===pelota||b===pelota)){const o=a===pelota?b:a;if(o.eq>=0){if(o.eq!==tirador.eq)rivalT=true;else if(!rivalT&&!pase){pase=true;receptor=o;if(pases<MAX_PASES){const ex=pelota.x-o.x,ey=pelota.y-o.y,el=Math.hypot(ex,ey)||1;iman={x:o.x+ex/el*(o.r+RB+1),y:o.y+ey/el*(o.r+RB+1),o};}}}}const im=-(1+.9)*vr/(1/a.m+1/b.m);a.vx-=im*nx/a.m;a.vy-=im*ny/a.m;b.vx+=im*nx/b.m;b.vy+=im*ny/b.m;sonar(Math.min(1,-vr/12));}}
   }
 }
+/* v1656 (Gonzalo: sin botón 🥅, todo gol vale): los dos arqueros reaccionan solos. Si la pelota va hacia su arco y está cerca, se corren hacia donde va a cruzar, un poco por vez (no llegan a todo). Solo si el arquero está cerca de su línea. */
+let REFLEJO=.08;
+function reflejo(){
+  if(!pelota||pausa)return;const sp=Math.hypot(pelota.vx,pelota.vy);if(sp<1.5)return;
+  for(const gk of piezas){if(!gk.gk||gk===tirador)continue;const lin=gk.eq===1?FT:FB,hacia=gk.eq===1?pelota.vy<0:pelota.vy>0;
+    if(!hacia||Math.abs(gk.y-lin)>85||Math.abs(pelota.y-lin)>380||Math.abs(pelota.y-lin)<Math.abs(gk.y-lin)-4)continue;
+    const t=(gk.y-pelota.y)/pelota.vy;if(t<=0)continue;let cx=pelota.x+pelota.vx*t;cx=Math.max(CX-GW-12,Math.min(CX+GW+12,cx));
+    const d=cx-gk.x;gk.x+=Math.sign(d)*Math.min(Math.abs(d),REFLEJO);}
+}
 function paso(){
   const SUB=4;
   for(let s=0;s<SUB;s++){
     if(arqObj){const o=arqObj.o,d=arqObj.x-o.x;o.x+=Math.sign(d)*Math.min(Math.abs(d),7);o.y=arqObj.y;o.vx=o.vy=0;}
     for(const o of piezas){o.x+=o.vx/SUB;o.y+=o.vy/SUB;}
     choques();for(const o of piezas)paredes(o);
+    reflejo();
     if(iman){pelota.x=iman.x;pelota.y=iman.y;pelota.vx=pelota.vy=0;iman.o.vx*=.7;iman.o.vy*=.7;}
     if(arqObj){arqObj.o.vx=arqObj.o.vy=0;arqObj.o.y=arqObj.y;}
   }
   let alguno=false;
   for(const o of piezas){const f=o===pelota?.965:.966;o.vx*=f;o.vy*=f;if(Math.hypot(o.vx,o.vy)<.06){o.vx=0;o.vy=0;}else alguno=true;}
-  if(pelota.y<FT-RB){if(turno===1||anunciado)gol(0);else anulado(0);return;}if(pelota.y>FB+RB){if(turno===0||anunciado)gol(1);else anulado(1);return;}
+  if(pelota.y<FT-RB){gol(0);return;}if(pelota.y>FB+RB){gol(1);return;}
   if(!alguno){moviendo=false;soltarArq();finTiro();}
 }
 
@@ -263,12 +273,12 @@ function cobrarFalta(){
   const fo=tirador.eq,p=faltaPos||{x:primero.x,y:primero.y},lin=fo===0?FB:FT;
   const area=Math.abs(p.x-CX)<=170&&Math.abs(p.y-lin)<=120,propio=fo===0?p.y>H/2:p.y<H/2;
   const quien=fo===0?T("Falta tuya","Your foul","Твой фол"):T("Falta de "+rival.n,"Foul by "+rival.n,"Фол: "+rival.n);
-  aviso(quien+": "+(area?T("¡PENAL!","PENALTY!","ПЕНАЛЬТИ!"):propio?T("tiro libre directo","direct free kick","штрафной"):T("tiro libre indirecto (no puede ir al arco)","indirect free kick (no shot at goal)","свободный удар (не по воротам)")),3000);
+  aviso(quien+": "+(area?T("¡PENAL!","PENALTY!","ПЕНАЛЬТИ!"):T("tiro libre","free kick","штрафной")),3000);
   pausa=true;
   setTimeout(()=>{pausa=false;if(fin)return;soltarArq();turno=1-fo;anunciado=false;yaPase=false;pases=0;permitidas=null;
     if(area){penal(fo);return;}
-    indirecta=!propio;colocarPelota(Math.max(FL+RB+4,Math.min(FR-RB-4,p.x)),Math.max(FT+RB+4,Math.min(FB-RB-4,p.y)));dibujar();
-    if(turno===1)setTimeout(jugarBot,900);else setTimeout(()=>{if(!fin&&turno===0&&!moviendo)aviso(indirecta?T("Tiro libre indirecto: este tiro no puede ir al arco","Indirect free kick: no shot at goal","Свободный удар: не по воротам"):T("Tiro libre directo: podés anunciar 🥅","Direct free kick: you can call 🥅","Штрафной: можно объявить 🥅"));},10);},1800);
+    indirecta=false;colocarPelota(Math.max(FL+RB+4,Math.min(FR-RB-4,p.x)),Math.max(FT+RB+4,Math.min(FB-RB-4,p.y)));dibujar();
+    if(turno===1)setTimeout(jugarBot,900);else setTimeout(()=>{if(!fin&&turno===0&&!moviendo)aviso(T("Tiro libre: pateá desde donde fue la falta","Free kick: shoot from the foul spot","Штрафной: бей с места фола"),2500);},10);},1800);
 }
 function separar(){for(let k=0;k<20;k++)for(let i=0;i<piezas.length;i++)for(let j=i+1;j<piezas.length;j++){const a=piezas[i],b=piezas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,mn=a.r+b.r+4;if(d<mn){const q=(mn-d)/2,nx=dx/d,ny=dy/d;if(a!==pelota&&!a.fijo){a.x-=nx*q*(b===pelota||b.fijo?2:1);a.y-=ny*q*(b===pelota||b.fijo?2:1);}if(b!==pelota&&!b.fijo){b.x+=nx*q*(a===pelota||a.fijo?2:1);b.y+=ny*q*(a===pelota||a.fijo?2:1);}}}
   for(const o of piezas){o.x=Math.max(FL+o.r,Math.min(FR-o.r,o.x));o.y=Math.max(FT+o.r,Math.min(FB-o.r,o.y));}}
@@ -281,7 +291,7 @@ function penal(fo){
   pelota.x=CX;pelota.y=sy;pat.x=CX;pat.y=sy+dir*75;if(gk){gk.x=CX;gk.y=lin+dir*(RC+6);}
   pelota.fijo=pat.fijo=true;if(gk)gk.fijo=true;separar();pelota.fijo=pat.fijo=false;if(gk)gk.fijo=false;
   permitidas=[pat];indirecta=false;dibujar();
-  if(turno===0)setTimeout(()=>{anunciarTiro(true);aviso(T("¡Penal! Pateá con la tapita marcada","Penalty! Shoot with the marked cap","Пенальти! Бей отмеченной крышкой"),2500);},300);
+  if(turno===0)setTimeout(()=>{aviso(T("¡Penal! Pateá con la tapita marcada","Penalty! Shoot with the marked cap","Пенальти! Бей отмеченной крышкой"),2500);},300);
   else{penalPend=true;setTimeout(jugarBot,900);}
 }
 function cambiarTurno(conAviso){soltarArq();if(fin)return;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;turno=1-turno;if(!conAviso)avisoTurno();else setTimeout(()=>{if(!fin&&!moviendo&&!pausa)avisoTurno();},2600);dibujar();if(turno===1)setTimeout(jugarBot,conAviso?1800:900);}
@@ -334,14 +344,10 @@ function mejorBot(tx,ty){let m=null;for(const a of piezas.filter(p=>p.eq===1&&pu
 function jugarBot(){
   if(fin||moviendo||pausa||acomodando||turno!==1)return;
   const gk=piezas.find(p=>p.eq===0&&p.gk);
-  if(anunciado){ // ya acomodaste tu arquero: patea al rincón libre
-    const tx=CX+(Math.random()*2-1)*(GW-14);const m=mejorBot(tx,FB+GD*.6);patearBot(m,1.15);return;}
   const tiro=mejorBot(CX,FB+GD*.6);
-  if(penalPend||(!indirecta&&enAtaque()&&tiro&&tiro.libre&&tiro.al>.55&&(tiro.dl<520||yaPase))){penalPend=false; // anuncia el tiro: acomodás tu arquero
-    anunciado=true;acomodando=true;aviso(T("¡"+rival.n+" va a patear al arco! No vas a ver adónde apunta: arrastrá tu arquero y tocá ✔ Listo","!"+rival.n+" will shoot! You won't see the aim: drag your goalkeeper and tap ✔ Ready",rival.n+" бьёт по воротам! Прицел не виден: двигай вратаря и жми ✔ Готово"));
-    if(gk){gk.x=Math.max(CX-GW-10,Math.min(CX+GW+10,gk.x));gk.y=FB-RC-6;gk.vx=gk.vy=0;}
-    $("bListo").classList.add("ver");dibujar();clearTimeout(jugarBot.t);jugarBot.t=setTimeout(listoArquero,9000);return;}
-  // pase: la lleva para adelante sin meterla (un gol sin anunciar no vale)
+  if(penalPend||(enAtaque()&&tiro&&tiro.libre&&tiro.al>.55&&(tiro.dl<520||yaPase))){penalPend=false; // tiro al arco: a un rincón (tu arquero reacciona solo)
+    const tx=CX+(Math.random()<.5?-1:1)*(GW-14-Math.random()*20);const m=mejorBot(tx,FB+GD*.6);patearBot(m,1.15);return;}
+  // pase: la lleva para adelante
   const ax=CX+(Math.random()-.5)*260,ay=Math.min(FB-160,pelota.y+200+Math.random()*80);
   let m=mejorBot(ax,ay);if(!m||m.al<.3){const a=piezas.filter(p=>p.eq===1&&puede(p)).sort((p,q)=>Math.hypot(p.x-pelota.x,p.y-pelota.y)-Math.hypot(q.x-pelota.x,q.y-pelota.y))[0];m=apuntarBot(a,a.x+(pelota.x-a.x)*3,a.y+(pelota.y-a.y)*3);m.dl=200;}
   patearBot(m,.55);
@@ -406,7 +412,7 @@ function cancha(){
 }
 function dibujar(){
   if(!cv.width)medir();cancha();fz.style.opacity=bP.style.opacity=(turno===1&&!fin)||miTurno()?"1":".35";
-  const vA=miTurno()&&!anunciado&&!indirecta&&enAtaque();$("bArco").classList.toggle("ver",vA);$("arcoTxt").classList.toggle("ver",vA);
+  const vA=false;$("bArco").classList.toggle("ver",vA);$("arcoTxt").classList.toggle("ver",vA);
   if(sel&&apunte){ // flecha corta, como en Plato
     const x0=sel.x+apunte.dx*(sel.r+4),y0=sel.y+apunte.dy*(sel.r+4),x1=sel.x+apunte.dx*(sel.r+70),y1=sel.y+apunte.dy*(sel.r+70),px=-apunte.dy,py=apunte.dx;
     g.strokeStyle=turno===0?"#fff":"#ffb3b3";g.fillStyle=g.strokeStyle;g.lineWidth=7;g.lineCap="round";g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-apunte.dx*10,y1-apunte.dy*10);g.stroke();
@@ -424,7 +430,7 @@ function loop(){if(moviendo&&!fin){paso();dibujar();}requestAnimationFrame(loop)
 
 /* ---------- Menú ---------- */
 $("tMenu").textContent=T("⚽ Fútbol de Tapitas","⚽ Bottle-Cap Football","⚽ Футбол крышками");
-$("pMenu").textContent=T("Elegí tu bandera. Poné el dedo en una tapita, arrastrá para atrás para apuntar y mantené ⚽ (la fuerza sube y baja; soltá para patear). Reglas de la Liga FútbolChapas: 1 tiro por turno; si la pelota toca otra tapita tuya sin tocar una rival, es pase: la pelota queda pegada a esa tapita y tirás otra vez con cualquiera (hasta 3 pases seguidos). Si tu tapita toca una rival antes que la pelota es falta: tiro libre para el otro, y si es en tu área, penal. Para patear al arco, con la pelota en la mitad del rival tocá 🥅: el otro ubica su arquero sin ver tu flecha. Un gol sin anunciar no vale. Gana el primero que hace 3 goles.","Pick your flag. Put your finger on a cap, drag back to aim and hold ⚽ (power goes up and down; release to kick). Bottle-cap league rules: 1 shot per turn; if the ball touches another of your caps without touching a rival, it's a pass: the ball sticks to that cap and you shoot again with any cap (up to 3 passes in a row). If your cap hits a rival before the ball it's a foul: free kick for the other player, and in your box, a penalty. To shoot at goal, with the ball in the rival half tap 🥅: the rival places the goalkeeper without seeing your aim. A goal without calling the shot doesn't count. First to 3 goals wins.","Выбери флаг. Поставь палец на крышку, тяни назад, чтобы прицелиться, и держи ⚽ (сила растёт и падает; отпусти для удара). Правила: 1 удар за ход; если мяч коснулся другой твоей крышки, не задев чужую, это пас: мяч прилипает к крышке, и ты бьёшь снова любой крышкой (до 3 пасов подряд). Если твоя крышка задела чужую раньше мяча — фол: штрафной сопернику, а в твоей штрафной — пенальти. Чтобы ударить по воротам, на чужой половине нажми 🥅: соперник ставит вратаря, не видя прицела. Гол без объявления не засчитывается. Побеждает первый, кто забьёт 3 гола.");
+$("pMenu").textContent=T("Elegí tu bandera. Poné el dedo en una tapita, arrastrá para atrás para apuntar y mantené ⚽ (la fuerza sube y baja; soltá para patear). Reglas de la Liga FútbolChapas: 1 tiro por turno; si la pelota toca otra tapita tuya sin tocar una rival, es pase: la pelota queda pegada a esa tapita y tirás otra vez con cualquiera (hasta 3 pases seguidos). Si tu tapita toca una rival antes que la pelota es falta: tiro libre para el otro, y si es en tu área, penal. Los arqueros reaccionan solos cuando la pelota va al arco. Gana el primero que hace 3 goles.","Pick your flag. Put your finger on a cap, drag back to aim and hold ⚽ (power goes up and down; release to kick). Bottle-cap league rules: 1 shot per turn; if the ball touches another of your caps without touching a rival, it's a pass: the ball sticks to that cap and you shoot again with any cap (up to 3 passes in a row). If your cap hits a rival before the ball it's a foul: free kick for the other player, and in your box, a penalty. Goalkeepers react on their own when the ball heads to goal. First to 3 goals wins.","Выбери флаг. Поставь палец на крышку, тяни назад, чтобы прицелиться, и держи ⚽ (сила растёт и падает; отпусти для удара). Правила: 1 удар за ход; если мяч коснулся другой твоей крышки, не задев чужую, это пас: мяч прилипает к крышке, и ты бьёшь снова любой крышкой (до 3 пасов подряд). Если твоя крышка задела чужую раньше мяча — фол: штрафной сопернику, а в твоей штрафной — пенальти. Вратари сами реагируют на удар. Побеждает первый, кто забьёт 3 гола.");
 $("bJugar").textContent=T("¡A jugar!","Play!","Играть!");$("bOtra").textContent=T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");$("bMenu").textContent=T("Cambiar bandera","Change flag","Сменить флаг");
 try{const c=parent.paisOrigenActual&&parent.paisOrigenActual();if(TODOS.has(c))yo=c;}catch(_){}
 try{const c=localStorage.getItem("gya_futbol_tapitas_eq");if(TODOS.has(c))yo=c;}catch(_){}
