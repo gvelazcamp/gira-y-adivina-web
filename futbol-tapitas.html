@@ -574,7 +574,7 @@ function paisBot(){const l=Object.keys(NOMBRES).filter(c=>c!==yo&&TODOS.has(c));
 function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||"").trim();if(n)return n.slice(0,24);}catch(_){}return T("Vos","You","Ты");}
 
 /* --- sonido: inicio (el del Pool) y canto de hinchada --- */
-const sndInicio=new Audio("assets/pool/sfx-ruptura.mp3");sndInicio.preload="auto";sndInicio.volume=.9;
+
 /* v1659 (Gonzalo): varios cantos de hinchada distintos, uno atrás del otro hasta que termina el partido; música del Pool antes del partido; grito de gol */
 const CANTOS=["hinchada.mp3","hinchada2.mp3","hinchada3.mp3","hinchada4.mp3","hinchada5.mp3"].map(n=>"assets/futbol/"+n);
 const hinchada=new Audio();hinchada.volume=.32;hinchada.preload="auto";let cantoI=-1;
@@ -592,7 +592,6 @@ function musAct(){const puede=musOn&&!salio&&sonidoOk()&&document.visibilityStat
 document.addEventListener("pointerdown",()=>{if(musOn)musAct();},true);setInterval(musAct,1500);
 $("bSonido").onclick=()=>{musOn=!musOn;try{localStorage.setItem("gya_futbol_musica",musOn?"1":"0")}catch(_){}musAct();};
 document.addEventListener("visibilitychange",musAct);
-function sonarInicio(){if(!sonidoOk())return;try{sndInicio.currentTime=0;const p=sndInicio.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
 
 /* --- reglas --- */
 $("tReglas").textContent="📜 "+T("Reglas","Rules","Правила");$("bReglasOk").textContent=T("Entendido","Got it","Понятно");
@@ -617,8 +616,8 @@ $("bFormOk").onclick=()=>{const cb=alConfirmar;alConfirmar=null;if(cb)cb();};
 $("bFormNo").onclick=()=>pantalla(modoDef?"capaDef":"menu");
 
 /* --- empezar: formación → VS → partido --- */
-/* v1658 (Gonzalo): el sonido de inicio del Pool suena al tocar «¡A jugar!», no al entrar al partido */
-function empezar(){modoDef=false;sonarInicio();abrirFormacion(arrancarPartido);}
+/* v1661 (Gonzalo): sin el sonido de quiebre del Pool; solo la música de fondo del Pool antes del partido */
+function empezar(){modoDef=false;abrirFormacion(arrancarPartido);}
 function arrancarPartido(){hinchada.removeAttribute("src");hinchada.load();
   if(modoDef){const p=pdPais();if(TODOS.has(p))yo=p;}
   imgB(yo,dibujar);ri=paisBot();rival={n:nombreBot(ri)};imgB(ri,dibujar);formRi=azar(FORMAS);
@@ -692,7 +691,7 @@ async function defRanking(){
   <button class="btn s" id="pdBand2">${pdBand(pdPais())} ${T("Cambiar bandera","Change flag","Сменить флаг")}</button>
   <button class="pd-chico" id="pdSalir">${T("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
   <button class="btn s" id="pdVolver">${T("Volver","Back","Назад")}</button>`);
-  $("pdJugar").onclick=()=>{modoDef=true;sonarInicio();abrirFormacion(arrancarPartido);};
+  $("pdJugar").onclick=()=>{modoDef=true;abrirFormacion(arrancarPartido);};
   $("pdBand2").onclick=pdComoCambiar;
   $("pdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);pdSubir(n).catch(()=>{});irMenu();};
   $("pdVolver").onclick=irMenu;
@@ -743,7 +742,7 @@ $("buscar").oninput=()=>{const q=normal($("buscar").value.trim()),r=$("resultado
   if(!l.length){$("sinRes").textContent=T("No encontré ese país","No country found","Страна не найдена");$("sinRes").hidden=false;return;}
   l.forEach(c=>r.append(botonPais(c)));marcar();};
 marcar();
-$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(modoDef){sonarInicio();abrirFormacion(arrancarPartido);}else empezar();};$("bMenu").onclick=()=>{if(modoDef)defRanking();else irMenu();};
+$("bJugar").onclick=empezar;$("bDef").onclick=defAbrir;$("bOtra").onclick=()=>{if(modoDef){abrirFormacion(arrancarPartido);}else empezar();};$("bMenu").onclick=()=>{if(modoDef)defRanking();else irMenu();};
 $("volver").onclick=()=>{fin=true;salio=true;hinchada.pause();musMenu.pause();try{parent.Extensiones.abrirLobby()}catch(_){history.back()}};
 medir();armar();dibujar();loop();
 </script>

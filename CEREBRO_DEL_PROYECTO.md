@@ -652,6 +652,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1661 Fut Tap: sin el sonido de quiebre del Pool
+- **Pedido de Gonzalo:** «suena el quiebre del pool… yo quiero la música de fondo nomás, que no suene».
+- **Qué se hizo:** se sacó del todo `sfx-ruptura.mp3` de `futbol-tapitas.html` (ni al tocar «¡A jugar!» ni en el VS). Queda solo `assets/pool/musica.mp3` de fondo antes del partido y los cantos durante el partido. **No volver a poner el quiebre del Pool en Fut Tap.**
+- **Probado:** Playwright: se piden solo musica.mp3, gol.mp3 y los cantos; la música suena en la formación y se corta en el partido.
+
 ### 26/12/2026 — v1660 Extensiones: filtro «✨ Novedades» + logo nuevo de Fut Tap (opción A)
 - **Pedido de Gonzalo:** poner el logo opción A; arriba, al lado de «Todos», un filtro «Novedades»; Fut Tap sigue solo para él.
 - **Qué se hizo:** `extensiones.js`: `NOVEDADES` (orden: futbol-tapitas, reloj-mental, pool-uruguayo, duelo-conocimiento, truco-uruguayo, agarrame-un-huevo, batalla-naval-bano) y el chip «✨ Novedades» después de «Todos» (EN «What's new», RU «Новинки»). Los juegos `soloGonzalo` (Fut Tap) solo aparecen para Gonzalo. `logo-futbol-tapitas.svg` = opción A (tapita con la bandera de Uruguay, botón y «FUT TAP» dorado; diseño propio). Para sumar un juego nuevo a Novedades, ponerlo primero en `NOVEDADES`.
