@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 26/12/2026 — v1670 Fut Tap: auditoría «¿la tapita va adonde marca la flecha?»
+- **Pedido de Gonzalo:** «a veces me hace efecto distinto, ¿la tapita va adonde indico? Míralo en varias partidas».
+- **Auditoría:** 300 tiros al azar: antes de tocar algo la tapita sigue la flecha EXACTA (error 0,0000°); el desvío aparece solo al chocar (277 de 300 tocan algo: pelota, compañera o rival; la pelota pesa menos y la tapita sigue pero se desvía). Con el dedo (toques simulados): la flecha y el camino coinciden; los desvíos vistos eran choques con una compañera.
+- **Arreglo:** al levantar el dedo, el celular manda un último movimiento chiquito que podía torcer la flecha (más en arrastres cortos). Ahora al soltar se usa la flecha de 80 ms antes (`histAp`/`soltarApunte`). Probado con temblor de 7 px al soltar: la flecha queda donde estaba.
+
 ### 26/12/2026 — v1666 Fut Tap: «TIRO LIBRE» y la pelota aparece en el lugar
 - **Pedido de Gonzalo:** «capaz que diga tiro libre y aparezca ahí» (en vez de la marca «FALTA» y la pelota viajando de v1665).
 - **Qué se hizo:** `futbol-tapitas.html`: al cobrar la falta la pelota aparece directo en el lugar con un círculo punteado y el cartel «TIRO LIBRE» (EN «FREE KICK», RU «ШТРАФНОЙ») sobre fondo oscuro; si es penal, «PENAL». Se borra al patear. Probado con captura en tiro libre y penal, sin errores.

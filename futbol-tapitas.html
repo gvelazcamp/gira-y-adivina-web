@@ -726,15 +726,17 @@ function anunciarTiro(forzado){if(!forzado&&(!miTurno()||anunciado||indirecta||!
     acomodando=true;const an=()=>{const q=Math.min(1,(performance.now()-t0)/500);gk.x=x0+(tx-x0)*q;gk.y=y0+(ty-y0)*q;dibujar();if(q<1)requestAnimationFrame(an);else{acomodando=false;aviso(T(rival.n+" ya eligió dónde se para su arquero: lo vas a ver cuando patees. ¡Pateá!",rival.n+" picked the goalkeeper spot: you'll see it when you shoot. Shoot!",rival.n+" выбрал место вратаря: увидишь при ударе. Бей!"));dibujar();}};requestAnimationFrame(an);}
   dibujar();}
 /* 26/12/2026 v1652 (Gonzalo): se apunta arrastrando DESDE LA TAPITA hacia atrás (como el dedo detrás de la tapita): la flecha sale para el otro lado y el dedo no la tapa. Quien prefiera, sigue pudiendo arrastrar desde la flecha / la cancha hacia adonde quiere patear. */
-function apuntarA(p){if(!sel)return;let dx=p.x-sel.x,dy=p.y-sel.y;const L=Math.hypot(dx,dy);if(apuntando==="tapita"){dx=-dx;dy=-dy;}if(L>(apuntando==="tapita"?14:8)){apunte={dx:dx/L,dy:dy/L};dibujar();}}
-cv.addEventListener("pointerdown",e=>{const p=logico(e);
+function apuntarA(p){if(!sel)return;let dx=p.x-sel.x,dy=p.y-sel.y;const L=Math.hypot(dx,dy);if(apuntando==="tapita"){dx=-dx;dy=-dy;}if(L>(apuntando==="tapita"?14:8)){apunte={dx:dx/L,dy:dy/L};histAp.push([performance.now(),apunte]);if(histAp.length>30)histAp.shift();dibujar();}}
+/* v1667 (auditoría por Gonzalo: «a veces me hace efecto distinto»): al levantar el dedo el celular manda un último movimiento chiquito que torcía la flecha. Al soltar se usa la flecha de 80 ms antes. */
+let histAp=[];function soltarApunte(){const t=performance.now()-80;if(apuntando&&histAp.length>1&&histAp[histAp.length-1][0]>t){let k=histAp.length-1;while(k>0&&histAp[k][0]>t)k--;apunte=histAp[k][1];dibujar();}histAp=[];}
+cv.addEventListener("pointerdown",e=>{const p=logico(e);histAp=[];
   if(acomodando&&turno===1){const gk=piezas.find(o=>o.eq===0&&o.gk);if(gk&&Math.hypot(gk.x-p.x,gk.y-p.y)<RC*2.2){arrArq=true;cv.setPointerCapture(e.pointerId);}return;}
   if(!miTurno())return;let m=null,md=1e9;for(const o of piezas){if(o.eq!==0||!puede(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<md){md=d;m=o;}}
   if(m&&md<RC*1.5){ // elegir tapita: apunta sola a la pelota
     sel=m;const dx=pelota.x-m.x,dy=pelota.y-m.y,L=Math.hypot(dx,dy)||1;apunte={dx:dx/L,dy:dy/L};apuntando="tapita";try{cv.setPointerCapture(e.pointerId)}catch(_){}aviso(T("Arrastrá desde la tapita para atrás (o desde la flecha) y mantené ⚽","Drag back from the cap (or from the arrow), then hold ⚽","Тяни от крышки назад (или от стрелки) и держи ⚽"),2500);dibujar();return;}
   if(sel){apuntando="flecha";cv.setPointerCapture(e.pointerId);apuntarA(p);}});
 cv.addEventListener("pointermove",e=>{if(arrArq&&acomodando){const gk=piezas.find(o=>o.eq===0&&o.gk),p=logico(e);if(gk){gk.x=Math.max(CX-GW-10,Math.min(CX+GW+10,p.x));gk.y=FB-RC-6;dibujar();}return;}if(apuntando&&miTurno())apuntarA(logico(e));});
-cv.addEventListener("pointerup",()=>{apuntando=false;arrArq=false;});cv.addEventListener("pointercancel",()=>{apuntando=false;arrArq=false;});
+cv.addEventListener("pointerup",()=>{soltarApunte();apuntando=false;arrArq=false;});cv.addEventListener("pointercancel",()=>{apuntando=false;arrArq=false;});
 /* botón Patear: mientras está apretado la fuerza sube y baja (ida y vuelta en 1,6 s); al soltar sale el tiro */
 const fz=$("fuerza"),fzI=fz.querySelector("i"),bP=$("bPatear");let cargando=null,carga=0;
 function barra(f){fzI.style.height=(f*100)+"%";}
