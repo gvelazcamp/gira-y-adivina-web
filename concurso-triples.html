@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Concurso de Triples</title>
 <!-- 26/12/2026 (Gonzalo): básquet en primera persona como «Agarrame un huevo»: la mano agarra la pelota del carrito
-     (6 pelotas → 1), una barra de potencia sube y baja y con un toque se tira. 6 triples, uno desde cada cancha.
+     (6 pelotas → 1), una barra de potencia sube y baja y con un toque se tira. 6 triples, uno desde cada cancha. 27/12: formato All-Star (5 posiciones × 6 pelotas, reloj, pelota de oro, fuerza que se carga).
      Canchas y carrito: imágenes de Gonzalo (assets/basket). Prueba: solo Gonzalo (soloGonzalo en extensiones.js). -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -55,7 +55,7 @@ const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */
-const V="?v=3";
+const V="?v=4";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
@@ -95,67 +95,80 @@ const SND={
 const hinchada=new Audio("assets/futbol/hinchada.mp3");hinchada.volume=.5;
 function festejo(){if(!sonOk())return;try{hinchada.currentTime=0;hinchada.volume=.5;hinchada.play().catch(()=>{});setTimeout(()=>{let v=.5;const k=setInterval(()=>{v-=.05;if(v<=0){clearInterval(k);hinchada.pause();}else hinchada.volume=v;},80);},1800);}catch(_){}}
 
-/* ---------- Estado del juego ---------- */
-const TIROS=6;
-let cancha=0,orden=[],tiro=0,pts=0,metidos=0,quedan=6,fase="inicio",tf=0,pot=0,potT=0,zona={c:.72,w:.14},bola=null,res=null,fundido=0,red=0;
+/* ---------- Estado del juego ----------
+   27/12/2026 (Gonzalo): como el concurso de triples del All-Star de la NBA: 5 posiciones, 6 pelotas en cada carrito,
+   contra reloj. Cada triple vale 1 punto y la última pelota de cada carrito (💰 pelota de oro) vale 2. Máximo 35.
+   La fuerza se CARGA como en Fut Tap: mantener apretado (sube y baja) y soltar en el verde. */
+const ESTACIONES=5,PELOTAS=6,TIEMPO=70,TIROS=ESTACIONES*PELOTAS;
+const RUTA=[0,5,3,6,2];/* canchas ordenadas de un costado al otro (por dónde queda el aro) */
+let est=0,cancha=0,pts=0,metidos=0,tirados=0,quedan=PELOTAS,fase="inicio",tf=0,pot=0,cargando=false,cargaT=0,apretado=false,
+  zona={c:.72,w:.14},bola=null,vuelos=[],fundido=0,red=0,reloj=TIEMPO,corre=false,ultTic=0;
 function guardado(){try{return JSON.parse(localStorage.getItem("gya_concurso_triples")||"{}")||{};}catch(_){return {};}}
 function guardar(d){try{localStorage.setItem("gya_concurso_triples",JSON.stringify(d));}catch(_){}}
-function marcador(){$("mTiro").innerHTML="🏀 <b>"+Math.min(tiro+1,TIROS)+"</b>/"+TIROS;$("mPts").innerHTML="<b>"+pts+"</b> "+T("pts","pts","очк.");}
-function aviso(t,col){const a=$("aviso");a.textContent=t;a.style.color=col||"#fff";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),1100);}
+function marcador(){const s=Math.ceil(Math.max(0,reloj));$("mTiro").innerHTML="⏱ <b"+(s<=10&&corre?' style="color:#ff6b6b"':"")+">"+s+"</b>";
+  $("mPts").innerHTML="<b>"+pts+"</b> "+T("pts","pts","очк.");
+  $("titulo").textContent="📍 "+Math.min(est+1,ESTACIONES)+"/"+ESTACIONES+" · 🏀 "+(PELOTAS-quedan+(fase==="buscar"&&bola&&!bola.ag?1:0))+"/"+PELOTAS;}
+function aviso(t,col){const a=$("aviso");a.textContent=t;a.style.color=col||"#fff";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),1000);}
 function ayuda(t){$("ayuda").textContent=t||"";}
+const AYUDA=()=>T("👆 Mantené apretado y soltá en el verde","👆 Hold and release in the green","👆 Держи и отпусти в зелёной зоне");
 
 function empezar(){
-  const ids=[0,1,2,3,4,5,6];for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
-  orden=ids.slice(0,TIROS);tiro=0;pts=0;metidos=0;quedan=6;$("inicio").hidden=true;$("fin").hidden=true;A();
-  prepararTiro();
+  est=0;pts=0;metidos=0;tirados=0;vuelos=[];reloj=TIEMPO;corre=true;$("inicio").hidden=true;$("fin").hidden=true;A();
+  nuevaEstacion();
 }
-function prepararTiro(){
-  cancha=orden[tiro];calcular();marcador();
-  /* Cada triple es un poco más difícil: la zona verde se achica y la barra va más rápido. */
-  zona={c:.6+Math.random()*.2,w:.15-tiro*.011};potT=0;pot=0;
-  const i=6-quedan;/* la pelota de más a la izquierda que queda */
-  bola={x:0,y:0,r:0,rot:0,slot:i};fase="buscar";tf=0;fundido=1;res=null;ayuda("");
+function nuevaEstacion(){
+  cancha=RUTA[est];quedan=PELOTAS;calcular();fundido=1;
+  /* cada posición es un poco más difícil: el verde se achica y la fuerza carga más rápido */
+  zona={c:.6+Math.random()*.2,w:.16-est*.015};
+  aviso(T("Posición ","Spot ","Позиция ")+(est+1),"#ffd27a");
+  buscar();
 }
+function buscar(){bola={x:0,y:0,r:0,rot:0,slot:PELOTAS-quedan,oro:PELOTAS-quedan===PELOTAS-1};fase="buscar";tf=0;pot=0;cargando=false;marcador();}
 function posSlot(i){return{x:L.rackX+SLOT_X(i)*L.rs,y:L.rackY+SLOT_Y*L.rs,r:SLOT_R*L.rs};}
+function empezarCarga(){if(fase!=="apuntar"||cargando)return;cargando=true;cargaT=0;pot=0;}
 function tirar(){
-  if(fase!=="apuntar")return;fase="vuelo";tf=0;SND.tiro();ayuda("");
+  if(fase!=="apuntar"||!cargando)return;cargando=false;tirados++;SND.tiro();
   const d=pot-zona.c,h=zona.w/2;
   let tipo;
   if(Math.abs(d)<=h*.55)tipo="limpio";else if(Math.abs(d)<=h)tipo="roza";
   else if(d<0)tipo=d>-h-.12?"corto":"aire";else tipo=d<h+.12?"tabla":"largo";
   const {rx,ry,rr}=L;
   const fin={limpio:[rx,ry],roza:[rx+(Math.random()<.5?-1:1)*rr*.35,ry-rr*.05],corto:[rx+(Math.random()-.5)*rr*.6,ry+rr*.18],aire:[rx+(Math.random()-.5)*rr*1.4,ry+rr*1.6],tabla:[rx+(Math.random()-.5)*rr*.5,ry-rr*1.25],largo:[rx+(Math.random()-.5)*rr*1.2,ry-rr*2.1]}[tipo];
-  res={tipo,sx:bola.x,sy:bola.y,sr:bola.r,tx:fin[0],ty:fin[1],tr:L.br,dur:tipo==="aire"?1.15:1.05};
+  vuelos.push({f:"vuelo",tf:0,oro:bola.oro,x:bola.x,y:bola.y,r:bola.r,rot:0,res:{tipo,sx:bola.x,sy:bola.y,sr:bola.r,tx:fin[0],ty:fin[1],tr:L.br,dur:tipo==="aire"?1:.9}});
+  pot=0;fase="soltando";tf=0;
 }
-/* Después del vuelo: entra, o rebota con física simple (en pantalla) y la pelota se acerca (crece) al rebotar para afuera. */
-function despuesVuelo(){
-  const t=res.tipo,{rr,ry}=L;bola.x=res.tx;bola.y=res.ty;bola.r=res.tr;
-  if(t==="limpio"){SND.red();red=1;fase="entra";tf=0;}
-  else if(t==="roza"){SND.aro();fase="roza";tf=0;}
+/* Cuando la pelota llega al aro: entra, o rebota con física simple y se acerca (crece) al rebotar para afuera. */
+function despuesVuelo(b){
+  const t=b.res.tipo,{rr,ry}=L;b.x=b.res.tx;b.y=b.res.ty;b.r=b.res.tr;b.tf=0;
+  if(t==="limpio"){SND.red();red=1;b.f="entra";anotar(b);}
+  else if(t==="roza"){SND.aro();b.f="roza";}
   else{
-    if(t==="corto"){SND.aro();bola.vx=(Math.random()-.5)*rr*5;bola.vy=-rr*7;bola.vr=rr*.9;}
-    else if(t==="tabla"){SND.tabla();bola.vx=(Math.random()-.5)*rr*4;bola.vy=rr*1;bola.vr=rr*1.1;}
-    else if(t==="largo"){SND.aro();bola.vx=(Math.random()-.5)*rr*6;bola.vy=-rr*4;bola.vr=rr*1.4;}
-    else{bola.vx=(Math.random()-.5)*rr*2;bola.vy=rr*2;bola.vr=rr*.6;}
-    bola.piso=ry+rr*10;bola.piques=0;fase="afuera";tf=0;
+    if(t==="corto"){SND.aro();b.vx=(Math.random()-.5)*rr*5;b.vy=-rr*7;b.vr=rr*.9;}
+    else if(t==="tabla"){SND.tabla();b.vx=(Math.random()-.5)*rr*4;b.vy=rr*1;b.vr=rr*1.1;}
+    else if(t==="largo"){SND.aro();b.vx=(Math.random()-.5)*rr*6;b.vy=-rr*4;b.vr=rr*1.4;}
+    else{b.vx=(Math.random()-.5)*rr*2;b.vy=rr*2;b.vr=rr*.6;}
+    b.piso=ry+rr*10;b.f="afuera";
     aviso(t==="aire"?T("¡Ni tocó el aro!","Airball!","Мимо всего!"):T("¡Afuera!","Missed!","Мимо!"),"#ff8c8c");
   }
 }
-function anotar(){pts+=3;metidos++;marcador();aviso(T("¡TRIPLE! +3","THREE! +3","ТРЁХОЧКОВЫЙ! +3"),"#7dffb0");festejo();}
-function siguiente(){
-  tiro++;
-  if(tiro>=TIROS){terminar();return;}
-  fase="cambio";tf=0;
-}
+function anotar(b){if(b.anoto)return;b.anoto=1;const v=b.oro?2:1;pts+=v;metidos++;marcador();
+  aviso(b.oro?T("💰 ¡PELOTA DE ORO! +2","💰 MONEY BALL! +2","💰 ЗОЛОТОЙ МЯЧ! +2"):T("¡TRIPLE! +1","THREE! +1","ТРЁХОЧКОВЫЙ! +1"),b.oro?"#ffd84a":"#7dffb0");if(b.oro||metidos%3===0)festejo();}
+/* ya se sabe cómo terminó cada pelota tirada (entró o se fue): se puede cambiar de posición o terminar */
+const resueltas=()=>vuelos.every(b=>b.f==="afuera"||(b.f==="entra"&&b.anoto));
 function terminar(){
-  fase="final";SND.bocina();const g=guardado();g.partidas=(g.partidas||0)+1;const record=pts>(g.mejor||0);if(record)g.mejor=pts;guardar(g);
+  if(fase==="final")return;fase="final";corre=false;cargando=false;ayuda("");
+  const usado=Math.min(TIEMPO,TIEMPO-reloj),g=guardado();g.partidas=(g.partidas||0)+1;
+  const record=pts>(g.mejor||0)||(pts>0&&pts===(g.mejor||0)&&usado<(g.mejorT||1e9));if(record){g.mejor=pts;g.mejorT=usado;}guardar(g);
   try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
   setTimeout(()=>{
-    $("tFin").textContent=metidos===TIROS?T("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"):metidos>=4?T("¡Muy bien!","Great shooting!","Отлично!"):T("Fin del concurso","Contest over","Конкурс окончен");
-    $("gFin").textContent=metidos+" / "+TIROS;
-    $("pFin").textContent=T("Metiste "+metidos+" triples · "+pts+" puntos","You made "+metidos+" threes · "+pts+" points","Забито "+metidos+" · "+pts+" очк.")+(record&&pts>0?" · 🏆 "+T("¡Récord!","New record!","Рекорд!"):" · "+T("Récord","Best","Рекорд")+": "+(g.mejor||0));
-    $("fin").hidden=false;ayuda("");
-  },900);
+    $("tFin").textContent=metidos===TIROS?T("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"):pts>=20?T("¡Tremendo tirador!","Sharpshooter!","Снайпер!"):pts>=12?T("¡Muy bien!","Great shooting!","Отлично!"):T("Fin del concurso","Contest over","Конкурс окончен");
+    $("gFin").textContent=pts+" "+T("pts","pts","очк.");
+    const seg=Math.round(usado);
+    $("pFin").textContent=T("Metiste "+metidos+" de "+TIROS+" triples","You made "+metidos+" of "+TIROS+" threes","Забито "+metidos+" из "+TIROS)+
+      (tirados>=TIROS?" · ⏱ "+T("terminaste en "+seg+" s","finished in "+seg+" s","за "+seg+" с"):" · ⏱ "+T("se terminó el tiempo","time ran out","время вышло"))+
+      (record&&pts>0?" · 🏆 "+T("¡Récord!","New record!","Рекорд!"):" · "+T("Récord","Best","Рекорд")+": "+(g.mejor||0));
+    $("fin").hidden=false;
+  },700);
 }
 
 /* ---------- Dibujo ---------- */
@@ -165,12 +178,18 @@ function fondo(){
   const sx=L.rackX+L.rackW/2,sy=L.rackY+L.rackH*.9,g=cx.createRadialGradient(sx,sy,0,sx,sy,L.rackW*.5);g.addColorStop(0,"#0008");g.addColorStop(1,"#0000");
   cx.save();cx.translate(sx,sy);cx.scale(1,.16);cx.translate(-sx,-sy);cx.fillStyle=g;cx.fillRect(sx-L.rackW*.5,sy-L.rackW*.5,L.rackW,L.rackW);cx.restore();
 }
-function carrito(){const n=fase==="buscar"&&tf<.75?quedan:quedan-(fase==="buscar"?1:0);const im=imgR[Math.max(0,Math.min(6,n))];
-  if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.rackX,L.rackY,L.rackW,L.rackH);}
-function pelota(x,y,r,rot){
+function carrito(){const im=imgR[Math.max(0,Math.min(6,fase==="inicio"?6:quedan))];
+  if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.rackX,L.rackY,L.rackW,L.rackH);
+  /* la pelota de oro (la última, a la derecha) brilla mientras está en el carrito */
+  if(fase==="inicio"||quedan>=1){const p=posSlot(PELOTAS-1);brilloOro(p.x,p.y,p.r);}}
+function brilloOro(x,y,r){const t=performance.now()/300;cx.save();cx.globalCompositeOperation="lighter";const g=cx.createRadialGradient(x,y,r*.6,x,y,r*1.5);
+  g.addColorStop(0,"#ffcf3a00");g.addColorStop(.55,"rgba(255,200,40,"+(.45+.2*Math.sin(t))+")");g.addColorStop(1,"#ffcf3a00");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*1.5,0,7);cx.fill();cx.restore();
+  cx.save();cx.font="900 "+Math.round(Math.max(11,r*.5))+"px Outfit,system-ui";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#000";cx.fillStyle="#ffd84a";
+  cx.strokeText("×2",x+r*.85,y-r*.8);cx.fillText("×2",x+r*.85,y-r*.8);cx.restore();}
+function pelota(x,y,r,rot,oro){
   if(r<=.5)return;cx.save();cx.translate(x,y);
   cx.fillStyle="#0005";cx.beginPath();cx.ellipse(r*.12,r*.16,r,r,0,0,7);cx.fill();
-  const g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,"#f39a5e");g.addColorStop(.5,"#d0581f");g.addColorStop(1,"#6a2508");
+  const g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);if(oro){g.addColorStop(0,"#fff0a0");g.addColorStop(.5,"#e8a91c");g.addColorStop(1,"#6e4700");}else{g.addColorStop(0,"#f39a5e");g.addColorStop(.5,"#d0581f");g.addColorStop(1,"#6a2508");}
   cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();
   cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();cx.rotate(rot);cx.strokeStyle="#1a0d06";cx.lineWidth=Math.max(1,r*.07);cx.lineCap="round";
   cx.beginPath();cx.moveTo(-r,0);cx.quadraticCurveTo(0,r*.12,r,0);cx.stroke();
@@ -223,77 +242,77 @@ const suave=t=>t<0?0:t>1?1:t*t*(3-2*t);
 let ult=performance.now();
 function paso(ahora){
   const dt=Math.min(.05,(ahora-ult)/1000);ult=ahora;tf+=dt;if(red>0)red=Math.max(0,red-dt*1.6);
-  cx.clearRect(0,0,W,H);fondo();
+  if(corre){reloj-=dt;const s=Math.ceil(reloj);if(s!==ultTic){ultTic=s;marcador();if(s<=5&&s>0)tono(880,.08,"square",.05);}
+    if(reloj<=0){reloj=0;corre=false;SND.bocina();cargando=false;ayuda("");if(fase!=="final"&&fase!=="cambio")fase="tiempo";marcador();}}
+  cx.clearRect(0,0,W,H);fondo();carrito();
+  /* pelotas tiradas (las que se van hacia el aro, detrás de la mano) */
+  for(const b of vuelos)if(b.f!=="afuera")moverPelota(b,dt);
+  vuelos=vuelos.filter(b=>!b.fuera);
   const sl=posSlot(bola?bola.slot:0);
-  if(fase==="inicio"){carrito();}
-  else if(fase==="buscar"){
-    /* la mano baja al carrito, la agarra y la levanta hasta la posición de tiro */
-    carrito();
-    const sR=sl.r/PEL_R,ini={x:W*.95,y:H*1.05};
-    if(tf<.6){const k=suave(tf/.6);mano("abierta",ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sR*(1.6-.6*k));}
-    else if(tf<.75){mano("abierta",sl.x,sl.y,sR);}
-    else if(tf<1.5){if(!bola.ag){bola.ag=1;SND.agarrar();}const k=suave((tf-.75)/.75);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.05,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;mano("pelota",x,y,r/PEL_R);}
-    else{quedan--;fase="apuntar";tf=0;potT=0;ayuda(T("👆 Tocá la pantalla cuando la barra esté en verde","👆 Tap when the bar is in the green","👆 Нажми, когда полоска в зелёной зоне"));}
+  if(fase==="buscar"){
+    /* la mano baja al carrito, agarra la pelota y la sube a la posición de tiro (rápido: corre el reloj) */
+    const sR=sl.r/PEL_R,ini={x:W*.8,y:H*1.02};
+    if(tf<.3){const k=suave(tf/.3);mano("abierta",ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sR*(1.4-.4*k));}
+    else if(tf<.38){mano("abierta",sl.x,sl.y,sR);}
+    else if(tf<.78){if(!bola.ag){bola.ag=1;quedan--;SND.agarrar();marcador();}const k=suave((tf-.38)/.4);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.04,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;if(bola.oro)brilloOro(x,y,r);mano("pelota",x,y,r/PEL_R);}
+    else{fase="apuntar";tf=0;pot=0;ayuda(AYUDA());if(apretado)empezarCarga();}
   }
   else if(fase==="apuntar"){
-    carrito();
-    const vel=.8+tiro*.13;potT+=dt*vel;const f=potT%2;pot=f<1?f:2-f;
-    const bob=Math.sin(tf*3)*L.tiroR*.04;bola.x=L.tiroX;bola.y=L.tiroY+bob;bola.r=L.tiroR;
-    mano("pelota",bola.x,bola.y,bola.r/PEL_R);barra();
+    /* la fuerza se carga mientras está apretado: sube y baja (ida y vuelta) como en Fut Tap */
+    if(cargando){cargaT+=dt;const per=.8-est*.05,t=(cargaT/per)%2;pot=t<1?t:2-t;}
+    const baja=cargando?pot*L.tiroR*.35:0,bob=cargando?0:Math.sin(tf*3)*L.tiroR*.04;bola.x=L.tiroX;bola.y=L.tiroY+bob+baja;bola.r=L.tiroR;
+    if(bola.oro)brilloOro(bola.x,bola.y,bola.r);mano("pelota",bola.x,bola.y,bola.r/PEL_R);barra();
   }
-  else if(fase==="vuelo"){
-    carrito();
-    const k=Math.min(1,tf/res.dur),cima=Math.max(H*.075,L.ry-(res.sy-L.ry)*.32),A0=Math.max(0,(res.sy+res.ty)/2-cima);
-    const x=res.sx+(res.tx-res.sx)*k,y=res.sy+(res.ty-res.sy)*k-A0*4*k*(1-k),r=res.sr+(res.tr-res.sr)*Math.pow(k,.55);
-    bola.x=x;bola.y=y;bola.r=r;bola.rot=(bola.rot||0)-dt*9;
+  else if(fase==="soltando"){
     /* la mano acompaña el tiro (muñeca) y se va para abajo */
-    const km=Math.min(1,tf/.6),sM=L.tiroR/PEL_R;if(km<1)mano("suelta",L.tiroX+(MUNECA[0]-532)*sM,L.tiroY+(MUNECA[1]-336)*sM-L.tiroR*.35*Math.sin(Math.min(1,km*2.5)*Math.PI*.5)+L.tiroR*5*Math.max(0,km-.4)**1.5,sM,1-Math.max(0,km-.5)*2);
-    pelota(x,y,r,bola.rot);
-    if(k>=1)despuesVuelo();
-  }
-  else if(fase==="entra"||fase==="roza"){
-    carrito();
-    if(fase==="roza"){const k=Math.min(1,tf/.45);bola.x=res.tx+(L.rx-res.tx)*k;bola.y=res.ty-Math.sin(k*Math.PI)*L.rr*.7;bola.rot-=dt*6;pelota(bola.x,bola.y,bola.r,bola.rot);
-      if(k>=1){SND.red();red=1;fase="entra";tf=0;}}
-    else{const k=Math.min(1,tf/.5);bola.x=L.rx;bola.y=L.ry+L.rr*.15+k*L.rr*1.9;bola.rot-=dt*4;pelota(bola.x,bola.y,bola.r,bola.rot);dibujarRed();
-      if(tf>=.5&&!bola.anoto){bola.anoto=1;anotar();}
-      if(tf>.5){/* cae debajo del aro y pica */}
-      if(tf>1.6)siguiente();}
-  }
-  else if(fase==="afuera"){
-    carrito();
-    const g=L.rr*28;bola.vy+=g*dt;bola.x+=bola.vx*dt;bola.y+=bola.vy*dt;bola.r+=bola.vr*dt;bola.rot-=dt*5;
-    if(bola.y>bola.piso&&bola.vy>0){bola.y=bola.piso;bola.vy*=-.55;bola.piques++;SND.pique();bola.piso+=L.rr*2.5;}
-    pelota(bola.x,bola.y,bola.r,bola.rot);
-    if(tf>1.7)siguiente();
+    const km=Math.min(1,tf/.32),sM=L.tiroR/PEL_R;mano("suelta",L.tiroX+(MUNECA[0]-532)*sM,L.tiroY+(MUNECA[1]-336)*sM-L.tiroR*.35*Math.sin(Math.min(1,km*2.5)*Math.PI*.5)+L.tiroR*4*Math.max(0,km-.4)**1.5,sM,1-Math.max(0,km-.55)*2.2);
+    if(km>=1){if(quedan>0)buscar();else if(est>=ESTACIONES-1)fase="ultima";else{fase="cambio";tf=0;}}
   }
   else if(fase==="cambio"){
-    carrito();const k=tf/.35;cx.fillStyle="rgba(0,0,0,"+Math.min(1,k)+")";cx.fillRect(0,0,W,H);
-    if(tf>=.35){prepararTiro();}
+    /* se pasa a la otra posición cuando las pelotas tiradas ya entraron o se fueron (el reloj sigue) */
+    if(!resueltas())tf=0;else{const k=tf/.3;cx.fillStyle="rgba(0,0,0,"+Math.min(1,k)+")";cx.fillRect(0,0,W,H);if(tf>=.3){vuelos=[];est++;nuevaEstacion();}}
   }
-  else if(fase==="final"){carrito();}
-  if(fundido>0&&fase!=="cambio"){cx.fillStyle="rgba(0,0,0,"+fundido+")";cx.fillRect(0,0,W,H);fundido=Math.max(0,fundido-dt*3);}
+  else if(fase==="ultima"||fase==="tiempo"){if(resueltas()&&tf>.6)terminar();else if(!resueltas())tf=0;}
+  /* pelotas que rebotan para afuera (vienen hacia la cámara, adelante de todo) */
+  for(const b of vuelos)if(b.f==="afuera")moverPelota(b,dt);
+  if(fundido>0&&fase!=="cambio"){cx.fillStyle="rgba(0,0,0,"+fundido+")";cx.fillRect(0,0,W,H);fundido=Math.max(0,fundido-dt*4);}
   requestAnimationFrame(paso);
+}
+function moverPelota(b,dt){
+  b.tf+=dt;
+  if(b.f==="vuelo"){const res=b.res,k=Math.min(1,b.tf/res.dur),cima=Math.max(H*.075,L.ry-(res.sy-L.ry)*.32),A0=Math.max(0,(res.sy+res.ty)/2-cima);
+    b.x=res.sx+(res.tx-res.sx)*k;b.y=res.sy+(res.ty-res.sy)*k-A0*4*k*(1-k);b.r=res.sr+(res.tr-res.sr)*Math.pow(k,.55);b.rot-=dt*9;
+    pelota(b.x,b.y,b.r,b.rot,b.oro);if(k>=1)despuesVuelo(b);}
+  else if(b.f==="roza"){const k=Math.min(1,b.tf/.4);b.x=b.res.tx+(L.rx-b.res.tx)*k;b.y=b.res.ty-Math.sin(k*Math.PI)*L.rr*.7;b.rot-=dt*6;pelota(b.x,b.y,b.r,b.rot,b.oro);
+    if(k>=1){SND.red();red=1;b.f="entra";b.tf=0;anotar(b);}}
+  else if(b.f==="entra"){const k=Math.min(1,b.tf/.45);b.x=L.rx;b.y=L.ry+L.rr*.15+k*L.rr*1.9;b.rot-=dt*4;pelota(b.x,b.y,b.r,b.rot,b.oro);dibujarRed();if(b.tf>.9)b.fuera=1;}
+  else{const g=L.rr*28;b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=b.vr*dt;b.rot-=dt*5;
+    if(b.y>b.piso&&b.vy>0){b.y=b.piso;b.vy*=-.55;SND.pique();b.piso+=L.rr*2.5;}
+    pelota(b.x,b.y,b.r,b.rot,b.oro);if(b.tf>1.4||b.y-b.r>H)b.fuera=1;}
 }
 
 /* ---------- Controles ---------- */
-cv.addEventListener("pointerdown",e=>{e.preventDefault();A();if(fase==="apuntar")tirar();});
-addEventListener("keydown",e=>{if(e.code==="Space"||e.code==="Enter"){if(fase==="apuntar"){e.preventDefault();tirar();}}});
+/* mantener apretado = cargar la fuerza; soltar = tirar. Si se aprieta antes de tener la pelota, empieza a cargar apenas está lista. */
+cv.addEventListener("pointerdown",e=>{e.preventDefault();A();apretado=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}empezarCarga();});
+const soltar=()=>{apretado=false;tirar();};
+cv.addEventListener("pointerup",soltar);cv.addEventListener("pointercancel",()=>{apretado=false;cargando=false;pot=0;});
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&$("inicio").hidden&&$("fin").hidden){e.preventDefault();apretado=true;empezarCarga();}});
+addEventListener("keyup",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();soltar();}});
 function salir(){try{hinchada.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
 $("volver").onclick=salir;$("bSalir").onclick=salir;$("bMenu").onclick=salir;
 $("bJugar").onclick=empezar;$("bOtra").onclick=empezar;
 
 /* ---------- Textos ---------- */
-$("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
 $("tIni").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
-$("pIni").textContent=T("Tenés 6 pelotas en el carrito y 6 triples, cada uno desde otra cancha. La mano agarra la pelota; cuando la barra de fuerza pase por el verde, tocá la pantalla para tirar.",
-  "You have 6 balls on the rack and 6 three-pointers, each from a different court. The hand grabs the ball; when the power bar hits the green, tap the screen to shoot.",
-  "На стойке 6 мячей и 6 трёхочковых, каждый с другой площадки. Рука берёт мяч; когда полоска силы в зелёной зоне, нажми на экран, чтобы бросить.")+
+$("pIni").textContent=T("Como en el All-Star: 5 posiciones con 6 pelotas cada una y "+TIEMPO+" segundos. Mantené apretado para cargar la fuerza y soltá en el verde. Cada triple vale 1 punto y la 💰 pelota de oro (la última de cada carrito) vale 2.",
+  "Like the All-Star contest: 5 spots with 6 balls each and "+TIEMPO+" seconds. Hold to charge the power and release in the green. Each three is worth 1 point and the 💰 money ball (the last one on each rack) is worth 2.",
+  "Как на Матче всех звёзд: 5 позиций по 6 мячей и "+TIEMPO+" секунд. Удерживай, чтобы набрать силу, и отпусти в зелёной зоне. Каждый бросок — 1 очко, 💰 золотой мяч (последний на стойке) — 2.")+
   ((guardado().mejor||0)>0?" "+T("Récord","Best","Рекорд")+": "+guardado().mejor:"");
 $("bJugar").textContent="▶ "+T("Jugar","Play","Играть");$("bSalir").textContent=T("Salir","Leave","Выйти");
 $("bOtra").textContent="🔁 "+T("Otra vez","Play again","Ещё раз");$("bMenu").textContent=T("Salir","Leave","Выйти");
 $("volver").setAttribute("aria-label",T("Salir","Leave","Выйти"));
-medir();marcador();requestAnimationFrame(paso);
+medir();marcador();$("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");requestAnimationFrame(paso);
 </script>
 </body>
 </html>

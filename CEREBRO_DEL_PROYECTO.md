@@ -654,6 +654,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 27/12/2026 — v1687 Concurso de Triples estilo All-Star + fuerza que se carga
+- Gonzalo: «son 6 tiros por lado, no uno en un lado y otro en otro; gana el que hace más rápido y más triples, fijate en el NBA All-Star» y «que no sea seleccionar el verde, como en Fut Tap cargar la potencia; dejá el color de potencia todo como está pero que sea carga».
+- concurso-triples.html: 5 posiciones (canchas RUTA=[0,5,3,6,2], de un costado al otro) × 6 pelotas = 30 tiros, reloj de 70 s (pitido los últimos 5 s, bocina al final; la pelota que no salió no cuenta). 1 punto por triple, la última de cada carrito es la 💰 pelota de oro (brilla con «×2» en el carrito y en la mano, vuela dorada) y vale 2 → máximo 35. Récord: más puntos y, si empata, menos tiempo (`gya_concurso_triples` {mejor, mejorT, partidas}).
+- Fuerza: misma barra y colores; ahora se mantiene apretado (sube y baja, ida y vuelta en 0,8 s, un poco más rápido en cada posición) y se tira al soltar. Si se aprieta antes de tener la pelota, carga apenas está lista. El verde se achica por posición.
+- Ritmo rápido: la mano va a buscar la siguiente mientras la anterior vuela (varias pelotas en el aire, `vuelos[]`); se cambia de posición cuando las tiradas ya entraron o se fueron. Prueba automática: 30 tiros en 55 s, sin errores.
+- Descripción del menú: «5 posiciones, 6 pelotas y contra reloj, como en el All-Star» (EN/RU).
+
 ### 26/12/2026 — v1686 Concurso de Triples: gráficos nítidos
 - Gonzalo: «abajo se ve como borroso todo». Se sacó la banda oscura de abajo; el carrito se recortó con rembg (isnet-general-use) sin el fondo naranja difuminado, con un poco de nitidez, y lleva sombra en el piso. Canchas a resolución original (1672×941; `redDe` escala por naturalWidth/1280). Canvas a DPR hasta 3 y suavizado "high".
 - Manos: la manga ya no es un polígono azul plano; las fotos (2354 u., guardadas a 1412 px) traen la manga estirada como tubo con los colores reales de la tela (script en scratchpad `py/manos.py`, dirección del brazo fija por foto).
