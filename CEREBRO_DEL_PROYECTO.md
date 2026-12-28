@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1694 Concurso de Triples: música del Pool de fondo, sin hinchada
+- Gonzalo: «el de triples sin hinchada, solo música del pool» (sin las bolas cuando quiebran).
+- `assets/pool/musica.mp3` en loop (vol .3) toda la partida, arranca con el primer toque, se pausa con la app en segundo plano y respeta `sonidoPermitido`. `festejo()` ya no suena nada (se sacó hinchada.mp3 del basket). concurso-triples v10.
+- Popup de Fut Tap: nuevo borrador con la cancha entera girada (todas las tapitas completas); sigue SIN publicar hasta que Gonzalo diga que sí.
+
 ### 29/12/2026 — v1693 Concurso de Triples: el verde se achica
 - Gonzalo: «que la energía se vaya achicando lo verde, más difícil».
 - En `buscar()` el verde mide `max(.06, .15 − posición×.017 − pelota×.004)`: 15 % de la barra en la 1.ª pelota de la posición 1 → 6 % en la de oro de la posición 5 (antes iba de 16 % a 10 % y era igual en las 6 pelotas). Prueba automática «perfecta»: 28/30 (antes 30/30). concurso-triples v9.

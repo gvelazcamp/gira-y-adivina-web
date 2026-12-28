@@ -125,8 +125,11 @@ const SND={
   agarrar:()=>{ruido(.08,500,1.2,.12);tono(90,.08,"sine",.15);},
   bocina:()=>{tono(233,.7,"square",.06);tono(311,.7,"square",.04);}
 };
-const hinchada=new Audio("assets/futbol/hinchada.mp3");hinchada.volume=.5;
-function festejo(){if(!sonOk())return;try{hinchada.currentTime=0;hinchada.volume=.5;hinchada.play().catch(()=>{});setTimeout(()=>{let v=.5;const k=setInterval(()=>{v-=.05;if(v<=0){clearInterval(k);hinchada.pause();}else hinchada.volume=v;},80);},1800);}catch(_){}}
+/* 29/12/2026 (Gonzalo): «sin hinchada, solo música del pool» → de fondo toda la partida la música del Pool (sin ruidos de bolas). */
+const musica=new Audio("assets/pool/musica.mp3");musica.loop=true;musica.volume=.3;musica.preload="auto";let salio=false;
+function musAct(){const si=!salio&&sonOk()&&document.visibilityState!=="hidden";if(si){if(musica.paused){const p=musica.play();if(p&&p.catch)p.catch(()=>{});}}else if(!musica.paused)musica.pause();}
+document.addEventListener("pointerdown",musAct,true);document.addEventListener("keydown",musAct,true);document.addEventListener("visibilitychange",musAct);setInterval(musAct,1500);
+function festejo(){}
 
 /* ---------- Estado del juego ----------
    27/12/2026 (Gonzalo): como el concurso de triples del All-Star de la NBA: 5 posiciones, 6 pelotas en cada carrito,
@@ -369,7 +372,7 @@ cv.addEventListener("pointerup",soltar);cv.addEventListener("pointercancel",()=>
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&$("inicio").hidden&&$("fin").hidden&&$("capaM").hidden){e.preventDefault();apretado=true;empezarCarga();}});
 addEventListener("keyup",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();soltar();}});
-function salir(){salirOnline();try{hinchada.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
+function salir(){salirOnline();salio=true;try{musica.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
 $("volver").onclick=salir;$("bSalir").onclick=salir;$("bMenu").onclick=irMenu;
 $("bJugar").onclick=()=>{MODO="solo";DEF=false;RIV=null;pintarVs();empezar();};
 $("bOtra").onclick=()=>{if(MODO==="bot")jugarOnline(DEF);else if(MODO==="amigo"){if(RIV&&RIV.unido&&!RIV.seFue)pedirRevancha();else if(RIV&&!RIV.unido)empezar();else crearSala();}else empezar();};
