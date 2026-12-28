@@ -654,6 +654,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1703 Concurso de Triples: 🏳️ rendirse y ⚡ energía; anuncios parejos
+- Gonzalo: «ponele el botón que tienen todos de rendirse durante el juego» y «sí, todos los juegos gastan energía y tienen el mismo nivel de anuncios».
+- Rendirse: 🏳️ arriba al lado de la ✕ mientras se juega, con confirmación («¿Te rendís?» / Seguir jugando / Sí, me rindo). Solo: termina con «🏳️ Te rendiste» (no cuenta récord). Online/Defendé: perdés (suma la derrota). Con amigo: manda `k:"rinde"` y al otro le sale «🏆 ¡Ganaste! X se rindió».
+- Energía: `concurso-triples` en `Fichas.JUEGOS`; gasta ⚡ al jugar solo, online y Defendé (con un amigo no, igual que Fut Tap).
+- Anuncios: el basket y Fut Tap no avisaban `GYAAds.complete` al terminar (el Pool sí). Ahora los dos lo hacen (`parent.GYAAds.complete(id,{})`), así cuentan para el anuncio entre partidas como el resto. futbol-tapitas v1703, concurso-triples v17.
+
 ### 28/12/2026 — v1702 Concurso de Triples para todos (sin novedades)
 - Gonzalo: «publicá para todos el juego, no mandes mensajes de novedades, solo dejalo para todos». Se sacó `soloGonzalo` de `concurso-triples` en EXTENSIONES; no se tocó Novedades ni popups. Probado con usuario común en ES/EN/RU: aparece y abre.
 - El basket no gasta ⚡ (no llama a `Fichas.usar`, a diferencia de Fut Tap).

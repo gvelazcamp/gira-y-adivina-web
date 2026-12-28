@@ -15,6 +15,7 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
 #volver{pointer-events:auto;width:42px;height:42px;border-radius:12px;border:0;background:#0009;color:#fff;font-size:1.25rem;font-weight:800;cursor:pointer;flex:none}
 #titulo{flex:1;font-weight:900;font-size:1rem;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #marca{display:flex;gap:6px;flex:none}
+#bRendir{pointer-events:auto;width:42px;height:42px;border-radius:12px;border:0;background:#0009;color:#fff;font-size:1.15rem;cursor:pointer;flex:none}#bRendir[hidden]{display:none}
 #marca span{background:#000a;border:1px solid #ffffff2a;border-radius:12px;padding:6px 10px;font-weight:900;font-size:.95rem;white-space:nowrap}
 #marca b{color:#ffb547}
 .capa{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#05070fcc;padding:20px}
@@ -80,7 +81,7 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><button id="volver" type="button" aria-label="Salir">✕</button><div id="titulo"></div><div id="marca"><span id="mTiro"></span><span id="mPts"></span></div></div>
+<div id="top"><button id="volver" type="button" aria-label="Salir">✕</button><button id="bRendir" type="button" aria-label="Rendirse" hidden>🏳️</button><div id="titulo"></div><div id="marca"><span id="mTiro"></span><span id="mPts"></span></div></div>
 <div id="vs" hidden><div class="vsYo"><img id="vsFYo" alt=""><b id="vsNYo"></b><span class="pp" id="vsPYo">0</span></div><div class="vsRi"><small id="vsTRi"></small><span class="pp" id="vsPRi">0</span><b id="vsNRi"></b><img id="vsFRi" alt=""></div></div>
 <div id="invBar" hidden><button id="invWpp" type="button" style="background:#1aa64a">📲 WhatsApp</button><button id="invLink" type="button" style="background:#e8650f">🔗 Link</button></div>
 <div id="aviso"></div>
@@ -93,6 +94,7 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
   <button class="btn def" id="bDef" type="button"></button>
   <button class="btn s" id="bSalir" type="button"></button>
 </div></div>
+<div class="capa" id="rendir" hidden style="z-index:9"><div class="caja"><h1>🏳️</h1><h1 id="tRendir" style="font-size:1.4rem"></h1><p id="pRendir"></p><button class="btn p" id="bSeguir" type="button"></button><button class="btn s" id="bMeRindo" type="button"></button></div></div>
 <div class="capa" id="capaM" hidden><div class="caja" id="cajaM"></div></div>
 <div class="capa" id="fin" hidden><div class="caja">
   <h1 id="tFin"></h1><div class="grande" id="gFin"></div><p id="pFin"></p>
@@ -181,7 +183,7 @@ function empezar(){
   empezarYa();}
 function empezarYa(){
   est=0;pts=0;metidos=0;tirados=0;vuelos=[];reloj=TIEMPO;corre=true;$("inicio").hidden=true;$("fin").hidden=true;$("capaM").hidden=true;A();
-  finYo=false;usadoYo=0;pintarResultado.hecho=0;if(MODO==="bot")botNuevo();
+  finYo=false;usadoYo=0;rendido=false;pintarResultado.hecho=0;if(MODO==="bot")botNuevo();
   nuevaEstacion();
 }
 function nuevaEstacion(){
@@ -240,13 +242,14 @@ function resumen(){aviso("🏀 "+metEst+"/"+PELOTAS,metEst>=4?"#7dffb0":"#ffd27a
 function terminar(){
   if(fase==="final")return;fase="final";corre=false;cargando=false;ayuda("");
   const usado=Math.min(TIEMPO,TIEMPO-reloj),g=guardado();g.partidas=(g.partidas||0)+1;
-  const record=pts>(g.mejor||0)||(pts>0&&pts===(g.mejor||0)&&usado<(g.mejorT||1e9));if(record){g.mejor=pts;g.mejorT=usado;}guardar(g);
+  const record=!rendido&&pts>(g.mejor||0)||(pts>0&&pts===(g.mejor||0)&&usado<(g.mejorT||1e9));if(record){g.mejor=pts;g.mejorT=usado;}guardar(g);
   finYo=true;usadoYo=usado;mandarEst();
-  try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
+  /* 28/12/2026: avisa el fin de partida al sistema de anuncios como el Pool (y eso cuenta el objetivo «Jugá a…») */
+  try{if(parent.GYAAds&&parent.GYAAds.complete)parent.GYAAds.complete("concurso-triples",{});else parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
   setTimeout(()=>{
     if(metidos===TIROS)setTimeout(()=>contrato(usado),150);
     if(MODO!=="solo"){$("fin").hidden=false;pintarResultado();return;}
-    $("tFin").textContent=metidos===TIROS?T("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"):pts>=20?T("¡Tremendo tirador!","Sharpshooter!","Снайпер!"):pts>=12?T("¡Muy bien!","Great shooting!","Отлично!"):T("Fin del concurso","Contest over","Конкурс окончен");
+    $("tFin").textContent=rendido?"🏳️ "+T("Te rendiste","You gave up","Ты сдался"):metidos===TIROS?T("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"):pts>=20?T("¡Tremendo tirador!","Sharpshooter!","Снайпер!"):pts>=12?T("¡Muy bien!","Great shooting!","Отлично!"):T("Fin del concurso","Contest over","Конкурс окончен");
     $("gFin").textContent=pts+" "+T("pts","pts","очк.");
     const seg=Math.round(usado);
     $("pFin").textContent=T("Metiste "+metidos+" de "+TIROS+" triples","You made "+metidos+" of "+TIROS+" threes","Забито "+metidos+" из "+TIROS)+
@@ -333,6 +336,7 @@ let ult=performance.now();
 function paso(ahora){
   const dt=Math.min(.05,(ahora-ult)/1000);ult=ahora;tf+=dt;if(red>0)red=Math.max(0,red-dt*1.6);
   if(MODO==="bot")botPaso(dt);
+  {const v=!(fase!=="inicio"&&fase!=="final"&&$("inicio").hidden&&$("capaM").hidden);if($("bRendir").hidden!==v)$("bRendir").hidden=v;}
   if(corre&&fase!=="cambio"&&fase!=="ultima"){reloj-=dt;const s=Math.ceil(reloj);if(s!==ultTic){ultTic=s;marcador();if(s<=5&&s>0)tono(880,.08,"square",.05);}
     if(reloj<=0){reloj=0;corre=false;SND.bocina();cargando=false;ayuda("");if(fase!=="final"&&fase!=="cambio")fase="tiempo";marcador();}}
   cx.clearRect(0,0,W,H);fondo();carrito();
@@ -403,12 +407,12 @@ cv.addEventListener("pointerdown",e=>{e.preventDefault();A();apretado=true;try{c
 const soltar=()=>{apretado=false;tirar();};
 cv.addEventListener("pointerup",soltar);cv.addEventListener("pointercancel",()=>{apretado=false;cargando=false;pot=0;});
 cv.addEventListener("contextmenu",e=>e.preventDefault());
-addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&$("inicio").hidden&&$("fin").hidden&&$("capaM").hidden){e.preventDefault();apretado=true;empezarCarga();}});
+addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&$("inicio").hidden&&$("fin").hidden&&$("capaM").hidden&&$("rendir").hidden){e.preventDefault();apretado=true;empezarCarga();}});
 addEventListener("keyup",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();soltar();}});
 function salir(){salirOnline();salio=true;try{musica.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
 $("volver").onclick=salir;$("bSalir").onclick=salir;$("bMenu").onclick=irMenu;
-$("bJugar").onclick=()=>{MODO="solo";DEF=false;RIV=null;pintarVs();empezar();};
-$("bOtra").onclick=()=>{if(MODO==="bot")jugarOnline(DEF);else if(MODO==="amigo"){if(RIV&&RIV.unido&&!RIV.seFue)pedirRevancha();else if(RIV&&!RIV.unido)empezar();else crearSala();}else empezar();};
+$("bJugar").onclick=()=>{if(!conFicha(()=>$("bJugar").click()))return;MODO="solo";DEF=false;RIV=null;pintarVs();empezar();};
+$("bOtra").onclick=()=>{if(MODO==="bot")jugarOnline(DEF);else if(MODO==="amigo"){if(RIV&&RIV.unido&&!RIV.seFue)pedirRevancha();else if(RIV&&!RIV.unido)empezar();else crearSala();}else{if(!conFicha(()=>$("bOtra").click()))return;empezar();}};
 $("bOnline").onclick=()=>jugarOnline(false);$("bAmigo").onclick=menuAmigo;$("bDef").onclick=defAbrir;
 $("invWpp").onclick=invitar;$("invLink").onclick=copiarLink;
 
@@ -454,7 +458,9 @@ function irMenu(){textoIni();clearInterval(esperaCarga);esperaCarga=0;salirOnlin
 
 /* ---------- Jugar online (rival virtual al azar) ---------- */
 let bot=null;
-function jugarOnline(def){DEF=!!def;MODO="bot";bot=null;
+/* 28/12/2026 (Gonzalo: «todos los juegos gastan energía»): ⚡ por partida, como Fut Tap (con un amigo no gasta) */
+function conFicha(f){try{const F=parent.Fichas;if(F&&!F.usar("concurso-triples",f))return false;}catch(_){}return true;}
+function jugarOnline(def){if(!conFicha(()=>jugarOnline(def)))return;DEF=!!def;MODO="bot";bot=null;
   const paises=Object.keys(NOMBRES).filter(c=>c!==miPais()),pais=azar(paises);
   capaM(`<h1>🌐 ${T("Buscando rival…","Finding an opponent…","Ищем соперника…")}</h1><div class="busca"><span></span></div><p id="bEst">${T("Conectando con jugadores de todo el mundo","Connecting with players worldwide","Подключаемся к игрокам со всего мира")}</p>`);
   setTimeout(()=>{if(MODO!=="bot"||$("capaM").hidden)return;
@@ -477,16 +483,18 @@ function botPaso(dt){if(!bot||!RIV||RIV.fin)return;
 function popRiv(v){const e=$("vsPRi");e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");}
 
 /* ---------- Resultado del duelo ---------- */
-let usadoYo=0,finYo=false;
+let usadoYo=0,finYo=false,rendido=false;
 function revisarFin(){if(MODO==="solo"||!finYo||$("fin").hidden)return;pintarResultado();}
 function pintarResultado(){
   const seg=x=>Math.round(x)+" s",linea=(n,p,m,t,u)=>`<div class="rl"><b>${escH(n)}</b><span>${p} ${T("pts","pts","очк.")} · ${m}/${TIROS} · ⏱ ${seg(u)}</span></div>`;
+  if((!RIV||!RIV.unido)&&rendido){$("tFin").textContent="🏳️ "+T("Te rendiste","You gave up","Ты сдался");$("gFin").textContent=pts+" "+T("pts","pts","очк.");$("pFin").innerHTML="";return;}
   if(!RIV||!RIV.unido){$("tFin").textContent=T("Tu amigo todavía no entró","Your friend hasn't joined yet","Друг ещё не зашёл");$("gFin").textContent=pts+" "+T("pts","pts","очк.");
     $("pFin").innerHTML=T("Cuando entre y tire, acá ves quién ganó.","When they join and shoot, you'll see who won here.","Когда друг зайдёт и сыграет, здесь будет результат.");return;}
   const yo=linea(miNombre(),pts,metidos,tirados,usadoYo),el=linea(RIV.n,RIV.pts,RIV.met,RIV.tir,RIV.fin?RIV.usado:0);
-  if(!RIV.fin){$("tFin").textContent="⏳ "+T("Esperando a ","Waiting for ","Ждём ")+RIV.n+"…";$("gFin").textContent=pts+" – "+RIV.pts;$("pFin").innerHTML=yo+linea(RIV.n,RIV.pts,RIV.met,RIV.tir,0).replace(/⏱ \d+ s/,"🏀 "+RIV.tir+"/"+TIROS);return;}
-  const gane=pts>RIV.pts||(pts===RIV.pts&&usadoYo<RIV.usado-.05),emp=pts===RIV.pts&&Math.abs(usadoYo-RIV.usado)<=.05;
-  $("tFin").textContent=emp?"🤝 "+T("¡Empate!","It's a tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"😞 "+T("Perdiste","You lost","Поражение");
+  if(!RIV.fin&&!rendido&&!RIV.rindio){$("tFin").textContent="⏳ "+T("Esperando a ","Waiting for ","Ждём ")+RIV.n+"…";$("gFin").textContent=pts+" – "+RIV.pts;$("pFin").innerHTML=yo+linea(RIV.n,RIV.pts,RIV.met,RIV.tir,0).replace(/⏱ \d+ s/,"🏀 "+RIV.tir+"/"+TIROS);return;}
+  let gane=pts>RIV.pts||(pts===RIV.pts&&usadoYo<RIV.usado-.05),emp=pts===RIV.pts&&Math.abs(usadoYo-RIV.usado)<=.05;
+  if(rendido){gane=false;emp=false;}else if(RIV.rindio){gane=true;emp=false;}
+  $("tFin").textContent=rendido?"🏳️ "+T("Te rendiste","You gave up","Ты сдался"):RIV.rindio?"🏆 "+T("¡Ganaste! "+RIV.n+" se rindió","You win! "+RIV.n+" gave up","Победа! "+RIV.n+" сдался"):emp?"🤝 "+T("¡Empate!","It's a tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"😞 "+T("Perdiste","You lost","Поражение");
   $("gFin").textContent=pts+" – "+RIV.pts;
   let extra="";if(pts===RIV.pts&&!emp)extra=`<div class="rl2">${T("Empate en puntos: gana el más rápido","Tied on points: the fastest wins","Равные очки: побеждает самый быстрый")}</div>`;
   $("pFin").innerHTML=yo+el+extra+`<div id="defFin"></div>`;
@@ -546,9 +554,10 @@ function recibir(pl){let m;try{m=JSON.parse(String(pl))}catch(_){return}if(!m||m
   if(m.k==="ok"&&!soyHost){unido(m);return;}
   if(m.k==="est"){if(!RIV.unido)unido(m);if(m.r!==ronda)return;const sube=m.pts>RIV.pts;RIV.pts=+m.pts||0;RIV.met=+m.met||0;RIV.tir=+m.tir||0;RIV.fin=!!m.fin;RIV.usado=+m.u||0;if(sube)popRiv();pintarVs();revisarFin();return;}
   if(m.k==="rev"){revOtro=m.r;probarRevancha();return;}
+  if(m.k==="rinde"&&RIV){if(RIV.rindio)return;RIV.rindio=true;RIV.fin=true;pintarVs();if(!finYo&&fase!=="final"&&fase!=="inicio")terminar();else revisarFin();return;}
   if(m.k==="chau"&&RIV){toast(RIV.n+T(" se fue de la sala"," left the room"," вышел из комнаты"));if(!RIV.fin){RIV.fin=true;RIV.usado=TIEMPO;RIV.seFue=true;pintarVs();revisarFin();}}}
 function pedirRevancha(){revYo=ronda+1;mandar({k:"rev",r:revYo});$("pFin").insertAdjacentHTML("beforeend",`<div class="rl2">⏳ ${T("Esperando que ","Waiting for ","Ждём, пока ")+escH(RIV.n)+T(" acepte la revancha…"," to accept the rematch…"," примет реванш…")}</div>`);$("bOtra").disabled=true;probarRevancha();}
-function probarRevancha(){if(revYo&&revOtro&&revYo===revOtro){ronda=revYo;revYo=revOtro=false;$("bOtra").disabled=false;RIV.pts=RIV.met=RIV.tir=0;RIV.fin=false;RIV.usado=0;empezar();mandarEst();}
+function probarRevancha(){if(revYo&&revOtro&&revYo===revOtro){ronda=revYo;revYo=revOtro=false;$("bOtra").disabled=false;RIV.pts=RIV.met=RIV.tir=0;RIV.fin=false;RIV.rindio=false;RIV.usado=0;empezar();mandarEst();}
   else if(revOtro&&!revYo&&!$("fin").hidden)$("pFin").insertAdjacentHTML("beforeend",`<div class="rl2">🔁 ${escH(RIV.n)+T(" quiere la revancha"," wants a rematch"," хочет реванш")}</div>`);}
 
 /* ---------- Defendé tu país (mismas banderas y mismos jugadores virtuales que Fut Tap) ---------- */
@@ -603,6 +612,13 @@ function contrato(usado){if($("contrato"))return;const seg=Math.round(usado),nom
   $("ctSi").onclick=()=>{const b=$("ctSi");if(b.dataset.ok){d.remove();return;}b.dataset.ok=1;$("ctFirma").classList.add("ok");SND.aro();
     setTimeout(()=>{b.textContent="⭐ "+T("¡Bienvenido al equipo!","Welcome to the team!","Добро пожаловать в команду!");},1300);};
 }
+
+/* ---------- 28/12/2026 (Gonzalo): 🏳️ Rendirse durante el juego, con confirmación, como en los demás ---------- */
+$("tRendir").textContent=T("¿Te rendís?","Give up?","Сдаёшься?");$("bSeguir").textContent=T("Seguir jugando","Keep playing","Играть дальше");$("bMeRindo").textContent=T("Sí, me rindo","Yes, I give up","Да, сдаюсь");
+$("bRendir").onclick=()=>{if(fase==="final"||fase==="inicio")return;apretado=false;cargando=false;
+  $("pRendir").textContent=MODO!=="solo"&&RIV&&RIV.unido?T("La partida la gana ","The match goes to ","Победа достанется ")+RIV.n:T("Se termina el concurso con ","The contest ends with ","Конкурс закончится: ")+pts+" "+T("pts","pts","очк.");$("rendir").hidden=false;};
+$("bSeguir").onclick=()=>{$("rendir").hidden=true;};
+$("bMeRindo").onclick=()=>{$("rendir").hidden=true;if(fase==="final"||fase==="inicio")return;rendido=true;bot=null;if(MODO==="amigo"){mandar({k:"rinde"});setTimeout(()=>mandar({k:"rinde"}),1500);}terminar();};
 /* ---------- Textos ---------- */
 $("tIni").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
 function textoIni(){$("pIni").textContent=T("Como en el All-Star: 5 posiciones con 6 pelotas cada una y "+TIEMPO+" segundos. Mantené apretado para cargar la fuerza y soltá en el verde. Cada triple vale 1 punto y la 💰 pelota de oro (la última de cada carrito) vale 2.",

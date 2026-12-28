@@ -610,6 +610,8 @@ function gol(quien){
     saca=1-quien;turno=saca;anunciado=false;yaPase=false;pases=0;permitidas=null;indirecta=false;penalPend=false;armar();dibujar();avisoTurno();if(turno===1)setTimeout(jugarBot,900);},1700);
 }
 function terminar(gane,rendido){
+  /* 28/12/2026 (Gonzalo: «todos los juegos con el mismo nivel de anuncios»): avisa el fin de partida como el Pool */
+  if(!fin)try{parent.GYAAds?.complete("futbol-tapitas",{});}catch(_){}
   fin=true;delete $("pFin").dataset.base;pantalla("fin");musAct();$("defFin").hidden=true;if(modoDef)defFinish(gane);
   $("bMenu").textContent=ON?"🚪 "+T("Salir","Leave","Выйти"):modoDef?"🌎 "+T("Ver el ranking","See the ranking","Рейтинг"):T("Cambiar bandera","Change flag","Сменить флаг");
   $("bOtra").textContent=ON?T("🔁 Revancha","🔁 Rematch","🔁 Реванш"):T("🔄 Otro partido","🔄 Play again","🔄 Ещё матч");
