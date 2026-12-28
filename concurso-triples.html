@@ -88,7 +88,7 @@ const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */
-const V="?v=8";
+const V="?v=9";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
@@ -157,7 +157,7 @@ function nuevaEstacion(){
   aviso(T("Posición ","Spot ","Позиция ")+(est+1),"#ffd27a");
   buscar();
 }
-function buscar(){bola={x:0,y:0,r:0,rot:0,slot:PELOTAS-quedan,oro:PELOTAS-quedan===PELOTAS-1};fase="buscar";tf=0;pot=0;cargando=false;marcador();}
+function buscar(){bola={x:0,y:0,r:0,rot:0,slot:PELOTAS-quedan,oro:PELOTAS-quedan===PELOTAS-1};/* 29/12/2026 (Gonzalo): el verde se achica con cada pelota y cada posición */zona.w=Math.max(.06,.15-est*.017-(PELOTAS-quedan)*.004);fase="buscar";tf=0;pot=0;cargando=false;marcador();}
 function posSlot(i){return{x:L.rackX+SLOT_X(i)*L.rs,y:L.rackY+SLOT_Y*L.rs,r:SLOT_R*L.rs};}
 function empezarCarga(){if(fase!=="apuntar"||cargando)return;cargando=true;cargaT=0;pot=0;hist=[];}
 /* 29/12 (Gonzalo: «caigo en el verde y erra»): entre que se ve la flecha y llega el «soltar» del dedo pasan ~0,1 s y la flecha ya se movió.

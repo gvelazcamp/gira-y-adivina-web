@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1693 Concurso de Triples: el verde se achica
+- Gonzalo: «que la energía se vaya achicando lo verde, más difícil».
+- En `buscar()` el verde mide `max(.06, .15 − posición×.017 − pelota×.004)`: 15 % de la barra en la 1.ª pelota de la posición 1 → 6 % en la de oro de la posición 5 (antes iba de 16 % a 10 % y era igual en las 6 pelotas). Prueba automática «perfecta»: 28/30 (antes 30/30). concurso-triples v9.
+
 ### 29/12/2026 — v1692 Concurso de Triples: online, con un amigo y Defendé tu país
 - Gonzalo: «un defiende tu país igual a fut tap, las mismas banderas… un jugar online con bots aleatorios… jugar con sala: compartís y quedás tirando mientras ingresa la persona por el link; gana el que emboca más en menos tiempo». Eligió «Todo ahora, ranking el 1/1».
 - Menú nuevo: Jugar solo / 🌐 Jugar online / 👥 Jugar con un amigo / 🌎 Defendé tu país. Cada uno tira sus 30 pelotas con su reloj; arriba se ven los dos (bandera, nombre, puntos y 🏀 n/30 del rival). Gana más puntos; si empatan, el que tardó menos.
