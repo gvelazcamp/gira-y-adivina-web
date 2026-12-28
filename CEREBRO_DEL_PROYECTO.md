@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1707 Concurso de Triples: «Esperando a…» + popup final; sin selección en iPhone
+- Gonzalo (captura del iPhone de Vale): terminó primero, vio un cartel «30 – 30» que parecía empate mientras Vale seguía tirando, y en el iPhone se seleccionaba el texto de arriba (manijas azules).
+- Ahora, mientras el otro tira: «⏳ Esperando a X…», «Vos: N pts», el rival «sigue tirando · 🏀 n/30 · pts» y «Cuando termine, te mostramos quién ganó»; sin marcador grande ni «Otra vez». Cuando termina: el cartel aparece como popup (animación + bocina) con Ganaste/Perdiste/Empate y «Otra vez».
+- CSS `user-select:none` + `-webkit-touch-callout:none` en todo (menos inputs). concurso-triples v20.
+
 ### 28/12/2026 — v1706 Concurso de Triples: número de sala + en «Novedades»
 - Gonzalo (desde iPhone): «el de triples no está para todos» y «la sala que traiga el número, que no sea después del link». El juego ya era visible para todos desde v1702, pero no estaba en el filtro «✨ Novedades» (lista `NOVEDADES`): ahora va primero. Probado en iPhone con usuario común: aparece en Todos y primero en Novedades.
 - Sala: el código ahora es un número de 4 cifras (1000–9999) que se ve arriba («Sala 1234») mientras esperás, junto a WhatsApp/Link; también en el aviso y en el texto de la invitación. En «Con un amigo»: nuevo «🏀 Crear sala con número» y «🔢 Entrar con número de sala» (teclado numérico, «escribí el número que le aparece arriba a tu amigo»). El link sigue andando (regex de `?triples=` ahora acepta 0 y 1). concurso-triples v19.

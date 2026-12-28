@@ -8,7 +8,10 @@
      (6 pelotas → 1), una barra de potencia sube y baja y con un toque se tira. 6 triples, uno desde cada cancha. 27/12: formato All-Star (5 posiciones × 6 pelotas, reloj, pelota de oro, fuerza que se carga).
      Canchas y carrito: imágenes de Gonzalo (assets/basket). Prueba: solo Gonzalo (soloGonzalo en extensiones.js). -->
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
+/* 28/12/2026: en iPhone, al mantener apretado se seleccionaba el texto de arriba (manijas azules) */
+#fin .caja.final{animation:finPop .55s}@keyframes finPop{0%{transform:scale(.7);opacity:.3}60%{transform:scale(1.06)}}
+.espera{margin:8px 0 2px;color:#ffd27a;font-weight:800;font-size:.95rem}.espera i{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid #ffffff33;border-top-color:#ffd27a;vertical-align:-2px;margin-right:6px;animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:3;pointer-events:none}
@@ -183,7 +186,7 @@ function empezar(){
   empezarYa();}
 function empezarYa(){
   est=0;pts=0;metidos=0;tirados=0;vuelos=[];reloj=TIEMPO;corre=true;$("inicio").hidden=true;$("fin").hidden=true;$("capaM").hidden=true;A();
-  finYo=false;usadoYo=0;rendido=false;pintarResultado.hecho=0;if(MODO==="bot")botNuevo();
+  finYo=false;usadoYo=0;rendido=false;pintarResultado.hecho=0;pintarResultado.espera=0;$("bOtra").style.display="";if(MODO==="bot")botNuevo();
   nuevaEstacion();
 }
 function nuevaEstacion(){
@@ -491,7 +494,10 @@ function pintarResultado(){
   if(!RIV||!RIV.unido){$("tFin").textContent=T("Tu amigo todavía no entró","Your friend hasn't joined yet","Друг ещё не зашёл");$("gFin").textContent=pts+" "+T("pts","pts","очк.");
     $("pFin").innerHTML=T("Cuando entre y tire, acá ves quién ganó.","When they join and shoot, you'll see who won here.","Когда друг зайдёт и сыграет, здесь будет результат.");return;}
   const yo=linea(miNombre(),pts,metidos,tirados,usadoYo),el=linea(RIV.n,RIV.pts,RIV.met,RIV.tir,RIV.fin?RIV.usado:0);
-  if(!RIV.fin&&!rendido&&!RIV.rindio){$("tFin").textContent="⏳ "+T("Esperando a ","Waiting for ","Ждём ")+RIV.n+"…";$("gFin").textContent=pts+" – "+RIV.pts;$("pFin").innerHTML=yo+linea(RIV.n,RIV.pts,RIV.met,RIV.tir,0).replace(/⏱ \d+ s/,"🏀 "+RIV.tir+"/"+TIROS);return;}
+  /* 28/12/2026 (Gonzalo: «me salió empatados y Vale seguía jugando»): mientras el otro tira no se muestra un marcador tipo resultado; dice «Esperando…» y al terminar sale el resultado final como popup */
+  if(!RIV.fin&&!rendido&&!RIV.rindio){pintarResultado.espera=1;$("bOtra").style.display="none";$("tFin").textContent="⏳ "+T("Esperando a ","Waiting for ","Ждём ")+RIV.n+"…";$("gFin").textContent=T("Vos: ","You: ","Ты: ")+pts+" "+T("pts","pts","очк.");
+    $("pFin").innerHTML=`<div class="rl"><b>${escH(RIV.n)}</b><span>${T("sigue tirando","still shooting","ещё бросает")} · 🏀 ${RIV.tir}/${TIROS} · ${RIV.pts} ${T("pts","pts","очк.")}</span></div><div class="espera"><i></i>${T("Cuando termine, te mostramos quién ganó","When they finish, we'll show who won","Когда закончит, покажем победителя")}</div>`;return;}
+  $("bOtra").style.display="";if(pintarResultado.espera){pintarResultado.espera=0;const c=$("fin").querySelector(".caja");c.classList.remove("final");void c.offsetWidth;c.classList.add("final");try{SND.bocina();}catch(_){}}
   let gane=pts>RIV.pts||(pts===RIV.pts&&usadoYo<RIV.usado-.05),emp=pts===RIV.pts&&Math.abs(usadoYo-RIV.usado)<=.05;
   if(rendido){gane=false;emp=false;}else if(RIV.rindio){gane=true;emp=false;}
   $("tFin").textContent=rendido?"🏳️ "+T("Te rendiste","You gave up","Ты сдался"):RIV.rindio?"🏆 "+T("¡Ganaste! "+RIV.n+" se rindió","You win! "+RIV.n+" gave up","Победа! "+RIV.n+" сдался"):emp?"🤝 "+T("¡Empate!","It's a tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"😞 "+T("Perdiste","You lost","Поражение");
