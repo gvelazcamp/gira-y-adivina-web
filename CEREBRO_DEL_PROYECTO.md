@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1702 Concurso de Triples para todos (sin novedades)
+- Gonzalo: «publicá para todos el juego, no mandes mensajes de novedades, solo dejalo para todos». Se sacó `soloGonzalo` de `concurso-triples` en EXTENSIONES; no se tocó Novedades ni popups. Probado con usuario común en ES/EN/RU: aparece y abre.
+- El basket no gasta ⚡ (no llama a `Fichas.usar`, a diferencia de Fut Tap).
+
 ### 28/12/2026 — v1701 Concurso de Triples: la mano ya no hace «destello»
 - Gonzalo (video): «hace como un destello la mano». Al soltar, la mano «suelta» se volvía transparente a mitad de pantalla y después aparecía la abierta desde abajo. Ahora (fase soltando) no se desvanece: baja entera y sale por abajo a la derecha, de donde sube la mano abierta. concurso-triples v16.
 
