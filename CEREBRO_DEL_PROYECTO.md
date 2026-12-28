@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1696 Concurso de Triples: no arranca sin la cancha cargada
+- Gonzalo (captura): «a veces me empieza así» → fondo vacío, sin cancha, carrito ni mano (internet lento: las imágenes no habían llegado).
+- `cargarImg()` reintenta hasta 5 veces la imagen que falla; `empezar()` espera a tener las 5 canchas de la ruta, los 7 carritos y las 3 manos y mientras muestra «🏀 Cargando la cancha… X %» con «Volver».
+- Arreglado de paso: en la 2.ª partida online el rival viejo seguía corriendo (`bot=null` al buscar rival). concurso-triples v11.
+
 ### 29/12/2026 — v1695 Popup único «¡Llegó Fut Tap!» para todos
 - Gonzalo aprobó («Dale») el borrador con la cancha entera girada (todas las tapitas completas).
 - tele.js `mostrarFutTap()`: sale UNA sola vez por celular (`gya_pop_futtap_visto`), en el lugar del popup de inicio de ese día (marca `gya_popup_tele_dia`, así no sale otro). Pasa antes que el de iPhone/tele y el de racha, pero respeta lo de siempre: no en Android-navegador (`gyaSoloPlay`), no con invitaciones por link, no si hay otro cartel abierto, no el día que a iPhone le sale «Instalá». ES/EN/RU. «Jugar Fut Tap» abre `futbol-tapitas`. Arte: `assets/futbol/popup-cancha.webp`.

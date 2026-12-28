@@ -91,8 +91,11 @@ document.documentElement.lang=LG;
 const V="?v=9";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
-const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
-const imgR=[0,1,2,3,4,5,6].map(n=>{const im=new Image();im.src="assets/basket/rack-"+n+".webp"+V;return im;});
+/* 29/12/2026 (Gonzalo: «a veces me empieza así», sin cancha ni mano): si internet viene lento las imágenes no llegaban a tiempo.
+   Ahora se reintenta la que falla y la partida no arranca hasta tener la cancha, el carrito y la mano («Cargando… %»). */
+function cargarImg(src){const im=new Image();let n=0;im.onerror=()=>{if(++n<=5)setTimeout(()=>{im.src=src+(src.includes("?")?"&":"?")+"r="+n;},800*n);};im.src=src;return im;}
+const imgC=CANCHAS.map((_,i)=>cargarImg("assets/basket/cancha-"+(i+1)+".webp"+V));
+const imgR=[0,1,2,3,4,5,6].map(n=>cargarImg("assets/basket/rack-"+n+".webp"+V));
 /* Lugares de las pelotas en el carrito (sobre la celda 768×341 de la imagen original). */
 const SLOT_X=i=>172+92*i,SLOT_Y=104,SLOT_R=47;
 
@@ -148,7 +151,16 @@ function aviso(t,col){const a=$("aviso");a.textContent=t;a.style.color=col||"#ff
 function ayuda(t){$("ayuda").textContent=t||"";}
 const AYUDA=()=>T("👆 Mantené apretado y soltá en el verde","👆 Hold and release in the green","👆 Держи и отпусти в зелёной зоне");
 
+const imgOk=im=>im&&im.complete&&im.naturalWidth>0;
+function necesarias(){return [...RUTA.map(i=>imgC[i]),...imgR,...Object.values(MANOS).map(m=>m.img)];}
+function cargaPct(){const l=necesarias();return Math.round(100*l.filter(imgOk).length/l.length);}
+let esperaCarga=0;
 function empezar(){
+  if(cargaPct()<100){if(esperaCarga)return;$("inicio").hidden=true;$("fin").hidden=true;
+    capaM(`<h1>🏀 ${T("Cargando la cancha…","Loading the court…","Загружаем площадку…")}</h1><div class="busca"><span></span></div><p id="cPct">${cargaPct()} %</p><button class="btn s" id="cVolver">${T("Volver","Back","Назад")}</button>`);$("cVolver").onclick=irMenu;
+    esperaCarga=setInterval(()=>{const p=cargaPct(),e=$("cPct");if(e)e.textContent=p+" %";if(p>=100){clearInterval(esperaCarga);esperaCarga=0;cerrarM();empezar();}},200);return;}
+  empezarYa();}
+function empezarYa(){
   est=0;pts=0;metidos=0;tirados=0;vuelos=[];reloj=TIEMPO;corre=true;$("inicio").hidden=true;$("fin").hidden=true;$("capaM").hidden=true;A();
   finYo=false;usadoYo=0;pintarResultado.hecho=0;if(MODO==="bot")botNuevo();
   nuevaEstacion();
@@ -260,7 +272,7 @@ const MANOS={
   pelota:{src:"assets/basket/mano-pelota.webp",anc:[532,336],manga:[835,1147]},
   suelta:{src:"assets/basket/mano-suelta.webp",anc:[720,470],manga:[899,1026]}
 };
-for(const k in MANOS){const im=new Image();im.src=MANOS[k].src+V;MANOS[k].img=im;}
+for(const k in MANOS)MANOS[k].img=cargarImg(MANOS[k].src+V);
 const PEL_R=321,MUNECA=[660,810];/* radio de la pelota y muñeca en la foto «pelota» */
 function mano(tipo,ax,ay,s,alfa=1){
   const m=MANOS[tipo];if(!m||!m.img.complete||!m.img.naturalWidth)return;
@@ -414,12 +426,12 @@ function pintarVs(){const v=$("vs");if(MODO==="solo"||!RIV){v.hidden=true;return
   $("invBar").hidden=!(MODO==="amigo"&&soyHost&&!RIV.unido);}
 function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;$("inicio").hidden=true;$("fin").hidden=true;}
 function cerrarM(){$("capaM").hidden=true;}
-function irMenu(){salirOnline();MODO="solo";DEF=false;RIV=null;bot=null;pintarVs();cerrarM();$("fin").hidden=true;$("inicio").hidden=false;fase="inicio";quedan=PELOTAS;est=0;corre=false;vuelos=[];
+function irMenu(){clearInterval(esperaCarga);esperaCarga=0;salirOnline();MODO="solo";DEF=false;RIV=null;bot=null;pintarVs();cerrarM();$("fin").hidden=true;$("inicio").hidden=false;fase="inicio";quedan=PELOTAS;est=0;corre=false;vuelos=[];
   $("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");marcador();$("mTiro").innerHTML="⏱ <b>"+TIEMPO+"</b>";}
 
 /* ---------- Jugar online (rival virtual al azar) ---------- */
 let bot=null;
-function jugarOnline(def){DEF=!!def;MODO="bot";
+function jugarOnline(def){DEF=!!def;MODO="bot";bot=null;
   const paises=Object.keys(NOMBRES).filter(c=>c!==miPais()),pais=azar(paises);
   capaM(`<h1>🌐 ${T("Buscando rival…","Finding an opponent…","Ищем соперника…")}</h1><div class="busca"><span></span></div><p id="bEst">${T("Conectando con jugadores de todo el mundo","Connecting with players worldwide","Подключаемся к игрокам со всего мира")}</p>`);
   setTimeout(()=>{if(MODO!=="bot"||$("capaM").hidden)return;
