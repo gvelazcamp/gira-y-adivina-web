@@ -41,7 +41,7 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
 #vs .ingresa{color:#ffd27a;animation:parp 1s infinite}@keyframes parp{50%{opacity:.4}}
 #vs .pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.5)}}
 #invBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 104px);z-index:4;display:flex;gap:6px}
-#invBar[hidden]{display:none}#invBar button{border:0;border-radius:12px;padding:7px 11px;font-weight:900;font-size:.82rem;color:#fff;cursor:pointer}
+#invBar[hidden]{display:none}#invSala{background:#000b;border:2px solid #ffd27a;border-radius:12px;padding:5px 10px;font-weight:900;font-size:.82rem;color:#ffd27a;white-space:nowrap}#invSala b{color:#fff;font-size:1.05rem;letter-spacing:2px}#invBar button{border:0;border-radius:12px;padding:7px 11px;font-weight:900;font-size:.82rem;color:#fff;cursor:pointer}
 .btn.wpp{background:linear-gradient(#35d46a,#1aa64a);color:#fff;box-shadow:0 4px 0 #0d6b2e}.btn.def{background:linear-gradient(#ffd54a,#f0a800);color:#2a1a00;box-shadow:0 4px 0 #8a6100}
 .busca{width:54px;height:54px;margin:10px auto;border-radius:50%;border:5px solid #ffffff22;border-top-color:#ff9a3c;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .duelo{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}.duelo div{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:40%}
@@ -83,7 +83,7 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
 <canvas id="c"></canvas>
 <div id="top"><button id="volver" type="button" aria-label="Salir">✕</button><button id="bRendir" type="button" aria-label="Rendirse" hidden>🏳️</button><div id="titulo"></div><div id="marca"><span id="mTiro"></span><span id="mPts"></span></div></div>
 <div id="vs" hidden><div class="vsYo"><img id="vsFYo" alt=""><b id="vsNYo"></b><span class="pp" id="vsPYo">0</span></div><div class="vsRi"><small id="vsTRi"></small><span class="pp" id="vsPRi">0</span><b id="vsNRi"></b><img id="vsFRi" alt=""></div></div>
-<div id="invBar" hidden><button id="invWpp" type="button" style="background:#1aa64a">📲 WhatsApp</button><button id="invLink" type="button" style="background:#e8650f">🔗 Link</button></div>
+<div id="invBar" hidden><span id="invSala"></span><button id="invWpp" type="button" style="background:#1aa64a">📲 WhatsApp</button><button id="invLink" type="button" style="background:#e8650f">🔗 Link</button></div>
 <div id="aviso"></div>
 <div id="ayuda"></div>
 <div class="capa" id="inicio"><div class="caja">
@@ -450,7 +450,7 @@ function pintarVs(){const v=$("vs");if(MODO==="solo"||!RIV){v.hidden=true;return
   $("vsNRi").textContent=RIV.unido?conE(RIV.n,RIV.est):T("Ingresando…","Joining…","Подключается…");$("vsNRi").classList.toggle("ingresa",!RIV.unido);
   $("vsPRi").textContent=RIV.unido?RIV.pts:"–";
   $("vsTRi").textContent=RIV.unido?(RIV.fin?"✔":"🏀 "+RIV.tir+"/"+TIROS):"";
-  $("invBar").hidden=!(MODO==="amigo"&&soyHost&&!RIV.unido);}
+  $("invBar").hidden=!(MODO==="amigo"&&soyHost&&!RIV.unido);if(!$("invBar").hidden)$("invSala").innerHTML=T("Sala","Room","Комната")+" <b>"+sala+"</b>";}
 function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;$("inicio").hidden=true;$("fin").hidden=true;}
 function cerrarM(){$("capaM").hidden=true;}
 function irMenu(){textoIni();clearInterval(esperaCarga);esperaCarga=0;salirOnline();MODO="solo";DEF=false;RIV=null;bot=null;pintarVs();cerrarM();$("fin").hidden=true;$("inicio").hidden=false;fase="inicio";quedan=PELOTAS;est=0;corre=false;vuelos=[];
@@ -515,26 +515,28 @@ function conectar(cb){let MB=null;try{MB=parent.MultiBroker}catch(_){}
     ()=>{if(mq===mio&&!avisado){avisado=true;cb(false);}},w=>{mio=w;mq=w;});}
 function salirOnline(){clearInterval(tPing);clearInterval(tHola);if(mq){try{mandar({k:"chau"})}catch(_){}const w=mq;mq=null;setTimeout(()=>{try{w.end()}catch(_){}},250);}otroId=null;}
 function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/concurso-triples\.html$/,"")}return base+"?triples="+sala+"&de="+encodeURIComponent(miNombre());}
-function textoInv(){return T(`🏀 ¡${miNombre()} te desafía al Concurso de Triples en Girá y Adiviná! Entrá acá y vemos quién mete más: ${linkSala()}`,`🏀 ${miNombre()} challenges you to the 3-Point Contest in Girá y Adiviná! Join here and let's see who scores more: ${linkSala()}`,`🏀 ${miNombre()} вызывает тебя на конкурс трёхочковых в Girá y Adiviná! Заходи: ${linkSala()}`);}
+function textoInv(){return T(`🏀 ¡${miNombre()} te desafía al Concurso de Triples en Girá y Adiviná! Entrá acá y vemos quién mete más (sala ${sala}): ${linkSala()}`,`🏀 ${miNombre()} challenges you to the 3-Point Contest in Girá y Adiviná! Join here and let's see who scores more (room ${sala}): ${linkSala()}`,`🏀 ${miNombre()} вызывает тебя на конкурс трёхочковых в Girá y Adiviná! Заходи (комната ${sala}): ${linkSala()}`);}
 function invitar(){const u="https://wa.me/?text="+encodeURIComponent(textoInv());try{(parent.open||window.open)(u,"_blank")}catch(_){window.open(u,"_blank")}}
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),3000);}
 function copiarLink(){const t=linkSala(),ok=()=>toast("🔗 "+T("Link copiado: pegáselo a tu amigo","Link copied: paste it to your friend","Ссылка скопирована"));
   const viejo=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok();}catch(_){toast(t);}};
   try{const c=(parent.navigator&&parent.navigator.clipboard)||navigator.clipboard;if(c&&c.writeText)c.writeText(t).then(ok,viejo);else viejo();}catch(_){viejo();}}
 function menuAmigo(){
-  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Vos ya empezás a tirar mientras tu amigo entra con el link.","Each on their own phone. You start shooting while your friend joins with the link.","Каждый со своего телефона. Ты начинаешь бросать, пока друг заходит по ссылке.")}</p>
+  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Vos ya empezás a tirar mientras tu amigo entra con el link o con el número de sala.","Each on their own phone. You start shooting while your friend joins with the link or the room number.","Каждый со своего телефона. Ты начинаешь бросать, пока друг заходит по ссылке или по номеру комнаты.")}</p>
   <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
   <button class="btn p" id="aLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button>
-  <button class="btn s" id="aUnir">${T("Entrar con código","Join with code","Войти по коду")}</button>
+  <button class="btn p" id="aCrear">🏀 ${T("Crear sala con número","Create a numbered room","Создать комнату с номером")}</button>
+  <button class="btn s" id="aUnir">🔢 ${T("Entrar con número de sala","Join with room number","Войти по номеру комнаты")}</button>
   <button class="btn s" id="aVolver">${T("Volver","Back","Назад")}</button>`);
-  $("aWpp").onclick=()=>{crearSala();invitar();};$("aLink").onclick=()=>{crearSala();copiarLink();};$("aUnir").onclick=pedirCodigo;$("aVolver").onclick=irMenu;}
+  $("aWpp").onclick=()=>{crearSala();invitar();};$("aLink").onclick=()=>{crearSala();copiarLink();};$("aUnir").onclick=pedirCodigo;$("aCrear").onclick=crearSala;$("aVolver").onclick=irMenu;}
 function crearSala(){salirOnline();MODO="amigo";DEF=false;soyHost=true;ronda=1;revYo=revOtro=false;
-  sala=Array.from({length:4},()=>LETRAS[Math.floor(Math.random()*LETRAS.length)]).join("");
+  /* 28/12/2026 (Gonzalo): número de sala de 4 cifras, a la vista arriba, para entrar con el número sin depender del link */
+  sala=String(1000+Math.floor(Math.random()*9000));
   RIV={n:"",pais:"UY",pts:0,met:0,tir:0,fin:false,usado:0,unido:false};
   conectar(ok=>{if(!ok)toast(T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться."));});
-  cerrarM();empezar();aviso(T("¡Tirá! Tu amigo aparece arriba cuando entre","Shoot! Your friend shows up at the top when they join","Бросай! Друг появится вверху"),"#ffd27a");}
+  cerrarM();empezar();aviso(T("Sala ","Room ","Комната ")+sala+" · "+T("¡Tirá! Tu amigo aparece arriba cuando entre","Shoot! Your friend shows up at the top when they join","Бросай! Друг появится вверху"),"#ffd27a");}
 function pedirCodigo(){
-  capaM(`<h1>${T("Entrar con código","Join with code","Войти по коду")}</h1><p>${T("Escribí el código de 4 letras (está en el link, después de triples=)","Type the 4-letter code (it's in the link, after triples=)","Введи код из 4 символов (в ссылке после triples=)")}</p><input class="campo" id="cCod" maxlength="4" autocomplete="off" autocapitalize="characters"><button class="btn p" id="cOk">${T("Entrar","Join","Войти")}</button><button class="btn s" id="cVolver">${T("Volver","Back","Назад")}</button>`);
+  capaM(`<h1>🔢 ${T("Número de sala","Room number","Номер комнаты")}</h1><p>${T("Escribí el número de sala que le aparece arriba a tu amigo","Type the room number your friend sees at the top","Введи номер комнаты, который друг видит вверху")}</p><input class="campo" id="cCod" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="numeric" placeholder="1234" style="text-align:center;font-size:1.6rem;letter-spacing:6px"><button class="btn p" id="cOk">${T("Entrar","Join","Войти")}</button><button class="btn s" id="cVolver">${T("Volver","Back","Назад")}</button>`);
   const i=$("cCod");setTimeout(()=>i.focus(),50);
   const ok=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length===4)unirse(c);else i.style.borderColor="#e0261b";};
   $("cOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok();};$("cVolver").onclick=menuAmigo;}

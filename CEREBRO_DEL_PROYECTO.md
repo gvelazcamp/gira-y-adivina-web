@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1706 Concurso de Triples: número de sala + en «Novedades»
+- Gonzalo (desde iPhone): «el de triples no está para todos» y «la sala que traiga el número, que no sea después del link». El juego ya era visible para todos desde v1702, pero no estaba en el filtro «✨ Novedades» (lista `NOVEDADES`): ahora va primero. Probado en iPhone con usuario común: aparece en Todos y primero en Novedades.
+- Sala: el código ahora es un número de 4 cifras (1000–9999) que se ve arriba («Sala 1234») mientras esperás, junto a WhatsApp/Link; también en el aviso y en el texto de la invitación. En «Con un amigo»: nuevo «🏀 Crear sala con número» y «🔢 Entrar con número de sala» (teclado numérico, «escribí el número que le aparece arriba a tu amigo»). El link sigue andando (regex de `?triples=` ahora acepta 0 y 1). concurso-triples v19.
+
 ### 28/12/2026 — v1705 Anuncios en todos los juegos (Impostor Trivia solo y Pee vs Poop)
 - Gonzalo preguntó si algún juego no tenía anuncio en Android. Auditoría de los 31 juegos para todos: faltaban Impostor Trivia jugado solo (`finTrivia` no llamaba `GYAAds.complete`) y Batalla Naval del Baño / Pee vs Poop (nada). «Que tengan los otros dos juegos, todos tienen que tener.»
 - Ahora `GYAAds.complete("impostor-trivia")` en finTrivia y `parent.GYAAds.complete("batalla-naval-bano")` en end(). Probado con espía. impostor.js?v=ad1705, batalla-naval-bano.html?v=ad1705.
