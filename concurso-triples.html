@@ -138,7 +138,7 @@ function festejo(){}
    27/12/2026 (Gonzalo): como el concurso de triples del All-Star de la NBA: 5 posiciones, 6 pelotas en cada carrito,
    contra reloj. Cada triple vale 1 punto y la última pelota de cada carrito (💰 pelota de oro) vale 2. Máximo 35.
    La fuerza se CARGA como en Fut Tap: mantener apretado (sube y baja) y soltar en el verde. */
-const ESTACIONES=5,PELOTAS=6,TIEMPO=80,/* 29/12: 30 pelotas (en la NBA son 27 en 70 s) → 80 s */TIROS=ESTACIONES*PELOTAS;
+const ESTACIONES=5,PELOTAS=6,TIEMPO=70,/* 29/12: 80 s; 28/12 (Gonzalo «menos tiempo») → 70 s, como en la NBA */TIROS=ESTACIONES*PELOTAS;
 const RUTA=[5,0,3,4,6];/* como en la NBA: esquina → ala → frente → ala → esquina del otro lado (28/12, Gonzalo) */
 let est=0,cancha=0,pts=0,metidos=0,tirados=0,quedan=PELOTAS,fase="inicio",tf=0,pot=0,cargando=false,cargaT=0,apretado=false,
   zona={c:.72,w:.14},bola=null,vuelos=[],chispas=[],metEst=0,tRes=-1,fundido=0,red=0,reloj=TIEMPO,corre=false,ultTic=0;
@@ -172,7 +172,7 @@ function nuevaEstacion(){
   aviso(T("Posición ","Spot ","Позиция ")+(est+1),"#ffd27a");
   buscar();
 }
-function buscar(){bola={x:0,y:0,r:0,rot:0,slot:PELOTAS-quedan,oro:PELOTAS-quedan===PELOTAS-1};/* 29/12/2026 (Gonzalo): el verde se achica con cada pelota y cada posición */zona.w=Math.max(.06,.15-est*.017-(PELOTAS-quedan)*.004);fase="buscar";tf=0;pot=0;cargando=false;marcador();}
+function buscar(){bola={x:0,y:0,r:0,rot:0,slot:PELOTAS-quedan,oro:PELOTAS-quedan===PELOTAS-1};/* 29/12/2026 (Gonzalo): el verde se achica con cada pelota y cada posición */zona.w=Math.max(.045,(est===0?.15:.10-(est-1)*.012)-(PELOTAS-quedan)*.004);/* desde la 2.ª posición mucho más chico (Gonzalo) */fase="buscar";tf=0;pot=0;cargando=false;marcador();}
 function posSlot(i){return{x:L.rackX+SLOT_X(i)*L.rs,y:L.rackY+SLOT_Y*L.rs,r:SLOT_R*L.rs};}
 function empezarCarga(){if(fase!=="apuntar"||cargando)return;cargando=true;cargaT=0;pot=0;hist=[];}
 /* 29/12 (Gonzalo: «caigo en el verde y erra»): entre que se ve la flecha y llega el «soltar» del dedo pasan ~0,1 s y la flecha ya se movió.

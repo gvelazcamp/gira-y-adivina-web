@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1697 Concurso de Triples más difícil: verde chico desde la 2.ª posición y 70 s
+- Gonzalo (captura de la posición 2): «desde la segunda más chico el verde, y menos tiempo».
+- Verde: posición 1 igual (15 % → −0,4 % por pelota); desde la 2.ª arranca en 10 % y baja 1,2 % por posición (2.ª 10 %, 3.ª 8,8 %, 4.ª 7,6 %, 5.ª 6,4 %), −0,4 % por pelota, mínimo 4,5 %. Reloj 80 → 70 s. Prueba automática «perfecta»: 21/30 (antes 28/30). Los rivales online no se tocaron. concurso-triples v12.
+
 ### 29/12/2026 — v1696 Concurso de Triples: no arranca sin la cancha cargada
 - Gonzalo (captura): «a veces me empieza así» → fondo vacío, sin cancha, carrito ni mano (internet lento: las imágenes no habían llegado).
 - `cargarImg()` reintenta hasta 5 veces la imagen que falla; `empezar()` espera a tener las 5 canchas de la ruta, los 7 carritos y las 3 manos y mientras muestra «🏀 Cargando la cancha… X %» con «Volver».
