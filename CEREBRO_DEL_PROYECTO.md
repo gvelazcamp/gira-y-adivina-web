@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1698 Concurso de Triples: contrato al meter las 30
+- Gonzalo: «cuando emboquen todo, un popup con una persona con un contrato que invite a ser parte del equipo estrellas de NBA».
+- `contrato()`: si metidos===30 (cualquier modo), arriba del final sale Giro (Giro_presentando) ofreciendo un contrato «Equipo de las Estrellas» con el nombre, 30/30 y el tiempo; «✍️ Firmar el contrato» anima la firma con su nombre y el sello «FIRMADO ⭐», después «⭐ ¡Bienvenido al equipo!» lo cierra. Confeti. Cuenta en `gya_concurso_triples.contrato`. ES/EN/RU.
+- No se usa el nombre ni el logo «NBA» (marca registrada): dice «Equipo de las Estrellas». concurso-triples v13.
+
 ### 28/12/2026 — v1697 Concurso de Triples más difícil: verde chico desde la 2.ª posición y 70 s
 - Gonzalo (captura de la posición 2): «desde la segunda más chico el verde, y menos tiempo».
 - Verde: posición 1 igual (15 % → −0,4 % por pelota); desde la 2.ª arranca en 10 % y baja 1,2 % por posición (2.ª 10 %, 3.ª 8,8 %, 4.ª 7,6 %, 5.ª 6,4 %), −0,4 % por pelota, mínimo 4,5 %. Reloj 80 → 70 s. Prueba automática «perfecta»: 21/30 (antes 28/30). Los rivales online no se tocaron. concurso-triples v12.
