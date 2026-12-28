@@ -245,7 +245,7 @@ function terminar(){
   const record=!rendido&&pts>(g.mejor||0)||(pts>0&&pts===(g.mejor||0)&&usado<(g.mejorT||1e9));if(record){g.mejor=pts;g.mejorT=usado;}guardar(g);
   finYo=true;usadoYo=usado;mandarEst();
   /* 28/12/2026: avisa el fin de partida al sistema de anuncios como el Pool (y eso cuenta el objetivo «Jugá a…») */
-  try{if(parent.GYAAds&&parent.GYAAds.complete)parent.GYAAds.complete("concurso-triples",{});else parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
+  try{parent.GYAAds?.complete("concurso-triples",{});}catch(_){}try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
   setTimeout(()=>{
     if(metidos===TIROS)setTimeout(()=>contrato(usado),150);
     if(MODO!=="solo"){$("fin").hidden=false;pintarResultado();return;}

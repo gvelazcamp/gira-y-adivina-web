@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1704 Concurso de Triples: anuncios confirmados + objetivo «Jugá a…»
+- Gonzalo: «o sea, tienen que tener anuncios». Verificado con un espía de `GYAAds.complete`: el basket y Fut Tap avisan al terminar cada partida (en la app de Android eso dispara el anuncio entre partidas, igual que el resto: después de la 2.ª partida, mínimo 3 min entre anuncios). En el navegador no hay anuncios (stub vacío), como en todos los juegos.
+- Arreglo: en v1703 el basket dejaba de avisar `gyaPartidaTerminada` en la web (el objetivo diario «Jugá a…» no contaba); ahora llama a los dos. concurso-triples v18.
+
 ### 28/12/2026 — v1703 Concurso de Triples: 🏳️ rendirse y ⚡ energía; anuncios parejos
 - Gonzalo: «ponele el botón que tienen todos de rendirse durante el juego» y «sí, todos los juegos gastan energía y tienen el mismo nivel de anuncios».
 - Rendirse: 🏳️ arriba al lado de la ✕ mientras se juega, con confirmación («¿Te rendís?» / Seguir jugando / Sí, me rindo). Solo: termina con «🏳️ Te rendiste» (no cuenta récord). Online/Defendé: perdés (suma la derrota). Con amigo: manda `k:"rinde"` y al otro le sale «🏆 ¡Ganaste! X se rindió».
