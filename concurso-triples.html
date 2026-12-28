@@ -30,18 +30,51 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
   text-shadow:0 3px 0 #000,0 0 22px #000;opacity:0;transition:opacity .2s,transform .3s}
 #aviso.ver{opacity:1;transform:translate(-50%,-60%)}
 #ayuda{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);text-align:center;z-index:3;font-weight:800;font-size:.95rem;text-shadow:0 2px 4px #000;pointer-events:none}
+#vs{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:3;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#vs[hidden]{display:none}
+#vs>div{display:flex;align-items:center;gap:6px;background:#000b;border:1px solid #ffffff2a;border-radius:14px;padding:5px 9px;max-width:49%;min-width:0}
+#vs img{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #fff6}
+#vs b{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#vs .pp{font-weight:900;font-size:1.15rem;color:#ffb547;flex:none}
+#vs .vsRi .pp{color:#8fd3ff}#vs small{font-size:.7rem;color:#cfd6ee;flex:none}
+#vs .ingresa{color:#ffd27a;animation:parp 1s infinite}@keyframes parp{50%{opacity:.4}}
+#vs .pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.5)}}
+#invBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 104px);z-index:4;display:flex;gap:6px}
+#invBar[hidden]{display:none}#invBar button{border:0;border-radius:12px;padding:7px 11px;font-weight:900;font-size:.82rem;color:#fff;cursor:pointer}
+.btn.wpp{background:linear-gradient(#35d46a,#1aa64a);color:#fff;box-shadow:0 4px 0 #0d6b2e}.btn.def{background:linear-gradient(#ffd54a,#f0a800);color:#2a1a00;box-shadow:0 4px 0 #8a6100}
+.busca{width:54px;height:54px;margin:10px auto;border-radius:50%;border:5px solid #ffffff22;border-top-color:#ff9a3c;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.duelo{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}.duelo div{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:40%}
+.duelo img{width:58px;height:58px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff5}.duelo b{font-size:.9rem;overflow-wrap:anywhere}.duelo em{font-style:normal;font-weight:900;font-size:1.6rem;color:#ff9a3c}
+.rl{display:flex;justify-content:space-between;gap:8px;background:#ffffff10;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:.9rem;text-align:left}.rl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl span{flex:none;color:#cfd6ee}
+.rl2{font-size:.85rem;color:#ffd27a;margin-top:6px}#defFin{font-weight:800;color:#ffe27a;margin-top:6px}
+.campo{width:100%;font:inherit;font-size:1.6rem;text-align:center;letter-spacing:6px;text-transform:uppercase;padding:10px;border-radius:12px;border:2px solid #ffffff33;background:#0006;color:#fff}
+.pd-yo{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 12px;font-size:1.1rem}.pd-yo img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.pd-lista{list-style:none;text-align:left;max-height:42vh;overflow:auto;margin:8px 0;padding:0}
+.pd-lista li{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;margin:3px 0;background:#ffffff0d;font-size:.86rem}
+.pd-lista li.yo{background:#ffd54a2a;border:1px solid #ffd54a77}.pd-lista .ps{width:24px;text-align:center;font-weight:900}
+.pd-lista .pb{width:20px;height:20px;border-radius:50%;object-fit:cover}.pd-lista .av{width:26px;height:26px;border-radius:50%}
+.pd-lista b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-lista em{font-style:normal;font-weight:900;color:#ffd54a}
+.pd-arenga{font-size:.85rem}.pd-chico{background:none;border:0;color:#aab3d0;text-decoration:underline;font-size:.8rem;margin-top:8px;cursor:pointer}
+#toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:9;background:#000d;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;font-size:.9rem;max-width:90%;text-align:center}
+.caja{max-height:calc(100dvh - 40px);overflow:auto}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="top"><button id="volver" type="button" aria-label="Salir">✕</button><div id="titulo"></div><div id="marca"><span id="mTiro"></span><span id="mPts"></span></div></div>
+<div id="vs" hidden><div class="vsYo"><img id="vsFYo" alt=""><b id="vsNYo"></b><span class="pp" id="vsPYo">0</span></div><div class="vsRi"><small id="vsTRi"></small><span class="pp" id="vsPRi">0</span><b id="vsNRi"></b><img id="vsFRi" alt=""></div></div>
+<div id="invBar" hidden><button id="invWpp" type="button" style="background:#1aa64a">📲 WhatsApp</button><button id="invLink" type="button" style="background:#e8650f">🔗 Link</button></div>
 <div id="aviso"></div>
 <div id="ayuda"></div>
 <div class="capa" id="inicio"><div class="caja">
   <h1 id="tIni"></h1><p id="pIni"></p>
   <button class="btn p" id="bJugar" type="button"></button>
+  <button class="btn p" id="bOnline" type="button"></button>
+  <button class="btn wpp" id="bAmigo" type="button"></button>
+  <button class="btn def" id="bDef" type="button"></button>
   <button class="btn s" id="bSalir" type="button"></button>
 </div></div>
+<div class="capa" id="capaM" hidden><div class="caja" id="cajaM"></div></div>
 <div class="capa" id="fin" hidden><div class="caja">
   <h1 id="tFin"></h1><div class="grande" id="gFin"></div><p id="pFin"></p>
   <button class="btn p" id="bOtra" type="button"></button>
@@ -55,7 +88,7 @@ const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */
-const V="?v=7";
+const V="?v=8";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
@@ -107,13 +140,14 @@ function guardado(){try{return JSON.parse(localStorage.getItem("gya_concurso_tri
 function guardar(d){try{localStorage.setItem("gya_concurso_triples",JSON.stringify(d));}catch(_){}}
 function marcador(){const s=Math.ceil(Math.max(0,reloj));$("mTiro").innerHTML="⏱ <b"+(s<=10&&corre?' style="color:#ff6b6b"':"")+">"+s+"</b>";
   $("mPts").innerHTML="<b>"+pts+"</b> "+T("pts","pts","очк.");
-  $("titulo").textContent="📍 "+Math.min(est+1,ESTACIONES)+"/"+ESTACIONES+" · 🏀 "+(PELOTAS-quedan+(fase==="buscar"&&bola&&!bola.ag?1:0))+"/"+PELOTAS;}
+  $("titulo").textContent="📍 "+Math.min(est+1,ESTACIONES)+"/"+ESTACIONES+" · 🏀 "+(PELOTAS-quedan+(fase==="buscar"&&bola&&!bola.ag?1:0))+"/"+PELOTAS;pintarVs();}
 function aviso(t,col){const a=$("aviso");a.textContent=t;a.style.color=col||"#fff";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),1000);}
 function ayuda(t){$("ayuda").textContent=t||"";}
 const AYUDA=()=>T("👆 Mantené apretado y soltá en el verde","👆 Hold and release in the green","👆 Держи и отпусти в зелёной зоне");
 
 function empezar(){
-  est=0;pts=0;metidos=0;tirados=0;vuelos=[];reloj=TIEMPO;corre=true;$("inicio").hidden=true;$("fin").hidden=true;A();
+  est=0;pts=0;metidos=0;tirados=0;vuelos=[];reloj=TIEMPO;corre=true;$("inicio").hidden=true;$("fin").hidden=true;$("capaM").hidden=true;A();
+  finYo=false;usadoYo=0;pintarResultado.hecho=0;if(MODO==="bot")botNuevo();
   nuevaEstacion();
 }
 function nuevaEstacion(){
@@ -137,7 +171,7 @@ function tirar(){
   /* 28/12 (Gonzalo: «a veces no tira los 6»): un toque sin cargar ya no gasta la pelota */
   pot=potVisto();
   if(pot<.1){pot=0;aviso(T("¡Mantené apretado!","Hold it down!","Удерживай!"),"#ffd27a");return;}
-  tirados++;SND.tiro();
+  tirados++;SND.tiro();mandarEst();
   const d=pot-zona.c,h=zona.w/2;
   let tipo;
   if(Math.abs(d)<=h*.55)tipo="limpio";else if(Math.abs(d)<=h)tipo="roza";
@@ -161,7 +195,7 @@ function despuesVuelo(b){
     aviso(t==="aire"?T("¡Ni tocó el aro!","Airball!","Мимо всего!"):T("¡Afuera!","Missed!","Мимо!"),"#ff8c8c");
   }
 }
-function anotar(b){if(b.anoto)return;b.anoto=1;const v=b.oro?2:1;pts+=v;metidos++;metEst++;marcador();
+function anotar(b){if(b.anoto)return;b.anoto=1;const v=b.oro?2:1;pts+=v;metidos++;metEst++;marcador();mandarEst();
   /* chispas y destello en el aro */
   for(let i=0;i<18;i++){const a=-Math.PI*(.1+.8*Math.random()),sp=L.rr*(2+Math.random()*4);chispas.push({x:L.rx+(Math.random()-.5)*L.rr,y:L.ry,vx:Math.cos(a)*sp*(Math.random()<.5?-1:1),vy:Math.sin(a)*sp,v:1,c:b.oro?(Math.random()<.5?"#ffe066":"#fff6c0"):(Math.random()<.5?"#ffffff":"#ffb347")});}
   chispas.push({anillo:1,v:1,oro:b.oro});
@@ -173,8 +207,10 @@ function terminar(){
   if(fase==="final")return;fase="final";corre=false;cargando=false;ayuda("");
   const usado=Math.min(TIEMPO,TIEMPO-reloj),g=guardado();g.partidas=(g.partidas||0)+1;
   const record=pts>(g.mejor||0)||(pts>0&&pts===(g.mejor||0)&&usado<(g.mejorT||1e9));if(record){g.mejor=pts;g.mejorT=usado;}guardar(g);
+  finYo=true;usadoYo=usado;mandarEst();
   try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("concurso-triples");}catch(_){}
   setTimeout(()=>{
+    if(MODO!=="solo"){$("fin").hidden=false;pintarResultado();return;}
     $("tFin").textContent=metidos===TIROS?T("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"):pts>=20?T("¡Tremendo tirador!","Sharpshooter!","Снайпер!"):pts>=12?T("¡Muy bien!","Great shooting!","Отлично!"):T("Fin del concurso","Contest over","Конкурс окончен");
     $("gFin").textContent=pts+" "+T("pts","pts","очк.");
     const seg=Math.round(usado);
@@ -261,6 +297,7 @@ const suave=t=>t<0?0:t>1?1:t*t*(3-2*t);
 let ult=performance.now();
 function paso(ahora){
   const dt=Math.min(.05,(ahora-ult)/1000);ult=ahora;tf+=dt;if(red>0)red=Math.max(0,red-dt*1.6);
+  if(MODO==="bot")botPaso(dt);
   if(corre&&fase!=="cambio"&&fase!=="ultima"){reloj-=dt;const s=Math.ceil(reloj);if(s!==ultTic){ultTic=s;marcador();if(s<=5&&s>0)tono(880,.08,"square",.05);}
     if(reloj<=0){reloj=0;corre=false;SND.bocina();cargando=false;ayuda("");if(fase!=="final"&&fase!=="cambio")fase="tiempo";marcador();}}
   cx.clearRect(0,0,W,H);fondo();carrito();
@@ -330,11 +367,186 @@ cv.addEventListener("pointerdown",e=>{e.preventDefault();A();apretado=true;try{c
 const soltar=()=>{apretado=false;tirar();};
 cv.addEventListener("pointerup",soltar);cv.addEventListener("pointercancel",()=>{apretado=false;cargando=false;pot=0;});
 cv.addEventListener("contextmenu",e=>e.preventDefault());
-addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&$("inicio").hidden&&$("fin").hidden){e.preventDefault();apretado=true;empezarCarga();}});
+addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&$("inicio").hidden&&$("fin").hidden&&$("capaM").hidden){e.preventDefault();apretado=true;empezarCarga();}});
 addEventListener("keyup",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();soltar();}});
-function salir(){try{hinchada.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
-$("volver").onclick=salir;$("bSalir").onclick=salir;$("bMenu").onclick=salir;
-$("bJugar").onclick=empezar;$("bOtra").onclick=empezar;
+function salir(){salirOnline();try{hinchada.pause();}catch(_){}try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
+$("volver").onclick=salir;$("bSalir").onclick=salir;$("bMenu").onclick=irMenu;
+$("bJugar").onclick=()=>{MODO="solo";DEF=false;RIV=null;pintarVs();empezar();};
+$("bOtra").onclick=()=>{if(MODO==="bot")jugarOnline(DEF);else if(MODO==="amigo"){if(RIV&&RIV.unido&&!RIV.seFue)pedirRevancha();else if(RIV&&!RIV.unido)empezar();else crearSala();}else empezar();};
+$("bOnline").onclick=()=>jugarOnline(false);$("bAmigo").onclick=menuAmigo;$("bDef").onclick=defAbrir;
+$("invWpp").onclick=invitar;$("invLink").onclick=copiarLink;
+
+/* ===== 29/12/2026 (Gonzalo): «Defendé tu país» igual a Fut Tap, «Jugar online» con bots al azar y sala con un amigo
+   (invitás por WhatsApp o link y quedás tirando mientras tu amigo entra). Gana el que hace más puntos; si empatan, el que tardó menos.
+   Cada uno tira en su celular sus 30 pelotas con su reloj; los puntos del otro se ven en vivo arriba.
+   Ranking de «Defendé tu país»: por ahora jugadores virtuales + tus puntos guardados en el celular; el ranking real
+   (gya_temporada con juego "triples") se conecta cuando se pueda correr el SQL (GitHub Actions sin minutos hasta el 1/1). ===== */
+let MODO="solo",DEF=false,RIV=null;
+const azar=l=>l[Math.floor(Math.random()*l.length)];
+const escH=t=>String(t==null?"":t).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]);
+function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim();if(n)return n.slice(0,24);}catch(_){}return T("Vos","You","Ты");}
+function miPais(){try{const p=parent.paisOrigenActual&&parent.paisOrigenActual();if(/^[A-Z]{2}$/.test(p||""))return p;}catch(_){}return "UY";}
+function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
+const urlB=c=>"assets/banderas/"+(c==="EN"?"gb-eng":String(c||"uy").toLowerCase())+".webp";
+function emoB(c){try{return /^[A-Z]{2}$/.test(String(c||""))&&parent.pilotoBandera?parent.pilotoBandera(c):"🏳️";}catch(_){return "🏳️"}}
+const NOMBRES={UY:"Santi Facu Nacho Agus Flor Cami Vale Joaco|Tacuarembó Salto Paysandú Rivera Mdeo Maldonado Colonia Durazno",
+ AR:"Tomi Lucho Juanma Sofi Mica Fran Nico Lauti|Rosario Córdoba Mendoza LaPlata Tucumán BsAs MarDelPlata",BR:"Thiago Gabriel Lucas Bia Rafa Pedro Júlia Caio|SP Rio Recife Salvador BH Floripa Curitiba",
+ CL:"Mateo Benja Vicente Coni Javi Cata|Valpo Stgo Concepción Temuco Antofa",PY:"Fede Rodri Lore Nati Hugo|Asunción Encarnación CDE Luque",PE:"Paola Diego Renzo Ale Piero|Cusco Lima Arequipa Trujillo",
+ CO:"Brayan Juancho Valen Sebas Mafe|Barranquilla Medellín Cali Bogotá",EC:"Kevin Andrés Dome Jhon|Quito Guayaquil Cuenca",VE:"Dani Luis Gaby Yeferson|Caracas Maracaibo Valencia",
+ BO:"Andre Mauri Gaby|LaPaz SantaCruz Cocha",MX:"Ximena Memo Pancho Lupita Chuy|GDL CDMX Monterrey Puebla Tijuana",US:"Jake Tyler Emma Kayla Mike|Texas Miami Chicago LA Boston",
+ CA:"Liam Noah Chloe|Toronto Vancouver Montreal",ES:"Lucía Pablo Álvaro Marta Javi|Madrid Sevilla Bilbao Valencia Málaga",PT:"João Tiago Inês Rui|Lisboa Porto Braga",
+ IT:"Luca Marco Giulia Matteo Chiara|Roma Napoli Milano Torino",FR:"Hugo Léa Lucas Chloé Théo|Paris Lyon Marseille Lille",DE:"Lukas Leon Mia Jonas Lena|Berlin München Hamburg Köln",
+ EN:"Harry Jack Olivia Ollie|London Leeds Liverpool Manchester",RU:"Dima Sasha Nastya Vanya|Moskva Piter Kazan Sochi",TR:"Emre Elif Burak|Istanbul Ankara Izmir",
+ JP:"Kenji Yuki Haruto Sakura|Tokyo Osaka Kyoto Sapporo",KR:"Minjun Jisoo Hyun Seo|Seoul Busan Incheon",AU:"Jack Mia Cooper|Sydney Melbourne Perth"};
+function nombreBot(c){const d=NOMBRES[c];if(!d)return "Rival";const [ns,cs]=d.split("|").map(x=>x.split(" "));const n=azar(ns),r=Math.random();
+  return r<.4?n+"_"+azar(cs):r<.75?n+"."+azar(cs):n+(10+Math.floor(Math.random()*90));}
+
+/* ---------- barra de los dos jugadores ---------- */
+function pintarVs(){const v=$("vs");if(MODO==="solo"||!RIV){v.hidden=true;return;}v.hidden=false;
+  $("vsFYo").src=urlB(miPais());$("vsNYo").textContent=miNombre();$("vsPYo").textContent=pts;
+  $("vsFRi").style.visibility=RIV.unido?"visible":"hidden";if(RIV.unido)$("vsFRi").src=urlB(RIV.pais);
+  $("vsNRi").textContent=RIV.unido?RIV.n:T("Ingresando…","Joining…","Подключается…");$("vsNRi").classList.toggle("ingresa",!RIV.unido);
+  $("vsPRi").textContent=RIV.unido?RIV.pts:"–";
+  $("vsTRi").textContent=RIV.unido?(RIV.fin?"✔":"🏀 "+RIV.tir+"/"+TIROS):"";
+  $("invBar").hidden=!(MODO==="amigo"&&soyHost&&!RIV.unido);}
+function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;$("inicio").hidden=true;$("fin").hidden=true;}
+function cerrarM(){$("capaM").hidden=true;}
+function irMenu(){salirOnline();MODO="solo";DEF=false;RIV=null;bot=null;pintarVs();cerrarM();$("fin").hidden=true;$("inicio").hidden=false;fase="inicio";quedan=PELOTAS;est=0;corre=false;vuelos=[];
+  $("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");marcador();$("mTiro").innerHTML="⏱ <b>"+TIEMPO+"</b>";}
+
+/* ---------- Jugar online (rival virtual al azar) ---------- */
+let bot=null;
+function jugarOnline(def){DEF=!!def;MODO="bot";
+  const paises=Object.keys(NOMBRES).filter(c=>c!==miPais()),pais=azar(paises);
+  capaM(`<h1>🌐 ${T("Buscando rival…","Finding an opponent…","Ищем соперника…")}</h1><div class="busca"><span></span></div><p id="bEst">${T("Conectando con jugadores de todo el mundo","Connecting with players worldwide","Подключаемся к игрокам со всего мира")}</p>`);
+  setTimeout(()=>{if(MODO!=="bot"||$("capaM").hidden)return;
+    RIV={n:nombreBot(pais),pais,pts:0,met:0,tir:0,fin:false,usado:0,unido:true};
+    $("cajaM").innerHTML=`<h1>⚔️ ${T("¡Rival encontrado!","Opponent found!","Соперник найден!")}</h1>
+      <div class="duelo"><div><img src="${urlB(miPais())}"><b>${escH(miNombre())}</b></div><em>VS</em><div><img src="${urlB(pais)}"><b>${escH(RIV.n)}</b></div></div>
+      <p>${T("Los dos tiran a la vez. Gana el que hace más puntos (si empatan, el más rápido).","You both shoot at the same time. Most points wins (tie: the fastest).","Бросаете одновременно. Побеждает тот, у кого больше очков (при равенстве — кто быстрее).")}</p>`;
+    setTimeout(()=>{if(MODO!=="bot"||!RIV)return;cerrarM();empezar();},1900);},1600+Math.random()*1400);
+}
+function botNuevo(){bot={t:0,prox:1.2+Math.random()*.8,est:0,bola:0,pausa:0,p:.42+Math.random()*.33,vel:1.45+Math.random()*.8};}
+function botPaso(dt){if(!bot||!RIV||RIV.fin)return;
+  const k=fase==="final"?6:1;dt*=k;/* si ya terminaste, el rival termina rápido */
+  if(bot.pausa>0){bot.pausa-=dt;return;}
+  bot.t+=dt;if(bot.t>=TIEMPO){RIV.fin=true;RIV.usado=TIEMPO;pintarVs();revisarFin();return;}
+  if(bot.t>=bot.prox){const oro=bot.bola===PELOTAS-1,ent=Math.random()<bot.p*(oro?.92:1);
+    RIV.tir++;if(ent){RIV.met++;RIV.pts+=oro?2:1;popRiv(oro?2:1);}
+    bot.bola++;bot.prox=bot.t+bot.vel*(.75+Math.random()*.5);
+    if(bot.bola>=PELOTAS){bot.bola=0;bot.est++;bot.pausa=2.2;if(bot.est>=ESTACIONES){RIV.fin=true;RIV.usado=bot.t;}}
+    pintarVs();if(RIV.fin)revisarFin();}}
+function popRiv(v){const e=$("vsPRi");e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");}
+
+/* ---------- Resultado del duelo ---------- */
+let usadoYo=0,finYo=false;
+function revisarFin(){if(MODO==="solo"||!finYo||$("fin").hidden)return;pintarResultado();}
+function pintarResultado(){
+  const seg=x=>Math.round(x)+" s",linea=(n,p,m,t,u)=>`<div class="rl"><b>${escH(n)}</b><span>${p} ${T("pts","pts","очк.")} · ${m}/${TIROS} · ⏱ ${seg(u)}</span></div>`;
+  if(!RIV||!RIV.unido){$("tFin").textContent=T("Tu amigo todavía no entró","Your friend hasn't joined yet","Друг ещё не зашёл");$("gFin").textContent=pts+" "+T("pts","pts","очк.");
+    $("pFin").innerHTML=T("Cuando entre y tire, acá ves quién ganó.","When they join and shoot, you'll see who won here.","Когда друг зайдёт и сыграет, здесь будет результат.");return;}
+  const yo=linea(miNombre(),pts,metidos,tirados,usadoYo),el=linea(RIV.n,RIV.pts,RIV.met,RIV.tir,RIV.fin?RIV.usado:0);
+  if(!RIV.fin){$("tFin").textContent="⏳ "+T("Esperando a ","Waiting for ","Ждём ")+RIV.n+"…";$("gFin").textContent=pts+" – "+RIV.pts;$("pFin").innerHTML=yo+linea(RIV.n,RIV.pts,RIV.met,RIV.tir,0).replace(/⏱ \d+ s/,"🏀 "+RIV.tir+"/"+TIROS);return;}
+  const gane=pts>RIV.pts||(pts===RIV.pts&&usadoYo<RIV.usado-.05),emp=pts===RIV.pts&&Math.abs(usadoYo-RIV.usado)<=.05;
+  $("tFin").textContent=emp?"🤝 "+T("¡Empate!","It's a tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"😞 "+T("Perdiste","You lost","Поражение");
+  $("gFin").textContent=pts+" – "+RIV.pts;
+  let extra="";if(pts===RIV.pts&&!emp)extra=`<div class="rl2">${T("Empate en puntos: gana el más rápido","Tied on points: the fastest wins","Равные очки: побеждает самый быстрый")}</div>`;
+  $("pFin").innerHTML=yo+el+extra+`<div id="defFin"></div>`;
+  if(!pintarResultado.hecho){pintarResultado.hecho=1;if(gane&&!emp)festejo();if(DEF)defSumar(gane&&!emp);}
+}
+
+/* ---------- Sala con un amigo (MultiBroker de la app, tema gyatri/<sala>) ---------- */
+let soyHost=false,sala="",mq=null,otroId=null,tPing=0,tHola=0,ronda=0,revYo=false,revOtro=false,deInv="";
+const miId=Math.random().toString(36).slice(2,10),LETRAS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function mandar(m){if(mq&&mq.connected)try{mq.publish("gyatri/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),pais:miPais()},m)))}catch(_){}}
+function mandarEst(){if(MODO==="amigo")mandar({k:"est",r:ronda,pts,met:metidos,tir:tirados,fin:finYo,u:+usadoYo.toFixed(2)});}
+function conectar(cb){let MB=null;try{MB=parent.MultiBroker}catch(_){}
+  if(!MB){cb(false);return}
+  const tema="gyatri/"+sala;let mio=null,avisado=false;
+  MB.conectar(()=>{if(mq!==mio){try{mio.end()}catch(_){}return}
+      mq.subscribe(tema);mq.on("message",(t,pl)=>{if(t===tema)recibir(pl)});if(!avisado){avisado=true;cb(true);}
+      clearInterval(tPing);tPing=setInterval(()=>{mandar({k:"ping"});mandarEst();},4000);},
+    ()=>{if(mq===mio&&!avisado){avisado=true;cb(false);}},w=>{mio=w;mq=w;});}
+function salirOnline(){clearInterval(tPing);clearInterval(tHola);if(mq){try{mandar({k:"chau"})}catch(_){}const w=mq;mq=null;setTimeout(()=>{try{w.end()}catch(_){}},250);}otroId=null;}
+function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/concurso-triples\.html$/,"")}return base+"?triples="+sala+"&de="+encodeURIComponent(miNombre());}
+function textoInv(){return T(`🏀 ¡${miNombre()} te desafía al Concurso de Triples en Girá y Adiviná! Entrá acá y vemos quién mete más: ${linkSala()}`,`🏀 ${miNombre()} challenges you to the 3-Point Contest in Girá y Adiviná! Join here and let's see who scores more: ${linkSala()}`,`🏀 ${miNombre()} вызывает тебя на конкурс трёхочковых в Girá y Adiviná! Заходи: ${linkSala()}`);}
+function invitar(){const u="https://wa.me/?text="+encodeURIComponent(textoInv());try{(parent.open||window.open)(u,"_blank")}catch(_){window.open(u,"_blank")}}
+function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),3000);}
+function copiarLink(){const t=linkSala(),ok=()=>toast("🔗 "+T("Link copiado: pegáselo a tu amigo","Link copied: paste it to your friend","Ссылка скопирована"));
+  const viejo=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok();}catch(_){toast(t);}};
+  try{const c=(parent.navigator&&parent.navigator.clipboard)||navigator.clipboard;if(c&&c.writeText)c.writeText(t).then(ok,viejo);else viejo();}catch(_){viejo();}}
+function menuAmigo(){
+  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Vos ya empezás a tirar mientras tu amigo entra con el link.","Each on their own phone. You start shooting while your friend joins with the link.","Каждый со своего телефона. Ты начинаешь бросать, пока друг заходит по ссылке.")}</p>
+  <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
+  <button class="btn p" id="aLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button>
+  <button class="btn s" id="aUnir">${T("Entrar con código","Join with code","Войти по коду")}</button>
+  <button class="btn s" id="aVolver">${T("Volver","Back","Назад")}</button>`);
+  $("aWpp").onclick=()=>{crearSala();invitar();};$("aLink").onclick=()=>{crearSala();copiarLink();};$("aUnir").onclick=pedirCodigo;$("aVolver").onclick=irMenu;}
+function crearSala(){salirOnline();MODO="amigo";DEF=false;soyHost=true;ronda=1;revYo=revOtro=false;
+  sala=Array.from({length:4},()=>LETRAS[Math.floor(Math.random()*LETRAS.length)]).join("");
+  RIV={n:"",pais:"UY",pts:0,met:0,tir:0,fin:false,usado:0,unido:false};
+  conectar(ok=>{if(!ok)toast(T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться."));});
+  cerrarM();empezar();aviso(T("¡Tirá! Tu amigo aparece arriba cuando entre","Shoot! Your friend shows up at the top when they join","Бросай! Друг появится вверху"),"#ffd27a");}
+function pedirCodigo(){
+  capaM(`<h1>${T("Entrar con código","Join with code","Войти по коду")}</h1><p>${T("Escribí el código de 4 letras (está en el link, después de triples=)","Type the 4-letter code (it's in the link, after triples=)","Введи код из 4 символов (в ссылке после triples=)")}</p><input class="campo" id="cCod" maxlength="4" autocomplete="off" autocapitalize="characters"><button class="btn p" id="cOk">${T("Entrar","Join","Войти")}</button><button class="btn s" id="cVolver">${T("Volver","Back","Назад")}</button>`);
+  const i=$("cCod");setTimeout(()=>i.focus(),50);
+  const ok=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length===4)unirse(c);else i.style.borderColor="#e0261b";};
+  $("cOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok();};$("cVolver").onclick=menuAmigo;}
+function unirse(codigo){salirOnline();MODO="amigo";DEF=false;soyHost=false;sala=codigo;ronda=1;revYo=revOtro=false;
+  RIV={n:deInv||"",pais:"UY",pts:0,met:0,tir:0,fin:false,usado:0,unido:false};
+  capaM(`<h1>🏀 ${T("Entrando a la sala","Joining the room","Входим в комнату")}${deInv?" "+T("de ","of ","")+escH(deInv):""}…</h1><div class="busca"><span></span></div><p id="uEst">${T("Conectando…","Connecting…","Подключение…")}</p><button class="btn s" id="uCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
+  $("uCancel").onclick=irMenu;const t0=Date.now();
+  conectar(ok=>{if(!ok){const e=$("uEst");if(e)e.textContent=T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться.");return}
+    clearInterval(tHola);mandar({k:"hola"});tHola=setInterval(()=>{if(RIV&&RIV.unido){clearInterval(tHola);return}mandar({k:"hola"});
+      if(Date.now()-t0>25000){const e=$("uEst");if(e)e.textContent=T("Todavía no encontramos la sala. Pedile a tu amigo que te mande el link de nuevo.","We still can't find the room. Ask your friend to send the link again.","Комната не найдена. Попроси друга прислать ссылку ещё раз.");}},2000);});}
+function unido(m){if(!RIV)return;const nuevo=!RIV.unido;otroId=m.de;RIV.unido=true;RIV.n=String(m.nom||T("Amigo","Friend","Друг")).slice(0,24);RIV.pais=/^[A-Z]{2}$/.test(m.pais||"")?m.pais:"UY";
+  if(nuevo){pintarVs();revisarFin();if(soyHost){aviso(T("¡Entró ","","")+RIV.n+T("!"," joined!"," зашёл!"),"#7dffb0");mandar({k:"ok"});mandarEst();}
+    else{cerrarM();clearInterval(tHola);empezar();aviso(T("¡A tirar!","Shoot!","Бросай!"),"#7dffb0");mandarEst();}}}
+function recibir(pl){let m;try{m=JSON.parse(String(pl))}catch(_){return}if(!m||m.de===miId||MODO!=="amigo")return;
+  if(otroId&&m.de!==otroId)return;
+  if(m.k==="hola"&&soyHost){unido(m);mandar({k:"ok"});mandarEst();return;}
+  if(m.k==="ok"&&!soyHost){unido(m);return;}
+  if(m.k==="est"){if(!RIV.unido)unido(m);if(m.r!==ronda)return;const sube=m.pts>RIV.pts;RIV.pts=+m.pts||0;RIV.met=+m.met||0;RIV.tir=+m.tir||0;RIV.fin=!!m.fin;RIV.usado=+m.u||0;if(sube)popRiv();pintarVs();revisarFin();return;}
+  if(m.k==="rev"){revOtro=m.r;probarRevancha();return;}
+  if(m.k==="chau"&&RIV){toast(RIV.n+T(" se fue de la sala"," left the room"," вышел из комнаты"));if(!RIV.fin){RIV.fin=true;RIV.usado=TIEMPO;RIV.seFue=true;pintarVs();revisarFin();}}}
+function pedirRevancha(){revYo=ronda+1;mandar({k:"rev",r:revYo});$("pFin").insertAdjacentHTML("beforeend",`<div class="rl2">⏳ ${T("Esperando que ","Waiting for ","Ждём, пока ")+escH(RIV.n)+T(" acepte la revancha…"," to accept the rematch…"," примет реванш…")}</div>`);$("bOtra").disabled=true;probarRevancha();}
+function probarRevancha(){if(revYo&&revOtro&&revYo===revOtro){ronda=revYo;revYo=revOtro=false;$("bOtra").disabled=false;RIV.pts=RIV.met=RIV.tir=0;RIV.fin=false;RIV.usado=0;empezar();mandarEst();}
+  else if(revOtro&&!revYo&&!$("fin").hidden)$("pFin").insertAdjacentHTML("beforeend",`<div class="rl2">🔁 ${escH(RIV.n)+T(" quiere la revancha"," wants a rematch"," хочет реванш")}</div>`);}
+
+/* ---------- Defendé tu país (mismas banderas y mismos jugadores virtuales que Fut Tap) ---------- */
+const PD_LS="gya_triples_pais",PD_DIA0=20813;
+const PD_AV_M=["avatar-01","avatar-03","avatar-05","avatar-07","avatar-09","avatar-11","avatar-13","avatar-15","avatar-18","avatar-21","avatar-33"],PD_AV_F=["avatar-02","avatar-04","avatar-06","avatar-08","avatar-10","avatar-12","avatar-14","avatar-16","avatar-17","avatar-19","avatar-20"];
+const PD_BOTS=[["Nacho_Durazno","UY","m",30,3],["Mica.Rosario","AR","f",28,3],["Caio_Recife","BR","m",26,3],["Kenji.Osaka","JP","m",24,3],["Lupita_GDL","MX","f",22,2],
+  ["Luca.Napoli","IT","m",20,2],["Coni_Valpo","CL","f",18,2],["Youssef.Casa","MA","m",16,2],["Thabo_Durban","ZA","m",14,2],["Léa.Lyon","FR","f",12,2],
+  ["Minjun_Busan","KR","m",10,1],["Renzo.Lima","PE","m",8,1],["Emre_Izmir","TR","m",7,1],["Valen.Cali","CO","f",5,1],["Hugo_Luque","PY","m",4,1]];
+function pdDatos(){try{const d=JSON.parse(localStorage.getItem(PD_LS)||"null");if(d&&typeof d==="object")return d;}catch(_){}return {si:false,pts:0,partidas:0,ganadas:0};}
+function pdGuardar(d){try{localStorage.setItem(PD_LS,JSON.stringify(d));}catch(_){}}
+const pdFmt=n=>Math.round(n).toLocaleString(T("es-UY","en-US","ru-RU"));
+function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);let F=null;try{F=parent.gyaTemporada?parent.gyaTemporada.frac():null;}catch(_){}
+  return PD_BOTS.map(([nombre,pais,gn,base,prom],i)=>{const h=((d*2654435761+i*40503)>>>0)%(prom+1),L=gn==="m"?PD_AV_M:PD_AV_F;
+    return {nombre,pais,avatar:L[(i*5+3)%L.length],pts:(F==null?base+d*prom+h:Math.round((base+6*prom)*F)+h)*100};});}
+function defAbrir(){const d=pdDatos();
+  if(!miNombre()||miNombre()===T("Vos","You","Ты")){toast(T("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
+  if(d.si){defRanking();return;}
+  capaM(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1>
+  <p>${T("Ganá duelos de triples y sumá <b>+100 por cada victoria</b> en el <b>Ranking mundial del Concurso de Triples</b>.","Win 3-point duels and get <b>+100 for every win</b> in the <b>3-Point Contest World Ranking</b>.","Выигрывай дуэли и получай <b>+100 за каждую победу</b> в <b>мировом рейтинге</b>.")}</p>
+  <p>${T("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
+  <div class="pd-yo"><img src="${urlB(miPais())}"><b>${escH(miNombre())}</b></div>
+  <button class="btn def" id="pdSi">✅ ${T("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button><button class="btn s" id="pdNo">${T("Ahora no","Not now","Не сейчас")}</button>`);
+  $("pdNo").onclick=irMenu;$("pdSi").onclick=()=>{const n=pdDatos();n.si=true;pdGuardar(n);defRanking();};}
+function defRanking(){const d=pdDatos(),ap=miNombre();
+  const L=pdBots().filter(b=>b.nombre.toLowerCase()!==ap.toLowerCase());L.push({nombre:ap,pais:miPais(),avatar:miAvatar(),pts:d.pts||0,yo:true});
+  L.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
+  const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><img class="pb" src="${urlB(f.pais)}" alt="">${f.avatar?`<img class="av" src="assets/avatars/${escH(f.avatar)}.webp" alt="">`:'<span class="av">🙂</span>'}<b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
+  capaM(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial del Concurso de Triples","3-Point Contest World Ranking","Мировой рейтинг")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p>
+  <ol class="pd-lista">${L.map(fila).join("")}</ol>
+  <button class="btn def" id="pdJugar">⚔️ ${T("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
+  <p class="pd-arenga">📣 ${T("¡Ganá duelos para sumar puntos y defender tu país! 🌎","Win duels to score points and defend your country! 🌎","Побеждай, чтобы защитить свою страну! 🌎")}</p>
+  <button class="pd-chico" id="pdSalir">${T("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>
+  <button class="btn s" id="pdVolver">${T("Volver","Back","Назад")}</button>`);
+  $("pdJugar").onclick=()=>jugarOnline(true);$("pdVolver").onclick=irMenu;$("pdSalir").onclick=()=>{const n=pdDatos();n.si=false;pdGuardar(n);irMenu();};}
+function defSumar(gane){const k=pdDatos();k.partidas=(k.partidas||0)+1;if(gane){k.ganadas=(k.ganadas||0)+1;k.pts=(k.pts||0)+100;}pdGuardar(k);
+  const f=$("defFin");if(f)f.innerHTML=gane?`🌎 +100 ${T("para","for","для")} ${emoB(miPais())} · ${T("Total","Total","Всего")} ${pdFmt(k.pts)}`:`🌎 ${T("Ganá el próximo para sumar +100","Win the next one to get +100","Выиграй следующий, чтобы получить +100")} · ${T("Total","Total","Всего")} ${pdFmt(k.pts||0)}`;}
 
 /* ---------- Textos ---------- */
 $("tIni").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
@@ -342,10 +554,14 @@ $("pIni").textContent=T("Como en el All-Star: 5 posiciones con 6 pelotas cada un
   "Like the All-Star contest: 5 spots with 6 balls each and "+TIEMPO+" seconds. Hold to charge the power and release in the green. Each three is worth 1 point and the 💰 money ball (the last one on each rack) is worth 2.",
   "Как на Матче всех звёзд: 5 позиций по 6 мячей и "+TIEMPO+" секунд. Удерживай, чтобы набрать силу, и отпусти в зелёной зоне. Каждый бросок — 1 очко, 💰 золотой мяч (последний на стойке) — 2.")+
   ((guardado().mejor||0)>0?" "+T("Récord","Best","Рекорд")+": "+guardado().mejor:"");
-$("bJugar").textContent="▶ "+T("Jugar","Play","Играть");$("bSalir").textContent=T("Salir","Leave","Выйти");
-$("bOtra").textContent="🔁 "+T("Otra vez","Play again","Ещё раз");$("bMenu").textContent=T("Salir","Leave","Выйти");
+$("bSalir").textContent=T("Salir","Leave","Выйти");
+$("bOtra").textContent="🔁 "+T("Otra vez","Play again","Ещё раз");$("bMenu").textContent=T("Menú","Menu","Меню");
+$("bJugar").textContent="▶ "+T("Jugar solo","Play solo","Играть одному");$("bOnline").textContent="🌐 "+T("Jugar online","Play online","Играть онлайн");
+$("bAmigo").textContent="👥 "+T("Jugar con un amigo","Play with a friend","Играть с другом");$("bDef").textContent="🌎 "+T("Defendé tu país","Defend your country","Защити свою страну");
 $("volver").setAttribute("aria-label",T("Salir","Leave","Выйти"));
 medir();marcador();$("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");requestAnimationFrame(paso);
+/* invitación por link (?triples=XXXX&de=<nombre>) */
+{let inv=null;try{inv=parent.gyaTriInvitacion;parent.gyaTriInvitacion=null;deInv=parent.gyaTriDe||"";}catch(_){}if(inv&&/^[A-Z0-9]{4}$/.test(inv))unirse(inv);}
 </script>
 </body>
 </html>

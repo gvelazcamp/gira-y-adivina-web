@@ -654,6 +654,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1692 Concurso de Triples: online, con un amigo y Defendé tu país
+- Gonzalo: «un defiende tu país igual a fut tap, las mismas banderas… un jugar online con bots aleatorios… jugar con sala: compartís y quedás tirando mientras ingresa la persona por el link; gana el que emboca más en menos tiempo». Eligió «Todo ahora, ranking el 1/1».
+- Menú nuevo: Jugar solo / 🌐 Jugar online / 👥 Jugar con un amigo / 🌎 Defendé tu país. Cada uno tira sus 30 pelotas con su reloj; arriba se ven los dos (bandera, nombre, puntos y 🏀 n/30 del rival). Gana más puntos; si empatan, el que tardó menos.
+- Online: rival virtual con nombre y bandera al azar (mismas listas que Fut Tap), acierta 42–75 % y tira cada 1,5–2,3 s.
+- Con un amigo: link `?triples=XXXX&de=<nombre>` (extensiones.js; el invitado entra aunque el juego sea soloGonzalo), MultiBroker tema `gyatri/<sala>`. El anfitrión ya tira mientras arriba dice «Ingresando…» (botones WhatsApp/Link); cuando el amigo entra arranca su partida. Revancha cuando los dos tocan «Otra vez».
+- Defendé tu país: +100 por victoria online, guardado en el celular (`gya_triples_pais`), ranking con los mismos jugadores virtuales de Fut Tap. **Pendiente 1/1 (vuelven los minutos de GitHub Actions):** SQL para aceptar `juego:"triples"` en `gya_temporada` + RPC del país, y conectar ranking real y premio semanal como Fut Tap.
+- Sigue soloGonzalo. concurso-triples v8.
+
 ### 29/12/2026 — v1691 Concurso de Triples: soltar en el verde siempre entra, reloj de 80 s
 - Gonzalo: «a veces caigo en el verde y erra» y «me quedaron 3 por tirar» (se terminó el tiempo).
 - Causa: entre que se ve la flecha y llega el «soltar» del dedo pasan ~0,1 s y la flecha ya se había ido del verde. Ahora se guardan las posiciones de los últimos 120 ms (`hist`, `potVisto()`): si en ese rato estuvo en el verde, cuenta como verde. La carga es un poco más lenta (0,9 s por recorrido, −0,03 por posición).
