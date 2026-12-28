@@ -55,7 +55,7 @@ const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */
-const V="?v=6";
+const V="?v=7";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
@@ -99,7 +99,7 @@ function festejo(){if(!sonOk())return;try{hinchada.currentTime=0;hinchada.volume
    27/12/2026 (Gonzalo): como el concurso de triples del All-Star de la NBA: 5 posiciones, 6 pelotas en cada carrito,
    contra reloj. Cada triple vale 1 punto y la última pelota de cada carrito (💰 pelota de oro) vale 2. Máximo 35.
    La fuerza se CARGA como en Fut Tap: mantener apretado (sube y baja) y soltar en el verde. */
-const ESTACIONES=5,PELOTAS=6,TIEMPO=70,TIROS=ESTACIONES*PELOTAS;
+const ESTACIONES=5,PELOTAS=6,TIEMPO=80,/* 29/12: 30 pelotas (en la NBA son 27 en 70 s) → 80 s */TIROS=ESTACIONES*PELOTAS;
 const RUTA=[5,0,3,4,6];/* como en la NBA: esquina → ala → frente → ala → esquina del otro lado (28/12, Gonzalo) */
 let est=0,cancha=0,pts=0,metidos=0,tirados=0,quedan=PELOTAS,fase="inicio",tf=0,pot=0,cargando=false,cargaT=0,apretado=false,
   zona={c:.72,w:.14},bola=null,vuelos=[],chispas=[],metEst=0,tRes=-1,fundido=0,red=0,reloj=TIEMPO,corre=false,ultTic=0;
@@ -125,10 +125,17 @@ function nuevaEstacion(){
 }
 function buscar(){bola={x:0,y:0,r:0,rot:0,slot:PELOTAS-quedan,oro:PELOTAS-quedan===PELOTAS-1};fase="buscar";tf=0;pot=0;cargando=false;marcador();}
 function posSlot(i){return{x:L.rackX+SLOT_X(i)*L.rs,y:L.rackY+SLOT_Y*L.rs,r:SLOT_R*L.rs};}
-function empezarCarga(){if(fase!=="apuntar"||cargando)return;cargando=true;cargaT=0;pot=0;}
+function empezarCarga(){if(fase!=="apuntar"||cargando)return;cargando=true;cargaT=0;pot=0;hist=[];}
+/* 29/12 (Gonzalo: «caigo en el verde y erra»): entre que se ve la flecha y llega el «soltar» del dedo pasan ~0,1 s y la flecha ya se movió.
+   Se guarda lo que se vio en los últimos 120 ms: si en ese rato la flecha estuvo en el verde, cuenta como verde. */
+let hist=[];
+function potVisto(){const ahora=performance.now(),v=hist.filter(h=>h.t>=ahora-120);if(!v.length)return pot;
+  const h=zona.w/2,en=v.filter(x=>Math.abs(x.p-zona.c)<=h);if(en.length)return en.reduce((a,b)=>Math.abs(b.p-zona.c)<Math.abs(a.p-zona.c)?b:a).p;
+  const k=v.find(x=>x.t>=ahora-70)||v[v.length-1];return k.p;}
 function tirar(){
   if(fase!=="apuntar"||!cargando)return;cargando=false;
   /* 28/12 (Gonzalo: «a veces no tira los 6»): un toque sin cargar ya no gasta la pelota */
+  pot=potVisto();
   if(pot<.1){pot=0;aviso(T("¡Mantené apretado!","Hold it down!","Удерживай!"),"#ffd27a");return;}
   tirados++;SND.tiro();
   const d=pot-zona.c,h=zona.w/2;
@@ -266,14 +273,14 @@ function paso(ahora){
   if(fase==="buscar"){
     /* la mano baja al carrito, agarra la pelota y la sube a la posición de tiro (rápido: corre el reloj) */
     const sR=sl.r/PEL_R,ini={x:W*.8,y:H*1.02};
-    if(tf<.3){const k=suave(tf/.3);mano("abierta",ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sR*(1.4-.4*k));}
-    else if(tf<.38){mano("abierta",sl.x,sl.y,sR);}
-    else if(tf<.78){if(!bola.ag){bola.ag=1;quedan--;SND.agarrar();marcador();}const k=suave((tf-.38)/.4);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.04,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;if(bola.oro)brilloOro(x,y,r);mano("pelota",x,y,r/PEL_R);}
+    if(tf<.26){const k=suave(tf/.26);mano("abierta",ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sR*(1.4-.4*k));}
+    else if(tf<.32){mano("abierta",sl.x,sl.y,sR);}
+    else if(tf<.66){if(!bola.ag){bola.ag=1;quedan--;SND.agarrar();marcador();}const k=suave((tf-.32)/.34);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.04,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;if(bola.oro)brilloOro(x,y,r);mano("pelota",x,y,r/PEL_R);}
     else{fase="apuntar";tf=0;pot=0;ayuda(AYUDA());if(apretado)empezarCarga();}
   }
   else if(fase==="apuntar"){
     /* la fuerza se carga mientras está apretado: sube y baja (ida y vuelta) como en Fut Tap */
-    if(cargando){cargaT+=dt;const per=.8-est*.05,t=(cargaT/per)%2;pot=t<1?t:2-t;}
+    if(cargando){cargaT+=dt;const per=.9-est*.03,t=(cargaT/per)%2;pot=t<1?t:2-t;hist.push({t:performance.now(),p:pot});if(hist.length>30)hist.shift();}
     const baja=cargando?pot*L.tiroR*.35:0,bob=cargando?0:Math.sin(tf*3)*L.tiroR*.04;bola.x=L.tiroX;bola.y=L.tiroY+bob+baja;bola.r=L.tiroR;
     if(bola.oro)brilloOro(bola.x,bola.y,bola.r);mano("pelota",bola.x,bola.y,bola.r/PEL_R);barra();
   }

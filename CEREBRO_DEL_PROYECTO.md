@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1691 Concurso de Triples: soltar en el verde siempre entra, reloj de 80 s
+- Gonzalo: «a veces caigo en el verde y erra» y «me quedaron 3 por tirar» (se terminó el tiempo).
+- Causa: entre que se ve la flecha y llega el «soltar» del dedo pasan ~0,1 s y la flecha ya se había ido del verde. Ahora se guardan las posiciones de los últimos 120 ms (`hist`, `potVisto()`): si en ese rato estuvo en el verde, cuenta como verde. La carga es un poco más lenta (0,9 s por recorrido, −0,03 por posición).
+- Reloj 70 → 80 s (en la NBA son 27 pelotas en 70 s; acá son 30) y la mano agarra más rápido (0,66 s). Prueba con 0,25 s de reacción y 0,09 s de demora del dedo: 30/30 al verde, terminó en 59 s.
+
 ### 28/12/2026 — v1690 Concurso de Triples: efecto al entrar, toque sin cargar, cambio de posición
 - Gonzalo: «cuando entra es muy recto, que tenga un efecto», «a veces no tira los 6» y «cuando tira la 6.ª pasa tan rápido al otro sector que no ves si entra».
 - Al entrar: chispas (doradas con la pelota de oro) y un anillo que se abre en el aro, la red se estira más, la pelota pasa con vaivén, sale por abajo, cae y pica. «Roza» ahora da la vuelta al aro y entra.
