@@ -654,6 +654,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1690 Concurso de Triples: efecto al entrar, toque sin cargar, cambio de posición
+- Gonzalo: «cuando entra es muy recto, que tenga un efecto», «a veces no tira los 6» y «cuando tira la 6.ª pasa tan rápido al otro sector que no ves si entra».
+- Al entrar: chispas (doradas con la pelota de oro) y un anillo que se abre en el aro, la red se estira más, la pelota pasa con vaivén, sale por abajo, cae y pica. «Roza» ahora da la vuelta al aro y entra.
+- Un toque sin cargar (fuerza < 10 %) ya no gasta la pelota: avisa «¡Mantené apretado!» (probablemente era lo de «no tira los 6»).
+- Después de la 6.ª: se espera a que se resuelva, a los 0,65 s muestra «🏀 X/6» y a los 1,9 s cambia de posición. El reloj se para durante el cambio y después de la última pelota.
+
 ### 28/12/2026 — v1689 Fut Tap: rivales un poquito menos buenos
 - Gonzalo: «me encanta la dificultad pero un poquitito menos, los rivales son muy buenos». En futbol-tapitas.html (jugarBot / pensarBot): temblor de puntería ±0,03 → ±0,0425 rad, fuerza ±5 % → ±7 %, y elige un tiro un poco peor el 14 % de las veces (antes 8 %). Se mantiene la regla v1673: nunca un tiro que no toca la pelota o que hace falta.
 
