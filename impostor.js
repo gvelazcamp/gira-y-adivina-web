@@ -320,6 +320,7 @@ const Impostor=(()=>{
     pararTrivia();if(!esPrueba()||!trivia)return menuModos();
     const t=trivia,prev=recordTrivia(),mejor=Math.max(prev,t.puntos);
     window.GyaPinterest?.played('impostor-trivia');
+    window.GYAAds?.complete("impostor-trivia",t);/* 28/12/2026 (Gonzalo: «todos tienen que tener anuncios»): Impostor Trivia solo no pedía anuncio */
     window.GyaReferral?.completed("impostor");
     try{localStorage.setItem(TRIVIA_CLAVE,String(mejor));}catch(_){}
     PantallaFija.desactivar();

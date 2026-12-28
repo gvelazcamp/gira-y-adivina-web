@@ -131,7 +131,7 @@ const PeeVsPoop=(()=>{
  const game=()=>frame?.contentWindow?.GyaPeeGame;
  const stop=()=>{clearInterval(timer);timer=null;};
  function salir(){serial++;stop();if(shared)Duelo.salir();shared=false;frame?.remove();frame=null;}
- function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=ru2&embedded=1"+(window.GyaRuMenuActive?.()?"&lang=ru":"");frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
+ function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=ad1705&embedded=1"+(window.GyaRuMenuActive?.()?"&lang=ru":"");frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
  function listoLiga(){return !!game();}
  function save(id){if(Duelo.esLigaReal()){try{if(id)sessionStorage.setItem("gya-pee-"+Duelo.ligaPartidaId(),id);else sessionStorage.removeItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){}}else Duelo.guardarPartida(id?{peeRoom:id}:null);}
  function previous(){if(Duelo.esLigaReal()){try{return sessionStorage.getItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){return null}}return Duelo.leerPartida()?.peeRoom;}

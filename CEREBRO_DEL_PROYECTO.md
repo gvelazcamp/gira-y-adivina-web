@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1705 Anuncios en todos los juegos (Impostor Trivia solo y Pee vs Poop)
+- Gonzalo preguntó si algún juego no tenía anuncio en Android. Auditoría de los 31 juegos para todos: faltaban Impostor Trivia jugado solo (`finTrivia` no llamaba `GYAAds.complete`) y Batalla Naval del Baño / Pee vs Poop (nada). «Que tengan los otros dos juegos, todos tienen que tener.»
+- Ahora `GYAAds.complete("impostor-trivia")` en finTrivia y `parent.GYAAds.complete("batalla-naval-bano")` en end(). Probado con espía. impostor.js?v=ad1705, batalla-naval-bano.html?v=ad1705.
+- Quedan a propósito: Truco solo pide anuncio contra la máquina; en duelos con amigos de varios juegos no hay anuncio. Agarrame un Huevo tiene su propio sistema (egg-premium).
+
 ### 28/12/2026 — v1704 Concurso de Triples: anuncios confirmados + objetivo «Jugá a…»
 - Gonzalo: «o sea, tienen que tener anuncios». Verificado con un espía de `GYAAds.complete`: el basket y Fut Tap avisan al terminar cada partida (en la app de Android eso dispara el anuncio entre partidas, igual que el resto: después de la 2.ª partida, mínimo 3 min entre anuncios). En el navegador no hay anuncios (stub vacío), como en todos los juegos.
 - Arreglo: en v1703 el basket dejaba de avisar `gyaPartidaTerminada` en la web (el objetivo diario «Jugá a…» no contaba); ahora llama a los dos. concurso-triples v18.
