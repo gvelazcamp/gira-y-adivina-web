@@ -55,7 +55,7 @@ const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */
-const V="?v=4";
+const V="?v=5";
 /* Aro de cada cancha (medido sobre la imagen 1280×720): centro x, centro y, ancho del aro (fracción del ancho). */
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 const imgC=CANCHAS.map((_,i)=>{const im=new Image();im.src="assets/basket/cancha-"+(i+1)+".webp"+V;return im;});
@@ -100,7 +100,7 @@ function festejo(){if(!sonOk())return;try{hinchada.currentTime=0;hinchada.volume
    contra reloj. Cada triple vale 1 punto y la última pelota de cada carrito (💰 pelota de oro) vale 2. Máximo 35.
    La fuerza se CARGA como en Fut Tap: mantener apretado (sube y baja) y soltar en el verde. */
 const ESTACIONES=5,PELOTAS=6,TIEMPO=70,TIROS=ESTACIONES*PELOTAS;
-const RUTA=[0,5,3,6,2];/* canchas ordenadas de un costado al otro (por dónde queda el aro) */
+const RUTA=[5,0,3,4,6];/* como en la NBA: esquina → ala → frente → ala → esquina del otro lado (28/12, Gonzalo) */
 let est=0,cancha=0,pts=0,metidos=0,tirados=0,quedan=PELOTAS,fase="inicio",tf=0,pot=0,cargando=false,cargaT=0,apretado=false,
   zona={c:.72,w:.14},bola=null,vuelos=[],fundido=0,red=0,reloj=TIEMPO,corre=false,ultTic=0;
 function guardado(){try{return JSON.parse(localStorage.getItem("gya_concurso_triples")||"{}")||{};}catch(_){return {};}}

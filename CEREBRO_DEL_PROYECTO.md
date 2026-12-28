@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1688 Concurso de Triples: orden de posiciones como en la NBA
+- Gonzalo: «la posición 1 tiene que ser del costado». RUTA=[5,0,3,4,6]: esquina (cancha-6, de costado) → ala → frente (cancha-4) → ala del otro lado → esquina del otro lado (cancha-7). cancha-2 y cancha-3 (alas suaves) quedan sin usar.
+
 ### 27/12/2026 — v1687 Concurso de Triples estilo All-Star + fuerza que se carga
 - Gonzalo: «son 6 tiros por lado, no uno en un lado y otro en otro; gana el que hace más rápido y más triples, fijate en el NBA All-Star» y «que no sea seleccionar el verde, como en Fut Tap cargar la potencia; dejá el color de potencia todo como está pero que sea carga».
 - concurso-triples.html: 5 posiciones (canchas RUTA=[0,5,3,6,2], de un costado al otro) × 6 pelotas = 30 tiros, reloj de 70 s (pitido los últimos 5 s, bocina al final; la pelota que no salió no cuenta). 1 punto por triple, la última de cada carrito es la 💰 pelota de oro (brilla con «×2» en el carrito y en la mano, vuela dorada) y vale 2 → máximo 35. Récord: más puntos y, si empata, menos tiempo (`gya_concurso_triples` {mejor, mejorT, partidas}).
