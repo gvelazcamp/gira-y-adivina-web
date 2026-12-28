@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1699 Contrato del basket: Giro sin el blanco bajo el brazo
+- Gonzalo: «sacale lo blanco del muchacho que tiene abajo del brazo». Giro_presentando.webp tenía fondo blanco sin recortar entre el brazo en la cintura y el cuerpo. Copia limpia en `assets/basket/giro-contrato.webp` (solo para el contrato; el original no se tocó). concurso-triples v14.
+- Ojo publicando: `git stash` sin cambios + `git stash pop` aplicó un stash viejo («WIP on main: 134105b», sigue en la lista, no borrarlo sin preguntar). Usar `git pull --rebase --autostash`.
+
 ### 28/12/2026 — v1698 Concurso de Triples: contrato al meter las 30
 - Gonzalo: «cuando emboquen todo, un popup con una persona con un contrato que invite a ser parte del equipo estrellas de NBA».
 - `contrato()`: si metidos===30 (cualquier modo), arriba del final sale Giro (Giro_presentando) ofreciendo un contrato «Equipo de las Estrellas» con el nombre, 30/30 y el tiempo; «✍️ Firmar el contrato» anima la firma con su nombre y el sello «FIRMADO ⭐», después «⭐ ¡Bienvenido al equipo!» lo cierra. Confeti. Cuenta en `gya_concurso_triples.contrato`. ES/EN/RU.

@@ -591,7 +591,7 @@ function contrato(usado){if($("contrato"))return;const seg=Math.round(usado),nom
   let conf="";for(let i=0;i<26;i++)conf+=`<span class="ct-conf" style="left:${Math.random()*100}%;background:${["#ffd54a","#ff4ea7","#4fc3ff","#7dffb0","#fff"][i%5]};animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${-Math.random()*4}s"></span>`;
   d.innerHTML=conf+`<div class="ct-caja"><span class="ct-tag">🏆 30 ${T("DE","OF","ИЗ")} 30</span>
   <h2>${T("¡Te quieren en el Equipo de las Estrellas!","The All-Star Team wants you!","Тебя зовут в Команду звёзд!")}</h2>
-  <div class="ct-esc"><img class="ct-giro" src="presentacion-y-locucion-extensiones/Giro/Giro_presentando.webp" alt="">
+  <div class="ct-esc"><img class="ct-giro" src="assets/basket/giro-contrato.webp${V}" alt="">
   <div class="ct-papel"><b class="t">${T("CONTRATO","CONTRACT","КОНТРАКТ")}</b>⭐ ${T("Equipo de las Estrellas","All-Star Team","Команда звёзд")}<br>👤 ${escH(nom)}<br>🏀 ${T("Tirador de triples","3-point shooter","Снайпер")}<br>🎯 30/30 · ⏱ ${seg} s
   <div class="ct-firma" id="ctFirma"><i>${escH(nom)}</i><span class="ct-sello">${T("FIRMADO","SIGNED","ПОДПИСАН")} ⭐</span></div></div></div>
   <p>${T("Metiste los 30 triples. El Equipo de las Estrellas te ofrece un contrato para ser parte del equipo. ¿Firmás?","You made all 30 threes. The All-Star Team is offering you a contract to join the team. Will you sign?","Ты забил все 30 трёхочковых. Команда звёзд предлагает тебе контракт. Подпишешь?")}</p>
