@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1695 Popup único «¡Llegó Fut Tap!» para todos
+- Gonzalo aprobó («Dale») el borrador con la cancha entera girada (todas las tapitas completas).
+- tele.js `mostrarFutTap()`: sale UNA sola vez por celular (`gya_pop_futtap_visto`), en el lugar del popup de inicio de ese día (marca `gya_popup_tele_dia`, así no sale otro). Pasa antes que el de iPhone/tele y el de racha, pero respeta lo de siempre: no en Android-navegador (`gyaSoloPlay`), no con invitaciones por link, no si hay otro cartel abierto, no el día que a iPhone le sale «Instalá». ES/EN/RU. «Jugar Fut Tap» abre `futbol-tapitas`. Arte: `assets/futbol/popup-cancha.webp`.
+- Probado en Android, iPhone, PC (inglés) y ruso: sale uno solo, abre el juego y al recargar no vuelve a salir.
+
 ### 29/12/2026 — v1694 Concurso de Triples: música del Pool de fondo, sin hinchada
 - Gonzalo: «el de triples sin hinchada, solo música del pool» (sin las bolas cuando quiebran).
 - `assets/pool/musica.mp3` en loop (vol .3) toda la partida, arranca con el primer toque, se pausa con la app en segundo plano y respeta `sonidoPermitido`. `festejo()` ya no suena nada (se sacó hinchada.mp3 del basket). concurso-triples v10.

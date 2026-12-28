@@ -270,7 +270,9 @@
       (typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()) ||
       !!localStorage.getItem("gya_tele_vinculada");
     const probar=P.get("probar")==="1";
-    try{if(!probar&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
+    /* 29/12/2026 (Gonzalo): popup único «¡Llegó Fut Tap!» a todos, una sola vez (gya_pop_futtap_visto); ese día no sale otro. */
+    const futPend=()=>{try{if(localStorage.getItem("gya_pop_futtap_visto")==="1"||P.get("futtap")==="0")return false;const x=(window.EXTENSIONES||[]).find(e=>e.id==="futbol-tapitas");return !!(x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x)));}catch(e){return false;}};
+    try{if(!probar&&!futPend()&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
     if(inicioPopupTimer||document.getElementById("popTeleNov"))return;
     /* 21/12/2026: no tapar invitaciones (?tutti=…&def=1 de Defendé tu país, salas, juegos por link). */
     try{if(!probar&&[...P.keys()].some(k=>/^(ext|amigo|tv|tele|tutti|sala|pool|puzzle|duelo|canta|quien|def|rosa|cap|trucoSolo|tvhost)$/.test(k)))return;}catch(e){}
@@ -281,6 +283,7 @@
       if(!b||b.offsetParent===null||document.hidden||document.body.classList.contains("ext-abierta")||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa,#popTeleNov"))return;
       try{
         const hoy=dia(),anterior=localStorage.getItem("gya_popup_tele_dia");
+        if(futPend()&&!(esIOSTele()&&window.gyaIOSInstalarHoy)){stop();localStorage.setItem("gya_popup_tele_dia",hoy);localStorage.setItem("gya_pop_futtap_visto","1");mostrarFutTap();return;}
         if(!probar&&anterior===hoy){stop();return;}
         const alta=typeof esMismoDiaDeAlta==="function"&&esMismoDiaDeAlta();
         const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
@@ -343,6 +346,38 @@
       c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);
       c.querySelector("[data-no]").onclick=()=>{try{localStorage.setItem("gya_pop_ios_tele_no","1");}catch(e){}cerrar();};
       c.onclick=e=>{if(e.target===c)cerrar();};
+    }
+    function mostrarFutTap(){
+      const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
+      const c=document.createElement("div");c.id="popTeleNov";c.className="gya-futtap";
+      c.innerHTML=`<style>
+#popTeleNov.gya-futtap{position:fixed;inset:0;z-index:99999;background:#10051bd8;display:grid;place-items:center;padding:12px;box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;color:#fff}
+.gya-futtap .ft-card{position:relative;width:min(390px,100%);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;border:2px solid #a765e8;border-radius:26px;background:radial-gradient(ellipse at 50% 32%,#643393 0%,#2d174c 44%,#170e2c 86%);box-shadow:0 0 30px #a765e855;padding:18px 18px 14px;text-align:center}
+.gya-futtap .ft-x{position:absolute;right:9px;top:9px;border:1px solid #c89aff66;background:#200d40aa;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.gya-futtap .ft-tag{display:inline-block;background:#ff4ea7;color:#fff;font-weight:900;font-size:.8rem;letter-spacing:1px;padding:4px 12px;border-radius:999px;box-shadow:0 0 14px #ff4ea788}
+.gya-futtap h2{font-size:27px!important;line-height:1.08;font-weight:950;margin:8px 10px 10px!important;color:#ffdc64;text-shadow:0 3px #743718,0 0 16px #f6ad4166}
+.gya-futtap .ft-arte{margin:0 auto 12px;border-radius:18px;overflow:hidden;border:2px solid #ffffff30;box-shadow:0 8px 18px #0008}
+.gya-futtap .ft-arte img{display:block;width:100%;height:auto;aspect-ratio:806/535}
+.gya-futtap p{font-size:.96rem!important;color:#f3e9ff;margin:0 0 12px!important;line-height:1.3}
+.gya-futtap .ft-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
+.gya-futtap .ft-chips span{background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:5px 9px;font-size:.78rem;font-weight:800}
+.gya-futtap .ft-play{display:block;width:100%;border:1px solid #ff87cc;border-radius:16px;background:linear-gradient(#ff4ea7,#df127a);box-shadow:0 5px 0 #7e1256,0 0 18px #fa329744;padding:14px;color:#fff;font-size:1.08rem;font-weight:900;cursor:pointer}
+.gya-futtap .ft-no{border:0;background:transparent;color:#cebbdf;font-size:.92rem;margin:12px 0 0;padding:4px 14px;cursor:pointer}
+@media(max-height:560px){.gya-futtap .ft-arte{width:70%}.gya-futtap .ft-card{padding:10px 14px}}
+</style><div class="ft-card" role="dialog" aria-modal="true">
+<button type="button" class="ft-x" data-cerrar aria-label="${L("Cerrar","Close","Закрыть")}">✕</button>
+<span class="ft-tag">⚽ ${L("NUEVO JUEGO","NEW GAME","НОВАЯ ИГРА")}</span>
+<h2>${L("¡Llegó Fut Tap!","Fut Tap is here!","Fut Tap уже здесь!")}</h2>
+<div class="ft-arte"><img src="assets/futbol/popup-cancha.webp" alt=""></div>
+<p>${L("El fútbol de tapitas de toda la vida, con las banderas de tu país. Apuntá, cargá la fuerza y… ¡golazo!","Classic bottle-cap soccer, with your country's flags. Aim, charge the power and… goal!","Футбол крышками, как в детстве, с флагами твоей страны. Целься, набирай силу и… гол!")}</p>
+<div class="ft-chips"><span>🌎 ${L("Defendé tu país","Defend your country","Защити свою страну")}</span><span>👥 ${L("Jugá con un amigo","Play with a friend","Играй с другом")}</span><span>📋 ${L("Elegí tu formación","Pick your formation","Выбери схему")}</span></div>
+<button type="button" class="ft-play" data-jugar>▶ ${L("Jugar Fut Tap","Play Fut Tap","Играть в Fut Tap")}</button>
+<button type="button" class="ft-no" data-cerrar>${L("Ahora no","Not now","Не сейчас")}</button>
+</div>`;
+      document.body.appendChild(c);
+      const cerrar=()=>c.remove();
+      c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector("[data-jugar]").onclick=()=>{cerrar();try{window.Extensiones?.abrirJuego("futbol-tapitas");}catch(e){}};
     }
     function mostrarRegreso(){
       const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
