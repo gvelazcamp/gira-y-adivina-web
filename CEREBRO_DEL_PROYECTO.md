@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1701 Concurso de Triples: la mano ya no hace «destello»
+- Gonzalo (video): «hace como un destello la mano». Al soltar, la mano «suelta» se volvía transparente a mitad de pantalla y después aparecía la abierta desde abajo. Ahora (fase soltando) no se desvanece: baja entera y sale por abajo a la derecha, de donde sube la mano abierta. concurso-triples v16.
+
 ### 28/12/2026 — v1700 Concurso de Triples: ⭐ «Tirador estrella»
 - Gonzalo: «y al usuario le queda una estrella como tirador en Defendé tu país y el juego este».
 - Quien metió 30 de 30 (`gya_concurso_triples.contrato` > 0) queda con ⭐ al lado del nombre: en el ranking de Defendé tu país del basket, en la barra de arriba durante la partida y en el inicio («· ⭐ Tirador estrella»). En la sala con un amigo viaja `st:1` y el otro también ve la ⭐. El popup del contrato lo avisa. ES/EN/RU. concurso-triples v15.
