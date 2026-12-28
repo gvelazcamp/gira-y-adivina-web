@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1689 Fut Tap: rivales un poquito menos buenos
+- Gonzalo: «me encanta la dificultad pero un poquitito menos, los rivales son muy buenos». En futbol-tapitas.html (jugarBot / pensarBot): temblor de puntería ±0,03 → ±0,0425 rad, fuerza ±5 % → ±7 %, y elige un tiro un poco peor el 14 % de las veces (antes 8 %). Se mantiene la regla v1673: nunca un tiro que no toca la pelota o que hace falta.
+
 ### 28/12/2026 — v1688 Concurso de Triples: orden de posiciones como en la NBA
 - Gonzalo: «la posición 1 tiene que ser del costado». RUTA=[5,0,3,4,6]: esquina (cancha-6, de costado) → ala → frente (cancha-4) → ala del otro lado → esquina del otro lado (cancha-7). cancha-2 y cancha-3 (alas suaves) quedan sin usar.
 

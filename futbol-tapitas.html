@@ -696,7 +696,8 @@ function elegirBot(cand){
   /* v1673 (Gonzalo: «De Bruyne no le pegó a la pelota… tienen que jugar difícil»): nivel medio-difícil, pero NUNCA un tiro que no toca la pelota o que hace falta */
   const ok=cand.filter(c=>c.r&&c.r.toco&&!c.r.falta),L=ok.length?ok:cand;
   const top=L[0].p,buenos=L.filter(c=>c.p>=top-(top>500?5:40));let c=buenos[Math.floor(Math.random()*Math.min(buenos.length,3))];
-  if(Math.random()<.08&&L.length>3)c=L[1+Math.floor(Math.random()*Math.min(3,L.length-1))];
+  /* vXXXX (Gonzalo 28/12: «un poquitito menos»): a veces (14 %, antes 8 %) elige un tiro un poco peor */
+  if(Math.random()<.14&&L.length>3)c=L[1+Math.floor(Math.random()*Math.min(3,L.length-1))];
   return c;}
 function libre(a,bx,by,ign){const dx=bx-a.x,dy=by-a.y,L=Math.hypot(dx,dy);for(const p of piezas){if(p===a||ign.includes(p))continue;const t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(L*L);if(t<=0||t>=1)continue;const px=a.x+dx*t,py=a.y+dy*t;if(Math.hypot(p.x-px,p.y-py)<a.r+p.r-2)return false;}return true;}
 function apuntarBot(a,tx,ty){const bx=pelota.x,by=pelota.y,dgx=tx-bx,dgy=ty-by,dl=Math.hypot(dgx,dgy)||1,cx=bx-dgx/dl*(RC+RB),cy=by-dgy/dl*(RC+RB);
@@ -707,8 +708,8 @@ function jugarBot(){
   if(fin||moviendo||pausa||acomodando||turno!==1)return;
   if(jugarBot.pensando)return;jugarBot.pensando=true;
   pensarBotDe_a_poco(1,c=>{jugarBot.pensando=false;if(fin||moviendo||pausa||turno!==1)return;
-    if(c){penalPend=false;const err=(Math.random()-.5)*.06,co=Math.cos(err),si=Math.sin(err);
-      let t={a:c.a,ux:c.ux*co-c.uy*si,uy:c.ux*si+c.uy*co,f:Math.max(.2,Math.min(1,c.f*(.95+Math.random()*.1)))};
+    if(c){penalPend=false;const err=(Math.random()-.5)*.085,co=Math.cos(err),si=Math.sin(err);
+      let t={a:c.a,ux:c.ux*co-c.uy*si,uy:c.ux*si+c.uy*co,f:Math.max(.2,Math.min(1,c.f*(.93+Math.random()*.14)))};
       /* v1673: si con el temblor ya no toca la pelota o hace falta, tira el tiro exacto (el temblor sí puede errarle al arco: nivel medio-difícil) */
       const r2=simular(t.a,t.ux,t.uy,t.f);if(!r2.toco||r2.falta)t={a:c.a,ux:c.ux,uy:c.uy,f:c.f};
       patearBot(t);}else jugarBotViejo();});
