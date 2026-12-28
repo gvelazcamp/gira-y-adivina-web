@@ -419,6 +419,8 @@ $("invWpp").onclick=invitar;$("invLink").onclick=copiarLink;
 let MODO="solo",DEF=false,RIV=null;
 const azar=l=>l[Math.floor(Math.random()*l.length)];
 const escH=t=>String(t==null?"":t).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]);
+/* 28/12/2026 (Gonzalo): quien firmó el contrato (30 de 30) queda con ⭐ «Tirador estrella» al lado del nombre */
+const esEstrella=()=>(guardado().contrato||0)>0,conE=(n,e)=>n+(e?" ⭐":"");
 function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim();if(n)return n.slice(0,24);}catch(_){}return T("Vos","You","Ты");}
 function miPais(){try{const p=parent.paisOrigenActual&&parent.paisOrigenActual();if(/^[A-Z]{2}$/.test(p||""))return p;}catch(_){}return "UY";}
 function miAvatar(){try{return localStorage.getItem("gya_avatar")||null}catch(_){return null}}
@@ -438,15 +440,15 @@ function nombreBot(c){const d=NOMBRES[c];if(!d)return "Rival";const [ns,cs]=d.sp
 
 /* ---------- barra de los dos jugadores ---------- */
 function pintarVs(){const v=$("vs");if(MODO==="solo"||!RIV){v.hidden=true;return;}v.hidden=false;
-  $("vsFYo").src=urlB(miPais());$("vsNYo").textContent=miNombre();$("vsPYo").textContent=pts;
+  $("vsFYo").src=urlB(miPais());$("vsNYo").textContent=conE(miNombre(),esEstrella());$("vsPYo").textContent=pts;
   $("vsFRi").style.visibility=RIV.unido?"visible":"hidden";if(RIV.unido)$("vsFRi").src=urlB(RIV.pais);
-  $("vsNRi").textContent=RIV.unido?RIV.n:T("Ingresando…","Joining…","Подключается…");$("vsNRi").classList.toggle("ingresa",!RIV.unido);
+  $("vsNRi").textContent=RIV.unido?conE(RIV.n,RIV.est):T("Ingresando…","Joining…","Подключается…");$("vsNRi").classList.toggle("ingresa",!RIV.unido);
   $("vsPRi").textContent=RIV.unido?RIV.pts:"–";
   $("vsTRi").textContent=RIV.unido?(RIV.fin?"✔":"🏀 "+RIV.tir+"/"+TIROS):"";
   $("invBar").hidden=!(MODO==="amigo"&&soyHost&&!RIV.unido);}
 function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;$("inicio").hidden=true;$("fin").hidden=true;}
 function cerrarM(){$("capaM").hidden=true;}
-function irMenu(){clearInterval(esperaCarga);esperaCarga=0;salirOnline();MODO="solo";DEF=false;RIV=null;bot=null;pintarVs();cerrarM();$("fin").hidden=true;$("inicio").hidden=false;fase="inicio";quedan=PELOTAS;est=0;corre=false;vuelos=[];
+function irMenu(){textoIni();clearInterval(esperaCarga);esperaCarga=0;salirOnline();MODO="solo";DEF=false;RIV=null;bot=null;pintarVs();cerrarM();$("fin").hidden=true;$("inicio").hidden=false;fase="inicio";quedan=PELOTAS;est=0;corre=false;vuelos=[];
   $("titulo").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");marcador();$("mTiro").innerHTML="⏱ <b>"+TIEMPO+"</b>";}
 
 /* ---------- Jugar online (rival virtual al azar) ---------- */
@@ -493,7 +495,7 @@ function pintarResultado(){
 /* ---------- Sala con un amigo (MultiBroker de la app, tema gyatri/<sala>) ---------- */
 let soyHost=false,sala="",mq=null,otroId=null,tPing=0,tHola=0,ronda=0,revYo=false,revOtro=false,deInv="";
 const miId=Math.random().toString(36).slice(2,10),LETRAS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-function mandar(m){if(mq&&mq.connected)try{mq.publish("gyatri/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),pais:miPais()},m)))}catch(_){}}
+function mandar(m){if(mq&&mq.connected)try{mq.publish("gyatri/"+sala,JSON.stringify(Object.assign({de:miId,nom:miNombre(),pais:miPais(),st:esEstrella()?1:0},m)))}catch(_){}}
 function mandarEst(){if(MODO==="amigo")mandar({k:"est",r:ronda,pts,met:metidos,tir:tirados,fin:finYo,u:+usadoYo.toFixed(2)});}
 function conectar(cb){let MB=null;try{MB=parent.MultiBroker}catch(_){}
   if(!MB){cb(false);return}
@@ -534,7 +536,7 @@ function unirse(codigo){salirOnline();MODO="amigo";DEF=false;soyHost=false;sala=
   conectar(ok=>{if(!ok){const e=$("uEst");if(e)e.textContent=T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться.");return}
     clearInterval(tHola);mandar({k:"hola"});tHola=setInterval(()=>{if(RIV&&RIV.unido){clearInterval(tHola);return}mandar({k:"hola"});
       if(Date.now()-t0>25000){const e=$("uEst");if(e)e.textContent=T("Todavía no encontramos la sala. Pedile a tu amigo que te mande el link de nuevo.","We still can't find the room. Ask your friend to send the link again.","Комната не найдена. Попроси друга прислать ссылку ещё раз.");}},2000);});}
-function unido(m){if(!RIV)return;const nuevo=!RIV.unido;otroId=m.de;RIV.unido=true;RIV.n=String(m.nom||T("Amigo","Friend","Друг")).slice(0,24);RIV.pais=/^[A-Z]{2}$/.test(m.pais||"")?m.pais:"UY";
+function unido(m){if(!RIV)return;const nuevo=!RIV.unido;otroId=m.de;RIV.unido=true;RIV.n=String(m.nom||T("Amigo","Friend","Друг")).slice(0,24);RIV.est=m.st===1;RIV.pais=/^[A-Z]{2}$/.test(m.pais||"")?m.pais:"UY";
   if(nuevo){pintarVs();revisarFin();if(soyHost){aviso(T("¡Entró ","","")+RIV.n+T("!"," joined!"," зашёл!"),"#7dffb0");mandar({k:"ok"});mandarEst();}
     else{cerrarM();clearInterval(tHola);empezar();aviso(T("¡A tirar!","Shoot!","Бросай!"),"#7dffb0");mandarEst();}}}
 function recibir(pl){let m;try{m=JSON.parse(String(pl))}catch(_){return}if(!m||m.de===miId||MODO!=="amigo")return;
@@ -572,7 +574,7 @@ function defAbrir(){const d=pdDatos();
 function defRanking(){const d=pdDatos(),ap=miNombre();
   const L=pdBots().filter(b=>b.nombre.toLowerCase()!==ap.toLowerCase());L.push({nombre:ap,pais:miPais(),avatar:miAvatar(),pts:d.pts||0,yo:true});
   L.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
-  const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><img class="pb" src="${urlB(f.pais)}" alt="">${f.avatar?`<img class="av" src="assets/avatars/${escH(f.avatar)}.webp" alt="">`:'<span class="av">🙂</span>'}<b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
+  const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><img class="pb" src="${urlB(f.pais)}" alt="">${f.avatar?`<img class="av" src="assets/avatars/${escH(f.avatar)}.webp" alt="">`:'<span class="av">🙂</span>'}<b>${escH(conE(f.nombre,f.yo&&esEstrella()))}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
   capaM(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial del Concurso de Triples","3-Point Contest World Ranking","Мировой рейтинг")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p>
   <ol class="pd-lista">${L.map(fila).join("")}</ol>
   <button class="btn def" id="pdJugar">⚔️ ${T("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
@@ -594,7 +596,7 @@ function contrato(usado){if($("contrato"))return;const seg=Math.round(usado),nom
   <div class="ct-esc"><img class="ct-giro" src="assets/basket/giro-contrato.webp${V}" alt="">
   <div class="ct-papel"><b class="t">${T("CONTRATO","CONTRACT","КОНТРАКТ")}</b>⭐ ${T("Equipo de las Estrellas","All-Star Team","Команда звёзд")}<br>👤 ${escH(nom)}<br>🏀 ${T("Tirador de triples","3-point shooter","Снайпер")}<br>🎯 30/30 · ⏱ ${seg} s
   <div class="ct-firma" id="ctFirma"><i>${escH(nom)}</i><span class="ct-sello">${T("FIRMADO","SIGNED","ПОДПИСАН")} ⭐</span></div></div></div>
-  <p>${T("Metiste los 30 triples. El Equipo de las Estrellas te ofrece un contrato para ser parte del equipo. ¿Firmás?","You made all 30 threes. The All-Star Team is offering you a contract to join the team. Will you sign?","Ты забил все 30 трёхочковых. Команда звёзд предлагает тебе контракт. Подпишешь?")}</p>
+  <p>${T("Metiste los 30 triples. El Equipo de las Estrellas te ofrece un contrato para ser parte del equipo. ¿Firmás?","You made all 30 threes. The All-Star Team is offering you a contract to join the team. Will you sign?","Ты забил все 30 трёхочковых. Команда звёзд предлагает тебе контракт. Подпишешь?")}<br><b style="color:#ffdc64">⭐ ${T("Ganaste la estrella de Tirador estrella: va al lado de tu nombre en el juego y en Defendé tu país.","You earned the Star Shooter ⭐: it goes next to your name in the game and in Defend your country.","Ты получил звезду снайпера: она будет рядом с твоим именем в игре и в «Защити свою страну».")}</b></p>
   <button class="ct-si" id="ctSi" type="button">✍️ ${T("Firmar el contrato","Sign the contract","Подписать контракт")}</button></div>`;
   document.body.appendChild(d);
   $("ctSi").onclick=()=>{const b=$("ctSi");if(b.dataset.ok){d.remove();return;}b.dataset.ok=1;$("ctFirma").classList.add("ok");SND.aro();
@@ -602,10 +604,11 @@ function contrato(usado){if($("contrato"))return;const seg=Math.round(usado),nom
 }
 /* ---------- Textos ---------- */
 $("tIni").textContent="🏀 "+T("Concurso de Triples","3-Point Contest","Конкурс трёхочковых");
-$("pIni").textContent=T("Como en el All-Star: 5 posiciones con 6 pelotas cada una y "+TIEMPO+" segundos. Mantené apretado para cargar la fuerza y soltá en el verde. Cada triple vale 1 punto y la 💰 pelota de oro (la última de cada carrito) vale 2.",
+function textoIni(){$("pIni").textContent=T("Como en el All-Star: 5 posiciones con 6 pelotas cada una y "+TIEMPO+" segundos. Mantené apretado para cargar la fuerza y soltá en el verde. Cada triple vale 1 punto y la 💰 pelota de oro (la última de cada carrito) vale 2.",
   "Like the All-Star contest: 5 spots with 6 balls each and "+TIEMPO+" seconds. Hold to charge the power and release in the green. Each three is worth 1 point and the 💰 money ball (the last one on each rack) is worth 2.",
   "Как на Матче всех звёзд: 5 позиций по 6 мячей и "+TIEMPO+" секунд. Удерживай, чтобы набрать силу, и отпусти в зелёной зоне. Каждый бросок — 1 очко, 💰 золотой мяч (последний на стойке) — 2.")+
-  ((guardado().mejor||0)>0?" "+T("Récord","Best","Рекорд")+": "+guardado().mejor:"");
+  ((guardado().mejor||0)>0?" "+T("Récord","Best","Рекорд")+": "+guardado().mejor:"")+(esEstrella()?" · ⭐ "+T("Tirador estrella","Star shooter","Снайпер-звезда"):"");}
+textoIni();
 $("bSalir").textContent=T("Salir","Leave","Выйти");
 $("bOtra").textContent="🔁 "+T("Otra vez","Play again","Ещё раз");$("bMenu").textContent=T("Menú","Menu","Меню");
 $("bJugar").textContent="▶ "+T("Jugar solo","Play solo","Играть одному");$("bOnline").textContent="🌐 "+T("Jugar online","Play online","Играть онлайн");

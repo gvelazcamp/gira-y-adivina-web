@@ -654,6 +654,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 28/12/2026 — v1700 Concurso de Triples: ⭐ «Tirador estrella»
+- Gonzalo: «y al usuario le queda una estrella como tirador en Defendé tu país y el juego este».
+- Quien metió 30 de 30 (`gya_concurso_triples.contrato` > 0) queda con ⭐ al lado del nombre: en el ranking de Defendé tu país del basket, en la barra de arriba durante la partida y en el inicio («· ⭐ Tirador estrella»). En la sala con un amigo viaja `st:1` y el otro también ve la ⭐. El popup del contrato lo avisa. ES/EN/RU. concurso-triples v15.
+- **Pendiente 1/1:** cuando se conecte el ranking real del basket, subir la ⭐ al servidor para que los demás la vean en el ranking.
+
 ### 28/12/2026 — v1699 Contrato del basket: Giro sin el blanco bajo el brazo
 - Gonzalo: «sacale lo blanco del muchacho que tiene abajo del brazo». Giro_presentando.webp tenía fondo blanco sin recortar entre el brazo en la cintura y el cuerpo. Copia limpia en `assets/basket/giro-contrato.webp` (solo para el contrato; el original no se tocó). concurso-triples v14.
 - Ojo publicando: `git stash` sin cambios + `git stash pop` aplicó un stash viejo («WIP on main: 134105b», sigue en la lista, no borrarlo sin preguntar). Usar `git pull --rebase --autostash`.
