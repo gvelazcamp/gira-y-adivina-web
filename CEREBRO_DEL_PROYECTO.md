@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1711 Reloj Mental gasta ⚡ energía
+- Gonzalo: «¿por qué Reloj Mental no tiene energías? Ponele ya y fijate si tiene anuncios». Anuncios ya tenía (`GYAAds.complete("reloj-mental")` al terminar, cuenta como dos). Energía: `reloj-mental` en `Fichas.JUEGOS` y `Fichas.usar` en `empezar("solo")` (el duelo con amigo no gasta). Probado: 3 → 2 → 1 → 0 y a la 4.ª sale el cartel de recargar. reloj-mental.js?v=1711.
+
 ### 29/12/2026 — v1710 Concurso de Triples: la sala espera al amigo y arrancan juntos con 3, 2, 1
 - Gonzalo: «obviamente nadie puede arrancar a jugar si no ingresó la otra persona; luego que ingresa sale en gigante 3, 2, 1 y arrancan».
 - El que crea la sala ya no tira solo: queda en «🏀 Tu sala 5307 · ⏳ Esperando a tu amigo…» con WhatsApp / Copiar link / Cancelar. Cuando el amigo entra (hola/ok), a los dos les sale `cuenta321()` (3, 2, 1, ¡YA! gigante con sonido) y recién ahí empieza la partida. La revancha también arranca con 3, 2, 1. Al crear/entrar se ponen en 0 los puntos (no viajan los de una partida anterior). Probado con dos celulares simulados. concurso-triples v23.

@@ -141,7 +141,7 @@ const RelojMental=(()=>{
      (el bot o el amigo). Arrancan juntos; cuando el otro aprieta su reloj se tapa con ✋ (sin mostrar el tiempo, para
      no copiarse) y al final la repetición lleva cada aguja a su tiempo. Contra un amigo las rondas van sincronizadas:
      cada ronda arranca cuando los dos tocaron «Siguiente». */
-  function empezar(modo){parar();const rv=modo==="duelo"&&typeof Duelo!=="undefined"?(Duelo.rivalActual?.()||{}):{};
+  function empezar(modo){/* 29/12/2026 (Gonzalo): gasta ⚡ como los demás (solo contra el bot; el duelo con amigo no) */if(modo==="solo"&&window.Fichas&&!Fichas.usar("reloj-mental",()=>empezar(modo)))return;parar();const rv=modo==="duelo"&&typeof Duelo!=="undefined"?(Duelo.rivalActual?.()||{}):{};
     g={modo,ronda:0,hits:0,fase:"listo",t0:0,hasta:0,tRep:0,ultSeg:-1,tapSon:false,espera:modo==="duelo",reenvio:0,
       yo:{n:L("Vos","You","Ты"),ms:null,pts:0,c:"#e5197c"},riv:{n:modo==="solo"?botRival():String(rv.nombre||L("Tu amigo","Your friend","Друг")).slice(0,14),ms:null,pts:0,ya:false,c:"#2e86de",listo:-1,yaR:{}}};
     raiz.innerHTML='<div class="rm"><div class="rm-cab"><span data-rm-r></span><span data-rm-p></span></div>'+
