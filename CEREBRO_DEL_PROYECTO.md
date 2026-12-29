@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1708 Concurso de Triples: «Con un amigo» con solo Crear sala / Entrar
+- Gonzalo: «crear sala y entrar, dejá un botón solo, si no tiene varios». El menú quedó con «🏀 Crear sala», «🔢 Entrar a una sala» y «Volver»; se sacaron «Invitar por WhatsApp» y «Copiar link» de ahí porque ya están arriba en la cancha, junto al número de sala, mientras esperás. concurso-triples v21.
+
 ### 28/12/2026 — v1707 Concurso de Triples: «Esperando a…» + popup final; sin selección en iPhone
 - Gonzalo (captura del iPhone de Vale): terminó primero, vio un cartel «30 – 30» que parecía empate mientras Vale seguía tirando, y en el iPhone se seleccionaba el texto de arriba (manijas azules).
 - Ahora, mientras el otro tira: «⏳ Esperando a X…», «Vos: N pts», el rival «sigue tirando · 🏀 n/30 · pts» y «Cuando termine, te mostramos quién ganó»; sin marcador grande ni «Otra vez». Cuando termina: el cartel aparece como popup (animación + bocina) con Ganaste/Perdiste/Empate y «Otra vez».

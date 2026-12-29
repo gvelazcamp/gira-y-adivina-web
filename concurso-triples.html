@@ -528,13 +528,11 @@ function copiarLink(){const t=linkSala(),ok=()=>toast("🔗 "+T("Link copiado: p
   const viejo=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok();}catch(_){toast(t);}};
   try{const c=(parent.navigator&&parent.navigator.clipboard)||navigator.clipboard;if(c&&c.writeText)c.writeText(t).then(ok,viejo);else viejo();}catch(_){viejo();}}
 function menuAmigo(){
-  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Vos ya empezás a tirar mientras tu amigo entra con el link o con el número de sala.","Each on their own phone. You start shooting while your friend joins with the link or the room number.","Каждый со своего телефона. Ты начинаешь бросать, пока друг заходит по ссылке или по номеру комнаты.")}</p>
-  <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
-  <button class="btn p" id="aLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button>
-  <button class="btn p" id="aCrear">🏀 ${T("Crear sala con número","Create a numbered room","Создать комнату с номером")}</button>
-  <button class="btn s" id="aUnir">🔢 ${T("Entrar con número de sala","Join with room number","Войти по номеру комнаты")}</button>
+  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Creá la sala y empezá a tirar: arriba te aparece el número y los botones para invitar por WhatsApp o link.","Each on their own phone. Create the room and start shooting: the number and the WhatsApp/link invite buttons show up at the top.","Каждый со своего телефона. Создай комнату и бросай: вверху появятся номер и кнопки приглашения через WhatsApp или ссылку.")}</p>
+  <button class="btn p" id="aCrear">🏀 ${T("Crear sala","Create a room","Создать комнату")}</button>
+  <button class="btn s" id="aUnir">🔢 ${T("Entrar a una sala","Join a room","Войти в комнату")}</button>
   <button class="btn s" id="aVolver">${T("Volver","Back","Назад")}</button>`);
-  $("aWpp").onclick=()=>{crearSala();invitar();};$("aLink").onclick=()=>{crearSala();copiarLink();};$("aUnir").onclick=pedirCodigo;$("aCrear").onclick=crearSala;$("aVolver").onclick=irMenu;}
+  $("aUnir").onclick=pedirCodigo;$("aCrear").onclick=crearSala;$("aVolver").onclick=irMenu;}
 function crearSala(){salirOnline();MODO="amigo";DEF=false;soyHost=true;ronda=1;revYo=revOtro=false;
   /* 28/12/2026 (Gonzalo): número de sala de 4 cifras, a la vista arriba, para entrar con el número sin depender del link */
   sala=String(1000+Math.floor(Math.random()*9000));
