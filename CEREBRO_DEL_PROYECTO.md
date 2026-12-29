@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1715 Concurso de Triples: sin destello al agarrar la pelota
+- Gonzalo: «sigue haciendo el destello la mano al agarrar la bola». En el cuadro del agarre cambiaban a la vez la foto de la mano (abierta → con pelota, 1412 px) y la del carrito (una pelota menos), y además se armaba el sonido de ruido y se actualizaba el marcador: en celulares eso podía saltear un cuadro o mostrar la foto sin decodificar (destello).
+- Ahora: manos y carritos se copian una vez a un canvas al cargar (`aLienzo`, con `decode()`) y se dibujan desde ahí; el ruido se arma una sola vez por duración (`ruidoBuf`); el sonido y el marcador del agarre van fuera del cuadro (`setTimeout 0`). Captura cuadro a cuadro: ya no se saltea el cuadro del agarre. concurso-triples v24.
+
 ### 29/12/2026 — v1714 Nota nueva: «Escoba de 15, chinchón y conga»
 - Tarea diaria, Parte B (día 29): nota `escoba-chinchon-y-conga-cartas-de-sobremesa` (≈840 palabras) en scripts/adsense/notas.py, con enlaces a Truco Uruguayo, Tutti Frutti y Juegos en la tele.
 - ⚠️ `scripts/adsense/gen.py` está desactualizado: al correrlo pisa mejoras hechas a mano en otras páginas (saca el meta de AdSense, el enlace al Blog y a Políticas, y el texto ampliado de varias /juegos/). Por eso solo se subió la nota nueva (con esos tres arreglos aplicados a mano), su entrada en notas/index.html y el sitemap; el resto se descartó.

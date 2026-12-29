@@ -117,9 +117,12 @@ const V="?v=9";
 const CANCHAS=[[.419,.215,.046],[.502,.232,.045],[.635,.204,.045],[.499,.232,.041],[.583,.240,.045],[.470,.237,.05],[.546,.261,.052]];
 /* 29/12/2026 (Gonzalo: «a veces me empieza así», sin cancha ni mano): si internet viene lento las imágenes no llegaban a tiempo.
    Ahora se reintenta la que falla y la partida no arranca hasta tener la cancha, el carrito y la mano («Cargando… %»). */
-function cargarImg(src){const im=new Image();let n=0;im.onerror=()=>{if(++n<=5)setTimeout(()=>{im.src=src+(src.includes("?")?"&":"?")+"r="+n;},800*n);};im.src=src;return im;}
+/* 29/12/2026 (Gonzalo: «sigue el destello de la mano al agarrar la pelota»): la mano y el carrito se copian una vez a un canvas
+   al cargar; así el celular no vuelve a decodificar la foto grande justo cuando cambia (mano abierta → con pelota, carrito con una menos). */
+function aLienzo(im){try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);im._cv=c;}catch(_){}}
+function cargarImg(src,lienzo){const im=new Image();let n=0;if(lienzo)im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>aLienzo(im));};im.onerror=()=>{if(++n<=5)setTimeout(()=>{im.src=src+(src.includes("?")?"&":"?")+"r="+n;},800*n);};im.src=src;return im;}
 const imgC=CANCHAS.map((_,i)=>cargarImg("assets/basket/cancha-"+(i+1)+".webp"+V));
-const imgR=[0,1,2,3,4,5,6].map(n=>cargarImg("assets/basket/rack-"+n+".webp"+V));
+const imgR=[0,1,2,3,4,5,6].map(n=>cargarImg("assets/basket/rack-"+n+".webp"+V,1));
 /* Lugares de las pelotas en el carrito (sobre la celda 768×341 de la imagen original). */
 const SLOT_X=i=>172+92*i,SLOT_Y=104,SLOT_R=47;
 
@@ -142,7 +145,9 @@ let ac=null;
 const sonOk=()=>{try{return parent.sonidoPermitido?parent.sonidoPermitido()!==false:true;}catch(_){return true;}};
 function A(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(_){}}if(ac&&ac.state==="suspended")ac.resume();return ac;}
 function tono(f,d,tipo="sine",g=.15,f2){if(!sonOk())return;const a=A();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02);}
-function ruido(d,frec,q,g=.2){if(!sonOk())return;const a=A();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=frec;f.Q.value=q;v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start();}
+/* el ruido se arma una vez por duración y se reusa (armarlo en cada agarre trababa un cuadro en celulares) */
+const ruidoBuf={};
+function ruido(d,frec,q,g=.2){if(!sonOk())return;const a=A();if(!a)return;let b=ruidoBuf[d];if(!b){const n=Math.floor(a.sampleRate*d);b=ruidoBuf[d]=a.createBuffer(1,n,a.sampleRate);const x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);}const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=frec;f.Q.value=q;v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start();}
 const SND={
   pique:()=>{tono(120,.2,"sine",.35,60);ruido(.06,300,1,.15);},
   aro:()=>{tono(620,.35,"triangle",.12);tono(1270,.3,"triangle",.07);tono(1890,.2,"sine",.04);},
@@ -270,7 +275,7 @@ function fondo(){
   cx.save();cx.translate(sx,sy);cx.scale(1,.16);cx.translate(-sx,-sy);cx.fillStyle=g;cx.fillRect(sx-L.rackW*.5,sy-L.rackW*.5,L.rackW,L.rackW);cx.restore();
 }
 function carrito(){const im=imgR[Math.max(0,Math.min(6,fase==="inicio"?6:quedan))];
-  if(im&&im.complete&&im.naturalWidth)cx.drawImage(im,L.rackX,L.rackY,L.rackW,L.rackH);
+  if(im&&im.complete&&im.naturalWidth)cx.drawImage(im._cv||im,L.rackX,L.rackY,L.rackW,L.rackH);
   /* la pelota de oro (la última, a la derecha) brilla mientras está en el carrito */
   if(fase==="inicio"||quedan>=1){const p=posSlot(PELOTAS-1);brilloOro(p.x,p.y,p.r);}}
 function brilloOro(x,y,r){const t=performance.now()/300;cx.save();cx.globalCompositeOperation="lighter";const g=cx.createRadialGradient(x,y,r*.6,x,y,r*1.5);
@@ -298,13 +303,13 @@ const MANOS={
   pelota:{src:"assets/basket/mano-pelota.webp",anc:[532,336],manga:[835,1147]},
   suelta:{src:"assets/basket/mano-suelta.webp",anc:[720,470],manga:[899,1026]}
 };
-for(const k in MANOS)MANOS[k].img=cargarImg(MANOS[k].src+V);
+for(const k in MANOS)MANOS[k].img=cargarImg(MANOS[k].src+V,1);
 const PEL_R=321,MUNECA=[660,810];/* radio de la pelota y muñeca en la foto «pelota» */
 function mano(tipo,ax,ay,s,alfa=1){
   const m=MANOS[tipo];if(!m||!m.img.complete||!m.img.naturalWidth)return;
   /* la foto (2354 u.) trae la manga estirada hasta afuera; se dibuja entera */
   const x0=ax-m.anc[0]*s,y0=ay-m.anc[1]*s,Z=2354*s;
-  cx.save();cx.globalAlpha=alfa;cx.drawImage(m.img,x0,y0,Z,Z);cx.restore();
+  cx.save();cx.globalAlpha=alfa;cx.drawImage(m.img._cv||m.img,x0,y0,Z,Z);cx.restore();
 }
 /* Red y frente del aro tomados de la propia foto: se dibujan encima de la pelota cuando pasa por adentro. */
 const capaRed=new Map();
@@ -354,7 +359,7 @@ function paso(ahora){
     const sR=sl.r/PEL_R,ini={x:W*.8,y:H*1.02};
     if(tf<.26){const k=suave(tf/.26);mano("abierta",ini.x+(sl.x-ini.x)*k,ini.y+(sl.y-ini.y)*k,sR*(1.4-.4*k));}
     else if(tf<.32){mano("abierta",sl.x,sl.y,sR);}
-    else if(tf<.66){if(!bola.ag){bola.ag=1;quedan--;SND.agarrar();marcador();}const k=suave((tf-.32)/.34);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.04,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;if(bola.oro)brilloOro(x,y,r);mano("pelota",x,y,r/PEL_R);}
+    else if(tf<.66){if(!bola.ag){bola.ag=1;quedan--;setTimeout(()=>{SND.agarrar();marcador();},0);}const k=suave((tf-.32)/.34);const x=sl.x+(L.tiroX-sl.x)*k,y=sl.y+(L.tiroY-sl.y)*k-Math.sin(k*Math.PI)*H*.04,r=sl.r+(L.tiroR-sl.r)*k;bola.x=x;bola.y=y;bola.r=r;if(bola.oro)brilloOro(x,y,r);mano("pelota",x,y,r/PEL_R);}
     else{fase="apuntar";tf=0;pot=0;ayuda(AYUDA());if(apretado)empezarCarga();}
   }
   else if(fase==="apuntar"){
