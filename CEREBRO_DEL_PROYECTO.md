@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1712 Pee vs Poop (Batalla Naval del Baño) gasta ⚡ energía
+- Gonzalo: «Pee vs Poop no tiene energía, poné ya». `batalla-naval-bano` en `Fichas.JUEGOS`; gasta al tocar «Jugar» contra la compu (batalla-naval-bano.html, `parent.Fichas.usar`) y en el duelo contra bot (`PeeVsPoop.begin` cuando `Duelo.contraBot()`; si no hay energía vuelve al inicio del juego). Con un amigo real no gasta. Probado: 3 → 2 → 1 → 0 y a la 4.ª sale el cartel de recargar. batalla-naval-bano.html?v=en1712.
+
 ### 29/12/2026 — v1711 Reloj Mental gasta ⚡ energía
 - Gonzalo: «¿por qué Reloj Mental no tiene energías? Ponele ya y fijate si tiene anuncios». Anuncios ya tenía (`GYAAds.complete("reloj-mental")` al terminar, cuenta como dos). Energía: `reloj-mental` en `Fichas.JUEGOS` y `Fichas.usar` en `empezar("solo")` (el duelo con amigo no gasta). Probado: 3 → 2 → 1 → 0 y a la 4.ª sale el cartel de recargar. reloj-mental.js?v=1711.
 

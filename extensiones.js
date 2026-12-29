@@ -131,13 +131,13 @@ const PeeVsPoop=(()=>{
  const game=()=>frame?.contentWindow?.GyaPeeGame;
  const stop=()=>{clearInterval(timer);timer=null;};
  function salir(){serial++;stop();if(shared)Duelo.salir();shared=false;frame?.remove();frame=null;}
- function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=ad1705&embedded=1"+(window.GyaRuMenuActive?.()?"&lang=ru":"");frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
+ function abrir(c){salir();frame=document.createElement("iframe");frame.src="batalla-naval-bano.html?v=en1712&embedded=1"+(window.GyaRuMenuActive?.()?"&lang=ru":"");frame.title="Pee vs Poop";frame.allow="autoplay";frame.style.cssText="display:block;width:100%;height:calc(100dvh - 65px);border:0;border-radius:12px";c.appendChild(frame);}
  function listoLiga(){return !!game();}
  function save(id){if(Duelo.esLigaReal()){try{if(id)sessionStorage.setItem("gya-pee-"+Duelo.ligaPartidaId(),id);else sessionStorage.removeItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){}}else Duelo.guardarPartida(id?{peeRoom:id}:null);}
  function previous(){if(Duelo.esLigaReal()){try{return sessionStorage.getItem("gya-pee-"+Duelo.ligaPartidaId())}catch(e){return null}}return Duelo.leerPartida()?.peeRoom;}
  async function begin(host,rival){
   const token=++serial;stop();room=null;ready=false;reported=false;
-  const g=game();if(!g)return;if(Duelo.contraBot()){g.practice(rival?.nombre||"Bot");Duelo.mostrarBadge();return;}g.wait("Preparando partida con "+(rival?.nombre||"tu rival")+"…");Duelo.mostrarBadge();
+  const g=game();if(!g)return;if(Duelo.contraBot()){/* 29/12/2026: contra bot gasta ⚡ (con amigo no) */if(!Fichas.usar("batalla-naval-bano",()=>duelo())){try{Duelo.salir();}catch(e){}shared=false;g.home();return;}g.practice(rival?.nombre||"Bot");Duelo.mostrarBadge();return;}g.wait("Preparando partida con "+(rival?.nombre||"tu rival")+"…");Duelo.mostrarBadge();
   Duelo.onRivalSeFue(()=>{if(token===serial&&!reported)g.notice("Tu rival salió de la sala.");});
   Duelo.onRondaRecibida(d=>{
    if(token!==serial||!shared||!d)return;
@@ -236,7 +236,7 @@ const Fichas=(()=>{
   const MAX=3,MS=30*60*1000,CLAVE="gya_fichas_ext",PRECIO=400;
   const ru=()=>!!window.GyaRuMenuActive?.();
   const tx=(es,en,ruso)=>ru()?ruso:gyaT(es,en);
-  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia","pool-uruguayo","futbol-tapitas","concurso-triples","reloj-mental"]; /* 21/12/2026: Pool Bar con rayitos (Gonzalo) */
+  const JUEGOS=["palabra-secreta","sopa-fugaz","rueda-de-letras","frases-en-giro","memoria-en-giro","rosco-rioplatense","silabario-rioplatense","cien-rioplatenses","ahorcado-rioplatense","moon-tap","tutti-frutti","puzzle","duelo-conocimiento","palabras-cruzadas","gira-encaja","linea-tiempo","impostor-trivia","pool-uruguayo","futbol-tapitas","concurso-triples","reloj-mental","batalla-naval-bano"]; /* 21/12/2026: Pool Bar con rayitos (Gonzalo) */
   const TESTERS_LIBRES=new Set(["andres","flor","grace","mari","meg","romina","ruben","vale"]);
   const activo=()=>{
     try{
