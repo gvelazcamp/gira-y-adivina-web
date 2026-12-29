@@ -44,7 +44,7 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
 #vs .ingresa{color:#ffd27a;animation:parp 1s infinite}@keyframes parp{50%{opacity:.4}}
 #vs .pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.5)}}
 #invBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 104px);z-index:4;display:flex;gap:6px}
-#invBar[hidden]{display:none}#invSala{background:#000b;border:2px solid #ffd27a;border-radius:12px;padding:5px 10px;font-weight:900;font-size:.82rem;color:#ffd27a;white-space:nowrap}#invSala b{color:#fff;font-size:1.05rem;letter-spacing:2px}#invBar button{border:0;border-radius:12px;padding:7px 11px;font-weight:900;font-size:.82rem;color:#fff;cursor:pointer}
+#invBar[hidden]{display:none}#cuenta{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#0009;font-weight:900;font-size:min(42vw,13rem);color:#ffd27a;text-shadow:0 8px 0 #0008,0 0 40px #ff9a3c}#cuenta span{animation:cuentaN .9s ease-out both}@keyframes cuentaN{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:0}}#invSala{background:#000b;border:2px solid #ffd27a;border-radius:12px;padding:5px 10px;font-weight:900;font-size:.82rem;color:#ffd27a;white-space:nowrap}#invSala b{color:#fff;font-size:1.05rem;letter-spacing:2px}#invBar button{border:0;border-radius:12px;padding:7px 11px;font-weight:900;font-size:.82rem;color:#fff;cursor:pointer}
 .btn.wpp{background:linear-gradient(#35d46a,#1aa64a);color:#fff;box-shadow:0 4px 0 #0d6b2e}.btn.def{background:linear-gradient(#ffd54a,#f0a800);color:#2a1a00;box-shadow:0 4px 0 #8a6100}
 .busca{width:54px;height:54px;margin:10px auto;border-radius:50%;border:5px solid #ffffff22;border-top-color:#ff9a3c;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .duelo{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}.duelo div{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:40%}
@@ -528,18 +528,26 @@ function copiarLink(){const t=linkSala(),ok=()=>toast("🔗 "+T("Link copiado: p
   const viejo=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok();}catch(_){toast(t);}};
   try{const c=(parent.navigator&&parent.navigator.clipboard)||navigator.clipboard;if(c&&c.writeText)c.writeText(t).then(ok,viejo);else viejo();}catch(_){viejo();}}
 function menuAmigo(){
-  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Vos ya empezás a tirar mientras tu amigo entra con el link o con el número de sala.","Each on their own phone. You start shooting while your friend joins with the link or the room number.","Каждый со своего телефона. Ты начинаешь бросать, пока друг заходит по ссылке или по номеру комнаты.")}</p>
+  capaM(`<h1>👥 ${T("Con un amigo","With a friend","С другом")}</h1><p>${T("Cada uno en su celular. Cuando tu amigo entra con el link o con el número de sala, arrancan los dos juntos con 3, 2, 1.","Each on their own phone. When your friend joins with the link or the room number, you both start together with 3, 2, 1.","Каждый со своего телефона. Когда друг зайдёт по ссылке или по номеру комнаты, начнёте вместе: 3, 2, 1.")}</p>
   <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
   <button class="btn p" id="aLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button>
   <button class="btn p" id="aUnir">🔢 ${T("Sala con número","Room with number","Комната по номеру")}</button>
   <button class="btn s" id="aVolver">${T("Volver","Back","Назад")}</button>`);
   $("aWpp").onclick=()=>{crearSala();invitar();};$("aLink").onclick=()=>{crearSala();copiarLink();};$("aUnir").onclick=pedirCodigo;$("aVolver").onclick=irMenu;}
-function crearSala(cod){salirOnline();MODO="amigo";DEF=false;soyHost=true;ronda=1;revYo=revOtro=false;
+function crearSala(cod){salirOnline();MODO="amigo";pts=metidos=tirados=0;finYo=false;DEF=false;soyHost=true;ronda=1;revYo=revOtro=false;
   /* 28/12/2026 (Gonzalo): número de sala de 4 cifras, a la vista arriba, para entrar con el número sin depender del link */
   sala=/^\d{4}$/.test(cod||"")?cod:String(1000+Math.floor(Math.random()*9000));
   RIV={n:"",pais:"UY",pts:0,met:0,tir:0,fin:false,usado:0,unido:false};
   conectar(ok=>{if(!ok)toast(T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться."));});
-  cerrarM();empezar();aviso(T("Sala ","Room ","Комната ")+sala+" · "+T("¡Tirá! Tu amigo aparece arriba cuando entre","Shoot! Your friend shows up at the top when they join","Бросай! Друг появится вверху"),"#ffd27a");}
+  esperaSala();}
+/* 29/12/2026 (Gonzalo: «nadie puede arrancar si no ingresó la otra persona; cuando entra sale en gigante 3, 2, 1 y arrancan») */
+function esperaSala(){
+  capaM(`<h1>🏀 ${T("Tu sala","Your room","Твоя комната")}</h1><div class="grande" style="letter-spacing:8px;color:#ffd27a">${sala}</div><p>${T("Pasale este número a tu amigo o mandale la invitación. Cuando entre, arrancan los dos juntos con 3, 2, 1.","Give this number to your friend or send the invite. When they join, you both start together with 3, 2, 1.","Передай этот номер другу или отправь приглашение. Когда он зайдёт, начнёте вместе: 3, 2, 1.")}</p><div class="busca"><span></span></div><p style="color:#ffd27a;font-weight:800">⏳ ${T("Esperando a tu amigo…","Waiting for your friend…","Ждём друга…")}</p>
+  <button class="btn wpp" id="eWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button><button class="btn p" id="eLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button><button class="btn s" id="eCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
+  $("eWpp").onclick=invitar;$("eLink").onclick=copiarLink;$("eCancel").onclick=irMenu;}
+function cuenta321(luego){cerrarM();let d=$("cuenta");if(d)d.remove();d=document.createElement("div");d.id="cuenta";document.body.appendChild(d);
+  const pasos=["3","2","1",T("¡YA!","GO!","СТАРТ!")];let k=0;
+  const paso=()=>{if(MODO!=="amigo"){d.remove();return;}if(k>=pasos.length){d.remove();luego();return;}d.innerHTML=`<span>${pasos[k]}</span>`;try{k<3?tono(520,.18,"square",.07):SND.bocina();}catch(_){}k++;setTimeout(paso,k>=pasos.length?650:900);};paso();}
 function pedirCodigo(){
   /* 29/12/2026 (Gonzalo: «uno solo: que haga el código y entren»): un solo botón «Sala con número»: arriba tu número para crear la sala, abajo para escribir el del amigo */
   const cod=String(1000+Math.floor(Math.random()*9000));
@@ -548,7 +556,7 @@ function pedirCodigo(){
   const i=$("cCod");
   const ok=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length===4)unirse(c);else{i.style.borderColor="#e0261b";i.focus();}};
   $("cCrear").onclick=()=>crearSala(cod);$("cOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok();};$("cVolver").onclick=menuAmigo;}
-function unirse(codigo){salirOnline();MODO="amigo";DEF=false;soyHost=false;sala=codigo;ronda=1;revYo=revOtro=false;
+function unirse(codigo){salirOnline();MODO="amigo";pts=metidos=tirados=0;finYo=false;DEF=false;soyHost=false;sala=codigo;ronda=1;revYo=revOtro=false;
   RIV={n:deInv||"",pais:"UY",pts:0,met:0,tir:0,fin:false,usado:0,unido:false};
   capaM(`<h1>🏀 ${T("Entrando a la sala","Joining the room","Входим в комнату")}${deInv?" "+T("de ","of ","")+escH(deInv):""}…</h1><div class="busca"><span></span></div><p id="uEst">${T("Conectando…","Connecting…","Подключение…")}</p><button class="btn s" id="uCancel">${T("Cancelar","Cancel","Отмена")}</button>`);
   $("uCancel").onclick=irMenu;const t0=Date.now();
@@ -556,18 +564,18 @@ function unirse(codigo){salirOnline();MODO="amigo";DEF=false;soyHost=false;sala=
     clearInterval(tHola);mandar({k:"hola"});tHola=setInterval(()=>{if(RIV&&RIV.unido){clearInterval(tHola);return}mandar({k:"hola"});
       if(Date.now()-t0>25000){const e=$("uEst");if(e)e.textContent=T("Todavía no encontramos la sala. Pedile a tu amigo que te mande el link de nuevo.","We still can't find the room. Ask your friend to send the link again.","Комната не найдена. Попроси друга прислать ссылку ещё раз.");}},2000);});}
 function unido(m){if(!RIV)return;const nuevo=!RIV.unido;otroId=m.de;RIV.unido=true;RIV.n=String(m.nom||T("Amigo","Friend","Друг")).slice(0,24);RIV.est=m.st===1;RIV.pais=/^[A-Z]{2}$/.test(m.pais||"")?m.pais:"UY";
-  if(nuevo){pintarVs();revisarFin();if(soyHost){aviso(T("¡Entró ","","")+RIV.n+T("!"," joined!"," зашёл!"),"#7dffb0");mandar({k:"ok"});mandarEst();}
-    else{cerrarM();clearInterval(tHola);empezar();aviso(T("¡A tirar!","Shoot!","Бросай!"),"#7dffb0");mandarEst();}}}
+  if(nuevo){if(soyHost)mandar({k:"ok"});else clearInterval(tHola);pintarVs();
+    cuenta321(()=>{empezar();aviso(soyHost?T("¡Entró ","","")+RIV.n+T("! ¡A tirar!"," joined! Shoot!"," зашёл! Бросай!"):T("¡A tirar!","Shoot!","Бросай!"),"#7dffb0");mandarEst();});}}
 function recibir(pl){let m;try{m=JSON.parse(String(pl))}catch(_){return}if(!m||m.de===miId||MODO!=="amigo")return;
   if(otroId&&m.de!==otroId)return;
-  if(m.k==="hola"&&soyHost){unido(m);mandar({k:"ok"});mandarEst();return;}
+  if(m.k==="hola"&&soyHost){unido(m);mandar({k:"ok"});return;}
   if(m.k==="ok"&&!soyHost){unido(m);return;}
   if(m.k==="est"){if(!RIV.unido)unido(m);if(m.r!==ronda)return;const sube=m.pts>RIV.pts;RIV.pts=+m.pts||0;RIV.met=+m.met||0;RIV.tir=+m.tir||0;RIV.fin=!!m.fin;RIV.usado=+m.u||0;if(sube)popRiv();pintarVs();revisarFin();return;}
   if(m.k==="rev"){revOtro=m.r;probarRevancha();return;}
   if(m.k==="rinde"&&RIV){if(RIV.rindio)return;RIV.rindio=true;RIV.fin=true;pintarVs();if(!finYo&&fase!=="final"&&fase!=="inicio")terminar();else revisarFin();return;}
   if(m.k==="chau"&&RIV){toast(RIV.n+T(" se fue de la sala"," left the room"," вышел из комнаты"));if(!RIV.fin){RIV.fin=true;RIV.usado=TIEMPO;RIV.seFue=true;pintarVs();revisarFin();}}}
 function pedirRevancha(){revYo=ronda+1;mandar({k:"rev",r:revYo});$("pFin").insertAdjacentHTML("beforeend",`<div class="rl2">⏳ ${T("Esperando que ","Waiting for ","Ждём, пока ")+escH(RIV.n)+T(" acepte la revancha…"," to accept the rematch…"," примет реванш…")}</div>`);$("bOtra").disabled=true;probarRevancha();}
-function probarRevancha(){if(revYo&&revOtro&&revYo===revOtro){ronda=revYo;revYo=revOtro=false;$("bOtra").disabled=false;RIV.pts=RIV.met=RIV.tir=0;RIV.fin=false;RIV.rindio=false;RIV.usado=0;empezar();mandarEst();}
+function probarRevancha(){if(revYo&&revOtro&&revYo===revOtro){ronda=revYo;revYo=revOtro=false;$("bOtra").disabled=false;RIV.pts=RIV.met=RIV.tir=0;RIV.fin=false;RIV.rindio=false;RIV.usado=0;$("fin").hidden=true;cuenta321(()=>{empezar();mandarEst();});}
   else if(revOtro&&!revYo&&!$("fin").hidden)$("pFin").insertAdjacentHTML("beforeend",`<div class="rl2">🔁 ${escH(RIV.n)+T(" quiere la revancha"," wants a rematch"," хочет реванш")}</div>`);}
 
 /* ---------- Defendé tu país (mismas banderas y mismos jugadores virtuales que Fut Tap) ---------- */
