@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1709 Concurso de Triples: un solo botón «🔢 Sala con número»
+- Gonzalo: «no, que sea donde estaba, uno solo, unirse a sala, y ya haga el código y entren, uno nomás». Vuelven WhatsApp y Copiar link al menú «Con un amigo»; los dos botones de número se juntan en uno: «🔢 Sala con número». Esa pantalla muestra «Tu número de sala: 7653» + «🏀 Crear la sala y tirar», y abajo «¿Tu amigo ya creó la sala? Escribí su número» + Entrar. concurso-triples v22.
+
 ### 29/12/2026 — v1708 Concurso de Triples: «Con un amigo» con solo Crear sala / Entrar
 - Gonzalo: «crear sala y entrar, dejá un botón solo, si no tiene varios». El menú quedó con «🏀 Crear sala», «🔢 Entrar a una sala» y «Volver»; se sacaron «Invitar por WhatsApp» y «Copiar link» de ahí porque ya están arriba en la cancha, junto al número de sala, mientras esperás. concurso-triples v21.
 
