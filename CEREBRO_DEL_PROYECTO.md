@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1714 Nota nueva: «Escoba de 15, chinchón y conga»
+- Tarea diaria, Parte B (día 29): nota `escoba-chinchon-y-conga-cartas-de-sobremesa` (≈840 palabras) en scripts/adsense/notas.py, con enlaces a Truco Uruguayo, Tutti Frutti y Juegos en la tele.
+- ⚠️ `scripts/adsense/gen.py` está desactualizado: al correrlo pisa mejoras hechas a mano en otras páginas (saca el meta de AdSense, el enlace al Blog y a Políticas, y el texto ampliado de varias /juegos/). Por eso solo se subió la nota nueva (con esos tres arreglos aplicados a mano), su entrada en notas/index.html y el sitemap; el resto se descartó.
+
 ### 29/12/2026 — v1713 Extensiones: texto de arriba con la energía
 - Gonzalo: «tenés que cambiar esto, ahora es distinto» (decía «Jugá gratis, sin gastar vidas ni monedas»). Ahora: «Elegí un juego del universo Girá y Adiviná. Cada juego tiene su propia energía ⚡ que se recarga sola con el tiempo.» (EN en i18n.js, RU en i18n-ru-juegos.js; los dos ?v=en1713). Probado en ES/EN/RU.
 
@@ -1389,6 +1393,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - 26/12/2026 10:29 — blog 0 de 25; sitio 28 de 83 indexadas (41 descubiertas sin indexar, 5 rastreadas sin indexar, 9 desconocidas). Sin cambios en indexadas respecto de ayer (28); descubiertas sin indexar subió a 41.
 - 27/12/2026 13:18 — sin datos: el workflow del puente no arrancó («recent account payments have failed or your spending limit needs to be increased»; se acabaron los minutos gratis de Actions del repo privado). Hasta que se renueven los minutos no hay revisión; último dato: blog 0 de 25, sitio 28 de 83.
 - 28/12/2026 13:18 — sin datos otra vez: Actions sigue bloqueado por minutos/facturación (run 52303216687). Último dato real: blog 0/25, sitio 28/83. Se espera que vuelva con el reinicio mensual (~1/1).
+- 29/12/2026 13:18 — sin datos: Actions sigue bloqueado por facturación (run 52529249609, «recent account payments have failed»). Último dato real: blog 0/25, sitio 28/83.
 
 ### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
 - Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
