@@ -654,6 +654,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1713 Extensiones: texto de arriba con la energía
+- Gonzalo: «tenés que cambiar esto, ahora es distinto» (decía «Jugá gratis, sin gastar vidas ni monedas»). Ahora: «Elegí un juego del universo Girá y Adiviná. Cada juego tiene su propia energía ⚡ que se recarga sola con el tiempo.» (EN en i18n.js, RU en i18n-ru-juegos.js; los dos ?v=en1713). Probado en ES/EN/RU.
+
 ### 29/12/2026 — v1712 Pee vs Poop (Batalla Naval del Baño) gasta ⚡ energía
 - Gonzalo: «Pee vs Poop no tiene energía, poné ya». `batalla-naval-bano` en `Fichas.JUEGOS`; gasta al tocar «Jugar» contra la compu (batalla-naval-bano.html, `parent.Fichas.usar`) y en el duelo contra bot (`PeeVsPoop.begin` cuando `Duelo.contraBot()`; si no hay energía vuelve al inicio del juego). Con un amigo real no gasta. Probado: 3 → 2 → 1 → 0 y a la 4.ª sale el cartel de recargar. batalla-naval-bano.html?v=en1712.
 

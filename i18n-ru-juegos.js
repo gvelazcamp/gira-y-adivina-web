@@ -128,7 +128,7 @@ Not now|Не сейчас
 Play more Girá y Adiviná games|Больше игр Girá y Adiviná
 ✦ MORE GAMES, MORE CHALLENGES|✦ БОЛЬШЕ ИГР, БОЛЬШЕ ВЫЗОВОВ
 MORE GAMES, MORE CHALLENGES|БОЛЬШЕ ИГР, БОЛЬШЕ ВЫЗОВОВ
-Pick a game from the Girá y Adiviná universe. Play free, without spending lives or coins.|Выбери игру из вселенной Girá y Adiviná. Играй бесплатно, без жизней и монет.
+Pick a game from the Girá y Adiviná universe. Each game has its own energy ⚡ that refills by itself over time.|Выбери игру из вселенной Girá y Adiviná. У каждой игры своя энергия ⚡, она восстанавливается сама со временем.
 All|Все
 🤝 Team|🤝 Команда
 ⚔️ Vs friend|⚔️ Против друга

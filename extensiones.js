@@ -684,7 +684,7 @@ const Extensiones=(()=>{
     vista="lobby";salirTV();mostrar();pintarTV();Fichas.enJuego("");
     shell.querySelector("#extTitulo").textContent="Jugá más juegos de Girá y Adiviná";
     const selector=modoTVDisponible()?'<div class="ext-selector-modo" role="group" aria-label="Modo de pantalla"><span>Pantallas</span><button type="button" data-modo="celular" aria-pressed="true">📱 Celular</button><button type="button" data-modo="tv" aria-pressed="false">📺 TV</button></div>':"";
-    contenido.innerHTML='<div class="ext-hero"><span>✦ MÁS JUEGOS, MÁS DESAFÍOS</span><h2>Extensiones</h2><p>Elegí un juego del universo Girá y Adiviná. Jugá gratis, sin gastar vidas ni monedas.</p></div><div id="extSecciones"></div>';
+    contenido.innerHTML='<div class="ext-hero"><span>✦ MÁS JUEGOS, MÁS DESAFÍOS</span><h2>Extensiones</h2><p>Elegí un juego del universo Girá y Adiviná. Cada juego tiene su propia energía ⚡ que se recarga sola con el tiempo.</p></div><div id="extSecciones"></div>';
     selectorLobby=selector;filtroLobby=FILTROS_LOBBY.some(f=>f.id===filtroInicial)?filtroInicial:"todos";pintarSecciones();
     shell.scrollTop=0;
     if(extensionVisible(EXTENSIONES.find(x=>x.id==="truco-uruguayo"))&&navigator.onLine!==false)void TrucoExtension.preparar(shell);

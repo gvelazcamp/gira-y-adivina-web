@@ -314,7 +314,7 @@ window.GyaGameLocale={lang,lookup,block,restore,text,paint};
   };
   /* Extensiones: lobby y records (07/12/2026) */
   Object.assign(EN,{
-  "Jugar en la tele":"Play on TV","✦ MÁS JUEGOS, MÁS DESAFÍOS":"✦ MORE GAMES, MORE CHALLENGES","Extensiones":"Extensions","Elegí un juego del universo Girá y Adiviná. Jugá gratis, sin gastar vidas ni monedas.":"Pick a game from the Girá y Adiviná universe. Play free, without spending lives or coins.",
+  "Jugar en la tele":"Play on TV","✦ MÁS JUEGOS, MÁS DESAFÍOS":"✦ MORE GAMES, MORE CHALLENGES","Extensiones":"Extensions","Elegí un juego del universo Girá y Adiviná. Cada juego tiene su propia energía ⚡ que se recarga sola con el tiempo.":"Pick a game from the Girá y Adiviná universe. Each game has its own energy ⚡ that refills by itself over time.",
   "Modo de pantalla":"Screen mode","Pantallas":"Screens","📱 Celular":"📱 Phone","📺 TV":"📺 TV","Próximamente":"Coming soon","Contra la compu":"Against the computer","BOT · Online · Voz":"BOT · Online · Voice",
   "Mejor: # partidas":"Best: # games","Mejor: # partida":"Best: # game","Mejor: Nivel #":"Best: Level #","Mejor: # puntos":"Best: # points","Mejor: # armados":"Best: # built","Mejor: # resueltos":"Best: # solved","Mejor: # resuelto":"Best: # solved",
   "Mejor: # rondas":"Best: # rounds","Mejor: # aciertos":"Best: # hits","Mejor: Contra la compu":"Best: Against the computer","Mejor: # pares":"Best: # pairs","Mejor: # palabras":"Best: # words","Mejor: # victorias":"Best: # wins","Mejor: # segundos":"Best: # seconds",
