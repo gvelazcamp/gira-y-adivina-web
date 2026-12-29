@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;color:#fff;font-family:Outfit,system-ui,sans-seri
 #chatR{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #chatR button{border:0;border-radius:999px;padding:6px 10px;background:#4a3a6a;color:#fff;font:700 13px Outfit,system-ui,sans-serif}
 #chatF{display:flex;gap:6px;margin:0}
-#chatI{flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid #4a3a6a;background:#160f26;color:#fff;font:600 15px Outfit,system-ui,sans-serif}
+#chatI{flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid #4a3a6a;background:#160f26;color:#fff;font:600 16px Outfit,system-ui,sans-serif}
 #chatF button{width:48px;border:0;border-radius:12px;background:var(--oro);color:#2a1700;font-size:18px;font-weight:900}
 html.tvver #fuerza,html.tvver #fzZona,html.tvver #finoA,html.tvver #finoB,html.tvver #finoTxt,html.tvver #ojo,html.tvver #tiza,html.tvver #chatB,html.tvver #volver,html.tvver #musB,html.tvver #taco{display:none!important}
 html.tvver #barra{grid-template-columns:1fr auto 1fr;gap:28px}html.tvver #j0{justify-self:end}html.tvver #j1{justify-self:start}
@@ -756,8 +756,22 @@ function notaSim(r){const p=st.turno,g=grupoJug(p),neg=enNegra(p);
   if(r.blancaAdentro||r.primera==null||!bolaValida(r.primera))return 0.03;
   if(r.metidas.some(m=>m.n===8)&&!(neg&&(st.negra[p]==null||r.metidas.find(m=>m.n===8).pocket===st.negra[p])))return 0.01;
   const buena=r.metidas.some(m=>m.n===8?neg:(!g?true:grupoDe(m.n)===g));return buena?1.6:0.45;}
+/* 29/12/2026 (Gonzalo: «a la máquina le quedaba solo la negra y la metió en cualquier tronera»): con la negra, la compu
+   nunca elige un tiro que la meta en otra tronera (ni con el pequeño error de pulso); si no tiene tiro seguro, toca suave. */
+function tiroNegra(t0){
+  const b=blanca(),o8=bolas.find(o=>o.dentro&&o.n===8);if(!o8)return t0;
+  const lista=t0?[t0,...(ultCands||[]).filter(c=>c!==t0).slice(0,5)]:[];
+  const base=Math.atan2(o8.y-b.y,o8.x-b.x),dd=Math.hypot(o8.x-b.x,o8.y-b.y),fino=Math.asin(Math.min(1,1.6*R/Math.max(dd,2*R)));
+  [-1,-.6,-.3,0,.3,.6,1].forEach(k=>[0.12,0.22].forEach(fz=>lista.push({p:0,ang:base+k*fino,fuerza:fz,tipo:"segura"})));
+  const malo=(a,fz)=>{const r=simular(a,fz);return r.blancaAdentro||r.metidas.some(m=>m.n===8&&m.pocket!==st.negra[st.turno]);};
+  const maxP=Math.max(...lista.map(c=>c.p),0)||1;let mejor=null,mp=-1;
+  for(const c of lista){const n=notaSim(simular(c.ang,c.fuerza));if(n<0.45)continue;
+    if(n<1.6&&c.fuerza>0.3)continue;/* si no la puede meter segura, solo la toca suave */const v=n>=1.6?20+c.p/maxP:10-c.fuerza*3;if(v<=mp)continue;
+    if([-0.017,-0.009,0.009,0.017].some(e=>malo(c.ang+e,c.fuerza)))continue;mp=v;mejor=c;}
+  return mejor||lista.find(c=>c.tipo==="segura"&&c.fuerza<0.15)||t0;
+}
 function tiroPensado(){
-  const t0=mejorTiro();if(!t0||st.saque)return t0;
+  const t0=mejorTiro();if(!st.saque&&enNegra(st.turno))return tiroNegra(t0);if(!t0||st.saque)return t0;
   const lista=[t0,...(ultCands||[]).filter(c=>c!==t0).slice(0,5)];
   const extra=bolas.filter(o=>o.dentro&&o.n&&bolaValida(o.n)&&caminoLibre(blanca().x,blanca().y,o.x,o.y,[blanca(),o]));
   extra.slice(0,2).forEach(o=>lista.push({p:0.0001,ang:Math.atan2(o.y-blanca().y,o.x-blanca().x),fuerza:0.5,tipo:"tocar"}));

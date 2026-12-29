@@ -654,6 +654,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 
 
 
+### 29/12/2026 — v1716 Pool: la máquina no tira la negra a otra tronera · sin zoom al escribir en iPhone
+- Gonzalo: «a la máquina le quedaba solo la negra y la metió en cualquier lugar, no en la que correspondía». Si no encontraba tiro limpio a su tronera, tiraba derecho a la negra con fuerza media (sin simular) y con el pulso podía entrar en otra; además, si ningún tiro era bueno, podía elegir uno que la metía mal. Ahora `tiroNegra()` (pool.html): con la negra solo acepta tiros que, simulados con el error de pulso (±0,017 rad), nunca la meten en otra tronera ni embocan la blanca; si no la puede meter segura, la toca suave (fuerza ≤0,3). Prueba con 150 mesas al azar × 4 tiros con pulso: 0 negras en tronera equivocada (antes 3 de 160).
+- Gonzalo (captura iPhone): «en el pool cuando escribís un mensaje queda zoom… fijate si no sucede en otro juego». iOS agranda la pantalla al tocar un campo con letra de menos de 16 px y los juegos corren dentro de index.html, que no limitaba el zoom. Ahora index.html y tutti.html agregan `maximum-scale=1` al viewport SOLO en iPhone/iPad (sacar el zoom automático vale para todos los juegos con chat o campos; iOS igual deja pellizcar). Android no cambia. El campo del chat del Pool pasó a 16 px.
+
 ### 29/12/2026 — v1715 Concurso de Triples: sin destello al agarrar la pelota
 - Gonzalo: «sigue haciendo el destello la mano al agarrar la bola». En el cuadro del agarre cambiaban a la vez la foto de la mano (abierta → con pelota, 1412 px) y la del carrito (una pelota menos), y además se armaba el sonido de ruido y se actualizaba el marcador: en celulares eso podía saltear un cuadro o mostrar la foto sin decodificar (destello).
 - Ahora: manos y carritos se copian una vez a un canvas al cargar (`aLienzo`, con `decode()`) y se dibujan desde ahí; el ruido se arma una sola vez por duración (`ruidoBuf`); el sonido y el marcador del agarre van fuera del cuadro (`setTimeout 0`). Captura cuadro a cuadro: ya no se saltea el cuadro del agarre. concurso-triples v24.
