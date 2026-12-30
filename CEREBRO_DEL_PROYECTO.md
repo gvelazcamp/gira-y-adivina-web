@@ -660,6 +660,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1731 Conga: el botón Cortar aparece siempre que se puede
+- Gonzalo (captura): «acá yo ya tendría que poder cortar y el juego lo dice y no se corta». Decía «¡Podés cortar!», pero el botón ✂️ Cortar solo salía si la carta subida era justo la que deja cortar (él tenía subido el 4 de oro y había que tirar el 1 de espada). Ahora, si se puede cortar, el botón está siempre: sin carta subida, o con una que no sirve, dice «✂️ Cortar · tirás el 1 de espada» y corta tirando la correcta. Igual en Conga, Chinchón y Rummy (pedido: «fijate si en el Rummy o Chinchón pasa algo parecido»).
+- Chinchón y Rummy: al repartir se da vuelta una carta para empezar el pozo (como en la mesa); antes el mano arrancaba con el pozo vacío y solo podía levantar del mazo. Reglas actualizadas ES/EN/RU.
+- «Te deja agarrar del mazo cuando alguien no descartó aún»: probado, en el turno del otro tocar el mazo no hace nada; no se pudo reproducir, se le pidió más detalle.
+- conga.html?v=14.
+
 ### 30/12/2026 — v1730 Conga / Chinchón / Rummy publicado para todos
 - Gonzalo: «publicá para todos con anuncios y todo».
 - Se sacó `soloGonzalo` de `conga` en EXTENSIONES. Primero en el filtro «✨ Novedades» y agregado a «⚔️ Vs amigo». No se mandó popup de novedades.
