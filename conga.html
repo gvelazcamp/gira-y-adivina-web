@@ -189,7 +189,7 @@ const valor=c=>esJ(c)?25:esFr(c)&&num(c)>10?10:num(c);/* rummy: J, Q y K valen 1
 const urlCarta=c=>esJ(c)?(V_().fr?"assets/conga/fr/joker.webp":"assets/conga/comodin.webp"):"assets/conga/c/"+c+".webp"; /* 30/12/2026: cartas propias de la Conga con el número grande y el palo dibujados en la carta (se agrandan y achican con ella) */
 function barajar(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function mazoNuevo(){const m=[],fr=V_().fr;for(const p of fr?PFR:PALOS)for(let n=1;n<=(fr?13:12);n++)m.push(p+n);m.push("J1","J2");return barajar(m);}
-const PRE=[];function precargar(){const fr=V_().fr,l=["J1"];for(const p of fr?PFR:PALOS)for(let n=1;n<=(fr?13:12);n++)l.push(p+n);l.forEach(c=>{const im=new Image();im.src=urlCarta(c);PRE.push(im);});}
+const ESP_IZQ=/^e[123]$/;const PRE=[];function precargar(){if(!V_().fr)["e1","e2","e3"].forEach(c=>{const im=new Image();im.src="assets/conga/c/"+c+"i.webp";PRE.push(im);});const fr=V_().fr,l=["J1"];for(const p of fr?PFR:PALOS)for(let n=1;n<=(fr?13:12);n++)l.push(p+n);l.forEach(c=>{const im=new Image();im.src=urlCarta(c);PRE.push(im);});}
 
 /* Juego: 3 o 4 cartas del mismo número (palos distintos). Escalera: 3 o más seguidas del mismo palo. Un comodín por juego. */
 function esJuego(cs){if(cs.length<3||cs.length>4)return false;const nj=cs.filter(c=>!esJ(c));if(cs.length-nj.length>1||nj.length<2)return false;
@@ -347,8 +347,10 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
   const J=yo>=0?S.jug[yo]:null;
   if(J&&!arr){const seq=manoOrden(J),pa=particion(seq);let gi=0;const nuevas=J.mano.filter(c=>!ultMano.includes(c));
     if(sel&&!J.mano.includes(sel))sel=null;
-    const poner=(c,col,gap,suelta)=>{const e=cartaEl(c,(gap?"gap ":"")+(suelta?"suelta":""));if(col)e.style.setProperty("--g",col);if(c===sel)e.classList.add("sel");if(nuevas.includes(c)&&ultMano.length)e.classList.add("nueva");e.onpointerdown=ev=>iniciarArrastre(ev,c,e);M.appendChild(e);};
+    const poner=(c,col,gap,suelta)=>{const e=cartaEl(c,(gap?"gap ":"")+(suelta?"suelta":""));if(col)e.style.setProperty("--g",col);if(c===sel)e.classList.add("sel");if(nuevas.includes(c)&&ultMano.length)e.classList.add("nueva");if(ESP_IZQ.test(c))e.style.backgroundImage="url(assets/conga/c/"+c+"i.webp)";e.onpointerdown=ev=>iniciarArrastre(ev,c,e);M.appendChild(e);};
     pa.segs.forEach((sg,si)=>{if(sg.g){const col=COL[gi++%COL.length];sg.g.forEach((c,k)=>poner(c,col,k===0&&si>0,false));}else poner(sg.s,null,si>0&&!!pa.segs[si-1].g,true);});
+    /* 1, 2 y 3 de espada: en la mano (tapadas por la de al lado) la espada va corrida a la izquierda; la última de la mano, entera, va centrada */
+    {const ul=M.lastElementChild;if(ul&&ESP_IZQ.test(ul.dataset.c))ul.style.backgroundImage="url("+urlCarta(ul.dataset.c)+")";}
     const ar={suma:pa.suma};
     ultMano=J.mano.slice();
     const su=$("yoSu");if(J.mano.length===8){const d=mejorDescarte(J.mano,S.tomo);su.textContent=d.suma<=maxS()?"✂️ "+T("¡Podés cortar!","You can cut!","Можно закончить!"):T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",d.suma<=maxS());}
