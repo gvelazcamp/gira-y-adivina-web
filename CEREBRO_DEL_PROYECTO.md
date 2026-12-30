@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1729 Conga: revisión de Chinchón y Rummy (todo igual que la Conga)
+- Gonzalo: «quedó imponente todo; fijate bien las reglas del Rummy y el Chinchón, que todo funcione igual».
+- Probado en las 3 variantes: mazo completo con sus imágenes nuevas (Conga y Chinchón 48+2 con 8 y 9 = 50; Rummy 52+2 = 54; ninguna imagen falta), reparto (Chinchón y Rummy 7 cada uno y el mano levanta), enganche con animación, «¡CHINCHÓN!»/«¡RUMMY!»/«¡CONGA!» que gana la partida, seguir la partida cortada, mesa violeta. Reglas: Chinchón sin comodín (con comodín es corte normal), escaleras sin dar la vuelta (Q-K-A y K-A-2 no valen; A-2-3 sí), 7-8-9 válido en las españolas. 40 partidas solo de bots por variante: 0 errores.
+- Arreglado: cuando el que junta las 7 sos vos, ahora dice «¡Juntaste las 7 en escalera y ganás la partida!» (antes «Vos juntó…»).
+
 ### 30/12/2026 — v1728 Conga: mesa de paño violeta con baranda y línea dorada
 - Gonzalo pidió «assets de imágenes para mejorar el fondo del juego, el verde»; se le mandaron 4 opciones (paño verde, baranda de madera, Sol de Mayo, violeta y dorado) y eligió «El violeta».
 - Hecho liviano y para cualquier pantalla: `#mesa` = textura de paño que se repite (`assets/conga/pano.webp`, 256 px, 38 KB) sobre un degradé violeta (#5a3c98 → #24163f); la baranda es `#mesa::before` con sombras (violeta oscuro + línea dorada #f5b301 de 2 px + sombra interior), así queda en el borde también en PC. `#mesa` tiene 6 px de margen a los costados para que nada pise la línea.
