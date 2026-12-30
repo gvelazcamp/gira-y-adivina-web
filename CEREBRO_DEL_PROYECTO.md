@@ -663,6 +663,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 ### 30/12/2026 — v1736 Chinchón y Rummy: reglas del corte como el reglamento que pasó Gonzalo
 - Gonzalo pasó capturas de las reglas del Chinchón (ConectaGames): 7 cartas y una boca arriba al pozo, cortar con 5 o menos combinando 4–7 cartas, −10 con todo combinado, comodín 25, chinchón = 7 seguidas del mismo palo sin comodín, afuera al pasar 100, enganchar (acomodar) al final.
 - Ya estaba igual casi todo. Agregado solo en Chinchón y Rummy (`reglasCh` en VARS; la Conga no se tocó): no se puede cortar con los 2 comodines en la mano; si alguien corta con −10, nadie engancha (en el resultado: «Cortó con −10: no se puede enganchar»); máximo 3 sueltas para cortar (en la práctica ya pasaba siempre). El botón Cortar, «¡Podés cortar!» y los bots usan la misma regla (`corteOK`). Reglas ES/EN/RU actualizadas.
+- Gonzalo confirmó: «en la Conga está todo ok lo que tenemos» → la Conga NO lleva estas reglas (sí se corta con 2 comodines y se engancha después del −10). No cambiarla.
 - No se puso: «chinchón no válido −50» (el juego valida solo, no se puede cantar mal) ni «si el que cortó llega al máximo y los demás lo pasan, gana el que no cortó» (raro; queda como hoy: gana el último que no pasó 100). conga.html?v=18.
 
 ### 30/12/2026 — v1735 Conga: la conga (las 7 en escalera) es sin comodín
