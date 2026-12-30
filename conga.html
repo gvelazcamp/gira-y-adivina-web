@@ -113,6 +113,7 @@ html,body{height:100%;background:#0d2a1c;color:#fff;font-family:Outfit,system-ui
 #engMsg{min-height:2.6em;margin:4px 0 2px;font-size:.88rem;font-weight:700;color:#d8ffe6;background:#35d46a22;border:1px solid #35d46a77;border-radius:12px;padding:6px 8px;opacity:0}
 #engMsg.ver{animation:engv .35s forwards}#engMsg b{color:#7dffb0}#engMsg span{color:#ffd54a;font-weight:900}@keyframes engv{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}.tot span{background:#0006;border-radius:10px;padding:4px 9px;font-size:.82rem;font-weight:800}.tot span.out{opacity:.5;text-decoration:line-through}
+.capa.violeta{background:#140a26cc}.caja.violeta{background:linear-gradient(#3a2766,#22163f);border-color:#f5b301}
 #toast{position:absolute;left:50%;bottom:40%;transform:translateX(-50%);z-index:12;background:#000d;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;font-size:.9rem;max-width:90%;text-align:center}
 #aviso{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);z-index:7;font-weight:900;font-size:2.6rem;color:#ffd54a;text-shadow:0 4px 0 #000,0 0 30px #000;opacity:0;pointer-events:none;transition:.25s;text-align:center;white-space:nowrap}
 #aviso.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -430,7 +431,7 @@ function guardado(){try{return JSON.parse(localStorage.getItem("gya_conga")||"{}
 function guardar(g){try{localStorage.setItem("gya_conga",JSON.stringify(g));}catch(_){}}
 
 /* ---------- Capas ---------- */
-function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;}
+function capaM(h,vio){$("cajaM").innerHTML=h;$("cajaM").classList.toggle("violeta",!!vio);$("capaM").classList.toggle("violeta",!!vio);$("capaM").hidden=false;}
 function cerrarM(){$("capaM").hidden=true;}
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),2600);}
 function aviso(t,ms,fs){const a=$("aviso");a.textContent=t;a.style.fontSize=fs||"";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),ms||1100);}
@@ -450,9 +451,9 @@ function irMenu(){clearTimeout(botT);animClave="";animHasta=0;$("barajar").hidde
   capaM(`<img class="logo" src="assets/conga/comodin.webp" alt=""><h1>🃏 ${NOMBRE_JUEGO}</h1><p>${T("La conga uruguaya: armá juegos y escaleras con la baraja española y cortá antes que los demás.","Uruguayan Conga: make sets and runs with the Spanish deck and cut before the others.","Уругвайская конга: собирай комбинации испанскими картами и заканчивай раньше всех.")}${g.ganadas?" 🏆 "+g.ganadas:""}</p>
   <button class="btn p" id="mBots">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button>
   <button class="btn wpp" id="mSala">👥 ${T("Jugar con amigos","Play with friends","Играть с друзьями")}</button>
-  <button class="btn def" id="mDef">🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</button>
+  <button class="btn def" id="mDef">🌎 ${T("Defendé tu invicto","Defend your winning streak","Защити свою серию побед")}</button>
   <button class="btn s" id="mReglas">📖 ${T("Cómo se juega","How to play","Как играть")}</button>
-  <button class="btn s" id="mSalir">${T("Salir","Leave","Выйти")}</button>`);
+  <button class="btn s" id="mSalir">${T("Salir","Leave","Выйти")}</button>`,true);
   $("mBots").onclick=()=>elegirCant(false);$("mSala").onclick=menuSala;$("mDef").onclick=defAbrir;$("mReglas").onclick=()=>{capaM(`<h1>📖 ${T("Cómo se juega","How to play","Как играть")}</h1>${reglasHtml()}<button class="btn p" id="rV">${T("Entendido","Got it","Понятно")}</button>`);$("rV").onclick=irMenu;};
   $("mSalir").onclick=salir;}
 function elegirCant(def){capaM(`<h1>🌐 ${T("¿Cuántos juegan?","How many players?","Сколько игроков?")}</h1><p>${T("Rivales online de todo el mundo.","Online opponents from all over the world.","Соперники онлайн со всего мира.")}</p>
@@ -551,7 +552,7 @@ function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
 function defAbrir(){const d=pdDatos();
   if(!miNombre()||miNombre()===T("Vos","You","Ты")){toast(T("Creá tu jugador para defender tu país.","Create your player to defend your country.","Создай игрока, чтобы защищать свою страну."));return;}
   if(d.si){defRanking();return;}
-  capaM(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1>
+  capaM(`<h1>🌎 ${T("Defendé tu invicto","Defend your winning streak","Защити свою серию побед")}</h1>
   <p>${T("Ganá partidas de Conga contra rivales online y sumá <b>+100 por cada victoria</b> en el <b>Ranking mundial de la Conga</b>.","Win Conga matches against online opponents and get <b>+100 for every win</b> in the <b>Conga World Ranking</b>.","Выигрывай партии в Конгу и получай <b>+100 за каждую победу</b> в <b>мировом рейтинге Конги</b>.")}</p>
   <p>${T("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
   <div class="pd-yo"><img src="${urlB(miPais())}" alt=""><b>${escH(miNombre())}</b></div>
@@ -561,7 +562,7 @@ function defRanking(){const d=pdDatos(),ap=miNombre();
   const L=pdBots().filter(b=>b.nombre.toLowerCase()!==ap.toLowerCase());L.push({nombre:ap,pais:miPais(),avatar:miAvatar(),pts:d.pts||0,yo:true});
   L.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
   const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><img class="pb" src="${urlB(f.pais)}" alt="">${urlAv(f.avatar)?`<img class="av" src="${urlAv(f.avatar)}" alt="">`:'<span class="av">🙂</span>'}<b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)}</em></li>`;
-  capaM(`<h1>🌎 ${T("Defendé tu país","Defend your country","Защити свою страну")}</h1><p>🏆 ${T("Ranking mundial de la Conga","Conga World Ranking","Мировой рейтинг Конги")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p>
+  capaM(`<h1>🌎 ${T("Defendé tu invicto","Defend your winning streak","Защити свою серию побед")}</h1><p>🏆 ${T("Ranking mundial de la Conga","Conga World Ranking","Мировой рейтинг Конги")} · <b>+100</b> ${T("por victoria","per win","за победу")}</p>
   <ol class="pd-lista">${L.map(fila).join("")}</ol>
   <button class="btn def" id="pdJugar">⚔️ ${T("Jugar y sumar puntos","Play and score points","Играть и набирать очки")}</button>
   <button class="pd-chico" id="pdSalir">${T("No quiero aparecer en el ranking","I don't want to be in the ranking","Не хочу быть в рейтинге")}</button>

@@ -659,6 +659,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1720 Conga: popup de inicio violeta y «Defendé tu invicto»
+- Gonzalo: «el popup de inicio sea violeta como los demás… en vez de Defendé tu país, Defendé tu invicto; todo como está, solo cambiale el nombre». El menú de la Conga usa la caja violeta (como Fut Tap, borde dorado); los demás popups siguen verdes. El modo se llama «Defendé tu invicto» (EN «Defend your winning streak», RU «Защити свою серию побед»); funciona igual que antes.
+
 ### 30/12/2026 — v1719 Conga: el enganche se ve (animación)
 - Gonzalo (captura): «después si yo puedo colocar juegos porque tengo una carta, ¿dónde le coloco? Ej. la máquina tiene 2 3 4 y yo un 5» → eligió que siga automático pero visible: «una animación que lo muestre… algo visible que diga».
 - Al cortar, cada carta que entra en un juego del que cortó vuela (se agranda y cae) desde las sueltas del jugador hasta ese juego, queda pegada con borde verde y sale el cartel «🔗 Enganchaste el 5 de espada en el juego de X · −5» (una por una, cada 1,5 s). `S.res.engs` guarda quién, qué carta y en qué juego; `S.res.melds` los juegos del que cortó con lo enganchado.
