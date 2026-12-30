@@ -216,6 +216,7 @@ Este archivo orienta; el código conserva la implementación, los datos conserva
 - **REGLA DE GONZALO (19/10/2026): el deslizado (scroll) NUNCA se toca.** Nada de `overscroll-behavior`, `touch-action`, `scroll-snap`, `scroll-behavior`, `overflow` en html/body ni listeners de touch/wheel que frenen el deslizar en las pantallas del juego. Si algo parece pedirlo (p. ej. la recarga al deslizar hacia abajo), preguntarle antes a Gonzalo. Los juegos con PantallaFija/canvas propios (Puzzle, Bomba, etc.) manejan su propio toque y no cuentan.
 - **REGLA DE GONZALO (ruleta de la partida):** el PRIMER giro de cada partida nunca es PIERDE TURNO ni QUIEBRA, y nunca salen dos "malos" seguidos (PIERDE TURNO o QUIEBRA, de cualquier jugador). Vale en todos los modos (máquina, sala de a dos, Sala TV, local): todos los giros pasan por hostGirar() (index.html), con S.girosHechos y S.ultimoMalo.
 - **REGLA DE GONZALO (08/11/2026): todo lo que sea promoción (anuncios, links de bio, campañas) se arma como la página de Doña Rosa: página de llegada liviana (1–2 s), solo jugar (sin «Saltar» al entrar), el juego se precarga mientras juega, Android → Google Play primero, sin pedir nombre al seguir y el registro al ganar la primera partida, embudo medido paso a paso y prueba con navegador de Instagram + 4G + gzip antes de publicar.** Detalle en `promo/REGLAS-PROMOCION.md`.
+- **REGLA DE GONZALO (30/12/2026): «siempre todos los juegos tienen que seguir la visual del juego».** Los popups de un juego nuevo usan el mismo estilo que los demás juegos: caja violeta (degradé #3a2766→#22163f) con borde dorado, como Fut Tap/Conga; no inventar otro color de popup por juego.
 - Para audio, revisar referencias existentes antes de sustituir una pista. No borrar música o sonidos de otras extensiones por cambiar una sola.
 
 ## 5. Recuperación: encontrar y reactivar el contexto necesario
@@ -659,8 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1721 Conga: todos los popups violetas
+- Gonzalo: «sí, siempre todos los juegos tienen que seguir la visual del juego». Todos los popups de la Conga (inicio, sala, fin de mano, fin de partida, ranking, rendirse) son violetas con borde dorado; la mesa sigue verde. Quedó como regla en «Reglas de contenido y visuales».
+
 ### 30/12/2026 — v1720 Conga: popup de inicio violeta y «Defendé tu invicto»
-- Gonzalo: «el popup de inicio sea violeta como los demás… en vez de Defendé tu país, Defendé tu invicto; todo como está, solo cambiale el nombre». El menú de la Conga usa la caja violeta (como Fut Tap, borde dorado); los demás popups siguen verdes. El modo se llama «Defendé tu invicto» (EN «Defend your winning streak», RU «Защити свою серию побед»); funciona igual que antes.
+- Gonzalo: «el popup de inicio sea violeta como los demás… en vez de Defendé tu país, Defendé tu invicto; todo como está, solo cambiale el nombre». El menú de la Conga usa la caja violeta (como Fut Tap, borde dorado); desde v1721 todos los popups. El modo se llama «Defendé tu invicto» (EN «Defend your winning streak», RU «Защити свою серию побед»); funciona igual que antes.
 
 ### 30/12/2026 — v1719 Conga: el enganche se ve (animación)
 - Gonzalo (captura): «después si yo puedo colocar juegos porque tengo una carta, ¿dónde le coloco? Ej. la máquina tiene 2 3 4 y yo un 5» → eligió que siga automático pero visible: «una animación que lo muestre… algo visible que diga».

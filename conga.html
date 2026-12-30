@@ -78,13 +78,13 @@ html,body{height:100%;background:#0d2a1c;color:#fff;font-family:Outfit,system-ui
 #acciones .tirar{background:linear-gradient(#ff9a3c,#e8650f);box-shadow:0 3px 0 #9c3d00}
 #acciones .cortar{background:linear-gradient(#35d46a,#1aa64a);box-shadow:0 3px 0 #0d6b2e;animation:latido 1s infinite}
 #acciones .ord{background:#ffffff22}
-.capa{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#03140bcc;padding:16px}
+.capa{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#140a26cc;padding:16px}
 .capa[hidden]{display:none}
-.caja{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(#1d4a32,#10301f);border:2px solid #ffd54a;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 20px 60px #000c}
+.caja{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 20px 60px #000c}
 .caja h1{font-size:1.5rem;font-weight:900;color:#ffd54a;margin-bottom:8px}
-.caja p{color:#e2f3e8;line-height:1.4;margin-bottom:10px;font-size:.95rem}
+.caja p{color:#ece4ff;line-height:1.4;margin-bottom:10px;font-size:.95rem}
 .caja .grande{font-size:2.4rem;font-weight:900;margin:6px 0}
-.caja ul.reglas{text-align:left;color:#e2f3e8;font-size:.9rem;line-height:1.4;margin:0 0 8px 18px}
+.caja ul.reglas{text-align:left;color:#ece4ff;font-size:.9rem;line-height:1.4;margin:0 0 8px 18px}
 .caja ul.reglas li{margin:4px 0}
 .btn{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-size:1.05rem;font-weight:900;margin-top:9px;cursor:pointer;color:#fff}
 .btn.p{background:linear-gradient(#ff9a3c,#e8650f);box-shadow:0 4px 0 #9c3d00}
@@ -113,7 +113,6 @@ html,body{height:100%;background:#0d2a1c;color:#fff;font-family:Outfit,system-ui
 #engMsg{min-height:2.6em;margin:4px 0 2px;font-size:.88rem;font-weight:700;color:#d8ffe6;background:#35d46a22;border:1px solid #35d46a77;border-radius:12px;padding:6px 8px;opacity:0}
 #engMsg.ver{animation:engv .35s forwards}#engMsg b{color:#7dffb0}#engMsg span{color:#ffd54a;font-weight:900}@keyframes engv{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}.tot span{background:#0006;border-radius:10px;padding:4px 9px;font-size:.82rem;font-weight:800}.tot span.out{opacity:.5;text-decoration:line-through}
-.capa.violeta{background:#140a26cc}.caja.violeta{background:linear-gradient(#3a2766,#22163f);border-color:#f5b301}
 #toast{position:absolute;left:50%;bottom:40%;transform:translateX(-50%);z-index:12;background:#000d;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;font-size:.9rem;max-width:90%;text-align:center}
 #aviso{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);z-index:7;font-weight:900;font-size:2.6rem;color:#ffd54a;text-shadow:0 4px 0 #000,0 0 30px #000;opacity:0;pointer-events:none;transition:.25s;text-align:center;white-space:nowrap}
 #aviso.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -431,7 +430,7 @@ function guardado(){try{return JSON.parse(localStorage.getItem("gya_conga")||"{}
 function guardar(g){try{localStorage.setItem("gya_conga",JSON.stringify(g));}catch(_){}}
 
 /* ---------- Capas ---------- */
-function capaM(h,vio){$("cajaM").innerHTML=h;$("cajaM").classList.toggle("violeta",!!vio);$("capaM").classList.toggle("violeta",!!vio);$("capaM").hidden=false;}
+function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;}
 function cerrarM(){$("capaM").hidden=true;}
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),2600);}
 function aviso(t,ms,fs){const a=$("aviso");a.textContent=t;a.style.fontSize=fs||"";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),ms||1100);}
@@ -453,7 +452,7 @@ function irMenu(){clearTimeout(botT);animClave="";animHasta=0;$("barajar").hidde
   <button class="btn wpp" id="mSala">👥 ${T("Jugar con amigos","Play with friends","Играть с друзьями")}</button>
   <button class="btn def" id="mDef">🌎 ${T("Defendé tu invicto","Defend your winning streak","Защити свою серию побед")}</button>
   <button class="btn s" id="mReglas">📖 ${T("Cómo se juega","How to play","Как играть")}</button>
-  <button class="btn s" id="mSalir">${T("Salir","Leave","Выйти")}</button>`,true);
+  <button class="btn s" id="mSalir">${T("Salir","Leave","Выйти")}</button>`);
   $("mBots").onclick=()=>elegirCant(false);$("mSala").onclick=menuSala;$("mDef").onclick=defAbrir;$("mReglas").onclick=()=>{capaM(`<h1>📖 ${T("Cómo se juega","How to play","Как играть")}</h1>${reglasHtml()}<button class="btn p" id="rV">${T("Entendido","Got it","Понятно")}</button>`);$("rV").onclick=irMenu;};
   $("mSalir").onclick=salir;}
 function elegirCant(def){capaM(`<h1>🌐 ${T("¿Cuántos juegan?","How many players?","Сколько игроков?")}</h1><p>${T("Rivales online de todo el mundo.","Online opponents from all over the world.","Соперники онлайн со всего мира.")}</p>
