@@ -1469,6 +1469,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - 27/12/2026 13:18 — sin datos: el workflow del puente no arrancó («recent account payments have failed or your spending limit needs to be increased»; se acabaron los minutos gratis de Actions del repo privado). Hasta que se renueven los minutos no hay revisión; último dato: blog 0 de 25, sitio 28 de 83.
 - 28/12/2026 13:18 — sin datos otra vez: Actions sigue bloqueado por minutos/facturación (run 52303216687). Último dato real: blog 0/25, sitio 28/83. Se espera que vuelva con el reinicio mensual (~1/1).
 - 29/12/2026 13:18 — sin datos: Actions sigue bloqueado por facturación (run 52529249609, «recent account payments have failed»). Último dato real: blog 0/25, sitio 28/83.
+- 30/12/2026 13:18 — sin datos: Actions sigue bloqueado por facturación (run 52758239889, mismo aviso). Último dato real: blog 0/25, sitio 28/83.
 
 ### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
 - Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
