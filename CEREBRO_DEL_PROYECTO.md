@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1732 Conga: la jugada del rival se ve volar (ya no parece que te toca antes de que tire)
+- Gonzalo: «te deja agarrar del mazo apenas levantó el rival, contra un bot». La lógica estaba bien (el bot levantaba y 1–2 s después tiraba), pero la tirada aparecía de golpe en el pozo sin animación y parecía que te tocaba sin que el rival hubiera tirado.
+- Ahora la carta vuela: al levantar, del mazo (dorso) o del pozo a la casilla del rival; al tirar, sale de su casilla y cae en el pozo (650 ms). Mientras vuela, el pozo muestra la carta de antes, el mensaje sigue «Juega <rival>…» y no se puede levantar; recién cuando cae dice «Te toca». Igual en Conga, Chinchón y Rummy (y en la sala con amigos).
+- conga.html?v=15.
+
 ### 30/12/2026 — v1731 Conga: el botón Cortar aparece siempre que se puede
 - Gonzalo (captura): «acá yo ya tendría que poder cortar y el juego lo dice y no se corta». Decía «¡Podés cortar!», pero el botón ✂️ Cortar solo salía si la carta subida era justo la que deja cortar (él tenía subido el 4 de oro y había que tirar el 1 de espada). Ahora, si se puede cortar, el botón está siempre: sin carta subida, o con una que no sirve, dice «✂️ Cortar · tirás el 1 de espada» y corta tirando la correcta. Igual en Conga, Chinchón y Rummy (pedido: «fijate si en el Rummy o Chinchón pasa algo parecido»).
 - Chinchón y Rummy: al repartir se da vuelta una carta para empezar el pozo (como en la mesa); antes el mano arrancaba con el pozo vacío y solo podía levantar del mazo. Reglas actualizadas ES/EN/RU.

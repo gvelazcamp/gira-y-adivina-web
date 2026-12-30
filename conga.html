@@ -340,10 +340,11 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
       <div class="dors">${j.fuera?"":"<i></i>".repeat(Math.min(8,j.mano.length))}</div><div class="pt">${j.fuera?(j.rindio?"🏳️ ":"❌ ")+T("afuera","out","выбыл"):j.pts+" / "+LIMITE}</div>`;R.appendChild(d);}
   $("mazoN").textContent=S.mazo.length+" "+T("cartas","cards","карт");
   const top=S.pozo[S.pozo.length-1],pz=$("pozo").querySelector(".carta");
-  pz.className="carta"+(top?"":" vacia");pz.style.backgroundImage=top?"url("+urlCarta(top)+")":"";
-  if(S.ult&&(S.ult.k==="tira")&&pintar.vio!==S.seq){pz.classList.remove("nuevo");void pz.offsetWidth;pz.classList.add("nuevo");}
+  const enVuelo=vueloTira===S.seq,muestra=enVuelo?S.pozo[S.pozo.length-2]:top;
+  pz.className="carta"+(muestra?"":" vacia");pz.style.backgroundImage=muestra?"url("+urlCarta(muestra)+")":"";
+  if(S.ult&&(S.ult.k==="tira")&&S.ult.i===yo&&pintar.vio!==S.seq){pz.classList.remove("nuevo");void pz.offsetWidth;pz.classList.add("nuevo");}
   $("pozoT").textContent=T("Pozo","Discard","Сброс");
-  const miTurno=yo>=0&&S.turno===yo&&!S.jug[yo].fuera&&(S.fase==="levantar"||S.fase==="tirar");
+  const miTurno=!enVuelo&&yo>=0&&S.turno===yo&&!S.jug[yo].fuera&&(S.fase==="levantar"||S.fase==="tirar");
   $("mazo").classList.toggle("activa",miTurno&&S.fase==="levantar");$("pozo").classList.toggle("activa",(miTurno&&S.fase==="levantar"&&!!top)||(miTurno&&S.fase==="tirar"&&!!sel&&!(sel===S.tomo&&J&&J.mano.length>1)));
   /* mi mano agrupada: juegos primero (con color) y las sueltas al final */
   const M=$("mano");if(!arr)M.innerHTML="";M.classList.toggle("yoTurno",miTurno);
@@ -360,7 +361,7 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
     else{su.textContent=T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",ar.suma<=maxS());}
     $("yoPt").textContent=(J.fuera?"❌ ":"")+J.pts+" / "+LIMITE;$("yoN").textContent=(yo===S.da?"🃏 ":"")+J.nom;$("yoF").src=urlB(J.pais);}
   /* mensaje */
-  const quien=S.jug[S.turno];let m="";
+  const quien=enVuelo&&S.ult?S.jug[S.ult.i]:S.jug[S.turno];let m="";
   if(S.fase==="mano"||S.fase==="fin")m="";
   else if(J&&J.fuera)m=T("Quedaste afuera: mirá cómo sigue","You're out: watch the rest","Ты выбыл: смотри дальше");
   else if(miTurno)m=S.fase==="levantar"?T("<b>Te toca:</b> levantá del mazo o del pozo","<b>Your turn:</b> draw from the deck or the discard pile","<b>Твой ход:</b> возьми из колоды или сброса"):(sel?T("<b>Tocá el pozo</b> para tirarla (o cortá)","<b>Tap the pile</b> to discard it (or cut)","<b>Нажми на сброс</b>, чтобы сбросить (или закончи)"):T("<b>Tocá una carta</b> para subirla · arrastrá para acomodar","<b>Tap a card</b> to raise it · drag to arrange","<b>Нажми на карту</b>, чтобы поднять · перетаскивай для порядка"));
@@ -370,8 +371,22 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
   $("bRendir").hidden=!(S.fase!=="fin"&&J&&!J.fuera);
   $("tiempo").hidden=!(MODO==="sala"&&S.fase!=="mano"&&S.fase!=="fin");
   const ak=S.id+"|"+S.num;if(ak!==animClave){animClave=ak;if(S.ult&&S.ult.k==="reparte"&&S.jug.every(j=>j.mano.length<=8&&j.mano.length>=7||j.fuera))animBarajar();}
-  if(pintar.vio!==S.seq){pintar.vio=S.seq;sonidosCambio();}
+  if(pintar.vio!==S.seq){pintar.vio=S.seq;sonidosCambio();vueloRival();}
   if(S.fase==="mano"||S.fase==="fin")mostrarResultado();else if(resMostrado){resMostrado=0;cerrarM();}}
+/* 30/12/2026 (Gonzalo: «te deja agarrar del mazo apenas levantó el rival»): la jugada del rival se ve volar.
+   Levanta: la carta va del mazo/pozo a su casilla. Tira: la carta sale de su casilla y cae en el pozo; hasta que cae,
+   el pozo muestra la de antes y no se puede levantar, así no parece que te toca antes de que él tire. */
+let vueloTira=-1;
+function vueloRival(){const u=S.ult,yo=jugYo();if(!u||u.i===yo||!(u.k==="tira"||u.k==="mazo"||u.k==="pozo"))return;
+  const rv=document.querySelector('#rivales .riv[data-i="'+u.i+'"]'),mz=$("mazo").querySelector(".carta"),pz=$("pozo").querySelector(".carta");if(!rv||!mz||!pz)return;
+  const a=rv.getBoundingClientRect(),dst=(u.k==="tira"?pz:(u.k==="mazo"?mz:pz)).getBoundingClientRect();if(!a.width||!dst.width)return;
+  const W=dst.width,H=dst.height,ms=u.k==="tira"?650:520;
+  const v=document.createElement("div");v.className="carta";v.style.cssText="position:fixed;left:0;top:0;margin:0;z-index:30;pointer-events:none;width:"+W+"px;height:"+H+"px;background-image:url("+(u.k==="mazo"?"assets/truco-tv/cartas/dorso.webp":urlCarta(u.c))+")";document.body.appendChild(v);
+  const ra=[a.left+a.width/2-W/2,a.top+a.height/2-H/2],rd=[dst.left,dst.top];
+  const ini=u.k==="tira"?ra:rd,fin=u.k==="tira"?rd:ra,esc0=u.k==="tira"?.45:1,esc1=u.k==="tira"?1:.45;
+  if(u.k==="tira"){vueloTira=S.seq;animHasta=Math.max(animHasta,Date.now()+ms);pintar();}
+  const an=v.animate([{transform:`translate(${ini[0]}px,${ini[1]}px) scale(${esc0})`,opacity:.9},{transform:`translate(${fin[0]}px,${fin[1]}px) scale(${esc1})`,opacity:1}],{duration:ms,easing:"cubic-bezier(.3,.7,.4,1)",fill:"forwards"});
+  const clave=S.seq;an.onfinish=()=>{v.remove();if(u.k==="tira"&&vueloTira===clave){vueloTira=-1;if(S&&S.seq===clave){pintar();const p2=$("pozo").querySelector(".carta");p2.classList.remove("nuevo");void p2.offsetWidth;p2.classList.add("nuevo");}}};}
 function sonidosCambio(){const u=S.ult;if(!u)return;if(u.k==="tira")SND.carta();else if(u.k==="mazo"||u.k==="pozo")SND.levanta();else if(u.k==="corta")SND.corte();
   const yo=jugYo();if(u.k==="tira"&&S.turno===yo)SND.turno();
   if(u.k==="pozo"&&u.i!==yo)aviso("🫳 "+S.jug[u.i].nom.split(/[._ ]/)[0]+T(" levantó del pozo"," took the discard"," взял из сброса"),1300,"1.3rem");}
