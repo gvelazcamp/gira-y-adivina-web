@@ -70,6 +70,7 @@ html,body{height:100%;background:#24163f;color:#fff;font-family:Outfit,system-ui
 #mano .carta.drag{z-index:20;transition:none;filter:drop-shadow(0 10px 12px #000b)}
 #marca{position:absolute;width:4px;margin-left:-2px;border-radius:3px;background:#ffd54a;box-shadow:0 0 10px #ffd54a;pointer-events:none;z-index:19;display:none}
 #pozo.soltar .carta{box-shadow:0 0 0 4px #35d46a,0 0 26px #35d46a;transform:scale(1.06)}
+#mazo.nosoltar .carta{box-shadow:0 0 0 4px #ff5a5a,0 0 22px #ff5a5a;filter:brightness(.8)}
 #bOrd{border:0;border-radius:10px;background:#0008;color:#fff;font-size:.95rem;padding:3px 8px;cursor:pointer}
 #barajar{position:absolute;inset:0;z-index:6;pointer-events:none}#barajar[hidden]{display:none}
 #barajar .cb{position:absolute;border-radius:5px;background:#203a8a url(assets/truco-tv/cartas/dorso.webp) center/cover;box-shadow:0 1px 3px #000a}
@@ -419,9 +420,15 @@ document.addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return
   arr.el.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-12,Math.min(12,dx/30))}deg)`;
   const otros=arr.rects.filter(o=>o.c!==arr.c);let idx=otros.length;for(let k=0;k<otros.length;k++){if(e.clientX<otros[k].r.left+otros[k].r.width/2){idx=k;break;}}arr.idx=idx;
   arr.pozo=puedoTirarYo()&&dentro(e,$("pozo").getBoundingClientRect(),24);$("pozo").classList.toggle("soltar",arr.pozo);
+  arr.mazo=!arr.pozo&&dentro(e,$("mazo").getBoundingClientRect(),16);$("mazo").classList.toggle("nosoltar",arr.mazo);arr.fuera=dy<-110;
   const m=$("marca"),r0=arr.rects[0].r;if(arr.pozo||dy<-110||!otros.length){m.style.display="none";}else{const x=otros[idx]?otros[idx].r.left-2:otros[otros.length-1].r.right+2;m.style.left=x+"px";m.style.top=r0.top+"px";m.style.height=r0.height+"px";m.style.display="block";}});
-function finArrastre(e){if(!arr||e.pointerId!==arr.id)return;const a=arr;arr=null;$("marca").style.display="none";$("pozo").classList.remove("soltar");
+/* 30/12/2026 (Gonzalo: «la arrastro al mazo y queda como trancada»): soltarla en el mazo o fuera de la mano no hace nada raro:
+   la carta vuelve sola a su lugar y, si fue en el mazo, avisa que se tira en el pozo */
+function volverCarta(el){el.classList.remove("drag");el.style.transition="transform .22s ease-out";el.style.transform="";setTimeout(()=>{if(!arr)pintar();},240);}
+function finArrastre(e){if(!arr||e.pointerId!==arr.id)return;const a=arr;arr=null;$("marca").style.display="none";$("pozo").classList.remove("soltar");$("mazo").classList.remove("nosoltar");
   if(!a.mov){pintar();tocarCarta(a.c);return;}
+  if(e.type==="pointerup"&&a.mazo){SND.mal();toast(puedoTirarYo()?T("🚫 En el mazo no se tira: arrastrala al pozo","🚫 You can't discard on the deck: drag it to the pile","🚫 В колоду сбрасывать нельзя: перетащи в сброс"):T("🚫 Ahí no se puede dejar la carta","🚫 You can't drop the card there","🚫 Сюда карту положить нельзя"));volverCarta(a.el);return;}
+  if(!a.pozo&&(a.fuera||e.type!=="pointerup")){if(e.type==="pointerup"&&puedoTirarYo())toast(T("Para tirarla, soltala sobre el pozo","To discard it, drop it on the pile","Чтобы сбросить, отпусти её на сброс"));volverCarta(a.el);return;}
   if(e.type==="pointerup"&&a.pozo){if(S.tomo===a.c&&S.jug[jugYo()].mano.length>1){toast(T("No podés tirar la carta que levantaste del pozo","You can't discard the card you took from the pile","Нельзя сбросить карту, взятую из сброса"));pintar();return;}hacer("tirar",a.c);pintar();return;}
   if(e.type==="pointerup"&&a.idx!=null){const o=orden.filter(x=>x!==a.c);o.splice(a.idx,0,a.c);orden=o;tono(520,.04,"sine",.04);}
   pintar();}
