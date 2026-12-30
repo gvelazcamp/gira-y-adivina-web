@@ -10,9 +10,10 @@
      Prueba: solo Gonzalo (soloGonzalo en extensiones.js). Cartas: assets/truco-tv/cartas; comodín: assets/conga/comodin.webp. -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
-html,body{height:100%;background:#0d2a1c;color:#fff;font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-#mesa{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#1f7a4a 0%,#145a36 55%,#0b3a22 100%);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-#mesa::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff05 0 2px,transparent 2px 6px);pointer-events:none}
+html,body{height:100%;background:#24163f;color:#fff;font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+/* 30/12/2026: paño violeta con baranda y línea dorada (Gonzalo eligió «Violeta y dorado») */
+#mesa{position:absolute;inset:0;background:url(assets/conga/pano.webp) 0 0/256px 256px repeat,radial-gradient(ellipse at 50% 45%,#5a3c98 0%,#40287a 50%,#24163f 100%);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-left:6px;padding-right:6px}
+#mesa::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:0;box-shadow:inset 0 0 0 4px #2c1844,inset 0 0 0 5px #4a2a6a,inset 0 0 0 7px #f5b301,inset 0 0 0 8px #8a6400,inset 0 0 30px 14px #0009}
 #top{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;z-index:3}
 #top button{width:40px;height:40px;border-radius:12px;border:0;background:#0007;color:#fff;font-size:1.15rem;font-weight:800;cursor:pointer;flex:none}
 #top button[hidden]{display:none}
