@@ -481,6 +481,9 @@ Recargar|Пополнить
 Sacar publicidad|Убрать рекламу
 ¡Nuevo juego para todos: Pool Bar! 🎱|Новая игра для всех: Pool Bar! 🎱
 Concurso de Triples|Конкурс трёхочковых
+Conga|Конга
+La conga uruguaya: armá juegos con comodín y cortá con menos de 3|Уругвайская конга: собирай комбинации с джокером и заканчивай, когда меньше 3 очков
+Cartas con comodín|Карты с джокером
 5 posiciones, 6 pelotas y contra reloj, como en el All-Star|5 позиций, 6 мячей и на время, как на Матче всех звёзд
 Llegó el pool como en el bar: lisas contra rayadas y la negra va a la tronera de tu última bola. Jugá contra rivales online o invitá a un amigo por WhatsApp. Dale tiza al taco, chateá durante la partida, subí de nivel con cada victoria y compartí el resultado. ¡Ya disponible para todos!|Пул как в баре: сплошные против полосатых, а чёрный шар — в лузу твоего последнего шара. Играй с соперниками онлайн или пригласи друга через WhatsApp. Натри кий мелом, общайся в чате во время партии, повышай уровень с каждой победой и делись результатом. Уже доступно всем!
 ¡Ahora se juega en la tele con el control!|Теперь можно играть на телевизоре с пультом!
