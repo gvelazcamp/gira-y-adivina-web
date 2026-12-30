@@ -660,6 +660,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1730 Conga / Chinchón / Rummy publicado para todos
+- Gonzalo: «publicá para todos con anuncios y todo».
+- Se sacó `soloGonzalo` de `conga` en EXTENSIONES. Primero en el filtro «✨ Novedades» y agregado a «⚔️ Vs amigo». No se mandó popup de novedades.
+- Anuncios y energía como el resto: cada partida contra rivales online gasta 1 ⚡ (`Fichas.usar("conga")`; con amigos no gasta), y al terminar cada partida avisa `GYAAds.complete("conga")` (anuncio entre partidas en Android, después de la 2.ª, mínimo 3 min) y `gyaPartidaTerminada`. Sin energía sale el cartel de siempre, con «ver un anuncio» (+1 ⚡).
+- Probado con usuarios comunes: Uruguay → «Conga», Argentina → «Chinchón», EE. UU. y Rusia → «Rummy» (EN/RU); aparece en el lobby y abre sin errores.
+- Los 3 botones de variante del menú siguen siendo solo de Gonzalo.
+
 ### 30/12/2026 — v1729 Conga: revisión de Chinchón y Rummy (todo igual que la Conga)
 - Gonzalo: «quedó imponente todo; fijate bien las reglas del Rummy y el Chinchón, que todo funcione igual».
 - Probado en las 3 variantes: mazo completo con sus imágenes nuevas (Conga y Chinchón 48+2 con 8 y 9 = 50; Rummy 52+2 = 54; ninguna imagen falta), reparto (Chinchón y Rummy 7 cada uno y el mano levanta), enganche con animación, «¡CHINCHÓN!»/«¡RUMMY!»/«¡CONGA!» que gana la partida, seguir la partida cortada, mesa violeta. Reglas: Chinchón sin comodín (con comodín es corte normal), escaleras sin dar la vuelta (Q-K-A y K-A-2 no valen; A-2-3 sí), 7-8-9 válido en las españolas. 40 partidas solo de bots por variante: 0 errores.
