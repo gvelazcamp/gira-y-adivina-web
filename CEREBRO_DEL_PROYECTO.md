@@ -660,6 +660,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1734 Popup único «¡Llegó la Conga / el Chinchón / el Rummy!»
+- Gonzalo: «haceme un popup de la Conga, Chinchón y Rummy para poner cuando entren».
+- tele.js `mostrarConga()`: sale UNA sola vez por celular (`gya_pop_conga_visto`), como el de Fut Tap: en el lugar del popup de inicio de ese día (si ya le salió otro ese día, sale al día siguiente; si falta el de Fut Tap, primero ese). Mismas reglas: no en Android-navegador, no con invitaciones por link, no con otro cartel abierto, no el día de «Instalá» en iPhone. `?conga=0` lo saltea.
+- Según el país de origen: Uruguay «¡Llegó la Conga!», Argentina «¡Llegó el Chinchón!», el resto «Rummy» (ES/EN/RU). Violeta con borde dorado, chips Rivales online / Jugá con amigos / Defendé tu invicto, botón «▶ Jugar …» abre `conga`. Arte nuevo: `assets/conga/popup-es.webp` (1 al 7 de oro + comodín) y `popup-fr.webp` (A al 7 de corazones + joker), hechos con las cartas propias sobre el paño violeta.
+- Probado: UY, AR, EN y RU; sale, abre el juego y al recargar no vuelve. tele.js?v=lg1734.
+
 ### 30/12/2026 — v1733 Conga: arrastrar una carta al mazo ya no queda «trancado»
 - Gonzalo: «cuando levanto una del mazo y la quiero tirar me deja arrastrarla al mazo y queda tipo trancado; que directamente diga no permitido».
 - Ahora, al pasar una carta arrastrada sobre el mazo, el mazo se pone rojo; si la soltás ahí suena «mal», sale «🚫 En el mazo no se tira: arrastrala al pozo» y la carta vuelve sola a su lugar en la mano. Soltarla fuera de la mano (no en el pozo) también la devuelve con «Para tirarla, soltala sobre el pozo» (antes la metía en un lugar raro de la mano). Arrastrar al pozo sigue tirando. ES/EN/RU, Conga, Chinchón y Rummy. conga.html?v=16.

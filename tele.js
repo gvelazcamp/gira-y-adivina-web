@@ -272,7 +272,9 @@
     const probar=P.get("probar")==="1";
     /* 29/12/2026 (Gonzalo): popup único «¡Llegó Fut Tap!» a todos, una sola vez (gya_pop_futtap_visto); ese día no sale otro. */
     const futPend=()=>{try{if(localStorage.getItem("gya_pop_futtap_visto")==="1"||P.get("futtap")==="0")return false;const x=(window.EXTENSIONES||[]).find(e=>e.id==="futbol-tapitas");return !!(x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x)));}catch(e){return false;}};
-    try{if(!probar&&!futPend()&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
+    /* 30/12/2026 (Gonzalo): popup único «¡Llegó la Conga / el Chinchón / el Rummy!» según el país, una sola vez (gya_pop_conga_visto). Si también falta el de Fut Tap, sale ese primero y la Conga otro día. */
+    const congaPend=()=>{try{if(localStorage.getItem("gya_pop_conga_visto")==="1"||P.get("conga")==="0")return false;const x=(window.EXTENSIONES||[]).find(e=>e.id==="conga");return !!(x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x)));}catch(e){return false;}};
+    try{if(!probar&&!futPend()&&!congaPend()&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
     if(inicioPopupTimer||document.getElementById("popTeleNov"))return;
     /* 21/12/2026: no tapar invitaciones (?tutti=…&def=1 de Defendé tu país, salas, juegos por link). */
     try{if(!probar&&[...P.keys()].some(k=>/^(ext|amigo|tv|tele|tutti|sala|pool|puzzle|duelo|canta|quien|def|rosa|cap|trucoSolo|tvhost)$/.test(k)))return;}catch(e){}
@@ -284,6 +286,7 @@
       try{
         const hoy=dia(),anterior=localStorage.getItem("gya_popup_tele_dia");
         if(futPend()&&!(esIOSTele()&&window.gyaIOSInstalarHoy)){stop();localStorage.setItem("gya_popup_tele_dia",hoy);localStorage.setItem("gya_pop_futtap_visto","1");mostrarFutTap();return;}
+        if(congaPend()&&anterior!==hoy&&!(esIOSTele()&&window.gyaIOSInstalarHoy)){stop();localStorage.setItem("gya_popup_tele_dia",hoy);localStorage.setItem("gya_pop_conga_visto","1");mostrarConga();return;}
         if(!probar&&anterior===hoy){stop();return;}
         const alta=typeof esMismoDiaDeAlta==="function"&&esMismoDiaDeAlta();
         const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
@@ -378,6 +381,44 @@
       const cerrar=()=>c.remove();
       c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);c.onclick=e=>{if(e.target===c)cerrar();};
       c.querySelector("[data-jugar]").onclick=()=>{cerrar();try{window.Extensiones?.abrirJuego("futbol-tapitas");}catch(e){}};
+    }
+    function mostrarConga(){
+      const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
+      const pa=(window.paisOrigenActual&&window.paisOrigenActual())||"UY",v=pa==="UY"?"conga":pa==="AR"?"chinchon":"rummy",fr=v==="rummy";
+      const tit=v==="conga"?L("¡Llegó la Conga!","Conga is here!","Конга уже здесь!"):v==="chinchon"?L("¡Llegó el Chinchón!","Chinchón is here!","Чинчон уже здесь!"):L("¡Llegó el Rummy!","Rummy is here!","Рамми уже здесь!");
+      const txt=v==="conga"?L("La conga uruguaya de toda la vida: armá tus juegos con el comodín y cortá antes que los demás.","The classic Uruguayan Conga: build your sets with the joker and go out before everyone else.","Уругвайская конга: собирай комбинации с джокером и заканчивай раньше всех.")
+        :v==="chinchon"?L("El chinchón de siempre: armá tus juegos, cortá con 5 o menos y buscá el ¡Chinchón! para ganar de una.","Classic Chinchón: build your sets, go out with 5 or less and hit a Chinchón to win at once.","Классический чинчон: собирай комбинации, заканчивай с 5 и меньше и собери «Чинчон», чтобы выиграть сразу.")
+        :L("Rummy con cartas francesas: armá escaleras y piernas, usá el joker y cortá antes que los demás.","Rummy with a standard deck: build runs and sets, use the joker and go out before everyone else.","Рамми с французской колодой: собирай серии и наборы, используй джокера и заканчивай раньше всех.");
+      const nom=v==="conga"?L("Conga","Conga","Конгу"):v==="chinchon"?L("Chinchón","Chinchón","Чинчон"):L("Rummy","Rummy","Рамми");
+      const c=document.createElement("div");c.id="popTeleNov";c.className="gya-conga";
+      c.innerHTML=`<style>
+#popTeleNov.gya-conga{position:fixed;inset:0;z-index:99999;background:#10051bd8;display:grid;place-items:center;padding:12px;box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;color:#fff}
+.gya-conga .cg-card{position:relative;width:min(390px,100%);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;border:2px solid #f5b301;border-radius:26px;background:linear-gradient(#3a2766,#22163f);box-shadow:0 0 30px #f5b30144;padding:18px 18px 14px;text-align:center}
+.gya-conga .cg-x{position:absolute;right:9px;top:9px;border:1px solid #f5b30166;background:#1a0f33aa;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.gya-conga .cg-tag{display:inline-block;background:#f5b301;color:#2a1650;font-weight:900;font-size:.8rem;letter-spacing:1px;padding:4px 12px;border-radius:999px;box-shadow:0 0 14px #f5b30188}
+.gya-conga h2{font-size:27px!important;line-height:1.08;font-weight:950;margin:8px 10px 10px!important;color:#ffdc64;text-shadow:0 3px #5a2e0c,0 0 16px #f6ad4166}
+.gya-conga .cg-arte{margin:0 auto 12px;border-radius:18px;overflow:hidden;border:2px solid #ffffff30;box-shadow:0 8px 18px #0008}
+.gya-conga .cg-arte img{display:block;width:100%;height:auto;aspect-ratio:806/450}
+.gya-conga p{font-size:.96rem!important;color:#f3e9ff;margin:0 0 12px!important;line-height:1.3}
+.gya-conga .cg-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
+.gya-conga .cg-chips span{background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:5px 9px;font-size:.78rem;font-weight:800}
+.gya-conga .cg-play{display:block;width:100%;border:1px solid #ffc76a;border-radius:16px;background:linear-gradient(#ffb02e,#f07c0a);box-shadow:0 5px 0 #8a4300,0 0 18px #f5b30144;padding:14px;color:#fff;font-size:1.08rem;font-weight:900;cursor:pointer;text-shadow:0 1px 2px #0006}
+.gya-conga .cg-no{border:0;background:transparent;color:#cebbdf;font-size:.92rem;margin:12px 0 0;padding:4px 14px;cursor:pointer}
+@media(max-height:560px){.gya-conga .cg-arte{width:70%}.gya-conga .cg-card{padding:10px 14px}}
+</style><div class="cg-card" role="dialog" aria-modal="true">
+<button type="button" class="cg-x" data-cerrar aria-label="${L("Cerrar","Close","Закрыть")}">✕</button>
+<span class="cg-tag">🃏 ${L("NUEVO JUEGO","NEW GAME","НОВАЯ ИГРА")}</span>
+<h2>${tit}</h2>
+<div class="cg-arte"><img src="assets/conga/popup-${fr?"fr":"es"}.webp" alt=""></div>
+<p>${txt}</p>
+<div class="cg-chips"><span>🌐 ${L("Rivales online","Online rivals","Соперники онлайн")}</span><span>👥 ${L("Jugá con amigos","Play with friends","Играй с друзьями")}</span><span>🔥 ${L("Defendé tu invicto","Defend your streak","Защити свою серию")}</span></div>
+<button type="button" class="cg-play" data-jugar>▶ ${L("Jugar ","Play ","Играть в ")+nom}</button>
+<button type="button" class="cg-no" data-cerrar>${L("Ahora no","Not now","Не сейчас")}</button>
+</div>`;
+      document.body.appendChild(c);
+      const cerrar=()=>c.remove();
+      c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector("[data-jugar]").onclick=()=>{cerrar();try{window.Extensiones?.abrirJuego("conga");}catch(e){}};
     }
     function mostrarRegreso(){
       const tr=(es,en)=>typeof gyaT==="function"?gyaT(es,en):es;
