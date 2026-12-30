@@ -482,6 +482,10 @@ Sacar publicidad|Убрать рекламу
 ¡Nuevo juego para todos: Pool Bar! 🎱|Новая игра для всех: Pool Bar! 🎱
 Concurso de Triples|Конкурс трёхочковых
 Conga|Конга
+Chinchón|Чинчон
+Rummy|Рамми
+El chinchón: armá juegos con comodín y cortá con 5 o menos|Чинчон: собирай комбинации с джокером и заканчивай с 5 очками или меньше
+Rummy con cartas francesas: armá juegos y cortá antes que los demás|Рамми французскими картами: собирай комбинации и заканчивай раньше всех
 La conga uruguaya: armá juegos con comodín y cortá con menos de 3|Уругвайская конга: собирай комбинации с джокером и заканчивай, когда меньше 3 очков
 Cartas con comodín|Карты с джокером
 5 posiciones, 6 pelotas y contra reloj, como en el All-Star|5 позиций, 6 мячей и на время, как на Матче всех звёзд

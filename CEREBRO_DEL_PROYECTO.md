@@ -660,6 +660,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1722 Conga → Chinchón (Argentina) y Rummy (resto) según el país
+- Gonzalo: «adaptá para Argentina Chinchón y para los demás Rummy… y para Uruguay dejamos Conga»; eligió «nombre y reglas del chinchón» y «cartas francesas» para el Rummy.
+- `conga.html` tiene 3 variantes (`VARS`): **conga** (UY: 7 cartas y 8 al mano que arranca tirando, corta con sueltas ≤2), **chinchon** (AR: baraja española 48 + 2 comodines, todos 7 y el mano arranca levantando, corta con ≤5, «¡Chinchón!» = las 7 en escalera SIN comodín gana la partida), **rummy** (resto del mundo: baraja francesa 52 + 2 jokers, A-2…10-J-Q-K sin dar la vuelta, J/Q/K valen 10 y el As 1, todos 7, corta con ≤5, «¡Rummy!» = 7 en escalera). En todas: −10 si corta sin sueltas, comodín suelto 25, enganche automático visible, afuera con más de 100.
+- La variante sale de `paisOrigenActual()` (UY/AR/otro); en la sala manda la del que la crea (`S.var`, y el lobby la manda en `v`). El nombre, la descripción y el ícono del lobby (extensiones.js, getters) también cambian por país. Gonzalo ve en el menú tres botones para probar las variantes; `conga.html?var=rummy` sirve para pruebas.
+- Cartas francesas nuevas en `assets/conga/fr/` ({h,d,t,p}1–13 = corazones, diamantes, tréboles, picas; `joker.webp`), dibujadas con PIL sobre el mismo marco de las españolas (J/Q/K con corona, letra y palo).
+- Probado: 40 partidas solo de bots por variante sin trabarse ni perder cartas (50/50/54), pantalla de cada variante a 412.
+
 ### 30/12/2026 — v1721 Conga: todos los popups violetas
 - Gonzalo: «sí, siempre todos los juegos tienen que seguir la visual del juego». Todos los popups de la Conga (inicio, sala, fin de mano, fin de partida, ranking, rendirse) son violetas con borde dorado; la mesa sigue verde. Quedó como regla en «Reglas de contenido y visuales».
 
