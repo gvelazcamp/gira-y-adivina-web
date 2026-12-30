@@ -120,6 +120,7 @@ html,body{height:100%;background:#24163f;color:#fff;font-family:Outfit,system-ui
 .res .llega{opacity:0}.res .llega.ok{opacity:1;animation:pega .7s}@keyframes pega{0%{transform:scale(1.4);box-shadow:0 0 0 3px #35d46a,0 0 18px #35d46a}100%{transform:scale(1)}}
 .carta.vuela{position:fixed;z-index:30;pointer-events:none;box-shadow:0 0 0 3px #35d46a,0 8px 20px #000c}
 #engMsg{min-height:2.6em;margin:4px 0 2px;font-size:.88rem;font-weight:700;color:#d8ffe6;background:#35d46a22;border:1px solid #35d46a77;border-radius:12px;padding:6px 8px;opacity:0}
+.bloqm{margin:4px 0 2px;font-size:.84rem;font-weight:700;color:#ffe9b0;background:#f5b30118;border:1px solid #f5b30166;border-radius:12px;padding:6px 8px}.bloqm b{color:#ffd54a}
 #engMsg.ver{animation:engv .35s forwards}#engMsg b{color:#7dffb0}#engMsg span{color:#ffd54a;font-weight:900}@keyframes engv{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}.tot span{background:#0006;border-radius:10px;padding:4px 9px;font-size:.82rem;font-weight:800}.tot span.out{opacity:.5;text-decoration:line-through}
 #toast{position:absolute;left:50%;bottom:40%;transform:translateX(-50%);z-index:12;background:#000d;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;font-size:.9rem;max-width:90%;text-align:center}
@@ -277,17 +278,26 @@ function accion(i,a,c,ord){if(!S||S.fase==="mano"||S.fase==="fin"||i!==S.turno)r
       J.mano=resto;S.pozo.push(c);cortar(i,usar);return true;}
     J.mano=resto;S.pozo.push(c);S.ult={k:"tira",i,c};S.turno=sig(i);S.fase="levantar";S.tomo=null;S.tt=Date.now();cambio();return true;}
   return false;}
-function cortar(i,ar){const filas=[];const meld=ar.grupos.map(g=>g.slice()),engs=[];
+/* 30/12/2026 (Gonzalo: «mi juego era 3, 4 y comodín por el 5; el otro tenía el 5 y lo enganchó: no puede, yo ya usé el comodín como 5»):
+   en una escalera con comodín, el comodín queda fijo en el lugar donde se bajó; solo se engancha por las puntas.
+   Devuelve "ini"/"fin" (dónde entra), "" si no entra, o {bloq:carta que hace el comodín} si la carta es justo la que reemplaza el comodín. */
+function escFija(g){if(!g.some(esJ)||esJuego(g)||!esEscalera(g))return null;const k=g.findIndex(c=>!esJ(c));return {p:palo(g[k]),ini:pos(g[k])-k,top:topPos(g[k])};}
+function entraEn(g,c){const f=escFija(g);if(!f)return esMeld(g.concat(c))?"fin":"";if(esJ(c))return "";
+  if(palo(c)===f.p){if(pos(c)===f.ini-1&&f.ini-1>=0)return "ini";if(pos(c)===f.ini+g.length&&pos(c)<=f.top)return "fin";
+    const ij=g.findIndex(esJ);if(pos(c)===f.ini+ij)return {bloq:f.p+(f.ini+ij+1)};}
+  return "";}
+function cortar(i,ar){const filas=[];const meld=ar.grupos.map(g=>g.slice()),engs=[],bloq=[];
   const conga=ar.grupos.length===1&&ar.grupos[0].length===7&&esEscalera(ar.grupos[0])&&!(V_().sinJ&&ar.grupos[0].some(esJ));/* conga y chinchón: sin comodín */
   filas.push({i,grupos:ar.grupos,sueltas:ar.sueltas,eng:[],suma:ar.suma,mas:ar.suma===0?-10:ar.suma});
   const sinEng=V_().reglasCh&&ar.suma===0&&!conga;
   for(const k of activos()){if(k===i)continue;const a=arreglo(S.jug[k].mano);let sueltas=a.sueltas.slice();const eng=[];
     /* las sueltas que entran en los juegos del que cortó se «enganchan» y no suman */
-    let cambio_=!sinEng;while(cambio_){cambio_=false;for(const c of sueltas.slice()){for(const g of meld){if(esMeld(g.concat(c))){g.push(c);eng.push(c);engs.push({de:k,c,g:meld.indexOf(g)});sueltas.splice(sueltas.indexOf(c),1);cambio_=true;break;}}}}
+    let cambio_=!sinEng;while(cambio_){cambio_=false;for(const c of sueltas.slice()){for(const g of meld){const d=entraEn(g,c);if(d==="ini"||d==="fin"){if(d==="ini")g.unshift(c);else g.push(c);eng.push(c);engs.push({de:k,c,g:meld.indexOf(g)});sueltas.splice(sueltas.indexOf(c),1);cambio_=true;break;}}}}
+    if(!sinEng)for(const c of sueltas)for(const g of meld){const d=entraEn(g,c);if(d&&d.bloq&&!bloq.some(b=>b.c===c))bloq.push({de:k,c,j:d.bloq});}
     const suma=sueltas.reduce((s,c)=>s+valor(c),0);filas.push({i:k,grupos:a.grupos,sueltas,eng,suma,mas:suma});}
   for(const f of filas){S.jug[f.i].pts+=f.mas;}
-  const conEng=new Set(engs.map(e=>e.g));const melds=meld.map((g,x)=>conEng.has(x)?ordenarMeld(g):g);
-  S.res={corto:i,conga,filas,melds,engs,sinEng};
+  const conEng=new Set(engs.map(e=>e.g));const melds=meld.map((g,x)=>conEng.has(x)&&!escFija(ar.grupos[x])?ordenarMeld(g):g);
+  S.res={corto:i,conga,filas,melds,engs,sinEng,bloq};
   if(conga){S.gan=i;S.fase="fin";}
   else{for(const f of filas)if(S.jug[f.i].pts>LIMITE)S.jug[f.i].fuera=true;const v=activos();
     /* contra rivales online: si quedaste afuera, la partida termina (gana el que tiene menos) */
@@ -482,7 +492,7 @@ function animarEnganches(r,clave){if(!r.engs||!r.engs.length)return;const msg=$(
 function mostrarResultado(){const clave=S.seq+"|"+S.fase;if(resMostrado===clave)return;resMostrado=clave;const yo=jugYo();
   let h="";const r=S.res;
   if(r){const c=S.jug[r.corto];h+=`<h1>${r.conga?T(...V_().top):"✂️ "+escH(c.nom)+T(" cortó"," cut"," закончил")}</h1>`;if(r.conga)h+=`<p>${r.corto===jugYo()?T("¡Juntaste las 7 en escalera y ganás la partida!","You got all 7 in a run and win the match!","Ты собрал все 7 по порядку и выиграл партию!"):escH(c.nom)+T(" juntó las 7 en escalera y gana la partida."," got all 7 in a run and wins the match."," собрал все 7 по порядку и выиграл партию.")}</p>`;
-    h+=`<div class="res">`+r.filas.map(f=>{const j=S.jug[f.i];return `<div class="rf${f.i===r.corto?" corto":""}"><div class="rh"><b>${f.i===r.corto?"✂️ ":""}${escH(j.nom)}${f.i===yo?" ("+T("vos","you","ты")+")":""}</b><span>${f.mas>0?"+":""}${f.mas} → ${j.pts}</span></div><div class="rc">${(f.i===r.corto&&r.melds?r.melds:f.grupos).map(g=>grupoHtml(g,"",c=>f.i===r.corto&&r.engs&&r.engs.some(e=>e.c===c)?"eng llega":"")).join("")}${f.sueltas.length?grupoHtml(f.sueltas,"sueltas"):""}${f.eng&&f.eng.length?`<span class="engl">🔗</span>${grupoHtml(f.eng,"enganche",()=>"sale")}`:(f.i===yo&&f.i!==r.corto&&f.sueltas.length&&!r.conga?`<span class="sineng">🔗 ${r.sinEng?T("Cortó con −10: no se puede enganchar","They went out with −10: no laying off","Закончил с −10: добавлять нельзя"):T("No tenías cartas para enganchar","You had no cards to lay off","Нечего было добавить")}</span>`:"")}</div></div>`;}).join("")+`</div>`+(r.engs&&r.engs.length?`<div id="engMsg"></div>`:"");}
+    h+=`<div class="res">`+r.filas.map(f=>{const j=S.jug[f.i];return `<div class="rf${f.i===r.corto?" corto":""}"><div class="rh"><b>${f.i===r.corto?"✂️ ":""}${escH(j.nom)}${f.i===yo?" ("+T("vos","you","ты")+")":""}</b><span>${f.mas>0?"+":""}${f.mas} → ${j.pts}</span></div><div class="rc">${(f.i===r.corto&&r.melds?r.melds:f.grupos).map(g=>grupoHtml(g,"",c=>f.i===r.corto&&r.engs&&r.engs.some(e=>e.c===c)?"eng llega":"")).join("")}${f.sueltas.length?grupoHtml(f.sueltas,"sueltas"):""}${f.eng&&f.eng.length?`<span class="engl">🔗</span>${grupoHtml(f.eng,"enganche",()=>"sale")}`:(f.i===yo&&f.i!==r.corto&&f.sueltas.length&&!r.conga&&!(r.bloq&&r.bloq.some(b=>b.de===yo))?`<span class="sineng">🔗 ${r.sinEng?T("Cortó con −10: no se puede enganchar","They went out with −10: no laying off","Закончил с −10: добавлять нельзя"):T("No tenías cartas para enganchar","You had no cards to lay off","Нечего было добавить")}</span>`:"")}</div></div>`;}).join("")+`</div>`+(r.bloq&&r.bloq.length&&!r.conga?r.bloq.map(b=>`<div class="bloqm">🃏 ${r.corto===yo?T("Usaste","You used","Ты использовал"):"<b>"+escH(S.jug[r.corto].nom)+"</b> "+T("usó","used","использовал")} ${T("el comodín como","the joker as","джокера как")} <b>${nombreCarta(b.j)}</b>: ${b.de===yo?T("no podés enganchar el tuyo","you can't lay off yours","свою добавить нельзя"):"<b>"+escH(S.jug[b.de].nom)+"</b> "+T("no lo puede enganchar","can't lay it off","не может её добавить")}</div>`).join(""):"")+(r.engs&&r.engs.length?`<div id="engMsg"></div>`:"");}
   if(S.fase==="fin"){const g=S.jug[S.gan],gane=S.gan===yo;
     h+=`<div class="grande">${gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"🏁 "+escH(g.nom)+T(" ganó"," wins"," победил")}</div>`;
     h+=`<div class="tot">${S.jug.map(j=>`<span class="${j.fuera?"out":""}">${escH(j.nom)}: ${j.pts}</span>`).join("")}</div><div id="defFin"></div>`;
