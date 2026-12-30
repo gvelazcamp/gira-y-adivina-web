@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1735 Conga: la conga (las 7 en escalera) es sin comodín
+- Gonzalo: «la conga igual se hace sin comodín, del 1 al 7».
+- `VARS.conga.sinJ=true`: como en el Chinchón, las 7 en escalera del mismo palo ganan la partida solo sin comodín; con comodín es un corte normal. Reglas: «(las 7 en escalera, sin comodín) gana de una» en Conga y Chinchón (ES/EN/RU). Rummy sigue igual.
+- Popup de la Conga/Chinchón: arte nuevo `assets/conga/popup-es2.webp` con solo el 1 al 7 de oro (sin el comodín); se borró `popup-es.webp`. conga.html?v=17.
+
 ### 30/12/2026 — v1734 Popup único «¡Llegó la Conga / el Chinchón / el Rummy!»
 - Gonzalo: «haceme un popup de la Conga, Chinchón y Rummy para poner cuando entren».
 - tele.js `mostrarConga()`: sale UNA sola vez por celular (`gya_pop_conga_visto`), como el de Fut Tap: en el lugar del popup de inicio de ese día (si ya le salió otro ese día, sale al día siguiente; si falta el de Fut Tap, primero ese). Mismas reglas: no en Android-navegador, no con invitaciones por link, no con otro cartel abierto, no el día de «Instalá» en iPhone. `?conga=0` lo saltea.
