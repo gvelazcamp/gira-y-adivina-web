@@ -660,6 +660,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1724 Conga: número de la esquina proporcional y parejo
+- Gonzalo: «¿el tamaño del número es relacionado a la carta? Que quede prolijo». Sí: todo se calcula con el ancho de la carta (`--cw`). Ahora la etiqueta tiene el mismo ancho en todas las cartas (40 % de la carta, dentro del marco), sin sombra y del color crema de la carta; número 27 % del ancho (12 y 1 se ven iguales de alto) y el palo debajo. Comodín: solo la ★.
+
 ### 30/12/2026 — v1723 Conga/Chinchón/Rummy: cartas más grandes, para todas las edades
 - Gonzalo (capturas): «¿cómo podemos hacer que las cartas sean más grandes? Que se vean más y bien, para todas las edades».
 - La mano pasó de ~53 a ~80 px de ancho en un celular de 412 (70 en 360, 120 en PC): las cartas se superponen a la mitad, como abiertas en la mano. Cada carta lleva en la esquina un número grande del color del palo con el dibujito del palo (`indiceHtml`, íconos `assets/conga/palo-{o,c,e,b}.webp`; en las francesas A/J/Q/K y ♥♦♣♠; comodín ★). Mazo y pozo más grandes (≈103 px) y las cartas del resultado de 26 a 38 px, también con el número grande.
