@@ -165,13 +165,16 @@ const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const azar=a=>a[Math.floor(Math.random()*a.length)];
 /* 30/12/2026 (Gonzalo): «para Argentina Chinchón (con sus reglas), para los demás Rummy con cartas francesas y para Uruguay dejamos Conga». La variante sale del país del jugador; en la sala manda la del que la creó. */
 const VARS={conga:{nom:["Conga","Conga","Конга"],fr:false,ocho:true,max:2,sinJ:true,/* 30/12/2026 (Gonzalo): «la conga igual se hace sin comodín, del 1 al 7» */top:["🎉 ¡CONGA!","🎉 CONGA!","🎉 КОНГА!"]},
-  chinchon:{nom:["Chinchón","Chinchón","Чинчон"],fr:false,ocho:false,max:5,sinJ:true,top:["🎉 ¡CHINCHÓN!","🎉 CHINCHÓN!","🎉 ЧИНЧОН!"]},
-  rummy:{nom:["Rummy","Rummy","Рамми"],fr:true,ocho:false,max:5,top:["🎉 ¡RUMMY!","🎉 RUMMY!","🎉 РАММИ!"]}};
+  chinchon:{nom:["Chinchón","Chinchón","Чинчон"],fr:false,ocho:false,max:5,sinJ:true,reglasCh:true,top:["🎉 ¡CHINCHÓN!","🎉 CHINCHÓN!","🎉 ЧИНЧОН!"]},
+  rummy:{reglasCh:true,nom:["Rummy","Rummy","Рамми"],fr:true,ocho:false,max:5,top:["🎉 ¡RUMMY!","🎉 RUMMY!","🎉 РАММИ!"]}};
 function varPais(){try{const q=new URLSearchParams(location.search).get("var");if(VARS[q])return q;}catch(_){}const p=miPais();return p==="UY"?"conga":p==="AR"?"chinchon":"rummy";}
 let VAR=varPais();
 const V_=()=>VARS[(S&&S.var)||VAR]||VARS.conga;
 const nombreJ=()=>T(...V_().nom);
 const maxS=()=>V_().max;
+/* 30/12/2026 (Gonzalo pasó las reglas del chinchón): en Chinchón y Rummy, para cortar hay que combinar al menos 4 cartas (máx. 3 sueltas),
+   no se puede cortar con los 2 comodines en la mano, y si se corta con −10 nadie engancha. La Conga queda como estaba. */
+const corteOK=(a,resto)=>a.suma<=maxS()&&(!V_().reglasCh||(a.sueltas.length<=3&&resto.filter(esJ).length<2));
 
 /* ---------- Sonido ---------- */
 let ac=null;
@@ -224,7 +227,7 @@ function particion(seq){const n=seq.length,f=new Array(n+1).fill(Infinity),pr=ne
 /* Mejor carta para tirar (de 8): la que deja menos puntos sueltos. */
 function mejorDescarte(mano8,prohibida){let mejor=null;
   for(const c of new Set(mano8)){if(c===prohibida&&mano8.length>1)continue;const resto=mano8.slice();resto.splice(resto.indexOf(c),1);const a=arreglo(resto);
-    const v=a.suma*100-(esJ(c)?-5000:valor(c));if(!mejor||v<mejor.v)mejor={c,v,suma:a.suma,a};}
+    const ok=corteOK(a,resto),v=(ok?0:1e6)+a.suma*100-(esJ(c)?-5000:valor(c));if(!mejor||v<mejor.v)mejor={c,v,suma:a.suma,ok,a};}
   return mejor;}
 
 /* ---------- Perfil ---------- */
@@ -268,7 +271,7 @@ function accion(i,a,c,ord){if(!S||S.fase==="mano"||S.fase==="fin"||i!==S.turno)r
   if(a==="tirar"||a==="cortar"){if(S.fase!=="tirar"||!J.mano.includes(c))return false;
     if(c===S.tomo&&J.mano.length>1)return false;
     const resto=J.mano.slice();resto.splice(resto.indexOf(c),1);
-    if(a==="cortar"){const ar=arreglo(resto);if(ar.suma>maxS())return false;let usar=ar;
+    if(a==="cortar"){const ar=arreglo(resto);if(!corteOK(ar,resto))return false;let usar=ar;
       /* si el jugador acomodó sus juegos (y suman lo mismo), se muestran como él los armó: el comodín queda donde lo puso */
       if(Array.isArray(ord)&&ord.length===resto.length&&new Set(ord).size===ord.length&&ord.every(x=>resto.includes(x))){const pa=particion(ord);if(pa.suma===ar.suma)usar={suma:pa.suma,grupos:pa.segs.filter(x=>x.g).map(x=>x.g),sueltas:pa.segs.filter(x=>x.s).map(x=>x.s)};}
       J.mano=resto;S.pozo.push(c);cortar(i,usar);return true;}
@@ -277,13 +280,14 @@ function accion(i,a,c,ord){if(!S||S.fase==="mano"||S.fase==="fin"||i!==S.turno)r
 function cortar(i,ar){const filas=[];const meld=ar.grupos.map(g=>g.slice()),engs=[];
   const conga=ar.grupos.length===1&&ar.grupos[0].length===7&&esEscalera(ar.grupos[0])&&!(V_().sinJ&&ar.grupos[0].some(esJ));/* conga y chinchón: sin comodín */
   filas.push({i,grupos:ar.grupos,sueltas:ar.sueltas,eng:[],suma:ar.suma,mas:ar.suma===0?-10:ar.suma});
+  const sinEng=V_().reglasCh&&ar.suma===0&&!conga;
   for(const k of activos()){if(k===i)continue;const a=arreglo(S.jug[k].mano);let sueltas=a.sueltas.slice();const eng=[];
     /* las sueltas que entran en los juegos del que cortó se «enganchan» y no suman */
-    let cambio_=true;while(cambio_){cambio_=false;for(const c of sueltas.slice()){for(const g of meld){if(esMeld(g.concat(c))){g.push(c);eng.push(c);engs.push({de:k,c,g:meld.indexOf(g)});sueltas.splice(sueltas.indexOf(c),1);cambio_=true;break;}}}}
+    let cambio_=!sinEng;while(cambio_){cambio_=false;for(const c of sueltas.slice()){for(const g of meld){if(esMeld(g.concat(c))){g.push(c);eng.push(c);engs.push({de:k,c,g:meld.indexOf(g)});sueltas.splice(sueltas.indexOf(c),1);cambio_=true;break;}}}}
     const suma=sueltas.reduce((s,c)=>s+valor(c),0);filas.push({i:k,grupos:a.grupos,sueltas,eng,suma,mas:suma});}
   for(const f of filas){S.jug[f.i].pts+=f.mas;}
   const conEng=new Set(engs.map(e=>e.g));const melds=meld.map((g,x)=>conEng.has(x)?ordenarMeld(g):g);
-  S.res={corto:i,conga,filas,melds,engs};
+  S.res={corto:i,conga,filas,melds,engs,sinEng};
   if(conga){S.gan=i;S.fase="fin";}
   else{for(const f of filas)if(S.jug[f.i].pts>LIMITE)S.jug[f.i].fuera=true;const v=activos();
     /* contra rivales online: si quedaste afuera, la partida termina (gana el que tiene menos) */
@@ -318,10 +322,10 @@ function programarBot(){clearTimeout(botT);if(!S||!soyDueno()||S.fase==="fin")re
   const extra=S.ult&&S.ult.k==="reparte"?ANIM_MS:0;botT=setTimeout(()=>botJugar(S.turno),extra+(S.fase==="levantar"?900+Math.random()*700:1000+Math.random()*900));}
 function botJugar(i){if(!S||S.turno!==i||!S.jug[i].bot)return;const J=S.jug[i];
   if(S.fase==="levantar"){const top=S.pozo[S.pozo.length-1];let pozo=false;
-    if(top){const ahora=arreglo(J.mano).suma,con=mejorDescarte(J.mano.concat(top),top);pozo=(con.suma<=maxS()&&ahora>maxS())||(con.suma<ahora-2&&Math.random()<.85)||esJ(top);}
+    if(top){const ahora=arreglo(J.mano).suma,con=mejorDescarte(J.mano.concat(top),top);pozo=(con.ok&&ahora>maxS())||(con.suma<ahora-2&&Math.random()<.85)||esJ(top);}
     accion(i,"lev",pozo?"pozo":"mazo");return;}
   if(S.fase==="tirar"){let d=mejorDescarte(J.mano,S.tomo);
-    if(d.suma<=maxS()){accion(i,"cortar",d.c);return;}
+    if(d.ok){accion(i,"cortar",d.c);return;}
     /* nivel medio: a veces tira otra suelta alta en vez de la justa */
     if(Math.random()<.18){const a=arreglo(J.mano.filter(c=>c!==d.c));const alt=a.sueltas.filter(c=>c!==S.tomo&&!esJ(c)).sort((x,y)=>valor(y)-valor(x))[0];if(alt)d={c:alt};}
     accion(i,"tirar",d.c);}}
@@ -358,7 +362,7 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
     {const ul=M.lastElementChild;if(ul&&ESP_IZQ.test(ul.dataset.c))ul.style.backgroundImage="url("+urlCarta(ul.dataset.c)+")";}
     const ar={suma:pa.suma};
     ultMano=J.mano.slice();
-    const su=$("yoSu");if(J.mano.length===8){const d=mejorDescarte(J.mano,S.tomo);su.textContent=d.suma<=maxS()?"✂️ "+T("¡Podés cortar!","You can cut!","Можно закончить!"):T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",d.suma<=maxS());}
+    const su=$("yoSu");if(J.mano.length===8){const d=mejorDescarte(J.mano,S.tomo);su.textContent=d.ok?"✂️ "+T("¡Podés cortar!","You can cut!","Можно закончить!"):T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",d.ok);}
     else{su.textContent=T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",ar.suma<=maxS());}
     $("yoPt").textContent=(J.fuera?"❌ ":"")+J.pts+" / "+LIMITE;$("yoN").textContent=(yo===S.da?"🃏 ":"")+J.nom;$("yoF").src=urlB(J.pais);}
   /* mensaje */
@@ -396,13 +400,13 @@ function pintarAcciones(miTurno){const A_=$("acciones");A_.innerHTML="";const yo
     b.onclick=()=>{if(MODO==="sala"&&!soyHost)mandar({k:"acc",a:"vuelvo"});else{const j=S.jug[yo_];j.bot=false;j.pausa=false;j.lentos=0;cambio();}};A_.appendChild(b);return;}if(!miTurno||S.fase!=="tirar")return;const J=S.jug[jugYo()];
   /* 30/12/2026 (Gonzalo: «dice ¡Podés cortar! y no se corta»): si se puede cortar tirando alguna carta, el botón Cortar está siempre;
      si la carta subida no es la que deja cortar, corta tirando la que sí (y lo dice) */
-  const mj=mejorDescarte(J.mano,S.tomo),puedeMj=mj.suma<=maxS()&&mj.c;
+  const mj=mejorDescarte(J.mano,S.tomo),puedeMj=mj.ok&&mj.c;
   const botCortarMj=()=>{const c=document.createElement("button");c.className="cortar";c.textContent="✂️ "+T("Cortar","Cut","Закончить")+(mj.suma===0?" (-10)":"")+(sel?" · "+T("tirás ","discarding ","сбросив ")+nombreCarta(mj.c):"");c.onclick=()=>hacer("cortar",mj.c);A_.appendChild(c);};
   if(!sel){if(puedeMj)botCortarMj();return;}
   if(sel===S.tomo&&J.mano.length>1){if(puedeMj){botCortarMj();return;}A_.innerHTML=`<span style="font-size:.85rem;font-weight:700;opacity:.9">${T("No podés tirar la carta que levantaste del pozo","You can't discard the card you took from the pile","Нельзя сбросить карту, взятую из сброса")}</span>`;return;}
   const resto=J.mano.slice();resto.splice(resto.indexOf(sel),1);const ar=arreglo(resto);
   const b=document.createElement("button");b.className="tirar";b.textContent="⬆️ "+T("Tirar","Discard","Сбросить");b.onclick=()=>hacer("tirar",sel);A_.appendChild(b);
-  if(ar.suma<=maxS()){const c=document.createElement("button");c.className="cortar";c.textContent="✂️ "+T("Cortar","Cut","Закончить")+(ar.suma===0?" (-10)":"");c.onclick=()=>hacer("cortar",sel);A_.appendChild(c);}else if(puedeMj)botCortarMj();}
+  if(corteOK(ar,resto)){const c=document.createElement("button");c.className="cortar";c.textContent="✂️ "+T("Cortar","Cut","Закончить")+(ar.suma===0?" (-10)":"");c.onclick=()=>hacer("cortar",sel);A_.appendChild(c);}else if(puedeMj)botCortarMj();}
 function tocarCarta(c){if(bloqueado())return;const yo=jugYo();if(!S||S.turno!==yo||S.fase!=="tirar"){if(S&&S.turno===yo&&S.fase==="levantar")toast(T("Primero levantá del mazo o del pozo","First draw from the deck or the pile","Сначала возьми карту"));return;}
   sel=sel===c?null:c;tono(660,.05,"sine",.04);pintar();}
 function hacer(a,c){if(bloqueado())return;const yo=jugYo();sel=null;const ord=a==="cortar"?orden.filter(x=>x!==c):null;if(MODO==="sala"&&!soyHost){mandar({k:"acc",a,c,ord});return;}if(!accion(yo,a,c,ord)){SND.mal();pintar();}}
@@ -478,7 +482,7 @@ function animarEnganches(r,clave){if(!r.engs||!r.engs.length)return;const msg=$(
 function mostrarResultado(){const clave=S.seq+"|"+S.fase;if(resMostrado===clave)return;resMostrado=clave;const yo=jugYo();
   let h="";const r=S.res;
   if(r){const c=S.jug[r.corto];h+=`<h1>${r.conga?T(...V_().top):"✂️ "+escH(c.nom)+T(" cortó"," cut"," закончил")}</h1>`;if(r.conga)h+=`<p>${r.corto===jugYo()?T("¡Juntaste las 7 en escalera y ganás la partida!","You got all 7 in a run and win the match!","Ты собрал все 7 по порядку и выиграл партию!"):escH(c.nom)+T(" juntó las 7 en escalera y gana la partida."," got all 7 in a run and wins the match."," собрал все 7 по порядку и выиграл партию.")}</p>`;
-    h+=`<div class="res">`+r.filas.map(f=>{const j=S.jug[f.i];return `<div class="rf${f.i===r.corto?" corto":""}"><div class="rh"><b>${f.i===r.corto?"✂️ ":""}${escH(j.nom)}${f.i===yo?" ("+T("vos","you","ты")+")":""}</b><span>${f.mas>0?"+":""}${f.mas} → ${j.pts}</span></div><div class="rc">${(f.i===r.corto&&r.melds?r.melds:f.grupos).map(g=>grupoHtml(g,"",c=>f.i===r.corto&&r.engs&&r.engs.some(e=>e.c===c)?"eng llega":"")).join("")}${f.sueltas.length?grupoHtml(f.sueltas,"sueltas"):""}${f.eng&&f.eng.length?`<span class="engl">🔗</span>${grupoHtml(f.eng,"enganche",()=>"sale")}`:(f.i===yo&&f.i!==r.corto&&f.sueltas.length&&!r.conga?`<span class="sineng">🔗 ${T("No tenías cartas para enganchar","You had no cards to lay off","Нечего было добавить")}</span>`:"")}</div></div>`;}).join("")+`</div>`+(r.engs&&r.engs.length?`<div id="engMsg"></div>`:"");}
+    h+=`<div class="res">`+r.filas.map(f=>{const j=S.jug[f.i];return `<div class="rf${f.i===r.corto?" corto":""}"><div class="rh"><b>${f.i===r.corto?"✂️ ":""}${escH(j.nom)}${f.i===yo?" ("+T("vos","you","ты")+")":""}</b><span>${f.mas>0?"+":""}${f.mas} → ${j.pts}</span></div><div class="rc">${(f.i===r.corto&&r.melds?r.melds:f.grupos).map(g=>grupoHtml(g,"",c=>f.i===r.corto&&r.engs&&r.engs.some(e=>e.c===c)?"eng llega":"")).join("")}${f.sueltas.length?grupoHtml(f.sueltas,"sueltas"):""}${f.eng&&f.eng.length?`<span class="engl">🔗</span>${grupoHtml(f.eng,"enganche",()=>"sale")}`:(f.i===yo&&f.i!==r.corto&&f.sueltas.length&&!r.conga?`<span class="sineng">🔗 ${r.sinEng?T("Cortó con −10: no se puede enganchar","They went out with −10: no laying off","Закончил с −10: добавлять нельзя"):T("No tenías cartas para enganchar","You had no cards to lay off","Нечего было добавить")}</span>`:"")}</div></div>`;}).join("")+`</div>`+(r.engs&&r.engs.length?`<div id="engMsg"></div>`:"");}
   if(S.fase==="fin"){const g=S.jug[S.gan],gane=S.gan===yo;
     h+=`<div class="grande">${gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"🏁 "+escH(g.nom)+T(" ganó"," wins"," победил")}</div>`;
     h+=`<div class="tot">${S.jug.map(j=>`<span class="${j.fuera?"out":""}">${escH(j.nom)}: ${j.pts}</span>`).join("")}</div><div id="defFin"></div>`;
@@ -509,7 +513,7 @@ function reglasHtml(){const v=S&&S.var||VAR,fr=v==="rummy",cg=v==="conga",nm=nom
 <li>${T("En tu turno levantás una del <b>mazo</b> o del <b>pozo</b> y tirás una: tocá la carta para que suba y tocá el pozo (o arrastrala hasta el pozo).","On your turn, draw one from the <b>deck</b> or the <b>discard pile</b> and discard one: tap a card to raise it and tap the pile (or drag it onto the pile).","В свой ход возьми карту из <b>колоды</b> или <b>сброса</b> и сбрось одну: нажми на карту, чтобы поднять её, и нажми на сброс (или перетащи её туда).")}</li>
 <li>${T("<b>Arrastrá tus cartas</b> para acomодar tus juegos como quieras; las que quedan juntas y forman juego se marcan con una raya de color. El comodín vale lo que le haga falta al juego (en 2-3-🃏 puede ser el 1 o el 4).","<b>Drag your cards</b> to arrange your groups however you like; cards side by side that form a group get a coloured line. The joker is whatever the group needs (in 2-3-🃏 it can be the 1 or the 4).","<b>Перетаскивай карты</b>, чтобы раскладывать комбинации как хочешь; соседние карты, образующие комбинацию, подчёркиваются цветом. Джокер — любая нужная карта (в 2-3-🃏 это 1 или 4).").replace("acomодar","acomodar")}</li>
 <li>${T("Armá <b>juegos</b>: 3 o 4 del mismo número, o <b>escaleras</b> de 3 o más seguidas del mismo palo","Make <b>sets</b> (3 or 4 of the same rank) or <b>runs</b> of 3+ in a row of the same suit","Собирай <b>комбинации</b>: 3–4 карты одного номинала или <b>последовательности</b> из 3+ карт одной масти")}${fr?" (A-2-3 … 10-J-Q-K)":""}. ${T("Un comodín por juego.","One joker per group.","Один джокер на комбинацию.")}</li>
-<li>${cg?T("<b>Cortás</b> cuando lo que te queda suelto suma <b>menos de 3</b>.","You <b>cut</b> when your loose cards add up to <b>less than 3</b>.","<b>Закончить</b> можно, когда свободные карты дают <b>меньше 3</b> очков."):T("<b>Cortás</b> cuando lo que te queda suelto suma <b>5 o menos</b>.","You <b>cut</b> when your loose cards add up to <b>5 or less</b>.","<b>Закончить</b> можно, когда свободные карты дают <b>5 очков или меньше</b>.")} ${T("Si cortás sin sueltas, <b>-10</b>.","Cutting with no loose cards: <b>-10</b>.","Без свободных карт — <b>−10</b>.")}</li>
+<li>${cg?T("<b>Cortás</b> cuando lo que te queda suelto suma <b>menos de 3</b>.","You <b>cut</b> when your loose cards add up to <b>less than 3</b>.","<b>Закончить</b> можно, когда свободные карты дают <b>меньше 3</b> очков."):T("<b>Cortás</b> cuando lo que te queda suelto suma <b>5 o menos</b> (con 4 cartas o más en juego y sin los 2 comodines en la mano).","You <b>cut</b> when your loose cards add up to <b>5 or less</b> (with at least 4 cards in sets and not holding both jokers).","<b>Закончить</b> можно, когда свободные карты дают <b>5 очков или меньше</b> (минимум 4 карты в комбинациях и без двух джокеров на руке).")} ${T("Si cortás sin sueltas, <b>-10</b>.","Cutting with no loose cards: <b>-10</b>.","Без свободных карт — <b>−10</b>.")}${cg?"":T(" Y ahí nadie puede enganchar."," Then nobody can lay off."," Тогда никто не может добавлять.")}</li>
 <li>${fr?T("Los demás suman sus sueltas (el As 1, J-Q-K 10, el joker 25)","Everyone else adds their loose cards (Ace 1, J-Q-K 10, joker 25)","Остальные получают очки за свободные карты (туз 1, J-Q-K по 10, джокер 25)"):T("Los demás suman sus sueltas (cada carta vale su número, el comodín 25)","Everyone else adds their loose cards (each card is worth its number, joker 25)","Остальные получают очки за свободные карты (каждая карта — по номиналу, джокер 25)")}; ${T("las que entran en los juegos del que cortó se enganchan y no suman.","cards that fit the cutter's groups are laid off and don't count.","подходящие к комбинациям закончившего не считаются.")}</li>
 <li>${T("Las cartas se mezclan <b>al azar</b> en cada mano, igual para todos. Nadie ve tus cartas: tampoco los rivales online.","Cards are shuffled <b>at random</b> every hand, the same for everyone. Nobody sees your cards, not even online opponents.","Карты тасуются <b>случайно</b> каждую раздачу, одинаково для всех. Никто не видит твои карты, даже соперники онлайн.")}</li>
 <li>${T("Con más de <b>100</b> quedás afuera. Gana el último que queda.","Over <b>100</b> and you're out. Last one standing wins.","Больше <b>100</b> — выбываешь. Побеждает последний.")} <b>${T(...V_().top).replace("🎉 ","")}</b> ${V_().sinJ?T("(las 7 en escalera, sin comodín) gana de una.","(all 7 in one run, no joker) wins instantly.","(все 7 по порядку, без джокера) — мгновенная победа."):T("(las 7 en escalera) gana de una.","(all 7 in one run) wins instantly.","(все 7 по порядку) — мгновенная победа.")}</li></ul>`;}

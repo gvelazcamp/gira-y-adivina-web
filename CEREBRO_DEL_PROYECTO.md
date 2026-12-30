@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1736 Chinchón y Rummy: reglas del corte como el reglamento que pasó Gonzalo
+- Gonzalo pasó capturas de las reglas del Chinchón (ConectaGames): 7 cartas y una boca arriba al pozo, cortar con 5 o menos combinando 4–7 cartas, −10 con todo combinado, comodín 25, chinchón = 7 seguidas del mismo palo sin comodín, afuera al pasar 100, enganchar (acomodar) al final.
+- Ya estaba igual casi todo. Agregado solo en Chinchón y Rummy (`reglasCh` en VARS; la Conga no se tocó): no se puede cortar con los 2 comodines en la mano; si alguien corta con −10, nadie engancha (en el resultado: «Cortó con −10: no se puede enganchar»); máximo 3 sueltas para cortar (en la práctica ya pasaba siempre). El botón Cortar, «¡Podés cortar!» y los bots usan la misma regla (`corteOK`). Reglas ES/EN/RU actualizadas.
+- No se puso: «chinchón no válido −50» (el juego valida solo, no se puede cantar mal) ni «si el que cortó llega al máximo y los demás lo pasan, gana el que no cortó» (raro; queda como hoy: gana el último que no pasó 100). conga.html?v=18.
+
 ### 30/12/2026 — v1735 Conga: la conga (las 7 en escalera) es sin comodín
 - Gonzalo: «la conga igual se hace sin comodín, del 1 al 7».
 - `VARS.conga.sinJ=true`: como en el Chinchón, las 7 en escalera del mismo palo ganan la partida solo sin comodín; con comodín es un corte normal. Reglas: «(las 7 en escalera, sin comodín) gana de una» en Conga y Chinchón (ES/EN/RU). Rummy sigue igual.
