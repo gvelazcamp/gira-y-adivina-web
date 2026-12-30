@@ -660,6 +660,17 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 30/12/2026 — v1725 Conga: mejoras sacadas de las quejas de la app Conga de ConectaGames
+- Gonzalo mandó capturas de opiniones de la Conga de ConectaGames en Play («para ver de otro juego qué podemos mejorar») y pidió: «hacé las 6 opciones» + «hace una demora en ajustar el tamaño de los números en la carta, que sea instantáneo».
+- Número instantáneo: los dibujitos de los palos van dentro de conga.html (data:webp, clases `.pi-o/c/e/b`) y el número usa la letra del sistema; ya no esperan a bajar nada.
+- 1) Volver a la partida: `guardarPartida()` en cada `cambio()` (clave `gya_conga_guardada`). Contra rivales online y el anfitrión guardan el estado entero; el invitado guarda la sala. En el menú aparece «▶ Seguir la partida que se cortó · mano N» / «▶ Volver a la sala NNNN». El id del jugador quedó fijo por celular (`gya_conga_yo`), así el anfitrión lo reconoce al volver y le devuelve su lugar (aunque lo estuviera cubriendo un rival online). El invitado sin noticias del anfitrión 12 s ve «Se cortó la conexión: reconectando…», y a los 45 s un cartel con «Reintentar».
+- 2) Energía devuelta: si la partida cortada no se sigue (se empieza otra cosa o pasan 6 h), se devuelve el ⚡ con aviso (`Fichas.devolver(id)` nuevo en extensiones.js). Solo contra rivales online, que es lo único que cobra.
+- 3) En «Cómo se juega»: «Las cartas se mezclan al azar en cada mano, igual para todos. Nadie ve tus cartas: tampoco los rivales online» (es verdad: los rivales solo miran su mano y el pozo).
+- 4) En el resultado, si te cortaron y no enganchaste: «🔗 No tenías cartas para enganchar».
+- 5) El que tarda (sala, 45 s): la 1.ª vez juega un rival por él una sola jugada y se le avisa; si le pasa 2 veces seguidas queda en pausa (sigue un rival online por él) hasta que toca «▶ Volver a jugar». Cualquier jugada propia reinicia la cuenta (`J.lentos`).
+- 6) Racha: «Defendé tu invicto» cuenta 🔥 Invicto (victorias seguidas), ⭐ Mejor racha y ganadas/jugadas. El ranking mundial real sigue pendiente para el 1/1.
+- NO se hizo «mesas de apuestas» (aunque sea con monedas del juego, Google Play lo puede tomar como apuestas).
+
 ### 30/12/2026 — v1724 Conga: número de la esquina proporcional y parejo
 - Gonzalo: «¿el tamaño del número es relacionado a la carta? Que quede prolijo». Sí: todo se calcula con el ancho de la carta (`--cw`). Ahora la etiqueta tiene el mismo ancho en todas las cartas (40 % de la carta, dentro del marco), sin sombra y del color crema de la carta; número 27 % del ancho (12 y 1 se ven iguales de alto) y el palo debajo. Comodín: solo la ★.
 
