@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1760 «Bolitas: el bochón se gana corriéndolo una cuarta»
+- **Qué pidió Gonzalo:** «Moverlo una cuarta; la persona le pega y se hace una animación de la distancia que falta».
+- **Qué se hizo (bolitas.html):** al tirar se guarda dónde estaba cada bochón de la cancha (`tiro.ini`). Si lo tocás pero lo movés menos de `CUARTA_PX`=56 px (≈20 cm), no te lo llevás. Si además no tocaste otra del rival, cuenta como errado. Animación `pintarCuarta()`: círculo punteado de una cuarta que crece desde donde estaba, línea amarilla con lo que se movió y tramo rojo titilando con lo que faltó, más el cartel «📏 Le faltaron N cm». Si llega: círculo verde y «💥 ¡Una cuarta! El bochón se gana». Reglas en ES/EN/RU.
+- **Comprobado:** tiro suave (le faltaron 15 cm), el bochón quedó en la cancha y pasó el turno; tiro fuerte, me lo llevé y seguí tirando; sin errores.
+
 ### 31/12/2026 — v1759 «Bolitas: cancha más larga y el que pega sigue tirando»
 - **Qué pidió Gonzalo:** «Un poco más larga la cancha y que el que emboca bolitas sigue tirando».
 - **Qué se hizo:** R 8→7, pared 110→100, raya 700→730 (tirador en y=762), botones TIRAR y BOCHÓN bajados a y=796, recuadros de arriba a y=76. Si le pegás a alguna, después de llevártelas seguís tirando vos (cartel «· seguís tirando»); si errás, tira el otro. Reglas en ES/EN/RU.
