@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bolitas</title>
+<!-- 31/12/2026 (Gonzalo): juego de bolitas (canicas). «Decidamos quién arranca»: cada uno tira al hoyo y el que queda más cerca arranca (como en las reglas; al principio era piedra, papel o tijera y Gonzalo lo cambió);
+     de una bolsa con 100 bolitas van saliendo las que quedan en la tierra; cada uno tira con la bolita entre el gordo y el índice,
+     apunta y elige la fuerza como en el Fut Tap (mantener apretado: sube y baja; soltar). Si emboca, se lleva todas las de la tierra;
+     si no, salen 2 más de la bolsa y se siguen acumulando. Cuando se vacía la bolsa, gana el que juntó más. Prueba: solo Gonzalo. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#juego{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#c{display:block;touch-action:none}
+#volver{position:fixed;left:10px;top:10px;width:40px;height:40px;border-radius:12px;border:0;background:#0008;color:#fff;font-size:1.15rem;font-weight:800;cursor:pointer;z-index:5}
+.capa{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#140a26cc;padding:16px}
+.capa[hidden]{display:none}
+.caja{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 20px 60px #000c;animation:entra .25s ease}
+@keyframes entra{from{transform:translateY(-30px);opacity:0}}
+.caja h1{font-size:1.5rem;font-weight:900;color:#ffd54a;margin-bottom:8px}
+.caja p{color:#ece4ff;line-height:1.4;margin-bottom:10px;font-size:.95rem}
+.caja ul{text-align:left;color:#ece4ff;font-size:.9rem;line-height:1.4;margin:0 0 8px 18px}.caja li{margin:5px 0}
+.caja .logo{width:120px;height:120px;display:block;margin:-4px auto 4px;filter:drop-shadow(0 6px 10px #0008)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-size:1.05rem;font-weight:900;margin-top:9px;cursor:pointer;color:#fff;font-family:inherit}
+.btn.p{background:linear-gradient(#ff9a3c,#e8650f);box-shadow:0 4px 0 #9c3d00}
+.btn.s{background:#ffffff1a}
+.btn.v{background:linear-gradient(#35d46a,#1aa64a);box-shadow:0 4px 0 #0d6b2e}
+.busca{width:50px;height:50px;margin:10px auto;border-radius:50%;border:5px solid #ffffff22;border-top-color:#ffd54a;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.rival{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:1.15rem;margin:8px 0}
+.rival img{width:34px;height:24px;border-radius:5px;object-fit:cover}
+#toast{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);background:#22163fee;border:2px solid #f5b301;color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;z-index:9;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="juego"><canvas id="c"></canvas></div>
+<button id="volver" type="button" aria-label="Salir">✕</button>
+<div class="capa" id="capaM" hidden><div class="caja" id="cajaM"></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
+const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+document.documentElement.lang=LG;
+const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const azar=a=>a[Math.floor(Math.random()*a.length)];
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const NOMBRE=T("Bolitas","Marbles","Шарики");
+
+/* ---------- perfil y rivales online ---------- */
+function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim();if(n)return n.slice(0,18);}catch(_){}return T("Vos","You","Ты");}
+function miPais(){try{const p=parent.paisOrigenActual&&parent.paisOrigenActual();if(/^[A-Z]{2}$/.test(p||""))return p;}catch(_){}return "UY";}
+const urlB=c=>"assets/banderas/"+(c==="EN"?"gb-eng":String(c||"uy").toLowerCase())+".webp";
+const NOMBRES={UY:"Santi Facu Nacho Agus Flor Cami Vale Joaco|Tacuarembó Salto Paysandú Rivera Mdeo Maldonado Colonia Durazno",
+ AR:"Tomi Lucho Juanma Sofi Mica Fran Nico Lauti|Rosario Córdoba Mendoza LaPlata Tucumán BsAs",BR:"Thiago Gabriel Lucas Bia Rafa Pedro|SP Rio Recife Salvador BH",
+ CL:"Mateo Benja Vicente Coni Javi|Valpo Stgo Concepción",PY:"Fede Rodri Lore Nati|Asunción Encarnación Luque",PE:"Paola Diego Renzo Piero|Cusco Lima Arequipa",
+ CO:"Brayan Juancho Valen Sebas|Medellín Cali Bogotá",MX:"Ximena Memo Pancho Lupita|GDL CDMX Monterrey",ES:"Lucía Pablo Álvaro Marta|Madrid Sevilla Bilbao",US:"Jake Tyler Emma Kayla|Texas Miami Chicago"};
+function nombreBot(c){const d=NOMBRES[c]||NOMBRES.UY;const [ns,cs]=d.split("|").map(x=>x.split(" "));const n=azar(ns),r=Math.random();return r<.4?n+"_"+azar(cs):r<.75?n+"."+azar(cs):n+(10+Math.floor(Math.random()*90));}
+const banderas={};function bandera(c){if(!banderas[c]){const i=new Image();i.src=urlB(c);banderas[c]=i;}return banderas[c];}
+
+/* ---------- sonido ---------- */
+let AC=null;
+const sonOk=()=>{try{return parent.sonidoPermitido?parent.sonidoPermitido()!==false:true;}catch(_){return true;}};
+function A(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(_){}}if(AC&&AC.state==="suspended")AC.resume().catch(()=>{});return AC;}
+function tono(f,d,tipo="sine",g=.08,cuando=0){if(!sonOk())return;const a=A();if(!a)return;const t=a.currentTime+cuando,o=a.createOscillator(),v=a.createGain();o.type=tipo;o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d);}
+function ruido(d,frec,g=.12){if(!sonOk())return;const a=A();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=frec;v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start();}
+const SND={clac:(k=1)=>{tono(2300*k,.09,"triangle",.22);tono(3400*k,.05,"sine",.08);},tierra:()=>ruido(.12,500,.18),bolsa:()=>ruido(.25,1400,.1),
+  tiro:()=>ruido(.18,900,.12),cobra:()=>tono(1500+Math.random()*500,.07,"triangle",.1),gana:()=>[523,659,784,1046].forEach((f,i)=>tono(f,.25,"triangle",.12,i*.12)),mal:()=>[392,330,262].forEach((f,i)=>tono(f,.3,"sine",.1,i*.15)),pps:()=>tono(220,.08,"square",.06)};
+
+/* ---------- lienzo ---------- */
+const C=$("c"),X=C.getContext("2d");
+const W=412,H=860,DPR=Math.min(3,window.devicePixelRatio||1);
+let ESC=1;
+function ajustar(){ESC=Math.min(innerWidth/W,innerHeight/H);C.style.width=W*ESC+"px";C.style.height=H*ESC+"px";C.width=Math.round(W*ESC*DPR);C.height=Math.round(H*ESC*DPR);}
+ajustar();addEventListener("resize",ajustar);
+const MURO=150,R=15,FR=260,LINEA=700,SX=206,SY=732,POZO={x:206,y:372},BOLSA={x:352,y:212},HOYO={x:150,y:214,r:12};
+const FZ={x:346,y:520,w:22,h:170},BOT={x:357,y:756,r:34};
+
+/* tierra y muro: se dibujan una vez */
+const fondo=document.createElement("canvas");fondo.width=W*2;fondo.height=H*2;
+(function(){const g=fondo.getContext("2d");g.scale(2,2);
+  const gr=g.createLinearGradient(0,MURO,0,H);gr.addColorStop(0,"#8a6a48");gr.addColorStop(1,"#a37f57");g.fillStyle=gr;g.fillRect(0,MURO,W,H-MURO);
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<5200;i++){const x=rnd()*W,y=MURO+rnd()*(H-MURO),r=rnd()*1.8+.3,t=rnd();g.fillStyle=t<.5?`rgba(60,40,20,${.08+rnd()*.15})`:`rgba(255,235,200,${.05+rnd()*.12})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  for(let i=0;i<60;i++){const x=rnd()*W,y=MURO+20+rnd()*(H-MURO-20),r=rnd()*3+1.5;g.fillStyle="#6d5238";g.beginPath();g.ellipse(x,y,r,r*.7,rnd()*3,0,7);g.fill();g.fillStyle="rgba(255,240,210,.35)";g.beginPath();g.ellipse(x-r*.3,y-r*.3,r*.4,r*.3,0,0,7);g.fill();}
+  g.fillStyle="#6b3a2a";g.fillRect(0,0,W,MURO);
+  const bh=22,bw=52;for(let fila=0;fila*bh<MURO;fila++){const off=fila%2?bw/2:0;for(let x=-bw;x<W+bw;x+=bw){const bx=x+off,by=fila*bh;
+    const tono=150+Math.floor(rnd()*40);g.fillStyle=`rgb(${tono},${70+Math.floor(rnd()*20)},${50+Math.floor(rnd()*15)})`;g.fillRect(bx+2,by+2,bw-4,bh-4);
+    g.fillStyle="rgba(255,255,255,.08)";g.fillRect(bx+2,by+2,bw-4,3);g.fillStyle="rgba(0,0,0,.18)";g.fillRect(bx+2,by+bh-5,bw-4,3);}}
+  const pie=g.createLinearGradient(0,MURO-14,0,MURO);pie.addColorStop(0,"rgba(0,0,0,0)");pie.addColorStop(1,"rgba(0,0,0,.35)");g.fillStyle=pie;g.fillRect(0,MURO-14,W,14);
+  g.fillStyle="#4a2a1e";g.fillRect(0,MURO-4,W,5);
+  const som=g.createLinearGradient(0,MURO,0,MURO+26);som.addColorStop(0,"rgba(30,15,5,.45)");som.addColorStop(1,"rgba(30,15,5,0)");g.fillStyle=som;g.fillRect(0,MURO,W,26);
+  /* ronda dibujada en la tierra, donde caen las bolitas */
+  g.strokeStyle="rgba(255,245,225,.35)";g.lineWidth=2.5;g.setLineDash([7,7]);g.beginPath();g.ellipse(POZO.x,POZO.y,118,84,0,0,7);g.stroke();
+  /* el hoyo para decidir quién arranca */
+  const hg=g.createRadialGradient(HOYO.x+2,HOYO.y+3,1,HOYO.x,HOYO.y,HOYO.r+3);hg.addColorStop(0,"#1c1006");hg.addColorStop(.75,"#3a2512");hg.addColorStop(1,"rgba(90,60,30,0)");g.fillStyle=hg;g.beginPath();g.ellipse(HOYO.x,HOYO.y,HOYO.r+3,HOYO.r*.8+3,0,0,7);g.fill();
+  g.strokeStyle="rgba(255,235,200,.35)";g.lineWidth=1.5;g.beginPath();g.ellipse(HOYO.x,HOYO.y+1,HOYO.r+3,HOYO.r*.8+3,0,.2,Math.PI-.2);g.stroke();
+  g.strokeStyle="rgba(255,245,225,.55)";g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.moveTo(26,LINEA);g.lineTo(W-26,LINEA);g.stroke();g.setLineDash([]);
+})();
+
+/* ---------- bolitas ---------- */
+const PAL=[["#d9f6ff","#1d7fe0","#ffd23f"],["#ffd8d8","#e0261b","#ffffff"],["#e4ffd9","#2fa83a","#ffffff"],["#fff6c9","#f0b400","#e0261b"],["#f0deff","#8a3fd6","#7ff0ff"],
+  ["#ffe5cf","#f07a14","#2b2b2b"],["#e9fbff","#9fd8e8","#ff4fa3"],["#dcdcff","#3540c9","#ffffff"],["#fff","#c9c9c9","#1aa64a"],["#ffd9f0","#d6267e","#ffd23f"]];
+const AZUL=0,ROJA=1;
+/* 31/12/2026 (Gonzalo pasó los tipos de canicas): las que pueden salir de la bolsa. El bolón es del doble de tamaño (más fácil de embocar y más pesado). */
+const TIPOS={gato:{n:["Ojo de gato","Cat's eye","Кошачий глаз"],p:.45},agua:{n:["Agüita","Clearie","Прозрачный"],p:.2},lechera:{n:["Lechera","Milkie","Молочный"],p:.12},
+  carey:{n:["Carey","Tortoiseshell","Черепаховый"],p:.08},petrolera:{n:["Petrolera","Oil slick","Нефтяной"],p:.07},galaxia:{n:["Galaxia","Galaxy","Галактика"],p:.03},bolon:{n:["Bolón","Big shooter","Большой шар"],p:.05}};
+const nomTipo=t=>T(...TIPOS[t].n);
+function tipoAzar(){let u=Math.random();for(const k in TIPOS){u-=TIPOS[k].p;if(u<0)return k;}return "gato";}
+function bolita(x,y,p,tipo){tipo=tipo||"gato";return {x,y,vx:0,vy:0,rot:Math.random()*6,p,alfa:1,esc:1,tipo,r:tipo==="bolon"?R*1.75:R};}
+function pintarBolita(b){if(b.alfa<=0)return;const{x,y}=b,c=PAL[b.p],r=(b.r||R)*b.esc,q=r/R,tp=b.tipo||"gato";X.save();X.globalAlpha=b.alfa;
+  X.fillStyle=tp==="agua"?"rgba(40,20,5,.2)":"rgba(40,20,5,.35)";X.beginPath();X.ellipse(x+4*q,y+6*q+(b.alto||0),r*1.05,r*.75,0,0,7);X.fill();
+  const yy=y;X.save();X.beginPath();X.arc(x,yy,r,0,7);X.clip();let g;
+  const remolino=(c1,c2)=>{X.save();X.translate(x,yy);X.rotate(b.rot);X.globalAlpha=.9*b.alfa;for(let k=0;k<2;k++){X.rotate(Math.PI);X.fillStyle=k?c2:c1;X.beginPath();X.moveTo(-2,0);X.bezierCurveTo(-r*.2,-r*.9,r*.9,-r*.7,r*1.1,-r*.1);X.bezierCurveTo(r*.6,-r*.35,r*.1,-r*.4,2,0);X.fill();}X.restore();};
+  if(tp==="agua"){/* agüita: vidrio transparente sin adornos */g=X.createRadialGradient(x-3*q,yy-4*q,1,x,yy,r);g.addColorStop(0,"rgba(255,255,255,.25)");g.addColorStop(.7,"rgba(200,235,240,.28)");g.addColorStop(1,"rgba(40,90,100,.75)");X.fillStyle=g;X.fillRect(x-r,yy-r,r*2,r*2);
+    X.fillStyle="rgba(255,255,255,.35)";X.beginPath();X.ellipse(x+r*.25,yy+r*.45,r*.45,r*.22,0,0,7);X.fill();}
+  else if(tp==="lechera"){g=X.createRadialGradient(x-4*q,yy-5*q,2,x,yy,r);g.addColorStop(0,"#ffffff");g.addColorStop(.6,"#ece9e4");g.addColorStop(1,"#8f8a84");X.fillStyle=g;X.fillRect(x-r,yy-r,r*2,r*2);
+    X.save();X.translate(x,yy);X.rotate(b.rot);X.fillStyle="rgba(255,255,255,.5)";X.beginPath();X.ellipse(r*.2,-r*.2,r*.5,r*.18,.6,0,7);X.fill();X.restore();}
+  else if(tp==="petrolera"){g=X.createRadialGradient(x-4*q,yy-5*q,2,x,yy,r);g.addColorStop(0,"#5a5a70");g.addColorStop(.5,"#16161f");g.addColorStop(1,"#020205");X.fillStyle=g;X.fillRect(x-r,yy-r,r*2,r*2);
+    X.save();X.translate(x,yy);X.rotate(b.rot*.5);const ir=X.createLinearGradient(-r,0,r,0);ir.addColorStop(0,"rgba(160,60,255,.55)");ir.addColorStop(.5,"rgba(40,220,180,.5)");ir.addColorStop(1,"rgba(255,200,60,.45)");X.strokeStyle=ir;X.lineWidth=r*.28;X.beginPath();X.arc(0,0,r*.62,3.6,5.6);X.stroke();X.restore();}
+  else if(tp==="galaxia"){/* galaxia: negra con brillitos, la de más valor */g=X.createRadialGradient(x-4*q,yy-5*q,2,x,yy,r);g.addColorStop(0,"#3b3570");g.addColorStop(.55,"#0d0b24");g.addColorStop(1,"#010008");X.fillStyle=g;X.fillRect(x-r,yy-r,r*2,r*2);
+    X.save();X.translate(x,yy);X.rotate(b.rot);for(let k=0;k<11;k++){const a=k*2.39,d=r*(.15+((k*37)%10)/12),tw=.5+.5*Math.sin(reloj*6+k);X.fillStyle=k%3?`rgba(255,240,180,${.5+tw*.5})`:`rgba(150,220,255,${.5+tw*.5})`;X.beginPath();X.arc(Math.cos(a)*d,Math.sin(a)*d,r*(k%4?.07:.11),0,7);X.fill();}X.restore();}
+  else if(tp==="carey"){g=X.createRadialGradient(x-4*q,yy-5*q,2,x,yy,r);g.addColorStop(0,"#fff6c0");g.addColorStop(.55,"#f2c200");g.addColorStop(1,"#5a3a00");X.fillStyle=g;X.fillRect(x-r,yy-r,r*2,r*2);remolino("#1d6fe0","#e0261b");}
+  else{g=X.createRadialGradient(x-4*q,yy-5*q,2,x,yy,r);g.addColorStop(0,c[0]);g.addColorStop(.55,c[1]);g.addColorStop(1,"#0a1020");X.fillStyle=g;X.fillRect(x-r,yy-r,r*2,r*2);remolino(c[2],c[2]);}
+  X.restore();const esc=q;
+  const br=X.createRadialGradient(x-5*esc,yy-6*esc,0,x-5*esc,yy-6*esc,7*esc);br.addColorStop(0,"rgba(255,255,255,.95)");br.addColorStop(1,"rgba(255,255,255,0)");X.fillStyle=br;X.beginPath();X.arc(x-5*esc,yy-6*esc,7*esc,0,7);X.fill();
+  X.strokeStyle="rgba(0,0,0,.35)";X.lineWidth=1;X.beginPath();X.arc(x,yy,r-.5,0,7);X.stroke();X.restore();}
+
+/* ---------- la bolsa ---------- */
+function pintarBolsa(){const {x,y}=BOLSA,sac=bolsaSacude>0?Math.sin(reloj*60)*bolsaSacude*3:0;X.save();X.translate(x+sac,y);
+  X.fillStyle="rgba(40,20,5,.35)";X.beginPath();X.ellipse(4,40,40,12,0,0,7);X.fill();
+  const g=X.createRadialGradient(-10,10,6,0,14,44);g.addColorStop(0,"#d8b27a");g.addColorStop(1,"#8c6436");X.fillStyle=g;
+  X.beginPath();X.moveTo(-22,-14);X.bezierCurveTo(-46,0,-44,40,-6,42);X.bezierCurveTo(30,46,46,14,22,-14);X.closePath();X.fill();
+  X.strokeStyle="rgba(80,50,20,.25)";X.lineWidth=1;for(let i=-36;i<40;i+=6){X.beginPath();X.moveTo(i,-10);X.lineTo(i+8,42);X.stroke();}
+  X.fillStyle="#7a5228";X.beginPath();X.ellipse(0,-15,24,7,0,0,7);X.fill();
+  X.fillStyle="#2b1a0c";X.beginPath();X.ellipse(0,-16,17,4.5,0,0,7);X.fill();
+  /* bolitas asomando */
+  if(ST.bolsa>0)for(let i=0;i<Math.min(3,ST.bolsa);i++){const bx=-8+i*8,c=PAL[(i*3+2)%PAL.length];X.fillStyle=c[1];X.beginPath();X.arc(bx,-19,5,Math.PI,0);X.fill();}
+  X.strokeStyle="#5a3a18";X.lineWidth=3;X.beginPath();X.moveTo(-20,-8);X.quadraticCurveTo(0,-2,20,-8);X.stroke();
+  X.fillStyle="#22163fdd";X.strokeStyle="#f5b301";X.lineWidth=2;X.beginPath();X.roundRect(-26,46,52,24,10);X.fill();X.stroke();
+  X.fillStyle="#ffdc64";X.font="900 15px Outfit,system-ui,sans-serif";X.textAlign="center";X.fillText(ST.bolsa,0,63);
+  X.restore();}
+
+/* ---------- la mano: bolita entre el gordo y el índice ---------- */
+function mano(px0,py0,ang,cock,alfa,abre,rival){abre=abre||0;X.save();X.globalAlpha=alfa;X.translate(px0,py0);X.rotate(ang);const E=1.3;X.scale(E,E);const r=R/E,k=Math.max(0,cock);
+  const piel=rival?"#d9a171":"#f1c08f",piel2=rival?"#b0774a":"#d39463",linea="rgba(110,55,25,.5)";
+  X.fillStyle="rgba(40,20,5,.22)";X.beginPath();X.ellipse(-r-60,10,70,24,0,0,7);X.fill();
+  let g=X.createLinearGradient(0,-16,0,18);g.addColorStop(0,piel);g.addColorStop(1,piel2);X.fillStyle=g;X.beginPath();X.moveTo(-r-40,-15);X.lineTo(-r-170,-19);X.lineTo(-r-170,21);X.lineTo(-r-40,17);X.closePath();X.fill();X.strokeStyle=linea;X.lineWidth=1.2;X.stroke();
+  X.fillStyle=rival?"#c0392b":"#1d6fd6";X.fillRect(-r-150,-19.5,22,41);
+  const px=-r-34-k*3;g=X.createRadialGradient(px+4,-4,3,px,2,30);g.addColorStop(0,piel);g.addColorStop(1,piel2);X.fillStyle=g;X.beginPath();X.ellipse(px,2,26,21,0,0,7);X.fill();X.stroke();
+  X.strokeStyle="rgba(110,55,25,.45)";X.lineWidth=1.5;for(let n=0;n<3;n++){X.beginPath();X.arc(px+4+n*1.5,-6+n*7,6,-1.2,1.2);X.stroke();}
+  function dedo(x0,y0,cx,cy,x1,y1,grosor,arriba){X.lineCap="round";X.strokeStyle=linea;X.lineWidth=grosor+2.4;X.beginPath();X.moveTo(x0,y0);X.quadraticCurveTo(cx,cy,x1,y1);X.stroke();
+    X.strokeStyle=piel;X.lineWidth=grosor;X.beginPath();X.moveTo(x0,y0);X.quadraticCurveTo(cx,cy,x1,y1);X.stroke();
+    const a=Math.atan2(y1-cy,x1-cx);X.save();X.translate(x1-Math.cos(a)*2.5,y1-Math.sin(a)*2.5);X.rotate(a);X.fillStyle="#fbe1cf";X.beginPath();X.ellipse(0,arriba?-1.5:1.5,3.6,3,0,0,7);X.fill();X.strokeStyle="rgba(150,90,60,.45)";X.lineWidth=1;X.stroke();X.restore();}
+  dedo(px+14,-12,-r*.4,-r-13-abre*6,r*.35-abre*2,-r*.95-abre*12,9,true);
+  const tx=abre>0?r*.1+abre*r*.9:r*.05-k*3,ty=abre>0?r*.95-abre*r*.6:r*.95+k*1.5;dedo(px+10,13,-r*.6,r+10,tx,ty,14,false);
+  X.restore();}
+
+/* ---------- partículas ---------- */
+const parts=[];
+function polvo(x,y,n,f){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*f,vy:(Math.random()-.5)*f-10,v:1,r:Math.random()*3+1.5,c:"rgba(200,170,130,"});}
+function chispas(x,y){for(let i=0;i<18;i++){const a=Math.random()*7,s=80+Math.random()*160;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,v:1,r:Math.random()*2.5+1,c:"rgba(255,240,170,"});}}
+
+/* ---------- estado ---------- */
+/* ST.fase: menu · decide (quién arranca) · saca · apunta (mi turno) · bot (apunta el rival) · rueda · cobra · fin */
+const ST={fase:"menu",bolsa:100,pozo:[],jug:[],turno:0,tiro:null,vuelos:[],msg:"",ronda:0,arr:null};
+let reloj=0,sacudir=0,bolsaSacude=0,aim=-Math.PI/2,carga=null,manoSuelta=null,arrastre=null,bannerT=0,banner=null,botPlan=null;
+const yo=()=>ST.jug[0],riv=()=>ST.jug[1];
+function guardado(){try{return JSON.parse(localStorage.getItem("gya_bolitas")||"{}")||{};}catch(_){return {};}}
+function guardar(g){try{localStorage.setItem("gya_bolitas",JSON.stringify(g));}catch(_){}}
+function decir(t,sub,dur){banner={t,sub,t0:reloj,dur:dur||1.8};}
+
+/* lugar libre dentro de la ronda */
+function lugarLibre(rr){rr=rr||R;const n=ST.pozo.length;for(let k=0;k<300;k++){const ex=Math.min(1,.55+k/300),a=Math.random()*7,d=Math.sqrt(Math.random());const x=POZO.x+Math.cos(a)*d*104*ex,y=POZO.y+Math.sin(a)*d*70*ex;
+    if(ST.pozo.every(b=>Math.hypot(b.x-x,b.y-y)>b.r+rr+6)&&ST.vuelos.every(v=>!v.aPozo||Math.hypot(v.tx-x,v.ty-y)>v.b.r+rr+6))return {x,y};}
+  return {x:POZO.x+(Math.random()-.5)*200,y:POZO.y+(Math.random()-.5)*130};}
+/* salen n bolitas de la bolsa a la ronda */
+function sacar(n,listo){n=Math.min(n,ST.bolsa);if(!n){listo();return;}ST.fase="saca";SND.bolsa();bolsaSacude=1;
+  for(let i=0;i<n;i++){const tp=tipoAzar(),b=bolita(BOLSA.x,BOLSA.y-18,2+Math.floor(Math.random()*(PAL.length-2)),tp),t=lugarLibre(b.r);
+    ST.vuelos.push({b,x0:BOLSA.x,y0:BOLSA.y-18,tx:t.x,ty:t.y,t0:reloj+i*.22,dur:.6,alto:90,aPozo:true,fin:()=>{ST.pozo.push(b);polvo(b.x,b.y+8,6,60);SND.clac(tp==="bolon"?.55:.8);SND.tierra();
+      if(["bolon","petrolera","carey","galaxia"].includes(tp)&&!banner)decir("✨ "+T("¡Salió ","Out comes ","Выпал ")+(tp==="petrolera"||tp==="lechera"||tp==="galaxia"?T("una ","a ",""):T("un ","a ",""))+nomTipo(tp)+"!",tp==="bolon"?T("Es grande: más fácil de embocar","It's big: easier to hit","Большой: легче попасть"):tp==="galaxia"?T("La más valiosa","The most valuable one","Самый ценный"):"",1.4);}});
+    setTimeout(()=>{ST.bolsa--;},i*220);}
+  setTimeout(listo,n*220+750);}
+
+/* ---------- partida ---------- */
+function conFicha(f){try{const F=parent.Fichas;if(F&&!F.usar("bolitas",f))return false;}catch(_){}return true;}
+function jugarOnline(){if(!conFicha(jugarOnline))return;
+  capaM(`<h1>🌐 ${T("Buscando rival…","Finding an opponent…","Ищем соперника…")}</h1><div class="busca"></div><p>${T("Conectando con jugadores de todo el mundo","Connecting with players worldwide","Подключаемся к игрокам со всего мира")}</p>`);
+  const paises=Object.keys(NOMBRES).filter(c=>c!==miPais()),p=Math.random()<.35?miPais():azar(paises),rv={nom:nombreBot(p),pais:p,n:0,bot:true,col:ROJA};
+  bandera(p);bandera(miPais());
+  setTimeout(()=>{if(!$("capaM").hidden&&ST.fase==="menu"){capaM(`<h1>✅ ${T("¡Rival encontrado!","Opponent found!","Соперник найден!")}</h1><div class="rival"><img src="${urlB(p)}" alt="">${escH(rv.nom)}</div>`);
+    setTimeout(()=>empezar(rv),1100);}},1400+Math.random()*1200);}
+function empezar(rv){ST.jug=[{nom:miNombre(),pais:miPais(),n:0,col:AZUL},rv];ST.bolsa=100;ST.pozo=[];ST.vuelos=[];ST.tiro=null;ST.ronda=0;manoSuelta=null;carga=null;ST.arr={i:0,dist:[null,null],bolas:[]};ST.fase="decide";cerrarM();
+  decir(T("Decidamos quién arranca","Let's decide who starts","Решим, кто начинает"),T("Tiren al hoyo: el que queda más cerca arranca","Shoot at the hole: closest one starts","Бросайте к лунке: кто ближе, тот начинает"),2.6);
+  setTimeout(()=>arrimar(0),1500);}
+/* «decidamos quién arranca»: cada uno tira una vez al hoyo */
+function arrimar(i){if(ST.fase==="menu"||ST.fase==="fin")return;ST.turno=i;ST.tiro={b:bolita(SX,SY,ST.jug[i].col),hit:false,de:i,arrime:true};ST.tiro.b.alfa=0;aim=Math.atan2(HOYO.y-SY,HOYO.x-SX);manoSuelta=null;carga=null;
+  if(i===0)ST.fase="apunta";else{ST.fase="bot";const d=Math.hypot(HOYO.x-SX,HOYO.y-SY),ideal=Math.atan2(HOYO.y-SY,HOYO.x-SX),v=Math.sqrt(2*FR*(d+gauss()*45));botPlan={t0:reloj+.7,ang:ideal+gauss()*.035,f:Math.max(.1,Math.min(1,(v-150)/760))};}}
+function decidir(){const [a,b]=ST.arr.dist,yoArr=a<b||(a===b&&Math.random()<.5);ST.fase="decide";ST.arr.ver=true;ST.turno=yoArr?0:1;
+  decir(yoArr?T("¡Quedaste más cerca!","You're closest!","Ты ближе!"):T("Más cerca: ","Closest: ","Ближе: ")+riv().nom,yoArr?T("Arrancás vos","You start","Ты начинаешь"):T("Arranca él","They start","Начинает соперник"),2.4);(yoArr?SND.gana:SND.mal)();
+  setTimeout(()=>{if(ST.fase!=="decide")return;ST.arr.bolas.forEach(x=>x.sale=reloj);setTimeout(()=>{if(!ST.arr)return;ST.arr.bolas=[];ST.arr.ver=false;decir(T("Bolsa con 100 bolitas","Bag of 100 marbles","Мешок со 100 шариками"),T("Embocá y te llevás todas las de la ronda","Hit one and take all in the ring","Попади и забери все шарики из круга"),2.2);setTimeout(()=>sacar(4,turno),600);},500);},2600);}
+
+function turno(){if(ST.fase==="fin")return;
+  if(!ST.pozo.length&&!ST.bolsa){terminar();return;}
+  ST.tiro={b:bolita(SX,SY,ST.jug[ST.turno].col),hit:false,de:ST.turno};ST.tiro.b.alfa=0;aim=-Math.PI/2;manoSuelta=null;carga=null;
+  if(ST.turno===0){ST.fase="apunta";}else{ST.fase="bot";planBot();}}
+/* tirar con ángulo y fuerza (0..1) */
+function tirar(ang,f){const t=ST.tiro;if(!t)return;const pulso=gauss()*.035*f*f;/* tiros muy fuertes: el pulso tiembla un poco */
+  const a=ang+pulso,v=150+f*760;t.b.vx=Math.cos(a)*v;t.b.vy=Math.sin(a)*v;manoSuelta={x:t.b.x,y:t.b.y,ang,t0:reloj,rival:ST.turno===1};ST.fase="rueda";SND.tiro();carga=null;}
+function planBot(){const objs=ST.pozo.slice().sort((a,b)=>Math.hypot(a.x-SX,a.y-SY)-Math.hypot(b.x-SX,b.y-SY));const o=Math.random()<.6?objs[0]:azar(objs);
+  const d=Math.hypot(o.x-SX,o.y-SY),ideal=Math.atan2(o.y-SY,o.x-SX);
+  const vNec=Math.sqrt(2*FR*(d+30+Math.random()*120)),f=Math.max(.15,Math.min(1,(vNec-150)/760+gauss()*.06));
+  botPlan={t0:reloj+.6,ang:ideal+gauss()*.075,f,carga0:0};}
+
+function moverFisica(dt){const t=ST.tiro,ab=ST.arr&&ST.arr.bolas||[],todas=t?[t.b,...ST.pozo,...ab]:ST.pozo.concat(ab);
+  const N=4,h=dt/N;for(let s=0;s<N;s++){
+    for(const b of todas){const v=Math.hypot(b.vx,b.vy);if(v>0){const nv=Math.max(0,v-FR*h);b.vx*=nv/v;b.vy*=nv/v;b.x+=b.vx*h;b.y+=b.vy*h;b.rot+=v*h/R*.6;if(s===0&&v>160&&Math.random()<.25)polvo(b.x,b.y+R*.6,1,30);}
+      const r=b.r||R;if(t&&t.arrime&&!b.enHoyo){const dh=Math.hypot(b.x-HOYO.x,b.y-HOYO.y),vv=Math.hypot(b.vx,b.vy);if(dh<HOYO.r*.8&&vv<330){b.enHoyo=true;b.x=HOYO.x;b.y=HOYO.y;b.vx=b.vy=0;b.esc=.85;polvo(b.x,b.y,8,50);SND.clac(.45);}}if(b.enHoyo){b.vx=b.vy=0;}if(b.y-r<MURO){b.y=MURO+r;if(b.vy<-40){polvo(b.x,MURO+2,8,90);SND.clac(.5);}b.vy=-b.vy*.5;b.vx*=.85;}
+      if(b.x<r){b.x=r;b.vx=-b.vx*.5;}if(b.x>W-r){b.x=W-r;b.vx=-b.vx*.5;}if(b.y>H-r-8){b.y=H-r-8;b.vy=-b.vy*.5;}}
+    for(let i=0;i<todas.length;i++)for(let j=i+1;j<todas.length;j++){const a=todas[i],b=todas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),rs=(a.r||R)+(b.r||R);if(d<rs&&d>0){const ma=(a.r||R)**2,mb=(b.r||R)**2,nx=dx/d,ny=dy/d,sol=rs-d;a.x-=nx*sol*mb/(ma+mb);a.y-=ny*sol*mb/(ma+mb);b.x+=nx*sol*ma/(ma+mb);b.y+=ny*sol*ma/(ma+mb);
+      const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){const J=1.94*rv/(1/ma+1/mb);a.vx-=J/ma*nx;a.vy-=J/ma*ny;b.vx+=J/mb*nx;b.vy+=J/mb*ny;const fuerte=Math.min(1,rv/500);
+        if(t&&(a===t.b||b===t.b)&&!t.hit){t.hit=true;chispas((a.x+b.x)/2,(a.y+b.y)/2);sacudir=10;}
+        if(rv>30)SND.clac(.8+fuerte*.4);}}}}
+  if(t&&ST.fase==="rueda"&&todas.every(b=>Math.hypot(b.vx,b.vy)<3)){todas.forEach(b=>{b.vx=b.vy=0;});t.arrime?resolverArrime():resolver();}}
+function resolverArrime(){const t=ST.tiro,i=t.de;ST.arr.bolas.forEach((b,k)=>{ST.arr.dist[k]=b.enHoyo?0:Math.hypot(b.x-HOYO.x,b.y-HOYO.y);});ST.arr.dist[i]=t.b.enHoyo?0:Math.hypot(t.b.x-HOYO.x,t.b.y-HOYO.y);ST.arr.bolas[i]=t.b;ST.tiro=null;ST.fase="decide";
+  if(t.b.enHoyo)decir("🎯 "+T("¡Al hoyo!","In the hole!","В лунку!"),"",1.2);
+  setTimeout(()=>{if(ST.fase!=="decide")return;if(i===0)arrimar(1);else decidir();},t.b.enHoyo?1300:700);}
+
+function chipPos(i){return i===0?{x:84,y:96}:{x:W-84,y:96};}
+function resolver(){const t=ST.tiro,quien=t.de;ST.fase="cobra";
+  if(t.hit){const n=ST.pozo.length;decir(quien===0?T("¡Embocaste!","Hit!","Попал!"):T("¡Embocó!","Hit!","Попал!"),(quien===0?T("Te llevás ","You take ","Забираешь "):escH(ST.jug[quien].nom)+T(" se lleva "," takes "," забирает "))+n+" "+T("bolitas","marbles","шариков"),2);
+    quien===0?SND.gana():SND.mal();
+    const lst=ST.pozo.splice(0);const c=chipPos(quien);
+    lst.forEach((b,i)=>ST.vuelos.push({b,x0:b.x,y0:b.y,tx:c.x-40,ty:c.y,t0:reloj+.5+i*.08,dur:.55,alto:70,fin:()=>{const J=ST.jug[quien];J.n++;J.tipos=J.tipos||{};J.tipos[b.tipo]=(J.tipos[b.tipo]||0)+1;SND.cobra();b.alfa=0;}}));
+    t.b.vx=t.b.vy=0;setTimeout(()=>{ST.tiro=null;ST.turno=1-quien;ST.ronda++;if(!ST.bolsa){turno();return;}sacar(4,turno);},900+lst.length*80+400);}
+  else{decir(quien===0?T("¡Erraste!","Missed!","Мимо!"):T("¡Erró!","Missed!","Мимо!"),ST.bolsa?T("Salen 2 más: se acumulan","2 more come out: they pile up","Ещё 2 шарика: копятся"):T("La bolsa está vacía","The bag is empty","Мешок пуст"),1.7);
+    setTimeout(()=>{ST.tiro=null;ST.turno=1-quien;ST.ronda++;sacar(2,turno);},1100);}}
+
+let terminado=false;
+function terminar(){if(ST.fase==="fin")return;ST.fase="fin";const a=yo().n,b=riv().n,gane=a>b,emp=a===b;
+  try{parent.GYAAds?.complete("bolitas",{});}catch(_){}try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("bolitas");}catch(_){}
+  const g=guardado();g.jugadas=(g.jugadas||0)+1;if(gane)g.ganadas=(g.ganadas||0)+1;g.bolitas=(g.bolitas||0)+a;guardar(g);
+  gane?SND.gana():SND.mal();
+  setTimeout(()=>{capaM(`<h1>${emp?"🤝 "+T("¡Empate!","Tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"😕 "+T("Perdiste","You lost","Поражение")}</h1>
+    <p style="font-size:1.15rem;font-weight:800">${escH(yo().nom)}: ${a} · ${escH(riv().nom)}: ${b}</p><p>${T("Se vació la bolsa de 100 bolitas.","The bag of 100 marbles is empty.","Мешок со 100 шариками опустел.")}</p>${(()=>{const tp=yo().tipos||{},ks=Object.keys(TIPOS).filter(k=>tp[k]);return ks.length?`<p style="font-size:.88rem">${T("Juntaste","You got","Ты собрал")}: ${ks.map(k=>tp[k]+" "+nomTipo(k)).join(" · ")}</p>`:"";})()}
+    <button class="btn p" id="fOtra">▶ ${T("Otra partida","Play again","Ещё партия")}</button><button class="btn s" id="fMenu">${T("Menú","Menu","Меню")}</button>`);
+    $("fOtra").onclick=()=>{ST.fase="menu";jugarOnline();};$("fMenu").onclick=irMenu;},900);}
+
+/* ---------- toques ---------- */
+function pos(e){const r=C.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+const enBoton=p=>Math.hypot(p.x-BOT.x,p.y-BOT.y)<BOT.r+12;
+function apuntarA(p){const dx=SX-p.x,dy=SY-p.y;if(Math.hypot(dx,dy)<12)return;let a=Math.atan2(dy,dx);if(a>-0.12)a=a>Math.PI/2?-Math.PI+0.12:-0.12;aim=a;}
+C.addEventListener("pointerdown",e=>{if(ST.fase!=="apunta")return;A();const p=pos(e);C.setPointerCapture(e.pointerId);
+  if(enBoton(p)){carga={t0:reloj,id:e.pointerId};return;}arrastre={id:e.pointerId};apuntarA(p);});
+C.addEventListener("pointermove",e=>{if(arrastre&&arrastre.id===e.pointerId&&ST.fase==="apunta")apuntarA(pos(e));});
+function soltar(e){if(arrastre&&arrastre.id===e.pointerId)arrastre=null;if(carga&&carga.id===e.pointerId&&ST.fase==="apunta"){const f=fuerzaDe(reloj-carga.t0);tirar(aim,Math.max(.04,f));}}
+C.addEventListener("pointerup",soltar);C.addEventListener("pointercancel",e=>{arrastre=null;carga=null;});
+/* la fuerza sube y baja (ida y vuelta en 1,6 s), como el botón Patear del Fut Tap */
+const fuerzaDe=t=>{const u=(t/.8)%2;return u<1?u:2-u;};
+
+/* ---------- dibujo ---------- */
+function chip(i){const j=ST.jug[i];if(!j)return;const c=chipPos(i),act=ST.turno===i&&["apunta","bot","rueda"].includes(ST.fase),w=152,h=44;X.save();
+  X.fillStyle="#22163fe6";X.strokeStyle=act?"#ffd54a":"#f5b30166";X.lineWidth=act?3:2;if(act){X.shadowColor="#ffd54a";X.shadowBlur=12;}X.beginPath();X.roundRect(c.x-w/2,c.y-h/2,w,h,14);X.fill();X.stroke();X.shadowBlur=0;
+  const im=bandera(j.pais);if(im.complete&&im.naturalWidth){X.save();X.beginPath();X.roundRect(c.x-w/2+8,c.y-h/2+7,26,18,4);X.clip();X.drawImage(im,c.x-w/2+8,c.y-h/2+7,26,18);X.restore();}
+  X.fillStyle="#fff";X.font="800 12px Outfit,system-ui,sans-serif";X.textAlign="left";let nm=i===0?T("Vos","You","Ты"):j.nom;if(X.measureText(nm).width>w-48){while(nm.length>2&&X.measureText(nm+"…").width>w-48)nm=nm.slice(0,-1);nm+="…";}X.fillText(nm,c.x-w/2+40,c.y-h/2+19);
+  const mb={x:c.x-w/2+18,y:c.y+11,vx:0,vy:0,rot:1,p:j.col,alfa:1,esc:.5,r:R,tipo:"gato"};pintarBolita(mb);
+  X.fillStyle="#ffdc64";X.font="900 15px Outfit,system-ui,sans-serif";X.fillText(String(j.n),c.x-w/2+30,c.y+16);X.restore();}
+function barraFuerza(f,visible){if(!visible)return;X.save();const {x,y,w,h}=FZ;X.fillStyle="rgba(20,10,40,.65)";X.beginPath();X.roundRect(x,y,w,h,11);X.fill();
+  const g=X.createLinearGradient(0,y+h,0,y);g.addColorStop(0,"#35d46a");g.addColorStop(.6,"#ffd54a");g.addColorStop(1,"#ff4e3c");X.fillStyle=g;X.beginPath();X.roundRect(x,y+h*(1-f),w,h*f,11);X.fill();
+  X.strokeStyle="#f5b301";X.lineWidth=2;X.beginPath();X.roundRect(x,y,w,h,11);X.stroke();
+  X.fillStyle=ST.fase==="apunta"?(carga?"#e8650f":"#ff9a3c"):"#ffffff22";X.strokeStyle="#9c3d00";X.lineWidth=3;X.beginPath();X.arc(BOT.x,BOT.y,BOT.r,0,7);X.fill();X.stroke();
+  X.fillStyle="#fff";X.font="900 13px Outfit,system-ui,sans-serif";X.textAlign="center";X.fillText(T("TIRAR","SHOOT","БРОСОК"),BOT.x,BOT.y+5);X.restore();}
+function lineaApunte(ang){X.save();X.setLineDash([6,7]);X.strokeStyle="rgba(255,255,255,.85)";X.lineWidth=2.5;X.beginPath();X.moveTo(SX+Math.cos(ang)*(R+8),SY+Math.sin(ang)*(R+8));X.lineTo(SX+Math.cos(ang)*(R+95),SY+Math.sin(ang)*(R+95));X.stroke();X.setLineDash([]);
+  const ex=SX+Math.cos(ang)*(R+102),ey=SY+Math.sin(ang)*(R+102);X.fillStyle="rgba(255,255,255,.9)";X.beginPath();X.moveTo(ex+Math.cos(ang)*8,ey+Math.sin(ang)*8);X.lineTo(ex+Math.cos(ang+2.5)*8,ey+Math.sin(ang+2.5)*8);X.lineTo(ex+Math.cos(ang-2.5)*8,ey+Math.sin(ang-2.5)*8);X.fill();X.restore();}
+function pildora(t,y){X.save();X.font="800 14px Outfit,system-ui,sans-serif";const w=X.measureText(t).width+28;X.fillStyle="#22163fd9";X.strokeStyle="#f5b30199";X.lineWidth=1.5;X.beginPath();X.roundRect((W-w)/2,y-17,w,30,15);X.fill();X.stroke();X.fillStyle="#fff";X.textAlign="center";X.fillText(t,W/2,y+3);X.restore();}
+function cartel(){if(!banner)return;const t=reloj-banner.t0;if(t>banner.dur){banner=null;return;}const a=t<.2?t/.2:t>banner.dur-.3?(banner.dur-t)/.3:1;X.save();X.globalAlpha=a;
+  X.font="900 24px Outfit,system-ui,sans-serif";const w1=X.measureText(banner.t).width;X.font="600 15px Outfit,system-ui,sans-serif";const w2=banner.sub?X.measureText(banner.sub).width:0;const w=Math.min(W-30,Math.max(w1,w2)+44),h=banner.sub?74:50,x=(W-w)/2,y=520-(1-Math.min(1,t/.2))*20;
+  const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"#3a2766");g.addColorStop(1,"#22163f");X.fillStyle=g;X.strokeStyle="#f5b301";X.lineWidth=2.5;X.beginPath();X.roundRect(x,y,w,h,16);X.fill();X.stroke();
+  X.textAlign="center";X.fillStyle="#ffdc64";X.font="900 24px Outfit,system-ui,sans-serif";X.fillText(banner.t,W/2,y+32);if(banner.sub){X.fillStyle="#f3e9ff";X.font="600 15px Outfit,system-ui,sans-serif";X.fillText(banner.sub,W/2,y+58);}X.restore();}
+
+function actualizar(dt){reloj+=dt;
+  /* vuelos (de la bolsa a la ronda y de la ronda al jugador) */
+  for(let i=ST.vuelos.length-1;i>=0;i--){const v=ST.vuelos[i],t=(reloj-v.t0)/v.dur;if(t<0){v.b.alfa=0;continue;}v.b.alfa=1;const u=Math.min(1,t),e=1-(1-u)*(1-u);
+    v.b.x=v.x0+(v.tx-v.x0)*e;v.b.y=v.y0+(v.ty-v.y0)*e-Math.sin(u*Math.PI)*v.alto;v.b.esc=1+Math.sin(u*Math.PI)*.35;v.b.alto=Math.sin(u*Math.PI)*v.alto;v.b.rot+=dt*10;
+    if(u>=1){v.b.esc=1;v.b.alto=0;ST.vuelos.splice(i,1);v.fin&&v.fin();}}
+  const t=ST.tiro;
+  if(t&&(ST.fase==="apunta"||ST.fase==="bot"))t.b.alfa=Math.min(1,t.b.alfa+dt*4);
+  if(ST.fase==="bot"&&botPlan&&reloj>botPlan.t0){const k=Math.min(1,(reloj-botPlan.t0)/.9);aim=-Math.PI/2+(botPlan.ang+Math.PI/2)*(k<1?k*(2-k):1);
+    if(k>=1){if(!botPlan.cargando){botPlan.cargando=reloj;}const u=(reloj-botPlan.cargando)/.8;botPlan.fz=Math.min(botPlan.f,u);if(u>=botPlan.f+.15){tirar(botPlan.ang,botPlan.f);botPlan=null;}}}
+  if(ST.fase==="rueda"||ST.fase==="cobra")moverFisica(dt);
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.v-=dt*1.6;}for(let i=parts.length-1;i>=0;i--)if(parts[i].v<=0)parts.splice(i,1);
+  if(sacudir>0)sacudir=Math.max(0,sacudir-dt*40);if(bolsaSacude>0)bolsaSacude=Math.max(0,bolsaSacude-dt*2);}
+
+function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);X.save();X.translate((Math.random()-.5)*sacudir,(Math.random()-.5)*sacudir);
+  X.drawImage(fondo,0,0,W,H);
+  if(ST.fase!=="menu"){
+    X.save();X.fillStyle="#ffffffcc";X.font="900 13px Outfit,system-ui,sans-serif";X.textAlign="center";X.fillText(T("LA RONDA","THE RING","КРУГ")+(ST.pozo.length?" · "+ST.pozo.length:""),POZO.x,POZO.y+104);X.restore();
+    pintarBolsa();
+    for(const p of parts){X.fillStyle=p.c+Math.max(0,p.v)*.8+")";X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill();}
+    const tt=ST.tiro,apuntando=tt&&(ST.fase==="apunta"||ST.fase==="bot");
+    if(apuntando&&(ST.fase==="apunta"||(botPlan&&reloj>botPlan.t0)))lineaApunte(aim);
+    if(ST.arr&&ST.arr.bolas.length){for(const b of ST.arr.bolas){if(!b)continue;if(b.sale)b.alfa=Math.max(0,1-(reloj-b.sale)*2.2);
+      if(ST.arr.ver&&!b.enHoyo){X.save();X.strokeStyle=b.p===AZUL?"#4fc3ff":"#ff6b5e";X.lineWidth=2.5;X.setLineDash([4,4]);X.globalAlpha=b.alfa;X.beginPath();X.moveTo(b.x,b.y);X.lineTo(HOYO.x,HOYO.y);X.stroke();X.restore();}pintarBolita(b);}}
+    for(const b of ST.pozo)pintarBolita(b);
+    if(tt)pintarBolita(tt.b);
+    for(const v of ST.vuelos)if(!ST.pozo.includes(v.b))pintarBolita(v.b);
+    if(apuntando){const f=ST.fase==="apunta"?(carga?fuerzaDe(reloj-carga.t0):0):(botPlan&&botPlan.fz||0);mano(SX,SY,aim,f,tt.b.alfa,0,ST.fase==="bot");}
+    if(manoSuelta){const u=reloj-manoSuelta.t0,al=Math.max(0,1-(u-.35)*2.5);if(al<=0)manoSuelta=null;else mano(manoSuelta.x,manoSuelta.y,manoSuelta.ang,0,al,Math.min(1,u*9),manoSuelta.rival);}
+    chip(0);chip(1);
+    const fz=ST.fase==="apunta"?(carga?fuerzaDe(reloj-carga.t0):0):ST.fase==="bot"?(botPlan&&botPlan.fz||0):0;barraFuerza(fz,ST.fase==="apunta"||ST.fase==="bot");
+    if(ST.fase==="apunta"&&ST.tiro&&ST.tiro.arrime&&!carga)pildora(T("Tirá al hoyo: el más cerca arranca","Shoot at the hole: closest starts","Бросай к лунке: кто ближе — начинает"),LINEA-24);
+    else if(ST.fase==="apunta")pildora(carga?T("Soltá cuando la fuerza esté donde querés","Release when the power is right","Отпусти, когда сила подходит"):T("Arrastrá para apuntar y mantené TIRAR","Drag to aim, then hold SHOOT","Тяни, чтобы прицелиться, и держи БРОСОК"),LINEA-24);
+    else if(ST.fase==="bot")pildora(T("Tira ","","Бросает ")+riv().nom+T("…"," is shooting…","…"),LINEA-24);
+    cartel();}
+  X.restore();}
+let ult=performance.now();function bucle(t){const dt=Math.min(.033,(t-ult)/1000);ult=t;actualizar(dt);dibujar();requestAnimationFrame(bucle);}requestAnimationFrame(bucle);
+
+/* ---------- capas y menú ---------- */
+function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;}
+function cerrarM(){$("capaM").hidden=true;}
+function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),2600);}
+function reglas(){return `<ul>
+<li>${T("<b>Decidamos quién arranca:</b> cada uno tira una vez al <b>hoyo</b> y el que queda más cerca arranca.","<b>Who starts:</b> each player shoots once at the <b>hole</b>; the closest one starts.","<b>Кто начинает:</b> каждый бросает один раз к <b>лунке</b>, ближайший начинает.")}</li>
+<li>${T("Hay una <b>bolsa con 100 bolitas</b>. Salen 4 a la ronda.","There's a <b>bag of 100 marbles</b>. 4 go into the ring.","Есть <b>мешок со 100 шариками</b>. 4 попадают в круг.")}</li>
+<li>${T("Agarrás tu bolita entre el gordo y el índice: <b>arrastrá para apuntar</b> y <b>mantené TIRAR</b>: la fuerza sube y baja, soltá cuando esté donde querés.","Hold your marble between thumb and index: <b>drag to aim</b> and <b>hold SHOOT</b>: the power goes up and down, release when it's right.","Держи шарик большим и указательным: <b>тяни, чтобы прицелиться</b>, и <b>держи БРОСОК</b>: сила растёт и падает, отпусти в нужный момент.")}</li>
+<li>${T("De la bolsa salen: <b>ojo de gato</b>, <b>agüita</b> (transparente), <b>lechera</b> (blanca), <b>carey</b> (amarilla, azul y roja), <b>petrolera</b> (negra con brillo), la <b>galaxia</b> (negra con brillitos, la más valiosa) y el <b>bolón</b> (del doble de tamaño, más fácil de embocar).","Out of the bag come: <b>cat's eyes</b>, <b>clearies</b>, <b>milkies</b>, <b>tortoiseshell</b> (yellow, blue and red), <b>oil slicks</b> (black and shiny), the <b>galaxy</b> (black with sparkles, the most valuable) and the <b>big shooter</b> (twice the size, easier to hit).","Из мешка выпадают: <b>кошачий глаз</b>, <b>прозрачные</b>, <b>молочные</b>, <b>черепаховые</b> (жёлто-сине-красные), <b>нефтяные</b> (чёрные с блеском), <b>галактика</b> (чёрная с блёстками, самая ценная) и <b>большой шар</b> (вдвое больше, легче попасть).")}</li>
+<li>${T("Si <b>embocás</b> a una bolita de la ronda, te llevás <b>todas</b>.","If you <b>hit</b> a marble in the ring, you take <b>all of them</b>.","Если <b>попал</b> в шарик в круге, забираешь <b>все</b>.")}</li>
+<li>${T("Si errás, salen <b>2 más</b> de la bolsa y se siguen acumulando.","If you miss, <b>2 more</b> come out of the bag and pile up.","Промахнулся — из мешка выходят ещё <b>2</b>, они копятся.")}</li>
+<li>${T("Cuando se vacía la bolsa, gana el que juntó <b>más bolitas</b>.","When the bag is empty, whoever has <b>the most marbles</b> wins.","Когда мешок пуст, побеждает тот, у кого <b>больше шариков</b>.")}</li></ul>`;}
+function irMenu(){ST.fase="menu";ST.jug=[];ST.pozo=[];ST.vuelos=[];ST.tiro=null;ST.arr=null;botPlan=null;carga=null;manoSuelta=null;banner=null;
+  const g=guardado();
+  capaM(`<img class="logo" src="assets/bolitas/icono.webp" alt=""><h1>${NOMBRE}</h1><p>${T("Agarrá la bolita entre los dedos, apuntá y embocá: el que emboca se lleva todas.","Hold the marble between your fingers, aim and hit: whoever hits takes them all.","Возьми шарик пальцами, прицелься и попади: кто попал, забирает все.")}${g.ganadas?" 🏆 "+g.ganadas:""}</p>
+  <button class="btn p" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button>
+  <button class="btn s" id="mReglas">📖 ${T("Cómo se juega","How to play","Как играть")}</button>
+  <button class="btn s" id="mSalir">${T("Salir","Exit","Выйти")}</button>`);
+  $("mOnline").onclick=()=>{A();jugarOnline();};
+  $("mReglas").onclick=()=>{capaM(`<h1>📖 ${T("Cómo se juega","How to play","Как играть")}</h1>${reglas()}<button class="btn p" id="rV">${T("Entendido","Got it","Понятно")}</button>`);$("rV").onclick=irMenu;};
+  $("mSalir").onclick=salir;}
+function salir(){try{parent.Extensiones.abrirLobby();}catch(_){history.back();}}
+$("volver").onclick=()=>{if(ST.fase!=="menu"&&ST.fase!=="fin"){capaM(`<h1>🏳️ ${T("¿Salir?","Leave?","Выйти?")}</h1><p>${T("Si salís, la partida se pierde.","If you leave, you lose the match.","Если выйдешь, партия будет проиграна.")}</p><button class="btn p" id="sS">${T("Seguir jugando","Keep playing","Играть дальше")}</button><button class="btn s" id="sX">${T("Sí, salir","Yes, leave","Да, выйти")}</button>`);
+    $("sS").onclick=()=>{cerrarM();};$("sX").onclick=salir;return;}salir();};
+window.__bolitas={ST,tirar,turno,sacar,terminar,arrimar,get aim(){return aim},set aim(v){aim=v}};
+irMenu();
+</script>
+</body>
+</html>
