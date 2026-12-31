@@ -660,6 +660,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1749 «Bolitas: colores, apuntar tocando y a qué tirarle»
+- **Qué pidió Gonzalo (video):** «no cambian nunca las canicas de color», «la mano tipo tocar con el tap la dirección, donde quiero, no solo deslizando; a veces deslizo y no va donde quiero», «no entiendo, ¿hay que pegarle a la canica o al hoyo?».
+- **Qué se hizo (bolitas.html):**
+  - Cada uno tira con una de SUS bolitas (`tiradora()`): tipo y color al azar de las que tiene, nunca el bochón. Un aro azul (vos) o rojo (el rival) dice de quién es, y el recuadro de arriba muestra tu bolita actual.
+  - Apuntar: si tocás lejos de tu bolita, la mano apunta al dedo y lo sigue; si tocás cerca o atrás de la raya, se desliza a los costados como antes.
+  - Objetivo marcado: un aro dorado que late con «🎯 AL HOYO» o «🎯 PEGALE» sobre la bolita del rival, y la píldora dice «Primero tirá al HOYO (o dejala a una cuarta)» / «Ya hiciste hoyo: ahora pegale a la bolita de X». Reglas ES/EN/RU actualizadas.
+  - Ya no se puede arrastrar la bolita dentro de la cuarta del hoyo para «hacer hoyo» sin tirar.
+- **Comprobado:** tocar en (300,300) apuntó justo ahí y al mover el dedo a (100,300) la mano lo siguió; las bolitas salen de distintos tipos (carey, lechera…); sin errores.
+
 ### 31/12/2026 — v1748 «Contador de quién juega más cada juego en el mes»
 - **Qué pidió Gonzalo:** «Necesito un ranking de qué persona juega más un juego en el mes… los top 5». Eligió verlo él, acá en el chat (no en el juego).
 - **Por qué hubo que agregar algo:** no había ningún registro en el servidor de cuántas veces juega cada uno (el respaldo público `usuarios` es `solo_social` y solo trae `gya_ultimo_juego`).

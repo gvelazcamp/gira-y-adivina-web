@@ -222,7 +222,7 @@ function empezar(rv){ponerVar(VAR);ST.var=VAR;ST.jug=[{nom:miNombre(),pais:miPai
   decir(T("Decidamos quién arranca","Let's decide who starts","Решим, кто начинает"),T("Tiren al hoyo: el que queda más cerca arranca","Shoot at the hole: closest one starts","Бросайте к лунке: кто ближе, тот начинает"),2.6);
   setTimeout(()=>arrimar(0),1500);}
 /* «decidamos quién arranca»: cada uno tira una vez al hoyo desde la raya */
-function arrimar(i){if(ST.fase==="menu"||ST.fase==="fin")return;ST.turno=i;ST.tiro={b:bolita(SX,SY,ST.jug[i].col),hit:false,de:i,arrime:true};ST.tiro.b.alfa=0;base=null;marg=0;aim=Math.atan2(HOYO.y-SY,HOYO.x-SX);manoSuelta=null;carga=null;
+function arrimar(i){if(ST.fase==="menu"||ST.fase==="fin")return;ST.turno=i;ST.tiro={b:tiradora(i,SX,SY),hit:false,de:i,arrime:true};ST.tiro.b.alfa=0;base=null;marg=0;aim=Math.atan2(HOYO.y-SY,HOYO.x-SX);manoSuelta=null;carga=null;
   if(i===0){aim=desviar(aim);ST.fase="apunta";}else{ST.fase="bot";const d=Math.hypot(HOYO.x-SX,HOYO.y-SY),ideal=Math.atan2(HOYO.y-SY,HOYO.x-SX),v=Math.sqrt(2*FR*Math.max(30,d+gauss()*45));botPlan={t0:reloj+.7,a0:aim,ang:ideal+gauss()*.035,f:Math.max(.05,Math.min(1,(v-150)/760))};}}
 function resolverArrime(){const t=ST.tiro,i=t.de;ST.arr.bolas[i]=t.b;ST.arr.bolas.forEach((b,k)=>{if(b)ST.arr.dist[k]=b.enHoyo?0:Math.hypot(b.x-HOYO.x,b.y-HOYO.y);});ST.tiro=null;ST.fase="decide";
   if(t.b.enHoyo)decir("🎯 "+T("¡Al hoyo!","In the hole!","В лунку!"),"",1.2);
@@ -239,9 +239,9 @@ function decidir(){const [a,b]=ST.arr.dist,yoArr=a<b||(a===b&&Math.random()<.5),
   },2600);}
 /* Uruguay: el que no está en el hoyo pone su bolita en cualquier parte de la cancha */
 function colocar(q,despues){const J=ST.jug[q];ST.turno=q;ST.fase="coloca";colocarSig=despues;
-  if(q===0){J.b=bolita(206,610,J.col);J.b.alfa=0;}
+  if(q===0){J.b=tiradora(0,206,610);J.b.alfa=0;}
   else{let x,y,k=0;do{x=50+Math.random()*(W-100);y=MURO+50+Math.random()*(LINEA-MURO-110);k++;}while(k<200&&(Math.hypot(x-HOYO.x,y-HOYO.y)<190||Math.hypot(x-yo().b.x,y-yo().b.y)<90));
-    J.b=bolita(x,y,J.col);J.b.alfa=0;botColoca=reloj;setTimeout(()=>{if(ST.fase==="coloca"){ST.fase="espera";decir(riv().nom+T(" puso su bolita"," placed their marble"," поставил шарик"),"",1.2);setTimeout(despues,900);}},1500);}}
+    J.b=tiradora(1,x,y);J.b.alfa=0;botColoca=reloj;setTimeout(()=>{if(ST.fase==="coloca"){ST.fase="espera";decir(riv().nom+T(" puso su bolita"," placed their marble"," поставил шарик"),"",1.2);setTimeout(despues,900);}},1500);}}
 let colocarSig=null;
 function listoColocar(){const J=yo(),r=riv();if(Math.hypot(J.b.x-HOYO.x,J.b.y-HOYO.y)<CUARTA+20){toast(T("Muy cerca del hoyo: ponela más lejos","Too close to the hole: place it farther","Слишком близко к лунке"));return;}
   if(r.b&&Math.hypot(J.b.x-r.b.x,J.b.y-r.b.y)<60){toast(T("Muy pegada a la otra bolita","Too close to the other marble","Слишком близко к другому шарику"));return;}
@@ -249,10 +249,16 @@ function listoColocar(){const J=yo(),r=riv();if(Math.hypot(J.b.x-HOYO.x,J.b.y-HO
 
 /* 31/12/2026 (Gonzalo): «donde la máquina pone la bola siempre le pegás, no tenés ni que mover la mano»: la mano arranca torcida y hay que apuntar uno */
 function desviar(a){const d=(Math.random()<.5?-1:1)*(.35+Math.random()*.4);let r=a+d;const t=ST.tiro;if(t&&(t.arrime||t.b.y>LINEA-4))r=Math.max(-Math.PI+0.15,Math.min(-0.15,r));if(Math.abs(r-a)<.25)r=a-d;return r;}
+/* 31/12/2026 (Gonzalo: «no cambian nunca las canicas de color»): cada uno tira con una de SUS bolitas (tipo y color al azar,
+   nunca el bochón), marcada con un aro azul (vos) o rojo (el rival) para saber de quién es. */
+function tiradora(i,x,y){const J=ST.jug[i],ks=Object.keys(J.tipos||{}).filter(k=>J.tipos[k]>0&&k!=="bolon");let tp=ks.length?azar(ks):tipoAzar();if(tp==="bolon")tp="gato";
+  const b=bolita(x,y,2+Math.floor(Math.random()*(PAL.length-2)),tp);b.duen=i;return b;}
+function aroDueno(b){if(!b||b.duen==null||b.alfa<=0)return;const r=(b.r||R)*(b.esc||1)+4;X.save();X.globalAlpha=b.alfa*.95;X.strokeStyle=b.duen===0?"#3fb6ff":"#ff4d40";X.lineWidth=3;X.beginPath();X.arc(b.x,b.y-(b.alto||0),r,0,7);X.stroke();X.restore();}
+const limitar=a=>{const t=ST.tiro;return t&&(t.arrime||t.b.y>LINEA-4)?Math.max(-Math.PI+0.15,Math.min(-0.15,a)):a;};
 function objetivo(P){const J=ST.jug[P],Q=ST.jug[1-P];if(esUY())return J.hab&&Q.b?Q.b:HOYO;let m=null,md=1e9;for(const b of ST.pozo){const d=Math.hypot(b.x-J.b.x,b.y-J.b.y);if(d<md){md=d;m=b;}}return m||RONDA;}
 function turno(){if(ST.fase==="fin"||ST.fase==="menu")return;const P=ST.turno,J=ST.jug[P];
   if(!esUY()&&!ST.pozo.length){if(ST.bolsa){decir(T("Salen más de la bolsa","More come out of the bag","Ещё шарики из мешка"),"",1.3);sacar(8,turno);}else terminar();return;}
-  if(!J.b){J.b=bolita(SX,SY,J.col);J.b.alfa=0;}
+  if(!J.b){J.b=tiradora(P,SX,SY);J.b.alfa=0;}
   ST.tiro={b:J.b,hit:false,de:P};base={x:J.b.x,y:J.b.y};marg=esUY()?(J.seco?2*CUARTA:CUARTA):0;J.seco=false;manoSuelta=null;carga=null;
   const o=objetivo(P);aim=Math.atan2(o.y-J.b.y,o.x-J.b.x);if(P===0)aim=desviar(aim);
   if(P===0)ST.fase="apunta";else{ST.fase="bot";planBot();}}
@@ -317,17 +323,21 @@ function terminar(){if(ST.fase==="fin")return;ST.fase="fin";const a=yo().n,b=riv
 function pos(e){const r=C.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 const enBoton=p=>Math.hypot(p.x-BOT.x,p.y-BOT.y)<BOT.r+12;
 /* 31/12/2026 (Gonzalo): «el dedo lo movemos izquierda-derecha como el pool, sin línea»: deslizar de costado gira la mano. Desde la raya solo hacia adelante. */
-function apuntarA(p){if(!arrastre)return;let a=arrastre.a0+(p.x-arrastre.x0)*0.005;const t=ST.tiro;if(t&&(t.arrime||t.b.y>LINEA-4))a=Math.max(-Math.PI+0.15,Math.min(-0.15,a));aim=a;}
+/* 31/12/2026 (Gonzalo: «la mano tipo tocar con el tap la dirección, donde quiero, no solo deslizando»): si tocás lejos de tu bolita
+   la mano apunta al dedo y lo sigue; si tocás cerca (o atrás de la raya) se desliza a los costados como antes. */
+function apuntarA(p){if(!arrastre)return;const b=ST.tiro&&ST.tiro.b;if(arrastre.dedo&&b&&Math.hypot(p.x-b.x,p.y-b.y)>30){aim=limitar(Math.atan2(p.y-b.y,p.x-b.x));return;}aim=limitar(arrastre.a0+(p.x-arrastre.x0)*0.005);}
 function moverMia(p){const J=yo();if(!J.b)return;let x=p.x,y=p.y;
   if(ST.fase==="apunta"&&base){const dx=x-base.x,dy=y-base.y,d=Math.hypot(dx,dy);if(d>marg){x=base.x+dx/d*marg;y=base.y+dy/d*marg;}}
   x=Math.max(R+4,Math.min(W-R-4,x));y=Math.max(MURO+R+6,Math.min(ST.fase==="coloca"?LINEA-24:H-R-12,y));
+  if(ST.fase==="apunta"&&esUY()&&!J.hab){const d=Math.hypot(x-HOYO.x,y-HOYO.y),m=CUARTA+R+4;if(d<m&&d>0){x=HOYO.x+(x-HOYO.x)/d*m;y=HOYO.y+(y-HOYO.y)/d*m;}}
   const o=riv().b;if(o){const d=Math.hypot(x-o.x,y-o.y),m=(o.r||R)+R+2;if(d<m){x=o.x+(x-o.x)/d*m;y=o.y+(y-o.y)/d*m;}}
   J.b.x=x;J.b.y=y;J.b.enHoyo=Math.hypot(x-HOYO.x,y-HOYO.y)<3;}
 C.addEventListener("pointerdown",e=>{if(ST.fase!=="apunta"&&ST.fase!=="coloca")return;A();const p=pos(e);C.setPointerCapture(e.pointerId);
   if(ST.fase==="coloca"){if(enBoton(p)){listoColocar();return;}mover={id:e.pointerId,dx:yo().b.x-p.x,dy:yo().b.y-p.y};if(Math.hypot(mover.dx,mover.dy)>40)mover.dx=mover.dy=0,moverMia(p);return;}
   if(enBoton(p)){carga={t0:reloj,id:e.pointerId};return;}
   const J=yo();if(marg>0&&J.b&&Math.hypot(p.x-J.b.x,p.y-J.b.y)<34){mover={id:e.pointerId,dx:J.b.x-p.x,dy:J.b.y-p.y};return;}
-  arrastre={id:e.pointerId,x0:p.x,a0:aim};});
+  const tb=ST.tiro&&ST.tiro.b,lejos=tb&&Math.hypot(p.x-tb.x,p.y-tb.y)>60,atras=tb&&(ST.tiro.arrime||tb.y>LINEA-4)&&p.y>tb.y-20;
+  arrastre={id:e.pointerId,x0:p.x,a0:aim,dedo:!!(lejos&&!atras)};if(arrastre.dedo)apuntarA(p);});
 C.addEventListener("pointermove",e=>{const p=pos(e);if(mover&&mover.id===e.pointerId){moverMia({x:p.x+mover.dx,y:p.y+mover.dy});return;}if(arrastre&&arrastre.id===e.pointerId&&ST.fase==="apunta")apuntarA(p);});
 function soltar(e){if(mover&&mover.id===e.pointerId)mover=null;if(arrastre&&arrastre.id===e.pointerId)arrastre=null;if(carga&&carga.id===e.pointerId&&ST.fase==="apunta"){const f=fuerzaDe(reloj-carga.t0);tirar(aim,Math.max(.03,f));}}
 C.addEventListener("pointerup",soltar);C.addEventListener("pointercancel",e=>{arrastre=null;carga=null;mover=null;});
@@ -339,7 +349,7 @@ function chip(i){const j=ST.jug[i];if(!j)return;const c=chipPos(i),act=ST.turno=
   X.fillStyle="#22163fe6";X.strokeStyle=act?"#ffd54a":"#f5b30166";X.lineWidth=act?3:2;if(act){X.shadowColor="#ffd54a";X.shadowBlur=12;}X.beginPath();X.roundRect(c.x-w/2,c.y-h/2,w,h,14);X.fill();X.stroke();X.shadowBlur=0;
   const im=bandera(j.pais);if(im.complete&&im.naturalWidth){X.save();X.beginPath();X.roundRect(c.x-w/2+8,c.y-h/2+7,26,18,4);X.clip();X.drawImage(im,c.x-w/2+8,c.y-h/2+7,26,18);X.restore();}
   X.fillStyle="#fff";X.font="800 12px Outfit,system-ui,sans-serif";X.textAlign="left";let nm=nomJ(i);if(X.measureText(nm).width>w-48){while(nm.length>2&&X.measureText(nm+"…").width>w-48)nm=nm.slice(0,-1);nm+="…";}X.fillText(nm,c.x-w/2+40,c.y-h/2+19);
-  const mb={x:c.x-w/2+18,y:c.y+11,vx:0,vy:0,rot:1,p:j.col,alfa:1,esc:.5,r:R,tipo:"gato"};pintarBolita(mb);
+  const mb={x:c.x-w/2+18,y:c.y+11,vx:0,vy:0,rot:1,p:j.b?j.b.p:j.col,alfa:1,esc:.5,r:R,tipo:j.b&&j.b.tipo!=="bolon"?j.b.tipo:"gato"};pintarBolita(mb);
   X.fillStyle="#ffdc64";X.font="900 15px Outfit,system-ui,sans-serif";X.fillText(String(j.n),c.x-w/2+30,c.y+16);
   if(esUY()&&ST.fase!=="decide"&&ST.fase!=="saca"){X.font="800 11px Outfit,system-ui,sans-serif";X.fillStyle=j.hab?"#7dff9e":"#ffffff88";X.fillText(j.hab?"✔ "+T("hizo hoyo","in play","в игре"):T("a hacer hoyo","needs the hole","к лунке"),c.x-w/2+52,c.y+15);}
   X.restore();}
@@ -381,9 +391,12 @@ function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);
     if(ST.arr&&ST.arr.bolas.length){for(const b of ST.arr.bolas){if(!b)continue;if(b.sale)b.alfa=Math.max(0,1-(reloj-b.sale)*2.2);
       if(ST.arr.ver&&!b.enHoyo){X.save();X.strokeStyle=b.p===AZUL?"#4fc3ff":"#ff6b5e";X.lineWidth=2.5;X.setLineDash([4,4]);X.globalAlpha=b.alfa;X.beginPath();X.moveTo(b.x,b.y);X.lineTo(HOYO.x,HOYO.y);X.stroke();X.restore();}pintarBolita(b);}}
     for(const b of ST.pozo)pintarBolita(b);
+    if(ST.arr)ST.arr.bolas.forEach(aroDueno);for(const j of ST.jug)aroDueno(j.b);if(tt)aroDueno(tt.b);
     for(const j of ST.jug)if(j.b&&(!ST.arr||!ST.arr.bolas.includes(j.b)))pintarBolita(j.b);
     if(tt&&!ST.jug.some(j=>j.b===tt.b)&&!(ST.arr&&ST.arr.bolas.includes(tt.b)))pintarBolita(tt.b);
     for(const v of ST.vuelos)if(!ST.pozo.includes(v.b)&&!ST.jug.some(j=>j.b===v.b)&&!(ST.arr&&ST.arr.bolas.includes(v.b)))pintarBolita(v.b);
+    if(ST.fase==="apunta"&&tt&&(tt.arrime||esUY())){const o=tt.arrime?HOYO:objetivo(0),pul=Math.sin(reloj*6)*3,ro=(o===HOYO?CUARTA*.45:(o.r||R)+9)+pul;X.save();X.strokeStyle="#ffd54a";X.lineWidth=3;X.shadowColor="#ffd54a";X.shadowBlur=10;X.beginPath();X.arc(o.x,o.y,ro,0,7);X.stroke();X.shadowBlur=0;
+      X.fillStyle="#ffd54a";X.font="900 13px Outfit,system-ui,sans-serif";X.textAlign="center";X.fillText(o===HOYO?"🎯 "+T("AL HOYO","TO THE HOLE","В ЛУНКУ"):"🎯 "+T("PEGALE","HIT IT","БЕЙ"),o.x,o.y-ro-8);X.restore();}
     if(apuntando){const f=ST.fase==="apunta"?(carga?fuerzaDe(reloj-carga.t0):0):(botPlan&&botPlan.fz||0);mano(tt.b.x,tt.b.y,aim,f,tt.b.alfa,0,ST.fase==="bot");}
     if(manoSuelta){const u=reloj-manoSuelta.t0,al=Math.max(0,1-(u-.35)*2.5);if(al<=0)manoSuelta=null;else mano(manoSuelta.x,manoSuelta.y,manoSuelta.ang,0,al,Math.min(1,u*9),manoSuelta.rival);}
     chip(0);chip(1);
@@ -392,8 +405,8 @@ function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);
     if(ST.fase==="coloca")pildora(ST.turno===0?T("Poné tu bolita donde quieras y tocá LISTO","Place your marble anywhere and tap DONE","Поставь шарик куда хочешь и нажми ГОТОВО"):riv().nom+T(" pone su bolita…"," is placing their marble…"," ставит шарик…"),P1);
     else if(ST.fase==="apunta"){
       if(carga)pildora(T("Soltá cuando la fuerza esté donde querés","Release when the power is right","Отпусти, когда сила подходит"),P1);
-      else{const J=yo();pildora(tt&&tt.arrime?T("Tirá al hoyo: el más cerca arranca","Shoot at the hole: closest starts","Бросай к лунке: кто ближе — начинает"):esUY()?(J.hab?T("Pegale a la bolita de ","Hit ","Попади в шарик ")+riv().nom:T("Hacé hoyo: metela o dejala a una cuarta","Make the hole: in it or within a span","Сделай лунку: в неё или на пядь рядом")):T("Sacá bolitas de la ronda","Knock marbles out of the ring","Выбей шарики из круга"),P1);
-        pildora(marg>0?T("👆 Deslizá para apuntar · arrastrá tu bolita (una cuarta)","👆 Slide to aim · drag your marble (one span)","👆 Веди — прицел · тащи шарик (на пядь)"):T("👆 Deslizá el dedo a los costados para apuntar","👆 Slide your finger sideways to aim","👆 Веди пальцем влево-вправо"),P2);}}
+      else{const J=yo();pildora(tt&&tt.arrime?T("Tirá al hoyo: el más cerca arranca","Shoot at the hole: closest starts","Бросай к лунке: кто ближе — начинает"):esUY()?(J.hab?T("🎯 Ya hiciste hoyo: ahora pegale a la bolita de ","🎯 Hole made: now hit ","🎯 Лунка есть: теперь бей по шарику ")+riv().nom:T("🎯 Primero tirá al HOYO (o dejala a una cuarta)","🎯 First shoot at the HOLE (or within a span)","🎯 Сначала бросай в ЛУНКУ (или на пядь рядом)")):T("Sacá bolitas de la ronda","Knock marbles out of the ring","Выбей шарики из круга"),P1);
+        pildora(marg>0?T("👆 Tocá a dónde tirar · arrastrá tu bolita (una cuarta)","👆 Tap where to shoot · drag your marble (one span)","👆 Коснись, куда бросать · тащи шарик (на пядь)"):T("👆 Tocá a dónde querés tirar (o deslizá)","👆 Tap where you want to shoot (or slide)","👆 Коснись, куда бросать (или веди пальцем)"),P2);}}
     else if(ST.fase==="bot")pildora(T("Tira ","","Бросает ")+riv().nom+T("…"," is shooting…","…"),P1);
     cartel();}
   X.restore();}
@@ -404,7 +417,7 @@ function capaM(h){$("cajaM").innerHTML=h;$("capaM").hidden=false;}
 function cerrarM(){$("capaM").hidden=true;}
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),2600);}
 const nombreVar=v=>T(...VARS[v||VAR].nom);
-function reglas(){const tiro=T("<b>Cómo se tira:</b> la bolita va entre el gordo y el índice. <b>Deslizá el dedo a los costados</b> para girar la mano y apuntar (como en el Pool, sin línea) y <b>mantené TIRAR</b>: la fuerza sube y baja, soltá cuando esté donde querés.","<b>How to shoot:</b> the marble sits between thumb and index. <b>Slide your finger sideways</b> to turn your hand and aim (like Pool, no line) and <b>hold SHOOT</b>: the power goes up and down, release when it's right.","<b>Как бросать:</b> шарик между большим и указательным. <b>Веди пальцем вбок</b>, чтобы повернуть руку и прицелиться (как в бильярде, без линии), и <b>держи БРОСОК</b>: сила растёт и падает, отпусти в нужный момент.");
+function reglas(){const tiro=T("<b>Cómo se tira:</b> la bolita va entre el gordo y el índice. <b>tocá a dónde querés tirar</b> y la mano apunta ahí (o deslizá el dedo a los costados para afinar) y <b>mantené TIRAR</b>: la fuerza sube y baja, soltá cuando esté donde querés.","<b>How to shoot:</b> the marble sits between thumb and index. <b>tap where you want to shoot</b> and the hand points there (or slide sideways to fine-tune) and <b>hold SHOOT</b>: the power goes up and down, release when it's right.","<b>Как бросать:</b> шарик между большим и указательным. <b>коснись, куда хочешь бросить</b>, и рука повернётся туда (или веди пальцем вбок для точности), и <b>держи БРОСОК</b>: сила растёт и падает, отпусти в нужный момент.");
   const tipos=T("De la bolsa salen: <b>ojo de gato</b>, <b>agüita</b>, <b>lechera</b>, <b>carey</b>, <b>petrolera</b>, la <b>galaxia</b> (la más valiosa) y el <b>bolón</b> (el doble de grande).","Out of the bag come: <b>cat's eyes</b>, <b>clearies</b>, <b>milkies</b>, <b>tortoiseshell</b>, <b>oil slicks</b>, the <b>galaxy</b> (most valuable) and the <b>big shooter</b> (twice the size).","Из мешка выпадают: <b>кошачий глаз</b>, <b>прозрачные</b>, <b>молочные</b>, <b>черепаховые</b>, <b>нефтяные</b>, <b>галактика</b> (самая ценная) и <b>большой шар</b>.");
   const saque=T("<b>Decidamos quién arranca:</b> cada uno tira al <b>hoyo</b> desde la raya y el que queda más cerca arranca.","<b>Who starts:</b> each player shoots at the <b>hole</b> from the line; the closest starts.","<b>Кто начинает:</b> каждый бросает к <b>лунке</b> от черты, ближайший начинает.");
   if(VAR==="uy")return `<ul><li>${saque}</li>
