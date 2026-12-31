@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1766 «Canicas: todo dice canica»
+- **Qué pidió Gonzalo:** «Sí, cambiá (bolita por canica en todo el juego) y publicá para todos».
+- **Qué se hizo:** en bolitas.html, todos los textos en español (primer argumento de `T()`, 21 textos) dicen canica/canicas en vez de bolita/bolitas: reglas, carteles, píldoras, fin de partida, Defendé tus canicas y mensaje por país. El juego ya era de todos desde v1764. El código, el id `bolitas`, `gya_bolitas` y el link `?bolitas=` no cambian.
+- **Comprobado:** las reglas ya no dicen «bolita»; partida en 412, 360 y 1366 sin errores.
+
 ### 31/12/2026 — v1765 «Canicas: Pegale a las canicas del otro»
 - **Qué pidió Gonzalo:** «Lo que dice pegale a la bolita del otro sería pegale a las canicas del otro».
 - **Qué se hizo:** dicen «canicas» el nombre del modo («Pegale a las canicas del otro»), el cartel del arranque, la descripción del menú, la regla («pegarle a una canica del otro») y la descripción del lobby (también en i18n.js e i18n-ru-menu.js). El resto de los textos del juego siguen diciendo «bolita».
