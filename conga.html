@@ -282,7 +282,10 @@ function accion(i,a,c,ord){if(!S||S.fase==="mano"||S.fase==="fin"||i!==S.turno)r
    en una escalera con comodín, el comodín queda fijo en el lugar donde se bajó; solo se engancha por las puntas.
    Devuelve "ini"/"fin" (dónde entra), "" si no entra, o {bloq:carta que hace el comodín} si la carta es justo la que reemplaza el comodín. */
 function escFija(g){if(!g.some(esJ)||esJuego(g)||!esEscalera(g))return null;const k=g.findIndex(c=>!esJ(c));return {p:palo(g[k]),ini:pos(g[k])-k,top:topPos(g[k])};}
-function entraEn(g,c){const f=escFija(g);if(!f)return esMeld(g.concat(c))?"fin":"";if(esJ(c))return "";
+function entraEn(g,c){const f=escFija(g);
+  /* 31/12/2026 (Gonzalo): «juego de 3 3 3 y comodín: el 3 que falta ya lo usó el comodín, no se puede poner; avisar». Pierna de 4 con comodín: la carta del palo que falta está bloqueada. */
+  if(!f&&!esJ(c)&&g.length===4&&g.some(esJ)&&esJuego(g)){const nj=g.filter(x=>!esJ(x));if(num(c)===num(nj[0])){const pl=(esFr(nj[0])?PFR:PALOS).find(p=>!nj.some(x=>palo(x)===p));if(pl&&palo(c)===pl)return {bloq:pl+num(c)};}}
+  if(!f)return esMeld(g.concat(c))?"fin":"";if(esJ(c))return "";
   if(palo(c)===f.p){if(pos(c)===f.ini-1&&f.ini-1>=0)return "ini";if(pos(c)===f.ini+g.length&&pos(c)<=f.top)return "fin";
     const ij=g.findIndex(esJ);if(pos(c)===f.ini+ij)return {bloq:f.p+(f.ini+ij+1)};}
   return "";}

@@ -660,6 +660,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1742 Conga: en la pierna de 4 con comodín, el número que falta ya está usado
+- Gonzalo: «si ya hay juego de 3 3 3 y un comodín y el bot tiene el 3 que falta, no se puede poner porque lo usó el comodín; se bloquea avisando que ya se usó el número» (igual que en la escalera, v1737).
+- `entraEn`: en un juego de mismo número de 4 cartas con comodín (3 naturales + comodín), la carta del palo que falta no se engancha y sale «🃏 Gonzalo usó el comodín como el 3 de basto: X no lo puede enganchar». Con 2 naturales + comodín sí se puede agregar otro 3 (quedan 2 palos libres). Las 3 variantes. conga.html?v=23.
+
 ### 31/12/2026 — v1741 Conga: sin el destello verde al abrir
 - Gonzalo (video): «cuando arranca la Conga hace un verde, que vaya directo al popup». El iframe de la Conga en extensiones.js tenía fondo verde (#0d2a1c, de cuando la mesa era verde) y se veía un instante mientras cargaba. Ahora es violeta #24163f (el mismo de la mesa), así pasa directo al menú. conga.html?v=22.
 
