@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1757 «Bolitas: deslizar al revés y cancha todavía más larga»
+- **Qué pidió Gonzalo:** «El desliz está al revés: deslizo a la derecha y va a la izquierda, que sea al revés; y más larga la imagen, va mejorando».
+- **Qué se hizo:** al deslizar, el giro ahora va al revés que antes (`a0-(dx)*0.005`): la mano (el brazo) sigue al dedo. Tocar lejos sigue apuntando al dedo. Cámara más alta: R 10→8 y pared 130→110 (los recuadros de arriba bajaron a y=82).
+- **Comprobado:** deslizar 80 px a la derecha giró de −1,57 a −1,97; 412, 360 y 1366 sin errores.
+
 ### 31/12/2026 — v1756 «Bolitas: lo de acumular solo en las reglas»
 - **Qué pidió Gonzalo:** «No pongas “o tirá a otro lado y acumulá”; que esté en las reglas, si no pueden hacerlo, es obvio».
 - **Qué se hizo:** la píldora quedó «🎯 Pegale y te llevás N»; la explicación de acumular sigue solo en «Cómo se juega».

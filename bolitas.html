@@ -75,7 +75,8 @@ function ajustar(){ESC=Math.min(innerWidth/W,innerHeight/H);C.style.width=W*ESC+
 ajustar();addEventListener("resize",ajustar);
 /* 31/12/2026 (Gonzalo: «más larga la pantalla para que sea más difícil, más vista de arriba»): cámara más alta: bolitas y mano
    más chicas (R 15→10) y la pared más arriba (150→130), así la cancha es más larga y cuesta más pegarle. */
-const MURO=130,R=10,FR=260,LINEA=700,SX=206,SY=732,BOLSA={x:352,y:212},CUARTA=58;
+/* v1757 (Gonzalo: «más larga la imagen»): R 10→8 y pared 130→110 */
+const MURO=110,R=8,FR=260,LINEA=700,SX=206,SY=732,BOLSA={x:352,y:212},CUARTA=58;
 const FZ={x:346,y:520,w:22,h:170},BOT={x:357,y:756,r:34};
 /* 31/12/2026 (Gonzalo): «dos variantes: Argentina el hoyo / Troya y Uruguay como en las imágenes».
    uy: «al hoyo» uruguayo: el que gana el saque se pone en el hoyo, el otro pone su bolita donde quiera; el del hoyo le tira;
@@ -185,7 +186,7 @@ function guardar(g){try{localStorage.setItem("gya_bolitas",JSON.stringify(g));}c
 function decir(t,sub,dur){banner={t,sub,t0:reloj,dur:dur||1.8};}
 const nomJ=i=>i===0?T("Vos","You","Ты"):ST.jug[i].nom;
 const dentroRonda=b=>((b.x-RONDA.x)/RONDA.rx)**2+((b.y-RONDA.y)/RONDA.ry)**2<=1;
-function chipPos(i){return i===0?{x:84,y:96}:{x:W-84,y:96};}
+function chipPos(i){return i===0?{x:84,y:82}:{x:W-84,y:82};}
 
 /* lugar libre dentro de la ronda (Troya) */
 function lugarLibre(rr){rr=rr||R;const ocup=ST.pozo.concat(ST.jug.map(j=>j.b).filter(Boolean));for(let k=0;k<300;k++){const a=Math.random()*7,d=Math.sqrt(Math.random())*(.25+.45*Math.min(1,k/150));const x=RONDA.x+Math.cos(a)*d*RONDA.rx,y=RONDA.y+Math.sin(a)*d*RONDA.ry;
@@ -322,7 +323,7 @@ const enBoton=p=>Math.hypot(p.x-BOT.x,p.y-BOT.y)<BOT.r+12;
 /* 31/12/2026 (Gonzalo): «el dedo lo movemos izquierda-derecha como el pool, sin línea»: deslizar de costado gira la mano. Desde la raya solo hacia adelante. */
 /* 31/12/2026 (Gonzalo: «la mano tipo tocar con el tap la dirección, donde quiero, no solo deslizando»): si tocás lejos de tu bolita
    la mano apunta al dedo y lo sigue; si tocás cerca (o atrás de la raya) se desliza a los costados como antes. */
-function apuntarA(p){if(!arrastre)return;const b=ST.tiro&&ST.tiro.b;if(arrastre.dedo&&b&&Math.hypot(p.x-b.x,p.y-b.y)>30){aim=limitar(Math.atan2(p.y-b.y,p.x-b.x));return;}aim=limitar(arrastre.a0+(p.x-arrastre.x0)*0.005);}
+function apuntarA(p){if(!arrastre)return;const b=ST.tiro&&ST.tiro.b;if(arrastre.dedo&&b&&Math.hypot(p.x-b.x,p.y-b.y)>30){aim=limitar(Math.atan2(p.y-b.y,p.x-b.x));return;}aim=limitar(arrastre.a0-(p.x-arrastre.x0)*0.005);}/* v1757 (Gonzalo): al deslizar, derecha gira a la izquierda y al revés */
 /* tu bolita se puede correr a lo largo de la raya antes de tirar */
 function moverMia(p){const t=ST.tiro;if(!t)return;t.b.x=Math.max(70,Math.min(W-110,p.x));}
 C.addEventListener("pointerdown",e=>{if(ST.fase!=="apunta")return;A();const p=pos(e);C.setPointerCapture(e.pointerId);
