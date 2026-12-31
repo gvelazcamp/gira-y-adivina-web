@@ -660,6 +660,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1750 «Bolitas: arranca el que queda más cerca de la pared»
+- **Qué pidió Gonzalo:** «Vamos a hacerlo de esta manera porque muchas modalidades van a ser así: decisión, el que queda más cerca de la pared arranca».
+- **Regla para todos los juegos de bolitas:** el «Decidamos quién arranca» es tirar desde la raya hacia la pared; arranca el que queda más cerca (`paredD`). Si pega fuerte rebota y queda lejos. En este tiro el hoyo no atrapa.
+- **Qué se hizo (bolitas.html):** `arrimar` / `resolverArrime` miden la distancia a la pared; la pared titila en dorado con «🎯 A LA PARED»; las líneas punteadas van de cada bolita a la pared; textos y reglas en ES/EN/RU. El bot apunta a la pared con error. En Uruguay, el que gana el saque igual se ubica en el hoyo.
+- **Comprobado:** en las dos variantes (tu bolita a 0,5 px de la pared, el rival a 72 px → «¡Quedaste más cerca!») y la partida sigue sin errores.
+
 ### 31/12/2026 — v1749 «Bolitas: colores, apuntar tocando y a qué tirarle»
 - **Qué pidió Gonzalo (video):** «no cambian nunca las canicas de color», «la mano tipo tocar con el tap la dirección, donde quiero, no solo deslizando; a veces deslizo y no va donde quiero», «no entiendo, ¿hay que pegarle a la canica o al hoyo?».
 - **Qué se hizo (bolitas.html):**
