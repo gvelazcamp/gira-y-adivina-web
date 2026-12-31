@@ -223,7 +223,7 @@ function empezar(rv){ponerVar(VAR);ST.var=VAR;ST.jug=[{nom:miNombre(),pais:miPai
   setTimeout(()=>arrimar(0),1500);}
 /* «decidamos quién arranca»: cada uno tira una vez al hoyo desde la raya */
 function arrimar(i){if(ST.fase==="menu"||ST.fase==="fin")return;ST.turno=i;ST.tiro={b:bolita(SX,SY,ST.jug[i].col),hit:false,de:i,arrime:true};ST.tiro.b.alfa=0;base=null;marg=0;aim=Math.atan2(HOYO.y-SY,HOYO.x-SX);manoSuelta=null;carga=null;
-  if(i===0)ST.fase="apunta";else{ST.fase="bot";const d=Math.hypot(HOYO.x-SX,HOYO.y-SY),ideal=Math.atan2(HOYO.y-SY,HOYO.x-SX),v=Math.sqrt(2*FR*Math.max(30,d+gauss()*45));botPlan={t0:reloj+.7,a0:aim,ang:ideal+gauss()*.035,f:Math.max(.05,Math.min(1,(v-150)/760))};}}
+  if(i===0){aim=desviar(aim);ST.fase="apunta";}else{ST.fase="bot";const d=Math.hypot(HOYO.x-SX,HOYO.y-SY),ideal=Math.atan2(HOYO.y-SY,HOYO.x-SX),v=Math.sqrt(2*FR*Math.max(30,d+gauss()*45));botPlan={t0:reloj+.7,a0:aim,ang:ideal+gauss()*.035,f:Math.max(.05,Math.min(1,(v-150)/760))};}}
 function resolverArrime(){const t=ST.tiro,i=t.de;ST.arr.bolas[i]=t.b;ST.arr.bolas.forEach((b,k)=>{if(b)ST.arr.dist[k]=b.enHoyo?0:Math.hypot(b.x-HOYO.x,b.y-HOYO.y);});ST.tiro=null;ST.fase="decide";
   if(t.b.enHoyo)decir("🎯 "+T("¡Al hoyo!","In the hole!","В лунку!"),"",1.2);
   setTimeout(()=>{if(ST.fase!=="decide")return;if(i===0)arrimar(1);else decidir();},t.b.enHoyo?1300:700);}
@@ -240,26 +240,28 @@ function decidir(){const [a,b]=ST.arr.dist,yoArr=a<b||(a===b&&Math.random()<.5),
 /* Uruguay: el que no está en el hoyo pone su bolita en cualquier parte de la cancha */
 function colocar(q,despues){const J=ST.jug[q];ST.turno=q;ST.fase="coloca";colocarSig=despues;
   if(q===0){J.b=bolita(206,610,J.col);J.b.alfa=0;}
-  else{let x,y,k=0;do{x=50+Math.random()*(W-100);y=MURO+50+Math.random()*(LINEA-MURO-110);k++;}while(k<200&&(Math.hypot(x-HOYO.x,y-HOYO.y)<130||Math.hypot(x-yo().b.x,y-yo().b.y)<90));
+  else{let x,y,k=0;do{x=50+Math.random()*(W-100);y=MURO+50+Math.random()*(LINEA-MURO-110);k++;}while(k<200&&(Math.hypot(x-HOYO.x,y-HOYO.y)<190||Math.hypot(x-yo().b.x,y-yo().b.y)<90));
     J.b=bolita(x,y,J.col);J.b.alfa=0;botColoca=reloj;setTimeout(()=>{if(ST.fase==="coloca"){ST.fase="espera";decir(riv().nom+T(" puso su bolita"," placed their marble"," поставил шарик"),"",1.2);setTimeout(despues,900);}},1500);}}
 let colocarSig=null;
 function listoColocar(){const J=yo(),r=riv();if(Math.hypot(J.b.x-HOYO.x,J.b.y-HOYO.y)<CUARTA+20){toast(T("Muy cerca del hoyo: ponela más lejos","Too close to the hole: place it farther","Слишком близко к лунке"));return;}
   if(r.b&&Math.hypot(J.b.x-r.b.x,J.b.y-r.b.y)<60){toast(T("Muy pegada a la otra bolita","Too close to the other marble","Слишком близко к другому шарику"));return;}
   ST.fase="espera";SND.clac(.7);polvo(J.b.x,J.b.y+8,5,40);setTimeout(()=>colocarSig&&colocarSig(),300);}
 
+/* 31/12/2026 (Gonzalo): «donde la máquina pone la bola siempre le pegás, no tenés ni que mover la mano»: la mano arranca torcida y hay que apuntar uno */
+function desviar(a){const d=(Math.random()<.5?-1:1)*(.35+Math.random()*.4);let r=a+d;const t=ST.tiro;if(t&&(t.arrime||t.b.y>LINEA-4))r=Math.max(-Math.PI+0.15,Math.min(-0.15,r));if(Math.abs(r-a)<.25)r=a-d;return r;}
 function objetivo(P){const J=ST.jug[P],Q=ST.jug[1-P];if(esUY())return J.hab&&Q.b?Q.b:HOYO;let m=null,md=1e9;for(const b of ST.pozo){const d=Math.hypot(b.x-J.b.x,b.y-J.b.y);if(d<md){md=d;m=b;}}return m||RONDA;}
 function turno(){if(ST.fase==="fin"||ST.fase==="menu")return;const P=ST.turno,J=ST.jug[P];
   if(!esUY()&&!ST.pozo.length){if(ST.bolsa){decir(T("Salen más de la bolsa","More come out of the bag","Ещё шарики из мешка"),"",1.3);sacar(8,turno);}else terminar();return;}
   if(!J.b){J.b=bolita(SX,SY,J.col);J.b.alfa=0;}
   ST.tiro={b:J.b,hit:false,de:P};base={x:J.b.x,y:J.b.y};marg=esUY()?(J.seco?2*CUARTA:CUARTA):0;J.seco=false;manoSuelta=null;carga=null;
-  const o=objetivo(P);aim=Math.atan2(o.y-J.b.y,o.x-J.b.x);
+  const o=objetivo(P);aim=Math.atan2(o.y-J.b.y,o.x-J.b.x);if(P===0)aim=desviar(aim);
   if(P===0)ST.fase="apunta";else{ST.fase="bot";planBot();}}
 /* tirar con ángulo y fuerza (0..1) */
 function tirar(ang,f){const t=ST.tiro;if(!t)return;const pulso=gauss()*.035*f*f;/* tiros muy fuertes: el pulso tiembla un poco */
   const a=ang+pulso,v=150+f*760;t.b.enHoyo=false;t.b.vx=Math.cos(a)*v;t.b.vy=Math.sin(a)*v;manoSuelta={x:t.b.x,y:t.b.y,ang,t0:reloj,rival:ST.turno===1};ST.fase="rueda";SND.tiro();carga=null;mover=null;}
 const fParaDist=d=>Math.max(.03,Math.min(1,(Math.sqrt(2*FR*Math.max(20,d))-150)/760));
 function planBot(){const P=ST.turno,J=ST.jug[P],Q=ST.jug[1-P],o=objetivo(P),d=Math.hypot(o.x-J.b.x,o.y-J.b.y),ideal=Math.atan2(o.y-J.b.y,o.x-J.b.x);let ang,f;
-  if(esUY()&&J.hab){ang=ideal+gauss()*(.03+d/7000);f=fParaDist(d+60+Math.random()*90);}
+  if(esUY()&&J.hab){ang=ideal+gauss()*(.1+d/1000);f=fParaDist(d+60+Math.random()*90);}
   else if(esUY()){ang=ideal+gauss()*.03;f=fParaDist(d+gauss()*28);}
   else{ang=ideal+gauss()*(.055+d/5000);f=fParaDist(d+140+Math.random()*130);}
   botPlan={t0:reloj+.7,a0:aim,ang,f};}

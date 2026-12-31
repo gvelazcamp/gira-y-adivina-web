@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1747 «Bolitas: apuntar es cosa tuya»
+- **Qué pidió Gonzalo:** «Donde la máquina pone la bola siempre le pegás y sacás, es como muy fácil… no tenés ni que mover la mano».
+- **Qué se hizo:** la mano ya no arranca apuntando justo al objetivo: arranca torcida entre 0,35 y 0,75 rad para un lado al azar (`desviar()`), así que hay que deslizar el dedo para apuntar (en el arrime al hoyo también). En Uruguay la máquina pone su bolita a 190 px o más del hoyo, y su puntería al tirarle a tu bolita depende de la distancia (error .1+d/1000 rad): de cerca pega seguido y de lejos casi nunca, así que conviene poner la tuya lejos.
+- **Comprobado:** partida uruguaya completa sin errores; la máquina ahora erra y te deja tirar.
+
 ### 31/12/2026 — v1746 «Bolitas: dos variantes por país (Uruguay al hoyo / La Troya argentina)»
 - **Qué pidió Gonzalo:** «Hagamos dos variantes argentina Uruguay: argentina el hoyo Troya y Uruguay así como imágenes que adjunto» (capturas «Cómo se jugaba en Uruguay»), y después que el bochón vale más y cuesta sacarlo.
 - **Qué se hizo (bolitas.html):** la variante se elige por país (`paisOrigenActual()`: UY → «Bolitas al hoyo», el resto → «La Troya»); Gonzalo tiene dos botones en el menú para cambiarla y se puede forzar con `?var=uy|troya`.
