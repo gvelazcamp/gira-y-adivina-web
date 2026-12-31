@@ -261,9 +261,11 @@ function usarBochon(P){const J=ST.jug[P],t=ST.tiro;if(!t||t.arrime||J.bochon)ret
   decir("💥 "+(P===0?T("¡Vas con el bochón!","You're using the big one!","Ты бьёшь бочоном!"):J.nom+T(" va con el bochón"," uses the big one"," бьёт бочоном")),T("Solo una vez por partida","Only once per match","Только раз за партию"),1.8);}
 const fParaDist=d=>Math.max(.03,Math.min(1,(Math.sqrt(2*FR*Math.max(20,d))-150)/760));
 function planBot(){const P=ST.turno,J=ST.jug[P];if(!J.bochon&&ST.pozo.length>=(esUY()?5:6)&&Math.random()<.35)usarBochon(P);
-  const o=objetivo(P)||{x:80+Math.random()*(W-160),y:300+Math.random()*250,libre:true},d=Math.hypot(o.x-J.b.x,o.y-J.b.y),ideal=Math.atan2(o.y-J.b.y,o.x-J.b.x);let ang,f;
-  if(esUY()&&o.libre){ang=ideal+gauss()*.05;f=fParaDist(d+gauss()*30);}
-  else if(esUY()){ang=ideal+gauss()*(.05+d/2500);f=fParaDist(d+70+Math.random()*90);}
+  /* 31/12/2026 (Gonzalo: «la máquina siempre tira muy suave, que pueda llegar a la pared»): sin bolita para pegarle tira a cualquier
+     altura, muchas veces hasta la pared; y cuando apunta, a veces se pasa largo */
+  const o=objetivo(P)||{x:60+Math.random()*(W-120),y:MURO+R+Math.random()*Math.random()*380,libre:true},d=Math.hypot(o.x-J.b.x,o.y-J.b.y),ideal=Math.atan2(o.y-J.b.y,o.x-J.b.x);let ang,f;
+  if(esUY()&&o.libre){ang=ideal+gauss()*.05;f=fParaDist(d+Math.random()*90);}
+  else if(esUY()){ang=ideal+gauss()*(.05+d/2500);f=fParaDist(d+60+Math.random()*(Math.random()<.35?420:140));}
   else{ang=ideal+gauss()*(.055+d/5000);f=fParaDist(d+140+Math.random()*130);}
   botPlan={t0:reloj+.7,a0:aim,ang,f};}
 

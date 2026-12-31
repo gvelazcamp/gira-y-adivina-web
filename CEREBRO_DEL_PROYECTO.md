@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1754 «Bolitas: la máquina tira más fuerte»
+- **Qué pidió Gonzalo (captura):** «La máquina siempre tira muy suave, quedan acá o más atrás; que puedan llegar a la pared».
+- **Qué se hizo (`planBot`):** sin bolita a la que pegarle, la máquina tira a cualquier altura, casi siempre lejos y muchas veces hasta la pared. Cuando apunta a una bolita, 1 de cada 3 tiros se pasa largo (hasta +420 px).
+- **Comprobado:** 11 tiros de la máquina terminaron entre y=166 y 302 (la pared está en 165), sin errores.
+
 ### 31/12/2026 — v1753 «Bolitas: una sola variante para todos»
 - **Qué pidió Gonzalo:** «Va a haber solo una variante, la que armamos, para todos, mientras; después vemos».
 - **Qué se hizo:** todos los países juegan «Pegale a la del otro» (`varPais()` devuelve "uy"); se sacaron los botones de variante del menú. La Troya queda en el código, se abre solo con `?var=troya`, **pendiente** hasta que Gonzalo decida.
