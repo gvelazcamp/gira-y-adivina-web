@@ -409,7 +409,7 @@
 <button type="button" class="cg-x" data-cerrar aria-label="${L("Cerrar","Close","Закрыть")}">✕</button>
 <span class="cg-tag">🃏 ${L("NUEVO JUEGO","NEW GAME","НОВАЯ ИГРА")}</span>
 <h2>${tit}</h2>
-<div class="cg-arte"><img src="assets/conga/popup-${fr?"fr":"es2"}.webp" alt=""></div>
+<div class="cg-arte"><img src="assets/conga/popup-${fr?"fr":"es2"}.webp" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='assets/conga/popup-${fr?"fr":"es"}.webp?r='+Date.now();}else this.parentNode.style.display='none'"></div>
 <p>${txt}</p>
 <div class="cg-chips"><span>🌐 ${L("Rivales online","Online rivals","Соперники онлайн")}</span><span>👥 ${L("Jugá con amigos","Play with friends","Играй с друзьями")}</span><span>🔥 ${L("Defendé tu invicto","Defend your streak","Защити свою серию")}</span></div>
 <button type="button" class="cg-play" data-jugar>▶ ${L("Jugar ","Play ","Играть в ")+nom}</button>
