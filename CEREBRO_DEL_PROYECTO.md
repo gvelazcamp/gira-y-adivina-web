@@ -660,6 +660,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1751 «Bolitas: sin hoyo, “Pegale a la del otro”, botón bochón y 3-2-1»
+- **Qué pidió Gonzalo:** «El hoyo sacalo. El que queda más cerca saca, esas dos bolas quedan. Desde la línea trazada le pegás a la del contrario; si no pegás siguen acumulando canicas. Las que pegás al contrario son las que te llevás. Si querés tocás un botón de bochón, uno solo que puedas usar, y avisar. En la bolsa siempre tienen que salir distintas bolas». Además: «el cartel aparece un segundo; que dure para leerlo y después 3, 2, 1, ya y arrancás».
+- **Qué se hizo (bolitas.html):**
+  - Ya no hay hoyo en ninguna variante. La uruguaya ahora es «Pegale a la del otro»: después del tiro a la pared las dos bolitas quedan en la cancha. Cada tiro es una bolita nueva de la bolsa (tipo y color al azar, nunca bochón) que se tira desde la raya y se puede correr a lo largo de la raya. Si tocás una bolita del rival (aro rojo) te llevás TODAS las de la cancha (`cobrar`); si errás, tu bolita queda y se acumulan. Bolsa de 40 (100 era muy larga); cuando se vacía, gana el que tiene más (el bochón vale 3).
+  - Botón 💥 BOCHÓN (abajo a la izquierda, en las dos variantes): una vez por partida tu tiro es con el bochón (grande y pesado), con cartel «¡Vas con el bochón! Solo una vez por partida». El recuadro dice «💥 bochón x1» o «bochón usado». La máquina lo usa una vez cuando hay muchas en juego. En la Troya vale para un solo tiro.
+  - Al empezar, el cartel «Decidamos quién arranca» dura 3,4 s y después sale la cuenta 3, 2, 1, ¡YA! en grande con pitidos (`cuentaAtras`).
+  - Reglas y menú en ES/EN/RU.
+- **Comprobado:** partida uruguaya completa hasta vaciar la bolsa (20 a 22) sin errores; bochón tocado → tiro con bolón; la Troya sigue bien; 360 y 1366 sin errores.
+
 ### 31/12/2026 — v1750 «Bolitas: arranca el que queda más cerca de la pared»
 - **Qué pidió Gonzalo:** «Vamos a hacerlo de esta manera porque muchas modalidades van a ser así: decisión, el que queda más cerca de la pared arranca».
 - **Regla para todos los juegos de bolitas:** el «Decidamos quién arranca» es tirar desde la raya hacia la pared; arranca el que queda más cerca (`paredD`). Si pega fuerte rebota y queda lejos. En este tiro el hoyo no atrapa.
