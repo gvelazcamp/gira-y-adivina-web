@@ -591,9 +591,10 @@ function menuSala(){
   capaM(`<h1>👥 ${T("Jugar con amigos","Play with friends","Играть с друзьями")}</h1><p>${T("De 2 a 4 jugadores, cada uno en su celular.","2 to 4 players, each on their own phone.","От 2 до 4 игроков, каждый со своего телефона.")}</p>
   <button class="btn wpp" id="aWpp">📲 ${T("Invitar por WhatsApp","Invite via WhatsApp","Пригласить через WhatsApp")}</button>
   <button class="btn p" id="aLink">🔗 ${T("Copiar link","Copy link","Скопировать ссылку")}</button>
+  <button class="btn p" id="aCrear" style="background:linear-gradient(#ffd54a,#f5b301);color:#2a1650;box-shadow:0 5px 0 #8a6400">🏠 ${T("Crear sala","Create room","Создать комнату")}</button>
   <p style="margin-top:12px">${T("¿Te pasaron un número de sala?","Got a room number?","Есть номер комнаты?")}</p><input class="campo" id="cCod" maxlength="4" autocomplete="off" inputmode="numeric" placeholder="1234"><button class="btn s" id="cOk">${T("Entrar","Join","Войти")}</button>
   <button class="btn s" id="aVolver">${T("Volver","Back","Назад")}</button>`);
-  $("aWpp").onclick=()=>{crearSala(cod);invitar();};$("aLink").onclick=()=>{crearSala(cod);copiarLink();};$("aVolver").onclick=irMenu;
+  $("aWpp").onclick=()=>{crearSala(cod);invitar();};$("aLink").onclick=()=>{crearSala(cod);copiarLink();};/* 31/12/2026 (Gonzalo): «poné el crear sala también»: crea la sala y muestra el número para pasarlo como quieras */$("aCrear").onclick=()=>crearSala(cod);$("aVolver").onclick=irMenu;
   const i=$("cCod"),ok=()=>{const c=i.value.replace(/\D/g,"");if(c.length===4)unirse(c);else{i.style.borderColor="#e0261b";i.focus();}};$("cOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok();};}
 function crearSala(cod){salirSala();MODO="sala";soyHost=true;hostId=yoId;S=null;sala=cod;lobby=[{id:yoId,nom:miNombre(),pais:miPais(),av:miAvatar()}];
   conectar(ok=>{if(!ok)toast(T("No se pudo conectar. Revisá internet y probá de nuevo.","Couldn't connect. Check your internet and try again.","Не удалось подключиться."));});pintarLobby();}

@@ -660,6 +660,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1740 Conga: botón «🏠 Crear sala» en Jugar con amigos
+- Gonzalo (captura): «poné el crear sala también». Debajo de «Copiar link» hay un botón dorado «🏠 Crear sala» (ES/EN/RU) que crea la sala sin abrir WhatsApp ni copiar nada y muestra «Tu sala» con el número grande para pasarlo como quieran. conga.html?v=21.
+
 ### 31/12/2026 — v1739 Popup de la Conga: la imagen ya no da error
 - Gonzalo: «la imagen del popup de la Conga dio error». En v1735 se borró `popup-es.webp` (se cambió por `popup-es2.webp`); un celular que todavía tenía el tele.js anterior pedía el archivo borrado. Se volvió a poner `assets/conga/popup-es.webp` (misma imagen nueva, del 1 al 7 de oro) y la imagen del popup, si falla, reintenta con la otra y, si tampoco carga, se esconde el recuadro en vez de mostrar la imagen rota. Regla: no borrar imágenes que use una versión publicada; dejar el archivo viejo.
 
