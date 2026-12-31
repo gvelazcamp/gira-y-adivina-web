@@ -208,7 +208,7 @@ function jugarOnline(){if(!conFicha(jugarOnline))return;
     setTimeout(()=>empezar(rv),1100);}},1400+Math.random()*1200);}
 function empezar(rv){ponerVar(VAR);ST.var=VAR;ST.jug=[{nom:miNombre(),pais:miPais(),n:0,col:AZUL,b:null,hab:false,tipos:{}},rv];ST.bolsa=100;ST.pozo=[];ST.vuelos=[];ST.tiro=null;manoSuelta=null;carga=null;botPlan=null;botColoca=null;
   ST.arr={dist:[null,null],bolas:[]};ST.fase="decide";cerrarM();
-  ST.bolsa=esUY()?40:100;ST.jug.forEach(j=>j.bochon=false);
+  ST.bolsa=esUY()?50:100;ST.jug.forEach(j=>j.bochon=false);
   /* 31/12/2026 (Gonzalo: «aparece un segundo; que dure para leerlo y después 3, 2, 1, ya y arrancás») */
   decir(T("Decidamos quién arranca","Let's decide who starts","Решим, кто начинает"),T("Tiren a la pared: el que queda más cerca arranca","Shoot at the wall: closest one starts","Бросайте к стене: кто ближе, тот начинает"),3.4);
   setTimeout(()=>{if(ST.fase==="decide")cuentaAtras(()=>arrimar(0));},3500);}
@@ -411,7 +411,7 @@ function reglas(){const tiro=T("<b>Cómo se tira:</b> la bolita va entre el gord
 <li>${T("Cada tiro es una bolita nueva de la bolsa y se tira <b>desde la raya</b> (podés correrla a lo largo de la raya). Hay que <b>pegarle a una bolita del otro</b> (aro rojo).","Each shot is a new marble from the bag, shot <b>from the line</b> (you can slide it along the line). You must <b>hit one of the other's marbles</b> (red ring).","Каждый бросок — новый шарик из мешка, <b>от черты</b> (его можно двигать вдоль черты). Нужно <b>попасть в шарик соперника</b> (красный обод).")}</li>
 <li>${T("Si errás, tu bolita <b>queda en la cancha</b> y se siguen acumulando. Si le pegás, <b>te llevás todas las de la cancha</b>.","If you miss, your marble <b>stays on the field</b> and they pile up. If you hit, <b>you take every marble on the field</b>.","Промах — твой шарик <b>остаётся на поле</b>, они копятся. Попал — <b>забираешь все шарики с поля</b>.")}</li>
 <li>${boch}</li>
-<li>${T("Cuando se vacía la bolsa (40 bolitas), gana el que juntó <b>más</b>. El bochón vale 3.","When the bag (40 marbles) is empty, whoever has <b>the most</b> wins. The big one is worth 3.","Когда мешок (40 шариков) пуст, побеждает тот, у кого <b>больше</b>. Бочон стоит 3.")}</li><li>${tiro}</li><li>${tipos}</li></ul>`;
+<li>${T("Cuando se vacía la bolsa (50 bolitas), gana el que juntó <b>más</b>. El bochón vale 3.","When the bag (50 marbles) is empty, whoever has <b>the most</b> wins. The big one is worth 3.","Когда мешок (50 шариков) пуст, побеждает тот, у кого <b>больше</b>. Бочон стоит 3.")}</li><li>${tiro}</li><li>${tipos}</li></ul>`;
   return `<ul><li>${saque}</li>
 <li>${T("De una <b>bolsa con 100 bolitas</b> salen 8 a <b>la ronda</b>.","<b>8 marbles</b> from a <b>bag of 100</b> go into <b>the ring</b>.","Из <b>мешка со 100 шариками</b> в <b>круг</b> выходят 8.")}</li>
 <li>${T("El <b>bochón</b> (la grande) <b>vale 3</b>, pero cuesta sacarlo: pesa mucho y una bolita sola casi no lo mueve.","The <b>big shooter</b> is <b>worth 3</b>, but it's hard to knock out: it's heavy and one marble barely moves it.","<b>Бочон</b> (большой) <b>стоит 3</b>, но его трудно выбить: он тяжёлый, и один шарик его почти не сдвигает.")}</li>
