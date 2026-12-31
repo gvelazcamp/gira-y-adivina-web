@@ -660,6 +660,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1741 Conga: sin el destello verde al abrir
+- Gonzalo (video): «cuando arranca la Conga hace un verde, que vaya directo al popup». El iframe de la Conga en extensiones.js tenía fondo verde (#0d2a1c, de cuando la mesa era verde) y se veía un instante mientras cargaba. Ahora es violeta #24163f (el mismo de la mesa), así pasa directo al menú. conga.html?v=22.
+
 ### 31/12/2026 — v1740 Conga: botón «🏠 Crear sala» en Jugar con amigos
 - Gonzalo (captura): «poné el crear sala también». Debajo de «Copiar link» hay un botón dorado «🏠 Crear sala» (ES/EN/RU) que crea la sala sin abrir WhatsApp ni copiar nada y muestra «Tu sala» con el número grande para pasarlo como quieran. conga.html?v=21.
 
