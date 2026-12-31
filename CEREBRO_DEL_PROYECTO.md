@@ -660,6 +660,13 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1748 «Contador de quién juega más cada juego en el mes»
+- **Qué pidió Gonzalo:** «Necesito un ranking de qué persona juega más un juego en el mes… los top 5». Eligió verlo él, acá en el chat (no en el juego).
+- **Por qué hubo que agregar algo:** no había ningún registro en el servidor de cuántas veces juega cada uno (el respaldo público `usuarios` es `solo_social` y solo trae `gya_ultimo_juego`).
+- **Qué se hizo (extensiones.js, `contarJugada`):** cada celular con nombre de perfil cuenta en el mes las entradas a cada juego (`e`, al abrirlo) y las partidas terminadas (`p`, cuando el juego llama `gyaPartidaTerminada`). Lo guarda en `gya_jugadas_mes` y lo sube a `gya_ranking` con grupo `jugadas_AAAA-MM`, apodo = nombre del perfil y estado_juego `{e:{juego:n},p:{juego:n},pais}`, con la clave pública, como el embudo de Doña Rosa. Cada mes arranca de cero.
+- **Para sacar el top 5:** leer `gya_ranking?grupo=eq.jugadas_AAAA-MM&select=apodo,estado_juego` (clave publishable) y ordenar por juego. Los datos arrancan el 31/12/2026: diciembre casi vacío, enero 2027 es el primer mes completo.
+- **Comprobado:** en el navegador, abrir el Ahorcado subió `e.ahorcado-rioplatense:1` y terminar la partida subió `p:1` (con Supabase interceptado en la prueba).
+
 ### 31/12/2026 — v1747 «Bolitas: apuntar es cosa tuya»
 - **Qué pidió Gonzalo:** «Donde la máquina pone la bola siempre le pegás y sacás, es como muy fácil… no tenés ni que mover la mano».
 - **Qué se hizo:** la mano ya no arranca apuntando justo al objetivo: arranca torcida entre 0,35 y 0,75 rad para un lado al azar (`desviar()`), así que hay que deslizar el dedo para apuntar (en el arrime al hoyo también). En Uruguay la máquina pone su bolita a 190 px o más del hoyo, y su puntería al tirarle a tu bolita depende de la distancia (error .1+d/1000 rad): de cerca pega seguido y de lejos casi nunca, así que conviene poner la tuya lejos.

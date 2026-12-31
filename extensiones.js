@@ -726,7 +726,7 @@ const Extensiones=(()=>{
       void window.GyaTV?.alternar("ext").then(()=>pintarTV());
     shell.querySelector("#extTitulo").textContent=id==="impostor"?(window.ImpostorIdioma?.t(ext.nombre)??ext.nombre):ext.nombre;
     if(typeof window.anotarUltimoJuego==="function")window.anotarUltimoJuego(ext.nombre);
-      objJugadoArmar(ext.id);
+      objJugadoArmar(ext.id);contarJugada(ext.id,"e");
       try{ext.abrir(contenido);shell.scrollTop=0;return true;}
       catch(err){console.warn("Extensión no disponible",id,err);Fichas.enJuego("");estadoCarga(ext,true);return false;}
     };
@@ -745,7 +745,18 @@ const Extensiones=(()=>{
      gyaPartidaTerminada, o al aparecer «Compartir resultado»); en los juegos que no avisan, tras 3 minutos jugando. */
   const OBJ_CON_FINAL=new Set(["ahorcado-rioplatense","bomba","canta-la-cancion","cien-rioplatenses","contra-reloj-rioplatense","frases-en-giro","gira-encaja","impostor","impostor-trivia","linea-tiempo","memoria-en-giro","mimica","palabra-secreta","palabras-cruzadas","que-numero-soy","quien-soy","rosco-rioplatense","rueda-de-letras","silabario-rioplatense","sopa-fugaz","trato-sucio","tutti-frutti","puzzle","duelo-conocimiento"]);
   let objTimer=0,objActual="",objHecho=false;
-  window.gyaPartidaTerminada=(game)=>{try{if(vista&&vista!=="lobby"){window.GyaPinterest?.played(vista);objJugadoSumar(vista);}}catch(_){}};
+  window.gyaPartidaTerminada=(game)=>{try{if(game)contarJugada(String(game),"p");}catch(_){}try{if(vista&&vista!=="lobby"){window.GyaPinterest?.played(vista);objJugadoSumar(vista);}}catch(_){}};
+  /* 31/12/2026 (Gonzalo: «un ranking de qué persona juega más un juego en el mes… top 5», lo ve él en el chat):
+     cada celular cuenta en el mes cuántas veces entró a cada juego (e) y cuántas partidas terminó (p) y lo sube a gya_ranking,
+     grupo "jugadas_AAAA-MM", apodo = nombre del perfil, estado_juego = {e:{juego:n},p:{juego:n},pais}. Sin nombre no sube. */
+  function contarJugada(id,tipo){try{
+    const mes=new Date().toISOString().slice(0,7),k="gya_jugadas_mes";let d={};try{d=JSON.parse(localStorage.getItem(k)||"{}")||{};}catch(_){}
+    if(d.mes!==mes)d={mes,e:{},p:{}};d[tipo]=d[tipo]||{};d[tipo][id]=(d[tipo][id]||0)+1;localStorage.setItem(k,JSON.stringify(d));
+    let nom="";try{nom=String(perfil&&perfil.nombre||"").trim();}catch(_){}if(!nom)return;
+    clearTimeout(contarJugada.t);contarJugada.t=setTimeout(()=>{try{const kk="sb_publishable_NHKQdADMpHSaSDW9WAlRGA_QLLJkeR7";let pais="";try{pais=window.paisOrigenActual?.()||"";}catch(_){}
+      fetch("https://qfeubudlnoogwzozywph.supabase.co/rest/v1/gya_ranking?on_conflict=grupo,apodo",{method:"POST",keepalive:true,headers:{apikey:kk,Authorization:"Bearer "+kk,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+        body:JSON.stringify({grupo:"jugadas_"+mes,apodo:nom.slice(0,60),monedas_totales:0,ciudades_ganadas:0,mejor_racha:0,logros:0,estado_juego:{e:d.e||{},p:d.p||{},pais},actualizado_en:new Date().toISOString()})}).catch(()=>{});}catch(_){}},3000);
+  }catch(_){}}
   function objJugadoSumar(id){if(objHecho||id!==objActual||vista!==id)return;objHecho=true;clearInterval(objTimer);try{if(typeof objSumar==="function")objSumar("jugar_"+id,1);}catch(_){}}
   function objJugadoArmar(id){
     objEngancharFinal();clearInterval(objTimer);objActual=id;objHecho=false;
