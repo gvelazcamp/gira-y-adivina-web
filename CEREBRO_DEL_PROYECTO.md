@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1758 «Bolitas: te llevás las que tocás + todas iluminadas»
+- **Qué pidió Gonzalo (captura):** «Que me ilumine en amarillo todas las que puedo pegarle; y se lleva las que le pega: le pegó a una, se lleva una; si hay montones, con fuerza puede llevarse 3, un tiro como en bolos, pegándole a un costado para tocar otra».
+- **Qué se hizo (bolitas.html):** todas las bolitas del rival tienen el aro dorado que late (se sacó el cartel «PEGALE»). Cada tiro arma la cadena de toques (`tiro.toc`): tu bolita y todo lo que choca con algo de la cadena, de rebote también. Si tocaste al menos una del rival, te llevás tu bolita y todas las de la cadena; las demás siguen en la cancha. Cartel «¡Le pegaste a N! Te llevás N+1 (con la tuya) · quedan X». Píldora «🎯 Te llevás las que toques»; reglas y menú en ES/EN/RU.
+- **Comprobado:** con 3 rojas en fila y un tiro fuerte me llevé 4 (3 + la mía) y las otras 2 quedaron; sin errores.
+
 ### 31/12/2026 — v1757 «Bolitas: deslizar al revés y cancha todavía más larga»
 - **Qué pidió Gonzalo:** «El desliz está al revés: deslizo a la derecha y va a la izquierda, que sea al revés; y más larga la imagen, va mejorando».
 - **Qué se hizo:** al deslizar, el giro ahora va al revés que antes (`a0-(dx)*0.005`): la mano (el brazo) sigue al dedo. Tocar lejos sigue apuntando al dedo. Cámara más alta: R 10→8 y pared 130→110 (los recuadros de arriba bajaron a y=82).

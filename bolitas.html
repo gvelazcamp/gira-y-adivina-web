@@ -83,7 +83,7 @@ const FZ={x:346,y:520,w:22,h:170},BOT={x:357,y:756,r:34};
        el otro tiene que «hacer hoyo» (meterla o dejarla a una cuarta) para quedar habilitado y tirarle. Cada pegada: una bolita del otro.
    troya: la Troya argentina: bolitas en la ronda; las que sacás afuera son tuyas y seguís tirando. */
 /* 31/12/2026 (Gonzalo: «el hoyo sacalo»): Uruguay pasa a «Pegale a la del otro»: se tira desde la raya a la bolita del rival;
-   si errás tu bolita queda y se acumulan; el que le pega se lleva todas las de la cancha. Ninguna variante tiene hoyo. */
+   si errás tu bolita queda y se acumulan; el que le pega se lleva las que toca (desde v1758). Ninguna variante tiene hoyo. */
 const VARS={uy:{nom:["Pegale a la del otro","Hit their marble","Попади в чужой шарик"],hoyo:null,ronda:null},
   troya:{nom:["La Troya","La Troya (the ring)","Тройя (круг)"],hoyo:null,ronda:{x:206,y:398,rx:122,ry:88}}};
 /* 31/12/2026 (Gonzalo: «va a haber solo una variante, la que armamos, para todos; después vemos»): todos juegan «Pegale a la del otro».
@@ -235,7 +235,7 @@ function decidir(){const [a,b]=ST.arr.dist,yoArr=a<b||(a===b&&Math.random()<.5),
   setTimeout(()=>{if(ST.fase!=="decide")return;ST.arr.ver=false;
     if(esUY()){/* las dos bolitas del saque quedan en la cancha: arranca el más cerca tirándole a la del otro desde la raya */
       ST.arr.bolas.forEach(b=>{if(b){ST.pozo.push(b);ST.bolsa--;}});ST.arr.bolas=[];
-      decir(T("Pegale a la del otro","Hit their marble","Попади в чужой шарик"),T("Si errás tu bolita queda · el que pega se lleva todas","Miss and yours stays · a hit takes them all","Промах — шарик остаётся · попал — забираешь все"),2.6);setTimeout(turno,2700);}
+      decir(T("Pegale a la del otro","Hit their marble","Попади в чужой шарик"),T("Si errás tu bolita queda · te llevás las que toques","Miss and yours stays · take the ones you hit","Промах — шарик остаётся · забираешь те, что задел"),2.6);setTimeout(turno,2700);}
     else{ST.arr.bolas.forEach(x=>x&&(x.sale=reloj));setTimeout(()=>{ST.arr.bolas=[];decir(T("La Troya","La Troya","Тройя"),T("Las que sacás de la ronda son tuyas","The ones you knock out of the ring are yours","Выбитые из круга шарики — твои"),2.2);setTimeout(()=>sacar(8,turno),600);},500);}
   },2600);}
 /* 31/12/2026 (Gonzalo): «donde la máquina pone la bola siempre le pegás, no tenés ni que mover la mano»: la mano arranca torcida y hay que apuntar uno */
@@ -251,7 +251,7 @@ function turno(){if(ST.fase==="fin"||ST.fase==="menu")return;const P=ST.turno,J=
   if(!esUY()&&!ST.pozo.length){if(ST.bolsa){decir(T("Salen más de la bolsa","More come out of the bag","Ещё шарики из мешка"),"",1.3);sacar(8,turno);}else terminar();return;}
   if(esUY()){if(ST.bolsa<=0){terminar();return;}J.b=tiradora(P,SX,SY);J.b.alfa=0;ST.bolsa--;SND.bolsa();bolsaSacude=.6;}
   if(!J.b){J.b=tiradora(P,SX,SY);J.b.alfa=0;}
-  ST.tiro={b:J.b,hit:false,de:P};base={x:J.b.x,y:J.b.y};marg=0;manoSuelta=null;carga=null;
+  ST.tiro={b:J.b,hit:false,de:P,toc:new Set([J.b])};base={x:J.b.x,y:J.b.y};marg=0;manoSuelta=null;carga=null;
   const o=objetivo(P);aim=o?Math.atan2(o.y-J.b.y,o.x-J.b.x):-Math.PI/2;if(P===0)aim=desviar(aim);
   if(P===0)ST.fase="apunta";else{ST.fase="bot";planBot();}}
 /* tirar con ángulo y fuerza (0..1) */
@@ -285,13 +285,16 @@ function moverFisica(dt){const t=ST.tiro,set=new Set(ST.pozo);ST.jug.forEach(j=>
     for(let i=0;i<todas.length;i++)for(let j=i+1;j<todas.length;j++){const a=todas[i],b=todas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),rs=(a.r||R)+(b.r||R);if(d<rs&&d>0){const ma=(a.r||R)**3,mb=(b.r||R)**3,nx=dx/d,ny=dy/d,sol=rs-d;a.x-=nx*sol*mb/(ma+mb);a.y-=ny*sol*mb/(ma+mb);b.x+=nx*sol*ma/(ma+mb);b.y+=ny*sol*ma/(ma+mb);
       const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){const J=1.94*rv/(1/ma+1/mb);a.vx-=J/ma*nx;a.vy-=J/ma*ny;b.vx+=J/mb*nx;b.vy+=J/mb*ny;const fuerte=Math.min(1,rv/500);
         const otra=t&&!t.arrime?(a===t.b?b:b===t.b?a:null):null;if(otra&&otra.duen!=null&&otra.duen!==t.de&&!t.hit){t.hit=true;chispas((a.x+b.x)/2,(a.y+b.y)/2);sacudir=10;}
+        /* 31/12/2026 (Gonzalo: «se lleva las que les pega: le pegó a una, una; con fuerza puede llevarse 3, como en los bolos»): cadena de toques desde tu bolita */
+        if(t&&t.toc&&rv>12){if(t.toc.has(a)&&!t.toc.has(b))t.toc.add(b);else if(t.toc.has(b)&&!t.toc.has(a))t.toc.add(a);}
         else if(t&&(a===t.b||b===t.b)&&rv>200)sacudir=Math.max(sacudir,5);
         if(rv>30)SND.clac(.8+fuerte*.4);}}}}
   if(t&&ST.fase==="rueda"&&todas.every(b=>Math.hypot(b.vx,b.vy)<3)){todas.forEach(b=>{b.vx=b.vy=0;});t.arrime?resolverArrime():esUY()?resolverUY():resolverTroya();}}
 
 function resolverUY(){const t=ST.tiro,P=t.de,J=ST.jug[P];ST.fase="cobra";ST.tiro=null;J.b=null;
-  if(t.hit){const todas=ST.pozo.concat([t.b]);ST.pozo=[];cobrar(P,todas,.5);
-    decir(P===0?T("¡Le pegaste!","You hit it!","Попал!"):J.nom+T(" le pegó"," hit it"," попал"),(P===0?T("Te llevás ","You take ","Забираешь "):T("Se lleva ","Takes ","Забирает "))+todas.length+T(" bolitas"," marbles"," шариков"),2.2);(P===0?SND.gana:SND.mal)();
+  if(t.hit){/* te llevás tu bolita y todas las que tocaste (de rebote también); las demás siguen en la cancha */
+    const todas=[t.b].concat(ST.pozo.filter(b=>t.toc.has(b)));ST.pozo=ST.pozo.filter(b=>!t.toc.has(b));cobrar(P,todas,.5);const k=todas.length-1;
+    decir((P===0?T("¡Le pegaste a ","You hit ","Попал в "):J.nom+T(" le pegó a "," hit "," попал в "))+k+(k===1?T("!","!","!"):T("!","!","!")),(P===0?T("Te llevás ","You take ","Забираешь "):T("Se lleva ","Takes ","Забирает "))+todas.length+T(" (con la tuya)"," (with yours)"," (со своим)")+(ST.pozo.length?T(" · quedan "," · "," · осталось ")+ST.pozo.length+T(""," left",""):""),2.2);(P===0?SND.gana:SND.mal)();
     setTimeout(()=>{ST.turno=1-P;turno();},1400+todas.length*90);return;}
   ST.pozo.push(t.b);const n=ST.pozo.length;
   decir(P===0?T("¡Erraste!","Missed!","Мимо!"):J.nom+T(" erró"," missed"," промахнулся"),T("Se siguen acumulando · en juego: ","They keep piling up · in play: ","Копятся дальше · в игре: ")+n,1.6);
@@ -392,8 +395,10 @@ function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);
     for(const v of ST.vuelos)if(!ST.pozo.includes(v.b)&&!ST.jug.some(j=>j.b===v.b)&&!(ST.arr&&ST.arr.bolas.includes(v.b)))pintarBolita(v.b);
     if(ST.fase==="apunta"&&tt&&tt.arrime){const pul=.55+Math.sin(reloj*6)*.3;X.save();X.globalAlpha=pul;X.fillStyle="#ffd54a";X.shadowColor="#ffd54a";X.shadowBlur=12;X.fillRect(10,MURO-3,W-20,5);X.shadowBlur=0;X.globalAlpha=1;
       X.font="900 13px Outfit,system-ui,sans-serif";X.textAlign="center";X.fillStyle="#22163fd9";const tw=X.measureText("🎯 "+T("A LA PARED","TO THE WALL","К СТЕНЕ")).width+20;X.beginPath();X.roundRect(W/2-tw/2,MURO+8,tw,22,11);X.fill();X.fillStyle="#ffd54a";X.fillText("🎯 "+T("A LA PARED","TO THE WALL","К СТЕНЕ"),W/2,MURO+24);X.restore();}
-    else if(ST.fase==="apunta"&&tt&&esUY()&&objetivo(0)){const o=objetivo(0),pul=Math.sin(reloj*6)*3,ro=(o.r||R)+9+pul;X.save();X.strokeStyle="#ffd54a";X.lineWidth=3;X.shadowColor="#ffd54a";X.shadowBlur=10;X.beginPath();X.arc(o.x,o.y,ro,0,7);X.stroke();X.shadowBlur=0;
-      X.fillStyle="#ffd54a";X.font="900 13px Outfit,system-ui,sans-serif";X.textAlign="center";X.fillText("🎯 "+T("PEGALE","HIT IT","БЕЙ"),o.x,o.y-ro-8);X.restore();}
+    else if(ST.fase==="apunta"&&tt&&esUY()&&objetivo(0)){const o=objetivo(0),pul=Math.sin(reloj*6)*3,ro=(o.r||R)+9+pul;X.save();X.strokeStyle="#ffd54a";X.lineWidth=3;X.shadowColor="#ffd54a";X.shadowBlur=10;
+      /* 31/12/2026 (Gonzalo: «que me ilumine en amarillo todas las que puedo pegarle») */
+      for(const b of ST.pozo)if(b.duen===1){X.beginPath();X.arc(b.x,b.y,(b.r||R)+9+pul,0,7);X.stroke();}X.shadowBlur=0;
+      X.fillStyle="#ffd54a";X.font="900 13px Outfit,system-ui,sans-serif";X.textAlign="center";X.restore();}
     if(apuntando){const f=ST.fase==="apunta"?(carga?fuerzaDe(reloj-carga.t0):0):(botPlan&&botPlan.fz||0);mano(tt.b.x,tt.b.y,aim,f,tt.b.alfa,0,ST.fase==="bot");}
     if(manoSuelta){const u=reloj-manoSuelta.t0,al=Math.max(0,1-(u-.35)*2.5);if(al<=0)manoSuelta=null;else mano(manoSuelta.x,manoSuelta.y,manoSuelta.ang,0,al,Math.min(1,u*9),manoSuelta.rival);}
     chip(0);chip(1);
@@ -401,7 +406,7 @@ function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);
     const P1=LINEA-24,P2=LINEA-58;
     if(ST.fase==="apunta"){
       if(carga)pildora(T("Soltá cuando la fuerza esté donde querés","Release when the power is right","Отпусти, когда сила подходит"),P1);
-      else{const J=yo();pildora(tt&&tt.arrime?T("🧱 Tirá a la pared: el más cerca arranca","🧱 Shoot at the wall: closest starts","🧱 Бросай к стене: кто ближе — начинает"):esUY()?(objetivo(0)?T("🎯 Pegale y te llevás ","🎯 Hit to take ","🎯 Попади — заберёшь ")+(ST.pozo.length+1)+"":T("Tirá tu bolita a la cancha","Throw your marble onto the field","Брось шарик на поле")):T("Sacá bolitas de la ronda","Knock marbles out of the ring","Выбей шарики из круга"),P1);
+      else{const J=yo();pildora(tt&&tt.arrime?T("🧱 Tirá a la pared: el más cerca arranca","🧱 Shoot at the wall: closest starts","🧱 Бросай к стене: кто ближе — начинает"):esUY()?(objetivo(0)?T("🎯 Te llevás las que toques","🎯 You take the ones you hit","🎯 Забираешь те, в которые попал"):T("Tirá tu bolita a la cancha","Throw your marble onto the field","Брось шарик на поле")):T("Sacá bolitas de la ronda","Knock marbles out of the ring","Выбей шарики из круга"),P1);
         pildora(tt&&!tt.arrime&&tt.b.y>=SY-1?T("👆 Tocá a dónde tirar · arrastrá tu bolita por la raya","👆 Tap where to shoot · drag your marble along the line","👆 Коснись, куда бросать · двигай шарик по черте"):T("👆 Tocá a dónde querés tirar (o deslizá)","👆 Tap where you want to shoot (or slide)","👆 Коснись, куда бросать (или веди пальцем)"),P2);}}
     else if(ST.fase==="bot")pildora(T("Tira ","","Бросает ")+riv().nom+T("…"," is shooting…","…"),P1);
     cartel();pintarCuenta();}
@@ -420,7 +425,7 @@ function reglas(){const tiro=T("<b>Cómo se tira:</b> la bolita va entre el gord
   if(VAR==="uy")return `<ul><li>${saque}</li>
 <li>${T("Las dos bolitas del saque <b>quedan en la cancha</b>. Arranca el que quedó más cerca.","Both marbles from that first throw <b>stay on the field</b>. The closest one starts.","Оба шарика с первого броска <b>остаются на поле</b>. Начинает ближайший.")}</li>
 <li>${T("Cada tiro es una bolita nueva de la bolsa y se tira <b>desde la raya</b> (podés correrla a lo largo de la raya). Hay que <b>pegarle a una bolita del otro</b> (aro rojo).","Each shot is a new marble from the bag, shot <b>from the line</b> (you can slide it along the line). You must <b>hit one of the other's marbles</b> (red ring).","Каждый бросок — новый шарик из мешка, <b>от черты</b> (его можно двигать вдоль черты). Нужно <b>попасть в шарик соперника</b> (красный обод).")}</li>
-<li>${T("Si errás, tu bolita <b>queda en la cancha</b> y se siguen acumulando. Si le pegás, <b>te llevás todas las de la cancha</b>. No es obligación pegarle: podés tirar a otro lado para que se acumulen y llevarte más después (pero tu bolita queda para que el otro le pegue).","If you miss, your marble <b>stays on the field</b> and they pile up. If you hit, <b>you take every marble on the field</b>. You don't have to hit: you can throw elsewhere to let them pile up and take more later (but your marble stays there for the other player to hit).","Промах — твой шарик <b>остаётся на поле</b>, они копятся. Попал — <b>забираешь все шарики с поля</b>. Бить не обязательно: можно бросить мимо, чтобы шарики копились, и забрать больше потом (но твой шарик остаётся — по нему может попасть соперник).")}</li>
+<li>${T("Si errás, tu bolita <b>queda en la cancha</b> y se siguen acumulando. Si le pegás, <b>te llevás tu bolita y las que toques</b>: con fuerza podés tocar varias, también de rebote, como en los bolos. No es obligación pegarle: podés tirar a otro lado para que se acumulen y llevarte más después (pero tu bolita queda para que el otro le pegue).","If you miss, your marble <b>stays on the field</b> and they pile up. If you hit, <b>you take your marble and every one you touch</b>: with power you can hit several, also on the rebound, like bowling. You don't have to hit: you can throw elsewhere to let them pile up and take more later (but your marble stays there for the other player to hit).","Промах — твой шарик <b>остаётся на поле</b>, они копятся. Попал — <b>забираешь свой шарик и все, которых коснулся</b>: сильным броском можно задеть несколько, и рикошетом, как в боулинге. Бить не обязательно: можно бросить мимо, чтобы шарики копились, и забрать больше потом (но твой шарик остаётся — по нему может попасть соперник).")}</li>
 <li>${boch}</li>
 <li>${T("Cuando se vacía la bolsa (50 bolitas), gana el que juntó <b>más</b>. El bochón vale 3.","When the bag (50 marbles) is empty, whoever has <b>the most</b> wins. The big one is worth 3.","Когда мешок (50 шариков) пуст, побеждает тот, у кого <b>больше</b>. Бочон стоит 3.")}</li><li>${tiro}</li><li>${tipos}</li></ul>`;
   return `<ul><li>${saque}</li>
@@ -431,7 +436,7 @@ function reglas(){const tiro=T("<b>Cómo se tira:</b> la bolita va entre el gord
 <li>${T("Cuando la ronda queda vacía salen 8 más. Cuando se vacía la bolsa, gana el que juntó <b>más bolitas</b>.","When the ring is empty, 8 more come out. When the bag is empty, whoever has <b>the most</b> wins.","Когда круг пуст, выходят ещё 8. Когда мешок пуст, побеждает тот, у кого <b>больше</b>.")}</li><li>${tiro}</li><li>${tipos}</li></ul>`;}
 function irMenu(){ST.fase="menu";ST.jug=[];ST.pozo=[];ST.vuelos=[];ST.tiro=null;ST.arr=null;botPlan=null;carga=null;manoSuelta=null;banner=null;mover=null;
   VAR=VAR_ELEGIDA||varPais();ponerVar(VAR);const g=guardado();let gz=false;try{gz=typeof parent.esGonzalo==="function"&&parent.esGonzalo();}catch(_){}
-  const desc=VAR==="uy"?T("Desde la raya pegale a la bolita del otro: si errás se acumulan, si le pegás te llevás todas.","From the line, hit the other's marble: misses pile up, a hit takes them all.","От черты попади в шарик соперника: промахи копятся, попал — забираешь все."):T("La Troya: sacá bolitas de la ronda; las que sacás son tuyas.","La Troya: knock marbles out of the ring; the ones you knock out are yours.","Тройя: выбивай шарики из круга — выбитые твои.");
+  const desc=VAR==="uy"?T("Desde la raya pegale a la bolita del otro: si errás se acumulan, si le pegás te llevás las que toques.","From the line, hit the other's marble: misses pile up, you take the ones you hit.","От черты попади в шарик соперника: промахи копятся, забираешь те, в которые попал."):T("La Troya: sacá bolitas de la ronda; las que sacás son tuyas.","La Troya: knock marbles out of the ring; the ones you knock out are yours.","Тройя: выбивай шарики из круга — выбитые твои.");
   capaM(`<img class="logo" src="assets/bolitas/icono.webp" alt=""><h1>${NOMBRE}</h1><p><b>${nombreVar()}</b><br>${desc}${g.ganadas?" 🏆 "+g.ganadas:""}</p>
   ${gz&&false?`<div style="display:flex;gap:8px;margin-bottom:2px">${Object.keys(VARS).map(k=>`<button class="btn ${k===VAR?"p":"s"}" data-v="${k}" style="padding:8px;font-size:.85rem;margin-top:0">${k==="uy"?"🇺🇾 ":"🇦🇷 "}${VARS[k].nom[0]}</button>`).join("")}</div>`:""}
   <button class="btn p" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button>
