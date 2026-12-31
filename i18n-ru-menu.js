@@ -487,7 +487,7 @@ Rummy|Рамми
 El chinchón: armá juegos con comodín y cortá con 5 o menos|Чинчон: собирай комбинации с джокером и заканчивай с 5 очками или меньше
 Rummy con cartas francesas: armá juegos y cortá antes que los demás|Рамми французскими картами: собирай комбинации и заканчивай раньше всех
 Canicas|Шарики
-Pegale a la bolita del otro y llevate las que toques|Попади в шарик соперника и забери те, которых коснулся
+Pegale a las canicas del otro y llevate las que toques|Попади в шарик соперника и забери те, которых коснулся
 Bolsa de 50|Мешок из 50
 La conga uruguaya: armá juegos con comodín y cortá con menos de 3|Уругвайская конга: собирай комбинации с джокером и заканчивай, когда меньше 3 очков
 Cartas con comodín|Карты с джокером
