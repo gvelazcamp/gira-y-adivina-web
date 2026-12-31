@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bolitas</title>
+<title>Canicas</title>
 <!-- 31/12/2026 (Gonzalo): juego de bolitas (canicas). Dos variantes por país: Uruguay «al hoyo» y La Troya (Argentina y el resto). «Decidamos quién arranca»: cada uno tira al hoyo y el que queda más cerca arranca (como en las reglas; al principio era piedra, papel o tijera y Gonzalo lo cambió);
      de una bolsa con 100 bolitas van saliendo las que quedan en la tierra; cada uno tira con la bolita entre el gordo y el índice,
      apunta y elige la fuerza como en el Fut Tap (mantener apretado: sube y baja; soltar). Si emboca, se lleva todas las de la tierra;
@@ -57,7 +57,7 @@ document.documentElement.lang=LG;
 const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const azar=a=>a[Math.floor(Math.random()*a.length)];
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
-const NOMBRE=T("Bolitas","Marbles","Шарики");
+const NOMBRE=T("Canicas","Marbles","Шарики");/* 31/12/2026 (Gonzalo: «llamalo canicas, no bolitas, al juego») */
 
 /* ---------- perfil y rivales online ---------- */
 function miNombre(){try{const n=String(parent.perfil&&parent.perfil.nombre||localStorage.getItem("gya_nombre")||"").trim();if(n)return n.slice(0,18);}catch(_){}return T("Vos","You","Ты");}
@@ -542,7 +542,7 @@ function conectar(cb){let MB=null;try{MB=parent.MultiBroker}catch(_){}
     ()=>{if(mq===mio&&!avisado){avisado=true;cb(false);}},w=>{mio=w;mq=w;});}
 function salirSala(){clearInterval(tPing);clearInterval(tHola);if(mq){try{mandar({k:"chau"})}catch(_){}const w=mq;mq=null;setTimeout(()=>{try{w.end()}catch(_){}},250);}lobby=[];rivalId="";}
 function linkSala(){let base="";try{base=parent.location.origin+parent.location.pathname}catch(_){base=location.origin+location.pathname.replace(/bolitas\.html$/,"")}return base+"?bolitas="+sala+"&de="+encodeURIComponent(miNombre());}
-function textoInv(){return T(`🎯 ¡${miNombre()} te invita a jugar a las Bolitas en Girá y Adiviná! Entrá acá (sala ${sala}): ${linkSala()}`,`🎯 ${miNombre()} invites you to play Marbles in Girá y Adiviná! Join here (room ${sala}): ${linkSala()}`,`🎯 ${miNombre()} приглашает тебя сыграть в Шарики в Girá y Adiviná! Заходи (комната ${sala}): ${linkSala()}`);}
+function textoInv(){return T(`🎯 ¡${miNombre()} te invita a jugar a las Canicas en Girá y Adiviná! Entrá acá (sala ${sala}): ${linkSala()}`,`🎯 ${miNombre()} invites you to play Marbles in Girá y Adiviná! Join here (room ${sala}): ${linkSala()}`,`🎯 ${miNombre()} приглашает тебя сыграть в Шарики в Girá y Adiviná! Заходи (комната ${sala}): ${linkSala()}`);}
 function invitar(){const u="https://wa.me/?text="+encodeURIComponent(textoInv());try{(parent.open||window.open)(u,"_blank")}catch(_){window.open(u,"_blank")}}
 function copiarLink(){const t=linkSala(),ok=()=>toast("🔗 "+T("Link copiado: pegáselo a tu amigo","Link copied: paste it to your friend","Ссылка скопирована"));
   const viejo=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok();}catch(_){toast(t);}};
@@ -610,7 +610,7 @@ function defAbrir(){const d=pdDatos();
   if(!miNombre()||miNombre()===T("Vos","You","Ты")){toast(T("Creá tu jugador para defender tus canicas.","Create your player to defend your marbles.","Создай игрока, чтобы защищать свои шарики."));return;}
   if(d.si){defRanking();return;}
   capaM(`<h1>🌎 ${T("Defendé tus canicas","Defend your marbles","Защити свои шарики")}</h1>
-  <p>${T("Jugá contra rivales online y <b>todas las bolitas que te llevás se suman</b> en el <b>Ranking mundial de Bolitas</b> del mes.","Play online opponents and <b>every marble you win adds up</b> in this month's <b>World Marbles Ranking</b>.","Играй с соперниками онлайн: <b>все выигранные шарики суммируются</b> в <b>мировом рейтинге Шариков</b> месяца.")}</p>
+  <p>${T("Jugá contra rivales online y <b>todas las bolitas que te llevás se suman</b> en el <b>Ranking mundial de Canicas</b> del mes.","Play online opponents and <b>every marble you win adds up</b> in this month's <b>World Marbles Ranking</b>.","Играй с соперниками онлайн: <b>все выигранные шарики суммируются</b> в <b>мировом рейтинге Шариков</b> месяца.")}</p>
   <p>${T("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
   <ul class="lob"><li><img src="${urlB(miPais())}" alt="">${escH(miNombre())}</li></ul>
   <button class="btn oro" id="pdSi">✅ ${T("Sí, quiero estar","Yes, count me in","Да, хочу участвовать")}</button><button class="btn s" id="pdNo">${T("Ahora no","Not now","Не сейчас")}</button>`);
@@ -639,7 +639,7 @@ function mensajePais(){capaM(`<h1>✉️ ${T("¿Cómo se juega en tu país?","Ho
   env.onclick=async()=>{const texto=txt.value.trim();err.textContent="";if(texto.length<5){err.textContent=T("Escribí un mensaje primero.","Write a message first.","Сначала напиши сообщение.");txt.focus();return;}
     env.disabled=true;env.textContent="⏳ "+T("Enviando…","Sending…","Отправка…");let ok=false;
     try{const sb=parent.obtenerSupa&&parent.obtenerSupa();if(sb){const rv=((parent.document.querySelector('meta[name="gya-web-release"]')||{}).content||"").slice(0,120);
-      const r=await sb.from("gya_contactos").insert({tipo:"juego",nombre:miNombre().slice(0,80),mensaje:("[Bolitas · variante de "+miPais()+"] "+texto).slice(0,2000),revision_web:rv});ok=!r.error;}}catch(_){}
+      const r=await sb.from("gya_contactos").insert({tipo:"juego",nombre:miNombre().slice(0,80),mensaje:("[Canicas · variante de "+miPais()+"] "+texto).slice(0,2000),revision_web:rv});ok=!r.error;}}catch(_){}
     if(ok){irMenu();toast("💛 "+T("¡Gracias! Lo vamos a leer para adaptar el juego a tu país.","Thanks! We'll read it to adapt the game to your country.","Спасибо! Мы прочитаем и адаптируем игру."));return;}
     env.disabled=false;env.textContent="📨 "+T("Enviar","Send","Отправить");err.textContent=T("No se pudo enviar. Revisá tu conexión y probá de nuevo.","Couldn't send. Check your connection and try again.","Не удалось отправить. Проверь интернет и попробуй снова.");};}
 

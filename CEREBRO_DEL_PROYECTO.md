@@ -660,6 +660,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1763 «El juego Bolitas pasa a llamarse Canicas»
+- **Qué pidió Gonzalo:** «Llamalo canicas, no bolitas, al juego».
+- **Qué se hizo:** el nombre del juego en el lobby, el título de la pantalla, la invitación de WhatsApp, el «Ranking mundial de Canicas» y la etiqueta de los mensajes («[Canicas · variante de XX]») dicen Canicas. Nueva descripción del lobby: «Pegale a la bolita del otro y llevate las que toques». Adentro del juego, a cada pieza se le sigue diciendo «bolita». El id (`bolitas`), el archivo `bolitas.html` y el link `?bolitas=` no cambian.
+
 ### 31/12/2026 — v1762 «Bolitas: Defendé tus canicas»
 - **Qué pidió Gonzalo:** «No pongas Defendé tus bolitas, poné Defendé tus canicas, suena raro».
 - **Qué se hizo:** el botón, el título y el aviso dicen «Defendé tus canicas» (en inglés y ruso queda igual).
