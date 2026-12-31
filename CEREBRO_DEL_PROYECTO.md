@@ -660,6 +660,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1755 «Bolitas: acumular es decisión de uno + cancha más larga»
+- **Qué pidió Gonzalo:** «La idea no es siempre pegarle a la bolita: podés elegir acumular si querés llevarte más, es decisión de uno» y «hacé más larga la pantalla para que sea más difícil, más vista de arriba».
+- **Qué se hizo (bolitas.html):**
+  - La píldora dice «🎯 Pegale y te llevás N · o tirá a otro lado y acumulá»; las reglas lo explican en ES/EN/RU (tu bolita queda para que el otro le pegue).
+  - La máquina también elige acumular: con menos de 5 en juego y bolsa con más de 10, a veces (45% con 1-2 en juego, 25% con 3-4) tira a un lugar libre en vez de pegar.
+  - Cámara más alta: R 15→10 (bolitas más chicas; el bochón sigue siendo 1,75 veces más grande), mano escalada con R (`E=1.3*R/15`) y pared en 130 (antes 150). La cancha queda más larga y cuesta más pegarle.
+- **Comprobado:** partida completa sin errores; 412, 360 y 1366 sin errores; captura con la cancha más larga.
+
 ### 31/12/2026 — v1754 «Bolitas: la máquina tira más fuerte»
 - **Qué pidió Gonzalo (captura):** «La máquina siempre tira muy suave, quedan acá o más atrás; que puedan llegar a la pared».
 - **Qué se hizo (`planBot`):** sin bolita a la que pegarle, la máquina tira a cualquier altura, casi siempre lejos y muchas veces hasta la pared. Cuando apunta a una bolita, 1 de cada 3 tiros se pasa largo (hasta +420 px).
