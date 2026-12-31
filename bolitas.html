@@ -249,9 +249,10 @@ function terminar(){if(ST.fase==="fin")return;ST.fase="fin";const a=yo().n,b=riv
 /* ---------- toques ---------- */
 function pos(e){const r=C.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 const enBoton=p=>Math.hypot(p.x-BOT.x,p.y-BOT.y)<BOT.r+12;
-function apuntarA(p){const dx=SX-p.x,dy=SY-p.y;if(Math.hypot(dx,dy)<12)return;let a=Math.atan2(dy,dx);if(a>-0.12)a=a>Math.PI/2?-Math.PI+0.12:-0.12;aim=a;}
+/* 31/12/2026 (Gonzalo): «el dedo lo movemos izquierda-derecha como el pool, sin línea»: arrastrar de costado gira la mano; no hay línea de apunte */
+function apuntarA(p){if(!arrastre)return;aim=Math.max(-Math.PI+0.15,Math.min(-0.15,arrastre.a0+(p.x-arrastre.x0)*0.005));}
 C.addEventListener("pointerdown",e=>{if(ST.fase!=="apunta")return;A();const p=pos(e);C.setPointerCapture(e.pointerId);
-  if(enBoton(p)){carga={t0:reloj,id:e.pointerId};return;}arrastre={id:e.pointerId};apuntarA(p);});
+  if(enBoton(p)){carga={t0:reloj,id:e.pointerId};return;}arrastre={id:e.pointerId,x0:p.x,a0:aim};});
 C.addEventListener("pointermove",e=>{if(arrastre&&arrastre.id===e.pointerId&&ST.fase==="apunta")apuntarA(pos(e));});
 function soltar(e){if(arrastre&&arrastre.id===e.pointerId)arrastre=null;if(carga&&carga.id===e.pointerId&&ST.fase==="apunta"){const f=fuerzaDe(reloj-carga.t0);tirar(aim,Math.max(.04,f));}}
 C.addEventListener("pointerup",soltar);C.addEventListener("pointercancel",e=>{arrastre=null;carga=null;});
@@ -298,7 +299,6 @@ function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);
     pintarBolsa();
     for(const p of parts){X.fillStyle=p.c+Math.max(0,p.v)*.8+")";X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill();}
     const tt=ST.tiro,apuntando=tt&&(ST.fase==="apunta"||ST.fase==="bot");
-    if(apuntando&&(ST.fase==="apunta"||(botPlan&&reloj>botPlan.t0)))lineaApunte(aim);
     if(ST.arr&&ST.arr.bolas.length){for(const b of ST.arr.bolas){if(!b)continue;if(b.sale)b.alfa=Math.max(0,1-(reloj-b.sale)*2.2);
       if(ST.arr.ver&&!b.enHoyo){X.save();X.strokeStyle=b.p===AZUL?"#4fc3ff":"#ff6b5e";X.lineWidth=2.5;X.setLineDash([4,4]);X.globalAlpha=b.alfa;X.beginPath();X.moveTo(b.x,b.y);X.lineTo(HOYO.x,HOYO.y);X.stroke();X.restore();}pintarBolita(b);}}
     for(const b of ST.pozo)pintarBolita(b);
@@ -308,8 +308,8 @@ function dibujar(){X.setTransform(DPR*ESC,0,0,DPR*ESC,0,0);X.clearRect(0,0,W,H);
     if(manoSuelta){const u=reloj-manoSuelta.t0,al=Math.max(0,1-(u-.35)*2.5);if(al<=0)manoSuelta=null;else mano(manoSuelta.x,manoSuelta.y,manoSuelta.ang,0,al,Math.min(1,u*9),manoSuelta.rival);}
     chip(0);chip(1);
     const fz=ST.fase==="apunta"?(carga?fuerzaDe(reloj-carga.t0):0):ST.fase==="bot"?(botPlan&&botPlan.fz||0):0;barraFuerza(fz,ST.fase==="apunta"||ST.fase==="bot");
-    if(ST.fase==="apunta"&&ST.tiro&&ST.tiro.arrime&&!carga)pildora(T("Tirá al hoyo: el más cerca arranca","Shoot at the hole: closest starts","Бросай к лунке: кто ближе — начинает"),LINEA-24);
-    else if(ST.fase==="apunta")pildora(carga?T("Soltá cuando la fuerza esté donde querés","Release when the power is right","Отпусти, когда сила подходит"):T("Arrastrá para apuntar y mantené TIRAR","Drag to aim, then hold SHOOT","Тяни, чтобы прицелиться, и держи БРОСОК"),LINEA-24);
+    if(ST.fase==="apunta"&&ST.tiro&&ST.tiro.arrime&&!carga)pildora(T("Tirá al hoyo: el más cerca arranca","Shoot at the hole: closest starts","Бросай к лунке: кто ближе — начинает"),LINEA-24),pildora(T("👆 Dedo a izquierda o derecha para apuntar","👆 Slide left or right to aim","👆 Веди пальцем влево-вправо, чтобы целиться"),LINEA-58);
+    else if(ST.fase==="apunta")pildora(carga?T("Soltá cuando la fuerza esté donde querés","Release when the power is right","Отпусти, когда сила подходит"):T("Dedo a izquierda o derecha y mantené TIRAR","Slide left/right to aim, then hold SHOOT","Влево-вправо — прицел, держи БРОСОК"),LINEA-24);
     else if(ST.fase==="bot")pildora(T("Tira ","","Бросает ")+riv().nom+T("…"," is shooting…","…"),LINEA-24);
     cartel();}
   X.restore();}
@@ -322,7 +322,7 @@ function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="
 function reglas(){return `<ul>
 <li>${T("<b>Decidamos quién arranca:</b> cada uno tira una vez al <b>hoyo</b> y el que queda más cerca arranca.","<b>Who starts:</b> each player shoots once at the <b>hole</b>; the closest one starts.","<b>Кто начинает:</b> каждый бросает один раз к <b>лунке</b>, ближайший начинает.")}</li>
 <li>${T("Hay una <b>bolsa con 100 bolitas</b>. Salen 4 a la ronda.","There's a <b>bag of 100 marbles</b>. 4 go into the ring.","Есть <b>мешок со 100 шариками</b>. 4 попадают в круг.")}</li>
-<li>${T("Agarrás tu bolita entre el gordo y el índice: <b>arrastrá para apuntar</b> y <b>mantené TIRAR</b>: la fuerza sube y baja, soltá cuando esté donde querés.","Hold your marble between thumb and index: <b>drag to aim</b> and <b>hold SHOOT</b>: the power goes up and down, release when it's right.","Держи шарик большим и указательным: <b>тяни, чтобы прицелиться</b>, и <b>держи БРОСОК</b>: сила растёт и падает, отпусти в нужный момент.")}</li>
+<li>${T("Agarrás tu bolita entre el gordo y el índice: <b>mové el dedo a la izquierda o a la derecha</b> para girar la mano y apuntar (como en el Pool, sin línea) y <b>mantené TIRAR</b>: la fuerza sube y baja, soltá cuando esté donde querés.","Hold your marble between thumb and index: <b>slide your finger left or right</b> to turn your hand and aim (like Pool, no line) and <b>hold SHOOT</b>: the power goes up and down, release when it's right.","Держи шарик большим и указательным: <b>веди пальцем влево или вправо</b>, чтобы повернуть руку и прицелиться (как в бильярде, без линии), и <b>держи БРОСОК</b>: сила растёт и падает, отпусти в нужный момент.")}</li>
 <li>${T("De la bolsa salen: <b>ojo de gato</b>, <b>agüita</b> (transparente), <b>lechera</b> (blanca), <b>carey</b> (amarilla, azul y roja), <b>petrolera</b> (negra con brillo), la <b>galaxia</b> (negra con brillitos, la más valiosa) y el <b>bolón</b> (del doble de tamaño, más fácil de embocar).","Out of the bag come: <b>cat's eyes</b>, <b>clearies</b>, <b>milkies</b>, <b>tortoiseshell</b> (yellow, blue and red), <b>oil slicks</b> (black and shiny), the <b>galaxy</b> (black with sparkles, the most valuable) and the <b>big shooter</b> (twice the size, easier to hit).","Из мешка выпадают: <b>кошачий глаз</b>, <b>прозрачные</b>, <b>молочные</b>, <b>черепаховые</b> (жёлто-сине-красные), <b>нефтяные</b> (чёрные с блеском), <b>галактика</b> (чёрная с блёстками, самая ценная) и <b>большой шар</b> (вдвое больше, легче попасть).")}</li>
 <li>${T("Si <b>embocás</b> a una bolita de la ronda, te llevás <b>todas</b>.","If you <b>hit</b> a marble in the ring, you take <b>all of them</b>.","Если <b>попал</b> в шарик в круге, забираешь <b>все</b>.")}</li>
 <li>${T("Si errás, salen <b>2 más</b> de la bolsa y se siguen acumulando.","If you miss, <b>2 more</b> come out of the bag and pile up.","Промахнулся — из мешка выходят ещё <b>2</b>, они копятся.")}</li>
