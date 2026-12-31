@@ -603,7 +603,7 @@ const Extensiones=(()=>{
     {id:"populares",titulo:"🔥 Más populares",sub:"Los que más se juegan",ids:["pool-uruguayo","tutti-frutti","impostor-trivia","palabra-secreta","rosco-rioplatense","puzzle"]},
     {id:"amigo",titulo:"⚔️ Desafiá a un amigo",sub:"1 vs 1, cada uno en su celular",ids:["reloj-mental","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento"]},
     {id:"equipo",titulo:"🤝 Colaborativos",sub:"Jueguen juntos en el mismo tablero",ids:["sopa-fugaz","palabras-cruzadas","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras"]},
-    {id:"desafios",titulo:"🏆 Desafíos",sub:"Superá tus récords",ids:[]},
+    {id:"desafios",titulo:"🏆 Desafíos",sub:"Superá tus récords",ids:["bolitas"]},
     {id:"previa",titulo:"🎉 Juegos de previa",sub:"Para jugar en grupo con un solo celular",ids:[]}
   ];
   /* Cómo se puede jugar cada juego: etiquetas debajo del logo y filtros de arriba del lobby. */
@@ -612,7 +612,7 @@ const Extensiones=(()=>{
     amigo:["conga","pool-uruguayo","tutti-frutti","palabra-secreta","rosco-rioplatense","puzzle","sopa-fugaz","linea-tiempo","ahorcado-rioplatense","cien-rioplatenses","frases-en-giro","memoria-en-giro","silabario-rioplatense","rueda-de-letras","duelo-conocimiento","impostor-trivia"]
   };
   /* 26/12/2026 (Gonzalo): filtro «Novedades» al lado de «Todos»: los juegos más nuevos primero (los que son solo de Gonzalo, como Fut Tap, solo los ve él). */
-  const NOVEDADES=["conga","concurso-triples","futbol-tapitas","reloj-mental","pool-uruguayo","duelo-conocimiento","truco-uruguayo","agarrame-un-huevo","batalla-naval-bano"];
+  const NOVEDADES=["bolitas","conga","concurso-triples","futbol-tapitas","reloj-mental","pool-uruguayo","duelo-conocimiento","truco-uruguayo","agarrame-un-huevo","batalla-naval-bano"];
   const FILTROS_LOBBY=[{id:"todos",texto:"Todos"},{id:"novedades",texto:"✨ Novedades",sub:"Los juegos más nuevos"},{id:"equipo",texto:"🤝 En equipo",sub:"Jueguen juntos en el mismo tablero"},{id:"amigo",texto:"⚔️ Vs amigo",sub:"Desafiá a un amigo, cada uno en su celular"},{id:"previa",texto:"🎉 Previa",sub:"Para jugar en grupo con un solo celular"}];
   let filtroLobby="todos";
   const KEY_FAVORITOS="gya_ext_favoritos";

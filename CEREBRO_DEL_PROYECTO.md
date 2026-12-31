@@ -660,6 +660,9 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1745 Bolitas: primero en Novedades y en Desafíos
+- Gonzalo: «no lo veo en mi usuario». Estaba al final de «🏆 Desafíos». Ahora va primero en NOVEDADES y primero en Desafíos (sigue con soloGonzalo: los demás no lo ven).
+
 ### 31/12/2026 — v1744 Bolitas: se apunta moviendo el dedo a los costados, sin línea
 - Gonzalo: «el dedo tenemos que moverlo izquierda-derecha como el pool, sin línea, para dirigir a cuál tirarle». Arrastrar de costado gira la mano (0,005 rad por px, desde donde estaba); se sacó la línea de apunte (también la del rival). Cartel «👆 Dedo a izquierda o derecha para apuntar». bolitas.html?v=2.
 
