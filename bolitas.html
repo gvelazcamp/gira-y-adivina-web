@@ -83,7 +83,9 @@ const FZ={x:346,y:520,w:22,h:170},BOT={x:357,y:756,r:34};
    si errás tu bolita queda y se acumulan; el que le pega se lleva todas las de la cancha. Ninguna variante tiene hoyo. */
 const VARS={uy:{nom:["Pegale a la del otro","Hit their marble","Попади в чужой шарик"],hoyo:null,ronda:null},
   troya:{nom:["La Troya","La Troya (the ring)","Тройя (круг)"],hoyo:null,ronda:{x:206,y:398,rx:122,ry:88}}};
-function varPais(){try{const q=new URLSearchParams(location.search).get("var");if(VARS[q])return q;}catch(_){}return miPais()==="UY"?"uy":"troya";}
+/* 31/12/2026 (Gonzalo: «va a haber solo una variante, la que armamos, para todos; después vemos»): todos juegan «Pegale a la del otro».
+   La Troya queda en el código (se abre solo con ?var=troya) para cuando Gonzalo decida. */
+function varPais(){try{const q=new URLSearchParams(location.search).get("var");if(VARS[q])return q;}catch(_){}return "uy";}
 let VAR=varPais(),VAR_ELEGIDA="",HOYO=VARS[VAR].hoyo,RONDA=VARS[VAR].ronda;
 const fondos={};let fondo=null;
 function ponerVar(v){VAR=v;HOYO=VARS[v].hoyo;RONDA=VARS[v].ronda;fondo=fondos[v]||(fondos[v]=hacerFondo(v));}
@@ -422,7 +424,7 @@ function irMenu(){ST.fase="menu";ST.jug=[];ST.pozo=[];ST.vuelos=[];ST.tiro=null;
   VAR=VAR_ELEGIDA||varPais();ponerVar(VAR);const g=guardado();let gz=false;try{gz=typeof parent.esGonzalo==="function"&&parent.esGonzalo();}catch(_){}
   const desc=VAR==="uy"?T("Desde la raya pegale a la bolita del otro: si errás se acumulan, si le pegás te llevás todas.","From the line, hit the other's marble: misses pile up, a hit takes them all.","От черты попади в шарик соперника: промахи копятся, попал — забираешь все."):T("La Troya: sacá bolitas de la ronda; las que sacás son tuyas.","La Troya: knock marbles out of the ring; the ones you knock out are yours.","Тройя: выбивай шарики из круга — выбитые твои.");
   capaM(`<img class="logo" src="assets/bolitas/icono.webp" alt=""><h1>${NOMBRE}</h1><p><b>${nombreVar()}</b><br>${desc}${g.ganadas?" 🏆 "+g.ganadas:""}</p>
-  ${gz?`<div style="display:flex;gap:8px;margin-bottom:2px">${Object.keys(VARS).map(k=>`<button class="btn ${k===VAR?"p":"s"}" data-v="${k}" style="padding:8px;font-size:.85rem;margin-top:0">${k==="uy"?"🇺🇾 ":"🇦🇷 "}${VARS[k].nom[0]}</button>`).join("")}</div>`:""}
+  ${gz&&false?`<div style="display:flex;gap:8px;margin-bottom:2px">${Object.keys(VARS).map(k=>`<button class="btn ${k===VAR?"p":"s"}" data-v="${k}" style="padding:8px;font-size:.85rem;margin-top:0">${k==="uy"?"🇺🇾 ":"🇦🇷 "}${VARS[k].nom[0]}</button>`).join("")}</div>`:""}
   <button class="btn p" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button>
   <button class="btn s" id="mReglas">📖 ${T("Cómo se juega","How to play","Как играть")}</button>
   <button class="btn s" id="mSalir">${T("Salir","Exit","Выйти")}</button>`);
