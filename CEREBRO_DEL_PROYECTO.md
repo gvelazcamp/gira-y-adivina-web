@@ -660,6 +660,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1762 «Bolitas: Defendé tus canicas»
+- **Qué pidió Gonzalo:** «No pongas Defendé tus bolitas, poné Defendé tus canicas, suena raro».
+- **Qué se hizo:** el botón, el título y el aviso dicen «Defendé tus canicas» (en inglés y ruso queda igual).
+
 ### 31/12/2026 — v1761 «Bolitas: meñique, revancha, rendirse, sala con amigos, Defendé tus bolitas, variante uruguaya y mensaje»
 - **Qué pidió Gonzalo:** las bolitas meñique (las mini, como se les dice en Uruguay), revancha, la bandera de abandonar partida, la sala para jugar con amigos (invitación y unirse, como la Conga), «Defendé tus canicas» (como Defendé tu país, con el acumulado de bolitas), algo que indique que es la variante uruguaya y un botón de mensaje para que nos manden la variante de su país y la adaptemos.
 - **Qué se hizo (bolitas.html):**

@@ -498,7 +498,7 @@ function irMenu(){salirSala();MODO="bots";DEF=false;ST.fase="menu";ST.jug=[];ST.
   ${gz&&false?`<div style="display:flex;gap:8px;margin-bottom:2px">${Object.keys(VARS).map(k=>`<button class="btn ${k===VAR?"p":"s"}" data-v="${k}" style="padding:8px;font-size:.85rem;margin-top:0">${k==="uy"?"🇺🇾 ":"🇦🇷 "}${VARS[k].nom[0]}</button>`).join("")}</div>`:""}
   <button class="btn p" id="mOnline">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button>
   <button class="btn wpp" id="mSala">👥 ${T("Jugar con amigos","Play with friends","Играть с друзьями")}</button>
-  <button class="btn oro" id="mDef">🌎 ${T("Defendé tus bolitas","Defend your marbles","Защити свои шарики")}</button>
+  <button class="btn oro" id="mDef">🌎 ${T("Defendé tus canicas","Defend your marbles","Защити свои шарики")}</button>
   <button class="btn s" id="mReglas">📖 ${T("Cómo se juega","How to play","Как играть")}</button>
   <button class="btn s" id="mPais">✉️ ${T("¿En tu país se juega distinto?","Played differently in your country?","В твоей стране играют иначе?")}</button>
   <button class="btn s" id="mSalir">${T("Salir","Exit","Выйти")}</button>`);
@@ -594,7 +594,7 @@ function recibir(pl){let m;try{m=JSON.parse(String(pl))}catch(_){return}if(!m||m
   if(m.k==="chau"){if(ST.fase==="menu"){if(soyHost){lobby=lobby.filter(j=>j.id!==m.de);mandarLobby();pintarLobby();}else if(lobby.length){toast(T("El anfitrión cerró la sala","The host closed the room","Хозяин закрыл комнату"));setTimeout(irMenu,1500);}return;}
     const nom=riv()?riv().nom:"";if(ST.fase!=="fin"){toast(nom+T(" se fue"," left"," вышел"));terminar(1);}else{toast(nom+T(" se fue"," left"," вышел"));rivRev=false;const b=$("fRev");if(b){b.disabled=true;b.textContent="🔁 "+T("Revancha","Rematch","Реванш");}}return;}}
 
-/* ---------- Defendé tus bolitas (como Defendé tu país: ranking del mes con las bolitas que juntás contra rivales online) ---------- */
+/* ---------- Defendé tus canicas (como Defendé tu país: ranking del mes con las bolitas que juntás contra rivales online) ---------- */
 const PD_LS="gya_bolitas_def",PD_DIA0=20817;
 const PD_BOTS=[["Ruben_Minas","UY",1180],["Graciela.Salto","UY",1060],["Coco_Rosario","AR",950],["Marta.Tandil","AR",870],["Nelson_Artigas","UY",770],
   ["Pocha.Lujan","AR",690],["Tito_Asuncion","PY",600],["Chela.Florida","UY",520],["Beto_Cordoba","AR",440],["Ines.Valpo","CL",350],["Lalo_Lima","PE",270],["Nora.Sucre","BO",190]];
@@ -607,9 +607,9 @@ function pdBots(){const d=Math.max(1,Math.floor(Date.now()/86400000)-PD_DIA0+1);
   if(F==null){const h=new Date();F=Math.min(1,h.getDate()/31+.02);}
   return PD_BOTS.map(([nombre,pais,fin],i)=>({nombre,pais,pts:Math.round(fin*F)+((d*2654435761+i*40503)>>>0)%12}));}
 function defAbrir(){const d=pdDatos();
-  if(!miNombre()||miNombre()===T("Vos","You","Ты")){toast(T("Creá tu jugador para defender tus bolitas.","Create your player to defend your marbles.","Создай игрока, чтобы защищать свои шарики."));return;}
+  if(!miNombre()||miNombre()===T("Vos","You","Ты")){toast(T("Creá tu jugador para defender tus canicas.","Create your player to defend your marbles.","Создай игрока, чтобы защищать свои шарики."));return;}
   if(d.si){defRanking();return;}
-  capaM(`<h1>🌎 ${T("Defendé tus bolitas","Defend your marbles","Защити свои шарики")}</h1>
+  capaM(`<h1>🌎 ${T("Defendé tus canicas","Defend your marbles","Защити свои шарики")}</h1>
   <p>${T("Jugá contra rivales online y <b>todas las bolitas que te llevás se suman</b> en el <b>Ranking mundial de Bolitas</b> del mes.","Play online opponents and <b>every marble you win adds up</b> in this month's <b>World Marbles Ranking</b>.","Играй с соперниками онлайн: <b>все выигранные шарики суммируются</b> в <b>мировом рейтинге Шариков</b> месяца.")}</p>
   <p>${T("¿Querés aparecer con tu bandera y tu nombre?","Do you want to appear with your flag and name?","Хочешь появиться со своим флагом и именем?")}</p>
   <ul class="lob"><li><img src="${urlB(miPais())}" alt="">${escH(miNombre())}</li></ul>
@@ -619,7 +619,7 @@ function defRanking(){const d=pdDatos(),ap=miNombre();
   const L=pdBots().filter(b=>b.nombre.toLowerCase()!==ap.toLowerCase());L.push({nombre:ap,pais:miPais(),pts:d.pts||0,yo:true});
   L.sort((a,b)=>b.pts-a.pts||(a.yo?-1:b.yo?1:0));
   const fila=(f,k)=>`<li class="${f.yo?"yo":""}"><span class="ps">${["🥇","🥈","🥉"][k]||k+1}</span><img src="${urlB(f.pais)}" alt=""><b>${escH(f.nombre)}${f.yo?" ("+T("vos","you","ты")+")":""}</b><em>${pdFmt(f.pts)} 🔵</em></li>`;
-  capaM(`<h1>🌎 ${T("Defendé tus bolitas","Defend your marbles","Защити свои шарики")}</h1><p>🏆 ${T("Ranking mundial del mes · bolitas juntadas","World ranking this month · marbles won","Мировой рейтинг месяца · выигранные шарики")}</p>
+  capaM(`<h1>🌎 ${T("Defendé tus canicas","Defend your marbles","Защити свои шарики")}</h1><p>🏆 ${T("Ranking mundial del mes · bolitas juntadas","World ranking this month · marbles won","Мировой рейтинг месяца · выигранные шарики")}</p>
   <div class="tot"><span>🔵 ${pdFmt(d.pts||0)}</span><span>🏆 ${d.ganadas||0}/${d.partidas||0}</span></div>
   <ol class="pd-lista">${L.map(fila).join("")}</ol>
   <button class="btn oro" id="pdJugar">⚔️ ${T("Jugar y sumar bolitas","Play and add marbles","Играть и собирать шарики")}</button>
