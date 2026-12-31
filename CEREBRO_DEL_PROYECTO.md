@@ -660,6 +660,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1746 «Bolitas: dos variantes por país (Uruguay al hoyo / La Troya argentina)»
+- **Qué pidió Gonzalo:** «Hagamos dos variantes argentina Uruguay: argentina el hoyo Troya y Uruguay así como imágenes que adjunto» (capturas «Cómo se jugaba en Uruguay»), y después que el bochón vale más y cuesta sacarlo.
+- **Qué se hizo (bolitas.html):** la variante se elige por país (`paisOrigenActual()`: UY → «Bolitas al hoyo», el resto → «La Troya»); Gonzalo tiene dos botones en el menú para cambiarla y se puede forzar con `?var=uy|troya`.
+  - Uruguay: saque al hoyo (el más cerca es J1); cada uno pone 5 bolitas de la bolsa; J1 va al hoyo y J2 pone su bolita donde quiera (arrastrar + LISTO); J1 le tira: si le pega se lleva una y se vuelve a empezar, si erra tira el otro; el que no está habilitado tiene que «hacer hoyo» (adentro o a una cuarta = 58 px) para poder tirarle, si no queda donde quedó; se tira desde donde quedó la bolita, con margen de una cuarta (círculo celeste, arrastrándola) o dos si fue hoyo seco. Gana el que le saca todas al otro.
+  - La Troya: salen 8 de la bolsa a la ronda; las que sacás afuera son tuyas y seguís tirando desde donde quedó tu bolita; si no sacás ninguna, tira el otro; ronda vacía → salen 8 más; bolsa vacía → gana el que tiene más. El bolón se llama «bochón» acá y vale 3.
+  - Física: la masa ahora va con r³ (antes r²), así que una bolita sola casi no mueve al bochón (prueba: tiro fuerte lo corrió 25 px).
+- **Comprobado:** partidas completas en las dos variantes sin errores; 412, 360 y 1366 cargan bien.
+- **Pendiente / a confirmar con Gonzalo:** si el bochón «se pide» para usarlo como tirador; reglas no documentadas en internet (La Voz: un solo golpe, no mover fuera de turno, jugar con la misma cantidad que el rival, cosa que ya se cumple).
+
 ### 31/12/2026 — v1745 Bolitas: primero en Novedades y en Desafíos
 - Gonzalo: «no lo veo en mi usuario». Estaba al final de «🏆 Desafíos». Ahora va primero en NOVEDADES y primero en Desafíos (sigue con soloGonzalo: los demás no lo ven).
 
