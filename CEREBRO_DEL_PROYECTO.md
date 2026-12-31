@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 31/12/2026 — v1759 «Bolitas: cancha más larga y el que pega sigue tirando»
+- **Qué pidió Gonzalo:** «Un poco más larga la cancha y que el que emboca bolitas sigue tirando».
+- **Qué se hizo:** R 8→7, pared 110→100, raya 700→730 (tirador en y=762), botones TIRAR y BOCHÓN bajados a y=796, recuadros de arriba a y=76. Si le pegás a alguna, después de llevártelas seguís tirando vos (cartel «· seguís tirando»); si errás, tira el otro. Reglas en ES/EN/RU.
+- **Comprobado:** tiro que pega → vuelve a ser tu turno (turno 0, fase apunta) en 412, 360 y 1366 sin errores.
+
 ### 31/12/2026 — v1758 «Bolitas: te llevás las que tocás + todas iluminadas»
 - **Qué pidió Gonzalo (captura):** «Que me ilumine en amarillo todas las que puedo pegarle; y se lleva las que le pega: le pegó a una, se lleva una; si hay montones, con fuerza puede llevarse 3, un tiro como en bolos, pegándole a un costado para tocar otra».
 - **Qué se hizo (bolitas.html):** todas las bolitas del rival tienen el aro dorado que late (se sacó el cartel «PEGALE»). Cada tiro arma la cadena de toques (`tiro.toc`): tu bolita y todo lo que choca con algo de la cadena, de rebote también. Si tocaste al menos una del rival, te llevás tu bolita y todas las de la cadena; las demás siguen en la cancha. Cartel «¡Le pegaste a N! Te llevás N+1 (con la tuya) · quedan X». Píldora «🎯 Te llevás las que toques»; reglas y menú en ES/EN/RU.

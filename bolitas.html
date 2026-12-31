@@ -76,8 +76,9 @@ ajustar();addEventListener("resize",ajustar);
 /* 31/12/2026 (Gonzalo: «más larga la pantalla para que sea más difícil, más vista de arriba»): cámara más alta: bolitas y mano
    más chicas (R 15→10) y la pared más arriba (150→130), así la cancha es más larga y cuesta más pegarle. */
 /* v1757 (Gonzalo: «más larga la imagen»): R 10→8 y pared 130→110 */
-const MURO=110,R=8,FR=260,LINEA=700,SX=206,SY=732,BOLSA={x:352,y:212},CUARTA=58;
-const FZ={x:346,y:520,w:22,h:170},BOT={x:357,y:756,r:34};
+/* v1759 (Gonzalo: «un poco más larga»): R 8→7, pared 110→100, raya 700→730 */
+const MURO=100,R=7,FR=260,LINEA=730,SX=206,SY=762,BOLSA={x:352,y:212},CUARTA=58;
+const FZ={x:346,y:520,w:22,h:170},BOT={x:357,y:796,r:34};
 /* 31/12/2026 (Gonzalo): «dos variantes: Argentina el hoyo / Troya y Uruguay como en las imágenes».
    uy: «al hoyo» uruguayo: el que gana el saque se pone en el hoyo, el otro pone su bolita donde quiera; el del hoyo le tira;
        el otro tiene que «hacer hoyo» (meterla o dejarla a una cuarta) para quedar habilitado y tirarle. Cada pegada: una bolita del otro.
@@ -186,7 +187,7 @@ function guardar(g){try{localStorage.setItem("gya_bolitas",JSON.stringify(g));}c
 function decir(t,sub,dur){banner={t,sub,t0:reloj,dur:dur||1.8};}
 const nomJ=i=>i===0?T("Vos","You","Ты"):ST.jug[i].nom;
 const dentroRonda=b=>((b.x-RONDA.x)/RONDA.rx)**2+((b.y-RONDA.y)/RONDA.ry)**2<=1;
-function chipPos(i){return i===0?{x:84,y:82}:{x:W-84,y:82};}
+function chipPos(i){return i===0?{x:84,y:76}:{x:W-84,y:76};}
 
 /* lugar libre dentro de la ronda (Troya) */
 function lugarLibre(rr){rr=rr||R;const ocup=ST.pozo.concat(ST.jug.map(j=>j.b).filter(Boolean));for(let k=0;k<300;k++){const a=Math.random()*7,d=Math.sqrt(Math.random())*(.25+.45*Math.min(1,k/150));const x=RONDA.x+Math.cos(a)*d*RONDA.rx,y=RONDA.y+Math.sin(a)*d*RONDA.ry;
@@ -259,7 +260,7 @@ function tirar(ang,f){const t=ST.tiro;if(!t)return;const pulso=gauss()*.035*f*f;
   const a=ang+pulso,v=150+f*760;t.b.enHoyo=false;t.b.vx=Math.cos(a)*v;t.b.vy=Math.sin(a)*v;manoSuelta={x:t.b.x,y:t.b.y,ang,t0:reloj,rival:ST.turno===1};ST.fase="rueda";SND.tiro();carga=null;mover=null;}
 /* 31/12/2026 (Gonzalo: «si querés tocás un botón de bochón, uno solo que puedas usar, y avisar»): una vez por partida
    cada uno puede tirar con el bochón (grande y pesado). Se avisa con un cartel. */
-const BOCH={x:56,y:756,r:30};
+const BOCH={x:56,y:796,r:30};
 function usarBochon(P){const J=ST.jug[P],t=ST.tiro;if(!t||t.arrime||J.bochon)return;J.bochon=true;t.b.tipoAntes=t.b.tipo;t.b.tipo="bolon";t.b.r=R*1.75;t.b.esBoch=true;SND.clac(.5);SND.tierra();
   decir("💥 "+(P===0?T("¡Vas con el bochón!","You're using the big one!","Ты бьёшь бочоном!"):J.nom+T(" va con el bochón"," uses the big one"," бьёт бочоном")),T("Solo una vez por partida","Only once per match","Только раз за партию"),1.8);}
 const fParaDist=d=>Math.max(.03,Math.min(1,(Math.sqrt(2*FR*Math.max(20,d))-150)/760));
@@ -294,8 +295,9 @@ function moverFisica(dt){const t=ST.tiro,set=new Set(ST.pozo);ST.jug.forEach(j=>
 function resolverUY(){const t=ST.tiro,P=t.de,J=ST.jug[P];ST.fase="cobra";ST.tiro=null;J.b=null;
   if(t.hit){/* te llevás tu bolita y todas las que tocaste (de rebote también); las demás siguen en la cancha */
     const todas=[t.b].concat(ST.pozo.filter(b=>t.toc.has(b)));ST.pozo=ST.pozo.filter(b=>!t.toc.has(b));cobrar(P,todas,.5);const k=todas.length-1;
-    decir((P===0?T("¡Le pegaste a ","You hit ","Попал в "):J.nom+T(" le pegó a "," hit "," попал в "))+k+(k===1?T("!","!","!"):T("!","!","!")),(P===0?T("Te llevás ","You take ","Забираешь "):T("Se lleva ","Takes ","Забирает "))+todas.length+T(" (con la tuya)"," (with yours)"," (со своим)")+(ST.pozo.length?T(" · quedan "," · "," · осталось ")+ST.pozo.length+T(""," left",""):""),2.2);(P===0?SND.gana:SND.mal)();
-    setTimeout(()=>{ST.turno=1-P;turno();},1400+todas.length*90);return;}
+    decir((P===0?T("¡Le pegaste a ","You hit ","Попал в "):J.nom+T(" le pegó a "," hit "," попал в "))+k+(k===1?T("!","!","!"):T("!","!","!")),(P===0?T("Te llevás ","You take ","Забираешь "):T("Se lleva ","Takes ","Забирает "))+todas.length+T(" (con la tuya)"," (with yours)"," (со своим)")+(ST.pozo.length?T(" · quedan "," · "," · осталось ")+ST.pozo.length+T(""," left",""):"")+T(" · sigue tirando"," · shoots again"," · бросает ещё").replace(P===0?T("sigue tirando","shoots again","бросает ещё"):"#",P===0?T("seguís tirando","shoot again","бросай ещё"):"#"),2.2);(P===0?SND.gana:SND.mal)();
+    /* 31/12/2026 (Gonzalo: «el que emboca sigue tirando») */
+    setTimeout(()=>{ST.turno=P;turno();},1400+todas.length*90);return;}
   ST.pozo.push(t.b);const n=ST.pozo.length;
   decir(P===0?T("¡Erraste!","Missed!","Мимо!"):J.nom+T(" erró"," missed"," промахнулся"),T("Se siguen acumulando · en juego: ","They keep piling up · in play: ","Копятся дальше · в игре: ")+n,1.6);
   setTimeout(()=>{ST.turno=1-P;turno();},1300);}
@@ -425,7 +427,7 @@ function reglas(){const tiro=T("<b>Cómo se tira:</b> la bolita va entre el gord
   if(VAR==="uy")return `<ul><li>${saque}</li>
 <li>${T("Las dos bolitas del saque <b>quedan en la cancha</b>. Arranca el que quedó más cerca.","Both marbles from that first throw <b>stay on the field</b>. The closest one starts.","Оба шарика с первого броска <b>остаются на поле</b>. Начинает ближайший.")}</li>
 <li>${T("Cada tiro es una bolita nueva de la bolsa y se tira <b>desde la raya</b> (podés correrla a lo largo de la raya). Hay que <b>pegarle a una bolita del otro</b> (aro rojo).","Each shot is a new marble from the bag, shot <b>from the line</b> (you can slide it along the line). You must <b>hit one of the other's marbles</b> (red ring).","Каждый бросок — новый шарик из мешка, <b>от черты</b> (его можно двигать вдоль черты). Нужно <b>попасть в шарик соперника</b> (красный обод).")}</li>
-<li>${T("Si errás, tu bolita <b>queda en la cancha</b> y se siguen acumulando. Si le pegás, <b>te llevás tu bolita y las que toques</b>: con fuerza podés tocar varias, también de rebote, como en los bolos. No es obligación pegarle: podés tirar a otro lado para que se acumulen y llevarte más después (pero tu bolita queda para que el otro le pegue).","If you miss, your marble <b>stays on the field</b> and they pile up. If you hit, <b>you take your marble and every one you touch</b>: with power you can hit several, also on the rebound, like bowling. You don't have to hit: you can throw elsewhere to let them pile up and take more later (but your marble stays there for the other player to hit).","Промах — твой шарик <b>остаётся на поле</b>, они копятся. Попал — <b>забираешь свой шарик и все, которых коснулся</b>: сильным броском можно задеть несколько, и рикошетом, как в боулинге. Бить не обязательно: можно бросить мимо, чтобы шарики копились, и забрать больше потом (но твой шарик остаётся — по нему может попасть соперник).")}</li>
+<li>${T("Si errás, tu bolita <b>queda en la cancha</b> y se siguen acumulando. Si le pegás, <b>te llevás tu bolita y las que toques</b> y <b>seguís tirando</b>: con fuerza podés tocar varias, también de rebote, como en los bolos. No es obligación pegarle: podés tirar a otro lado para que se acumulen y llevarte más después (pero tu bolita queda para que el otro le pegue).","If you miss, your marble <b>stays on the field</b> and they pile up. If you hit, <b>you take your marble and every one you touch</b> and <b>shoot again</b>: with power you can hit several, also on the rebound, like bowling. You don't have to hit: you can throw elsewhere to let them pile up and take more later (but your marble stays there for the other player to hit).","Промах — твой шарик <b>остаётся на поле</b>, они копятся. Попал — <b>забираешь свой шарик и все, которых коснулся</b>, и <b>бросаешь ещё</b>: сильным броском можно задеть несколько, и рикошетом, как в боулинге. Бить не обязательно: можно бросить мимо, чтобы шарики копились, и забрать больше потом (но твой шарик остаётся — по нему может попасть соперник).")}</li>
 <li>${boch}</li>
 <li>${T("Cuando se vacía la bolsa (50 bolitas), gana el que juntó <b>más</b>. El bochón vale 3.","When the bag (50 marbles) is empty, whoever has <b>the most</b> wins. The big one is worth 3.","Когда мешок (50 шариков) пуст, побеждает тот, у кого <b>больше</b>. Бочон стоит 3.")}</li><li>${tiro}</li><li>${tipos}</li></ul>`;
   return `<ul><li>${saque}</li>
