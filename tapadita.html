@@ -78,9 +78,32 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
 #zonaTape{position:absolute;left:0;right:0;top:796px;height:60px;display:flex;align-items:center;justify-content:center;gap:12px}
 #bTape{width:190px;height:54px;border-radius:27px;border:3px solid #ffe08a;background:linear-gradient(#ff8a3d,#e5571c);color:#fff;font:950 22px Outfit,system-ui,sans-serif;letter-spacing:1px;box-shadow:0 5px 0 #9a3510;cursor:pointer;touch-action:none}
 #bTape:disabled{filter:grayscale(.8);opacity:.5}
-#medidor{position:absolute;right:14px;top:380px;width:26px;height:190px;border-radius:13px;background:#1a0f2e;border:3px solid #f5b301;overflow:hidden;opacity:0;transition:opacity .2s;z-index:16}
+#medidor{position:absolute;right:12px;top:375px;width:32px;height:190px;border-radius:13px;background:#1a0f2e;border:3px solid #f5b301;overflow:hidden;opacity:0;transition:opacity .2s;z-index:16}
 #medidor.on{opacity:1}
-#medidor .zona{position:absolute;left:0;right:0;bottom:60%;height:20%;background:#3ed67e55;border-top:2px dashed #7ff0ad;border-bottom:2px dashed #7ff0ad}
+/* 1/1/2027 (Gonzalo: «escenarios tipo jugar en un bosque» y «es muy fácil, falta dificultad»): cada escenario cambia el piso y la dificultad. */
+#marco[data-e=bosque]{background:radial-gradient(circle at 50% 30%,#2f5a33,#0d1a10 75%)}
+#marco[data-e=playa]{background:radial-gradient(circle at 50% 25%,#4b8fc9,#172a4a 75%)}
+#marco[data-e=vereda]{background:radial-gradient(circle at 50% 30%,#4a4466,#17142a 75%)}
+#marco[data-e=azotea]{background:radial-gradient(circle at 50% 25%,#6b7896,#151a29 75%)}
+#piso.e-vereda{background:linear-gradient(#aeaeb4,#8b8b93);border-color:#5d5d66}
+#piso.e-vereda:before{background:repeating-linear-gradient(90deg,#0000 0 66px,#0000003a 66px 68px),repeating-linear-gradient(0deg,#0000 0 66px,#0000003a 66px 68px)}
+#piso.e-bosque{background:radial-gradient(circle at 30% 40%,#ffffff0c 0 3px,transparent 4px) 0 0/40px 40px,linear-gradient(#5e4428,#3c2a17);border-color:#2f4a1e}
+#piso.e-bosque:before{background:radial-gradient(ellipse at 20% 25%,#3d6b2a66 0 20px,transparent 21px) 0 0/130px 95px,radial-gradient(ellipse at 70% 70%,#6b8a2a55 0 15px,transparent 16px) 0 0/95px 115px}
+#piso.e-playa{background:radial-gradient(circle,#fff6 0 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle,#b88d4a66 0 1px,transparent 2px) 3px 4px/7px 7px,linear-gradient(#f3d9a2,#d9b26b);border-color:#b8904f}
+#piso.e-playa:before{background:repeating-linear-gradient(172deg,#0000 0 46px,#ffffff26 46px 50px)}
+#piso.e-azotea{background:radial-gradient(circle,#0002 0 1px,transparent 2px) 0 0/6px 6px,linear-gradient(#949cab,#6d7584);border-color:#4b5261}
+#piso.e-azotea:before{background:linear-gradient(90deg,#0000 49.5%,#0003 50%,#0000 50.5%) 0 0/140px 100%}
+#deco{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#deco span{position:absolute;font-size:22px;opacity:.9;filter:drop-shadow(0 2px 2px #0006)}
+#deco .viento{left:-50px;font-size:34px;opacity:.5;animation:viento 2.4s linear infinite}
+@keyframes viento{to{transform:translateX(520px)}}
+.escs{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.esc{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #6b55a8;background:#2b1d4f;color:#fff;border-radius:14px;padding:8px 10px;cursor:pointer;font-family:inherit}
+.esc.sel{border-color:#f5b301;box-shadow:0 0 10px #f5b30166}
+.esc .ei{font-size:30px}.esc .et{flex:1}.esc .et b{display:block;font-size:15px}.esc .et small{display:block;font-size:12px;color:#d7c8e5;line-height:1.2}
+.esc .es{font-size:11px;white-space:nowrap}
+#medidor .zona i{position:absolute;left:0;right:0;top:36%;height:28%;background:#ffd34d;box-shadow:0 0 6px #ffd34d}
+#medidor .zona{position:absolute;left:0;right:0;bottom:60%;height:20%;z-index:2;background:#3ed67e88;box-shadow:0 0 8px #3ed67e;border-top:2px dashed #7ff0ad;border-bottom:2px dashed #7ff0ad}
 #medidor .lleno{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#ffd34d,#ff8a3d,#e5197c)}
 .capa{position:absolute;inset:0;background:#10051bcc;display:grid;place-items:center;padding:14px;z-index:40}
 .caja{width:100%;max-width:370px;max-height:820px;overflow:auto;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 0 30px #f5b30144}
@@ -100,7 +123,7 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
 </head>
 <body>
 <div id="marco"><div id="app">
-  <div id="piso"></div>
+  <div id="piso"><div id="deco"></div></div>
   <div id="top"><button id="volver" aria-label="Salir">✕</button><div id="titulo"></div></div>
   <div class="jug" id="jRiv"><img id="fRiv" alt=""><span class="nom" id="nRiv"></span><span class="val" id="vRiv"></span></div>
   <div class="mano" id="manoRiv"></div>
@@ -108,7 +131,7 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
   <div id="polvo"></div>
   <div id="mano">🖐️</div>
   <div id="cartel"></div>
-  <div id="medidor"><div class="zona"></div><div class="lleno" id="lleno"></div></div>
+  <div id="medidor"><div class="zona" id="zonaM"><i></i></div><div class="lleno" id="lleno"></div></div>
   <div class="jug" id="jYo"><img id="fYo" alt=""><span class="nom" id="nYo"></span><span class="val" id="vYo"></span></div>
   <div class="mano" id="manoYo"></div>
   <div id="zonaTape"><button id="bTape" disabled></button></div>
@@ -141,6 +164,18 @@ const ESPECIALES=[
  {id:"e4",n:"Dorada Flor",img:AV(36),v:25,t:"dorada",precio:1200},
  {id:"e5",n:"Leyenda del Barrio",img:AV(37),v:30,t:"leyenda",precio:2000},
  {id:"e6",n:"Leyenda de Oro",img:AV(38),v:35,t:"leyenda",precio:3000}];
+const ESC=[
+ {id:"patio",ico:"🏫",n:T("Patio de la escuela","School yard","Школьный двор"),d:T("Baldosas lisas, para arrancar","Smooth tiles, to warm up","Гладкая плитка, для начала"),dif:1,zona:.2,per:1150,mueve:0,vel:0,bot:.45,deco:""},
+ {id:"vereda",ico:"🏘️",n:T("Vereda del barrio","Neighborhood sidewalk","Тротуар во дворе"),d:T("Zona verde más chica y medidor más rápido","Smaller green zone, faster meter","Зона меньше, шкала быстрее"),dif:2,zona:.15,per:980,mueve:0,vel:0,bot:.55,deco:"🍬🧃"},
+ {id:"bosque",ico:"🌳",n:T("Bosque","Forest","Лес"),d:T("Tierra y hojas: la zona verde se mueve","Dirt and leaves: the green zone moves","Земля и листья: зона двигается"),dif:3,zona:.14,per:920,mueve:.1,vel:.45,bot:.62,deco:"🍂🍃🍁🌰🍂🍃"},
+ {id:"playa",ico:"🏖️",n:T("Playa","Beach","Пляж"),d:T("La arena frena: zona chica y que se mueve","Sand slows you: small, moving zone","Песок мешает: маленькая подвижная зона"),dif:4,zona:.11,per:830,mueve:.13,vel:.6,bot:.68,deco:"🐚🦀🐚🌟"},
+ {id:"azotea",ico:"🌬️",n:T("Azotea con viento","Windy rooftop","Крыша на ветру"),d:T("El viento mueve todo: zona chiquita y rápida","Wind moves everything: tiny, fast zone","Ветер: крошечная быстрая зона"),dif:5,zona:.085,per:740,mueve:.18,vel:.9,bot:.74,deco:"💨"}];
+const escAct=()=>ESC.find(e=>e.id===S.esc)||ESC[0];
+function aplicarEsc(id){const e=ESC.find(x=>x.id===id)||ESC[0];$("piso").className=e.id==="patio"?"":"e-"+e.id;$("marco").dataset.e=e.id;
+  const ds=[...e.deco];let h="";
+  if(e.id==="azotea")for(let i=0;i<4;i++)h+=`<span class="viento" style="top:${20+i*62}px;animation-delay:-${(i*.7).toFixed(1)}s">💨</span>`;
+  else if(ds.length)for(let i=0;i<12;i++)h+=`<span style="left:${(Math.random()*390).toFixed(0)}px;top:${(Math.random()*250).toFixed(0)}px;transform:rotate(${(Math.random()*360).toFixed(0)}deg)">${ds[i%ds.length]}</span>`;
+  $("deco").innerHTML=h;}
 const porId=id=>COMUNES.find(c=>c.id===id)||ESPECIALES.find(c=>c.id===id);
 function guardado(){try{return JSON.parse(localStorage.getItem("gya_tapadita")||"{}")||{};}catch(_){return {};}}
 function guardar(g){try{localStorage.setItem("gya_tapadita",JSON.stringify(g));}catch(_){}}
@@ -180,17 +215,18 @@ function repartir(){
   const suyas=(altas.length>=5?altas:pool.slice(5)).slice(0,5).map(nuevo);
   return {mias,suyas};
 }
-function empezar(rv){
+function empezar(rv,escId){
+  const esc=escId||(rv&&rv.esc)||guardado().esc||"patio";
   const pais=rv?rv.pais:azar(["UY","UY","AR","AR","BR","CL","PY","PE","MX","ES","CO"]);
   const {mias,suyas}=repartir();
-  S={fase:"elegir",ronda:1,turno:0,abre:0,pozo:[],yo:{nom:miNombre(),pais:miPais(),mano:mias},riv:{nom:rv?rv.nom:nombreBot(pais),pais,mano:suyas},compradaId:(mias.find(c=>c.comprada)||{}).uid||null};
-  cerrarCapa();pintar();
-  capa(`<div class="tag">${T("LA TAPADITA","THE TAPADITA","ТАПАДИТА")}</div><h2>${T("¡Rival encontrado!","Opponent found!","Соперник найден!")}</h2><p><img src="${urlB(pais)}" style="width:26px;height:18px;border-radius:3px;vertical-align:-3px"> <b>${escH(S.riv.nom)}</b></p><p>${T("Mirá sus figuritas y elegí cuál le querés sacar.","Look at their cards and pick one to win.","Посмотри его фишки и выбери, какую забрать.")}</p>`);
+  S={fase:"elegir",ronda:1,turno:0,abre:0,pozo:[],yo:{nom:miNombre(),pais:miPais(),mano:mias},riv:{nom:rv?rv.nom:nombreBot(pais),pais,mano:suyas},compradaId:(mias.find(c=>c.comprada)||{}).uid||null,esc};
+  aplicarEsc(esc);cerrarCapa();pintar();
+  capa(`<div class="tag">${T("LA TAPADITA","THE TAPADITA","ТАПАДИТА")}</div><h2>${T("¡Rival encontrado!","Opponent found!","Соперник найден!")}</h2><p><img src="${urlB(pais)}" style="width:26px;height:18px;border-radius:3px;vertical-align:-3px"> <b>${escH(S.riv.nom)}</b></p><p>${escAct().ico} <b>${escAct().n}</b> ${"⭐".repeat(escAct().dif)}</p><p>${T("Mirá sus figuritas y elegí cuál le querés sacar.","Look at their cards and pick one to win.","Посмотри его фишки и выбери, какую забрать.")}</p>`);
   const id0=S;setTimeout(()=>{if(S!==id0||S.fase!=="elegir"||S.pozo.length)return;cerrarCapa();rondaElegir();},1700);
 }
 
 function pintar(){
-  $("titulo").textContent=T("La Tapadita","The Tapadita","Тападита");
+  $("titulo").textContent=T("La Tapadita","The Tapadita","Тападита")+(S.esc?" · "+escAct().ico+" "+escAct().n:"");
   $("fRiv").src=urlB(S.riv?S.riv.pais:"UY");$("fYo").src=urlB(S.yo?S.yo.pais:miPais());
   if(!S.yo){$("manoRiv").innerHTML=$("manoYo").innerHTML=$("pozo").innerHTML="";$("nRiv").textContent="";$("nYo").textContent="";$("vRiv").textContent=$("vYo").textContent="";return;}
   $("nRiv").textContent=S.riv.nom;$("nYo").textContent=S.yo.nom;
@@ -209,7 +245,7 @@ function pintarPozo(){
 function rondaElegir(){
   if(!S.yo||S.fase==="menu")return;
   if(!S.yo.mano.length||!S.riv.mano.length||S.ronda>MAX_R)return terminar();
-  S.fase="elegir";S.pozo=[];pintarPozo();pintar();
+  S.fase="elegir";S.pozo=[];pintarPozo();pintar();$("medidor").classList.remove("on");
   cartel(T("Ronda ","Round ","Раунд ")+S.ronda+"/"+MAX_R+" · "+T("Tocá la figurita que le querés sacar","Tap the card you want to win","Нажми фишку, которую хочешь забрать"),T("El rival va a ir por tu figurita de más valor","Your opponent goes for your highest card","Соперник охотится за твоей самой ценной"));
   $("bTape").disabled=true;$("bTape").textContent=T("TAPE","SLAP","ХЛОП");
 }
@@ -221,30 +257,44 @@ function elegir(uid){
   S.pozo=[{c:suya,de:1},{c:mia,de:0}];
   S.turno=S.abre;S.abre=1-S.abre;S.fase="tape";pintar();pintarPozo();
   cartel(T("Vas por ","You go for ","Ты охотишься за ")+"<b>"+escH(suya.n)+"</b> ("+suya.v+")",T("El rival va por tu ","Opponent goes for your ","Соперник идёт за ")+escH(mia.n)+" ("+mia.v+")");
-  setTimeout(turnoTape,1300);
+  /* Gonzalo: «ni bien aparecen las figuritas aparece la mano» → más pausa antes del primer tape. */
+  setTimeout(turnoTape,2400);
 }
 function turnoTape(){
-  if(S.fase!=="tape")return;pintar();
-  if(S.turno===0){cartel(T("¡Te toca el tape!","Your slap!","Твой хлопок!"),T("Mantené apretado TAPE y soltá en la zona verde","Hold SLAP and release in the green zone","Держи и отпусти в зелёной зоне"));$("bTape").disabled=false;}
-  else{cartel(T("Tapea ","Slapping: ","Хлопает ")+escH(S.riv.nom)+"…");$("bTape").disabled=true;setTimeout(()=>{if(S.fase==="tape"&&S.turno===1)tape(.32+Math.random()*.62,1);},1100+Math.random()*700);}
+  if(S.fase!=="tape")return;pintar();medidor(0);nuevaZona();$("medidor").classList.add("on");animZona();
+  const e=escAct();
+  if(S.turno===0){cartel(T("¡Te toca el tape!","Your slap!","Твой хлопок!"),e.mueve?T("Ojo: la zona verde se mueve. Soltá adentro","Careful: the green zone moves. Release inside","Осторожно: зона двигается. Отпусти внутри"):T("Mantené apretado TAPE y soltá en la zona verde","Hold SLAP and release in the green zone","Держи и отпусти в зелёной зоне"));$("bTape").disabled=false;}
+  else{cartel(T("Tapea ","Slapping: ","Хлопает ")+escH(S.riv.nom)+"…");$("bTape").disabled=true;
+    setTimeout(()=>{if(S.fase!=="tape"||S.turno!==1)return;
+      /* El rival emboca la zona según el escenario (más difícil = rival mejor). */
+      const acierta=Math.random()<e.bot,fuera=.04+Math.random()*.3;
+      const p=Math.max(0,Math.min(1,acierta?zona.c+(Math.random()*2-1)*zona.h*.95:(Math.random()<.5?zona.c-zona.h-fuera:zona.c+zona.h+fuera)));
+      const q=calidad(p),t0=performance.now(),dur=600;
+      const f=()=>{const k=Math.min(1,(performance.now()-t0)/dur);medidor(p*k);if(k<1)requestAnimationFrame(f);else setTimeout(()=>{$("medidor").classList.remove("on");tape(q,1);},200);};f();},1800+Math.random()*800);}
 }
 
-/* ---------- medidor de fuerza (como Canicas) ---------- */
-let carga=null;
+/* ---------- medidor de fuerza: la zona cambia de lugar cada tape y en los escenarios difíciles se mueve ---------- */
+let carga=null,zona={c:.7,h:.1,b:.7,t0:0},zRaf=0;
 function medidor(p){$("lleno").style.height=(p*100)+"%";}
-function fuerza(t){const per=1100,x=(t%per)/per;return x<.5?x*2:2-x*2;}
-$("bTape").addEventListener("pointerdown",e=>{if($("bTape").disabled)return;e.preventDefault();A();carga={t0:performance.now()};$("medidor").classList.add("on");
+function pintarZona(){const z=$("zonaM");z.style.bottom=((zona.c-zona.h)*100)+"%";z.style.height=(zona.h*200)+"%";}
+function nuevaZona(){const e=escAct(),h=e.zona/2,lo=h+.12+e.mueve,hi=.96-h-e.mueve;const b=lo+Math.random()*Math.max(0,hi-lo);zona={h,b,c:b,t0:performance.now()};pintarZona();}
+function moverZona(){const e=escAct();if(e.mueve){zona.c=zona.b+Math.sin((performance.now()-zona.t0)/1000*e.vel*Math.PI*2)*e.mueve;pintarZona();}}
+function animZona(){cancelAnimationFrame(zRaf);const f=()=>{if(!$("medidor").classList.contains("on"))return;moverZona();zRaf=requestAnimationFrame(f);};f();}
+function periodo(){return escAct().per*Math.max(.75,1-((S.ronda||1)-1)*.04);}
+function fuerza(t){const per=periodo(),x=(t%per)/per;return x<.5?x*2:2-x*2;}
+function calidad(p){const d=Math.abs(p-zona.c),h=zona.h;if(d<=h*.28)return 1;if(d<=h)return .62+.38*(1-d/h);return Math.max(0,.3*(1-(d-h)/.1));}
+function txtGolpe(p,q){return q>=1?"🔥 "+T("¡Perfecto!","Perfect!","Идеально!"):q>=.62?"👍 "+T("Buen tape","Good slap","Хороший хлопок"):p<zona.c?"😬 "+T("Muy flojo","Too soft","Слишком слабо"):"💥 "+T("Te pasaste de fuerza","Too hard","Слишком сильно");}
+$("bTape").addEventListener("pointerdown",e=>{if($("bTape").disabled||carga)return;e.preventDefault();A();carga={t0:performance.now(),p:0};$("medidor").classList.add("on");
   const loop=()=>{if(!carga)return;carga.p=fuerza(performance.now()-carga.t0);medidor(carga.p);carga.raf=requestAnimationFrame(loop);};loop();});
-function soltar(){if(!carga)return;const p=carga.p||0;cancelAnimationFrame(carga.raf);carga=null;setTimeout(()=>$("medidor").classList.remove("on"),500);
+function soltar(){if(!carga)return;const p=carga.p||0;cancelAnimationFrame(carga.raf);carga=null;
   if(S.fase!=="tape"||S.turno!==0)return;$("bTape").disabled=true;
-  /* zona buena: 60–80 % (centro 70 %). Calidad 1 en el centro, baja hacia los costados. */
-  const q=Math.max(0,1-Math.abs(p-.7)/.38);tape(q,0);}
+  const q=calidad(p);toast(txtGolpe(p,q));setTimeout(()=>{if(!carga&&S.turno===0)$("medidor").classList.remove("on");},600);tape(q,0);}
 $("bTape").addEventListener("pointerup",soltar);$("bTape").addEventListener("pointercancel",soltar);$("bTape").addEventListener("pointerleave",soltar);
 
 function tape(q,quien){
   if(S.fase!=="tape")return;S.fase="anim";
   const m=$("mano");m.className="";void m.offsetWidth;m.className="baja "+(quien===0?"yo":"riv");
-  setTimeout(()=>{SND.tape();const po=$("polvo");po.classList.remove("sale");void po.offsetWidth;po.classList.add("sale");
+  const S0=S;setTimeout(()=>{if(S!==S0||!S.pozo)return;SND.tape();const po=$("polvo");po.classList.remove("sale");void po.offsetWidth;po.classList.add("sale");
     const dadas=[];
     S.pozo.forEach((p,i)=>{const chance=Math.max(.03,Math.min(.9,.1+.8*q-p.c.v*.006));const el=$("pozo").querySelector(".p"+i);
       if(Math.random()<chance){p.vuelta=true;dadas.push(p);if(el){el.classList.add("salta");el.classList.remove("abajo");}}
@@ -279,12 +329,12 @@ function terminar(){
   const c=capa(`<h2>${emp?"🤝 "+T("¡Empate!","It's a tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You won!","Ты выиграл!"):"😢 "+T("Perdiste","You lost","Ты проиграл")}</h2>
    <p><b>${escH(S.yo.nom)}</b>: ${S.yo.mano.length} ${T("figuritas","cards","фишек")} · ${a} ${T("puntos","points","очков")}<br><b>${escH(S.riv.nom)}</b>: ${S.riv.mano.length} ${T("figuritas","cards","фишек")} · ${b} ${T("puntos","points","очков")}</p>${comp}
    <button class="btn verde" id="fRev">🔁 ${T("Revancha","Rematch","Реванш")}</button><button class="btn oro" id="fOtra">▶ ${T("Otra partida (otro rival)","New match (new opponent)","Новая игра (другой соперник)")}</button><button class="btn" id="fMenu">${T("Menú","Menu","Меню")}</button>`);
-  $("fRev").onclick=()=>empezar({nom:S.riv.nom,pais:S.riv.pais});$("fOtra").onclick=()=>empezar();$("fMenu").onclick=menu;
+  $("fRev").onclick=()=>empezar({nom:S.riv.nom,pais:S.riv.pais,esc:S.esc});$("fOtra").onclick=()=>buscar(S.esc);$("fMenu").onclick=menu;
 }
 
 /* ---------- menú, vitrina y reglas ---------- */
 function menu(){
-  S={fase:"menu"};pintar();pintarPozo();cartel("");$("bTape").disabled=true;$("bTape").textContent=T("TAPE","SLAP","ХЛОП");
+  S={fase:"menu"};aplicarEsc("patio");$("medidor").classList.remove("on");pintar();pintarPozo();cartel("");$("bTape").disabled=true;$("bTape").textContent=T("TAPE","SLAP","ХЛОП");
   const g=guardado(),esp=g.equipada&&(g.compradas||[]).includes(g.equipada)?porId(g.equipada):null;
   capa(`<div class="tag">${T("PRUEBA · SOLO GONZALO","TEST · GONZALO ONLY","ТЕСТ · ТОЛЬКО ГОНСАЛО")}</div><h2>🖐️ ${T("La Tapadita","The Tapadita","Тападита")}</h2>
    <p>${T("Dale el tape a las figuritas: las que das vuelta son tuyas.","Slap the cards: the ones you flip are yours.","Хлопни по фишкам: перевёрнутые — твои.")}</p>
@@ -295,9 +345,12 @@ function menu(){
    <button class="btn" id="mReglas">📜 ${T("Cómo se juega","How to play","Как играть")}</button>
    <button class="btn" id="mSalir">← ${T("Volver a Extensiones","Back to games","Назад к играм")}</button>
    <p style="font-size:12.5px;color:#cbbfd8">${T("Jugadas","Played","Сыграно")}: ${g.jugadas||0} · ${T("Ganadas","Won","Побед")}: ${g.ganadas||0}</p>`);
-  $("mOnline").onclick=buscar;$("mVitrina").onclick=vitrina;$("mReglas").onclick=reglas;$("mSalir").onclick=salir;
+  $("mOnline").onclick=elegirEsc;$("mVitrina").onclick=vitrina;$("mReglas").onclick=reglas;$("mSalir").onclick=salir;
 }
-function buscar(){capa(`<h2>🌐 ${T("Buscando rival…","Finding opponent…","Ищем соперника…")}</h2><p>${T("Un segundo","One second","Секунду")}</p>`);setTimeout(()=>empezar(),1200+Math.random()*900);}
+function buscar(escId){capa(`<h2>🌐 ${T("Buscando rival…","Finding opponent…","Ищем соперника…")}</h2><p>${T("Un segundo","One second","Секунду")}</p>`);setTimeout(()=>empezar(null,escId),1200+Math.random()*900);}
+function elegirEsc(){const g=guardado(),act=g.esc||"patio";
+  capa(`<div class="tag">🗺️ ${T("ESCENARIO","SCENE","МЕСТО")}</div><h2>${T("¿Dónde jugamos?","Where do we play?","Где играем?")}</h2><div class="escs">${ESC.map(e=>`<button class="esc ${e.id===act?"sel":""}" data-esc="${e.id}"><span class="ei">${e.ico}</span><span class="et"><b>${e.n}</b><small>${e.d}</small></span><span class="es">${"⭐".repeat(e.dif)}</span></button>`).join("")}</div><button class="btn" id="eVolver">← ${T("Volver","Back","Назад")}</button>`);
+  document.querySelectorAll(".esc").forEach(b=>b.onclick=()=>{const g2=guardado();g2.esc=b.dataset.esc;guardar(g2);SND.elige();buscar(b.dataset.esc);});$("eVolver").onclick=menu;}
 function vitrina(){
   const g=guardado(),comp=g.compradas||[];
   capa(`<div class="tag">🛒 ${T("VITRINA","SHOP","ВИТРИНА")}</div><h2>${T("Figuritas especiales","Special cards","Особые фишки")}</h2>
@@ -317,9 +370,10 @@ function reglas(){
   capa(`<h2>📜 ${T("Cómo se juega","How to play","Как играть")}</h2><ol class="reglas">
    <li>${T("Cada uno arranca con <b>5 figuritas</b> al azar. Las del rival valen más.","Each player starts with <b>5 random cards</b>. Your opponent's are worth more.","У каждого <b>5 случайных фишек</b>. У соперника ценнее.")}</li>
    <li>${T("Mirás las figuritas del rival y <b>tocás la que le querés sacar</b>. El rival va por tu figurita de más valor.","You see your opponent's cards and <b>tap the one you want</b>. They go for your highest card.","Ты видишь фишки соперника и <b>выбираешь, какую забрать</b>. Он охотится за твоей самой ценной.")}</li>
-   <li>${T("Las dos van al piso boca abajo y se turnan el <b>tape</b>: mantené apretado TAPE, la fuerza sube y baja, y soltá en la <b>zona verde</b>.","Both go face down and you take turns to <b>slap</b>: hold SLAP, power goes up and down, release in the <b>green zone</b>.","Обе кладутся рубашкой вверх, и вы по очереди <b>хлопаете</b>: держи кнопку и отпусти в <b>зелёной зоне</b>.")}</li>
+   <li>${T("Las dos van al piso boca abajo y se turnan el <b>tape</b>: mantené apretado TAPE, la fuerza sube y baja, y soltá en la <b>zona verde</b> (la franja amarilla es un tape perfecto). La zona cambia de lugar en cada tape.","Both go face down and you take turns to <b>slap</b>: hold SLAP, power goes up and down, release in the <b>green zone</b> (the yellow band is a perfect slap). The zone changes place every slap.","Обе кладутся рубашкой вверх, и вы по очереди <b>хлопаете</b>: держи кнопку и отпусти в <b>зелёной зоне</b> (жёлтая полоса — идеальный хлопок). Зона каждый раз меняет место.")}</li>
    <li>${T("La figurita que das vuelta <b>es tuya</b> (si es la tuya, la recuperás). Si no das vuelta ninguna, tapea el otro.","The card you flip <b>is yours</b> (if it's yours, you get it back). If none flips, the other player slaps.","Перевёрнутая фишка <b>твоя</b>. Если ничего не перевернулось, ходит соперник.")}</li>
    <li>${T("Gana el que le saca todas al otro o, después de 6 rondas, el que suma más puntos.","Win by taking all their cards or, after 6 rounds, by having more points.","Побеждает тот, кто заберёт все фишки, или после 6 раундов набравший больше очков.")}</li>
+   <li>${T("Elegís el <b>escenario</b>: patio, vereda, bosque, playa o azotea con viento. Cuanto más difícil, más chica es la zona verde, más rápido va el medidor, la zona se mueve y mejor juega el rival.","Pick the <b>scene</b>: yard, sidewalk, forest, beach or windy rooftop. Harder scenes have a smaller, moving green zone, a faster meter and a better opponent.","Выбери <b>место</b>: двор, тротуар, лес, пляж или крыша. Чем сложнее, тем меньше и подвижнее зона, быстрее шкала и сильнее соперник.")}</li>
    <li>${T("En la vitrina hay figuritas especiales que se compran con monedas. Solo una por partida y, si te la ganan, la perdés.","Special cards can be bought with coins in the shop. Only one per match, and if it's won from you, you lose it.","В витрине есть особые фишки за монеты. Только одна за партию; если её выиграют, она пропадает.")}</li></ol>
    <button class="btn oro" id="rVolver">${T("Entendido","Got it","Понятно")}</button>`);
   $("rVolver").onclick=menu;
