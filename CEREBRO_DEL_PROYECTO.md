@@ -660,6 +660,10 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 1/1/2027 — v1768 Nota nueva: «Tatetí, batalla naval y cuadraditos»
+- Tarea diaria, Parte B (día 1): nota `juegos-de-lapiz-y-papel-tateti-batalla-naval-cuadraditos` (≈830 palabras) en scripts/adsense/notas.py, con enlaces a Ahorcado, Palabras Cruzadas y Tutti Frutti. Datos usados: tatetí empata con juego perfecto; batalla naval de plástico de Milton Bradley en 1967; puntos y cuadraditos descrito por Édouard Lucas en 1889.
+- Como siempre, `gen.py` pisa páginas arregladas a mano: se subió solo la nota (con el meta de AdSense, el Blog en las migas y Blog/Políticas en el pie puestos a mano), su entrada en notas/index.html y el sitemap (lastmod 2027-01-01).
+
 ### 1/1/2027 — v1767 «Canicas: se apunta solo deslizando + Dejala cerca de la pared»
 - **Qué pidió Gonzalo:** «Que no se pueda hacer tap a dónde quiero pegarle, que sea solo deslizando, así es difícil», y que en el cartel de antes del 3-2-1 diga «dejarla cerca de la pared».
 - **Qué se hizo (bolitas.html):** `arrastre.dedo` siempre es false: tocar la cancha ya no apunta la mano; solo se gira deslizando a los costados. Se corrigieron las píldoras («👆 Deslizá para apuntar · arrastrá tu canica por la raya» / «👆 Deslizá el dedo a los costados para apuntar») y «Cómo se tira» en ES/EN/RU. Cartel del arranque: «Decidamos quién arranca · Dejala cerca de la pared: el que queda más cerca arranca».
