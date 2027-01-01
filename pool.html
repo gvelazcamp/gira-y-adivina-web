@@ -135,7 +135,8 @@ html.tvctl #fuerza,html.tvctl #fzZona,html.tvctl #finoA,html.tvctl #finoB,html.t
 html.tvctl #ctlAyuda{left:auto;right:18vw;transform:none;bottom:1.2vh;font-size:2.3vh;padding:.6vh 1.2vw;border-width:.3vh;display:flex;align-items:center;gap:1vw}
 #ctlAyuda.chico span{display:none}#ctlAyuda.chico:not(.carga){display:none}
 #ctlFzBar{display:block;width:12vw;height:1.8vh;border-radius:1vh;background:#0008;border:.2vh solid #fff6;overflow:hidden}#ctlFzBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#ff7a00 60%,#e0261b)}
-</style>
+
+/* 1/1/2027 (Gonzalo: «no tan separado»): sin texto de revancha no deja hueco entre los botones del final. */#revTxt:empty{display:none}</style>
 </head>
 <body>
 <div id="app">
@@ -379,7 +380,7 @@ function terminarLocal(ganador,motivo0){
   const gr=st&&st.grupos?st.grupos:null,negraBien=!bolas.some(b=>b.n===8&&b.dentro);
   datosFin={ganador,perd,nombres:nombres.slice(),avatares:avatares.slice(),grupos:gr?gr.slice():null,marcador:[metio(ganador),metio(perd)],
     lisas:tubo("lisas"),rayadas:tubo("rayadas"),negra:negraBien?ganador:null,motivo,nivel:miNivel(),gane:ganador===yo};
-  htmlFin=`<h1>${titulo}</h1>${resu}<canvas id="tubosFin" style="display:block;width:100%;height:116px;margin:6px 0 2px"></canvas><p>${escH(motivo)}</p>${nvTxt}${defOn?'<p class="pd-fin" id="defFin">🌎 …</p>':""}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt" style="min-height:18px"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
+  htmlFin=`<h1>${titulo}</h1>${resu}<canvas id="tubosFin" style="display:block;width:100%;height:116px;margin:6px 0 2px"></canvas><p>${escH(motivo)}</p>${nvTxt}${defOn?'<p class="pd-fin" id="defFin">🌎 …</p>':""}<button class="btn" id="otra">${modo==="online"?T("Revancha","Rematch","Реванш"):T("Jugar otra","Play again","Ещё раз")}</button><p id="revTxt"></p><button class="btn wpp" id="compartirR">📲 ${T("Compartir resultado","Share result","Поделиться результатом")}</button><button class="btn sec" id="menu">${T("Menú","Menu","Меню")}</button>`;
   mostrarFin();
   if(defOn)defFinish(ganador===yo);
   /* 21/12/2026 (Gonzalo): anuncios como en Tutti Frutti, también con amigos (solo en la app de Android; lo decide gya-ads-live.js). */
