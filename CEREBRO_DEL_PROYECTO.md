@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 1/1/2027 — v1770 «Impostor Trivia con amigos: final compacto y centrado»
+- **Qué pidió Gonzalo:** «Está muy lejos todo, centrá el título más abajo y juntá lo de abajo» (podio final de la sala con amigos), y mostrar «Ver todas las respuestas».
+- **Qué se hizo (impostor-concurso.js):** al final de la sala (podio y cada respuesta de «Ver todas las respuestas»), la sección lleva la clase `ic-pod`: todo junto y centrado en la pantalla (la tabla ya no se estira). Arreglado además que la respuesta correcta salía en verde sobre fondo dorado, ilegible (el `.ok` global de index.html le ponía fondo): ahora es verde sin fondo. En la tele no cambia nada.
+- **Comprobado:** sala de prueba con dos celulares (MultiBroker simulado), 10 preguntas: podio e historial en 412, 360 y 1366, sin errores.
+
 ### 1/1/2027 — v1769 «Canicas: anuncio después de cada partida + energía»
 - **Qué pidió Gonzalo:** «Poné anuncios a Canicas después de una partida. Y para recuperar energía».
 - **Qué ya estaba:** Canicas gastaba 1 ⚡ por partida contra rivales online (`Fichas.usar("bolitas")`; con amigos no), avisaba `GYAAds.complete("bolitas")` al terminar y, sin energía, mostraba el cartel de siempre (en Android con «ver un anuncio» +1 ⚡).
