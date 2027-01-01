@@ -8,7 +8,7 @@
      Figuritas boca abajo en el piso y un golpe con la mano ahuecada: las que das vuelta son tuyas.
      Cada uno arranca con 5 figuritas al azar (el rival, un bot online, con figuritas de más valor). Ves las del rival y elegís cuál ir a buscar;
      el rival va por tu figurita de más valor. Las dos van al piso boca abajo y se turnan el tape (medidor de fuerza como Canicas).
-     Vitrina: figuritas especiales que se compran con monedas; solo 1 de las 5 puede ser comprada y, si te la ganan, vuelve a tu colección al terminar.
+     Vitrina: figuritas especiales que se compran con monedas; solo 1 de las 5 puede ser comprada y, si te la ganan, la perdés (Gonzalo).
      Prueba: solo Gonzalo (soloGonzalo). -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -272,8 +272,10 @@ function terminar(){
   const g=guardado();g.jugadas=(g.jugadas||0)+1;if(gane&&!emp)g.ganadas=(g.ganadas||0)+1;guardar(g);
   try{parent.gyaPartidaTerminada&&parent.gyaPartidaTerminada("tapadita");}catch(_){}
   emp?SND.elige():gane?SND.gana():SND.mal();
-  const perdiComprada=S.compradaId&&!S.yo.mano.some(c=>c.uid===S.compradaId);
-  const comp=perdiComprada?`<p>🪙 ${T("Tu figurita comprada volvió a tu colección.","Your bought card went back to your collection.","Купленная фишка вернулась в коллекцию.")}</p>`:"";
+  /* 1/1/2027 (Gonzalo: «la perdés obviamente»): si la figurita comprada terminó en manos del rival, se pierde de la colección. */
+  const perdida=S.compradaId&&S.riv.mano.find(c=>c.uid===S.compradaId);let comp="";
+  if(perdida){const g2=guardado();g2.compradas=(g2.compradas||[]).filter(id=>id!==perdida.id);if(g2.equipada===perdida.id)g2.equipada=null;guardar(g2);
+    comp=`<div class="figs">${figHTML(perdida)}</div><p>💔 ${T("Perdiste tu figurita ","You lost your card ","Ты потерял фишку ")}<b>${escH(perdida.n)}</b>: ${T("ahora es de ","now it belongs to ","теперь она у ")}${escH(S.riv.nom)}.</p>`;}
   const c=capa(`<h2>${emp?"🤝 "+T("¡Empate!","It's a tie!","Ничья!"):gane?"🏆 "+T("¡Ganaste!","You won!","Ты выиграл!"):"😢 "+T("Perdiste","You lost","Ты проиграл")}</h2>
    <p><b>${escH(S.yo.nom)}</b>: ${S.yo.mano.length} ${T("figuritas","cards","фишек")} · ${a} ${T("puntos","points","очков")}<br><b>${escH(S.riv.nom)}</b>: ${S.riv.mano.length} ${T("figuritas","cards","фишек")} · ${b} ${T("puntos","points","очков")}</p>${comp}
    <button class="btn verde" id="fRev">🔁 ${T("Revancha","Rematch","Реванш")}</button><button class="btn oro" id="fOtra">▶ ${T("Otra partida (otro rival)","New match (new opponent)","Новая игра (другой соперник)")}</button><button class="btn" id="fMenu">${T("Menú","Menu","Меню")}</button>`);
@@ -299,7 +301,7 @@ function buscar(){capa(`<h2>🌐 ${T("Buscando rival…","Finding opponent…","
 function vitrina(){
   const g=guardado(),comp=g.compradas||[];
   capa(`<div class="tag">🛒 ${T("VITRINA","SHOP","ВИТРИНА")}</div><h2>${T("Figuritas especiales","Special cards","Особые фишки")}</h2>
-   <p>${T("Valen más en la partida. Podés jugar con <b>una sola</b> por partida. Si te la ganan, vuelve a tu colección al terminar.","They're worth more. You can play with <b>only one</b> per match. If it's won from you, it comes back after the match.","Стоят больше. В партии можно только <b>одну</b>. Если её выиграют, она вернётся после партии.")}</p>
+   <p>${T("Valen más en la partida. Podés jugar con <b>una sola</b> por partida. Si te la ganan, <b>la perdés</b>.","They're worth more. You can play with <b>only one</b> per match. If it's won from you, <b>you lose it</b>.","Стоят больше. В партии можно только <b>одну</b>. Если её выиграют, <b>ты её теряешь</b>.")}</p>
    <div class="vitrina">${ESPECIALES.map(e=>{const tengo=comp.includes(e.id),puesta=g.equipada===e.id;
      return `<div class="it">${figHTML(e)}<button data-e="${e.id}" class="${puesta?"puesta":tengo?"usar":""}">${puesta?"✓ "+T("En juego","In play","В игре"):tengo?T("Usar","Use","Взять"):"🪙 "+e.precio}</button></div>`;}).join("")}</div>
    <button class="btn" id="vVolver">← ${T("Volver","Back","Назад")}</button>`);
@@ -318,7 +320,7 @@ function reglas(){
    <li>${T("Las dos van al piso boca abajo y se turnan el <b>tape</b>: mantené apretado TAPE, la fuerza sube y baja, y soltá en la <b>zona verde</b>.","Both go face down and you take turns to <b>slap</b>: hold SLAP, power goes up and down, release in the <b>green zone</b>.","Обе кладутся рубашкой вверх, и вы по очереди <b>хлопаете</b>: держи кнопку и отпусти в <b>зелёной зоне</b>.")}</li>
    <li>${T("La figurita que das vuelta <b>es tuya</b> (si es la tuya, la recuperás). Si no das vuelta ninguna, tapea el otro.","The card you flip <b>is yours</b> (if it's yours, you get it back). If none flips, the other player slaps.","Перевёрнутая фишка <b>твоя</b>. Если ничего не перевернулось, ходит соперник.")}</li>
    <li>${T("Gana el que le saca todas al otro o, después de 6 rondas, el que suma más puntos.","Win by taking all their cards or, after 6 rounds, by having more points.","Побеждает тот, кто заберёт все фишки, или после 6 раундов набравший больше очков.")}</li>
-   <li>${T("En la vitrina hay figuritas especiales que se compran con monedas. Solo una por partida.","Special cards can be bought with coins in the shop. Only one per match.","В витрине есть особые фишки за монеты. Только одна за партию.")}</li></ol>
+   <li>${T("En la vitrina hay figuritas especiales que se compran con monedas. Solo una por partida y, si te la ganan, la perdés.","Special cards can be bought with coins in the shop. Only one per match, and if it's won from you, you lose it.","В витрине есть особые фишки за монеты. Только одна за партию; если её выиграют, она пропадает.")}</li></ol>
    <button class="btn oro" id="rVolver">${T("Entendido","Got it","Понятно")}</button>`);
   $("rVolver").onclick=menu;
 }
