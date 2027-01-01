@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 1/1/2027 — v1767 «Canicas: se apunta solo deslizando + Dejala cerca de la pared»
+- **Qué pidió Gonzalo:** «Que no se pueda hacer tap a dónde quiero pegarle, que sea solo deslizando, así es difícil», y que en el cartel de antes del 3-2-1 diga «dejarla cerca de la pared».
+- **Qué se hizo (bolitas.html):** `arrastre.dedo` siempre es false: tocar la cancha ya no apunta la mano; solo se gira deslizando a los costados. Se corrigieron las píldoras («👆 Deslizá para apuntar · arrastrá tu canica por la raya» / «👆 Deslizá el dedo a los costados para apuntar») y «Cómo se tira» en ES/EN/RU. Cartel del arranque: «Decidamos quién arranca · Dejala cerca de la pared: el que queda más cerca arranca».
+- **Comprobado:** un tap no cambia la puntería y deslizar sí, en 412, 360 y 1366, sin errores.
+
 ### 31/12/2026 — v1766 «Canicas: todo dice canica»
 - **Qué pidió Gonzalo:** «Sí, cambiá (bolita por canica en todo el juego) y publicá para todos».
 - **Qué se hizo:** en bolitas.html, todos los textos en español (primer argumento de `T()`, 21 textos) dicen canica/canicas en vez de bolita/bolitas: reglas, carteles, píldoras, fin de partida, Defendé tus canicas y mensaje por país. El juego ya era de todos desde v1764. El código, el id `bolitas`, `gya_bolitas` y el link `?bolitas=` no cambian.
