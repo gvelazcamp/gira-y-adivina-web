@@ -40,7 +40,7 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
 .fig.abajo .in{transform:rotateY(180deg)}
 .fig .cara,.fig .dorso{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .fig .cara{background:linear-gradient(#fff,#e9e2f7);border:3px solid #fff;box-shadow:0 3px 8px #0007}
-.fig .cara img{position:absolute;left:3px;right:3px;top:3px;height:60%;width:calc(100% - 6px);object-fit:cover;border-radius:6px;background:#cbbde8}
+.fig .cara img{position:absolute;left:3px;right:3px;top:3px;height:60%;width:calc(100% - 6px);object-fit:cover;object-position:50% 38%;border-radius:6px;background:#cbbde8}
 .fig .cara .n{position:absolute;left:2px;right:2px;bottom:3px;font-size:9.5px;font-weight:900;color:#2a1650;text-align:center;line-height:1.05;max-height:21px;overflow:hidden}
 .fig .cara .v{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;border-radius:11px;background:#e5197c;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid #fff;padding:0 3px}
 .fig.brillante .cara{border-color:#9fe8ff;background:linear-gradient(135deg,#d9f6ff,#fff 40%,#c9d9ff 60%,#f4d9ff)}
@@ -185,15 +185,18 @@ function nombreBot(c){const d=NOMBRES[c]||NOMBRES.UY;const [ns,cs]=d.split("|").
 
 /* ---------- figuritas ---------- */
 const AV=n=>"assets/avatars/avatar-"+String(n).padStart(2,"0")+".webp";
-const NOMS=["El Pibe","La Tana","El Gurí","Doña Rosa","El Flaco","La Negra","El Tano","Pocho","La Colo","El Ruso","Chiquito","La Nona","Cacho","Tito","Pirulo","La Gringa","El Vasco","Coco","La Flaca","Pelusa","El Chino","Lalo","La Turca","Toto","El Nene","Cuca","El Gallego","Pinocho","La Piba","El Mono","Chispa"];
-const COMUNES=NOMS.map((n,i)=>({id:"c"+i,n,img:AV(i+1),v:1+(i*7)%10,t:"comun"}));
+/* 2/1/2027: figuritas con los personajes que hizo Gonzalo (assets/tapadita/figus). Nombres y valores puestos por Claude; se pueden cambiar. */
+const FIG=n=>"assets/tapadita/figus/"+n+".webp";
+const COMUNES=[["piedron","Piedrón",8],["brotecita","Brotecita",5],["vientito","Vientito",9],["nubi","Nubi",3],["coralina","Coralina",7],["nutri","Nutri",4],["escudo","Escudo",6],["mulita","Mulita Rayo",6],
+ ["cascarudo","Cascarudo",2],["estrellita","Estrellita",5],["escarcha","Escarcha",7],["murci","Murci",3],["lechucita","Lechucita",4],["mamboreta","Mamboretá",8],["brasita","Brasita",10]]
+ .map(([k,n,v],i)=>({id:"c"+i,n,img:FIG(k),v,t:"comun"}));
 const ESPECIALES=[
- {id:"e1",n:"Brillante Nico",img:AV(33),v:15,t:"brillante",precio:300},
- {id:"e2",n:"Brillante Vale",img:AV(34),v:18,t:"brillante",precio:500},
- {id:"e3",n:"Dorada Joaco",img:AV(35),v:22,t:"dorada",precio:800},
- {id:"e4",n:"Dorada Flor",img:AV(36),v:25,t:"dorada",precio:1200},
- {id:"e5",n:"Leyenda del Barrio",img:AV(37),v:30,t:"leyenda",precio:2000},
- {id:"e6",n:"Leyenda de Oro",img:AV(38),v:35,t:"leyenda",precio:3000}];
+ {id:"e1",n:"Nubi Brillante",img:FIG("nubi"),v:15,t:"brillante",precio:300},
+ {id:"e2",n:"Escarcha Brillante",img:FIG("escarcha"),v:18,t:"brillante",precio:500},
+ {id:"e3",n:"Piedrón Dorado",img:FIG("piedron"),v:22,t:"dorada",precio:800},
+ {id:"e4",n:"Mamboretá Dorada",img:FIG("mamboreta"),v:25,t:"dorada",precio:1200},
+ {id:"e5",n:"Coralina Leyenda",img:FIG("coralina"),v:30,t:"leyenda",precio:2000},
+ {id:"e6",n:"Brasita Leyenda",img:FIG("brasita"),v:35,t:"leyenda",precio:3000}];
 /* 1/1/2027 (Gonzalo: «no tiene que haber zona verde, es como lo que piense la otra persona… puntos verdes que cambian, difíciles, varían, ocultos»):
    la fuerza justa está en puntos verdes OCULTOS; cambian en cada tape y se muestran un momento después de cada tape para aprender. */
 const ESC=[
@@ -243,7 +246,7 @@ const suma=m=>m.reduce((n,c)=>n+c.v,0);
    Tus figuritas se guardan (gya_tapadita.mias): las que ganás quedan, las que perdés se van. La primera vez te regalamos un sobre. */
 const PRECIO_SOBRE=150;
 const sobreNuevo=()=>[...COMUNES].sort(()=>Math.random()-.5).slice(0,5).map(c=>c.id);
-function coleccion(){const g=guardado();if(!Array.isArray(g.mias)){const esp=g.equipada&&(g.compradas||[]).includes(g.equipada)?g.equipada:null;g.mias=sobreNuevo().slice(0,esp?4:5);if(esp)g.mias.push(esp);guardar(g);}return g.mias.filter(porId);}
+function coleccion(){const g=guardado();if(!Array.isArray(g.mias)){const esp=g.equipada&&(g.compradas||[]).includes(g.equipada)?g.equipada:null;g.mias=sobreNuevo().slice(0,esp?4:5);if(esp)g.mias.push(esp);guardar(g);}if(g.mias.some(id=>!porId(id))){g.mias=g.mias.map(id=>porId(id)?id:azar(COMUNES).id);guardar(g);}return g.mias;}
 function guardarColeccion(ids){const g=guardado();g.mias=ids;guardar(g);}
 function guardarMias(){if(!S.yo)return;guardarColeccion([...(S.resto||[]).map(porId),...S.yo.mano,...(S.pozo||[]).filter(p=>p.de===0).map(p=>p.c)].map(c=>c.id));}
 function repartir(){
