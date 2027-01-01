@@ -1679,6 +1679,7 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - 28/12/2026 13:18 — sin datos otra vez: Actions sigue bloqueado por minutos/facturación (run 52303216687). Último dato real: blog 0/25, sitio 28/83. Se espera que vuelva con el reinicio mensual (~1/1).
 - 29/12/2026 13:18 — sin datos: Actions sigue bloqueado por facturación (run 52529249609, «recent account payments have failed»). Último dato real: blog 0/25, sitio 28/83.
 - 30/12/2026 13:18 — sin datos: Actions sigue bloqueado por facturación (run 52758239889, mismo aviso). Último dato real: blog 0/25, sitio 28/83.
+- 1/1/2027 13:29 — volvió Actions (run 53144234103). Blog 0 de 25 indexadas; sitio 29 de 84 (+1 respecto del 26/12). 45 descubiertas sin indexar, 4 rastreadas sin indexar, 6 desconocidas.
 
 ### 24/12/2026 — Sitio: galería «Nuestros juegos en imágenes» + artículos de Palabra Secreta, Puzzle y Ahorcado
 - Gonzalo: «agregá Palabra Secreta, todo lo que más puedas; Puzzle: que se puede jugar colaborativo, no todo es competir, historia, información; también el Ahorcado Rioplatense; una sección con imágenes del juego para que AdSense entienda qué es».
