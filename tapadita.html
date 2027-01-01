@@ -169,11 +169,11 @@ const ESPECIALES=[
 /* 1/1/2027 (Gonzalo: «no tiene que haber zona verde, es como lo que piense la otra persona… puntos verdes que cambian, difíciles, varían, ocultos»):
    la fuerza justa está en puntos verdes OCULTOS; cambian en cada tape y se muestran un momento después de cada tape para aprender. */
 const ESC=[
- {id:"patio",ico:"🏫",n:T("Patio de la escuela","School yard","Школьный двор"),d:T("3 puntos ocultos grandes, para arrancar","3 big hidden spots, to warm up","3 больших скрытых точки"),dif:1,pts:3,zona:.1,per:1150,mueve:0,bot:.45,deco:""},
- {id:"vereda",ico:"🏘️",n:T("Vereda del barrio","Neighborhood sidewalk","Тротуар во дворе"),d:T("2 puntos ocultos y medidor más rápido","2 hidden spots, faster meter","2 скрытые точки, шкала быстрее"),dif:2,pts:2,zona:.09,per:1000,mueve:0,bot:.52,deco:"🍬🧃"},
- {id:"bosque",ico:"🌳",n:T("Bosque","Forest","Лес"),d:T("Tierra y hojas: 2 puntos ocultos chicos","Dirt and leaves: 2 small hidden spots","Земля и листья: 2 маленькие точки"),dif:3,pts:2,zona:.07,per:920,mueve:0,bot:.58,deco:"🍂🍃🍁🌰🍂🍃"},
- {id:"playa",ico:"🏖️",n:T("Playa","Beach","Пляж"),d:T("La arena frena: 1 solo punto oculto","Sand slows you: just 1 hidden spot","Песок мешает: всего 1 скрытая точка"),dif:4,pts:1,zona:.08,per:830,mueve:0,bot:.62,deco:"🐚🦀🐚🌟"},
- {id:"azotea",ico:"🌬️",n:T("Azotea con viento","Windy rooftop","Крыша на ветру"),d:T("El viento: 1 punto oculto chiquito y medidor rapidísimo","Wind: 1 tiny hidden spot, very fast meter","Ветер: 1 крошечная точка, очень быстрая шкала"),dif:5,pts:1,zona:.06,per:740,mueve:0,bot:.66,deco:"💨"}];
+ {id:"patio",ico:"🏫",n:T("Patio de la escuela","School yard","Школьный двор"),d:T("3 puntos ocultos grandes, para arrancar","3 big hidden spots, to warm up","3 больших скрытых точки"),dif:1,pts:3,zona:.14,per:1300,mueve:0,bot:.45,deco:""},
+ {id:"vereda",ico:"🏘️",n:T("Vereda del barrio","Neighborhood sidewalk","Тротуар во дворе"),d:T("2 puntos ocultos y medidor más rápido","2 hidden spots, faster meter","2 скрытые точки, шкала быстрее"),dif:2,pts:2,zona:.13,per:1180,mueve:0,bot:.52,deco:"🍬🧃"},
+ {id:"bosque",ico:"🌳",n:T("Bosque","Forest","Лес"),d:T("Tierra y hojas: 2 puntos ocultos chicos","Dirt and leaves: 2 small hidden spots","Земля и листья: 2 маленькие точки"),dif:3,pts:2,zona:.11,per:1080,mueve:0,bot:.58,deco:"🍂🍃🍁🌰🍂🍃"},
+ {id:"playa",ico:"🏖️",n:T("Playa","Beach","Пляж"),d:T("La arena frena: 1 solo punto oculto","Sand slows you: just 1 hidden spot","Песок мешает: всего 1 скрытая точка"),dif:4,pts:1,zona:.13,per:980,mueve:0,bot:.62,deco:"🐚🦀🐚🌟"},
+ {id:"azotea",ico:"🌬️",n:T("Azotea con viento","Windy rooftop","Крыша на ветру"),d:T("El viento: 1 punto oculto chiquito y medidor rapidísimo","Wind: 1 tiny hidden spot, very fast meter","Ветер: 1 крошечная точка, очень быстрая шкала"),dif:5,pts:1,zona:.1,per:880,mueve:0,bot:.66,deco:"💨"}];
 const escAct=()=>ESC.find(e=>e.id===S.esc)||ESC[0];
 function aplicarEsc(id){const e=ESC.find(x=>x.id===id)||ESC[0];$("piso").className=e.id==="patio"?"":"e-"+e.id;$("marco").dataset.e=e.id;
   const ds=[...e.deco];let h="";
@@ -281,15 +281,20 @@ function turnoTape(){
 /* ---------- medidor de fuerza con puntos verdes ocultos ---------- */
 let carga=null,zonas=[];
 function medidor(p){$("lleno").style.height=(p*100)+"%";}
-function nuevasZonas(){const e=escAct(),h=e.zona/2;zonas=[];let t=0;
-  while(zonas.length<e.pts&&t++<200){const c=.15+h+Math.random()*(.82-2*h);if(zonas.every(z=>Math.abs(z.c-c)>h*2+.08))zonas.push({c,h});}
+/* Gonzalo: «no tienen que ser imposibles… medio normal difícil, como un comportamiento humano»: dentro de la ronda los puntos no saltan a cualquier lado,
+   se corren un poco (poquito si nadie dio vuelta nada, así se aprende mirando dónde estaban; más si alguien embocó, para que no se repita siempre lo mismo). */
+function nuevasZonas(){const e=escAct(),h=e.zona/2;
+  if(zonas.length===e.pts){zonas=zonas.map(z=>{const paso=(S.acerto?.13+Math.random()*.13:.03+Math.random()*.07)*(Math.random()<.5?-1:1);let c=z.c+paso;
+      if(c<.15+h||c>.97-h)c=z.c-paso;return {c:Math.max(.15+h,Math.min(.97-h,c)),h};});}
+  else{zonas=[];let t=0;
+  while(zonas.length<e.pts&&t++<200){const c=.15+h+Math.random()*(.82-2*h);if(zonas.every(z=>Math.abs(z.c-c)>h*2+.08))zonas.push({c,h});}}
   $("zonas").innerHTML=zonas.map(z=>`<div class="zona" style="bottom:${((z.c-z.h)*100).toFixed(1)}%;height:${(z.h*200).toFixed(1)}%"><i></i></div>`).join("");S.visto=false;}
 function cerca(p){return zonas.reduce((a,z)=>Math.abs(p-z.c)<Math.abs(p-a.c)?z:a,zonas[0]||{c:.5,h:.05});}
 function revelar(p){$("marca").style.bottom=(p*100)+"%";$("medidor").classList.add("ver");S.visto=true;
   const S0=S;setTimeout(()=>{if(S===S0&&!carga){$("medidor").classList.remove("ver","on");}},1600);}
-function periodo(){return escAct().per*Math.max(.75,1-((S.ronda||1)-1)*.04);}
+function periodo(){return escAct().per*Math.max(.82,1-((S.ronda||1)-1)*.03);}
 function fuerza(t){const per=periodo(),x=(t%per)/per;return x<.5?x*2:2-x*2;}
-function calidad(p){const z=cerca(p),d=Math.abs(p-z.c),h=z.h;if(d<=h*.28)return 1;if(d<=h)return .62+.38*(1-d/h);return Math.max(0,.3*(1-(d-h)/.1));}
+function calidad(p){const z=cerca(p),d=Math.abs(p-z.c),h=z.h;if(d<=h*.28)return 1;if(d<=h)return .62+.38*(1-d/h);return Math.max(0,.35*(1-(d-h)/.15));}
 function txtGolpe(p,q){return q>=1?"🔥 "+T("¡Perfecto!","Perfect!","Идеально!"):q>=.62?"👍 "+T("Buen tape","Good slap","Хороший хлопок"):p<cerca(p).c?"😬 "+T("Muy flojo","Too soft","Слишком слабо"):"💥 "+T("Te pasaste de fuerza","Too hard","Слишком сильно");}
 $("bTape").addEventListener("pointerdown",e=>{if($("bTape").disabled||carga)return;e.preventDefault();A();carga={t0:performance.now(),p:0};$("medidor").classList.add("on");
   const loop=()=>{if(!carga)return;carga.p=fuerza(performance.now()-carga.t0);medidor(carga.p);carga.raf=requestAnimationFrame(loop);};loop();});
@@ -311,6 +316,7 @@ function tape(q,quien){
   },420);
 }
 function resolver(dadas,quien){
+  S.acerto=dadas.length>0;
   if(!S.yo||S.fase!=="anim")return;
   const lado=quien===0?S.yo:S.riv;
   if(!dadas.length){cartel(quien===0?T("No diste vuelta ninguna","None flipped","Ни одна не перевернулась"):escH(S.riv.nom)+T(" no dio vuelta ninguna"," flipped none"," не перевернул ни одной"),T("Tapea el otro","Other player's turn","Ход соперника"));
