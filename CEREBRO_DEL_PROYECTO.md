@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1780 «La Tapadita: especiales plateadas, doradas y legendarias»
+- **Qué pidió Gonzalo:** mandó 20 versiones especiales (ChatGPT le repitió personajes): «que no se repitan… para que sea más emocionante, todas distintas; elegí vos cuál usar la dorada, legendaria y plateada».
+- **Qué se hizo (tapadita.html?v=9):** 9 especiales, **un personaje distinto cada una** (`assets/tapadita/figus/*-plata|oro|leyenda.webp`): Plateadas → Murci 15 (🪙300), Cascarudo 16 (400), Lechucita 18 (500); Doradas → Vientito 22 (800), Coralina 24 (1000), Mamboretá 25 (1200); Legendarias → Estrellita 30 (2000), Escarcha 33 (2500), Brasita 35 (3000). Ids e1–e9 (e3 pasó a ser Lechucita Plateada). Quedaron sin usar las otras 11 versiones repetidas.
+- **Comprobado:** vitrina de 9 y partida en 412/360/1366 sin errores ni imágenes rotas.
+
 ### 2/1/2027 — v1779 «La Tapadita: más difícil»
 - **Qué pidió Gonzalo:** «nivel 1 todo lo que pongo doy vuelta siempre, es demasiado fácil».
 - **Qué se hizo (tapadita.html?v=8):** puntos ocultos: Patio 2×10 %, Vereda 2×8,5 %, Bosque 1×10 %, Playa 1×8 %, Azotea 1×6 %. Fuera del punto casi nada (hasta 25 % de calidad a menos de 8 % de distancia). Chance por figurita = 0,03 + 0,72×calidad − valor×0,006. Tras un tape fallido el punto se corre solo 2–7 % (se puede aprender de dónde estaba); si alguien embocó, 13–26 %. Simulación: tape al azar da vuelta algo ~24 % en Patio y ~12 % en Azotea; apuntando a donde estaba el punto, ~55 % en Patio y ~40 % en Azotea (antes Patio al azar ~58 %).

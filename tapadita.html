@@ -190,13 +190,17 @@ const FIG=n=>"assets/tapadita/figus/"+n+".webp";
 const COMUNES=[["piedron","Piedrón",8],["brotecita","Brotecita",5],["vientito","Vientito",9],["nubi","Nubi",3],["coralina","Coralina",7],["nutri","Nutri",4],["escudo","Escudo",6],["mulita","Mulita Rayo",6],
  ["cascarudo","Cascarudo",2],["estrellita","Estrellita",5],["escarcha","Escarcha",7],["murci","Murci",3],["lechucita","Lechucita",4],["mamboreta","Mamboretá",8],["brasita","Brasita",10]]
  .map(([k,n,v],i)=>({id:"c"+i,n,img:FIG(k),v,t:"comun"}));
+/* 2/1/2027: especiales con las versiones que hizo Gonzalo; cada personaje tiene UNA sola versión especial (Gonzalo: «que no se repitan… todas distintas, elegí vos»). */
 const ESPECIALES=[
- {id:"e1",n:"Nubi Brillante",img:FIG("nubi"),v:15,t:"brillante",precio:300},
- {id:"e2",n:"Escarcha Brillante",img:FIG("escarcha"),v:18,t:"brillante",precio:500},
- {id:"e3",n:"Piedrón Dorado",img:FIG("piedron"),v:22,t:"dorada",precio:800},
- {id:"e4",n:"Mamboretá Dorada",img:FIG("mamboreta"),v:25,t:"dorada",precio:1200},
- {id:"e5",n:"Coralina Leyenda",img:FIG("coralina"),v:30,t:"leyenda",precio:2000},
- {id:"e6",n:"Brasita Leyenda",img:FIG("brasita"),v:35,t:"leyenda",precio:3000}];
+ {id:"e1",n:"Murci Plateado",img:FIG("murci-plata"),v:15,t:"brillante",precio:300},
+ {id:"e2",n:"Cascarudo Plateado",img:FIG("cascarudo-plata"),v:16,t:"brillante",precio:400},
+ {id:"e3",n:"Lechucita Plateada",img:FIG("lechucita-plata"),v:18,t:"brillante",precio:500},
+ {id:"e4",n:"Vientito Dorado",img:FIG("vientito-oro"),v:22,t:"dorada",precio:800},
+ {id:"e5",n:"Coralina Dorada",img:FIG("coralina-oro"),v:24,t:"dorada",precio:1000},
+ {id:"e6",n:"Mamboretá Dorada",img:FIG("mamboreta-oro"),v:25,t:"dorada",precio:1200},
+ {id:"e7",n:"Estrellita Legendaria",img:FIG("estrellita-leyenda"),v:30,t:"leyenda",precio:2000},
+ {id:"e8",n:"Escarcha Legendaria",img:FIG("escarcha-leyenda"),v:33,t:"leyenda",precio:2500},
+ {id:"e9",n:"Brasita Legendaria",img:FIG("brasita-leyenda"),v:35,t:"leyenda",precio:3000}];
 /* 1/1/2027 (Gonzalo: «no tiene que haber zona verde, es como lo que piense la otra persona… puntos verdes que cambian, difíciles, varían, ocultos»):
    la fuerza justa está en puntos verdes OCULTOS; cambian en cada tape y se muestran un momento después de cada tape para aprender. */
 const ESC=[
