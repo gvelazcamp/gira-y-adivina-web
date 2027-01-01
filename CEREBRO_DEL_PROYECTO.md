@@ -660,6 +660,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 1/1/2027 — v1769 «Canicas: anuncio después de cada partida + energía»
+- **Qué pidió Gonzalo:** «Poné anuncios a Canicas después de una partida. Y para recuperar energía».
+- **Qué ya estaba:** Canicas gastaba 1 ⚡ por partida contra rivales online (`Fichas.usar("bolitas")`; con amigos no), avisaba `GYAAds.complete("bolitas")` al terminar y, sin energía, mostraba el cartel de siempre (en Android con «ver un anuncio» +1 ⚡).
+- **Qué se hizo:** en gya-ads-live.js Canicas cuenta como dos partidas (igual que Pool, Reloj Mental y Tutti): el anuncio sale al terminar **cada** partida, no cada dos (se mantiene el mínimo de 3 min entre anuncios). Script `gya-ads-live.js?v=canicas1769` (index y APP_SHELL del sw).
+- **Comprobado:** con la última energía se juega y se gasta; en la revancha sale «Te quedaste sin energía» con Canicas, en 412 y 1366, sin errores. El anuncio real solo se ve en la app de Android.
+
 ### 1/1/2027 — v1768 Nota nueva: «Tatetí, batalla naval y cuadraditos»
 - Tarea diaria, Parte B (día 1): nota `juegos-de-lapiz-y-papel-tateti-batalla-naval-cuadraditos` (≈830 palabras) en scripts/adsense/notas.py, con enlaces a Ahorcado, Palabras Cruzadas y Tutti Frutti. Datos usados: tatetí empata con juego perfecto; batalla naval de plástico de Milton Bradley en 1967; puntos y cuadraditos descrito por Édouard Lucas en 1889.
 - Como siempre, `gen.py` pisa páginas arregladas a mano: se subió solo la nota (con el meta de AdSense, el Blog en las migas y Blog/Políticas en el pie puestos a mano), su entrada en notas/index.html y el sitemap (lastmod 2027-01-01).
