@@ -11,7 +11,7 @@ const RelojMental=(()=>{
      como en la tele (5-6, 7-8, 10, 12-13 y 15 s), en orden al azar. El ranking mundial sigue contando solo los 10,00 clavados. */
   let META=10000,TOPE=18000;const metasNuevas=()=>[5000+Math.round(Math.random()*10)*100,7000+Math.round(Math.random()*10)*100,10000,12000+Math.round(Math.random()*10)*100,15000].sort(()=>Math.random()-.5);
   const ponerMeta=ms=>{META=ms;TOPE=ms+8000;};const seg=ms=>(ms/1000).toFixed(ms%1000?1:0).replace(".",",");
-  const L=(es,en,ru)=>{const r=!!(window.GYA_RU||window.GyaRuMenuActive?.());return r?ru:window.GYA_IDIOMA==="en"?en:es;};
+  const L=(es,en,ru)=>{const r=!!(window.GYA_RU||window.GyaRuMenuActive?.());return r?ru:window.GYA_IDIOMA==="en"?en:(window.gyaPtS?gyaPtS(es):es);};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const bip_=(f,d,t,g)=>{try{if(typeof bip==="function")bip(f,d,t,g);}catch(e){}};
   const fmt=ms=>(Math.max(0,ms||0)/1000).toFixed(2).padStart(5,"0");

@@ -660,6 +660,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1797 «Portugués: textos de adentro de todos los juegos»
+- **Qué pidió Gonzalo:** «Dale» (seguir traduciendo al portugués lo de adentro de los demás juegos).
+- **Qué se hizo:**
+  - `i18n-pt.js` (v=int1797): ~1.450 textos más, sacados de los diccionarios de inglés/ruso (claves en español) y de los `gyaT()`/`L()` de cada juego: mensajes de turno, resultados, salas con amigos, ranking «Defendé tu país», equipo/colaborativo, la tele, y también el juego principal (Rueda, mapa, eventos, tienda, logros).
+  - `window.gyaT` se envuelve en portugués, y nuevo `window.gyaPtS(es)` que usan los `T3/t3/L/L3/LRM` de Palabra Secreta, Rosco, Tutti Frutti, Reloj Mental, ¿Qué número soy? (voz) y la tele, así se traducen también los pedazos de frases armadas.
+  - Siguen en español las preguntas/palabras y los nombres propios; Tapadita (solo Gonzalo) no se tocó.
+- **Comprobado:** en portugués se abrieron los 32 juegos sin errores; Ahorcado, Palabra Secreta, Memoria, Reloj Mental y 100 Rioplatenses se jugaron en portugués a 360 y 412; en español siguen iguales.
+
 ### 2/1/2027 — v1796 «Portugués: instrucciones y adentro de los juegos»
 - **Qué pidió Gonzalo:** «traducí todos los popup de inicio con instrucciones y adentro de los juegos a portugués para portugués».
 - **Qué se hizo:**

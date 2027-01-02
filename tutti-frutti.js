@@ -1368,7 +1368,7 @@ const TuttiFrutti=(()=>{
      gya_tutti_priv, fuente en chatgpt-claude-puente/herramientas/gya-tutti-pais). Se completa con 15 jugadores
      virtuales (Fabri_Paysandú…) que suman puntos distintos cada día. */
   const RK_TF="tutti_pais",RK_TF_LS="gya_tutti_pais",DIA0=20808;
-  const t3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:es;};
+  const t3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:(window.gyaPtS?gyaPtS(es):es);};
   const banderaDe=c=>/^[A-Z]{2}$/.test(String(c||""))&&typeof pilotoBandera==="function"?pilotoBandera(c):"🏳️";
   const miPais=()=>{try{return typeof paisOrigenActual==="function"?paisOrigenActual():"UY";}catch(e){return "UY";}};
   const miApodo=()=>String((typeof perfil!=="undefined"&&perfil&&perfil.nombre)||"").trim().slice(0,40);

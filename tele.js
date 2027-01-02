@@ -2103,7 +2103,7 @@
   /* 22/12/2026 (Gonzalo: «Reloj Mental no me gusta para nada»): rehecho. Cronómetro de verdad con la meta marcada,
      5 rondas con meta distinta y cada vez menos tiempo a la vista (la última vale doble), repetición que muestra dónde
      frenó cada uno y puntos por cercanía (perfecto ±0,10 s = 3, muy cerca ±0,40 = 2, cerca ±1 = 1, +1 al más cerca). */
-  const LRM=(es,en,ru)=>{const i=(window.GYA_RU||window.GyaRuMenuActive?.())?"ru":window.GYA_IDIOMA==="en"?"en":"es";return i==="ru"?ru:i==="en"?en:es;};
+  const LRM=(es,en,ru)=>{const i=(window.GYA_RU||window.GyaRuMenuActive?.())?"ru":window.GYA_IDIOMA==="en"?"en":"es";return i==="ru"?ru:i==="en"?en:(window.gyaPtS?gyaPtS(es):es);};
   const rmFmt=ms=>(Math.max(0,ms||0)/1000).toFixed(2).padStart(5,"0"),rmSeg=ms=>LRM((ms/1000)+" segundos",(ms/1000)+" seconds",(ms/1000)+" сек.");
   const rmTier=t=>[LRM("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"),LRM("¡Muy cerca!","So close!","Очень близко!"),LRM("Cerca","Close","Близко"),LRM("Lejos","Too far","Далеко"),LRM("No apretó","Didn't press","Не нажал")][t]||"";
   const RM_TC=["#ffd23f","#3dff8a","#7fd0ff","#ff9a9a","#ff9a9a"];

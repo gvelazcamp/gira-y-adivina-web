@@ -896,7 +896,7 @@ const RoscoRioplatense=(()=>{
      Ranking mundial del Rosco: suma +1 por cada ROSCO COMPLETO (todas las letras respondidas y 80 % o más bien)
      jugado desde «Defendé tu país», y lleva la racha de roscos completos seguidos. Números chicos (Gonzalo ~28).
      Servidor: public.gya_rosco_pais (top/join/start/finish): dueño del perfil, mínimo 30 s, 40 por día. */
-  const T3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:es;};
+  const T3=(es,en,ru)=>{const l=typeof pilotoIdioma==="function"?pilotoIdioma():window.GYA_IDIOMA==="en"?"en":"es";return l==="ru"?ru:l==="en"?en:(window.gyaPtS?gyaPtS(es):es);};
   const PD_LS="gya_rosco_pais",PD_DIA0=20808;
   const PD_AV_M=["avatar-01","avatar-03","avatar-05","avatar-07","avatar-09","avatar-11","avatar-13","avatar-15","avatar-18","avatar-21","avatar-33"],PD_AV_F=["avatar-02","avatar-04","avatar-06","avatar-08","avatar-10","avatar-12","avatar-14","avatar-16","avatar-17","avatar-19","avatar-20"];
   /* [nombre, país, género, roscos al arrancar, roscos que suma por semana] → crecen despacio y nunca bajan. */
