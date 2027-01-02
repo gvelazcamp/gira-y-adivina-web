@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1783 «La Tapadita: legendarias más baratas»
+- **Qué pidió Gonzalo:** «Más baratas las legendarias, más».
+- **Qué se hizo (tapadita.html?v=12):** Legendarias 600/650/700/750/800 (antes 700–1200), justo arriba de la dorada más cara (550). Plateadas y doradas sin cambios.
+- **Comprobado:** vitrina y partida en 412/360/1366 sin errores.
+
 ### 2/1/2027 — v1782 «La Tapadita: especiales más baratas»
 - **Qué pidió Gonzalo:** «Son muy caros los precios para nuestras cosas, fijate bien, ajustalo en comparación al juego».
 - **Referencia del juego:** ganar una partida da 🪙100–350, 1 vida 250, marcos 1250–5000, sobres de colección 3000. Como la especial **se pierde si te la ganan**, tiene que costar menos que algo que es tuyo para siempre.
