@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1788 «La Tapadita: 22 figuritas nuevas más»
+- **Qué pidió Gonzalo:** mandó 22 personajes más (sin texto, igual que antes).
+- **Qué se hizo (tapadita.html?v=17):** 22 comunes nuevas (nombres y valores puestos por Claude): Gargolín 8, Polillita 5, Astrowom 7, Zapallito 4, Arañita 6, Flamenca 7, Cangrejito 3, Caballito 5, Yeti 8, Mapachín 9, Casetito 6, Rockero 9, Hippie 4, Tunita 3, Farolito 5, Babosín 2, Pulpirata 7, Martillo 8, Medusa DJ 6, Yacaré 9, Pixelín 5, Gorrito 6. Total 57 comunes + 15 especiales.
+- **Comprobado:** vitrina y partida en 412/360/1366 sin errores ni imágenes rotas.
+
 ### 2/1/2027 — v1787 «La Tapadita: 20 figuritas nuevas y foto de la que vas»
 - **Qué pidió Gonzalo:** mandó 20 personajes nuevos y «Vas por Vientito… ver la imagen de la que vas».
 - **Qué se hizo (tapadita.html?v=16):** 20 comunes nuevas (ids c15–c34, nombres y valores puestos por Claude): Candombero 9, Gequito 4, Garza 7, Plumirex 8, Culebrita 5, Retazo 3, Florimar 6, Cotorra 5, Cuernito 9, Tortu 4, Narvalito 6, Caracolito 2, Torito 8, Papelito 3, Burbuja 4, Zumbi 5, Tuerquita 7, Gelatina 3, Hongui 6, Cometa 9 (`assets/tapadita/figus/*.webp`). Total 35 comunes + 15 especiales. Los cartelitos del piso ahora llevan la foto chiquita de la figurita («🎯 Vas por» y «😬 Va por tu»).
