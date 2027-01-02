@@ -130,6 +130,7 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
 .esc.sel{border-color:#f5b301;box-shadow:0 0 10px #f5b30166}
 .esc .ei{font-size:30px}.esc .et{flex:1}.esc .et b{display:block;font-size:15px}.esc .et small{display:block;font-size:12px;color:#d7c8e5;line-height:1.2}
 .esc .es{font-size:11px;white-space:nowrap}
+#eraAca{position:absolute;right:54px;z-index:17;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;color:#ffd34d;font:800 13px/1 system-ui,sans-serif;padding:6px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 10px #0008;display:none;transform:translateY(-50%);pointer-events:none}#eraAca:after{content:"";position:absolute;right:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:8px solid #f5b301;border-right:0}#eraAca.ver{display:block;animation:eraIn .3s ease-out}@keyframes eraIn{from{opacity:0;transform:translate(-10px,-50%)}to{opacity:1;transform:translateY(-50%)}}
 #medidor .zona{opacity:0;transition:opacity .25s}#medidor.ver .zona{opacity:1}
 #marca{position:absolute;left:0;right:0;height:4px;margin-bottom:-2px;background:#fff;box-shadow:0 0 6px #fff;z-index:3;display:none}#medidor.ver #marca{display:block}
 #medidor .zona i{position:absolute;left:0;right:0;top:36%;height:28%;background:#ffd34d;box-shadow:0 0 6px #ffd34d}
@@ -161,7 +162,7 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
   <div id="polvo"></div>
   <div id="mano">🖐️</div>
   <div id="cartel"></div>
-  <div id="medidor"><div id="zonas"></div><div id="marca"></div><div class="lleno" id="lleno"></div></div>
+  <div id="eraAca"></div><div id="medidor"><div id="zonas"></div><div id="marca"></div><div class="lleno" id="lleno"></div></div>
   <div class="jug" id="jYo"><img id="fYo" alt=""><span class="nom" id="nYo"></span><span class="val" id="vYo"></span></div>
   <div class="mano" id="manoYo"></div>
   <div id="zonaTape"><button id="bTape" disabled></button></div>
@@ -303,6 +304,8 @@ function pintarPozo(){
 
 function rondaElegir(){
   if(!S.yo||S.fase==="menu")return;
+  {const falta=revHasta-performance.now();if(falta>0){const S0=S;setTimeout(()=>{if(S===S0)rondaElegir();},falta+50);return;}}
+  ocultarRevelar();
   if(!S.yo.mano.length||!S.riv.mano.length||S.ronda>MAX_R)return terminar();
   S.fase="elegir";S.pozo=[];zonas=[];pintarPozo();pintar();$("medidor").classList.remove("on","ver");
   $("mano").className="";cartel(T("Ronda ","Round ","Раунд ")+S.ronda+" · "+T("Tocá la figurita que le querés sacar","Tap the card you want to win","Нажми фишку, которую хочешь забрать"),T("El rival va a ir por tu figurita de más valor","Your opponent goes for your highest card","Соперник охотится за твоей самой ценной"));
@@ -320,7 +323,9 @@ function elegir(uid){
   setTimeout(turnoTape,2400);
 }
 function turnoTape(){
-  if(S.fase!=="tape")return;pintar();medidor(0);nuevasZonas();$("mano").className="lista "+(S.turno===0?"yo":"riv");$("medidor").classList.remove("ver");$("medidor").classList.add("on");
+  if(S.fase!=="tape")return;
+  const falta=revHasta-performance.now();if(falta>0){const S0=S;setTimeout(()=>{if(S===S0)turnoTape();},falta+50);return;}
+  ocultarRevelar();pintar();medidor(0);nuevasZonas();$("mano").className="lista "+(S.turno===0?"yo":"riv");$("medidor").classList.remove("ver");$("medidor").classList.add("on");
   const e=escAct();
   if(S.turno===0){cartel(T("¡Te toca el tape!","Your slap!","Твой хлопок!"),T("Adiviná la fuerza justa: los puntos verdes están ocultos","Guess the right power: the green spots are hidden","Угадай силу: зелёные точки скрыты"));$("bTape").disabled=false;}
   else{cartel(T("Tapea ","Slapping: ","Хлопает ")+escH(S.riv.nom)+"…");$("bTape").disabled=true;
@@ -344,8 +349,14 @@ function nuevasZonas(){const e=escAct(),h=e.zona/2;
   while(zonas.length<e.pts&&t++<200){const c=.15+h+Math.random()*(.82-2*h);if(zonas.every(z=>Math.abs(z.c-c)>h*2+.08))zonas.push({c,h});}}
   $("zonas").innerHTML=zonas.map(z=>`<div class="zona" style="bottom:${((z.c-z.h)*100).toFixed(1)}%;height:${(z.h*200).toFixed(1)}%"><i></i></div>`).join("");S.visto=false;}
 function cerca(p){return zonas.reduce((a,z)=>Math.abs(p-z.c)<Math.abs(p-a.c)?z:a,zonas[0]||{c:.5,h:.05});}
+/* 2/1/2027 (Gonzalo): «que quede un ratito más el tape cuando termina la ronda y diga el tape era acá, tipo señalado». */
+const REVELAR_MS=3400;let revHasta=0,revT=0;
+function ocultarRevelar(){clearTimeout(revT);revHasta=0;$("eraAca").classList.remove("ver");}
 function revelar(p){$("marca").style.bottom=(p*100)+"%";$("medidor").classList.add("ver");S.visto=true;
-  const S0=S;setTimeout(()=>{if(S===S0&&!carga){$("medidor").classList.remove("ver","on");}},1600);}
+  const z=cerca(p),ea=$("eraAca");ea.textContent=T("El tape era acá","The slap was here","Хлопок был здесь");
+  ea.style.top=(375+3+184*(1-z.c))+"px";ea.classList.remove("ver");void ea.offsetWidth;ea.classList.add("ver");
+  revHasta=performance.now()+REVELAR_MS;clearTimeout(revT);
+  const S0=S;revT=setTimeout(()=>{revHasta=0;$("eraAca").classList.remove("ver");if(S===S0&&!carga){$("medidor").classList.remove("ver","on");}},REVELAR_MS);}
 function periodo(){return escAct().per*Math.max(.82,1-((S.ronda||1)-1)*.03);}
 function fuerza(t){const per=periodo(),x=(t%per)/per;return x<.5?x*2:2-x*2;}
 function calidad(p){const z=cerca(p),d=Math.abs(p-z.c),h=z.h;if(d<=h*.28)return 1;if(d<=h)return .62+.38*(1-d/h);return Math.max(0,.25*(1-(d-h)/.08));}
@@ -383,7 +394,7 @@ function resolver(dadas,quien){
   setTimeout(()=>{if(S.pozo.length){S.turno=1-quien;S.fase="tape";turnoTape();}else{S.ronda++;rondaElegir();}},1500);
 }
 
-function terminar(){
+function terminar(){ocultarRevelar();
   S.fase="fin";$("bTape").disabled=true;cartel("");
   const a=suma(S.yo.mano),b=suma(S.riv.mano),gane=!S.riv.mano.length||(S.yo.mano.length&&a>b),emp=S.yo.mano.length&&S.riv.mano.length&&a===b;
   guardarMias();const g=guardado();g.jugadas=(g.jugadas||0)+1;if(gane&&!emp)g.ganadas=(g.ganadas||0)+1;guardar(g);
@@ -402,7 +413,7 @@ function terminar(){
 }
 
 /* ---------- menú, vitrina y reglas ---------- */
-function menu(){
+function menu(){ocultarRevelar();
   $("capaSobre")&&$("capaSobre").remove();$("manoYo").style.visibility="";S={fase:"menu"};aplicarEsc("patio");$("medidor").classList.remove("on");pintar();pintarPozo();cartel("");$("bTape").disabled=true;$("bTape").textContent=T("TAPE","SLAP","ХЛОП");
   const col=coleccion().map(porId).sort((x,y)=>y.v-x.v),g=guardado(),esp=col.find(c=>c.t!=="comun");
   capa(`<div class="tag">${T("PRUEBA · SOLO GONZALO","TEST · GONZALO ONLY","ТЕСТ · ТОЛЬКО ГОНСАЛО")}</div><h2>🖐️ ${T("La Tapadita","The Tapadita","Тападита")}</h2>

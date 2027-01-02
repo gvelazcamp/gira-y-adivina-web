@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1784 «La Tapadita: el tape era acá»
+- **Qué pidió Gonzalo:** «Que quede un ratito más el tape cuando termina la ronda y diga el tape era acá, tipo señalado».
+- **Qué se hizo (tapadita.html?v=13):** después de cada tape los puntos verdes y la marca blanca quedan 3,4 s (antes 1,6 s) y aparece un cartel violeta con borde dorado «El tape era acá» (EN/RU) con flechita señalando el punto más cercano a donde tapeó. El turno siguiente y la ronda nueva esperan a que termine (`revHasta`/`ocultarRevelar()`).
+- **Comprobado:** en 412/360/1366 el cartel sigue a los 2,6 s, después el juego sigue normal, sin errores.
+
 ### 2/1/2027 — v1783 «La Tapadita: legendarias más baratas»
 - **Qué pidió Gonzalo:** «Más baratas las legendarias, más».
 - **Qué se hizo (tapadita.html?v=12):** Legendarias 600/650/700/750/800 (antes 700–1200), justo arriba de la dorada más cara (550). Plateadas y doradas sin cambios.
