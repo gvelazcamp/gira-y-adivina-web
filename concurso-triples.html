@@ -104,11 +104,12 @@ html,body{height:100%;background:#0b0f1e;color:#fff;font-family:Outfit,system-ui
   <button class="btn p" id="bOtra" type="button"></button>
   <button class="btn s" id="bMenu" type="button"></button>
 </div></div>
+<script src="pt-juegos.js?v=pj1796"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
-const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:(window.GYA_PTT?GYA_PTT(es):es);
 document.documentElement.lang=LG;
 
 /* ---------- Imágenes ---------- */

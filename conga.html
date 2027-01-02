@@ -157,11 +157,12 @@ body.pife #mano{--cw:min(16vw,96px)}
 <div id="barajar" hidden></div>
 <div class="capa" id="capaM"><div class="caja" id="cajaM"></div></div>
 <div class="capa" id="rendir" hidden style="z-index:11"><div class="caja"><h1>🏳️</h1><h1 id="tRendir" style="font-size:1.35rem"></h1><p id="pRendir"></p><button class="btn p" id="bSeguir" type="button"></button><button class="btn s" id="bMeRindo" type="button"></button></div></div>
+<script src="pt-juegos.js?v=pj1796"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
-const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:(window.GYA_PTT?GYA_PTT(es):es);
 document.documentElement.lang=LG;
 const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const azar=a=>a[Math.floor(Math.random()*a.length)];

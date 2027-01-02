@@ -164,6 +164,7 @@ html.tvctl #ctlAyuda{left:auto;right:18vw;transform:none;bottom:1.2vh;font-size:
   <div id="capa"></div>
  </div>
 </div>
+<script src="pt-juegos.js?v=pj1796"></script>
 <script>
 /* Pool uruguayo (21/12/2026, solo Gonzalo; los invitados por link también entran). Reglas confirmadas por Gonzalo
    (CEREBRO_DEL_PROYECTO.md): la negra va en la misma tronera que la última bola de tu
@@ -174,7 +175,7 @@ html.tvctl #ctlAyuda{left:auto;right:18vw;transform:none;bottom:1.2vh;font-size:
 "use strict";
 /* Idioma (ES / EN / RU) igual que el resto del juego: lo toma de la página madre. */
 const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
-const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:(window.GYA_PTT?GYA_PTT(es):es);
 let defOn=false,defMatch=null,defMatchPedido=null,defFinTxt="";
 const FALTAS={blanca:["entró la blanca","the cue ball went in","биток в лузе"],nada:["no tocó ninguna bola","no ball was hit","не задет ни один шар"],
   negra1:["tocó primero la negra","the 8-ball was hit first","первым задет чёрный шар"],negraTenia:["tenía que tocar primero la negra","the 8-ball had to be hit first","сначала нужно было задеть чёрный шар"],

@@ -48,11 +48,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="juego"><canvas id="c"></canvas></div>
 <button id="volver" type="button" aria-label="Salir">✕</button><button id="bRendir" type="button" aria-label="Rendirse" hidden>🏳️</button>
 <div class="capa" id="capaM" hidden><div class="caja" id="cajaM"></div></div>
+<script src="pt-juegos.js?v=pj1796"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const LG=(()=>{try{if((parent.GyaRuMenuActive&&parent.GyaRuMenuActive())||parent.GYA_RU)return "ru";if(parent.GYA_IDIOMA==="en")return "en";}catch(_){}return "es";})();
-const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:es;
+const T=(es,en,ru)=>LG==="ru"?ru:LG==="en"?en:(window.GYA_PTT?GYA_PTT(es):es);
 document.documentElement.lang=LG;
 const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const azar=a=>a[Math.floor(Math.random()*a.length)];
