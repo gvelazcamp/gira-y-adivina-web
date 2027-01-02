@@ -257,7 +257,7 @@ const suma=m=>m.reduce((n,c)=>n+c.v,0);
    Tus figuritas se guardan (gya_tapadita.mias): las que ganás quedan, las que perdés se van. La primera vez te regalamos un sobre. */
 const PRECIO_SOBRE=150;
 const sobreNuevo=()=>[...COMUNES].sort(()=>Math.random()-.5).slice(0,5).map(c=>c.id);
-function coleccion(){const g=guardado();if(!Array.isArray(g.mias)){const esp=g.equipada&&(g.compradas||[]).includes(g.equipada)?g.equipada:null;g.mias=sobreNuevo().slice(0,esp?4:5);if(esp)g.mias.push(esp);guardar(g);}if(g.mias.some(id=>!porId(id))){g.mias=g.mias.map(id=>porId(id)?id:azar(COMUNES).id);guardar(g);}return g.mias;}
+function coleccion(){const g=guardado();if(!Array.isArray(g.mias)){const esp=g.equipada&&(g.compradas||[]).includes(g.equipada)?g.equipada:null;g.mias=sobreNuevo().slice(0,esp?4:5);if(esp)g.mias.push(esp);if(!esp)g.regaloPend=true;guardar(g);}if(g.mias.some(id=>!porId(id))){g.mias=g.mias.map(id=>porId(id)?id:azar(COMUNES).id);guardar(g);}return g.mias;}
 function guardarColeccion(ids){const g=guardado();g.mias=ids;guardar(g);}
 function guardarMias(){if(!S.yo)return;guardarColeccion([...(S.resto||[]).map(porId),...S.yo.mano,...(S.pozo||[]).filter(p=>p.de===0).map(p=>p.c)].map(c=>c.id));}
 function repartir(){
@@ -273,6 +273,8 @@ function repartir(){
 }
 function empezar(rv,escId){
   if(!coleccion().length)return popupSobre(true);
+  {const g=guardado();if(g.regaloPend){delete g.regaloPend;guardar(g);cerrarCapa();
+    return animSobre(g.mias.map(porId),T("¡Tu primer sobre es gratis!","Your first pack is free!","Первый набор бесплатно!"),()=>empezar(rv,escId));}}
   const esc=escId||(rv&&rv.esc)||guardado().esc||"patio";
   const pais=rv?rv.pais:azar(["UY","UY","AR","AR","BR","CL","PY","PE","MX","ES","CO"]);
   const {mias,suyas}=repartir(),resto=S.restoTmp||[];
@@ -280,7 +282,7 @@ function empezar(rv,escId){
   aplicarEsc(esc);cerrarCapa();pintar();
   capa(`<div class="tag">${T("LA TAPADITA","THE TAPADITA","ТАПАДИТА")}</div><h2>${T("¡Rival encontrado!","Opponent found!","Соперник найден!")}</h2><p><img src="${urlB(pais)}" style="width:26px;height:18px;border-radius:3px;vertical-align:-3px"> <b>${escH(S.riv.nom)}</b></p><p>${escAct().ico} <b>${escAct().n}</b> ${"⭐".repeat(escAct().dif)}</p><p>${T("Mirá sus figuritas y elegí cuál le querés sacar.","Look at their cards and pick one to win.","Посмотри его фишки и выбери, какую забрать.")}</p>`);
   const id0=S;setTimeout(()=>{if(S!==id0||S.fase!=="elegir"||S.pozo.length)return;cerrarCapa();$("manoYo").style.visibility="hidden";
-    animSobre(S.yo.mano,T("¡Estas son tus ","These are your ","Вот твои ")+S.yo.mano.length+"!",()=>{$("manoYo").style.visibility="";if(S===id0)rondaElegir();});},1600);
+    animSobre(S.yo.mano,T("Juegan estas ","Playing these ","Играют эти ")+S.yo.mano.length+T(" de tus figuritas",""," твоих фишек"),()=>{$("manoYo").style.visibility="";if(S===id0)rondaElegir();},true);},1600);
 }
 
 function pintar(){
@@ -431,12 +433,20 @@ function buscar(escId){capa(`<h2>🌐 ${T("Buscando rival…","Finding opponent�
 function elegirEsc(){const g=guardado(),act=g.esc||"patio";
   capa(`<div class="tag">🗺️ ${T("ESCENARIO","SCENE","МЕСТО")}</div><h2>${T("¿Dónde jugamos?","Where do we play?","Где играем?")}</h2><div class="escs">${ESC.map(e=>`<button class="esc ${e.id===act?"sel":""}" data-esc="${e.id}"><span class="ei">${e.ico}</span><span class="et"><b>${e.n}</b><small>${e.d}</small></span><span class="es">${"⭐".repeat(e.dif)}</span></button>`).join("")}</div><button class="btn" id="eVolver">← ${T("Volver","Back","Назад")}</button>`);
   document.querySelectorAll(".esc").forEach(b=>b.onclick=()=>{const g2=guardado();g2.esc=b.dataset.esc;guardar(g2);SND.elige();buscar(b.dataset.esc);});$("eVolver").onclick=menu;}
-function animSobre(cartas,titulo,listo){
+function animSobre(cartas,titulo,listo,sinSobre){
   const c=document.createElement("div");c.className="capaSobre";c.id="capaSobre";
-  c.innerHTML=`<h3>${titulo}</h3><div class="pack"><div class="tapa"></div><div class="corte"></div><div class="tijera">✂️</div><div class="cuerpo"><img src="assets/logo-chico.webp" alt=""><b>FIGURITAS</b><small>${T("Sobre de ","Pack of ","Набор из ")}${cartas.length}</small></div></div>`+
+  c.innerHTML=`<h3>${titulo}</h3>`+(sinSobre?"":`<div class="pack"><div class="tapa"></div><div class="corte"></div><div class="tijera">✂️</div><div class="cuerpo"><img src="assets/logo-chico.webp" alt=""><b>FIGURITAS</b><small>${T("Sobre de ","Pack of ","Набор из ")}${cartas.length}</small></div></div>`)+
     cartas.map((k,i)=>figHTML(k,{abajo:true,extra:"s"+i})).join("");
   $("app").appendChild(c);const pk=c.querySelector(".pack"),figs=[...c.querySelectorAll(".fig")],n=figs.length,S0=S;
   const paso=(ms,fn)=>setTimeout(()=>{if(document.getElementById("capaSobre")===c)fn();},ms);
+  if(sinSobre){/* 2/1/2027 (Gonzalo): antes de la partida NO se abre un sobre: se reparten 5 de las que ya tenés. */
+    figs.forEach((el,i)=>{el.style.zIndex=6;el.style.left=(206-31)+"px";el.style.top="900px";});
+    const an=Math.min(74,380/n);
+    figs.forEach((el,i)=>paso(250+i*160,()=>{el.style.left=(206-31+(i-(n-1)/2)*an)+"px";el.style.top="330px";SND.elige();}));
+    const t3=250+n*160+450;
+    figs.forEach((el,i)=>paso(t3+i*200,()=>{el.classList.remove("abajo");SND.vuelta();}));
+    paso(t3+n*200+150,()=>c.querySelector("h3").classList.add("on"));
+    paso(t3+n*200+1500,()=>{c.remove();listo&&listo();});return;}
   paso(650,()=>{pk.classList.add("sacude");ruido(.08,900,.15);});
   paso(1150,()=>{c.querySelector(".tijera").style.left="190px";c.querySelector(".corte").classList.add("va");ruido(.7,2600,.07);});
   paso(2000,()=>{pk.classList.add("abierto");ruido(.15,1500,.2);});
@@ -451,21 +461,21 @@ function adOk(){try{return !!(parent.GYAAds&&parent.GYAAds.rewardReady&&parent.G
 function popupSobre(sin){const ad=adOk();
   capa(`<div class="tag">🎴 ${T("SOBRE","PACK","НАБОР")}</div><h2>${sin?T("¡Te quedaste sin figuritas!","You're out of cards!","Фишки кончились!"):T("Sobre de figuritas","Card pack","Набор фишек")}</h2>
    <div class="figs">${[0,1,2].map(()=>`<div class="fig abajo"><div class="in"><div class="cara"></div><div class="dorso"><span>GYA</span></div></div></div>`).join("")}</div>
-   <p>${T("Cada sobre trae <b>5 figuritas</b> nuevas para tu colección.","Each pack has <b>5 new cards</b> for your collection.","В каждом наборе <b>5 новых фишек</b>.")}</p>
-   <button class="btn verde" id="sAd" ${ad?"":"disabled"}>🎬 ${T("Ver un anuncio: sobre gratis","Watch an ad: free pack","Реклама: набор бесплатно")}</button>
+   <p>${T("Con un anuncio te llevás <b>1 figurita</b>. Con monedas, un <b>sobre de 5</b>.","Watch an ad for <b>1 card</b>, or buy a <b>pack of 5</b> with coins.","За рекламу — <b>1 фишка</b>, за монеты — <b>набор из 5</b>.")}</p>
+   <button class="btn verde" id="sAd" ${ad?"":"disabled"}>🎬 ${T("Ver un anuncio: 1 figurita","Watch an ad: 1 card","Реклама: 1 фишка")}</button>
    ${ad?"":`<p style="font-size:12px;color:#cbbfd8">${T("El anuncio está solo en la app de Android.","Ads are only in the Android app.","Реклама только в приложении Android.")}</p>`}
    <button class="btn oro" id="sCoin">🪙 ${PRECIO_SOBRE} · ${T("Comprar sobre","Buy pack","Купить набор")}</button>
    <button class="btn" id="sVolver">← ${T("Volver","Back","Назад")}</button>`);
-  $("sAd").onclick=()=>{try{Promise.resolve(parent.GYAAds.reward()).then(ok=>ok?abrirSobre():toast(T("No se pudo ver el anuncio","The ad couldn't play","Реклама не загрузилась")));}catch(_){toast(T("No se pudo ver el anuncio","The ad couldn't play","Реклама не загрузилась"));}};
+  $("sAd").onclick=()=>{try{Promise.resolve(parent.GYAAds.reward()).then(ok=>ok?abrirSobre(1):toast(T("No se pudo ver el anuncio","The ad couldn't play","Реклама не загрузилась")));}catch(_){toast(T("No se pudo ver el anuncio","The ad couldn't play","Реклама не загрузилась"));}};
   $("sCoin").onclick=()=>{let ok=false;try{ok=parent.puedePagarMonedas?parent.puedePagarMonedas(PRECIO_SOBRE):false;}catch(_){}
     if(!ok){toast("🪙 "+T("Te faltan monedas","Not enough coins","Не хватает монет"));return;}
-    try{parent.gastarMonedas(PRECIO_SOBRE);}catch(_){toast(T("No se pudo comprar","Couldn't buy","Не удалось купить"));return;}abrirSobre();};
+    try{parent.gastarMonedas(PRECIO_SOBRE);}catch(_){toast(T("No se pudo comprar","Couldn't buy","Не удалось купить"));return;}abrirSobre(5);};
   $("sVolver").onclick=menu;}
-function abrirSobre(){const ids=sobreNuevo();guardarColeccion([...coleccion(),...ids]);cerrarCapa();
-  animSobre(ids.map(porId),T("¡Sobre nuevo!","New pack!","Новый набор!"),()=>{SND.gana();capa(`<div class="tag">🎴 ${T("¡SOBRE NUEVO!","NEW PACK!","НОВЫЙ НАБОР!")}</div><h2>${T("Te tocaron","You got","Тебе выпали")}</h2><div class="figs">${ids.map(id=>figHTML(porId(id))).join("")}</div>
-   <p>🎴 ${T("Ahora tenés ","Now you have ","Теперь у тебя ")}<b>${coleccion().length}</b> ${T("figuritas","cards","фишек")}</p>
+function abrirSobre(cant){const uno=cant===1,ids=sobreNuevo().slice(0,uno?1:5);guardarColeccion([...coleccion(),...ids]);cerrarCapa();
+  animSobre(ids.map(porId),uno?T("¡Figurita nueva!","New card!","Новая фишка!"):T("¡Sobre nuevo!","New pack!","Новый набор!"),()=>{SND.gana();capa(`<div class="tag">🎴 ${uno?T("¡FIGURITA NUEVA!","NEW CARD!","НОВАЯ ФИШКА!"):T("¡SOBRE NUEVO!","NEW PACK!","НОВЫЙ НАБОР!")}</div><h2>${uno?T("Te tocó","You got","Тебе выпала"):T("Te tocaron","You got","Тебе выпали")}</h2><div class="figs">${ids.map(id=>figHTML(porId(id))).join("")}</div>
+   <p>🎴 ${T("Ahora tenés ","Now you have ","Теперь у тебя ")}<b>${coleccion().length}</b> ${coleccion().length===1?T("figurita","card","фишка"):T("figuritas","cards","фишек")}</p>
    <button class="btn oro" id="aJugar">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button><button class="btn" id="aMenu">${T("Menú","Menu","Меню")}</button>`);
-  $("aJugar").onclick=elegirEsc;$("aMenu").onclick=menu;});}
+  $("aJugar").onclick=elegirEsc;$("aMenu").onclick=menu;},uno);}
 function vitrina(){
   const col=coleccion(),tengoEsp=col.find(id=>id[0]==="e");
   capa(`<div class="tag">🛒 ${T("VITRINA","SHOP","ВИТРИНА")}</div><h2>${T("Figuritas especiales","Special cards","Особые фишки")}</h2>
@@ -486,7 +496,7 @@ function reglas(){
    <li>${T("Mirás las figuritas del rival y <b>tocás la que le querés sacar</b>. El rival va por tu figurita de más valor.","You see your opponent's cards and <b>tap the one you want</b>. They go for your highest card.","Ты видишь фишки соперника и <b>выбираешь, какую забрать</b>. Он охотится за твоей самой ценной.")}</li>
    <li>${T("Las dos van al piso boca abajo y se turnan el <b>tape</b>: mantené apretado TAPE, la fuerza sube y baja, y soltá con la <b>fuerza justa</b>. Los puntos verdes están <b>ocultos</b>: después de cada tape se ven un momento (y dónde soltaste), y <b>cambian de lugar en cada tape</b>.","Both go face down and you take turns to <b>slap</b>: hold SLAP, power goes up and down, release with the <b>right power</b>. The green spots are <b>hidden</b>: after each slap they show for a moment, and <b>change place every slap</b>.","Обе кладутся рубашкой вверх, и вы по очереди <b>хлопаете</b>: держи кнопку и отпусти с <b>нужной силой</b>. Зелёные точки <b>скрыты</b>: после хлопка их видно на миг, и <b>каждый раз меняют место</b>.")}</li>
    <li>${T("La figurita que das vuelta <b>es tuya</b> y <b>podés dar vuelta las dos</b> de un solo tape si la fuerza es justa. Si no das vuelta ninguna, tapea el otro.","The card you flip <b>is yours</b>, and <b>you can flip both</b> with one slap if the power is right. If none flips, the other player slaps.","Перевёрнутая фишка <b>твоя</b>, и <b>можно перевернуть обе</b> одним хлопком. Если ничего не перевернулось, ходит соперник.")}</li>
-   <li>${T("Se juega hasta que uno <b>se queda sin figuritas</b>. Las que ganás quedan en tu colección. Si te quedás sin ninguna, conseguís un <b>sobre nuevo</b> mirando un anuncio o con monedas.","Play until someone <b>runs out of cards</b>. The ones you win stay in your collection. If you run out, get a <b>new pack</b> by watching an ad or with coins.","Играем, пока у кого-то <b>не кончатся фишки</b>. Выигранные остаются у тебя. Если кончились, возьми <b>новый набор</b> за рекламу или монеты.")}</li>
+   <li>${T("Se juega hasta que uno <b>se queda sin figuritas</b>. Las que ganás quedan en tu colección. El primer sobre es gratis. Si te quedás sin ninguna, mirá un anuncio para <b>1 figurita</b> o comprá un <b>sobre de 5</b> con monedas.","Play until someone <b>runs out of cards</b>. The ones you win stay in your collection. Your first pack is free. If you run out, watch an ad for <b>1 card</b> or buy a <b>pack of 5</b> with coins.","Играем, пока у кого-то <b>не кончатся фишки</b>. Выигранные остаются у тебя. Первый набор бесплатно. Если кончились, посмотри рекламу за <b>1 фишку</b> или купи <b>набор из 5</b> за монеты.")}</li>
    <li>${T("Elegís el <b>escenario</b>: patio, vereda, bosque, playa o azotea con viento. Cuanto más difícil, menos y más chicos son los puntos ocultos, más rápido va el medidor y mejor juega el rival.","Pick the <b>scene</b>: yard, sidewalk, forest, beach or windy rooftop. Harder scenes have fewer, smaller hidden spots, a faster meter and a better opponent.","Выбери <b>место</b>: двор, тротуар, лес, пляж или крыша. Чем сложнее, тем меньше скрытых точек, быстрее шкала и сильнее соперник.")}</li>
    <li>${T("En la vitrina hay figuritas especiales que se compran con monedas. Podés tener una sola a la vez y, si te la ganan, la perdés.","Special cards can be bought with coins in the shop. You can have only one at a time, and if it's won from you, you lose it.","В витрине есть особые фишки за монеты. Можно иметь только одну; если её выиграют, она пропадает.")}</li>
    <button class="btn oro" id="rVolver">${T("Entendido","Got it","Понятно")}</button>`);

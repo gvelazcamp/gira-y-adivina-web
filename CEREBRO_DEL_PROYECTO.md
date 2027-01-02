@@ -660,6 +660,15 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1785 «La Tapadita: sobres solo cuando hacen falta»
+- **Qué pidió Gonzalo:** «tengo figuritas, fui a jugar y me abrió otro sobre; el sobre se abre solo cuando no tenés más figuritas (con anuncio o monedas), el primero gratis… El ver anuncios quiero que sea una figurita sola nomás… El comprar con monedas que sí sea sobre».
+- **Qué se hizo (tapadita.html?v=14):**
+  - Antes de cada partida ya **no se abre un sobre**: «Juegan estas 5 de tus figuritas» — las cartas suben y se dan vuelta, sin sobre (`animSobre(...,sinSobre=true)`).
+  - El **primer sobre es gratis** y se abre de verdad una sola vez (`regaloPend` en `gya_tapadita`): «¡Tu primer sobre es gratis!».
+  - Sin figuritas: **anuncio = 1 figurita** («¡Figurita nueva!», sin sobre) y **🪙150 = sobre de 5** (con la animación del sobre).
+  - Reglas ES/EN/RU actualizadas.
+- **Comprobado:** en 412/360/1366: usuario nuevo ve el sobre gratis; las partidas siguientes solo reparten; anuncio suma 1, monedas suman 5; sin errores.
+
 ### 2/1/2027 — v1784 «La Tapadita: el tape era acá»
 - **Qué pidió Gonzalo:** «Que quede un ratito más el tape cuando termina la ronda y diga el tape era acá, tipo señalado».
 - **Qué se hizo (tapadita.html?v=13):** después de cada tape los puntos verdes y la marca blanca quedan 3,4 s (antes 1,6 s) y aparece un cartel violeta con borde dorado «El tape era acá» (EN/RU) con flechita señalando el punto más cercano a donde tapeó. El turno siguiente y la ronda nueva esperan a que termine (`revHasta`/`ocultarRevelar()`).
