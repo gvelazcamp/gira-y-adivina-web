@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1787 «La Tapadita: 20 figuritas nuevas y foto de la que vas»
+- **Qué pidió Gonzalo:** mandó 20 personajes nuevos y «Vas por Vientito… ver la imagen de la que vas».
+- **Qué se hizo (tapadita.html?v=16):** 20 comunes nuevas (ids c15–c34, nombres y valores puestos por Claude): Candombero 9, Gequito 4, Garza 7, Plumirex 8, Culebrita 5, Retazo 3, Florimar 6, Cotorra 5, Cuernito 9, Tortu 4, Narvalito 6, Caracolito 2, Torito 8, Papelito 3, Burbuja 4, Zumbi 5, Tuerquita 7, Gelatina 3, Hongui 6, Cometa 9 (`assets/tapadita/figus/*.webp`). Total 35 comunes + 15 especiales. Los cartelitos del piso ahora llevan la foto chiquita de la figurita («🎯 Vas por» y «😬 Va por tu»).
+- **Comprobado:** partida y vitrina en 412/360/1366 sin errores ni imágenes rotas.
+
 ### 2/1/2027 — v1786 «La Tapadita: quién tapea y qué está en juego»
 - **Qué pidió Gonzalo:** «el que gana el tape sigue tapeando siempre… no entiendo quién tapea, que diga más grande "tapea Gonzalo"… en dorado se seleccione la que elegiste y la que me eligió el otro… que queden seleccionadas las que están en juego».
 - **Qué se hizo (tapadita.html?v=15):**

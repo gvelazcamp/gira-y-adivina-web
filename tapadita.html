@@ -61,8 +61,9 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
 #pozo{position:absolute;left:0;right:0;top:360px;height:160px}
 #pozo .fig{position:absolute;top:10px;transition:left .6s,top .6s,transform .6s}
 #pozo .fig.enj{box-shadow:0 0 0 3px #f5b301,0 0 18px #f5b301aa;border-radius:10px}
-#pozo .etq{position:absolute;top:146px;width:104px;box-sizing:border-box;text-align:center;font:800 11px/1.15 system-ui,sans-serif;color:#fff;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:9px;padding:3px 4px;box-shadow:0 3px 8px #0008;z-index:3}
-#pozo .etq b{display:block;color:#ffd34d;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pozo .etq{position:absolute;top:144px;width:124px;box-sizing:border-box;display:flex;align-items:center;gap:5px;text-align:left;text-align:center;font:800 11px/1.15 system-ui,sans-serif;color:#fff;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:9px;padding:3px 4px;box-shadow:0 3px 8px #0008;z-index:3}
+#pozo .etq img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none;border:1.5px solid #f5b301}#pozo .etq.riv img{border-color:#ff6b9a}#pozo .etq span{min-width:0;flex:1}
+#pozo .etq b{display:block;color:#ffd34d;font-size:11.5px;line-height:1.05;overflow-wrap:anywhere}
 #pozo .etq.riv{border-color:#ff6b9a}#pozo .etq.riv b{color:#ff9dbb}
 #turnoBig{position:absolute;left:0;right:0;top:737px;text-align:center;z-index:14;pointer-events:none;display:none}
 #turnoBig span{display:inline-block;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:16px;padding:6px 18px;font:900 21px/1.1 Outfit,system-ui,sans-serif;color:#ffd34d;box-shadow:0 4px 12px #0009;max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:tbIn .35s ease-out}
@@ -197,7 +198,8 @@ const AV=n=>"assets/avatars/avatar-"+String(n).padStart(2,"0")+".webp";
 /* 2/1/2027: figuritas con los personajes que hizo Gonzalo (assets/tapadita/figus). Nombres y valores puestos por Claude; se pueden cambiar. */
 const FIG=n=>"assets/tapadita/figus/"+n+".webp";
 const COMUNES=[["piedron","Piedrón",8],["brotecita","Brotecita",5],["vientito","Vientito",9],["nubi","Nubi",3],["coralina","Coralina",7],["nutri","Nutri",4],["escudo","Escudo",6],["mulita","Mulita Rayo",6],
- ["cascarudo","Cascarudo",2],["estrellita","Estrellita",5],["escarcha","Escarcha",7],["murci","Murci",3],["lechucita","Lechucita",4],["mamboreta","Mamboretá",8],["brasita","Brasita",10]]
+ ["cascarudo","Cascarudo",2],["estrellita","Estrellita",5],["escarcha","Escarcha",7],["murci","Murci",3],["lechucita","Lechucita",4],["mamboreta","Mamboretá",8],["brasita","Brasita",10],
+ /* 2/1/2027: 20 personajes más que hizo Gonzalo */ ["candombero","Candombero",9],["gequito","Gequito",4],["garza","Garza",7],["plumirex","Plumirex",8],["culebrita","Culebrita",5],["retazo","Retazo",3],["florimar","Florimar",6],["cotorra","Cotorra",5],["cuernito","Cuernito",9],["tortu","Tortu",4],["narvalito","Narvalito",6],["caracolito","Caracolito",2],["torito","Torito",8],["papelito","Papelito",3],["burbuja","Burbuja",4],["zumbi","Zumbi",5],["tuerquita","Tuerquita",7],["gelatina","Gelatina",3],["hongui","Hongui",6],["cometa","Cometa",9]]
  .map(([k,n,v],i)=>({id:"c"+i,n,img:FIG(k),v,t:"comun"}));
 /* 2/1/2027: especiales con las versiones que hizo Gonzalo; cada personaje tiene UNA sola versión especial (Gonzalo: «que no se repitan… todas distintas, elegí vos»). */
 const ESPECIALES=[
@@ -312,7 +314,7 @@ function pintarPozo(){
   const pz=S.pozo||[],n=pz.length,ancho=92,gap=28,x0=206-(n*ancho+(n-1)*gap)/2;
   /* 2/1/2027 (Gonzalo): que se vea cuáles están en juego: borde dorado + cartelito con la que elegiste y la que te eligió el rival. */
   $("pozo").innerHTML=pz.map((p,i)=>figHTML(p.c,{abajo:!p.vuelta,grande:true,extra:"p"+i+" enj"}).replace('class="fig','style="left:'+(x0+i*(ancho+gap))+'px;transform:rotate('+((i?1:-1)*(4+Math.random()*6)).toFixed(1)+'deg)" class="fig')
-    +`<div class="etq ${p.de===0?"riv":""}" style="left:${(n===2?(i?x0+ancho+gap+ancho-104+34:x0-34):x0+ancho/2-52).toFixed(0)}px">${p.de===1?"🎯 "+T("Vas por","You go for","Ты берёшь"):"😬 "+T("Va por tu","Goes for your","Берёт твою")}<b>${escH(p.c.n)} · ${p.c.v}</b></div>`).join("");
+    +`<div class="etq ${p.de===0?"riv":""}" style="left:${(n===2?(i?x0+ancho+gap+ancho-124+56:x0-56):x0+ancho/2-62).toFixed(0)}px"><img src="${p.c.img}" alt=""><span>${p.de===1?"🎯 "+T("Vas por","You go for","Ты берёшь"):"😬 "+T("Va por tu","Goes for your","Берёт твою")}<b>${escH(p.c.n)} · ${p.c.v}</b></span></div>`).join("");
 }
 
 function rondaElegir(){
