@@ -660,6 +660,11 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1798 «Portugués: popups de resultados y textos de partida»
+- **Qué pidió Gonzalo:** «Fíjate los popup de resultados y los textos que están dentro de los juegos».
+- **Qué se hizo:** se jugaron a lo bruto los 32 juegos en portugués hasta los resultados (script que toca botones al azar y junta lo que queda en español) y se tradujo lo que faltaba en `i18n-pt.js` (v=res1798): ~280 textos más (resultados de Contra Reloj, 100 Rioplatenses, Silabario, Ahorcado, Rosco, Palabra Secreta, Cruzadas, Impostor, Gira y encajá, Línea del tiempo, la promo «¿Te gusta…? Probá…», avisos de energía, novedades, invitación iPhone, liga) y una lista `RX` de frases armadas con nombres (Truco: «Vos cantó Truco · ¿El Pibe quiere?», «Vos y El Pibe ganan la mano», «🏆 ¡Ganaron…!», envido; «Probá X», «Seguir con X», «▶ Jugar X», categorías «Ropa · 5 letras», «🏠 Casa · puntos ×2», etc.).
+- **Comprobado:** 32 juegos sin errores nuevos (el único error visto, `hud` de Silabario al cerrar el juego con un temporizador vivo, ya existía y no tiene que ver). Siguen en español las preguntas/pistas y los nombres propios.
+
 ### 2/1/2027 — v1797 «Portugués: textos de adentro de todos los juegos»
 - **Qué pidió Gonzalo:** «Dale» (seguir traduciendo al portugués lo de adentro de los demás juegos).
 - **Qué se hizo:**
