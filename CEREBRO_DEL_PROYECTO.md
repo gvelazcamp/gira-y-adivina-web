@@ -660,6 +660,12 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1782 «La Tapadita: especiales más baratas»
+- **Qué pidió Gonzalo:** «Son muy caros los precios para nuestras cosas, fijate bien, ajustalo en comparación al juego».
+- **Referencia del juego:** ganar una partida da 🪙100–350, 1 vida 250, marcos 1250–5000, sobres de colección 3000. Como la especial **se pierde si te la ganan**, tiene que costar menos que algo que es tuyo para siempre.
+- **Qué se hizo (tapadita.html?v=11):** Plateadas 150/175/200/225/250, Doradas 350/400/450/500/550, Legendarias 700/800/900/1000/1200 (la más cara queda por debajo del marco más barato). Antes iban de 300 a 3000. El sobre común sigue en 150.
+- **Comprobado:** vitrina y partida en 412/360/1366 sin errores.
+
 ### 2/1/2027 — v1781 «La Tapadita: 15 especiales»
 - **Qué pidió Gonzalo:** mandó otras 25 versiones especiales: «Lo mismo acá» (sin repetir personaje).
 - **Qué se hizo (tapadita.html?v=10):** se sumaron los 6 personajes que no tenían especial: Brotecita Plateada 15 (🪙350, e10), Nutri Plateada 17 (450, e11), Piedrón Dorado 23 (900, e12), Escudo Dorado 24 (1100, e13), Nubi Legendaria 32 (2200, e14), Mulita Legendaria 31 (2100, e15). Total 15 especiales: los 15 personajes tienen una sola versión especial cada uno (5 plateadas, 5 doradas, 5 legendarias). Los ids e1–e9 no cambian.
