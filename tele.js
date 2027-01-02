@@ -431,12 +431,13 @@
     }
     function mostrarConga(){
       const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
-      const pa=(window.paisOrigenActual&&window.paisOrigenActual())||"UY",v=pa==="UY"?"conga":pa==="AR"?"chinchon":"rummy",fr=v==="rummy";
-      const tit=v==="conga"?L("¡Llegó la Conga!","Conga is here!","Конга уже здесь!"):v==="chinchon"?L("¡Llegó el Chinchón!","Chinchón is here!","Чинчон уже здесь!"):L("¡Llegó el Rummy!","Rummy is here!","Рамми уже здесь!");
+      const pa=(window.paisOrigenActual&&window.paisOrigenActual())||"UY",v=pa==="UY"?"conga":pa==="AR"?"chinchon":["BR","PT","AO","MZ"].includes(pa)?"pife":"rummy",fr=v==="rummy"||v==="pife";
+      const tit=v==="conga"?L("¡Llegó la Conga!","Conga is here!","Конга уже здесь!"):v==="chinchon"?L("¡Llegó el Chinchón!","Chinchón is here!","Чинчон уже здесь!"):v==="pife"?(window.GYA_PT?"Chegou o Pife!":L("¡Llegó el Pife!","Pife is here!","Пифе уже здесь!")):L("¡Llegó el Rummy!","Rummy is here!","Рамми уже здесь!");
       const txt=v==="conga"?L("La conga uruguaya de toda la vida: armá tus juegos con el comodín y cortá antes que los demás.","The classic Uruguayan Conga: build your sets with the joker and go out before everyone else.","Уругвайская конга: собирай комбинации с джокером и заканчивай раньше всех.")
         :v==="chinchon"?L("El chinchón de siempre: armá tus juegos, cortá con 5 o menos y buscá el ¡Chinchón! para ganar de una.","Classic Chinchón: build your sets, go out with 5 or less and hit a Chinchón to win at once.","Классический чинчон: собирай комбинации, заканчивай с 5 и меньше и собери «Чинчон», чтобы выиграть сразу.")
+        :v==="pife"?(window.GYA_PT?"O pife brasileiro: 9 cartas e dois baralhos. Forme trincas e sequências com as 9 e bata antes dos outros.":L("El pife brasileño: 9 cartas y dos mazos. Armá trincas y secuencias con las 9 y batí antes que los demás.","Brazilian Pife: 9 cards and two decks. Make sets and runs with all 9 and go out before everyone else.","Бразильский пифе: 9 карт и две колоды. Собери все 9 в комбинации и закончи раньше всех."))
         :L("Rummy con cartas francesas: armá escaleras y piernas, usá el joker y cortá antes que los demás.","Rummy with a standard deck: build runs and sets, use the joker and go out before everyone else.","Рамми с французской колодой: собирай серии и наборы, используй джокера и заканчивай раньше всех.");
-      const nom=v==="conga"?L("Conga","Conga","Конгу"):v==="chinchon"?L("Chinchón","Chinchón","Чинчон"):L("Rummy","Rummy","Рамми");
+      const nom=v==="conga"?L("Conga","Conga","Конгу"):v==="chinchon"?L("Chinchón","Chinchón","Чинчон"):v==="pife"?"Pife":L("Rummy","Rummy","Рамми");
       const c=document.createElement("div");c.id="popTeleNov";c.className="gya-conga";
       c.innerHTML=`<style>
 #popTeleNov.gya-conga{position:fixed;inset:0;z-index:99999;background:#10051bd8;display:grid;place-items:center;padding:12px;box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;color:#fff}

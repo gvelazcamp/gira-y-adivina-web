@@ -33,7 +33,7 @@ const D={
 "# victorias":"# vitórias","# partidas":"# partidas","# puntos":"# pontos","Nivel #":"Nível #","# armados":"# montados","# resueltos":"# resolvidos","Bolsa de #":"Bolsa de #",
 "Simulador #D":"Simulador #D","# vs #":"# vs #","Cartas con comodín":"Cartas com curinga","# triples":"# cestas de 3","# rondas":"# rodadas","# aciertos":"# acertos","# × #,#":"# × #,#",
 /* Nombres de los juegos */
-"Canicas":"Bolinhas","Tutti Frutti":"Stop","Palabra Secreta":"Palavra Secreta","El Rosco":"O Rosco","¡Agarrame un huevo!":"Pega um ovo!",
+"Canicas":"Bolinhas","El pife brasileño: 9 cartas, armá trincas y secuencias y batí":"O pife brasileiro: 9 cartas, forme trincas e sequências e bata","Tutti Frutti":"Stop","Palabra Secreta":"Palavra Secreta","El Rosco":"O Rosco","¡Agarrame un huevo!":"Pega um ovo!",
 "Ahorcado Rioplatense":"Forca Rioplatense","Concurso de Triples":"Concurso de 3 Pontos","Frases en Giro":"Frases em Giro",
 "Girá y Adiviná · Ruleta":"Gire e Adivinhe · Roleta","Girá y Adiviná · Velocidad":"Gire e Adivinhe · Velocidade","Girá y encajá":"Gire e encaixe",
 "Línea del tiempo":"Linha do tempo","Memoria en Giro":"Memória em Giro","Palabras Cruzadas":"Palavras Cruzadas","Puzzle":"Quebra-cabeça","Reloj Mental":"Relógio Mental",

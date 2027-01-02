@@ -486,6 +486,8 @@ Chinchón|Чинчон
 Rummy|Рамми
 El chinchón: armá juegos con comodín y cortá con 5 o menos|Чинчон: собирай комбинации с джокером и заканчивай с 5 очками или меньше
 Rummy con cartas francesas: armá juegos y cortá antes que los demás|Рамми французскими картами: собирай комбинации и заканчивай раньше всех
+El pife brasileño: 9 cartas, armá trincas y secuencias y batí|Бразильский пифе: 9 карт, собирай сеты и последовательности и заканчивай
+Pife|Пифе
 Canicas|Шарики
 Pegale a las canicas del otro y llevate las que toques|Попади в шарик соперника и забери те, которых коснулся
 Bolsa de 50|Мешок из 50

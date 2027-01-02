@@ -58,6 +58,7 @@ html,body{height:100%;background:#24163f;color:#fff;font-family:Outfit,system-ui
 #mano.yoTurno{filter:drop-shadow(0 0 6px #ffd54a66)}
 #mano .carta{margin-left:calc(var(--cw) * -.5);cursor:pointer;transition:transform .15s}
 #mano .carta:first-child{margin-left:0}
+body.pife #mano{--cw:min(16vw,96px)}
 #mano .carta.gap{margin-left:calc(var(--cw) * -.38)}
 #mano .carta.sel{transform:translateY(-22px)}
 #mano .carta.nueva{animation:entra .4s}
@@ -167,12 +168,17 @@ const azar=a=>a[Math.floor(Math.random()*a.length)];
 /* 30/12/2026 (Gonzalo): «para Argentina Chinchón (con sus reglas), para los demás Rummy con cartas francesas y para Uruguay dejamos Conga». La variante sale del país del jugador; en la sala manda la del que la creó. */
 const VARS={conga:{nom:["Conga","Conga","Конга"],fr:false,ocho:true,max:3,/* 30/12/2026 (Gonzalo): se corta con 3 o menos */sinJ:true,/* 30/12/2026 (Gonzalo): «la conga igual se hace sin comodín, del 1 al 7» */top:["🎉 ¡CONGA!","🎉 CONGA!","🎉 КОНГА!"]},
   chinchon:{nom:["Chinchón","Chinchón","Чинчон"],fr:false,ocho:false,max:5,sinJ:true,reglasCh:true,top:["🎉 ¡CHINCHÓN!","🎉 CHINCHÓN!","🎉 ЧИНЧОН!"]},
-  rummy:{reglasCh:true,nom:["Rummy","Rummy","Рамми"],fr:true,ocho:false,max:5,top:["🎉 ¡RUMMY!","🎉 RUMMY!","🎉 РАММИ!"]}};
-function varPais(){try{const q=new URLSearchParams(location.search).get("var");if(VARS[q])return q;}catch(_){}const p=miPais();return p==="UY"?"conga":p==="AR"?"chinchon":"rummy";}
+  rummy:{reglasCh:true,nom:["Rummy","Rummy","Рамми"],fr:true,ocho:false,max:5,top:["🎉 ¡RUMMY!","🎉 RUMMY!","🎉 РАММИ!"]},
+  /* 2/1/2027 (Gonzalo: «hacé todo el juego adaptado a pife, tengo 5 brasileros y quiero atraer Brasil»): Pife/Pif-paf brasileño.
+     2 mazos franceses sin comodín (104), 9 cartas, se da vuelta una al pozo, levantás y tirás; BATÍS cuando las 9 forman juegos
+     (trincas de palos distintos o secuencias del mismo palo, A-2-3 o Q-K-A). Sin enganches. Gana el primero que bate 3 veces. */
+  pife:{pife:true,nom:["Pife","Pife","Пифе"],fr:true,ocho:false,max:0,reparto:9,meta:3,top:["🎉 ¡BATIÓ!","🎉 GIN!","🎉 ПИФЕ!"]}};
+function varPais(){try{const q=new URLSearchParams(location.search).get("var");if(VARS[q])return q;}catch(_){}const p=miPais();return p==="UY"?"conga":p==="AR"?"chinchon":["BR","PT","AO","MZ"].includes(p)?"pife":"rummy";}
 let VAR=varPais();
 const V_=()=>VARS[(S&&S.var)||VAR]||VARS.conga;
 const nombreJ=()=>T(...V_().nom);
 const maxS=()=>V_().max;
+const REP=()=>V_().reparto||7,META_B=()=>V_().meta||3,esPife=()=>!!V_().pife;
 /* 30/12/2026 (Gonzalo pasó las reglas del chinchón): en Chinchón y Rummy, para cortar hay que combinar al menos 4 cartas (máx. 3 sueltas),
    no se puede cortar con los 2 comodines en la mano, y si se corta con −10 nadie engancha. La Conga queda como estaba. */
 const corteOK=(a,resto)=>a.suma<=maxS()&&(!V_().reglasCh||(a.sueltas.length<=3&&resto.filter(esJ).length<2));
@@ -189,20 +195,21 @@ const SND={carta:()=>ruido(.09,2600,.18),levanta:()=>ruido(.12,1800,.14),turno:(
 /* Baraja española de 48: 1 al 12 de los 4 palos (Gonzalo: «agregale 8 y 9»; las cartas del truco no los traen, están en assets/conga) + 2 comodines = 50. */
 /* Rummy: baraja francesa (h corazones, d diamantes, t tréboles, p picas; 1=As … 11 J, 12 Q, 13 K) + 2 jokers, en assets/conga/fr. */
 const PALOS=["o","c","e","b"],PFR=["h","d","t","p"],PN={o:"oro",c:"copa",e:"espada",b:"basto"},TODOS="ocebhdtp";
-const esJ=c=>c[0]==="J",palo=c=>c[0],num=c=>+c.slice(1),pos=c=>num(c)-1,esFr=c=>PFR.includes(c[0]),topPos=c=>esFr(c)?12:11;
+const esJ=c=>c[0]==="J",palo=c=>c[0].toLowerCase()/* pife: el 2.º mazo va con el palo en mayúscula (H5 = otro 5 de corazones) */,num=c=>+c.slice(1),pos=c=>num(c)-1,esFr=c=>PFR.includes(palo(c)),topPos=c=>esFr(c)?12:11;
 /* Puntos de una carta suelta: su número (Gonzalo: «el 10, el 11 y el 12 valen los mismos números»); el comodín suelto vale 25. */
 const valor=c=>esJ(c)?25:esFr(c)&&num(c)>10?10:num(c);/* rummy: J, Q y K valen 10 */
-const urlCarta=c=>esJ(c)?(V_().fr?"assets/conga/fr/joker.webp":"assets/conga/comodin.webp"):"assets/conga/c/"+c+".webp"; /* 30/12/2026: cartas propias de la Conga con el número grande y el palo dibujados en la carta (se agrandan y achican con ella) */
+const urlCarta=c=>esJ(c)?(V_().fr?"assets/conga/fr/joker.webp":"assets/conga/comodin.webp"):"assets/conga/c/"+palo(c)+c.slice(1)+".webp"; /* 30/12/2026: cartas propias de la Conga con el número grande y el palo dibujados en la carta (se agrandan y achican con ella) */
 function barajar(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function mazoNuevo(){const m=[],fr=V_().fr;for(const p of fr?PFR:PALOS)for(let n=1;n<=(fr?13:12);n++)m.push(p+n);m.push("J1","J2");return barajar(m);}
+function mazoNuevo(){const m=[],fr=V_().fr;if(esPife()){for(const p of PFR)for(let n=1;n<=13;n++)m.push(p+n,p.toUpperCase()+n);return barajar(m);}for(const p of fr?PFR:PALOS)for(let n=1;n<=(fr?13:12);n++)m.push(p+n);m.push("J1","J2");return barajar(m);}
 const ESP_IZQ=/^e[123]$/;const PRE=[];function precargar(){if(!V_().fr)["e1","e2","e3"].forEach(c=>{const im=new Image();im.src="assets/conga/c/"+c+"i.webp";PRE.push(im);});const fr=V_().fr,l=["J1"];for(const p of fr?PFR:PALOS)for(let n=1;n<=(fr?13:12);n++)l.push(p+n);l.forEach(c=>{const im=new Image();im.src=urlCarta(c);PRE.push(im);});}
 
 /* Juego: 3 o 4 cartas del mismo número (palos distintos). Escalera: 3 o más seguidas del mismo palo. Un comodín por juego. */
 function esJuego(cs){if(cs.length<3||cs.length>4)return false;const nj=cs.filter(c=>!esJ(c));if(cs.length-nj.length>1||nj.length<2)return false;
   const n=num(nj[0]);if(nj.some(c=>num(c)!==n))return false;return new Set(nj.map(palo)).size===nj.length;}
 function esEscalera(cs){if(cs.length<3)return false;const nj=cs.filter(c=>!esJ(c)),j=cs.length-nj.length;if(j>1||nj.length<2)return false;
-  const p=palo(nj[0]);if(nj.some(c=>palo(c)!==p))return false;const ps=nj.map(pos).sort((a,b)=>a-b);
-  for(let i=1;i<ps.length;i++)if(ps[i]===ps[i-1])return false;const hueco=ps[ps.length-1]-ps[0]+1-ps.length;return hueco<=j&&cs.length<=10;}
+  const p=palo(nj[0]);if(nj.some(c=>palo(c)!==p))return false;
+  const prueba=ps=>{ps.sort((a,b)=>a-b);for(let i=1;i<ps.length;i++)if(ps[i]===ps[i-1])return false;const hueco=ps[ps.length-1]-ps[0]+1-ps.length;return hueco<=j&&cs.length<=(esPife()?13:10);};
+  if(prueba(nj.map(pos)))return true;return esPife()&&nj.some(c=>num(c)===1)&&prueba(nj.map(c=>num(c)===1?13:pos(c)));/* pife: Q-K-A */}
 const esMeld=cs=>esJuego(cs)||esEscalera(cs);
 /* Mejor forma de armar la mano: menos puntos sueltos (búsqueda completa, son 7 u 8 cartas). */
 function arreglo(mano){const n=mano.length,N=1<<n,ok=new Uint8Array(N);
@@ -216,7 +223,7 @@ function arreglo(mano){const n=mano.length,N=1<<n,ok=new Uint8Array(N);
   const grupos=b.g.map(g=>ordenarMeld(mano.filter((_,i)=>g>>i&1)));
   return {suma:b.s,grupos,sueltas:mano.filter((_,i)=>!(usadas>>i&1)).sort(ordCarta)};}
 function ordCarta(a,b){if(esJ(a))return 1;if(esJ(b))return -1;return pos(a)-pos(b)||TODOS.indexOf(palo(a))-TODOS.indexOf(palo(b));}
-function ordenarMeld(cs){const nj=cs.filter(c=>!esJ(c)).sort(ordCarta),js=cs.filter(esJ);if(!js.length||esJuego(cs))return nj.concat(js);
+function ordenarMeld(cs){const nj=cs.filter(c=>!esJ(c)).sort(ordCarta),js=cs.filter(esJ);if(esPife()&&!esJuego(cs)&&nj.some(c=>num(c)===13)&&nj[0]&&num(nj[0])===1)nj.push(nj.shift());if(!js.length||esJuego(cs))return nj.concat(js);
   /* escalera: el comodín va en el hueco (o al final) */
   const out=[];let k=0;for(let i=0;i<nj.length;i++){if(i>0&&pos(nj[i])-pos(nj[i-1])>1&&k<js.length)out.push(js[k++]);out.push(nj[i]);}
   while(k<js.length){if(pos(nj[nj.length-1])<topPos(nj[0]))out.push(js[k++]);else out.unshift(js[k++]);}return out;}
@@ -226,7 +233,12 @@ function particion(seq){const n=seq.length,f=new Array(n+1).fill(Infinity),pr=ne
   const segs=[];let i=n;while(i>0){if(pr[i]>=0){segs.unshift({g:seq.slice(pr[i],i)});i=pr[i];}else{segs.unshift({s:seq[i-1]});i--;}}
   return {suma:f[n],segs};}
 /* Mejor carta para tirar (de 8): la que deja menos puntos sueltos. */
+/* Pife: los bots valoran las cartas en juego y los «casi juegos» (pares del mismo número o del mismo palo cerca). */
+function potencial(cs){let p=0;for(let i=0;i<cs.length;i++)for(let k=i+1;k<cs.length;k++){const a=cs[i],b=cs[k];if(a===b)continue;if(num(a)===num(b)&&palo(a)!==palo(b))p+=2;else if(palo(a)===palo(b)){const d=Math.abs(pos(a)-pos(b));const d2=Math.min(d,Math.abs((num(a)===1?13:pos(a))-(num(b)===1?13:pos(b))));if(d2===1)p+=2;else if(d2===2)p+=1;}}return p;}
+function puntajePife(resto){const a=arreglo(resto);return {a,s:(a.sueltas.length?0:1e6)+(resto.length-a.sueltas.length)*10+potencial(a.sueltas)};}
 function mejorDescarte(mano8,prohibida){let mejor=null;
+  if(esPife()){for(const c of new Set(mano8)){if(c===prohibida&&mano8.length>1)continue;const resto=mano8.slice();resto.splice(resto.indexOf(c),1);const {a,s}=puntajePife(resto);const v=-s+valor(c)*-.01;
+    if(!mejor||v<mejor.v)mejor={c,v,s,suma:a.suma,ok:a.sueltas.length===0,a};}return mejor;}
   for(const c of new Set(mano8)){if(c===prohibida&&mano8.length>1)continue;const resto=mano8.slice();resto.splice(resto.indexOf(c),1);const a=arreglo(resto);
     const ok=corteOK(a,resto),v=(ok?0:1e6)+a.suma*100-(esJ(c)?-5000:valor(c));if(!mejor||v<mejor.v)mejor={c,v,suma:a.suma,ok,a};}
   return mejor;}
@@ -257,7 +269,7 @@ const soyDueno=()=>MODO==="bots"||(MODO==="sala"&&soyHost);
 function nuevaPartida(jugadores){precargarV=VAR;S={var:VAR,jug:jugadores.map(j=>Object.assign({mano:[],pts:0,fuera:false},j)),mazo:[],pozo:[],id:Date.now()+"-"+Math.random().toString(36).slice(2,6),tt:0,turno:0,da:Math.floor(Math.random()*jugadores.length),fase:"",tomo:null,num:0,res:null,gan:null,seq:0,ult:null};repartir();precargar();$("titulo").textContent="🃏 "+nombreJ();}
 function repartir(){S.num++;S.mazo=mazoNuevo();S.pozo=[];S.res=null;S.tomo=null;
   S.jug.forEach(j=>{j.mano=[];});
-  const mano=sig(S.da);for(let r=0;r<7;r++)for(const i of activos())S.jug[i].mano.push(S.mazo.pop());
+  const mano=sig(S.da);for(let r=0;r<REP();r++)for(const i of activos())S.jug[i].mano.push(S.mazo.pop());
   if(V_().ocho)S.jug[mano].mano.push(S.mazo.pop());/* conga: el mano (a la derecha del que reparte) recibe 8 y arranca tirando; chinchón y rummy: todos 7 y el mano arranca levantando */
   /* chinchón y rummy: como en la mesa, se da vuelta una carta para empezar el pozo; el mano levanta esa o una del mazo */
   if(!V_().ocho)S.pozo.push(S.mazo.pop());
@@ -290,18 +302,19 @@ function entraEn(g,c){const f=escFija(g);
     const ij=g.findIndex(esJ);if(pos(c)===f.ini+ij)return {bloq:f.p+(f.ini+ij+1)};}
   return "";}
 function cortar(i,ar){const filas=[];const meld=ar.grupos.map(g=>g.slice()),engs=[],bloq=[];
-  const conga=ar.grupos.length===1&&ar.grupos[0].length===7&&esEscalera(ar.grupos[0])&&!(V_().sinJ&&ar.grupos[0].some(esJ));/* conga y chinchón: sin comodín */
-  filas.push({i,grupos:ar.grupos,sueltas:ar.sueltas,eng:[],suma:ar.suma,mas:ar.suma===0?-10:ar.suma});
-  const sinEng=V_().reglasCh&&ar.suma===0&&!conga;
+  const conga=!esPife()&&ar.grupos.length===1&&ar.grupos[0].length===7&&esEscalera(ar.grupos[0])&&!(V_().sinJ&&ar.grupos[0].some(esJ));/* conga y chinchón: sin comodín */
+  filas.push({i,grupos:ar.grupos,sueltas:ar.sueltas,eng:[],suma:ar.suma,mas:esPife()?1:ar.suma===0?-10:ar.suma});
+  const sinEng=esPife()||V_().reglasCh&&ar.suma===0&&!conga;
   for(const k of activos()){if(k===i)continue;const a=arreglo(S.jug[k].mano);let sueltas=a.sueltas.slice();const eng=[];
     /* las sueltas que entran en los juegos del que cortó se «enganchan» y no suman */
     let cambio_=!sinEng;while(cambio_){cambio_=false;for(const c of sueltas.slice()){for(const g of meld){const d=entraEn(g,c);if(d==="ini"||d==="fin"){if(d==="ini")g.unshift(c);else g.push(c);eng.push(c);engs.push({de:k,c,g:meld.indexOf(g)});sueltas.splice(sueltas.indexOf(c),1);cambio_=true;break;}}}}
     if(!sinEng)for(const c of sueltas)for(const g of meld){const d=entraEn(g,c);if(d&&d.bloq&&!bloq.some(b=>b.c===c))bloq.push({de:k,c,j:d.bloq});}
-    const suma=sueltas.reduce((s,c)=>s+valor(c),0);filas.push({i:k,grupos:a.grupos,sueltas,eng,suma,mas:suma});}
+    const suma=sueltas.reduce((s,c)=>s+valor(c),0);filas.push({i:k,grupos:a.grupos,sueltas,eng,suma,mas:esPife()?0:suma});}
   for(const f of filas){S.jug[f.i].pts+=f.mas;}
   const conEng=new Set(engs.map(e=>e.g));const melds=meld.map((g,x)=>conEng.has(x)&&!escFija(ar.grupos[x])?ordenarMeld(g):g);
   S.res={corto:i,conga,filas,melds,engs,sinEng,bloq};
   if(conga){S.gan=i;S.fase="fin";}
+  else if(esPife()){/* pife: cada batida suma 1; gana el primero que llega a 3 */if(S.jug[i].pts>=META_B()){S.gan=i;S.fase="fin";}else S.fase="mano";}
   else{for(const f of filas)if(S.jug[f.i].pts>LIMITE)S.jug[f.i].fuera=true;const v=activos();
     /* contra rivales online: si quedaste afuera, la partida termina (gana el que tiene menos) */
     const yo=jugYo();if(MODO==="bots"&&yo>=0&&S.jug[yo].fuera&&v.length>1){S.gan=v.reduce((b,k)=>S.jug[k].pts<S.jug[b].pts?k:b,v[0]);S.fase="fin";}
@@ -310,7 +323,7 @@ function cortar(i,ar){const filas=[];const meld=ar.grupos.map(g=>g.slice()),engs
 function siguienteMano(){if(!S||S.fase!=="mano")return;S.da=sig(S.da);repartir();}
 function rendirJug(i){if(!S||S.jug[i].fuera)return;S.jug[i].fuera=true;S.jug[i].rindio=true;const v=activos();
   if(v.length<=1){S.gan=v[0]??i;S.fase="fin";S.res=null;S.ult={k:"rinde",i};cambio();return;}
-  if(S.turno===i&&S.fase!=="mano"){if(S.fase==="tirar"&&S.jug[i].mano.length===8){S.pozo.push(S.jug[i].mano.pop());}S.turno=sig(i);S.fase="levantar";S.tomo=null;S.tt=Date.now();}
+  if(S.turno===i&&S.fase!=="mano"){if(S.fase==="tirar"&&S.jug[i].mano.length===REP()+1){S.pozo.push(S.jug[i].mano.pop());}S.turno=sig(i);S.fase="levantar";S.tomo=null;S.tt=Date.now();}
   if(S.da===i)S.da=sig(i);S.ult={k:"rinde",i};cambio();}
 /* 1) si se cierra la app o se corta internet, la partida queda guardada y se puede seguir (contra rivales online y la sala del anfitrión) */
 const LS_PART="gya_conga_guardada";
@@ -335,7 +348,8 @@ function programarBot(){clearTimeout(botT);if(!S||!soyDueno()||S.fase==="fin")re
   const extra=S.ult&&S.ult.k==="reparte"?ANIM_MS:0;botT=setTimeout(()=>botJugar(S.turno),extra+(S.fase==="levantar"?900+Math.random()*700:1000+Math.random()*900));}
 function botJugar(i){if(!S||S.turno!==i||!S.jug[i].bot)return;const J=S.jug[i];
   if(S.fase==="levantar"){const top=S.pozo[S.pozo.length-1];let pozo=false;
-    if(top){const ahora=arreglo(J.mano).suma,con=mejorDescarte(J.mano.concat(top),top);pozo=(con.ok&&ahora>maxS())||(con.suma<ahora-2&&Math.random()<.85)||esJ(top);}
+    if(top&&esPife()){const base=puntajePife(J.mano).s,con=mejorDescarte(J.mano.concat(top),top);pozo=con.ok||con.s>=base+6;}
+    else if(top){const ahora=arreglo(J.mano).suma,con=mejorDescarte(J.mano.concat(top),top);pozo=(con.ok&&ahora>maxS())||(con.suma<ahora-2&&Math.random()<.85)||esJ(top);}
     accion(i,"lev",pozo?"pozo":"mazo");return;}
   if(S.fase==="tirar"){let d=mejorDescarte(J.mano,S.tomo);
     if(d.ok){accion(i,"cortar",d.c);return;}
@@ -355,7 +369,7 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
   const R=$("rivales");R.innerHTML="";
   for(let k=1;k<n;k++){const i=(Math.max(0,yo)+k)%n,j=S.jug[i];const d=document.createElement("div");d.dataset.i=i;d.className="riv"+(i===S.turno&&S.fase!=="mano"&&S.fase!=="fin"?" turno":"")+(j.fuera?" fuera":"");
     const av=urlAv(j.av);d.innerHTML=`${i===S.da?`<span class="da">🃏 ${T("da","deals","сдаёт")}</span>`:""}<span class="pens">${S.fase==="levantar"?"🤔":"✋"}</span><div class="cab">${av?`<img class="av" src="${av}" alt="">`:""}<img class="f" src="${urlB(j.pais)}" alt=""><b>${escH(j.nom)}</b></div>
-      <div class="dors">${j.fuera?"":"<i></i>".repeat(Math.min(8,j.mano.length))}</div><div class="pt">${j.fuera?(j.rindio?"🏳️ ":"❌ ")+T("afuera","out","выбыл"):j.pts+" / "+LIMITE}</div>`;R.appendChild(d);}
+      <div class="dors">${j.fuera?"":"<i></i>".repeat(Math.min(REP()+1,j.mano.length))}</div><div class="pt">${j.fuera?(j.rindio?"🏳️ ":"❌ ")+T("afuera","out","выбыл"):esPife()?"🏆 "+j.pts+" / "+META_B():j.pts+" / "+LIMITE}</div>`;R.appendChild(d);}
   $("mazoN").textContent=S.mazo.length+" "+T("cartas","cards","карт");
   const top=S.pozo[S.pozo.length-1],pz=$("pozo").querySelector(".carta");
   const enVuelo=vueloTira===S.seq,muestra=enVuelo?S.pozo[S.pozo.length-2]:top;
@@ -375,9 +389,10 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
     {const ul=M.lastElementChild;if(ul&&ESP_IZQ.test(ul.dataset.c))ul.style.backgroundImage="url("+urlCarta(ul.dataset.c)+")";}
     const ar={suma:pa.suma};
     ultMano=J.mano.slice();
-    const su=$("yoSu");if(J.mano.length===8){const d=mejorDescarte(J.mano,S.tomo);su.textContent=d.ok?"✂️ "+T("¡Podés cortar!","You can cut!","Можно закончить!"):T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",d.ok);}
+    const su=$("yoSu");if(J.mano.length===REP()+1){const d=mejorDescarte(J.mano,S.tomo);su.textContent=d.ok?(esPife()?"🏁 "+T("¡Podés batir!","You can go out!","Можно закончить!"):"✂️ "+T("¡Podés cortar!","You can cut!","Можно закончить!")):T("Sueltas: ","Loose: ","Свободные: ")+(esPife()?pa.segs.filter(x=>x.s).length+" "+T("cartas","cards","карт"):ar.suma);su.classList.toggle("ok",d.ok);}
+    else if(esPife()){const ns=pa.segs.filter(x=>x.s).length;su.textContent=T("Sueltas: ","Loose: ","Свободные: ")+ns+" "+T("cartas","cards","карт");su.classList.toggle("ok",!ns);}
     else{su.textContent=T("Sueltas: ","Loose: ","Свободные: ")+ar.suma;su.classList.toggle("ok",ar.suma<=maxS());}
-    $("yoPt").textContent=(J.fuera?"❌ ":"")+J.pts+" / "+LIMITE;$("yoN").textContent=(yo===S.da?"🃏 ":"")+J.nom;$("yoF").src=urlB(J.pais);}
+    $("yoPt").textContent=(J.fuera?"❌ ":"")+(esPife()?"🏆 "+J.pts+" / "+META_B():J.pts+" / "+LIMITE);document.body.classList.toggle("pife",esPife());$("yoN").textContent=(yo===S.da?"🃏 ":"")+J.nom;$("yoF").src=urlB(J.pais);}
   /* mensaje */
   const quien=enVuelo&&S.ult?S.jug[S.ult.i]:S.jug[S.turno];let m="";
   if(S.fase==="mano"||S.fase==="fin")m="";
@@ -388,7 +403,7 @@ function pintar(){if(!S)return;const yo=jugYo();const n=S.jug.length;
   pintarAcciones(miTurno);
   $("bRendir").hidden=!(S.fase!=="fin"&&J&&!J.fuera);
   $("tiempo").hidden=!(MODO==="sala"&&S.fase!=="mano"&&S.fase!=="fin");
-  const ak=S.id+"|"+S.num;if(ak!==animClave){animClave=ak;if(S.ult&&S.ult.k==="reparte"&&S.jug.every(j=>j.mano.length<=8&&j.mano.length>=7||j.fuera))animBarajar();}
+  const ak=S.id+"|"+S.num;if(ak!==animClave){animClave=ak;if(S.ult&&S.ult.k==="reparte"&&S.jug.every(j=>j.mano.length<=REP()+1&&j.mano.length>=REP()||j.fuera))animBarajar();}
   if(pintar.vio!==S.seq){pintar.vio=S.seq;sonidosCambio();vueloRival();}
   if(S.fase==="mano"||S.fase==="fin")mostrarResultado();else if(resMostrado){resMostrado=0;cerrarM();}}
 /* 30/12/2026 (Gonzalo: «te deja agarrar del mazo apenas levantó el rival»): la jugada del rival se ve volar.
@@ -414,12 +429,12 @@ function pintarAcciones(miTurno){const A_=$("acciones");A_.innerHTML="";const yo
   /* 30/12/2026 (Gonzalo: «dice ¡Podés cortar! y no se corta»): si se puede cortar tirando alguna carta, el botón Cortar está siempre;
      si la carta subida no es la que deja cortar, corta tirando la que sí (y lo dice) */
   const mj=mejorDescarte(J.mano,S.tomo),puedeMj=mj.ok&&mj.c;
-  const botCortarMj=()=>{const c=document.createElement("button");c.className="cortar";c.textContent="✂️ "+T("Cortar","Cut","Закончить")+(mj.suma===0?" (-10)":"")+(sel?" · "+T("tirás ","discarding ","сбросив ")+nombreCarta(mj.c):"");c.onclick=()=>hacer("cortar",mj.c);A_.appendChild(c);};
+  const botCortarMj=()=>{const c=document.createElement("button");c.className="cortar";c.textContent=(esPife()?"🏁 "+T("Batir","Go out","Закончить"):"✂️ "+T("Cortar","Cut","Закончить")+(mj.suma===0?" (-10)":""))+(sel?" · "+T("tirás ","discarding ","сбросив ")+nombreCarta(mj.c):"");c.onclick=()=>hacer("cortar",mj.c);A_.appendChild(c);};
   if(!sel){if(puedeMj)botCortarMj();return;}
   if(sel===S.tomo&&J.mano.length>1){if(puedeMj){botCortarMj();return;}A_.innerHTML=`<span style="font-size:.85rem;font-weight:700;opacity:.9">${T("No podés tirar la carta que levantaste del pozo","You can't discard the card you took from the pile","Нельзя сбросить карту, взятую из сброса")}</span>`;return;}
   const resto=J.mano.slice();resto.splice(resto.indexOf(sel),1);const ar=arreglo(resto);
   const b=document.createElement("button");b.className="tirar";b.textContent="⬆️ "+T("Tirar","Discard","Сбросить");b.onclick=()=>hacer("tirar",sel);A_.appendChild(b);
-  if(corteOK(ar,resto)){const c=document.createElement("button");c.className="cortar";c.textContent="✂️ "+T("Cortar","Cut","Закончить")+(ar.suma===0?" (-10)":"");c.onclick=()=>hacer("cortar",sel);A_.appendChild(c);}else if(puedeMj)botCortarMj();}
+  if(corteOK(ar,resto)){const c=document.createElement("button");c.className="cortar";c.textContent=esPife()?"🏁 "+T("Batir","Go out","Закончить"):"✂️ "+T("Cortar","Cut","Закончить")+(ar.suma===0?" (-10)":"");c.onclick=()=>hacer("cortar",sel);A_.appendChild(c);}else if(puedeMj)botCortarMj();}
 function tocarCarta(c){if(bloqueado())return;const yo=jugYo();if(!S||S.turno!==yo||S.fase!=="tirar"){if(S&&S.turno===yo&&S.fase==="levantar")toast(T("Primero levantá del mazo o del pozo","First draw from the deck or the pile","Сначала возьми карту"));return;}
   sel=sel===c?null:c;tono(660,.05,"sine",.04);pintar();}
 function hacer(a,c){if(bloqueado())return;const yo=jugYo();sel=null;const ord=a==="cortar"?orden.filter(x=>x!==c):null;if(MODO==="sala"&&!soyHost){mandar({k:"acc",a,c,ord});return;}if(!accion(yo,a,c,ord)){SND.mal();pintar();}}
@@ -494,8 +509,8 @@ function animarEnganches(r,clave){if(!r.engs||!r.engs.length)return;const msg=$(
     ruido(.06,2400,.1);},700+n*1500));}
 function mostrarResultado(){const clave=S.seq+"|"+S.fase;if(resMostrado===clave)return;resMostrado=clave;const yo=jugYo();
   let h="";const r=S.res;
-  if(r){const c=S.jug[r.corto];h+=`<h1>${r.conga?T(...V_().top):"✂️ "+escH(c.nom)+T(" cortó"," cut"," закончил")}</h1>`;if(r.conga)h+=`<p>${r.corto===jugYo()?T("¡Juntaste las 7 en escalera y ganás la partida!","You got all 7 in a run and win the match!","Ты собрал все 7 по порядку и выиграл партию!"):escH(c.nom)+T(" juntó las 7 en escalera y gana la partida."," got all 7 in a run and wins the match."," собрал все 7 по порядку и выиграл партию.")}</p>`;
-    h+=`<div class="res">`+r.filas.map(f=>{const j=S.jug[f.i];return `<div class="rf${f.i===r.corto?" corto":""}"><div class="rh"><b>${f.i===r.corto?"✂️ ":""}${escH(j.nom)}${f.i===yo?" ("+T("vos","you","ты")+")":""}</b><span>${f.mas>0?"+":""}${f.mas} → ${j.pts}</span></div><div class="rc">${(f.i===r.corto&&r.melds?r.melds:f.grupos).map(g=>grupoHtml(g,"",c=>f.i===r.corto&&r.engs&&r.engs.some(e=>e.c===c)?"eng llega":"")).join("")}${f.sueltas.length?grupoHtml(f.sueltas,"sueltas"):""}${f.eng&&f.eng.length?`<span class="engl">🔗</span>${grupoHtml(f.eng,"enganche",()=>"sale")}`:(f.i===yo&&f.i!==r.corto&&f.sueltas.length&&!r.conga&&!(r.bloq&&r.bloq.some(b=>b.de===yo))?`<span class="sineng">🔗 ${r.sinEng?T("Cortó con −10: no se puede enganchar","They went out with −10: no laying off","Закончил с −10: добавлять нельзя"):T("No tenías cartas para enganchar","You had no cards to lay off","Нечего было добавить")}</span>`:"")}</div></div>`;}).join("")+`</div>`+(r.bloq&&r.bloq.length&&!r.conga?r.bloq.map(b=>`<div class="bloqm">🃏 ${r.corto===yo?T("Usaste","You used","Ты использовал"):"<b>"+escH(S.jug[r.corto].nom)+"</b> "+T("usó","used","использовал")} ${T("el comodín como","the joker as","джокера как")} <b>${nombreCarta(b.j)}</b>: ${b.de===yo?T("no podés enganchar el tuyo","you can't lay off yours","свою добавить нельзя"):"<b>"+escH(S.jug[b.de].nom)+"</b> "+T("no lo puede enganchar","can't lay it off","не может её добавить")}</div>`).join(""):"")+(r.engs&&r.engs.length?`<div id="engMsg"></div>`:"");}
+  if(r){const c=S.jug[r.corto];h+=`<h1>${r.conga?T(...V_().top):esPife()?"🏁 "+escH(c.nom)+T(" batió"," went out"," закончил"):"✂️ "+escH(c.nom)+T(" cortó"," cut"," закончил")}</h1>`;if(r.conga)h+=`<p>${r.corto===jugYo()?T("¡Juntaste las 7 en escalera y ganás la partida!","You got all 7 in a run and win the match!","Ты собрал все 7 по порядку и выиграл партию!"):escH(c.nom)+T(" juntó las 7 en escalera y gana la partida."," got all 7 in a run and wins the match."," собрал все 7 по порядку и выиграл партию.")}</p>`;
+    h+=`<div class="res">`+r.filas.map(f=>{const j=S.jug[f.i];return `<div class="rf${f.i===r.corto?" corto":""}"><div class="rh"><b>${f.i===r.corto?(esPife()?"🏁 ":"✂️ "):""}${escH(j.nom)}${f.i===yo?" ("+T("vos","you","ты")+")":""}</b><span>${esPife()?(f.i===r.corto?"🏆 +1 → "+j.pts:T("sueltas ","loose ","свободные ")+f.sueltas.length+" · 🏆 "+j.pts):(f.mas>0?"+":"")+f.mas+" → "+j.pts}</span></div><div class="rc">${(f.i===r.corto&&r.melds?r.melds:f.grupos).map(g=>grupoHtml(g,"",c=>f.i===r.corto&&r.engs&&r.engs.some(e=>e.c===c)?"eng llega":"")).join("")}${f.sueltas.length?grupoHtml(f.sueltas,"sueltas"):""}${f.eng&&f.eng.length?`<span class="engl">🔗</span>${grupoHtml(f.eng,"enganche",()=>"sale")}`:(f.i===yo&&f.i!==r.corto&&f.sueltas.length&&!r.conga&&!(r.bloq&&r.bloq.some(b=>b.de===yo))?`<span class="sineng">🔗 ${r.sinEng?(esPife()?T("En el pife no se engancha","No laying off in Pife","В пифе добавлять нельзя"):T("Cortó con −10: no se puede enganchar","They went out with −10: no laying off","Закончил с −10: добавлять нельзя")):T("No tenías cartas para enganchar","You had no cards to lay off","Нечего было добавить")}</span>`:"")}</div></div>`;}).join("")+`</div>`+(r.bloq&&r.bloq.length&&!r.conga?r.bloq.map(b=>`<div class="bloqm">🃏 ${r.corto===yo?T("Usaste","You used","Ты использовал"):"<b>"+escH(S.jug[r.corto].nom)+"</b> "+T("usó","used","использовал")} ${T("el comodín como","the joker as","джокера как")} <b>${nombreCarta(b.j)}</b>: ${b.de===yo?T("no podés enganchar el tuyo","you can't lay off yours","свою добавить нельзя"):"<b>"+escH(S.jug[b.de].nom)+"</b> "+T("no lo puede enganchar","can't lay it off","не может её добавить")}</div>`).join(""):"")+(r.engs&&r.engs.length?`<div id="engMsg"></div>`:"");}
   if(S.fase==="fin"){const g=S.jug[S.gan],gane=S.gan===yo;
     h+=`<div class="grande">${gane?"🏆 "+T("¡Ganaste!","You win!","Победа!"):"🏁 "+escH(g.nom)+T(" ganó"," wins"," победил")}</div>`;
     h+=`<div class="tot">${S.jug.map(j=>`<span class="${j.fuera?"out":""}">${escH(j.nom)}: ${j.pts}</span>`).join("")}</div><div id="defFin"></div>`;
@@ -520,7 +535,15 @@ function cerrarM(){$("capaM").hidden=true;}
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d);}d.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>d.remove(),2600);}
 function aviso(t,ms,fs){const a=$("aviso");a.textContent=t;a.style.fontSize=fs||"";a.classList.add("ver");clearTimeout(aviso.k);aviso.k=setTimeout(()=>a.classList.remove("ver"),ms||1100);}
 function conFicha(f){try{const F=parent.Fichas;if(F&&!F.usar("conga",f))return false;}catch(_){}return true;}
-function reglasHtml(){const v=S&&S.var||VAR,fr=v==="rummy",cg=v==="conga",nm=nombreJ();return `<ul class="reglas">
+function reglasHtml(){const v=S&&S.var||VAR,fr=v==="rummy",cg=v==="conga",nm=nombreJ();
+  if(v==="pife")return `<ul class="reglas">
+<li>${T("Se juega con <b>dos mazos franceses</b> (104 cartas), <b>sin comodín</b>.","Played with <b>two French decks</b> (104 cards), <b>no jokers</b>.","Играют <b>двумя французскими колодами</b> (104 карты), <b>без джокеров</b>.")} ${T("Se reparten <b>9 cartas</b> a cada uno, se da vuelta una para empezar el pozo y arranca el de la derecha del que da, levantando.","Everyone gets <b>9 cards</b>, one card is turned up to start the pile, and the player after the dealer starts by drawing.","Всем по <b>9 карт</b>, одна карта открывается в сброс; начинает следующий за сдающим — он берёт карту.")}</li>
+<li>${T("En tu turno levantás una del <b>mazo</b> o del <b>pozo</b> y tirás una: tocá la carta para que suba y tocá el pozo (o arrastrala hasta el pozo).","On your turn, draw one from the <b>deck</b> or the <b>discard pile</b> and discard one: tap a card to raise it and tap the pile (or drag it onto the pile).","В свой ход возьми карту из <b>колоды</b> или <b>сброса</b> и сбрось одну: нажми на карту и нажми на сброс (или перетащи её туда).")}</li>
+<li>${T("Armá <b>trincas</b> (3 o 4 del mismo número, de palos distintos) o <b>secuencias</b> de 3 o más seguidas del mismo palo (A-2-3 … Q-K-A).","Make <b>sets</b> (3 or 4 of the same rank, different suits) or <b>runs</b> of 3+ in a row of the same suit (A-2-3 … Q-K-A).","Собирай <b>сеты</b> (3–4 карты одного номинала разных мастей) или <b>последовательности</b> из 3+ карт одной масти (A-2-3 … Q-K-A).")} ${T("<b>Arrastrá tus cartas</b> para acomodarlas; las que forman juego se marcan con una raya de color.","<b>Drag your cards</b> to arrange them; cards that form a group get a coloured line.","<b>Перетаскивай карты</b>; комбинации подчёркиваются цветом.")}</li>
+<li>${T("<b>Batís</b> cuando, después de levantar, tus 9 cartas forman juegos y tirás la que sobra. En el pife no se engancha.","You <b>go out</b> when, after drawing, all 9 of your cards form groups and you discard the extra one. No laying off in Pife.","<b>Заканчиваешь</b>, когда после взятия все 9 карт в комбинациях и ты сбрасываешь лишнюю. Добавлять к чужим нельзя.")}</li>
+<li>${T("Cada batida vale 🏆 1. <b>Gana el primero que bate 3 veces.</b>","Each time you go out is worth 🏆 1. <b>First to go out 3 times wins.</b>","Каждый выход — 🏆 1. <b>Побеждает тот, кто первым закончит 3 раза.</b>")}</li>
+<li>${T("Las cartas se mezclan <b>al azar</b> en cada mano, igual para todos. Nadie ve tus cartas: tampoco los rivales online.","Cards are shuffled <b>at random</b> every hand, the same for everyone. Nobody sees your cards, not even online opponents.","Карты тасуются <b>случайно</b> каждую раздачу, одинаково для всех. Никто не видит твои карты, даже соперники онлайн.")}</li></ul>`;
+  return `<ul class="reglas">
 <li>${fr?T("Se juega con la <b>baraja francesa</b> de 52 cartas y <b>2 jokers</b>.","Played with the 52-card <b>French deck</b> plus <b>2 jokers</b>.","Играют <b>французской колодой</b> из 52 карт и <b>2 джокерами</b>."):T("Se juega con la baraja española de 48 cartas (con 8 y 9) y <b>2 comodines</b>.","Played with the 48-card Spanish deck (with 8s and 9s) plus <b>2 jokers</b>.","Играют испанской колодой из 48 карт (с 8 и 9) и <b>2 джокерами</b>.")}
  ${cg?T("Se reparten <b>7 cartas</b>; el mano (a la derecha del que da) recibe <b>8</b> y arranca tirando.","Everyone gets <b>7 cards</b>; the first player gets <b>8</b> and starts by discarding.","Всем по <b>7 карт</b>, первому — <b>8</b>, он начинает со сброса."):T("Se reparten <b>7 cartas</b> a cada uno, se da vuelta una carta para empezar el pozo y arranca el de la derecha del que da, levantando.","Everyone gets <b>7 cards</b>, one card is turned face up to start the pile, and the player after the dealer starts by drawing.","Всем по <b>7 карт</b>, одна карта открывается в сброс; начинает следующий за сдающим — он берёт карту.")}</li>
 <li>${T("En tu turno levantás una del <b>mazo</b> o del <b>pozo</b> y tirás una: tocá la carta para que suba y tocá el pozo (o arrastrala hasta el pozo).","On your turn, draw one from the <b>deck</b> or the <b>discard pile</b> and discard one: tap a card to raise it and tap the pile (or drag it onto the pile).","В свой ход возьми карту из <b>колоды</b> или <b>сброса</b> и сбрось одну: нажми на карту, чтобы поднять её, и нажми на сброс (или перетащи её туда).")}</li>
@@ -537,8 +560,9 @@ function irMenu(){clearTimeout(botT);animClave="";animHasta=0;$("barajar").hidde
   VAR=VAR_ELEGIDA||varPais();$("titulo").textContent="🃏 "+nombreJ();let gz=false;try{gz=typeof parent.esGonzalo==="function"&&parent.esGonzalo();}catch(_){}
   const desc={conga:T("La conga uruguaya: armá juegos y escaleras con la baraja española y cortá antes que los demás.","Uruguayan Conga: make sets and runs with the Spanish deck and cut before the others.","Уругвайская конга: собирай комбинации испанскими картами и заканчивай раньше всех."),
     chinchon:T("El chinchón: armá juegos y escaleras con la baraja española, cortá con 5 o menos y buscá el ¡chinchón!","Chinchón: make sets and runs with the Spanish deck, cut with 5 or less and go for chinchón!","Чинчон: собирай комбинации испанскими картами, заканчивай с 5 очками или меньше и собери чинчон!"),
-    rummy:T("Rummy con cartas francesas: armá juegos y escaleras y cortá antes que los demás.","Rummy with French cards: make sets and runs and cut before the others.","Рамми французскими картами: собирай комбинации и заканчивай раньше всех.")}[VAR];
-  capaM(`<img class="logo" src="${VAR==="rummy"?"assets/conga/fr/joker.webp":"assets/conga/comodin.webp"}" alt=""><h1>🃏 ${nombreJ()}</h1><p>${desc}${g.ganadas?" 🏆 "+g.ganadas:""}</p>${gz?`<div class="fila2" id="mVar" style="margin-bottom:4px">${Object.keys(VARS).map(k=>`<button class="btn ${k===VAR?"def":"s"}" data-v="${k}" style="padding:8px;font-size:.85rem">${VARS[k].nom[0]}</button>`).join("")}</div>`:""}
+    rummy:T("Rummy con cartas francesas: armá juegos y escaleras y cortá antes que los demás.","Rummy with French cards: make sets and runs and cut before the others.","Рамми французскими картами: собирай комбинации и заканчивай раньше всех."),
+    pife:T("El pife brasileño: 9 cartas y dos mazos. Armá trincas y secuencias con las 9 y batí antes que los demás. Gana el primero que bate 3 veces.","Brazilian Pife: 9 cards, two decks. Make sets and runs with all 9 and go out before the others. First to go out 3 times wins.","Бразильский пифе: 9 карт и две колоды. Собери все 9 в комбинации и закончи раньше всех. Побеждает тот, кто первым закончит 3 раза.")}[VAR];
+  capaM(`<img class="logo" src="${VAR==="pife"?"assets/conga/c/h1.webp":VAR==="rummy"?"assets/conga/fr/joker.webp":"assets/conga/comodin.webp"}" alt=""><h1>🃏 ${nombreJ()}</h1><p>${desc}${g.ganadas?" 🏆 "+g.ganadas:""}</p>${gz?`<div class="fila2" id="mVar" style="margin-bottom:4px">${Object.keys(VARS).map(k=>`<button class="btn ${k===VAR?"def":"s"}" data-v="${k}" style="padding:8px;font-size:.85rem">${VARS[k].nom[0]}</button>`).join("")}</div>`:""}
   ${(()=>{const pg=partidaGuardada();return pg?`<button class="btn wpp" id="mSeguir">▶ ${pg.modo==="sala"&&!pg.host?T("Volver a la sala ","Back to room ","Вернуться в комнату ")+escH(pg.sala):T("Seguir la partida que se cortó","Resume the interrupted match","Продолжить прерванную партию")+(pg.S?" · "+T("mano ","hand ","раздача ")+pg.S.num:"")}</button>`:"";})()}
   <button class="btn p" id="mBots">🌐 ${T("Jugar online","Play online","Играть онлайн")}</button>
   <button class="btn wpp" id="mSala">👥 ${T("Jugar con amigos","Play with friends","Играть с друзьями")}</button>
