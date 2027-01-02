@@ -6,7 +6,11 @@
    Ranking mundial «Frenaron justo en 10,00»: los jugadores reales (Supabase gya_ranking, grupo "reloj10",
    logros = veces que clavaron 10,00) junto con jugadores bot (máximo 8, a pedido de Gonzalo). Local en gya_reloj_mental. */
 const RelojMental=(()=>{
-  const CLAVE="gya_reloj_mental",RK="reloj10",META=10000,RONDAS=5,VIS=[3000,2500,2000,1500,1000],SC=20000,TOPE=META+8000;
+  const CLAVE="gya_reloj_mental",RK="reloj10",RONDAS=5,VIS=[3000,2500,2000,1500,1000],SC=20000;
+  /* 2/1/2027 (Gonzalo: «las 5 rondas quedaron en solo 10 segundos, era algún tiempo más»): cada ronda tiene su meta,
+     como en la tele (5-6, 7-8, 10, 12-13 y 15 s), en orden al azar. El ranking mundial sigue contando solo los 10,00 clavados. */
+  let META=10000,TOPE=18000;const metasNuevas=()=>[5000+Math.round(Math.random()*10)*100,7000+Math.round(Math.random()*10)*100,10000,12000+Math.round(Math.random()*10)*100,15000].sort(()=>Math.random()-.5);
+  const ponerMeta=ms=>{META=ms;TOPE=ms+8000;};const seg=ms=>(ms/1000).toFixed(ms%1000?1:0).replace(".",",");
   const L=(es,en,ru)=>{const r=!!(window.GYA_RU||window.GyaRuMenuActive?.());return r?ru:window.GYA_IDIOMA==="en"?en:es;};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const bip_=(f,d,t,g)=>{try{if(typeof bip==="function")bip(f,d,t,g);}catch(e){}};
@@ -14,7 +18,7 @@ const RelojMental=(()=>{
   const clavado=ms=>ms!=null&&Math.round(ms/10)===META/10;
   const tierDe=ms=>{if(ms==null)return 5;if(clavado(ms))return 0;const d=Math.round(Math.abs(ms-META)/10)*10;return d<=100?1:d<=400?2:d<=1000?3:4;};
   const PTS=[5,3,2,1,0,0],TC=["#ffd23f","#ffd23f","#3dff8a","#7fd0ff","#ff9a9a","#ff9a9a"];
-  const tierTxt=t=>[L("¡10,00 CLAVADO!","10.00 NAILED IT!","10,00 В ТОЧКУ!"),L("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"),L("¡Muy cerca!","So close!","Очень близко!"),L("Cerca","Close","Близко"),L("Lejos","Too far","Далеко"),L("No apretó","Didn't press","Не нажал")][t];
+  const tierTxt=t=>[(META===10000?L("¡10,00 CLAVADO!","10.00 NAILED IT!","10,00 В ТОЧКУ!"):L("¡CLAVADO!","NAILED IT!","В ТОЧКУ!")),L("¡PERFECTO!","PERFECT!","ИДЕАЛЬНО!"),L("¡Muy cerca!","So close!","Очень близко!"),L("Cerca","Close","Близко"),L("Lejos","Too far","Далеко"),L("No apretó","Didn't press","Не нажал")][t];
   /* ---------- Memoria local ---------- */
   let st={aciertos:0,partidas:0,mejor:0,mejorMs:null};
   try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&typeof d==="object")st={...st,...d};}catch(e){}
@@ -99,7 +103,7 @@ const RelojMental=(()=>{
     x.save();x.font="800 "+Math.round(RR*.22)+"px ui-monospace,Consolas,monospace";x.textAlign="center";x.textBaseline="middle";x.shadowColor=o.digC;x.shadowBlur=10;x.fillStyle=o.digC;x.fillText(o.dig,CX,CY+RR*.35);x.restore();
     if(o.tapa>0){x.save();x.globalAlpha=o.tapa;x.beginPath();x.arc(CX,CY,RR-band-4,0,7);const gc=x.createRadialGradient(CX,CY,8,CX,CY,RR);gc.addColorStop(0,"#43228a");gc.addColorStop(1,"#140b3a");x.fillStyle=gc;x.fill();
       tx("?",CX,CY+RR*.08,RR*.95*(1+Math.sin(performance.now()/240)*.07),"#ffd23f");x.restore();}
-    tx("🎯 10 s",CX,CY-RR*.33,RR*.16,"#ffd23f");
+    tx("🎯 "+seg(META)+" s",CX,CY-RR*.33,RR*.16,"#ffd23f");
     x.beginPath();x.arc(CX,CY,RR*.075,0,7);x.fillStyle="#ffd86b";x.fill();x.lineWidth=2;x.strokeStyle="#4a3008";x.stroke();
     if(o.big){x.save();x.beginPath();x.arc(CX,CY,RR-band-4,0,7);x.fillStyle="#050c2acc";x.fill();tx(o.big,CX,CY+RR*.06,RR*.95,"#fff");x.restore();}
     (o.flags||[]).forEach((f,k,arr)=>{const a0=ang(f.ms),prev=k?arr[k-1]._a:-1e9,D=44/(RR+40),a=Math.max(a0,prev+D);f._a=a;const r2=RR+40,fx=CX+Math.cos(a)*r2,fy=CY+Math.sin(a)*r2;
@@ -116,13 +120,13 @@ const RelojMental=(()=>{
   function abrir(cont){css();parar();raiz=cont;g=null;menu();musPlay();document.removeEventListener("visibilitychange",musVis);document.addEventListener("visibilitychange",musVis);bajarRanking().then(()=>{if(raiz&&raiz.querySelector("[data-rm-top]"))pintarTop();});}
   function menu(){parar();g=null;if(!raiz)return;
     raiz.innerHTML='<div class="rm"><img class="rm-logo" src="assets/reloj-tv/logo.svg" alt=""><h2>⏱️ '+L("Reloj Mental","Mental Clock","Часы в голове")+'</h2>'+
-      '<p class="rm-sub">'+L("El cronómetro corre a la vista y se tapa. Contá en tu cabeza y frená justo en <b>10,00</b>.","The stopwatch runs in plain sight and then gets covered. Count in your head and stop it right at <b>10.00</b>.","Секундомер идёт на виду, а потом закрывается. Считай про себя и останови ровно на <b>10,00</b>.")+'</p>'+
+      '<p class="rm-sub">'+L("El cronómetro corre a la vista y se tapa. Contá en tu cabeza y frená justo en el tiempo de la ronda: <b>entre 5 y 15 segundos</b>.","The stopwatch runs in plain sight and then gets covered. Count in your head and stop it right at the round's time: <b>between 5 and 15 seconds</b>.","Секундомер идёт на виду, а потом закрывается. Считай про себя и останови ровно на времени раунда: <b>от 5 до 15 секунд</b>.")+'</p>'+
       '<div class="rm-stats"><div><b>'+st.aciertos+'</b><small>🎯 '+L("Veces en 10,00","Times at 10.00","Раз на 10,00")+'</small></div><div><b>'+(st.mejorMs!=null?fmt(st.mejorMs):"--.--")+'</b><small>'+L("Tu más cerca","Your closest","Ближе всего")+'</small></div><div><b>'+st.mejor+'</b><small>⭐ '+L("Récord","Best","Рекорд")+'</small></div></div>'+
       '<button type="button" class="rm-btn oro" data-rm="solo">▶ '+L("Jugar online","Play online","Играть онлайн")+'</button>'+
       '<button type="button" class="rm-btn rosa" data-rm="duelo">👥 '+L("Jugar contra un amigo","Play against a friend","Играть против друга")+'</button>'+
       '<button type="button" class="rm-btn" data-rm="rk">🏆 '+L("Ranking mundial","World ranking","Мировой рейтинг")+'</button>'+
       '<div data-rm-top></div>'+
-      '<p class="rm-sub" style="margin-top:14px;font-size:.85rem">'+L("5 rondas · cada vez se ve menos · la última vale doble.<br>10,00 clavado = 5 ⭐ · ±0,10 = 3 · ±0,40 = 2 · ±1 = 1","5 rounds · less time in sight each round · the last one counts double.<br>10.00 nailed = 5 ⭐ · ±0.10 = 3 · ±0.40 = 2 · ±1 = 1","5 раундов · каждый раз видно меньше · последний — очки x2.<br>Ровно 10,00 = 5 ⭐ · ±0,10 = 3 · ±0,40 = 2 · ±1 = 1")+'</p></div>';
+      '<p class="rm-sub" style="margin-top:14px;font-size:.85rem">'+L("5 rondas con tiempos distintos · cada vez se ve menos · la última vale doble.<br>Clavado = 5 ⭐ · ±0,10 = 3 · ±0,40 = 2 · ±1 = 1 · el ranking mundial cuenta los 10,00 clavados","5 rounds with different times · less time in sight each round · the last one counts double.<br>Nailed = 5 ⭐ · ±0.10 = 3 · ±0.40 = 2 · ±1 = 1 · the world ranking counts 10.00 nailed","5 раундов с разным временем · каждый раз видно меньше · последний — очки x2.<br>В точку = 5 ⭐ · ±0,10 = 3 · ±0,40 = 2 · ±1 = 1 · мировой рейтинг считает ровно 10,00")+'</p></div>';
     raiz.querySelector('[data-rm="solo"]').onclick=()=>empezar("solo");
     raiz.querySelector('[data-rm="duelo"]').onclick=iniciarDuelo;raiz.onpointerdown=musPlay;
     raiz.querySelector('[data-rm="rk"]').onclick=ranking;
@@ -142,7 +146,7 @@ const RelojMental=(()=>{
      no copiarse) y al final la repetición lleva cada aguja a su tiempo. Contra un amigo las rondas van sincronizadas:
      cada ronda arranca cuando los dos tocaron «Siguiente». */
   function empezar(modo){/* 29/12/2026 (Gonzalo): gasta ⚡ como los demás (solo contra el bot; el duelo con amigo no) */if(modo==="solo"&&window.Fichas&&!Fichas.usar("reloj-mental",()=>empezar(modo)))return;parar();const rv=modo==="duelo"&&typeof Duelo!=="undefined"?(Duelo.rivalActual?.()||{}):{};
-    g={modo,ronda:0,hits:0,fase:"listo",t0:0,hasta:0,tRep:0,ultSeg:-1,tapSon:false,espera:modo==="duelo",reenvio:0,
+    g={modo,metas:(modo==="duelo"&&Array.isArray(window.__rmMetas)&&window.__rmMetas.length===RONDAS)?window.__rmMetas:metasNuevas(),ronda:0,hits:0,fase:"listo",t0:0,hasta:0,tRep:0,ultSeg:-1,tapSon:false,espera:modo==="duelo",reenvio:0,
       yo:{n:L("Vos","You","Ты"),ms:null,pts:0,c:"#e5197c"},riv:{n:modo==="solo"?botRival():String(rv.nombre||L("Tu amigo","Your friend","Друг")).slice(0,14),ms:null,pts:0,ya:false,c:"#2e86de",listo:-1,yaR:{}}};
     raiz.innerHTML='<div class="rm"><div class="rm-cab"><span data-rm-r></span><span data-rm-p></span></div>'+
       '<div class="rm-dos"><div><div class="rm-nom" data-no-ru style="background:#e5197c">'+esc(g.yo.n)+'</div><canvas class="rm-cv2" data-rm-c="yo" width="400" height="400"></canvas></div>'+
@@ -153,7 +157,7 @@ const RelojMental=(()=>{
   function botRival(){if(window.GYA_IDIOMA==="en"&&!window.GYA_RU&&!window.GyaRuMenuActive?.()&&typeof NOMBRES_ONLINE!=="undefined"&&NOMBRES_ONLINE.length){const x=NOMBRES_ONLINE[Math.floor(Math.random()*NOMBRES_ONLINE.length)];return"🇺🇸 "+x.n;}const b=BOTS[Math.floor(Math.random()*BOTS.length)];return bandera(b[1])+" "+b[0];}
   const cpuMs=()=>{if(Math.random()<.035)return META+(Math.random()<.5?-3:3);const sd=380+g.ronda*70,u=Math.random()+Math.random()+Math.random()-1.5;return Math.max(1500,Math.round(META+u*sd*1.4));};
   const mandarD=d=>{try{if(g&&g.modo==="duelo"&&typeof Duelo!=="undefined")Duelo.enviarProgreso({...d,puntos:g.yo.pts,ronda:g.ronda+1});}catch(e){}};
-  function nuevaRonda(){g.fase="listo";g.yo.ms=null;g.riv.ms=g.modo==="solo"?cpuMs():null;g.riv.ya=false;g.ultSeg=-1;g.tapSon=false;
+  function nuevaRonda(){ponerMeta(g.metas[g.ronda]||10000);g.fase="listo";g.yo.ms=null;g.riv.ms=g.modo==="solo"?cpuMs():null;g.riv.ya=false;g.ultSeg=-1;g.tapSon=false;
     if(g.modo==="duelo"){g.espera=true;g.hasta=0;g.reenvio=0;}else{g.espera=false;g.hasta=performance.now()+3000;}
     bip_(660,.1,"sine",.05);setTimeout(()=>bip_(880,.14,"triangle",.06),100);zona();cabecera();}
   function cabecera(){if(!g||!raiz)return;const r=raiz.querySelector("[data-rm-r]"),p=raiz.querySelector("[data-rm-p]");if(!r)return;
@@ -181,8 +185,8 @@ const RelojMental=(()=>{
   function bonoRonda(){const dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);return{yo:g.yo.ms!=null&&dY<=dR?2:0,riv:g.riv.ms!=null&&dR<=dY?2:0};}
   function terminarRonda(){g.fase="repe";g.tRep=performance.now();g.ultSeg=-1;zona();
     const mul=g.ronda===RONDAS-1?2:1,t=tierDe(g.yo.ms),bo=bonoRonda();/* 24/12/2026 (Gonzalo): ganar la ronda da +2 ⭐ */g.yo.pts+=(PTS[t]+bo.yo)*mul;g.riv.pts+=(PTS[tierDe(g.riv.ms)]+bo.riv)*mul;
-    if(t===0){g.hits++;st.aciertos++;guardar();void subirRanking();}
-    if(g.yo.ms!=null&&(st.mejorMs==null||Math.abs(g.yo.ms-META)<Math.abs(st.mejorMs-META))){st.mejorMs=g.yo.ms;guardar();}
+    if(t===0&&META===10000){g.hits++;st.aciertos++;guardar();void subirRanking();}
+    if(META===10000&&g.yo.ms!=null&&(st.mejorMs==null||Math.abs(g.yo.ms-META)<Math.abs(st.mejorMs-META))){st.mejorMs=g.yo.ms;guardar();}
     mandarD({k:"pts"});}
   function alRival(p){if(!g||g.modo!=="duelo"||!p)return;
     if(p.k==="listo"&&Number.isFinite(+p.r))g.riv.listo=Math.max(g.riv.listo,+p.r);
@@ -207,14 +211,14 @@ const RelojMental=(()=>{
       if(g.espera){if(now-g.reenvio>2500){g.reenvio=now;mandarD({k:"listo",r:g.ronda});}
         if(g.riv.listo>=g.ronda){g.espera=false;g.hasta=now+3000;}else{A.big=B.big="⏳";msg=L("Esperando a ","Waiting for ","Ждём: ")+g.riv.n+"…";}}
       if(!g.espera){const s=Math.max(1,Math.ceil((g.hasta-now)/1000));if(s!==g.ultSeg){g.ultSeg=s;bip_(520,.06,"sine",.04);}A.big=B.big=String(s);
-        msg=(g.ronda===RONDAS-1?L("¡Última ronda, vale doble! ","Last round, double points! ","Последний раунд, очки x2! "):"")+L("Preparate…","Get ready…","Приготовься…");
+        msg=(g.ronda===RONDAS-1?L("¡Última ronda, vale doble! ","Last round, double points! ","Последний раунд, очки x2! "):"")+L("Esta ronda: frená en ","This round: stop at ","В этом раунде: стоп на ")+seg(META)+" s";
         if(now>=g.hasta){g.fase="corre";g.t0=now;g.ultSeg=-1;bip_(880,.18,"triangle",.07);zona();}}}
     else if(g.fase==="corre"){const e=now-g.t0,v=VIS[Math.min(g.ronda,4)];
       if(g.modo==="solo"){if(!g.riv.ya&&e>=g.riv.ms){g.riv.ya=true;bip_(440,.06,"sine",.04);}}
       else if(!g.riv.ya&&g.ronda in g.riv.yaR){g.riv.ya=true;g.riv.ms=g.riv.yaR[g.ronda];bip_(440,.06,"sine",.04);}
       if(g.yo.ms==null&&e>TOPE){g.yo.ms=null;g.yoFuera=true;mandarD({k:"ya",r:g.ronda,ms:null});}
       if(e<v){A.dig=B.dig=fmt(e);A.tH=B.tH=e;msg=L("¡Mirá y contá en tu cabeza!","Watch and count in your head!","Смотри и считай про себя!");const s=Math.floor(e/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1000,.05,"sine",.05);}}
-      else{A.tapa=B.tapa=Math.min(1,(e-v)/450);A.dig=B.dig="??.??";A.digC=B.digC="#8fb8ff";msg=L("¡Se tapó! Seguí contando y apretá en 10","It's covered! Keep counting and press at 10","Закрыто! Считай дальше и нажми на 10");if(!g.tapSon){g.tapSon=true;bip_(196,.4,"sine",.07);}}
+      else{A.tapa=B.tapa=Math.min(1,(e-v)/450);A.dig=B.dig="??.??";A.digC=B.digC="#8fb8ff";msg=L("¡Se tapó! Seguí contando y apretá en ","It's covered! Keep counting and press at ","Закрыто! Считай дальше и нажми на ")+seg(META);if(!g.tapSon){g.tapSon=true;bip_(196,.4,"sine",.07);}}
       const yoListo=g.yo.ms!=null||e>TOPE;
       if(g.yo.ms!=null){A.tapa=1;A.big="✋";A.dig="??.??";}
       if(g.riv.ya){B.tapa=1;B.big="✋";B.dig="??.??";}
@@ -222,7 +226,7 @@ const RelojMental=(()=>{
       if(yoListo&&(g.riv.ya||e>TOPE+5000)){if(!g.riv.ya)g.riv.ms=null;terminarRonda();}}
     else if(g.fase==="repe"){const p=Math.min(1,(now-g.tRep)/1800),ra=tRepDe(g.yo)*p,rb=tRepDe(g.riv)*p;A.tH=ra;A.dig=fmt(ra);B.tH=rb;B.dig=fmt(rb);msg=L("A ver dónde frenó cada uno…","Let's see where everyone stopped…","Смотрим, кто где остановил…");
       const s=Math.floor(Math.max(ra,rb)/1000);if(s!==g.ultSeg){g.ultSeg=s;bip_(1250,.025,"square",.02);}
-      if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.yo.ms),dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);if(dY<dR||(t===0&&dY<=dR)){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0){setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);festejo();}}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
+      if(now-g.tRep>2300){g.fase="res";const t=tierDe(g.yo.ms),dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);if(dY<dR||(t===0&&dY<=dR)){bip_(720,.12,"triangle",.08);setTimeout(()=>bip_(980,.22,"sine",.08),110);if(t===0){setTimeout(()=>{try{sonarSFX("aplausos");}catch(e){}},200);if(META===10000)festejo();}}else if(t>=4)bip_(170,.3,"sawtooth",.05);cabecera();zona();}}
     else if(g.fase==="res"){const a=tRepDe(g.yo),b=tRepDe(g.riv);A.tH=a;A.dig=g.yo.ms!=null?fmt(a):"--.--";const dY=g.yo.ms==null?1e9:Math.abs(g.yo.ms-META),dR=g.riv.ms==null?1e9:Math.abs(g.riv.ms-META);A.digC=dY>dR?"#c9d3ea":TC[tierDe(g.yo.ms)];B.tH=b;B.dig=g.riv.ms!=null?fmt(b):"--.--";B.digC=dR>dY?"#c9d3ea":TC[tierDe(g.riv.ms)];}
     cronometro(cvA,A);cronometro(cvB,B);const m=raiz.querySelector("[data-rm-m]");if(m&&m.textContent!==msg)m.textContent=msg;
     raf=requestAnimationFrame(frame);}
@@ -245,7 +249,7 @@ const RelojMental=(()=>{
     Duelo.mostrarLobby(L("Reloj Mental","Mental Clock","Часы в голове"),"reloj",{detalle:L("Pantalla partida: ves <b>tu reloj y el de tu amigo</b>. Las <b>5 rondas</b> arrancan a la vez y gana el que suma <b>más puntos</b>.","Split screen: you see <b>your clock and your friend's</b>. The <b>5 rounds</b> start at the same time and whoever scores <b>the most points</b> wins.","Экран пополам: видишь <b>свои часы и часы друга</b>. <b>5 раундов</b> стартуют одновременно, побеждает тот, у кого <b>больше очков</b>."),
       onListo:soyHost=>{const arrancar=()=>{Duelo.mostrarBadge();Duelo.actualizarBadge("0 ⭐");empezar("duelo");};
         Duelo.onProgresoRival(p=>{alRival(p);Duelo.actualizarBadge((Number(p&&p.puntos)||0)+" ⭐ · "+L("ronda ","round ","раунд ")+(Number(p&&p.ronda)||0)+"/5");});
-        if(soyHost){Duelo.enviarRonda({meta:META});arrancar();}else Duelo.onRondaRecibida(()=>arrancar());}});}
+        if(soyHost){window.__rmMetas=metasNuevas();Duelo.enviarRonda({meta:10000,metas:window.__rmMetas});arrancar();}else Duelo.onRondaRecibida(d=>{window.__rmMetas=d&&Array.isArray(d.metas)?d.metas.map(Number):null;arrancar();});}});}
   function salir(){parar();g=null;raiz=null;musStop();document.removeEventListener("visibilitychange",musVis);document.querySelectorAll(".rm-pop,.rm-conf").forEach(x=>x.remove());}
   return{abrir,salir,aciertos:()=>st.aciertos,mejor:()=>st.mejor,_filas:filasRanking,_festejo:festejo};
 })();

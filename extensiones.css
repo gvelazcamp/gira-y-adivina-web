@@ -1408,6 +1408,8 @@ body.pf-activo #extAtras,body.pf-activo #extCerrar,body.pf-activo .ext-volver{vi
 .ext-header.dl-con-globito #extTitulo{display:none}
 .dl-badge.dl-badge-fila{position:relative;top:auto;right:auto;margin-left:auto;flex:0 1 auto;min-width:0;max-width:calc(100% - 110px);padding:4px 12px 4px 4px;box-shadow:none}
 .dl-badge.dl-badge-fila span{min-width:0}
+/* 2/1/2027 (Gonzalo: «el avatar sale cortado»): en celulares angostos el avatar se achicaba de ancho y quedaba cortado; ahora no se encoge */
+.dl-badge .dl-avatar{flex:none}.dl-badge.dl-badge-fila .dl-avatar{width:40px;height:40px}
 .dl-badge.dl-badge-fila small,.dl-badge.dl-badge-fila b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .dl-badge.dl-badge-fila.dl-off::after{top:auto;bottom:-6px;right:6px;font-size:.6rem;padding:1px 6px}
 .dl-propuesta{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
