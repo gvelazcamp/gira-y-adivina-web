@@ -32,6 +32,34 @@ const D={
 /* Lo que va después de «Mejor:» */
 "# victorias":"# vitórias","# partidas":"# partidas","# puntos":"# pontos","Nivel #":"Nível #","# armados":"# montados","# resueltos":"# resolvidos","Bolsa de #":"Bolsa de #",
 "Simulador #D":"Simulador #D","# vs #":"# vs #","Cartas con comodín":"Cartas com curinga","# triples":"# cestas de 3","# rondas":"# rodadas","# aciertos":"# acertos","# × #,#":"# × #,#",
+/* Selección de categorías de los juegos (2/1/2027: «traducí todos los juegos a portugués: la selección de categorías») */
+"¿Solo o con amigos?":"Sozinho ou com amigos?","Jugar solo":"Jogar sozinho","Encontrá al intruso y superá tu récord.":"Encontre o intruso e supere seu recorde.","⚡ # energías":"⚡ # energias","Crear sala":"Criar sala",
+"Cada uno con su celular, gana el que más sabe.":"Cada um com seu celular, ganha quem sabe mais.","👥 De # a #":"👥 De # a #","🔑 ¿Te pasaron un código?":"🔑 Recebeu um código?","Entrar ▶":"Entrar ▶","← Modalidades":"← Modalidades",
+"Elegí categorías":"Escolha as categorias","Jugá con tus favoritas o mezclalas todas.":"Jogue com suas favoritas ou misture todas.","# de #":"# de #","Todas":"Todas","Ninguna":"Nenhuma","# desafíos":"# desafios",
+"Seleccioná al menos una categoría.":"Selecione pelo menos uma categoria.","¡A jugar! ➜":"Vamos jogar! ➜","¡A jugar!":"Vamos jogar!","Elegí las categorías":"Escolha as categorias","Siguiente ➜":"Próximo ➜","← Categorías":"← Categorias",
+"¿Cuántas preguntas y cuánto tiempo?":"Quantas perguntas e quanto tempo?","Preguntas":"Perguntas","Segundos":"Segundos","categorías":"categorias","Categorías":"Categorias","Categoría":"Categoria","Tema":"Tema",
+"Fútbol":"Futebol","Anime":"Anime","Dibujos animados":"Desenhos animados","Cine":"Cinema","Música":"Música","Geografía":"Geografia","Cultura general":"Conhecimentos gerais","Animales":"Animais","Ciencia":"Ciência","Comidas":"Comidas",
+"Videojuegos":"Videogames","Deportes":"Esportes","Historia":"História","Mundiales":"Copas do Mundo","Cracks del fútbol":"Craques do futebol","Fútbol rioplatense":"Futebol rioplatense",
+"🗂️ Tocá una categoría para repartir las palabras":"🗂️ Toque numa categoria para distribuir as palavras","👥 Jugadores":"👥 Jogadores","🕵️ Impostores":"🕵️ Impostores","# impostor":"# impostor","# impostores":"# impostores",
+"Lugares":"Lugares","Transportes":"Transportes","Ropa":"Roupas","Ropa y accesorios":"Roupas e acessórios","Momentos":"Momentos","Mezcla":"Misturado","Comidas y bebidas":"Comidas e bebidas","Deportes y juegos":"Esportes e jogos",
+"🗂️ Categorías ·":"🗂️ Categorias ·","❓ Cómo se juega":"❓ Como se joga","Nombre":"Nome","Apellido":"Sobrenome","País / ciudad":"País / cidade","Comida":"Comida","Animal":"Animal","Color":"Cor","Marca":"Marca",
+"Fruta/verdura":"Fruta/verdura","Cosa":"Coisa","Profesión":"Profissão","Famoso":"Famoso","Peli / serie":"Filme / série","⏱️ Tiempo":"⏱️ Tempo","# s":"# s","🌎 Defendé tu país":"🌎 Defenda seu país","📱 Crear sala":"📱 Criar sala","🔑 Unirme":"🔑 Entrar",
+"La ruleta elige la categoría, vos adiviná la palabra.":"A roleta escolhe a categoria, você adivinha a palavra.","Palabra":"Palavra","Puntos":"Pontos","Mejor":"Melhor","Carnaval":"Carnaval","Costumbres":"Costumes","Lunfardo":"Gírias (lunfardo)",
+"Ciudades":"Cidades","La casa":"A casa","Casa":"Casa","Tecnología":"Tecnologia","Escuela":"Escola","Playa":"Praia","Cuerpo humano":"Corpo humano","Oficios":"Profissões","Cine y tele":"Cinema e TV","Herramientas":"Ferramentas",
+"Naturaleza":"Natureza","Países":"Países","Viajes":"Viagens","Hábitos":"Hábitos","Jugar":"Jogar","Cuerpo humano · # letras":"Corpo humano · # letras",
+"👥 Equipos":"👥 Equipes","⏱️ Tiempo por turno":"⏱️ Tempo por vez","🏆 Gana el que llega a":"🏆 Ganha quem chegar a","# pts":"# pts","🎭 Abrir el telón":"🎭 Abrir as cortinas",
+"Elegí tu categoría y comenzá":"Escolha sua categoria e comece","Tiempo":"Tempo","📱 Con un celular":"📱 Com um celular","Famosos":"Famosos","Personajes":"Personagens","Cosas de la casa":"Coisas da casa",
+"🌐 Jugá con un amigo":"🌐 Jogue com um amigo","🔑 Entrar con código":"🔑 Entrar com código","Tiempo para cantar":"Tempo para cantar","🔁 Vueltas":"🔁 Rodadas","# vueltas":"# rodadas","🎤 Empezar":"🎤 Começar",
+"🧩 Elegir el puzzle":"🧩 Escolher o quebra-cabeça","🧩 Elijan el puzzle":"🧩 Escolham o quebra-cabeça","🧩 Elegí tu puzzle":"🧩 Escolha seu quebra-cabeça","Dibujos":"Desenhos","Aventuras":"Aventuras","Héroes":"Heróis","Gigantes":"Gigantes",
+"# piezas":"# peças","# pzs":"# pçs","Paisaje":"Paisagem","Geométrico":"Geométrico","Foto (internet)":"Foto (internet)","Tu imagen…":"Sua imagem…","👤 Solo":"👤 Sozinho","👥 Con un amigo":"👥 Com um amigo","Cidades":"Cidades","▶ Armar este":"▶ Montar este","🧩 Elegir":"🧩 Escolher","🧩 Armar solo":"🧩 Montar sozinho","✅ Aceptar":"✅ Aceitar","Cancelar":"Cancelar",
+"Elegí los desafíos":"Escolha os desafios","Banderas":"Bandeiras","Matemática":"Matemática","Futbolistas":"Jogadores de futebol","Ciudades turísticas":"Cidades turísticas","Tiempo por jugador":"Tempo por jogador",
+"Responder":"Responder","Voz":"Voz","Escribir":"Escrever","▶ EMPEZAR DUELO":"▶ COMEÇAR DUELO","¿Contra quién jugás?":"Contra quem você joga?","Rival virtual":"Rival virtual","Mismo celular":"Mesmo celular","Con un amigo":"Com um amigo",
+"Elegí cómo querés ver las fichas:":"Escolha como quer ver as peças:","Imágenes":"Imagens","Palabras":"Palavras","Récord: #":"Recorde: #","# categorías · # niveles · # vidas":"# categorias · # níveis · # vidas","Plantas":"Plantas","Espacio":"Espaço",
+"¿Cómo querés jugar?":"Como você quer jogar?","🔎 Sopa clásica":"🔎 Caça-palavras clássico","🌀 Sopa giratoria":"🌀 Caça-palavras giratório","👓 Letras grandes":"👓 Letras grandes",
+"¿Qué tema te toca?":"Qual tema é o seu?","Girar y jugar":"Girar e jogar","# temas · una nueva sorpresa en cada giro":"# temas · uma nova surpresa a cada giro","Ronda":"Rodada","Multiplicador":"Multiplicador",
+"Elegí un tema":"Escolha um tema","Récord":"Recorde","# hechos":"# fatos","Música y tango":"Música e tango","Tele y famosos":"TV e famosos","Inventos y el mundo":"Invenções e o mundo","Historia mundial":"História mundial",
+"Ciencia y tecnología":"Ciência e tecnologia","Espacio y exploración":"Espaço e exploração","Deportes mundiales":"Esportes mundiais","Cine y TV mundial":"Cinema e TV mundial","Música y cultura mundial":"Música e cultura mundial",
+"Internet y tecnología":"Internet e tecnologia","Libros y arte":"Livros e arte","Marcas famosas":"Marcas famosas","Dibujos e historietas":"Desenhos e quadrinhos","🗓️ Del día":"🗓️ Do dia","Nivel # · # intentos":"Nível # · # tentativas",
 /* Nombres de los juegos */
 "Canicas":"Bolinhas","El pife brasileño: 9 cartas, armá trincas y secuencias y batí":"O pife brasileiro: 9 cartas, forme trincas e sequências e bata","Tutti Frutti":"Stop","Palabra Secreta":"Palavra Secreta","El Rosco":"O Rosco","¡Agarrame un huevo!":"Pega um ovo!",
 "Ahorcado Rioplatense":"Forca Rioplatense","Concurso de Triples":"Concurso de 3 Pontos","Frases en Giro":"Frases em Giro",
@@ -87,11 +115,12 @@ function armarSel(){const chip=document.getElementById("idiomasChip");if(!chip||
  document.head.appendChild(st);const b=document.createElement("button");b.type="button";b.id="idiomaSel";b.onclick=ev=>{ev.stopPropagation();abrirMenu(b);};chip.appendChild(b);pintarSel();}
 document.addEventListener("gya-idioma",()=>setTimeout(pintarSel,0));
 /* ---------- Traducción del menú en portugués ---------- */
-function vale(el){if(!el||el.closest("script,style,textarea,input,[contenteditable],[data-no-ru],#chatLista,.dl-chat-lista,.tf-chat-lista,#juego,#idiomaMenu"))return false;
- const c=el.closest("#extContenido");if(c&&!c.querySelector(":scope > .ext-hero"))return false;return true;}
+function vale(el){if(!el||el.closest("script,style,textarea,input,[contenteditable],[data-no-ru],#chatLista,.dl-chat-lista,.tf-chat-lista,#juego,#idiomaMenu"))return false;return true;}
+/* Juegos dentro de un iframe (Puzzle, etc.): se traduce también su documento. */
+function engancharIframe(fr){if(fr.__pt)return;fr.__pt=1;const ir=()=>{try{const d=fr.contentDocument;if(!d||!d.body||d.__pt)return;d.__pt=1;todo(d.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")nodoTxt(m.target);else if(m.type==="attributes")attrs(m.target);else m.addedNodes.forEach(todo);}}).observe(d.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});}catch(e){}};fr.addEventListener("load",()=>setTimeout(ir,300));setTimeout(ir,800);}
 function nodoTxt(n){const el=n.parentElement;if(!vale(el))return;const v=n.nodeValue;if(!v||!/[A-Za-zÁÉÍÓÚÑáéíóúñ¿¡]/.test(v))return;const t=tr(v);if(t!=null&&t!==v.trim())n.nodeValue=v.match(/^\s*/)[0]+t+v.match(/\s*$/)[0];}
 function attrs(el){if(!vale(el))return;for(const a of ["placeholder","title","aria-label"]){const v=el.getAttribute(a);if(v){const t=tr(v);if(t!=null&&t!==v)el.setAttribute(a,t);}}}
-function todo(root){if(root.nodeType===3){nodoTxt(root);return;}if(root.nodeType!==1)return;attrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())nodoTxt(n);root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(attrs);}
+function todo(root){if(root.nodeType===3){nodoTxt(root);return;}if(root.nodeType!==1)return;attrs(root);if(pt){if(root.tagName==="IFRAME")engancharIframe(root);root.querySelectorAll?.("iframe").forEach(engancharIframe);}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())nodoTxt(n);root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(attrs);}
 function iniciarPt(){try{document.documentElement.lang="pt-BR";}catch(e){}todo(document.body);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")nodoTxt(m.target);else if(m.type==="attributes")attrs(m.target);else{m.addedNodes.forEach(todo);
   /* El lobby de extensiones se arma en #extContenido: al aparecer .ext-hero se traduce todo lo que ya estaba. */
