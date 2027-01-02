@@ -120,8 +120,8 @@ document.addEventListener("DOMContentLoaded",function(){todo();});
 </script>
 <script src="gya-ads-live.js?v=canicas1769"></script>
 <meta charset="UTF-8"><meta name="google-adsense-account" content="ca-pub-3661734143768014">
-<meta name="gya-web-release" content="v1790">
-<meta name="gya-web-change" content="Popups de inicio en rotación y Conga, Canicas y Fut Tap arriba">
+<meta name="gya-web-release" content="v1791">
+<meta name="gya-web-change" content="Jugar online: rival online en Canicas, Conga, Triples, Fut Tap y Reloj Mental">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover"><script>/* 29/12/2026 (Gonzalo): en iPhone, al escribir en un chat (Pool, salas…) la pantalla quedaba con zoom. maximum-scale=1 solo en iOS: evita el zoom automático al tocar un campo y el pellizco sigue andando (iOS lo ignora para el pellizco). */(function(){try{var u=navigator.userAgent;if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var m=document.querySelector('meta[name="viewport"]');if(m&&!/maximum-scale/.test(m.content))m.content+=", maximum-scale=1";}}catch(e){}})();</script>
 
 <style>/* 12/12/2026 (Gonzalo): el splash no muestra barra propia; la línea de carga de Chrome hace de carga y se ve solo la imagen. */#splashBarra{display:none!important}</style>
@@ -10055,6 +10055,10 @@ function abrirModoOnline(){
     if(x.id==="batalla-naval-bano"){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Extensiones.abrirJuego(x.id);let k=0;const t=setInterval(()=>{if(++k>40){clearInterval(t);return;}if(window.PeeVsPoop?.listoLiga()){clearInterval(t);PeeVsPoop.duelo();}},250);}});return;}
     if(x.id==="truco-uruguayo"){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{const r=rivalOnlineFalso().n;
       location.href=(x.id==="truco-uruguayo"?"truco-uruguayo.html?trucoSolo=1&":"batalla-naval-bano.html?")+"rival="+encodeURIComponent(r);}});return;}
+    /* 2/1/2027 (Gonzalo: «a estos juegos les falta el rival online»): juegos que ya traen «Jugar online» contra rivales
+       bot adentro; desde acá se abren y se toca ese botón solo. Fut Tap abre su menú (hay que elegir el país antes). */
+    const ONL={"bolitas":["bolitas.html","#mOnline"],"conga":["conga.html","#mBots"],"concurso-triples":["concurso-triples.html","#bOnline"],"tapadita":["tapadita.html","#mOnline"],"reloj-mental":[null,'[data-rm="solo"]'],"futbol-tapitas":[null,null]}[x.id];
+    if(ONL){L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:1,go:()=>{Promise.resolve(Extensiones.abrirJuego(x.id)).then(ok=>{if(ok===false||!ONL[1])return;let k=0;const t=setInterval(()=>{if(++k>60){clearInterval(t);return;}try{let d=document;if(ONL[0]){const fr=document.querySelector('iframe[src*="'+ONL[0]+'"]');d=fr&&fr.contentDocument;}const b=d&&d.querySelector(ONL[1]);if(b&&b.offsetParent!==null){clearInterval(t);b.click();}}catch(e){}},200);});}});return;}
     L.push({n:x.nombre,d:x.descripcion||"",i:x.icono,rival:x.id==="tutti-frutti",go:()=>{Promise.resolve(Extensiones.abrirJuego(x.id)).then(ok=>{if(ok&&x.id==="tutti-frutti"){let k=0;const t=setInterval(()=>{const b=document.getElementById("tfBots");if(++k>40){clearInterval(t);return;}if(!b||b.offsetParent===null)return;clearInterval(t);b.click();},150);}});}});});}catch(e){}
   const clave=n=>n.replace(/^100\b/,"Cien").replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,"");
   L.sort((a,b)=>clave(a.n).localeCompare(clave(b.n),"es"));
