@@ -261,6 +261,15 @@
   // Regreso y TV quedan suspendidos solo durante la campaña; vuelven el 14/12.
   let inicioPopupTimer=0;
   function campanaHuevoActiva(){return Date.now()<new Date(2026,11,14).getTime();}
+  let inicioRotHecho=false;
+  const ROT_JUEGOS=["conga","bolitas","futbol-tapitas","pool-uruguayo","impostor-trivia","tutti-frutti","rosco-rioplatense","reloj-mental","truco-uruguayo"],ROT_CUARENTENA=3*86400000;
+  function rotLeer(){try{return JSON.parse(localStorage.getItem("gya_pop_rot")||"{}")||{};}catch(e){return{};}}
+  function marcarRotacion(id){try{const r=rotLeer();r[id]=Date.now();localStorage.setItem("gya_pop_rot",JSON.stringify(r));}catch(e){}}
+  function elegirRotacion(){const r=rotLeer(),ahora=Date.now();let mejor=null,mt=Infinity;
+    for(const id of ROT_JUEGOS){const x=(window.EXTENSIONES||[]).find(e=>e.id===id);if(!x||x.estado!=="disponible"||x.grupo==="previa")continue;
+      try{if(typeof extensionVisible==="function"&&!extensionVisible(x))continue;}catch(e){continue;}
+      const ts=Number(r[id])||0;if(ts&&ahora-ts<ROT_CUARENTENA)continue;if(ts<mt){mt=ts;mejor=id;}}
+    return mejor;}
   function popupInicioHabitual(){
     if(campanaHuevoActiva())return;
     /* 23/12/2026: Android en el navegador → al entrar solo sale el cartel de Google Play. */
@@ -270,39 +279,32 @@
       (typeof esGonzaloGuardado==="function"&&esGonzaloGuardado()) ||
       !!localStorage.getItem("gya_tele_vinculada");
     const probar=P.get("probar")==="1";
-    /* 29/12/2026 (Gonzalo): popup único «¡Llegó Fut Tap!» a todos, una sola vez (gya_pop_futtap_visto); ese día no sale otro. */
-    const futPend=()=>{try{if(localStorage.getItem("gya_pop_futtap_visto")==="1"||P.get("futtap")==="0")return false;const x=(window.EXTENSIONES||[]).find(e=>e.id==="futbol-tapitas");return !!(x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x)));}catch(e){return false;}};
-    /* 30/12/2026 (Gonzalo): popup único «¡Llegó la Conga / el Chinchón / el Rummy!» según el país, una sola vez (gya_pop_conga_visto). Si también falta el de Fut Tap, sale ese primero y la Conga otro día. */
-    const congaPend=()=>{try{if(localStorage.getItem("gya_pop_conga_visto")==="1"||P.get("conga")==="0")return false;const x=(window.EXTENSIONES||[]).find(e=>e.id==="conga");return !!(x&&x.estado==="disponible"&&(typeof extensionVisible!=="function"||extensionVisible(x)));}catch(e){return false;}};
-    try{if(!probar&&!futPend()&&!congaPend()&&localStorage.getItem("gya_popup_tele_dia")===dia())return;}catch(e){return;}
+    /* 2/1/2027 (Gonzalo): «en el primer ingreso un popup, tiene un tiempo de cuarentena; al segundo ingreso otro…, por ingreso,
+       para mostrar distintos juegos; los juegos de previa no». ROTACIÓN: cada vez que se abre la app sale el popup de UN juego;
+       ese juego queda 3 días en cuarentena (gya_pop_rot = {id: fecha}) y en el ingreso siguiente sale otro. Se elige en el orden
+       de ROT_JUEGOS el que hace más tiempo que no salió (primero los que nunca salieron). Si están todos en cuarentena, no sale nada.
+       Reemplaza a los popups diarios de regreso/tele y a los únicos de Fut Tap y Conga (que ahora entran en la rotación).
+       El de iPhone «jugá en la tele» sigue siendo el primero del día en iPhone (si no tocó «No mostrar más»). */
+    if(inicioRotHecho&&!probar)return;
     if(inicioPopupTimer||document.getElementById("popTeleNov"))return;
     /* 21/12/2026: no tapar invitaciones (?tutti=…&def=1 de Defendé tu país, salas, juegos por link). */
     try{if(!probar&&[...P.keys()].some(k=>/^(ext|amigo|tv|tele|tutti|sala|pool|puzzle|duelo|canta|quien|def|rosa|cap|trucoSolo|tvhost)$/.test(k)))return;}catch(e){}
+    inicioRotHecho=true;
     let n=0;const t=inicioPopupTimer=setInterval(()=>{const b=document.getElementById("btnTeleCast");
       const stop=()=>{clearInterval(t);inicioPopupTimer=0;};
       if(++n>120){stop();return;}
       const pp=document.getElementById("pantPerfil");
       if(!b||b.offsetParent===null||document.hidden||document.body.classList.contains("ext-abierta")||(pp&&pp.style.display==="block")||(!probar&&typeof perfilExiste==="function"&&!perfilExiste())||document.querySelector("dialog[open],.capa.ver,#capaBienvenidaTV.ver,#rosaCapa,#popTeleNov"))return;
       try{
-        const hoy=dia(),anterior=localStorage.getItem("gya_popup_tele_dia");
-        if(futPend()&&!(esIOSTele()&&window.gyaIOSInstalarHoy)){stop();localStorage.setItem("gya_popup_tele_dia",hoy);localStorage.setItem("gya_pop_futtap_visto","1");mostrarFutTap();return;}
-        if(congaPend()&&anterior!==hoy&&!(esIOSTele()&&window.gyaIOSInstalarHoy)){stop();localStorage.setItem("gya_popup_tele_dia",hoy);localStorage.setItem("gya_pop_conga_visto","1");mostrarConga();return;}
-        if(!probar&&anterior===hoy){stop();return;}
-        const alta=typeof esMismoDiaDeAlta==="function"&&esMismoDiaDeAlta();
-        const ultimo=localStorage.getItem("gya_popup_inicio_tipo")||(anterior?"tele":"");
-        /* 21–27/12/2026 (Gonzalo): semana de Impostor Trivia, todos los días sale el popup de regreso con Impostor Trivia. */
-        const semanaIT=Date.now()<new Date(2026,11,28).getTime();
-        /* 24/12/2026 (Gonzalo): a todos los iPhone/iPad, el popup de inicio es «jugá en la tele con el control» (capaz lo descargan en su tele). */
-        /* La primera vez del todo sale solo el «Instalá Girá y Adiviná» (index.html mostrarPromptIOS); este, desde la siguiente vez. */
+        const hoy=dia();
+        /* 24/12/2026 (Gonzalo): a todos los iPhone/iPad, el popup de inicio es «jugá en la tele con el control».
+           La primera vez del todo sale solo el «Instalá Girá y Adiviná» (index.html mostrarPromptIOS). */
         if(esIOSTele()&&!probar){if(window.gyaIOSInstalarHoy){stop();return;}
-          if(!localStorage.getItem("gya_ios_prompt_visto")&&!navigator.standalone){const k="gya_ios_tele_primer_dia";if(!localStorage.getItem(k))localStorage.setItem(k,hoy);if(localStorage.getItem(k)===hoy){stop();return;}}}
-        if(esIOSTele()&&localStorage.getItem("gya_pop_ios_tele_no")!=="1"){stop();localStorage.setItem("gya_popup_tele_dia",hoy);mostrarIOSTele();return;}
-        const tipo=semanaIT||sinVideo()||(!probar&&ultimo==="tele")?"regreso":"tele";
-        if(alta&&tipo==="regreso"&&!probar){stop();return;}
-        stop();
-        localStorage.setItem("gya_popup_tele_dia",hoy);
-        localStorage.setItem("gya_popup_inicio_tipo",tipo);
-        if(tipo==="regreso")mostrarRegreso();else mostrar();
+          if(!localStorage.getItem("gya_ios_prompt_visto")&&!navigator.standalone){const k="gya_ios_tele_primer_dia";if(!localStorage.getItem(k))localStorage.setItem(k,hoy);if(localStorage.getItem(k)===hoy){stop();return;}}
+          if(localStorage.getItem("gya_pop_ios_tele_no")!=="1"&&localStorage.getItem("gya_popup_tele_dia")!==hoy){stop();localStorage.setItem("gya_popup_tele_dia",hoy);mostrarIOSTele();return;}}
+        const id=P.get("rotjuego")||elegirRotacion();stop();if(!id)return;
+        marcarRotacion(id);
+        if(id==="conga")mostrarConga();else if(id==="futbol-tapitas")mostrarFutTap();else mostrarJuegoRot(id);
       }catch(e){stop();}
     },probar?300:1000);
     function esIOSTele(){try{const u=navigator.userAgent;return P.get("iostele")==="1"||/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);}catch(e){return false;}}
@@ -381,6 +383,51 @@
       const cerrar=()=>c.remove();
       c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);c.onclick=e=>{if(e.target===c)cerrar();};
       c.querySelector("[data-jugar]").onclick=()=>{cerrar();try{window.Extensiones?.abrirJuego("futbol-tapitas");}catch(e){}};
+    }
+    /* 2/1/2027: popup de un juego de la rotación (violeta con borde dorado, como todos). Conga y Fut Tap usan los suyos. */
+    function mostrarJuegoRot(id){
+      const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
+      const x=(window.EXTENSIONES||[]).find(e=>e.id===id);if(!x)return;
+      const on=["🌐",L("Rivales online","Online rivals","Соперники онлайн")],am=["👥",L("Jugá con amigos","Play with friends","Играй с друзьями")];
+      const D={
+        "bolitas":["🔵",L("¡Jugá a las Canicas!","Play Marbles!","Играй в шарики!"),L("Como en el patio: apuntá deslizando, pegale a las canicas del otro y llevate las que toques.","Just like the schoolyard: swipe to aim, hit the other player's marbles and keep the ones you touch.","Как во дворе: целься свайпом, бей по шарикам соперника и забирай те, в которые попал."),[on,am,["🏆",L("Ganá canicas","Win marbles","Выигрывай шарики")]],L("Canicas","Marbles","Шарики")],
+        "pool-uruguayo":["🎱",L("¿Una de Pool?","Fancy a game of Pool?","Сыграем в пул?"),L("Como en el bar: meté tus bolas y terminá con la negra en la tronera de tu última.","Just like at the bar: sink your balls and finish with the black in the pocket of your last one.","Как в баре: забей свои шары и закончи чёрным в лузу последнего."),[on,am,["🍺","Pool Bar"]],"Pool"],
+        "impostor-trivia":["🕵️",L("¿Quién es el impostor?","Who's the impostor?","Кто самозванец?"),L("Preguntas de trivia con un intruso: descubrilo antes de que te engañe. Solo o con amigos, de 2 a 12.","Trivia questions with an intruder: find them before they fool you. Solo or with friends, 2 to 12 players.","Вопросы викторины и один самозванец: вычисли его, пока он тебя не обманул. Один или с друзьями, от 2 до 12."),[on,am,["📺",L("También en la tele","On your TV too","И на телевизоре")]],"Impostor Trivia"],
+        "tutti-frutti":["🍉","¡Tutti Frutti!",L("Sale una letra y completás las categorías antes que los demás. ¡BASTA!","A letter comes up and you fill in the categories before everyone else. STOP!","Выпадает буква — заполни категории быстрее всех. СТОП!"),[on,am,["🏆",L("Al mejor de 3","Best of 3","До двух побед")]],"Tutti Frutti"],
+        "rosco-rioplatense":["🔤",L("¿Te animás al Rosco?","Up for the Rosco?","Рискнёшь сыграть в Роско?"),L("Una pista por cada letra: descubrí todas las palabras antes de que se termine el tiempo.","One clue for each letter: find every word before time runs out.","Одна подсказка на каждую букву: отгадай все слова, пока не кончилось время."),[["🅰️",L("De la A a la Z","From A to Z","От А до Я")],["⏱️",L("Contra reloj","Against the clock","На время")],am],L("Rosco","Rosco","Роско")],
+        "reloj-mental":["⏱️",L("¿Tenés el reloj en la cabeza?","Got a clock in your head?","Часы у тебя в голове?"),L("El cronómetro se tapa: contá en tu cabeza y frená justo en el tiempo. Ranking mundial de los que clavan el 10,00.","The stopwatch gets covered: count in your head and stop it right on time. World ranking of those who nail 10.00.","Секундомер закрывается: считай про себя и останови ровно вовремя. Мировой рейтинг тех, кто попал в 10,00."),[on,am,["🏆",L("Ranking mundial","World ranking","Мировой рейтинг")]],L("Reloj Mental","Mental Clock","Часы в голове")],
+        "truco-uruguayo":["🃏",L("¿Un truquito?","Fancy some Truco?","Сыграем в труко?"),L("El truco uruguayo de siempre, con muestra, flor y envido. ¡Quiero vale cuatro!","Classic Uruguayan Truco, with the muestra, flor and envido. Vale cuatro!","Классическое уругвайское труко: муэстра, флор и энвидо. Вале куатро!"),[["🌸",L("Con flor","With flor","С флор")],["💬",L("Envido","Envido","Энвидо")],["✊",L("Truco y retruco","Truco and retruco","Труко и ретруко")]],L("Truco","Truco","Труко")]
+      }[id];if(!D)return;
+      const [emo,tit,txt,chips,nom]=D,img=String(x.icono||"");
+      const c=document.createElement("div");c.id="popTeleNov";c.className="gya-rotj";
+      c.innerHTML=`<style>
+#popTeleNov.gya-rotj{position:fixed;inset:0;z-index:99999;background:#10051bd8;display:grid;place-items:center;padding:12px;box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;color:#fff}
+.gya-rotj .rj-card{position:relative;width:min(390px,100%);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;border:2px solid #f5b301;border-radius:26px;background:linear-gradient(#3a2766,#22163f);box-shadow:0 0 30px #f5b30144;padding:18px 18px 14px;text-align:center}
+.gya-rotj .rj-x{position:absolute;right:9px;top:9px;border:1px solid #f5b30166;background:#1a0f33aa;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.gya-rotj .rj-tag{display:inline-block;background:#f5b301;color:#2a1650;font-weight:900;font-size:.8rem;letter-spacing:1px;padding:4px 12px;border-radius:999px;box-shadow:0 0 14px #f5b30188}
+.gya-rotj h2{font-size:26px!important;line-height:1.1;font-weight:950;margin:8px 10px 10px!important;color:#ffdc64;text-shadow:0 3px #5a2e0c,0 0 16px #f6ad4166}
+.gya-rotj .rj-arte{width:min(190px,52vw);aspect-ratio:1;margin:0 auto 12px;border-radius:24px;display:grid;place-items:center;background:radial-gradient(circle,#5b3a9c 0%,#2a1a52 70%);border:2px solid #ffffff30;box-shadow:0 8px 18px #0008}
+.gya-rotj .rj-arte img{width:84%;height:84%;object-fit:contain;filter:drop-shadow(0 4px 8px #0008)}
+.gya-rotj p{font-size:.96rem!important;color:#f3e9ff;margin:0 0 12px!important;line-height:1.3}
+.gya-rotj .rj-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
+.gya-rotj .rj-chips span{background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:5px 9px;font-size:.78rem;font-weight:800}
+.gya-rotj .rj-play{display:block;width:100%;border:1px solid #ffc76a;border-radius:16px;background:linear-gradient(#ffb02e,#f07c0a);box-shadow:0 5px 0 #8a4300,0 0 18px #f5b30144;padding:14px;color:#fff;font-size:1.08rem;font-weight:900;cursor:pointer;text-shadow:0 1px 2px #0006}
+.gya-rotj .rj-no{border:0;background:transparent;color:#cebbdf;font-size:.92rem;margin:12px 0 0;padding:4px 14px;cursor:pointer}
+@media(max-height:560px){.gya-rotj .rj-arte{width:110px}.gya-rotj .rj-card{padding:10px 14px}}
+</style><div class="rj-card" role="dialog" aria-modal="true">
+<button type="button" class="rj-x" data-cerrar aria-label="${L("Cerrar","Close","Закрыть")}">✕</button>
+<span class="rj-tag">${emo} ${L("¿JUGAMOS?","LET'S PLAY?","СЫГРАЕМ?")}</span>
+<h2>${tit}</h2>
+<div class="rj-arte"><img src="${img}" alt="" onerror="this.parentNode.style.display='none'"></div>
+<p>${txt}</p>
+<div class="rj-chips">${chips.map(([e,t])=>`<span>${e} ${t}</span>`).join("")}</div>
+<button type="button" class="rj-play" data-jugar>▶ ${L("Jugar ","Play ","Играть: ")+nom}</button>
+<button type="button" class="rj-no" data-cerrar>${L("Ahora no","Not now","Не сейчас")}</button>
+</div>`;
+      document.body.appendChild(c);
+      const cerrar=()=>c.remove();
+      c.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);c.onclick=e=>{if(e.target===c)cerrar();};
+      c.querySelector("[data-jugar]").onclick=()=>{cerrar();try{window.Extensiones?.abrirJuego(id);}catch(e){}};
     }
     function mostrarConga(){
       const ru=!!(window.GYA_RU||window.GyaRuMenuActive?.()),en=!ru&&window.GYA_IDIOMA==="en",L=(es,e,r)=>ru?r:en?e:es;
