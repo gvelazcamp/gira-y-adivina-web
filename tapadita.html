@@ -60,6 +60,14 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
 .fig.grande .cara .n{font-size:13px;max-height:28px}.fig.grande .cara .v{min-width:28px;height:28px;font-size:15px}
 #pozo{position:absolute;left:0;right:0;top:360px;height:160px}
 #pozo .fig{position:absolute;top:10px;transition:left .6s,top .6s,transform .6s}
+#pozo .fig.enj{box-shadow:0 0 0 3px #f5b301,0 0 18px #f5b301aa;border-radius:10px}
+#pozo .etq{position:absolute;top:146px;width:104px;box-sizing:border-box;text-align:center;font:800 11px/1.15 system-ui,sans-serif;color:#fff;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:9px;padding:3px 4px;box-shadow:0 3px 8px #0008;z-index:3}
+#pozo .etq b{display:block;color:#ffd34d;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pozo .etq.riv{border-color:#ff6b9a}#pozo .etq.riv b{color:#ff9dbb}
+#turnoBig{position:absolute;left:0;right:0;top:737px;text-align:center;z-index:14;pointer-events:none;display:none}
+#turnoBig span{display:inline-block;background:linear-gradient(#3a2766,#22163f);border:2px solid #f5b301;border-radius:16px;padding:6px 18px;font:900 21px/1.1 Outfit,system-ui,sans-serif;color:#ffd34d;box-shadow:0 4px 12px #0009;max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:tbIn .35s ease-out}
+#turnoBig.riv span{border-color:#ff6b9a;color:#ff9dbb}
+@keyframes tbIn{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 #mano{position:absolute;left:50%;top:180px;width:150px;margin-left:-75px;font-size:120px;text-align:center;opacity:0;pointer-events:none;transform:translateY(-220px) rotate(180deg);filter:drop-shadow(0 12px 10px #0009);z-index:20}
 /* La mano sale del lado del que tapea: la tuya desde abajo, la del rival desde arriba (dada vuelta). */
 /* Gonzalo: «la mano tiene que aparecer ya acá»: en el turno del que tapea la mano queda lista (se mueve apenas) y después baja. */
@@ -162,7 +170,7 @@ body{background:#1a0f2e;color:#fff;font-family:Outfit,system-ui,-apple-system,"S
   <div id="polvo"></div>
   <div id="mano">🖐️</div>
   <div id="cartel"></div>
-  <div id="eraAca"></div><div id="medidor"><div id="zonas"></div><div id="marca"></div><div class="lleno" id="lleno"></div></div>
+  <div id="eraAca"></div><div id="turnoBig"><span></span></div><div id="medidor"><div id="zonas"></div><div id="marca"></div><div class="lleno" id="lleno"></div></div>
   <div class="jug" id="jYo"><img id="fYo" alt=""><span class="nom" id="nYo"></span><span class="val" id="vYo"></span></div>
   <div class="mano" id="manoYo"></div>
   <div id="zonaTape"><button id="bTape" disabled></button></div>
@@ -243,6 +251,7 @@ function escalar(){const s=Math.min(innerWidth/412,innerHeight/860);$("app").sty
 addEventListener("resize",escalar);escalar();
 
 function toast(t){const d=$("toast");d.textContent=t;d.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>d.classList.remove("on"),2200);}
+function turnoBig(quien){const t=$("turnoBig");if(quien==null){t.style.display="none";return;}t.className=quien===0?"":"riv";const yo=miNombre(),sinNom=yo===T("Vos","You","Ты");t.firstChild.textContent="👋 "+(quien===0&&sinNom?T("¡Tapeás vos!","Your slap!","Твой хлопок!"):T("Tapea ","Slapping: ","Хлопает ")+(quien===0?yo:S.riv.nom));t.style.display="block";const sp=t.firstChild;sp.style.animation="none";void sp.offsetWidth;sp.style.animation="";}
 function cartel(a,b){$("cartel").innerHTML=a?`<div>${a}${b?`<small>${b}</small>`:""}</div>`:"";}
 function capa(html){cerrarCapa();const c=document.createElement("div");c.className="capa";c.id="capa";c.innerHTML=`<div class="caja">${html}</div>`;$("app").appendChild(c);return c;}
 function cerrarCapa(){const c=$("capa");if(c)c.remove();}
@@ -301,7 +310,9 @@ function pintar(){
 }
 function pintarPozo(){
   const pz=S.pozo||[],n=pz.length,ancho=92,gap=28,x0=206-(n*ancho+(n-1)*gap)/2;
-  $("pozo").innerHTML=pz.map((p,i)=>figHTML(p.c,{abajo:!p.vuelta,grande:true,extra:"p"+i}).replace('class="fig','style="left:'+(x0+i*(ancho+gap))+'px;transform:rotate('+((i?1:-1)*(4+Math.random()*6)).toFixed(1)+'deg)" class="fig')).join("");
+  /* 2/1/2027 (Gonzalo): que se vea cuáles están en juego: borde dorado + cartelito con la que elegiste y la que te eligió el rival. */
+  $("pozo").innerHTML=pz.map((p,i)=>figHTML(p.c,{abajo:!p.vuelta,grande:true,extra:"p"+i+" enj"}).replace('class="fig','style="left:'+(x0+i*(ancho+gap))+'px;transform:rotate('+((i?1:-1)*(4+Math.random()*6)).toFixed(1)+'deg)" class="fig')
+    +`<div class="etq ${p.de===0?"riv":""}" style="left:${(n===2?(i?x0+ancho+gap+ancho-104+34:x0-34):x0+ancho/2-52).toFixed(0)}px">${p.de===1?"🎯 "+T("Vas por","You go for","Ты берёшь"):"😬 "+T("Va por tu","Goes for your","Берёт твою")}<b>${escH(p.c.n)} · ${p.c.v}</b></div>`).join("");
 }
 
 function rondaElegir(){
@@ -327,7 +338,7 @@ function elegir(uid){
 function turnoTape(){
   if(S.fase!=="tape")return;
   const falta=revHasta-performance.now();if(falta>0){const S0=S;setTimeout(()=>{if(S===S0)turnoTape();},falta+50);return;}
-  ocultarRevelar();pintar();medidor(0);nuevasZonas();$("mano").className="lista "+(S.turno===0?"yo":"riv");$("medidor").classList.remove("ver");$("medidor").classList.add("on");
+  ocultarRevelar();turnoBig(S.turno);pintar();medidor(0);nuevasZonas();$("mano").className="lista "+(S.turno===0?"yo":"riv");$("medidor").classList.remove("ver");$("medidor").classList.add("on");
   const e=escAct();
   if(S.turno===0){cartel(T("¡Te toca el tape!","Your slap!","Твой хлопок!"),T("Adiviná la fuerza justa: los puntos verdes están ocultos","Guess the right power: the green spots are hidden","Угадай силу: зелёные точки скрыты"));$("bTape").disabled=false;}
   else{cartel(T("Tapea ","Slapping: ","Хлопает ")+escH(S.riv.nom)+"…");$("bTape").disabled=true;
@@ -353,7 +364,7 @@ function nuevasZonas(){const e=escAct(),h=e.zona/2;
 function cerca(p){return zonas.reduce((a,z)=>Math.abs(p-z.c)<Math.abs(p-a.c)?z:a,zonas[0]||{c:.5,h:.05});}
 /* 2/1/2027 (Gonzalo): «que quede un ratito más el tape cuando termina la ronda y diga el tape era acá, tipo señalado». */
 const REVELAR_MS=3400;let revHasta=0,revT=0;
-function ocultarRevelar(){clearTimeout(revT);revHasta=0;$("eraAca").classList.remove("ver");}
+function ocultarRevelar(){turnoBig(null);clearTimeout(revT);revHasta=0;$("eraAca").classList.remove("ver");}
 function revelar(p){$("marca").style.bottom=(p*100)+"%";$("medidor").classList.add("ver");S.visto=true;
   const z=cerca(p),ea=$("eraAca");ea.textContent=T("El tape era acá","The slap was here","Хлопок был здесь");
   ea.style.top=(375+3+184*(1-z.c))+"px";ea.classList.remove("ver");void ea.offsetWidth;ea.classList.add("ver");
@@ -390,10 +401,11 @@ function resolver(dadas,quien){
     S.turno=1-quien;S.fase="tape";setTimeout(turnoTape,1200);return;}
   const nombres=dadas.map(p=>escH(p.c.n)).join(" y ");
   dadas.forEach(p=>lado.mano.push(p.c));S.pozo=S.pozo.filter(p=>!p.vuelta);guardarMias();
-  cartel(quien===0?T("¡Diste vuelta ","You flipped ","Ты перевернул ")+nombres+"!":escH(S.riv.nom)+T(" dio vuelta "," flipped "," перевернул ")+nombres,quien===0?T("Son tuyas","They're yours","Они твои"):"");
+  cartel(quien===0?T("¡Diste vuelta ","You flipped ","Ты перевернул ")+nombres+"!":escH(S.riv.nom)+T(" dio vuelta "," flipped "," перевернул ")+nombres,(quien===0?T("Son tuyas","They're yours","Они твои"):"")+(S.pozo.length?(quien===0?" · ":"")+T("¡Sigue tapeando!","Keeps slapping!","Хлопает снова!"):""));
   if(quien===0)SND.gana();else SND.mal();
   pintar();pintarPozo();
-  setTimeout(()=>{if(S.pozo.length){S.turno=1-quien;S.fase="tape";turnoTape();}else{S.ronda++;rondaElegir();}},1500);
+  /* 2/1/2027 (Gonzalo): «el que gana el tape sigue tapeando». */
+  setTimeout(()=>{if(S.pozo.length){S.turno=quien;S.fase="tape";turnoTape();}else{S.ronda++;rondaElegir();}},1500);
 }
 
 function terminar(){ocultarRevelar();
@@ -495,7 +507,7 @@ function reglas(){
    <li>${T("Cada partida jugás con <b>5 de tus figuritas</b> (la primera vez te regalamos un sobre). El rival trae 5 de más valor.","Each match you play with <b>5 of your cards</b> (your first pack is free). Your opponent brings 5 higher cards.","В каждой партии играешь <b>5 своими фишками</b> (первый набор — в подарок). У соперника 5 ценных.")}</li>
    <li>${T("Mirás las figuritas del rival y <b>tocás la que le querés sacar</b>. El rival va por tu figurita de más valor.","You see your opponent's cards and <b>tap the one you want</b>. They go for your highest card.","Ты видишь фишки соперника и <b>выбираешь, какую забрать</b>. Он охотится за твоей самой ценной.")}</li>
    <li>${T("Las dos van al piso boca abajo y se turnan el <b>tape</b>: mantené apretado TAPE, la fuerza sube y baja, y soltá con la <b>fuerza justa</b>. Los puntos verdes están <b>ocultos</b>: después de cada tape se ven un momento (y dónde soltaste), y <b>cambian de lugar en cada tape</b>.","Both go face down and you take turns to <b>slap</b>: hold SLAP, power goes up and down, release with the <b>right power</b>. The green spots are <b>hidden</b>: after each slap they show for a moment, and <b>change place every slap</b>.","Обе кладутся рубашкой вверх, и вы по очереди <b>хлопаете</b>: держи кнопку и отпусти с <b>нужной силой</b>. Зелёные точки <b>скрыты</b>: после хлопка их видно на миг, и <b>каждый раз меняют место</b>.")}</li>
-   <li>${T("La figurita que das vuelta <b>es tuya</b> y <b>podés dar vuelta las dos</b> de un solo tape si la fuerza es justa. Si no das vuelta ninguna, tapea el otro.","The card you flip <b>is yours</b>, and <b>you can flip both</b> with one slap if the power is right. If none flips, the other player slaps.","Перевёрнутая фишка <b>твоя</b>, и <b>можно перевернуть обе</b> одним хлопком. Если ничего не перевернулось, ходит соперник.")}</li>
+   <li>${T("La figurita que das vuelta <b>es tuya</b> y <b>podés dar vuelta las dos</b> de un solo tape si la fuerza es justa. <b>Si das vuelta, seguís tapeando</b>; si no das vuelta ninguna, tapea el otro.","The card you flip <b>is yours</b>, and <b>you can flip both</b> with one slap if the power is right. <b>If you flip one, you keep slapping</b>; if none flips, the other player slaps.","Перевёрнутая фишка <b>твоя</b>, и <b>можно перевернуть обе</b> одним хлопком. <b>Перевернул — хлопаешь снова</b>; если ничего не перевернулось, ходит соперник.")}</li>
    <li>${T("Se juega hasta que uno <b>se queda sin figuritas</b>. Las que ganás quedan en tu colección. El primer sobre es gratis. Si te quedás sin ninguna, mirá un anuncio para <b>1 figurita</b> o comprá un <b>sobre de 5</b> con monedas.","Play until someone <b>runs out of cards</b>. The ones you win stay in your collection. Your first pack is free. If you run out, watch an ad for <b>1 card</b> or buy a <b>pack of 5</b> with coins.","Играем, пока у кого-то <b>не кончатся фишки</b>. Выигранные остаются у тебя. Первый набор бесплатно. Если кончились, посмотри рекламу за <b>1 фишку</b> или купи <b>набор из 5</b> за монеты.")}</li>
    <li>${T("Elegís el <b>escenario</b>: patio, vereda, bosque, playa o azotea con viento. Cuanto más difícil, menos y más chicos son los puntos ocultos, más rápido va el medidor y mejor juega el rival.","Pick the <b>scene</b>: yard, sidewalk, forest, beach or windy rooftop. Harder scenes have fewer, smaller hidden spots, a faster meter and a better opponent.","Выбери <b>место</b>: двор, тротуар, лес, пляж или крыша. Чем сложнее, тем меньше скрытых точек, быстрее шкала и сильнее соперник.")}</li>
    <li>${T("En la vitrina hay figuritas especiales que se compran con monedas. Podés tener una sola a la vez y, si te la ganan, la perdés.","Special cards can be bought with coins in the shop. You can have only one at a time, and if it's won from you, you lose it.","В витрине есть особые фишки за монеты. Можно иметь только одну; если её выиграют, она пропадает.")}</li>
@@ -507,7 +519,7 @@ $("volver").onclick=()=>{if(S.fase==="menu")return salir();if(S.fase==="fin")ret
   capa(`<h2>${T("¿Salir de la partida?","Leave the match?","Выйти из партии?")}</h2><p>${T("Te quedás con las figuritas que tenés ahora.","You keep the cards you have now.","Останутся фишки, которые у тебя сейчас.")}</p><button class="btn oro" id="sNo">${T("Seguir jugando","Keep playing","Играть дальше")}</button><button class="btn" id="sSi">${T("Salir","Leave","Выйти")}</button>`);
   $("sNo").onclick=cerrarCapa;$("sSi").onclick=()=>{guardarMias();S.fase="fin";menu();};};
 
-window.__tapadita={get S(){return S},empezar,elegir,tape,terminar,menu};
+window.__tapadita={get S(){return S},empezar,elegir,tape,terminar,menu,resolver};
 menu();
 </script>
 </body>

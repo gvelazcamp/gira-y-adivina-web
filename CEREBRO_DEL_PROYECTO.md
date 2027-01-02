@@ -660,6 +660,14 @@ Cantidades de archivos, sin contar directorios. Inventario de presencia, no veri
 - Voz: Gonzalo pidió que la escena «+460» tenga voz. Como edge-tts no anda desde acá (speech.platform.bing.com bloqueado y Actions sin minutos), se rehízo TODA la voz con ElevenLabs (plan gratis, 513 créditos de 10.000; voz «Paul - Argentino Uruguayo», eleven_multilingual_v2), las 10 frases con «¡Ya hay más de cuatrocientas sesenta personas!». Se cortó por las marcas de tiempo de cada palabra y cada frase va en el mismo segundo que la voz vieja (la 2, la de los países, a 1,19× para que entre). Música reel-tutti-musica.mp3 que baja cuando habla, -14 LUFS → promo/reel-tutti-defende.mp3.
 - Exportado a scratchpad/defende-tu-pais-tutti-460.mp4 (1080×1920, 38 s) y enviado. No se publicó en ninguna red (lo sube Gonzalo).
 
+### 2/1/2027 — v1786 «La Tapadita: quién tapea y qué está en juego»
+- **Qué pidió Gonzalo:** «el que gana el tape sigue tapeando siempre… no entiendo quién tapea, que diga más grande "tapea Gonzalo"… en dorado se seleccione la que elegiste y la que me eligió el otro… que queden seleccionadas las que están en juego».
+- **Qué se hizo (tapadita.html?v=15):**
+  - **El que da vuelta sigue tapeando** (`resolver`: `S.turno=quien`); si no da vuelta ninguna, tapea el otro. Cartel «¡Sigue tapeando!». Reglas ES/EN/RU actualizadas.
+  - Cartel grande **«👋 Tapea Gonzalo»** (o el nombre del rival, en rosa) arriba del botón TAPE (`#turnoBig`); sin perfil dice «¡Tapeás vos!».
+  - Las dos del piso tienen **borde dorado** y un cartelito abajo: «🎯 Vas por Vientito · 9» (dorado) y «😬 Va por tu Coralina · 7» (rosa), corridos a los costados para que la mano no los tape.
+- **Comprobado:** en 412/360/1366: cartelitos y borde en las 2, banner con el nombre, al dar vuelta 1 el mismo sigue tapeando; sin errores.
+
 ### 2/1/2027 — v1785 «La Tapadita: sobres solo cuando hacen falta»
 - **Qué pidió Gonzalo:** «tengo figuritas, fui a jugar y me abrió otro sobre; el sobre se abre solo cuando no tenés más figuritas (con anuncio o monedas), el primero gratis… El ver anuncios quiero que sea una figurita sola nomás… El comprar con monedas que sí sea sobre».
 - **Qué se hizo (tapadita.html?v=14):**
